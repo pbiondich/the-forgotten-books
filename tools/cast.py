@@ -63,6 +63,12 @@ def panels(im, cols, rows):
     return out
 def backdrop(im):
     a = np.asarray(im.convert('RGB').resize((192, 128), Image.NEAREST)).astype(int); return ((np.minimum(a[..., 0], a[..., 2]) - a[..., 1] > 90) & (np.abs(a[..., 0] - a[..., 2]) < 80)).mean()
+def alone(im, dots=72, up=7):
+    """A single pixel portrait, which may run off the foot of the picture. Models draw these finer than sheet 14, so it is brought down to
+    `dots` high with a small palette (settle keeps rare vivid colours, such as the green eye on Mesron's hat), then enlarged in whole steps."""
+    a = np.asarray(im.convert('RGB')).astype(int); r, g, b = a[..., 0], a[..., 1], a[..., 2]; solid = ~((np.minimum(r, b) - g > 60) & (np.abs(r - b) < 90))
+    ys, xs = np.nonzero(solid); p = np.dstack([a, solid * 255]).astype('uint8')[ys.min():ys.max() + 1, xs.min():xs.max() + 1]; q = shrink(p, dots / max(p.shape[:2])); settle({0: q}, 40)
+    W = Image.new('RGBA', (dots, dots)); i = Image.fromarray(q); W.paste(i, ((dots - i.width) // 2, dots - i.height)); return W.resize((dots * up, dots * up), Image.NEAREST)
 def square(p):
     w, h = p.size; s = min(w, h); return p.crop(((w - s) // 2, 0, (w - s) // 2 + s, s)).resize((SIDE, SIDE), Image.LANCZOS) # keep the top: hats matter more than chests
 def main(src):
@@ -71,6 +77,7 @@ def main(src):
         im = load(src, name)
         if im is None: continue
         if backdrop(im) > .3: # pixel art on magenta, like sheet 14: cut out, one scale for the whole sheet, no smoothing
+            if len(who) == 1: alone(im).save(f'{art}cast/{who[0]}.webp', lossless=True, method=6); faces.append(who[0]); print('pixel portrait', who[0]); continue
             sheets.SHEETS[name] = (cols, rows, who); got = cut(im, name); room = max(max(q.shape[:2]) for q in got.values())
             for i, q in got.items():
                 q = Image.fromarray(q); q = q.resize((round(q.width * SIDE / room), round(q.height * SIDE / room)), Image.NEAREST); W = Image.new('RGBA', (SIDE, SIDE)); W.paste(q, ((SIDE - q.width) // 2, SIDE - q.height)); W.save(f'{art}cast/{who[i]}.webp', lossless=True, method=6); faces.append(who[i]); print('pixel portrait', who[i])

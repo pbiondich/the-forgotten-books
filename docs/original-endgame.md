@@ -48,7 +48,7 @@ Each kind of transport has one place in memory, with its land. Parked ones wait 
 Hit points, food and gold are each **set to 200**, up or down. The bank is untouched. Lost: all magic, all weapons (you wake with one Dagger), Bread of Life, Rope and Hooks, and the transport you were riding. Each kind of armour has an even chance of being lost, or cut to one; nothing is worn or wielded. Keys, relics, rank, scores and story stay. Each opened castle or fortress chest has an even chance of being full again. You wake in Landor at one of (24,7) (29,23) (45,17) (55,47) (34,59) (11,49) (19,43) (39,38).
 
 ## The Great Fortress, T28 (`fortress.json`)
-60 x 50, entered at (28,48), in the Realm at x=57, y=6. Works like Redstone Castle.
+60 x 50, entered at (28,48), in the Realm at x=6, y=57. Works like Redstone Castle.
 - **Doors** need Ruby, Agate or Sapphire Keys. The Opal Key opens them all.
   - Ruby: the Eternal Flame's vault (29 to 31, 6 to 8), and the outer door to the king (16 to 18, 15 to 17).
   - Agate: the inner door to the king (16 to 18, 18 to 20), and Simon (42 to 44, 41 to 43).

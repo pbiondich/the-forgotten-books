@@ -34,7 +34,7 @@ function dress() {
   box.hidden = false; box.dataset.low = String(!!now?.low); box.dataset.tip = now?.id ?? 'ask'; const p = document.createElement('p'), row = document.createElement('div'); row.className = 'row';
   if (asking) { p.textContent = 'First time here? A few short tips can show you the controls, each when you need it.'; row.append(host.button('Show me', () => teach(host!), { cls: 'main', k: 'teachme' }), host.button('I know my way', finish, { k: 'noteach' })); }
   else { p.textContent = now!.say[handsNow()]; row.append(host.button('Got it', () => { learned(); watch(); }, { k: 'nexttip' }), host.button('No more tips', finish, { k: 'skiptips', cls: 'quiet' })); }
-  box.replaceChildren(p, row);
+  box.replaceChildren(p, row); if (asking && handsNow() === 'keys') (row.firstChild as HTMLElement).focus({ preventScroll: true }); // Enter or Space answers it
 }
 onHands(() => { if (now) draw(); });
 setInterval(() => watch(), 400); // some things come to pass without anyone doing anything

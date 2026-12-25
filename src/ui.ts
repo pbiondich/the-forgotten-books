@@ -102,7 +102,7 @@ function act(fn: () => void) {
   aftermath(wasTown, wasLand, wasFight);
 }
 function aftermath(wasTown: number | undefined, wasLand: number, wasFight: boolean) {
-  game.events.length = 0;
+  game.events.length = 0; giveBack();
   if (game.s.town?.id !== wasTown || game.s.land !== wasLand) { stop(); snap(); asking = null; for (const k of Object.keys(tween)) delete tween[k]; }
   if (!wasFight && game.s.fight) { stop(); target = 0; arming = false; asking = null; unhold(); clearCard(); }
   if (game.s.over === 'dead') { stop(); if (!fading) covered = 'dead'; }
@@ -191,6 +191,7 @@ function draw() {
   patch($('place'), place.map((n) => (typeof n === 'string' ? document.createTextNode(n) : n)));
   cover(); chart(); speech(); booth.draw();
   for (const id of ['view', 'side', 'deeds', 'bar', 'place']) $(id).inert = covered === 'title' || covered === 'dead' || !!finale; // a cover holds the keyboard, as every window does
+  $('game').inert = !!finale || menu.open || booth.open || parlour.open;
   if (key) (document.querySelector(`[data-k="${CSS.escape(key)}"]:not(:disabled)`) as HTMLElement | null)?.focus({ preventScroll: true });
   if (booth.open && !booth.el.contains(document.activeElement)) booth.el.querySelector<HTMLElement>('[data-k="b-leave"]')?.focus({ preventScroll: true }); // what was pressed can't be pressed again
   else if (at?.tagName === 'BUTTON' && (!at.isConnected || (at as HTMLButtonElement).disabled) && !covered && (document.activeElement === document.body || document.activeElement === at)) view.focus({ preventScroll: true }); // the button has gone with what it did
@@ -213,8 +214,8 @@ function deeds(): Node[] {
     if (q) out.push(button('Loot', loot, { key: 'L', cls: 'risk' }));
     if (game.ahead) out.push(button(game.ahead.label, reach, { key: 'O', cls: 'main', k: 'reach' }));
     out.push(...[0, 1, 3].filter((i) => s.hero.spells[i] && (s.town!.hostile || i === 3 || (hall() && game.targets(6).length))).map((i) => button(R.SPELLS[i], () => act(() => game.cast(i)), { note: String(s.hero.spells[i]) })));
-    if (!s.town.hostile && !hall() && !inCastle() && !game.townDef!.ruined && !usurper()) out.push(button('Leave town', walkOut, { k: 'leave', cls: 'aside' })); // seen only on a phone on its side, where the list is too long for it
-    out.push(button('Wait', () => act(() => game.wait()), { key: out.some((b) => (b as HTMLElement).classList.contains('main')) ? '' : 'Space' }));
+    if (!s.town.hostile && !hall() && !inCastle() && !game.townDef!.ruined && !usurper()) out.push(button('Leave town', walkOut, { key: 'E', k: 'leave', cls: 'aside' })); // seen only on a phone on its side, where the list is too long for it
+    out.push(button('Wait', () => act(() => game.wait()), { key: out.some((b) => (b as HTMLElement).classList.contains('main')) || (q && booth.serves(q)) ? '' : 'Space' }));
   } else if (game.horizon) out.push(button(`${s.riding === 2 ? 'Sail' : 'Fly'} on`, sail, { key: 'O', cls: 'main', k: 'sail' }));
   const ride = game.mount ? (game.mount === 2 ? 'Board' : 'Mount') : s.town || !s.riding || s.sea ? '' : s.riding === 2 ? (game.shore < 0 ? '' : 'Step ashore') : 'Dismount'; if (ride) out.push(button(ride, () => act(() => game.alight()), { key: 'E' }));
   const coat = game.spare; if (coat >= 0) out.push(button(`Put on ${R.ARMORS[coat]}`, () => act(() => game.equip('armor', coat)), { key: 'P', cls: out.some((b) => (b as HTMLElement).classList.contains('main')) ? '' : 'main', k: 'dress' }));
@@ -280,9 +281,9 @@ function lookParts(): [string, Kid[]][] {
 function herePanel(): Kid[] {
   const s = game.s, w = game.here, m = game.townDef!.map, c = h('canvas', { id: 'chart', cls: 'plan', width: m.w * 2, height: m.h * 2, role: 'img', 'aria-label': `Plan of the parts of ${game.townDef!.name} you have seen` });
   const pick = (q: Choice) => button(q.label, () => { talk = null; if (q.walk) { tab = 'map'; walkTo(...q.walk, faceIt); draw(); } else if (q.go) act(() => q.go!(game)); }, { note: q.note, off: q.off, cls: q.main ? 'main' : '' });
-  if (s.town!.hostile && !w?.brave) return [h('h2', {}, 'The guards are after you'), h('p', {}, 'They give up once you are out of sight outside, though they will not forget you at once.'), h('div', { cls: 'row' }, button('Run for the door', walkOut, { cls: 'main' }))];
-  if (!w) return [h('h2', {}, game.townDef!.name), h('div', { cls: 'row' }, button('Leave', walkOut))];
-  return [w.who ? face(w.who, w.text, w.title) : h('h2', {}, w.title), w.who ? null : h('p', {}, w.text), h('div', { cls: 'row' }, ...w.choices.map(pick), button('Leave', walkOut)), w.chart ? c : null];
+  if (s.town!.hostile && !w?.brave) return [h('h2', {}, 'The guards are after you'), h('p', {}, 'They give up once you are out of sight outside, though they will not forget you at once.'), h('div', { cls: 'row' }, button('Run for the door', walkOut, { key: 'E', cls: 'main' }))];
+  if (!w) return [h('h2', {}, game.townDef!.name), h('div', { cls: 'row' }, button('Leave', walkOut, { key: 'E' }))];
+  return [w.who ? face(w.who, w.text, w.title) : h('h2', {}, w.title), w.who ? null : h('p', {}, w.text), h('div', { cls: 'row' }, ...w.choices.map(pick), button('Leave', walkOut, { key: 'E' })), w.chart ? c : null];
 }
 /** The shops of a town by what one wants of them: trade, care, talk and play. The number of each chooses it from the keyboard. */
 const KINDS = [2, 3, 1, 4, 6, 18, 5, 7, 10, 8, 9, 11]; let folded = false;
@@ -290,15 +291,15 @@ const directory = () => [...game.townDef!.shops].sort((a, b) => KINDS.indexOf(a.
 function shopRows(but?: Shop): Kid[] {
   const s = game.s, hero = s.hero, cap = R.hpCap(hero.rank), hurt = hero.rank < 4 && hero.hp < cap / 2, hungry = hero.food <= 40;
   const note = (q: Shop) => (q.type === 18 && hero.rank < 4 && hero.hp < cap ? `you are at ${hero.hp} of ${cap}` : q.type === 6 && hero.food < 100 ? `${hero.food} left` : q.type === 5 && hero.bank ? `${hero.bank.toLocaleString('en')} kept here` : s.town!.served[game.townDef!.shops.indexOf(q)] ? 'been today' : '');
-  return [h('div', { cls: 'shops' }, ...directory().map((q, i) => (q === but ? null : button(h('span', {}, TRADE[q.type], note(q) ? h('small', {}, note(q)) : null), () => walkToShop(q), { k: 'to' + q.name, key: i < 9 ? String(i + 1) : '', cls: !but && (hurt ? q.type === 18 : hungry && q.type === 6) ? 'main' : '' })))), h('div', { cls: 'row apart' }, button('Leave town', walkOut, { cls: 'away' }))];
+  return [h('div', { cls: 'shops' }, ...directory().map((q, i) => (q === but ? null : button(h('span', {}, TRADE[q.type], note(q) ? h('small', {}, note(q)) : null), () => walkToShop(q), { k: 'to' + q.name, key: i < 9 ? String(i + 1) : '', cls: !but && (hurt ? q.type === 18 : hungry && q.type === 6) ? 'main' : '' })))), h('div', { cls: 'row apart' }, button('Leave town', walkOut, { key: 'E', cls: 'away' }))];
 }
 function mapPanel(): Kid[] {
   const s = game.s, c = h('canvas', { id: 'chart', width: 600, height: 600, title: 'Open the map', on: () => openMenu('map'), role: 'img', 'aria-label': `Chart of the parts of ${LANDS[s.land].name.replace('The', 'the')} you have seen` });
-  if (s.town && game.townDef!.ruined) return [h('h2', {}, game.townDef!.name), h('p', {}, 'Mantor has been here. The shops are open to the sky, and nobody is left to bury the dead.'), h('div', { cls: 'row' }, button('Leave', walkOut, { cls: 'main' }))];
+  if (s.town && game.townDef!.ruined) return [h('h2', {}, game.townDef!.name), h('p', {}, 'Mantor has been here. The shops are open to the sky, and nobody is left to bury the dead.'), h('div', { cls: 'row' }, button('Leave', walkOut, { key: 'E', cls: 'main' }))];
   if (s.town) {
     const foe = usurper();
-    if (foe) return [face('mantor', 'Every guard in Seacrest does his bidding. One blow that reaches him, of any kind, will break the spell.', 'Mantor is here'), h('div', { cls: 'row' }, button('Go to Mantor', () => { walkTo(foe.x, foe.y + 1, () => { game.s.dir = 0; draw(); }); draw(); }, { cls: 'main' }), button('Leave town', walkOut))];
-    if (s.town.hostile) return [h('h2', {}, 'The guards are after you'), h('p', {}, 'Nobody here will trade with you now. The guards give up once you are out of the town, but it will be a while before they forget you.'), h('div', { cls: 'row' }, button('Run for the gate', walkOut, { cls: 'main' }))];
+    if (foe) return [face('mantor', 'Every guard in Seacrest does his bidding. One blow that reaches him, of any kind, will break the spell.', 'Mantor is here'), h('div', { cls: 'row' }, button('Go to Mantor', () => { walkTo(foe.x, foe.y + 1, () => { game.s.dir = 0; draw(); }); draw(); }, { cls: 'main' }), button('Leave town', walkOut, { key: 'E' }))];
+    if (s.town.hostile) return [h('h2', {}, 'The guards are after you'), h('p', {}, 'Nobody here will trade with you now. The guards give up once you are out of the town, but it will be a while before they forget you.'), h('div', { cls: 'row' }, button('Run for the gate', walkOut, { key: 'E', cls: 'main' }))];
     const def = game.townDef!, word = def.mod === 0 ? 'Prices here are ordinary.' : def.mod & 128 ? 'Things are cheaper here than elsewhere.' : 'Things cost more here than elsewhere.';
     const fold = button(`${def.name}, ${def.shops.length} shops`, () => { folded = !folded; draw(); }, { k: 'fold', cls: 'quiet fold' }); fold.setAttribute('aria-expanded', String(!folded)); fold.append(icon('more'));
     return [fold, h('div', { cls: 'task' }, h('h2', {}, def.name), h('p', {}, word)), h('div', { cls: folded ? 'folds folded' : 'folds' }, ...shopRows())];
@@ -320,8 +321,8 @@ function bust(who: Who, name = member(who).name): HTMLElement {
 }
 const face = (who: Who, line: string, name = member(who).name) => h('div', { cls: 'keeper' }, bust(who, name), h('div', {}, h('h2', {}, name), h('p', {}, line)));
 function castlePanel(): Kid[] {
-  const s = game.s, q = s.quest, hero = s.hero, r = game.room, plan = h('canvas', { id: 'chart', cls: 'plan', width: 240, height: 200, role: 'img', 'aria-label': 'Plan of Redstone Castle' }), bye = button('Leave castle', walkOut);
-  if (s.town!.hostile) return [h('h2', {}, 'The guards are after you'), h('p', {}, 'They give up once you leave the castle, and will not know you when you come back.'), h('div', { cls: 'row' }, button('Run for the gate', walkOut, { cls: 'main' })), plan];
+  const s = game.s, q = s.quest, hero = s.hero, r = game.room, plan = h('canvas', { id: 'chart', cls: 'plan', width: 240, height: 200, role: 'img', 'aria-label': 'Plan of Redstone Castle' }), bye = button('Leave castle', walkOut, { key: 'E' });
+  if (s.town!.hostile) return [h('h2', {}, 'The guards are after you'), h('p', {}, 'They give up once you leave the castle, and will not know you when you come back.'), h('div', { cls: 'row' }, button('Run for the gate', walkOut, { key: 'E', cls: 'main' })), plan];
   if (r === 'elfron') {
     if (!game.host) return [h('h2', {}, 'An empty room'), bye]; const l = game.lesson, says = (Q.LESSONS[q.lessons] && !s.town!.taught ? DATA.castle.elfron[Q.LESSONS[q.lessons].says] : DATA.castle.elfron[1]).split('\n')[0];
     return [face('elfron', `"${says}"`, 'Elfron the Beguiler'), h('div', { cls: 'row' }, l ? button('Learn to charm', () => act(() => game.learnCharm()), { cls: 'main', note: `${l.cost} gold, Charisma +${l.charisma}`, off: hero.gold < l.cost }) : null, bye), l && hero.gold < l.cost ? h('p', {}, `You have ${hero.gold} gold with you.`) : null];
@@ -344,9 +345,9 @@ function shopPanel(q: Shop): Kid[] {
   const s = game.s, hero = s.hero, mod = game.townDef!.mod, f = FACE[q.type] ?? 0;
   const head = (line: string) => h('div', { cls: 'keeper' }, game.keeper && bust(q.type === 9 ? 'mystic' : `keeper${f}` as Who, 'The shopkeeper'), h('div', {}, h('h2', {}, q.name), h('p', {}, line)));
   const away = () => [h('h3', {}, 'Elsewhere in town'), ...shopRows(q)]; // so nobody has to step back from a counter to see the way on
-  if (booth.serves(q)) return [head(`${TRADE[q.type]}. The keeper looks up as you come to the counter.`), h('div', { cls: 'row' }, button({ 1: 'Look at the magic', 2: 'Look at the weapons', 3: 'Look at the armour', 4: 'Ask about travel', 5: 'Speak to the banker', 6: 'Buy food', 18: 'See the healer' }[q.type] ?? 'Go in', () => booth.show(q), { cls: 'main', k: 'counter' })), ...away()];
+  if (booth.serves(q)) return [head(`${TRADE[q.type]}. The keeper looks up as you come to the counter.`), h('div', { cls: 'row' }, button({ 1: 'Look at the magic', 2: 'Look at the weapons', 3: 'Look at the armour', 4: 'Ask about travel', 5: 'Speak to the banker', 6: 'Buy food', 18: 'See the healer' }[q.type] ?? 'Go in', () => booth.show(q), { cls: 'main', k: 'counter', key: 'Space' })), ...away()];
   if (!game.keeper) return [head(`The counter is unattended. ${s.town!.tries[game.townDef!.shops.indexOf(q)]} tries left before someone clears it out.`), button('Loot', loot, { cls: 'warn', k: 'loot2' }), ...away()];
-  if (s.town!.hostile) return [head('"Get out! Guards!"'), h('div', { cls: 'row' }, button('Run for the gate', walkOut, { cls: 'main' }))];
+  if (s.town!.hostile) return [head('"Get out! Guards!"'), h('div', { cls: 'row' }, button('Run for the gate', walkOut, { key: 'E', cls: 'main' }))];
   return [head('"Which table will it be?"'), h('div', { cls: 'stack tables' }, ...GAMES.map((n, i) => (q.games! >> i & 1 ? button(h('span', {}, n, h('small', {}, TEASE[i])), () => sitDown(q, i), { k: 'table' + i, cls: q.games! & ((1 << i) - 1) ? '' : 'main' }) : null))), ...away()];
 }
 function blowsOf(w: number): [number, number] { const b = (game.s.hero.strength - (w ? 0 : 5)) * (Math.trunc(w / 3) + 2), k = terms(game.s).force, far = 2 * game.s.land; return [Math.round((Math.trunc(b / (5 + far)) + 1) * k), Math.round((Math.trunc(b / (2 + far)) + 1) * k)]; }
@@ -357,17 +358,17 @@ const softer = (a: number) => Math.round((1 - (game.s.hero.armor + 2) / (a + 2))
 // The original's dice make early fights twenty rounds long, so the hero can press on alone.
 let auto = 0; const LOW = 70;
 /** Where the hero stops to think: in a fight on the map, also when half of what he began with is gone. */
-let floor = LOW;
+let floor = LOW, lent: { s: State; back: number; took: number } | null = null;
 const pause = () => { clearInterval(auto); auto = 0; if (stage) stage.brisk = false; draw(); };
 function press() {
-  const s = game.s, foes = s.fight; clearInterval(auto); if (small()) return settle(); if (solid()) show().brisk = true;
+  const s = game.s, foes = s.fight; clearInterval(auto); if (small()) return settle(); floor = floorNow(); if (solid()) show().brisk = true;
   let turn = 0;
   // A few rounds are told as one exchange, more as the fight wears on, but a fall is always shown by itself.
   const next = () => {
     if (s !== game.s || s.fight !== foes || !foes || covered) { pause(); return; } if (stage?.fight && !stage.ready) return;
     const rounds = Math.min(foes.boss ? 3 : 6, [1, 1, 2, 3, 4][turn++] ?? turn), standing = foes.foes.filter((q) => q.hp > 0).length;
-    act(() => { for (let k = 0; k < rounds; k++) { game.attack(target); if (s.fight !== foes || s.hero.hp < LOW || foes.foes.filter((q) => q.hp > 0).length < standing) break; } game.events = condense(game.events); });
-    if (!s.fight || s.hero.hp < LOW) { const alone = !s.fight; pause(); if (stage) stage.brisk = alone; }
+    act(() => { for (let k = 0; k < rounds; k++) { game.attack(target); if (s.fight !== foes || s.hero.hp < floor || foes.foes.filter((q) => q.hp > 0).length < standing) break; } game.events = condense(game.events); });
+    if (!s.fight || s.hero.hp < floor) { const alone = !s.fight; pause(); if (stage) stage.brisk = alone; }
   };
   auto = window.setInterval(next, solid() ? 40 : 800); next();
 }
@@ -377,7 +378,9 @@ function settle() {
   const next = () => { if (s !== game.s || s.fight !== f || covered || !small()) { pause(); return; } act(() => { game.brawl(target, [1, 3, 6, 10][turn++] ?? 14, floor); game.events = condense(game.events); }); if (s.fight !== f || s.hero.hp < floor) pause(); };
   auto = window.setInterval(next, 560); next();
 }
-const floorNow = () => Math.max(LOW, Math.ceil(game.s.hero.hp / 2));
+/** Someone already below the mark stops when half of what is left has gone. */
+const weak = () => game.s.hero.hp <= LOW;
+const floorNow = () => { const half = Math.ceil(game.s.hero.hp / 2); return weak() ? half : small() ? Math.max(LOW, half) : LOW; };
 const hpOf = (hp: number, i: number) => stage?.foeHp(i, hp) ?? hp;
 /** While the end of a fight plays out. */
 function endPanel(): Kid[] { const o = stage!.outcome; return [h('h2', {}, o === 'won' ? 'Victory!' : o === 'dead' ? 'You fall' : 'You get away'), h('div', { cls: 'stack' }, button('Go on', () => show().hurry(), { cls: 'main', k: 'goon', key: 'Space' }))]; }
@@ -385,6 +388,9 @@ function endPanel(): Kid[] { const o = stage!.outcome; return [h('h2', {}, o ===
 function blow(fn: () => void) { if (fading) { stage?.hurry(); return; } if (stage?.fight && stage.fight === game.s.fight && !stage.ready) stage.hurry(); act(fn); }
 let arming = false;
 const change = (note: string) => { const b = button('Change weapon', () => { arming = !arming; draw(); }, { k: 'change', note }); b.setAttribute('aria-expanded', String(arming)); return b; };
+/** Take up the weapon this foe dreads, for this fight only. */
+const borrow = (w: number) => { const h = game.s.hero; if (h.weapon !== w) lent = { s: game.s, back: lent?.s === game.s ? lent.back : h.weapon, took: w }; arm(w); };
+function giveBack() { const l = lent, h = game.s.hero; if (!l || game.s.fight) return; lent = null; if (l.s === game.s && !game.s.over && h.weapon === l.took && h.weapons[l.back]) { h.weapon = l.back; game.say(`You take up your ${R.WEAPONS[l.back]} again.`, 'dim'); } }
 const arm = (w: number) => { arming = false; if (auto) pause(); blow(() => game.equip('weapon', w)); };
 function fightPanel(): Kid[] {
   const s = game.s, f = s.fight!, hero = s.hero, n = f.boss?.name ?? f.alias ?? R.monsterName(f.monster), o = f.offer;
@@ -394,16 +400,17 @@ function fightPanel(): Kid[] {
   const alive = f.foes.map((q, i) => ({ q, i })).filter(({ q }) => q.hp > 0); if (!alive.some(({ i }) => i === target)) target = alive[0]?.i ?? 0;
   const slight = small(), known = dreadKnown(s, f.monster), dread = DATA.monsters.weak[f.monster], pct = game.odds(f.monster), run = Math.round(100 * (1 - ((101 - Math.min(101, hero.agility)) / 102) * 0.5) ** alive.length);
   // the same two acts, words and keys in both kinds of fight; the gold one is what most people want there
-  const one = button('Attack', () => { if (auto) pause(); blow(() => game.attack(target)); }, { cls: slight ? '' : 'main', note: `${R.WEAPONS[hero.weapon]}, ${pct}% to hit`, key: 'F', k: 'one' }), out = button(auto ? 'Stop' : 'Fight it out', () => (auto ? pause() : press()), { cls: slight ? 'main' : '', key: 'G', k: 'auto', note: auto ? '' : `stops at ${slight ? floorNow() : LOW} hit points`, pressed: auto ? true : undefined }), spare = hero.weapons.map((c, i) => (c && i !== hero.weapon ? i : -1)).filter((i) => i >= 0);
+  const flee = weak() && !f.frozen && !f.boss && !auto; // too weak to press on without thinking, so the gold button gets away
+  const one = button('Attack', () => { if (auto) pause(); blow(() => game.attack(target)); }, { cls: slight || flee ? '' : 'main', note: `${R.WEAPONS[hero.weapon]}, ${pct}% to hit`, key: 'F', k: 'one' }), out = button(auto ? 'Stop' : 'Fight it out', () => (auto ? pause() : press()), { cls: slight && !flee ? 'main' : '', key: 'G', k: 'auto', note: auto ? '' : `stops at ${floorNow()} hit points`, pressed: auto ? true : undefined }), spare = hero.weapons.map((c, i) => (c && i !== hero.weapon ? i : -1)).filter((i) => i >= 0);
   return [h('h2', {}, alive.length > 1 ? `${alive.length} ${plural(n)}` : n),
     f.frozen ? h('p', {}, `Frozen in time for ${f.frozen} more turns.`) : null,
     h('div', { cls: 'foes' }, ...f.foes.map((q, i) => f.foes.length > 1 && hpOf(q.hp, i) <= 0 ? h('div', { cls: 'btn fallen' }, 'Fallen', h('div', { cls: 'bar' })) : /* a fallen foe keeps its row, so that nothing below it moves under a finger */ h(f.foes.length > 1 ? 'button' : 'div', f.foes.length > 1 ? { cls: 'btn', type: 'button', 'data-k': 'foe' + i, 'aria-pressed': String(i === target), 'aria-label': `Aim at ${n} ${i + 1}, ${hpOf(q.hp, i)} hit points`, on: () => { target = i; draw(); } } : { cls: 'foe' }, `${hpOf(q.hp, i)} hit points`, h('div', { cls: 'bar' }, h('i', { style: `width:${(100 * hpOf(q.hp, i)) / q.max}%` }))))),
     h('div', { cls: 'stack' },
       ...(slight ? [out, one] : [one, out]),
-      known && hero.weapons[dread] && hero.weapon !== dread ? button(`Switch to the ${R.WEAPONS[dread as 0]}`, () => arm(dread), { cls: 'dreaded', key: 'C', k: 'dread', note: f.frozen ? 'it dreads this' : 'it dreads this, takes your turn' }) : null,
+      known && hero.weapons[dread] && hero.weapon !== dread ? button(`Switch to the ${R.WEAPONS[dread as 0]}`, () => borrow(dread), { cls: 'dreaded', key: 'C', k: 'dread', note: f.frozen ? 'it dreads this' : 'it dreads this, takes your turn' }) : null,
       ...hero.spells.map((c, i) => (c ? button(R.SPELLS[i], () => blow(() => game.cast(i, target)), { note: `${c} left`, key: String(i + 1) }) : null)).filter(Boolean) as Node[],
       Q.holds(s.quest, Q.WAND) && s.quest.wand ? button('Wave the Wand', () => blow(() => game.waveWand()), { note: `+200 hit points, ${s.quest.wand} left`, key: 'Z', k: 'wand' }) : null,
-      button('Run', () => blow(() => game.flee()), { note: `${f.frozen ? 100 : run}% to escape`, key: 'R' })),
+      button('Run', () => blow(() => game.flee()), { cls: flee ? 'main' : '', note: `${f.frozen ? 100 : run}% to escape`, key: 'R' })),
     known && !hero.weapons[dread] ? h('p', { cls: 'fine' }, `It dreads the ${R.WEAPONS[dread as 0]}, but you carry none.`) : null,
     spare.length ? h('div', { cls: 'stack change' }, change(f.frozen ? 'while they stand frozen' : 'takes your turn')) : null,
     spare.length && arming ? h('ul', { cls: 'racks' }, ...spare.map((i) => h('li', {}, button(h('span', {}, R.WEAPONS[i], h('small', {}, `${blows(i)} a blow${known && dread === i ? '. It dreads this' : ''}`)), () => arm(i), { k: 'arm' + i, cls: known && dread === i ? 'dreaded' : '', note: 'Take up' })))) : null];
@@ -466,7 +473,7 @@ function visit(v: Visit) { save(); begin(guest(), null, '', v.name); act(() => {
 function goHome() { const own = kept_('auto'); if (own) begin(structuredClone(own.state)); else toTitle(); }
 function toTitle() { save(); saved = visiting ? load() : structuredClone(game.s); visiting = null; started = false; covered = 'title'; naming = false; stop(); pause(); stopTeaching(); draw(); }
 const HANDS: [string, string, string][] = [['Walk', 'Arrow keys or WASD, or click', 'Left stick or cross'], ['Do what the gold button says', 'Space or Enter', 'A'], ['Open or take what is in front of you', 'O', 'A'], ['Choose a shop in a town', '1 to 9', 'A, then choose'], ['Wait a moment', 'Space, when nothing is gold', 'B'],
-  ['Attack once', 'F', 'Choose it with A'], ['Fight it out, or stop', 'G', 'X'], ['Cast a spell', '1 to 4', 'Choose it with A'], ['Wave the Wand', 'Z', 'Choose it with A'], ['Take up the weapon it dreads', 'C', 'Choose it with A'], ['Talk to a stranger, or run', 'T, R', 'Choose it with A'],
+  ['Attack once', 'F', 'Choose it with A'], ['Fight it out, or stop', 'G', 'X'], ['Cast a spell', '1 to 4', 'Choose it with A'], ['Wave the Wand', 'Z', 'Choose it with A'], ['Take up the weapon it dreads', 'C', 'Choose it with A'], ['Leave a town or castle', 'E', 'Choose it with A'], ['Talk to a stranger, or run', 'T, R', 'Choose it with A'],
   ['Mount, board or step off; climb below ground', 'E', 'Right shoulder, then A'], ['Put on armour', 'P', 'A'], ['Take from an untended counter', 'L', 'Right shoulder, then A'], ['Look for traps below ground', 'X', 'Right shoulder, then A'], ['Carry on a journey', 'J', 'Right shoulder, then A'],
   ['Map', 'M', 'Y'], ['Journal', 'Q', 'Y, then right shoulder'], ['Satchel', 'I', 'Left shoulder'], ['Menu, or one step back', 'Esc', 'Start, or B'], ['Settings', 'V', 'Start'], ['Sound on or off', 'N', 'In Settings'], ['This page', '?', 'Start']];
 /** The page that explains the game. */
@@ -1005,12 +1012,12 @@ const TOLL: Record<FinaleCue, () => void> = {
 let risen: { to: number; gains: string } | null = null;
 function raising() {
   const r = risen!, over = () => { finale = null; draw(); view.focus({ preventScroll: true }); }; risen = null; stop(); draw(); if (finale) return;
-  try { finale = rise(r.to, R.RANKS[r.to], r.gains, { name: game.s.hero.name, calm, cue: (c) => (c === 'fanfare' ? sound.sting('promotion') : TOLL[c]()), done: over, pics: { hero: cutout('mesron', 9, art.hero), mesron: cutout('mesron', 82) } }); } catch { over(); }
+  try { finale = rise(r.to, R.RANKS[r.to], r.gains, { name: game.s.hero.name, calm, cue: (c) => (c === 'fanfare' ? sound.sting('promotion') : TOLL[c]()), done: over, pics: { hero: cutout('mesron', 9, art.hero), mesron: cutout('mesron', 82) } }); draw(); } catch { over(); }
 }
 let landfall = -1e9;
 /** The start of a new game: src/prologue.ts. The four tips wait until it is over. */
 function opening() {
-  const over = () => { finale = null; landfall = performance.now(); curtain = -1e9; draw(); view.focus({ preventScroll: true }); if (!prefs.taught) teach(coach, true); };
+  const over = () => { finale = null; landfall = performance.now(); curtain = -1e9; newest = ''; draw(); view.focus({ preventScroll: true }); if (!prefs.taught) teach(coach, true); };
   stop(); if (finale) return; try { finale = new Prologue({ name: game.s.hero.name, calm, cue: (c) => TOLL[c](), done: over, record: [], pics: { back: cutout('mesron', 14, art.hero), mesron: cutout('mesron', 82) } }); draw(); } catch { finale = null; over(); }
 }
 /** A character's figure cut out on its own, tinted if there is no picture of them yet. */
@@ -1028,7 +1035,7 @@ const den: DungeonPage = new DungeonPage({ game: () => game, act, draw, calm, pe
 // ---- input ---------------------------------------------------------------------------------
 /** On a phone the newest lines lie over the picture, just above the buttons, and fade once they have been read. */
 let newest = '', fades = 0;
-function freshen() { const l = $('log'), t = l.firstChild?.textContent ?? ''; if (t === newest) return; newest = t; $('last').dataset.read = 'no'; clearTimeout(fades); fades = window.setTimeout(() => { $('last').dataset.read = 'yes'; }, 5000 + t.length * 30); }
+function freshen() { const l = $('log'), t = l.firstChild?.textContent ?? ''; if (t === newest) return; newest = t; $('last').dataset.read = 'no'; clearTimeout(fades); const long = 5000 + t.length * 30, old = () => { if (innerWidth <= 820 && !$('last').offsetParent) fades = window.setTimeout(old, long); /* nobody can have read it yet */ else $('last').dataset.read = 'yes'; }; fades = window.setTimeout(old, long); }
 for (const id of ['deeds', 'bar']) new ResizeObserver(() => document.body.style.setProperty('--' + id, `${$(id).offsetHeight}px`)).observe($(id));
 const lean = (d: number) => { if (d >= 0) { path = []; after = null; pending = null; journey = null; } if (game.s.delve) { if (d >= 0) den.key(['ArrowUp', 'ArrowRight', 'ArrowDown', 'ArrowLeft'][d], d, false); else den.lift(undefined); } else held = d; };
 thumb(view, { may: () => prefs.stick && started && !covered && !talk && !fading && !voyage && !game.s.fight && !finale, hold: lean, tap });
@@ -1075,9 +1082,9 @@ addEventListener('keydown', (e) => {
   if ((k === ' ' || k === 'Enter') && !fading && gold()) { e.preventDefault(); if (!e.repeat) gold()!.click(); return; }
   if (s.fight) {
     const f = s.fight; if (f.offer) return;
-    if (k === 'f') { if (auto) pause(); blow(() => game.attack(target)); } else if (k === 'g' && !f.stranger) { if (!e.repeat) (auto ? pause() : press()); } else if (k === 'r') blow(() => game.flee()); else if (k === 'c' && !f.stranger && dreadKnown(s, f.monster) && s.hero.weapons[DATA.monsters.weak[f.monster]]) arm(DATA.monsters.weak[f.monster]); else if (k === 't') blow(() => game.talk()); else if (k === 'z' && !f.stranger && Q.holds(s.quest, Q.WAND) && s.quest.wand) blow(() => game.waveWand()); else if ('1234'.includes(k) && !f.stranger) blow(() => game.cast(+k - 1, target)); else return; e.preventDefault(); return;
+    if (k === 'f') { if (auto) pause(); blow(() => game.attack(target)); } else if (k === 'g' && !f.stranger) { if (!e.repeat) (auto ? pause() : press()); } else if (k === 'r') blow(() => game.flee()); else if (k === 'c' && !f.stranger && dreadKnown(s, f.monster) && s.hero.weapons[DATA.monsters.weak[f.monster]]) borrow(DATA.monsters.weak[f.monster]); else if (k === 't') blow(() => game.talk()); else if (k === 'z' && !f.stranger && Q.holds(s.quest, Q.WAND) && s.quest.wand) blow(() => game.waveWand()); else if ('1234'.includes(k) && !f.stranger) blow(() => game.cast(+k - 1, target)); else return; e.preventDefault(); return;
   }
-  if (k === 'f' && s.town) strike(); else if (k === 'l' && game.shop) loot(); else if (k === 'o' && game.ahead) reach(); else if (k === 'o' && game.horizon) sail(); else if (k === ' ') act(() => game.wait()); else if (k === 'e') act(() => game.alight()); else if (k === 'p' && game.spare >= 0) act(() => game.equip('armor', game.spare)); else if (k === 'j' && journey) travel(journey); else if ('1234'.includes(k) && s.town?.hostile) act(() => game.cast(+k - 1)); else if (k > '0' && k <= '9' && k.length === 1 && s.town && !s.town.hostile && directory()[+k - 1]) walkToShop(directory()[+k - 1]); else return;
+  if (k === 'f' && s.town) strike(); else if (k === 'l' && game.shop) loot(); else if (k === 'o' && game.ahead) reach(); else if (k === 'o' && game.horizon) sail(); else if (k === ' ') act(() => game.wait()); else if (k === 'e') { if (!s.town || game.mount) act(() => game.alight()); else if (!e.repeat) walkOut(); } else if (k === 'p' && game.spare >= 0) act(() => game.equip('armor', game.spare)); else if (k === 'j' && journey) travel(journey); else if ('1234'.includes(k) && s.town?.hostile) act(() => game.cast(+k - 1)); else if (k > '0' && k <= '9' && k.length === 1 && s.town && !s.town.hostile && directory()[+k - 1]) walkToShop(directory()[+k - 1]); else return;
   e.preventDefault();
 });
 addEventListener('keyup', (e) => { const k = e.key.length === 1 ? e.key.toLowerCase() : e.key; if (KEYS[k] === held) held = -1; if (k in KEYS) den.lift(KEYS[k]); });

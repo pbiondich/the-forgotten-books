@@ -38,16 +38,18 @@ export class DungeonPage {
   private do(fn: (g: Game) => void) { if (this.solid?.moving) return; this.p.act(() => fn(this.p.game())); }
   private walk(dir: number) { const g = this.p.game(); if (dir === 0) { const t = D.inSight(g, 1); if (t) { this.pause(); this.held = -1; this.do(D.strike); } else this.do((q) => { D.forward(q); }); } else { const by = dir === 1 ? 1 : dir === 3 ? -1 : 2; if (!this.solid?.moving) this.p.act(() => D.turn(g, by)); } }
   pause() { clearInterval(this.auto); this.auto = 0; }
+  /** Someone already below the mark stops when half of what is left has gone. */
+  private floor() { const hp = this.p.game().s.hero.hp; return hp <= LOW ? Math.ceil(hp / 2) : LOW; }
   private press() {
-    const g = this.p.game(), t = D.inSight(g); if (!t) return; this.pause(); const mob = t.m;
-    const blow = () => { const s = g.s; if (this.p.game() !== g || !s.delve || s.over || D.inSight(g)?.m !== mob || s.hero.hp < LOW) { this.pause(); this.p.draw(); return; } this.p.act(() => D.strike(g)); if (s.hero.hp < LOW || !s.delve || D.inSight(g)?.m !== mob) { this.pause(); this.p.draw(); } };
+    const g = this.p.game(), t = D.inSight(g); if (!t) return; this.pause(); const mob = t.m, floor = this.floor();
+    const blow = () => { const s = g.s; if (this.p.game() !== g || !s.delve || s.over || D.inSight(g)?.m !== mob || s.hero.hp < floor) { this.pause(); this.p.draw(); return; } this.p.act(() => D.strike(g)); if (s.hero.hp < floor || !s.delve || D.inSight(g)?.m !== mob) { this.pause(); this.p.draw(); } };
     this.auto = window.setInterval(blow, 300); blow();
   }
   deeds(): Node[] {
     const { button } = this.p, g = this.p.game(), s = g.s, d = s.delve!, t = D.inSight(g), up = D.climbs(g), loot = D.treasure(g), out: Node[] = [];
     out.push(button('◀\uFE0E', () => this.walk(3), { k: 'left', cls: 'way' }), button('▲\uFE0E', () => this.walk(0), { k: 'ahead', cls: 'way' }), button('▶\uFE0E', () => this.walk(1), { k: 'right', cls: 'way' })); for (const [i, n] of ['Turn left', 'Go forward', 'Turn right'].entries()) (out[i] as HTMLElement).setAttribute('aria-label', n);
     if (loot) out.push(button(`Open the ${loot === D.CHEST ? 'chest' : loot === D.COFFIN ? 'coffin' : 'urn'}`, () => this.do(D.open), { key: 'O', cls: 'main', k: 'open' }));
-    if (t) out.push(button('Attack', () => this.do(D.strike), { key: 'F', cls: 'main', k: 'strike' }), button(this.auto ? 'Stop' : 'Fight it out', () => (this.auto ? (this.pause(), this.p.draw()) : this.press()), { key: 'G', k: 'auto', pressed: this.auto ? true : undefined }));
+    if (t) out.push(button('Attack', () => this.do(D.strike), { key: 'F', cls: 'main', k: 'strike' }), button(this.auto ? 'Stop' : 'Fight it out', () => (this.auto ? (this.pause(), this.p.draw()) : this.press()), { key: 'G', k: 'auto', note: this.auto ? '' : `stops at ${this.floor()} hit points`, pressed: this.auto ? true : undefined }));
     if (up) out.push(button(up === 'jump' ? 'Jump down the pit' : up === 'down' ? 'Climb down' : !d.level && D.cellAt(d, d.x, d.y) === D.UP ? 'Climb out' : 'Climb up', () => this.do(D.climb), { key: 'E', k: 'climb', cls: t || loot ? '' : 'main' }));
     if (!t) out.push(button('Look for traps', () => this.do(D.examine), { key: 'X', k: 'examine' }));
     s.hero.spells.forEach((n, i) => { if (n && (i > 1 ? D.mobsHere(d).length : D.inSight(g, 4))) out.push(button(R.SPELLS[i], () => this.do((q) => D.cast(q, i)), { note: String(n), key: String(i + 1) })); });

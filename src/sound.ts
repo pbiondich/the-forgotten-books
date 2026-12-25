@@ -23,18 +23,18 @@ export type Stray = 'birds' | 'gulls' | 'owls' | 'wolves' | 'crows' | 'drips' | 
 export type Air = Partial<Record<Bed | Stray, number>>;
 /** Every one-off sound, with how loud it sits. */
 const FX = {
-  tap: 0.1, open: 0.14, close: 0.14, page: 0.22, coin: 0.26, coins: 0.34, deny: 0.16, equip: 0.4, eat: 0.4, card: 0.36, roll: 0.36, drink: 0.34,
+  tap: 0.2, open: 0.24, close: 0.24, page: 0.22, coin: 0.26, coins: 0.34, deny: 0.16, equip: 0.4, eat: 0.4, card: 0.36, roll: 0.36, drink: 0.34,
   door: 0.55, gate: 0.6, locked: 0.4, chest: 0.5, trap: 0.6, stairs: 0.5, prize: 0.4, heal: 0.4,
-  swing: 0.34, 'swing.heavy': 0.42, 'swing.thrust': 0.3, bow: 0.42, 'hit.blade': 0.62, 'hit.blunt': 0.68, 'hit.arrow': 0.55, 'hit.armor': 0.5, crit: 0.8, miss: 0.3, block: 0.44, hurt: 0.6, fall: 0.6, dust: 0.34, meet: 0.7, alarm: 0.5,
-  'missile.cast': 0.4, 'missile.hit': 0.55, 'fire.cast': 0.5, 'fire.hit': 0.8, sonic: 0.6, 'time.stop': 0.55, 'time.go': 0.4, fizzle: 0.36, ward: 0.44, curse: 0.56, vanish: 0.4, creak: 0.3, 'cry.growl': 0.4, 'cry.roar': 0.45, 'cry.hiss': 0.34, 'cry.buzz': 0.3, 'cry.shriek': 0.34, 'cry.moan': 0.4, 'cry.squelch': 0.4, 'cry.click': 0.34, 'cry.shout': 0.4, 'cry.splash': 0.5,
+  swing: 0.42, 'swing.heavy': 0.42, 'swing.thrust': 0.42, bow: 0.6, 'hit.blade': 0.85, 'hit.blunt': 0.68, 'hit.arrow': 0.74, 'hit.armor': 0.74, crit: 0.8, miss: 0.3, block: 0.44, hurt: 0.7, fall: 0.6, dust: 0.34, meet: 0.7, alarm: 0.5,
+  'missile.cast': 0.32, 'missile.hit': 0.55, 'fire.cast': 0.5, 'fire.hit': 0.8, sonic: 0.48, 'time.stop': 0.55, 'time.go': 0.4, fizzle: 0.36, ward: 0.44, curse: 0.56, vanish: 0.32, creak: 0.3, 'cry.growl': 0.4, 'cry.roar': 0.45, 'cry.hiss': 0.34, 'cry.buzz': 0.3, 'cry.shriek': 0.34, 'cry.moan': 0.4, 'cry.squelch': 0.4, 'cry.click': 0.6, 'cry.shout': 0.4, 'cry.splash': 0.5,
 } as const;
 export type Fx = keyof typeof FX;
-const STEP: Record<Ground, number> = { grass: 0.2, forest: 0.22, sand: 0.2, stone: 0.2, wood: 0.22, mud: 0.24, rock: 0.24, carpet: 0.2, water: 0.22, hoof: 0.3, wing: 0.3 };
-const BEDS: Record<Bed, number> = { sea: 0.85, rain: 0.62, wind: 0.6, leaves: 0.36, night: 0.42, fire: 0.5, cave: 0.7, crowd: 0.42, marsh: 0.5, magic: 0.36 };
+const STEP: Record<Ground, number> = { grass: 0.36, forest: 0.38, sand: 0.32, stone: 0.4, wood: 0.38, mud: 0.24, rock: 0.4, carpet: 0.32, water: 0.18, hoof: 0.42, wing: 0.3 };
+const BEDS: Record<Bed, number> = { sea: 0.6, rain: 0.5, wind: 0.6, leaves: 0.36, night: 0.42, fire: 0.5, cave: 0.7, crowd: 0.42, marsh: 0.5, magic: 0.36 };
 /** [sounds, seconds between them when at their liveliest, loudness, echo] */
 const STRAYS: Record<Stray, [string[], number, number, number]> = {
-  birds: [['bird.a', 'bird.b', 'bird.c', 'bird.d'], 3, 0.085, 0.25], gulls: [['gull'], 11, 0.09, 0.25], owls: [['owl'], 17, 0.1, 0.5], wolves: [['wolf'], 45, 0.09, 0.8], crows: [['crow'], 14, 0.09, 0.3], drips: [['drip'], 2.4, 0.2, 1.1],
-  thunder: [['thunder', 'thunder.far', 'thunder.far'], 20, 0.62, 0.3], bells: [['toll'], 24, 0.16, 0.8], anvil: [['anvil'], 9, 0.06, 0.5], creaks: [['creak'], 19, 0.14, 0.7],
+  birds: [['bird.a', 'bird.b', 'bird.c', 'bird.d'], 3, 0.085, 0.25], gulls: [['gull'], 11, 0.09, 0.25], owls: [['owl'], 17, 0.1, 0.5], wolves: [['wolf'], 45, 0.09, 0.8], crows: [['crow'], 14, 0.16, 0.3], drips: [['drip'], 2.4, 0.2, 1.1],
+  thunder: [['thunder', 'thunder.far', 'thunder.far'], 20, 0.62, 0.3], bells: [['toll'], 24, 0.16, 0.8], anvil: [['anvil'], 9, 0.13, 0.5], creaks: [['creak'], 19, 0.14, 0.7],
 };
 const MANY: Record<string, number> = {}; const versions = (n: string) => (MANY[n] ??= /^step/.test(n) ? 4 : /^(hit|swing|bird|cry|miss|hurt|coin|drip|crow|gull|chatter|block|thunder|creak|card|tap)/.test(n) ? 3 : 1);
 /** What each of the game's 43 creatures sounds like, by its number. */

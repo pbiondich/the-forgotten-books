@@ -30,11 +30,13 @@ export class Bot {
     for (const i of s.quest.has) if (i !== Q.GOLD) this.mark(`has ${Q.ITEMS[i].name}`); if (s.quest.stage) this.mark(`stage ${s.quest.stage}`); if (s.town) this.mark(`in ${g.townDef!.name}`); if (s.delve) this.mark(`dungeon ${s.delve.id} level ${s.delve.level + 1}`); if (s.hero.rope) this.mark('rope');
     const key = `${s.x},${s.y},${s.town?.id},${s.hero.hp},${s.hero.gold},${s.hero.food},${s.fight?.foes.map((f) => f.hp)},${s.delve?.x},${s.delve?.y},${s.delve?.dir},${s.delve?.level},${s.quest.has.length},${s.quest.bread},${s.town?.people.map((p) => p.hp + p.x)}`;
     if (key === this.lastKey) { if (++this.stuck > 60) { this.done = `stuck: ${this.where()} ${this.errand?.why ?? ''}; last said "${s.log.at(-1)?.t}"`; return false; } } else this.stuck = 0; this.lastKey = key;
-    if (s.over) { this.deaths++; this.note(`died (${s.log.at(-2)?.t})`); this.errand = null; if (g.second) g.retry(); else g.resurrect(!(s.land && Q.goal(s.quest, 1).land === 0)); this.secs += 15; return true; }
+    if (s.over) { this.fell(); if (g.second) g.retry(); else g.resurrect(!(s.land && Q.goal(s.quest, 1).land === 0)); this.secs += 15; return true; }
     if (g.spare >= 0) { g.equip('armor', g.spare); return true; } // the button by the picture says so
     if (s.fight) this.fight(); else if (s.delve) this.delve(); else if (s.town) this.town(); else this.road();
     for (const e of g.events) if (e.e === 'scene') this.spend('scene'); return true;
   }
+  /** Take in a death, and think again about what to do. The page calls this too, where the button on the page brings the hero back. */
+  fell() { const s = this.g.s; this.deaths++; this.note(`died (${s.log.at(-2)?.t})`); this.errand = null; this.path = []; }
   where() { const s = this.g.s; return s.delve ? `dungeon ${s.delve.id} L${s.delve.level + 1} ${s.delve.x},${s.delve.y}` : `${this.g.townDef?.name ?? W.LANDS[s.land].name} ${s.x},${s.y}`; }
   note(t: string) { this.notes.push(`${Math.round(this.secs / 60)}m day ${this.g.s.hero.day} ${this.where()}: ${t}`); }
 

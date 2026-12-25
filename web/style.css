@@ -348,3 +348,4 @@ button { font: inherit; color: inherit; }
 @media (max-height: 480px) and (min-width: 560px) { .cz-mine { grid-area: 1 / 2; } .cz-felt > .cz-mine.two { --cw: min(7.500cqw, 38cqh); gap: 4px; } .two .cz-sum { flex-wrap: wrap; justify-content: center; gap: 2px 6px; } .cz-rail[data-playing="true"] .cz-chips, .cz-rail[data-playing="true"] .cz-small { display: none; } }
 /* A weapon the creature is known to dread */
 .btn.dreaded { border-color: var(--gilt); } .btn.dreaded small { color: var(--gilt); }
+.btn.main[aria-pressed="true"] { color: #2a1606; }

@@ -81,11 +81,12 @@ button { font: inherit; color: inherit; }
 #cover.title { --top: env(safe-area-inset-top, 0px); container-type: size; display: block; padding: 0; overflow: hidden; background: linear-gradient(#262c46, #0a0812 60%); }
 #cover picture { position: absolute; top: var(--top); left: 50%; transform: translateX(-50.5%); width: max(101cqw, (100cqh - var(--top)) * 16 / 9); aspect-ratio: 16 / 9; }
 #cover picture img { display: block; width: 100%; height: 100%; }
-#cover picture::after { content: ""; position: absolute; left: 50%; top: 26%; width: 44%; aspect-ratio: 1.7; transform: translate(-50%, -50%); background: radial-gradient(closest-side, #ffe7a06b, #ffcf5c26 46%, #0000); mix-blend-mode: screen; animation: glow 4.5s ease-in-out infinite alternate; }
+#cover picture::after { content: ""; position: absolute; left: 50%; top: 31%; width: 44%; aspect-ratio: 1.7; transform: translate(-50%, -50%); background: radial-gradient(closest-side, #ffe7a06b, #ffcf5c26 46%, #0000); mix-blend-mode: screen; animation: glow 4.5s ease-in-out infinite alternate; }
 @keyframes glow { from { opacity: .1; } to { opacity: 1; } }
 #cover.title .sheet { position: absolute; inset: auto 0 0; width: auto; padding: 84px 16px calc(28px + env(safe-area-inset-bottom)); background: linear-gradient(#07050d00, #07050db3 62%, #07050de6); }
 #cover.title .btn { min-height: 52px; padding: 8px 24px; font-size: clamp(19px, 2.5cqh, 25px); } #cover.title .btn:not(.main) { background: linear-gradient(#352b66f2, #1f1942f2); }
-@media (max-aspect-ratio: 9/10) { #cover picture { width: 100cqw; aspect-ratio: 2 / 3; } #cover picture::after { left: 52%; top: 25%; width: 84%; } }
+@media (max-aspect-ratio: 9/10) { #cover picture { width: 100cqw; aspect-ratio: 2 / 3; } #cover picture::after { left: 51%; top: 29%; width: 84%; } }
+@media (min-aspect-ratio: 2/3) and (max-aspect-ratio: 9/10) { #cover.title .speaker { top: auto; bottom: calc(16px + env(safe-area-inset-bottom)); } }
 @media (max-aspect-ratio: 2/3) { #cover picture { --fade: linear-gradient(#0000, #000 3.5%, #000 78%, #0000); width: 106cqw; -webkit-mask-image: var(--fade); mask-image: var(--fade); }
   #cover.title .sheet { padding-bottom: calc(env(safe-area-inset-bottom) + max(28px, (100cqh - var(--top) - 159cqw) * .5)); } }
 @media (max-height: 420px) and (min-aspect-ratio: 9/10) { #cover.title .sheet { padding: 30px 20px calc(14px + env(safe-area-inset-bottom)); background: none; justify-items: end; } #cover.title .btn { min-height: 44px; padding: 6px 16px; font-size: 17px; } }

@@ -9,22 +9,22 @@ import { inside, tileAt, type Door, type Grid } from './world.ts';
 /** What can change inside: doors opened, chests emptied, the Orb, and how far Mesron has appeared. */
 export interface Rooms { grid: Grid; doors: Door[]; open: readonly number[]; chests: readonly number[]; orb: boolean; vision: number; mage: { img: HTMLCanvasElement; t: number } }
 
-const H = 0.86, THICK = 0.62, SINK = 0.62, FINE = 6, EDGE = 2; // wall height and thickness, how far near walls sink, light dots per tile, margin round the light map
+const H = 0.72, THICK = 0.62, FINE = 6, EDGE = 2; // wall height (one height for all, low enough to see over) and thickness, light dots per tile, margin round the light map
 const within = (t: number, ...r: [number, number][]) => r.some(([a, b]) => t >= a && t <= b);
 const wall = (t: number) => t <= 13, table = (t: number) => within(t, [15, 17], [20, 30]), desk = (t: number) => within(t, [41, 50]), hedge = (t: number) => within(t, [62, 65], [68, 71]), door = (t: number) => within(t, [51, 55]);
 type Floor = 'flag' | 'red' | 'grass' | 'star';
 const floorOf = (t: number): Floor | null => (within(t, [96, 112]) ? 'flag' : within(t, [113, 118]) ? 'red' : within(t, [119, 123], [141, 149]) ? 'grass' : within(t, [160, 172]) ? 'star' : null);
 
 type Stuff = Floor | 'brick' | 'cap' | 'wood' | 'stone' | 'paint' | 'rug';
-export interface Pile { p: number[]; n: number[]; u: number[]; c: number[]; b: number[] }
+export interface Pile { p: number[]; n: number[]; u: number[]; c: number[] }
 const tints = new Map<number, [number, number, number]>(), tint = (hex: number) => { let t = tints.get(hex); if (!t) { const c = new T.Color(hex); tints.set(hex, (t = [c.r, c.g, c.b])); } return t; };
-/** Gathers faces by material. `base` is the middle of the square a face belongs to, and whether it may sink out of the way. */
+/** Gathers faces by material. */
 export class Works<M extends string = Stuff> {
-  piles = new Map<M, Pile>(); base: V = [0, 0, 0];
+  piles = new Map<M, Pile>();
   face(m: M, pts: V[], n: V, uv: [number, number][], color = 0xffffff) {
-    let o = this.piles.get(m); if (!o) this.piles.set(m, (o = { p: [], n: [], u: [], c: [], b: [] })); const [a, b, c] = pts, t = tint(color);
+    let o = this.piles.get(m); if (!o) this.piles.set(m, (o = { p: [], n: [], u: [], c: [] })); const [a, b, c] = pts, t = tint(color);
     const ok = ((b[1] - a[1]) * (c[2] - a[2]) - (b[2] - a[2]) * (c[1] - a[1])) * n[0] + ((b[2] - a[2]) * (c[0] - a[0]) - (b[0] - a[0]) * (c[2] - a[2])) * n[1] + ((b[0] - a[0]) * (c[1] - a[1]) - (b[1] - a[1]) * (c[0] - a[0])) * n[2] > 0;
-    for (let i = 1; i + 1 < pts.length; i++) for (const k of ok ? [0, i, i + 1] : [0, i + 1, i]) { o.p.push(...pts[k]); o.n.push(...n); o.u.push(...uv[k]); o.c.push(...t); o.b.push(...this.base); }
+    for (let i = 1; i + 1 < pts.length; i++) for (const k of ok ? [0, i, i + 1] : [0, i + 1, i]) { o.p.push(...pts[k]); o.n.push(...n); o.u.push(...uv[k]); o.c.push(...t); }
   }
   box(m: M, x: number, y: number, z: number, w: number, h: number, d: number, color = 0xffffff, top: M = m, topColor = color) {
     const X = x + w, Y = y + h, Z = z + d;
@@ -45,9 +45,8 @@ export class Works<M extends string = Stuff> {
   }
   geometry(m: M): T.BufferGeometry { return shape(this.piles.get(m)!); }
 }
-function shape(o: Pile) { const g = new T.BufferGeometry(); for (const [k, v, n] of [['position', o.p, 3], ['normal', o.n, 3], ['uv', o.u, 2], ['color', o.c, 3], ['base', o.b, 3]] as const) g.setAttribute(k, new T.Float32BufferAttribute(v, n)); return g; }
+function shape(o: Pile) { const g = new T.BufferGeometry(); for (const [k, v, n] of [['position', o.p, 3], ['normal', o.n, 3], ['uv', o.u, 2], ['color', o.c, 3]] as const) g.setAttribute(k, new T.Float32BufferAttribute(v, n)); return g; }
 
-export const SINKING = `uniform vec3 hero; float sinking(vec3 b) { float z = b.y - hero.z, x = abs(b.x - hero.x); return b.z * ${SINK} * smoothstep(.1, .8, z) * (1. - smoothstep(2.3, 3.4, z)) * (1. - smoothstep(2.4, 3.6, x)); }`;
 export const GLOW = `uniform sampler2D glowMap; uniform vec2 glowSize; uniform float beat, indoors; vec4 glowAt(vec2 p) { return texture2D(glowMap, (floor(p * 24.) / 24. + ${EDGE}.) / glowSize) * vec4(vec3(1. + .06 * sin(beat * 9. + p.x * .9 + p.y * 1.7) * sin(beat * 5.3 + p.x * .4)), 1.); }`;
 export interface GlowUniforms { glowMap: T.IUniform; glowSize: T.IUniform; beat: T.IUniform; indoors: T.IUniform }
 export const glowUniforms = (): GlowUniforms => { const t = new T.DataTexture(new Uint8Array(4), 1, 1); t.needsUpdate = true; return { glowMap: { value: t }, glowSize: { value: new T.Vector2(1, 1) }, beat: { value: 0 }, indoors: { value: 0 } }; };
@@ -57,7 +56,7 @@ export function warmed(p: T.WebGLProgramParametersWithUniforms, u: GlowUniforms)
   p.fragmentShader = p.fragmentShader.replace('#include <common>', `#include <common>\nvarying vec2 vFoot; ${GLOW}`).replace('#include <emissivemap_fragment>', '#include <emissivemap_fragment>\nif (indoors > 0.) totalEmissiveRadiance += diffuseColor.rgb * glowAt(vFoot + vec2(0., .2)).rgb * .95 * indoors;');
 }
 
-export const FLAME_V = `attribute vec3 base; attribute float seed; varying vec2 uv0; varying float vSeed; ${SINKING} void main() { uv0 = uv; vSeed = seed; vec3 p = position; p.y -= sinking(base); gl_Position = projectionMatrix * modelViewMatrix * vec4(p, 1.); }`;
+export const FLAME_V = `attribute float seed; varying vec2 uv0; varying float vSeed; void main() { uv0 = uv; vSeed = seed; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.); }`;
 export const FLAME_F = `varying vec2 uv0; varying float vSeed; uniform float beat; ${NOISE} void main() { vec2 p = (floor(uv0 * vec2(9., 14.)) + .5) / vec2(9., 14.); float t = beat * 2.6 + vSeed * 40.; p.x += (noise2(vec2(p.y * 3. - t * 1.3, vSeed * 9.)) - .5) * p.y * .7; float w = .42 * pow(1. - p.y, .7) * smoothstep(-.1, .22, p.y) * (.8 + .3 * noise2(vec2(t, vSeed))), d = abs(p.x - .5) / max(w, .001); if (d > 1.) discard; float q = d + p.y * .75; gl_FragColor = vec4(q < .55 ? vec3(3.2, 2.5, 1.1) : q < .95 ? vec3(2.8, 1.25, .22) : vec3(1.6, .32, .05), 1.); }`;
 const POOL_V = `varying vec3 at; void main() { at = position; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.); }`;
 const POOL_F = `varying vec3 at; uniform float beat, rise; uniform vec2 mid; ${NOISE} void main() { vec2 p = floor(at.xz * 24.) / 24., q = p - mid, c = abs(fract(p) - .5); float r = length(q), swirl = atan(q.y, q.x) + r * 1.6 - beat * (.35 + rise), a = noise2(vec2(swirl * 1.9, r * 2.2 - beat * .5)) * .6 + noise2(p * 3.1 + beat * .3) * .4, ring = .5 + .5 * sin(r * 5. - beat * (1.6 + rise * 3.)), edge = step(.44, max(c.x, c.y));
@@ -70,7 +69,7 @@ const MOTE_F = `varying vec2 uv0; varying float k; void main() { gl_FragColor = 
 const METALS: Record<number, number> = { 0: 0xf2b632, 2: 0x9aa0aa, 3: 0xd0a040, 4: 0xc8673a };
 interface Leaf { mesh: T.Mesh; shut: number; wide: number; door: number; now: number }
 export class Keep {
-  readonly group = new T.Group(); private hero = { value: new T.Vector3() }; private leaves: Leaf[] = []; private lids = new Map<number, { mesh: T.Mesh; now: number }>(); private orb: T.Mesh; private last = 0; private rise = { value: 0 };
+  readonly group = new T.Group(); private leaves: Leaf[] = []; private lids = new Map<number, { mesh: T.Mesh; now: number }>(); private orb: T.Mesh; private last = 0; private rise = { value: 0 };
   private mage: { mesh: T.Mesh; mat: T.ShaderMaterial; img: unknown } | null = null; private orbAt = new T.Vector3(); readonly pool = new T.Vector2(); changed = true; private mats = new Map<Stuff, T.Material>();
 
   constructor(rooms: Rooms, private glow: GlowUniforms, trees: (fill: (add: (x: number, z: number, y: number, size: number, k: number) => void) => void) => T.Mesh) {
@@ -91,23 +90,22 @@ export class Keep {
 
     // ---- walls
     for (let z = 0; z < g.h; z++) for (let x = 0; x < g.w; x++) if (solid(x, z)) {
-      const outer = x === 0 || x === g.w - 2 || z === 1, h = outer && z !== g.h - 1 ? H + 0.22 : H, low = !solid(x, z - 1) && !(outer && z === 1) ? 1 : 0; w.base = [x + 0.5, z + 0.5, low];
+      const outer = x === 0 || x === g.w - 2 || z === 1, h = outer && z !== g.h - 1 ? H + 0.22 : H;
       w.joined('brick', x, z, 0, h, THICK, solid, 0xffffff, 'cap'); w.joined('cap', x, z, h, 0.07, THICK + 0.09, solid); w.joined('stone', x, z, 0, 0.09, THICK + 0.07, solid, 0xb08a80);
       if (outer && z !== g.h - 1) for (const k of [0.1, 0.6]) { if (z === 1) w.box('brick', x + k, h + 0.07, z + 0.17, 0.28, 0.17, 0.22, 0xffffff, 'cap'); else w.box('brick', x + (x ? 0.61 : 0.17), h + 0.07, z + k, 0.22, 0.17, 0.28, 0xffffff, 'cap'); }
     }
-    w.base = [0, 0, 0];
     // ---- doors: stone posts that stand, and leaves that swing
     const blocked = (x: number, z: number) => solid(x, z) || (inside(g, x, z) && door(at(x, z)));
     const spans = rooms.doors.map((d, i) => { const c: [number, number][] = []; for (let z = d.y1; z <= d.y2; z++) for (let x = d.x1; x <= d.x2; x++) if (door(at(x, z))) c.push([x, z]); return { i, d, x: c[0][0], z: c[0][1], n: c.length, up: c.length > 1 && c[0][0] === c[1][0] }; });
     // ---- furniture
-    const bushes: [number, number, number, number][] = [], flames: [number, number, number, number, V][] = [], lights: { x: number; z: number; r: number; c: V }[] = [], FIRE: V = [1.5, 0.78, 0.3];
+    const bushes: [number, number, number, number][] = [], flames: [number, number, number, number][] = [], lights: { x: number; z: number; r: number; c: V }[] = [], FIRE: V = [1.5, 0.78, 0.3];
     for (let z = 0; z < g.h; z++) for (let x = 0; x < g.w; x++) {
       const t = at(x, z), r = (k: number) => hash(x, z, 300 + k);
       if (table(t)) {
         const s = is(table); w.joined('wood', x, z, 0.4, 0.07, 0.86, s, 0xd8a070); if (s(x + 1, z) && s(x, z + 1) && s(x + 1, z + 1)) w.box('wood', x + 0.93, 0.4, z + 0.93, 0.14, 0.0699, 0.14, 0xd8a070); w.joined('wood', x, z, 0.06, 0.34, 0.6, s, 0x7a5238); if (!s(x - 1, z) || !s(x + 1, z)) for (const j of [0.14, 0.76]) w.box('wood', x + (s(x - 1, z) ? 0.8 : 0.08), 0, z + j, 0.12, 0.4, 0.12, 0x9a6a48);
         const y = 0.47, long = at(x, z) >= 20 && x >= 46; if (long) { if (z % 2 && r(1) < 0.8) { w.drum('paint', x + 0.35, y, z + 0.8, 0.13, 0.015, 0xd9d3c4); w.drum('paint', x + 0.35, y + 0.015, z + 0.8, 0.07, 0.04, r(2) < 0.5 ? 0x9c5a2a : 0xb8863a, 6); } if (r(3) < 0.55) { w.drum('paint', x + 0.72, y, z + 0.5 + r(4) * 0.3, 0.035, 0.05, 0xe0a63a, 6); w.drum('paint', x + 0.72, y + 0.05, z + 0.5 + r(4) * 0.3, 0.055, 0.07, 0xf2c052, 6); } }
         else { if (r(1) < 0.45) { const a = 0.28 + r(5) * 0.2; w.box('paint', x + 0.3, y, z + 0.3, a, 0.05 + r(6) * 0.05, a * 0.75, [0x7c2430, 0x2f4f7a, 0x3c6b3a, 0x8a6a2c][(r(7) * 4) | 0]); w.box('paint', x + 0.32, y + 0.01, z + 0.3 + a * 0.75, a - 0.04, 0.03, 0.01, 0xefe2c0); } else if (r(1) < 0.75) w.flat('paint', x + 0.15, y + 0.004, z + 0.2, 0.62, 0.5, 0xe6d3a2); }
-        if (long ? z === 41 && x % 2 === 0 : (x === 8 && (z === 45 || z === 46))) { w.drum('paint', x + 0.5, y, z + 0.5, 0.09, 0.02, 0xe0a63a, 8); w.drum('paint', x + 0.5, y + 0.02, z + 0.5, 0.028, 0.15, 0xf6ead0, 6); flames.push([x + 0.5, y + 0.15, z + 0.52, 0.09, [0, 0, 0]]); lights.push({ x: x + 0.5, z: z + 0.5, r: 3, c: [0.55, 0.3, 0.12] }); }
+        if (long ? z === 41 && x % 2 === 0 : (x === 8 && (z === 45 || z === 46))) { w.drum('paint', x + 0.5, y, z + 0.5, 0.09, 0.02, 0xe0a63a, 8); w.drum('paint', x + 0.5, y + 0.02, z + 0.5, 0.028, 0.15, 0xf6ead0, 6); flames.push([x + 0.5, y + 0.15, z + 0.52, 0.09]); lights.push({ x: x + 0.5, z: z + 0.5, r: 3, c: [0.55, 0.3, 0.12] }); }
       } else if (desk(t)) { const s = is(desk); w.joined('wood', x, z, 0, 0.42, 0.7, s, 0xb07a52); w.joined('paint', x, z, 0.42, 0.05, 0.82, s, 0x4d5cae); if (r(1) < 0.7) { w.flat('paint', x + 0.28, 0.474, z + 0.3, 0.42, 0.34, 0xeadbb0); w.box('paint', x + 0.3, 0.475, z + 0.62, 0.38, 0.035, 0.035, 0xd8c08a); } }
       else if (hedge(t)) {
         const s = is(hedge); w.joined('stone', x, z, 0, 0.24, 0.84, s, 0xc9b8ae); w.joined('paint', x, z, 0.2, 0.05, 0.66, s, 0x3a2a1e);
@@ -117,13 +115,13 @@ export class Keep {
     }
     // ---- torches and banners, on walls that face the camera
     const face = (x: number, z: number) => solid(x, z) && solid(x - 1, z) && solid(x + 1, z) && inside(g, x, z + 1) && !!floorOf(at(x, z + 1)) && floorOf(at(x, z + 1)) !== 'grass', placed: [number, number][] = [], hung: [number, number][] = [], far = (x: number, z: number, all: [number, number][], d: number) => all.every(([a, b]) => Math.hypot(a - x, (b - z) * 1.15) >= d);
-    const torch = (x: number, z: number) => { placed.push([x, z]); w.base = [x + 0.5, z + 0.5, 1]; const Z = z + 0.5 + THICK / 2; w.box('paint', x + 0.46, 0.4, Z, 0.08, 0.08, 0.1, 0x3a3338); w.box('paint', x + 0.44, 0.44, Z + 0.05, 0.12, 0.13, 0.12, 0x57412e); w.box('paint', x + 0.425, 0.56, Z + 0.035, 0.15, 0.035, 0.15, 0x2c262b); flames.push([x + 0.5, 0.58, Z + 0.11, 0.3, [...w.base] as V]); lights.push({ x: x + 0.5, z: Z + 0.2, r: 7, c: FIRE }); w.base = [0, 0, 0]; };
+    const torch = (x: number, z: number) => { placed.push([x, z]); const Z = z + 0.5 + THICK / 2, y = H - 0.36; w.box('paint', x + 0.46, y, Z, 0.08, 0.08, 0.1, 0x3a3338); w.box('paint', x + 0.44, y + 0.04, Z + 0.05, 0.12, 0.13, 0.12, 0x57412e); w.box('paint', x + 0.425, y + 0.16, Z + 0.035, 0.15, 0.035, 0.15, 0x2c262b); flames.push([x + 0.5, y + 0.18, Z + 0.11, 0.3]); lights.push({ x: x + 0.5, z: Z + 0.2, r: 7, c: FIRE }); };
     for (const s of spans) if (!s.up) for (const x of [s.x - 1, s.x + s.n]) if (inside(g, x, s.z + 1) && floorOf(at(x, s.z + 1))) torch(x, s.z);
     const spots: [number, number][] = []; for (let z = 1; z < g.h; z++) for (let x = 1; x < g.w - 2; x++) if (face(x, z)) spots.push([x, z]); spots.sort((a, b) => hash(a[0], a[1], 330) - hash(b[0], b[1], 330));
     for (const [x, z] of spots) if (far(x, z, placed, 5.2)) torch(x, z);
-    for (const [x, z] of spots) if (far(x, z, placed, 1.9) && far(x, z, hung, 4.4)) { hung.push([x, z]); w.base = [x + 0.5, z + 0.5, 1]; const Z = z + 0.5 + THICK / 2 + 0.055, c = floorOf(at(x, z + 1)) === 'star' ? 0x31429a : hash(x, z, 331) < 0.7 ? 0x9c1f27 : 0x2f5a3c, y = H - 0.02; w.box('paint', x + 0.2, y, Z, 0.6, 0.035, 0.035, 0xe0a63a); w.face('rug', [[x + 0.25, y, Z + 0.02], [x + 0.75, y, Z + 0.02], [x + 0.75, 0.3, Z + 0.02], [x + 0.5, 0.17, Z + 0.02], [x + 0.25, 0.3, Z + 0.02]], [0, 0, 1], [[0, 0], [0.5, 0], [0.5, 0.5], [0.25, 0.7], [0, 0.5]], c); w.face('paint', [[x + 0.5, 0.68, Z + 0.026], [x + 0.6, 0.55, Z + 0.026], [x + 0.5, 0.42, Z + 0.026], [x + 0.4, 0.55, Z + 0.026]], [0, 0, 1], [[0, 0], [1, 0], [1, 1], [0, 1]], 0xf2c052); w.base = [0, 0, 0]; }
+    for (const [x, z] of spots) if (far(x, z, placed, 1.9) && far(x, z, hung, 4.4)) { hung.push([x, z]); const Z = z + 0.5 + THICK / 2 + 0.055, c = floorOf(at(x, z + 1)) === 'star' ? 0x31429a : hash(x, z, 331) < 0.7 ? 0x9c1f27 : 0x2f5a3c, y = H - 0.02; w.box('paint', x + 0.2, y, Z, 0.6, 0.035, 0.035, 0xe0a63a); w.face('rug', [[x + 0.25, y, Z + 0.02], [x + 0.75, y, Z + 0.02], [x + 0.75, 0.24, Z + 0.02], [x + 0.5, 0.12, Z + 0.02], [x + 0.25, 0.24, Z + 0.02]], [0, 0, 1], [[0, 0], [0.5, 0], [0.5, 0.5], [0.25, 0.7], [0, 0.5]], c); w.face('paint', [[x + 0.5, 0.57, Z + 0.026], [x + 0.59, 0.45, Z + 0.026], [x + 0.5, 0.33, Z + 0.026], [x + 0.41, 0.45, Z + 0.026]], [0, 0, 1], [[0, 0], [1, 0], [1, 1], [0, 1]], 0xf2c052); }
     // standing lamps where no wall can hold a torch
-    for (let z = 2; z < g.h - 1; z++) for (let x = 1; x < g.w - 2; x++) { const f = floorOf(at(x, z)); if (!f || f === 'grass' || f === 'star' || !far(x, z, placed, 7.5) || !(solid(x - 1, z) || solid(x + 1, z)) || solid(x, z + 1)) continue; placed.push([x, z]); const X = x + (solid(x - 1, z) ? 0.02 : 0.98), Z = z + 0.5; w.drum('paint', X, 0, Z, 0.13, 0.04, 0x3a3338, 8); w.drum('paint', X, 0.04, Z, 0.028, 0.62, 0x57505a, 6); w.drum('paint', X, 0.62, Z, 0.05, 0.07, 0x3a3338, 8, 0.13); flames.push([X, 0.67, Z + 0.02, 0.24, [0, 0, 0]]); lights.push({ x: X + (solid(x - 1, z) ? 0.3 : -0.3), z: Z, r: 6.5, c: FIRE }); }
+    for (let z = 2; z < g.h - 1; z++) for (let x = 1; x < g.w - 2; x++) { const f = floorOf(at(x, z)); if (!f || f === 'grass' || f === 'star' || !far(x, z, placed, 7.5) || !(solid(x - 1, z) || solid(x + 1, z)) || solid(x, z + 1)) continue; placed.push([x, z]); const X = x + (solid(x - 1, z) ? 0.02 : 0.98), Z = z + 0.5; w.drum('paint', X, 0, Z, 0.13, 0.04, 0x3a3338, 8); w.drum('paint', X, 0.04, Z, 0.028, 0.62, 0x57505a, 6); w.drum('paint', X, 0.62, Z, 0.05, 0.07, 0x3a3338, 8, 0.13); flames.push([X, 0.67, Z + 0.02, 0.24]); lights.push({ x: X + (solid(x - 1, z) ? 0.3 : -0.3), z: Z, r: 6.5, c: FIRE }); }
 
     // ---- the pool of the Hall of Visions
     let x0 = 99, z0 = 99, x1 = 0, z1 = 0; for (let z = 0; z < g.h; z++) for (let x = 0; x < g.w; x++) if (at(x, z) === 164) { x0 = Math.min(x0, x); x1 = Math.max(x1, x + 1); z0 = Math.min(z0, z); z1 = Math.max(z1, z + 1); } const mx = (x0 + x1) / 2, mz = (z0 + z1) / 2; this.pool.set(mx, mz);
@@ -134,13 +132,13 @@ export class Keep {
     const mg = new T.BufferGeometry(); mg.setAttribute('position', new T.Float32BufferAttribute(M.p, 3)); mg.setAttribute('uv', new T.Float32BufferAttribute(M.u, 2)); mg.setAttribute('seed', new T.Float32BufferAttribute(M.s, 3)); mg.setIndex(M.i); const motes = new T.Mesh(mg, new T.ShaderMaterial({ uniforms: poolU, vertexShader: MOTE_V, fragmentShader: MOTE_F, ...glass })); motes.frustumCulled = false; motes.renderOrder = 4; this.group.add(pool, beam, motes);
 
     // ---- flames
-    const F = { p: [] as number[], u: [] as number[], b: [] as number[], s: [] as number[], i: [] as number[] }; flames.forEach(([x, y, z, s, b], i) => { for (const [u, v] of [[0, 0], [1, 0], [1, 1], [0, 1]]) { F.p.push(x + (u - 0.5) * s, y + v * s * 1.5, z - v * s * 0.4); F.u.push(u, v); F.b.push(...b); F.s.push(hash(i, 9, 350)); } F.i.push(i * 4, i * 4 + 1, i * 4 + 2, i * 4, i * 4 + 2, i * 4 + 3); });
-    const fg = new T.BufferGeometry(); fg.setAttribute('position', new T.Float32BufferAttribute(F.p, 3)); fg.setAttribute('uv', new T.Float32BufferAttribute(F.u, 2)); fg.setAttribute('base', new T.Float32BufferAttribute(F.b, 3)); fg.setAttribute('seed', new T.Float32BufferAttribute(F.s, 1)); fg.setIndex(F.i); const fire = new T.Mesh(fg, new T.ShaderMaterial({ uniforms: { beat: glow.beat, hero: this.hero }, vertexShader: FLAME_V, fragmentShader: FLAME_F })); fire.frustumCulled = false; this.group.add(fire);
+    const F = { p: [] as number[], u: [] as number[], s: [] as number[], i: [] as number[] }; flames.forEach(([x, y, z, s], i) => { for (const [u, v] of [[0, 0], [1, 0], [1, 1], [0, 1]]) { F.p.push(x + (u - 0.5) * s, y + v * s * 1.5, z - v * s * 0.4); F.u.push(u, v); F.s.push(hash(i, 9, 350)); } F.i.push(i * 4, i * 4 + 1, i * 4 + 2, i * 4, i * 4 + 2, i * 4 + 3); });
+    const fg = new T.BufferGeometry(); fg.setAttribute('position', new T.Float32BufferAttribute(F.p, 3)); fg.setAttribute('uv', new T.Float32BufferAttribute(F.u, 2)); fg.setAttribute('seed', new T.Float32BufferAttribute(F.s, 1)); fg.setIndex(F.i); const fire = new T.Mesh(fg, new T.ShaderMaterial({ uniforms: { beat: glow.beat }, vertexShader: FLAME_V, fragmentShader: FLAME_F })); fire.frustumCulled = false; this.group.add(fire);
 
     // ---- posts and leaves
     for (const s of spans) {
-      const L = s.n, post = s.up ? 0.24 : 0.36, put = (o: number) => { w.base = [s.up ? s.x + 0.5 : s.x + L / 2, s.up ? s.z + L / 2 : s.z + 0.5, s.up ? 0 : 1]; const b = (m: Stuff, y: number, h: number, e: number) => (s.up ? w.box(m, s.x + (1 - THICK) / 2 - 0.05 - e, y, s.z + o - e, THICK + 0.1 + e * 2, h, post + e * 2) : w.box(m, s.x + o - e, y, s.z + (1 - THICK) / 2 - 0.05 - e, post + e * 2, h, THICK + 0.1 + e * 2)); b('brick', 0, H + 0.14, 0); b('cap', H + 0.14, 0.08, 0.05); }; put(0); put(L - post);
-      const long = L / 2 - post - 0.01, d = new Works(), metal = METALS[s.d.key] ?? 0xffffff; d.base = [...w.base]; d.box('wood', 0, 0.02, -0.06, long, 0.86, 0.12, 0xa8663c); for (const y of [0.16, 0.66]) d.box('paint', 0, y, -0.075, long, 0.07, 0.15, 0x3a3338); for (let i = 0; i < 3; i++) for (const y of [0.18, 0.68]) d.box('paint', long * (0.2 + i * 0.28), y, -0.09, 0.035, 0.035, 0.18, metal); d.box('paint', long - 0.2, 0.36, -0.085, 0.14, 0.2, 0.17, metal); d.box('paint', long - 0.145, 0.41, -0.092, 0.03, 0.08, 0.184, 0x1c1418); w.base = [0, 0, 0];
+      const L = s.n, post = s.up ? 0.24 : 0.36, put = (o: number) => { const b = (m: Stuff, y: number, h: number, e: number) => (s.up ? w.box(m, s.x + (1 - THICK) / 2 - 0.05 - e, y, s.z + o - e, THICK + 0.1 + e * 2, h, post + e * 2) : w.box(m, s.x + o - e, y, s.z + (1 - THICK) / 2 - 0.05 - e, post + e * 2, h, THICK + 0.1 + e * 2)); b('brick', 0, H + 0.14, 0); b('cap', H + 0.14, 0.08, 0.05); }; put(0); put(L - post);
+      const long = L / 2 - post - 0.01, d = new Works(), metal = METALS[s.d.key] ?? 0xffffff; d.box('wood', 0, 0.02, -0.06, long, H, 0.12, 0xa8663c); for (const y of [0.13, H - 0.17]) d.box('paint', 0, y, -0.075, long, 0.07, 0.15, 0x3a3338); for (let i = 0; i < 3; i++) for (const y of [0.15, H - 0.15]) d.box('paint', long * (0.2 + i * 0.28), y, -0.09, 0.035, 0.035, 0.18, metal); d.box('paint', long - 0.2, 0.28, -0.085, 0.14, 0.2, 0.17, metal); d.box('paint', long - 0.145, 0.33, -0.092, 0.03, 0.08, 0.184, 0x1c1418);
       for (const side of [0, 1]) { // the second leaf hangs the other way round
         const mesh = new T.Group() as unknown as T.Mesh; for (const m of ['wood', 'paint'] as const) { const q = new T.Mesh(d.geometry(m), this.stuff(m)); q.castShadow = q.receiveShadow = true; (mesh as unknown as T.Group).add(q); }
         const o = side ? L - post : post; mesh.position.set(s.up ? s.x + 0.5 : s.x + o, 0, s.up ? s.z + o : s.z + 0.5); const shut = s.up ? (side ? Math.PI / 2 : -Math.PI / 2) : side ? Math.PI : 0; this.leaves.push({ mesh, shut, wide: side ? -2.05 : 2.05, door: s.i, now: 0 }); this.group.add(mesh);
@@ -176,8 +174,8 @@ export class Keep {
     };
     const [map, scale] = ink[m](); map.repeat.set(scale, scale); const mat = new T.MeshLambertMaterial({ map, vertexColors: true, side: T.DoubleSide, polygonOffset: m === 'rug', polygonOffsetFactor: -1, polygonOffsetUnits: -2 });
     mat.onBeforeCompile = (p) => {
-      Object.assign(p.uniforms, this.glow, { hero: this.hero });
-      p.vertexShader = p.vertexShader.replace('#include <common>', `#include <common>\nattribute vec3 base; varying vec3 vAt, vN; ${SINKING}`).replace('#include <begin_vertex>', '#include <begin_vertex>\nvAt = (modelMatrix * vec4(position, 1.)).xyz; vN = mat3(modelMatrix) * normal; transformed.y -= sinking(base);');
+      Object.assign(p.uniforms, this.glow);
+      p.vertexShader = p.vertexShader.replace('#include <common>', `#include <common>\nvarying vec3 vAt, vN;`).replace('#include <begin_vertex>', '#include <begin_vertex>\nvAt = (modelMatrix * vec4(position, 1.)).xyz; vN = mat3(modelMatrix) * normal;');
       p.fragmentShader = p.fragmentShader.replace('#include <common>', `#include <common>\nvarying vec3 vAt, vN; ${GLOW}`).replace('#include <emissivemap_fragment>', `#include <emissivemap_fragment>
         { vec3 n = normalize(vN); float up = step(.5, n.y), high = smoothstep(.6, .95, vAt.y); vec4 lamp = glowAt(vAt.xz + n.xz * .3); diffuseColor.rgb *= mix(1., lamp.a, up * (1. - smoothstep(0., .3, vAt.y))); totalEmissiveRadiance += diffuseColor.rgb * lamp.rgb * (up > .5 ? mix(1., .34, high) : 1.05 - .5 * abs(vAt.y - .5)); ${m === 'star' ? 'float s = step(.6, diffuseColor.r); totalEmissiveRadiance += vec3(.5, .6, 1.) * s * (.4 + .6 * sin(beat * 2. + vAt.x * 7. + vAt.z * 11.));' : ''} }`);
     }; mat.customProgramCacheKey = () => 'keep' + (m === 'star' ? 'star' : ''); this.mats.set(m, mat); return mat;
@@ -199,7 +197,7 @@ export class Keep {
   }
   /** Move the doors, lids, Orb and apparition along. Returns true while something that casts a shadow is moving. */
   update(rooms: Rooms, x: number, z: number, time: number, at: number, first: boolean): boolean {
-    const dt = clamp((at - this.last) / 1000, 0, 0.1); this.last = at; let busy = first || this.changed; this.changed = false; this.hero.value.set(x, 0, z); const near = (now: number, to: number) => (first ? to : now < to ? Math.min(to, now + dt * 2.6) : Math.max(to, now - dt * 2.6)), soft = (t: number) => t * t * (3 - 2 * t);
+    const dt = clamp((at - this.last) / 1000, 0, 0.1); this.last = at; let busy = first || this.changed; this.changed = false; const near = (now: number, to: number) => (first ? to : now < to ? Math.min(to, now + dt * 2.6) : Math.max(to, now - dt * 2.6)), soft = (t: number) => t * t * (3 - 2 * t);
     for (const l of this.leaves) { const to = rooms.open.includes(l.door) ? 1 : 0; if (l.now !== to || first) { l.now = near(l.now, to); busy = true; } l.mesh.rotation.y = l.shut + soft(l.now) * l.wide; }
     for (const [k, l] of this.lids) { const to = rooms.chests.includes(k) ? 1 : 0; if (l.now !== to || first) { l.now = near(l.now, to); busy = true; } l.mesh.rotation.x = -soft(l.now) * 1.75; }
     if (this.orb.visible !== rooms.orb) busy = true; this.orb.visible = rooms.orb; this.orb.position.y = this.orbAt.y + Math.sin(time * 1.4) * 0.03; this.orb.rotation.y = time * 0.7; this.rise.value = rooms.vision;

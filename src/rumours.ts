@@ -69,14 +69,14 @@ export function tell(s: State, r: R.Rand, from: string): Rumour & { fresh: boole
 // ---- the journal ---------------------------------------------------------------------------------------------
 /** What Mesron said last, without the greeting. */
 export function mesronSaid(s: State): string {
-  const k = s.quest.stage; if (!k) return 'Time is short. Come to me in the Hall of Visions, at Redstone Castle.';
+  const k = s.quest.stage; if (!k) return 'You must prevent the book from ever being created! Gather your strength. Marshal your allies. Learn where the Sorcerers are and how to attack them. Remember your people and good luck.'; // the original's opening
   if (k === 6 && s.quest.clock === Q.LOST) return 'Have faith and continue adventuring. You must learn more.'; const t = Q.lastWords(k); return t.replace(/\n?(Agility|Strength|Stamina|Intelligence) \+\d+[^\n]*$/m, '').replace(/^\n|\n$/g, '');
 }
 const ASK = 'Innkeepers, barkeepers, barbers, mystics and strangers on the road all hear things. Buy a word from one of them.';
 /** What to do next, as far as the hero can know it. */
 export function journal(s: State, hard = false): Q.Goal {
   const q = s.quest, land = s.land ?? 0, full = Q.goal(q, land, hard), mode = guideOf(s); if (mode === 'guide' || q.won) return full;
-  if (mode === 'mesron') return { title: 'Mesron\'s words', text: `“${mesronSaid(s)}”`, at: null, land };
+  if (mode === 'mesron') return { title: 'Mesron\'s words', text: `“${mesronSaid(s)}”${q.stage ? '' : ' Here he can reach you only in the Hall of Visions, at Redstone Castle.'}`, at: null, land };
   const k = (t: Topic) => knows(s, t), has = (i: number) => Q.holds(q, i), ask = (title: string, text: string): Q.Goal => ({ title, text: `${text} ${ASK}`, at: null, land }), go = (id: number, title: string, text: string): Q.Goal => ({ title, text, ...Q.spot(id) });
   if (q.stage === 1 && !has(Q.WAND)) {
     if (k('wand')) return k('emerald') ? full : go(RIVERCREST, 'Find the Wand of Power', q.been.includes(RIVER_TOMB) ? 'It lies in the tomb under Rivercrest Cathedral, behind a gate of green stone. Someone must know what became of the key.' : 'It lies in the tomb under Rivercrest Cathedral, in the northwest of Landor.');

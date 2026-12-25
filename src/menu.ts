@@ -1,0 +1,93 @@
+// The menu over the game: the map, saved games, settings, and how to play. ui.ts opens it and tells it about the game.
+import { Atlas, aim, landOf, placeAt, placesKnown, plan, type Place } from './atlas.ts';
+import { icon, onHands, prefs, setPrefs, type Prefs } from './comforts.ts';
+import { SLOTS, ago, chapter, cloudState, drop, keep, onSaves, saved, type Key, type Saved } from './saves.ts';
+import { RANKS } from './rules.ts';
+import type { State } from './game.ts';
+import type { Town } from './world.ts';
+
+type Kid = Node | string | null | false | undefined;
+export type Page = 'map' | 'saves' | 'settings' | 'help';
+export interface Host {
+  h(tag: string, props?: Record<string, any>, ...kids: Kid[]): HTMLElement;
+  button(label: Kid, on: () => void, o?: { note?: string; key?: string; cls?: string; off?: boolean; k?: string; pressed?: boolean }): HTMLElement;
+  state(): State; playing(): boolean; calm: boolean; route(): [number, number][];
+  /** the menu has opened or shut */ turned(open: boolean): void;
+  /** walk to a place on the land */ travel(p: Place): void; canTravel(p: Place): string | null;
+  town(): Town | null; tile(g: CanvasRenderingContext2D, x: number, y: number, X: number, Y: number, z: number): void; rooms(): { x: number; y: number; name: string; main?: boolean }[]; dungeon(c: HTMLCanvasElement): void;
+  goal(): { title: string; text: string }; card(): { place: string; pic?: string }; load(s: State, k: Key): void; title(): void;
+  look(): [string, Kid[]][]; sound(): HTMLElement; help(): Kid[]; pad(): string; teach(): void;
+}
+const PAGES: [Page, string, string][] = [['map', 'Map', 'map'], ['saves', 'Saved games', 'save'], ['settings', 'Settings', 'settings'], ['help', 'How to play', 'help']];
+
+export class Menu {
+  readonly el: HTMLElement; page: Page = 'map'; open = false; private atlas: Atlas; private side = false; private sure: { k: Key; what: 'load' | 'save' | 'drop' } | null = null; private said = ''; private back: HTMLElement | null = null; private land = false;
+  constructor(private o: Host) {
+    this.el = o.h('div', { id: 'menu', role: 'dialog', 'aria-modal': 'true', 'aria-label': 'Menu', hidden: true }); document.body.append(this.el); this.atlas = new Atlas(() => o.state(), () => o.route(), o.calm); this.atlas.onPick = () => this.card();
+    onSaves(() => { if (this.open && this.page === 'saves') this.draw(); }); onHands(() => { if (this.open && this.page === 'settings') this.draw(); });
+  }
+  show(p: Page) { if (!this.open) { this.back = document.activeElement as HTMLElement | null; this.open = true; this.el.hidden = false; this.o.turned(true); } this.page = p === 'map' && !this.o.playing() ? 'saves' : p; this.sure = null; this.said = ''; this.land = false; this.draw(); this.el.querySelector('.leaf')?.scrollTo(0, 0); (this.el.querySelector('.leaves [aria-selected=true]') as HTMLElement | null)?.focus({ preventScroll: true }); }
+  hide() { if (!this.open) return; this.open = false; this.el.hidden = true; this.atlas.shut(); this.o.turned(false); if (this.back?.isConnected) this.back.focus({ preventScroll: true }); }
+  /** The next page along, for a controller's shoulder buttons. */
+  turn(by: number) { const all = this.pages(), i = all.findIndex(([p]) => p === this.page); this.show(all[(i + by + all.length) % all.length][0]); }
+  /** Move the map with a stick. */
+  steer(dx: number, dy: number, zoom: number) { if (this.page !== 'map' || this.atlas.indoors) return false; if (dx || dy) this.atlas.push(dx, dy); if (zoom) this.atlas.zoom(Math.exp(zoom)); return true; }
+  private pages() { return PAGES.filter(([p]) => p !== 'map' || this.o.playing()); }
+  draw() {
+    const { h, button } = this.o, key = (document.activeElement as HTMLElement | null)?.dataset?.k;
+    const tab = ([p, name, pic]: (typeof PAGES)[number]) => { const b = h('button', { type: 'button', role: 'tab', 'aria-selected': String(p === this.page), 'data-k': 'page' + p, on: () => this.show(p) }, icon(pic) as unknown as Node, h('span', {}, name)); return b; };
+    const x = button(icon('close') as unknown as Node, () => this.hide(), { k: 'shut', cls: 'shut' }); x.setAttribute('aria-label', 'Back to the game');
+    const body = { map: () => this.map(), saves: () => this.saves(), settings: () => this.settings(), help: () => h('div', { cls: 'leaf prose' }, ...this.o.help()) }[this.page]();
+    this.el.replaceChildren(h('header', {}, h('div', { cls: 'leaves', role: 'tablist' }, ...this.pages().map(tab)), x), body); this.el.dataset.page = this.page;
+    if (this.page === 'map') this.atlas.open(); else this.atlas.shut(); if (key) (this.el.querySelector(`[data-k="${CSS.escape(key)}"]:not(:disabled)`) as HTMLElement | null)?.focus({ preventScroll: true });
+  }
+
+  // ---- the map -----------------------------------------------------------------------------------------
+  private map() {
+    const { h, button } = this.o, s = this.o.state(), def = this.o.town(), deep = !!s.delve, inside = (!!def || deep) && !this.land;
+    this.atlas.indoors = !inside ? null : def && !deep ? (g, W, H) => plan(g, W, H, def, s, (...a) => this.o.tile(...a), this.o.rooms()) : (g, W, H) => { const n = Math.min(W, H) * 0.94, k = devicePixelRatio || 1, c = document.createElement('canvas'); c.width = c.height = Math.max(1, Math.round(n * k)); this.o.dungeon(c); g.drawImage(c, (W - n) / 2, (H - n) / 2, n, n); };
+    const tools = h('div', { cls: 'tools' }); if (def || deep) tools.append(button(inside ? 'Show the land' : def && !deep ? 'Show this place' : 'Show this level', () => { this.land = !this.land; this.draw(); }, { k: 'land' }));
+    if (!inside) for (const [n, l, f] of [['+', 'Closer', () => this.atlas.zoom(1.5)], ['−', 'Further away', () => this.atlas.zoom(1 / 1.5)], ['All', 'The whole land', () => this.atlas.whole()]] as const) { const b = button(n, f, { k: 'zoom' + n }); b.setAttribute('aria-label', l); tools.append(b); }
+    return h('div', { cls: 'leaf atlas' }, h('div', { cls: 'sea' }, this.atlas.view, tools), h('aside', { id: 'mapcard' }, ...this.cardOf(inside)));
+  }
+  private card() { const c = this.el.querySelector('#mapcard'); if (!c) return; const k = (document.activeElement as HTMLElement | null)?.dataset?.k; c.replaceChildren(...(this.cardOf(false).filter(Boolean) as Node[])); if (k) (c.querySelector(`[data-k="${CSS.escape(k)}"]`) as HTMLElement | null)?.focus({ preventScroll: true }); }
+  private cardOf(inside: boolean): Kid[] {
+    const { h, button } = this.o, s = this.o.state(), g = this.o.goal(), quest = [h('h2', {}, g.title), h('p', {}, g.text)]; if (inside) return quest;
+    const l = landOf(s), a = aim(l, s), q = a && placeAt(l, a.x, a.y), all = placesKnown(l, s), p = this.atlas.picked, far = (r: Place) => Math.abs(r.x - s.x) + Math.abs(r.y - s.y), out: Kid[] = [];
+    if (p) { const no = this.o.canTravel(p), kind = { town: 'A town', cathedral: 'A cathedral', castle: 'A castle', dungeon: 'A way below ground', ruin: 'A town in ruins' }[p.kind]; out.push(h('h2', {}, p.name), h('p', {}, `${kind}${p === q ? ', where your quest leads' : ''}.${s.town || s.delve ? '' : ` ${far(p)} squares ${bearing(p.x - s.x, p.y - s.y)}.`}${no ? ` ${no}` : ''}`), h('div', { cls: 'row' }, no ? null : button('Walk there', () => { this.hide(); this.o.travel(p); }, { cls: 'main', k: 'travel' }), button('Back to the list', () => this.atlas.pick(null), { k: 'unpick' }))); return out; }
+    out.push(...quest, h('h3', {}, all.length > 1 ? 'Places you know' : 'Places'), h('div', { cls: 'gazette' }, ...all.sort((m, n) => Number(n === q) - Number(m === q) || far(m) - far(n)).map((r) => button(r.name, () => this.atlas.pick(r), { k: 'place' + r.id, note: r === q ? 'Your quest' : '' })))); const seen = l.seen(s); let n = 0; for (const c of seen) if (c === '1') n++; out.push(h('p', { cls: 'fine' }, `${Math.max(1, Math.round((100 * n) / (l.w * l.h)))}% of ${l.name} explored.`)); return out;
+  }
+
+  // ---- saved games --------------------------------------------------------------------------------------
+  private saves() {
+    const { h, button } = this.o, playing = this.o.playing();
+    const row = (k: Key, name: string, empty: string) => {
+      const v = saved(k), asks = this.sure?.k === k ? this.sure.what : null; if (!v && !empty) return null;
+      const pic = v?.pic ? h('img', { src: v.pic, alt: '', width: 176, height: 110 }) : h('div', { cls: 'blank' }), can = playing && k !== 'auto' && k !== 'before', hero = v?.state.hero;
+      const words = v && hero ? h('div', {}, h('h3', {}, name), h('p', {}, `${hero.name}, ${RANKS[hero.rank]}, day ${hero.day}`), h('p', { cls: 'fine' }, `${v.place ? v.place + '. ' : ''}${chapter(v.state)}. ${ago(v.at)}.`)) : h('div', {}, h('h3', {}, name), h('p', { cls: 'fine' }, empty));
+      const doit = asks ? h('div', { cls: 'row' }, button({ load: 'Yes, load it', save: 'Yes, replace it', drop: 'Yes, delete it' }[asks], () => { const w = asks; this.sure = null; if (w === 'load') this.load(k); else if (w === 'save') this.save(k); else { drop(k); this.said = `${name} is empty again.`; this.draw(); } }, { cls: w_(asks), k: 'yes' + k }), button('No', () => { this.sure = null; this.draw(); }, { k: 'no' + k }))
+        : h('div', { cls: 'row' }, can ? button('Save here', () => { if (v) { this.sure = { k, what: 'save' }; this.draw(); this.focus('no' + k); } else this.save(k); }, { k: 'save' + k, cls: v ? '' : 'main' }) : null, v && !(k === 'auto' && playing) ? button('Load', () => { if (playing) { this.sure = { k, what: 'load' }; this.draw(); this.focus('yes' + k); } else this.load(k); }, { k: 'load' + k, cls: playing ? '' : 'main' }) : null, v && k !== 'auto' ? button('Delete', () => { this.sure = { k, what: 'drop' }; this.draw(); this.focus('no' + k); }, { k: 'drop' + k, cls: 'quiet' }) : null);
+      return h('li', { cls: v ? '' : 'empty' }, pic, words, doit);
+    };
+    const how = { on: 'Your games are kept with your account too, so you can carry on from another device.', off: 'Your games are kept in this browser on this device.', waiting: 'Your games are kept in this browser.' }[cloudState()];
+    return h('div', { cls: 'leaf' }, h('p', { cls: 'lead' }, playing ? 'The game saves itself as you go. Save here as well when you want to be able to come back to a moment.' : 'Choose a game to go on with.'), this.said ? h('p', { cls: 'said', role: 'status' }, this.said) : null,
+      h('ul', { cls: 'slots' }, row('auto', playing ? 'This game, saved by itself' : 'Your latest game', playing ? 'Not saved yet.' : 'No game yet.'), ...SLOTS.map((k, i) => row(k, `Save ${i + 1}`, 'Empty')), row('before', 'The game you played before', '')), h('p', { cls: 'fine' }, how), playing ? h('div', { cls: 'row' }, button('Back to the title', () => { this.hide(); this.o.title(); }, { k: 'totitle' })) : null);
+  }
+  private focus(k: string) { (this.el.querySelector(`[data-k="${k}"]`) as HTMLElement | null)?.focus({ preventScroll: true }); }
+  private save(k: Key) { const ok = keep(k, this.o.state(), { at: Date.now(), ...this.o.card() }); this.said = ok ? `Saved in ${k.replace('slot', 'Save ')}.` : 'This browser would not keep the save. Private browsing or a full disk can cause that.'; this.draw(); this.focus('save' + k); }
+  private load(k: Key) { const v: Saved | null = saved(k); if (!v) return; this.hide(); this.o.load(v.state, k); }
+
+  // ---- settings ----------------------------------------------------------------------------------------
+  private settings() {
+    const { h, button } = this.o; const pick = <K extends keyof Prefs>(k: K, all: [Prefs[K], string][]) => h('div', { cls: 'row' }, ...all.map(([v, n]) => button(n, () => { setPrefs({ [k]: v } as unknown as Partial<Prefs>); this.draw(); }, { pressed: prefs[k] === v, k: `${k}${String(v)}` })));
+    const part = (name: string, ...kids: Kid[]) => h('section', {}, h('h2', {}, name), ...kids), look = this.o.look(), group = (names: string[]) => look.filter(([n]) => names.includes(n)).flatMap(([n, kids]) => [n === 'Style' ? null : h('h3', {}, n), ...kids]);
+    return h('div', { cls: 'leaf sheets' },
+      part('Picture', ...group(['Style', 'Figures up close', 'Time of day', 'Weather'])), part('Sound', this.o.sound()),
+      part('Pace', h('h3', {}, 'Walking'), pick('walk', [['steady', 'Steady'], ['brisk', 'Brisk'], ['swift', 'Swift']]), ...group(['Fights'])),
+      part('Reading', h('h3', {}, 'Size of the words'), pick('text', [['normal', 'Normal'], ['large', 'Large']])),
+      part('Touch', h('h3', {}, 'Your thumb is on the'), pick('hand', [['left', 'Left'], ['right', 'Right']]), h('h3', {}, 'Drag on the picture to walk'), pick('stick', [[true, 'On'], [false, 'Off']])),
+      part('Controller', h('p', {}, this.o.pad()), h('h3', {}, 'Shaking when you are hurt'), pick('buzz', [[true, 'On'], [false, 'Off']]), h('h3', {}, 'New here?'), this.o.playing() ? h('div', { cls: 'row' }, button('Show me the controls', () => { this.hide(); this.o.teach(); }, { k: 'teach' })) : null));
+  }
+}
+const w_ = (w: string) => (w === 'load' ? 'main' : 'warn');
+export const bearing = (dx: number, dy: number) => ['east', 'southeast', 'south', 'southwest', 'west', 'northwest', 'north', 'northeast'][(Math.round(Math.atan2(dy, dx) / (Math.PI / 4)) + 8) % 8];

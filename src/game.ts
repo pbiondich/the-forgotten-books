@@ -77,7 +77,7 @@ export class Game {
 
   get townDef(): Town | null { return this.s.town ? TOWNS[this.s.town.id] : null; }
   get rules(): PlaceRules | null { return this.s.town ? RULES[this.s.town.id] ?? null : null; }
-  get goal() { return Q.goal(this.s.quest, this.s.land); }
+  get goal(): Q.Goal { if (this.s.town?.id === 31) return { title: 'Reach the sorcerers\' circle', text: 'The circle is at the far end of the road, in the northeast. No weapon can hurt Mantor. Stand inside the circle and read Destruct from your Book of Magic. It costs 120 hit points.', at: null, land: this.s.land }; return Q.goal(this.s.quest, this.s.land); }
   get busy() { return !!this.s.fight || !!this.s.over; }
 
   // ---- time ---------------------------------------------------------------

@@ -16,7 +16,7 @@ function cueFor(g: Game, m: Moment): Cue | null {
   const s = g.s, f = fightOf(g, m); if (m.covered === 'title') return 'title'; if (m.covered === 'dead' || (s.over === 'dead' && !f)) return 'defeat'; if (m.ending) return 'ending';
   if (f && !f.stranger) return f.boss ? 'boss' : m.realm || (s.town && (s.hero.wins & 1)) ? 'battle2' : 'battle';
   if (s.delve) return m.talk?.who === 'mesron' ? 'vision' : 'dungeon'; if (m.talk) return m.talk.who === 'mesron' ? 'vision' : sound.playing ?? null;
-  if (s.town) { if (s.town.hostile) return 'chase'; const kind = g.shop?.type; if (kind === 10 || kind === 11 || kind === 7) return 'tavern'; return PLACE_CUE[s.town.id] ?? (RUINED.has(s.town.id) ? 'ruin' : m.realm ? 'bazaar' : 'town'); }
+  if (s.town) { if (s.town.id === 31) return s.town.flags?.awake ? 'boss' : 'vision'; if (s.town.hostile) return 'chase'; const kind = g.shop?.type; if (kind === 10 || kind === 11 || kind === 7) return 'tavern'; return PLACE_CUE[s.town.id] ?? (RUINED.has(s.town.id) ? 'ruin' : m.realm ? 'bazaar' : 'town'); }
   return s.riding === 1 || s.riding === 2 ? 'voyage' : m.realm ? 'realm' : 'landor';
 }
 let seenAt = '', land = { sea: 0, wood: 0, marsh: 0, rock: 0, shore: false };
@@ -32,6 +32,7 @@ function airFor(g: Game, m: Moment, cue: Cue | null): Air {
   if (s.delve) a = { cave: 1, drips: 0.8, creaks: 0.7, fire: 0.25, wind: s.delve.level > 4 ? 0.3 : 0.1 };
   else if (s.town) {
     if (cue === 'tavern') a = { crowd: 1, fire: 0.55, rain: rain ? 0.25 : 0 };
+    else if (s.town.id === 31) a = { magic: 0.9, wind: 0.6, thunder: s.town.flags?.awake ? 0.5 : 0 };
     else if (cue === 'vision' || m.talk?.who === 'mesron') a = { magic: 0.9, fire: 0.15 };
     else switch (PLACE_CUE[s.town.id]) {
       case 'castle': a = { fire: 0.4, creaks: 0.3, rain: rain ? 0.2 : 0, ...(g.room === 'visions' ? { magic: 0.6 } : {}) }; break;
@@ -53,7 +54,7 @@ let before = '';
 /** Call whenever the picture changes. It does nothing if all is as it was. */
 export function setScene(g: Game, m: Moment) {
   if (settled && !m.fight && !g.s.fight) settled = false; const s = g.s, f = fightOf(g, m), hard = f && !f.stranger ? f.foes.filter((q) => q.hp > 0).length >= 3 || s.hero.hp < 80 || (!!f.boss && f.foes.some((q) => q.hp > 0 && q.hp < q.max * 0.5)) : !!s.delve && s.delve.mobs.some((q) => q.level === s.delve!.level && Math.abs(q.x - s.delve!.x) + Math.abs(q.y - s.delve!.y) <= 3);
-  const key = [s.delve?.id, s.delve?.level, settled, s.x, s.y, s.riding, s.town?.id, s.town?.hostile, g.shop?.type, !!f, f?.stranger, hard, m.covered, m.talk?.who, m.time, m.raining, m.realm, m.ending].join(); if (key === before) return; before = key;
+  const key = [s.delve?.id, s.delve?.level, settled, s.x, s.y, s.riding, s.town?.id, s.town?.hostile, s.town?.flags?.awake, g.shop?.type, !!f, f?.stranger, hard, m.covered, m.talk?.who, m.time, m.raining, m.realm, m.ending].join(); if (key === before) return; before = key;
   const cue = cueFor(g, m); sound.mood({ night: m.time === 'night' ? 1 : m.time === 'dusk' ? 0.5 : m.time === 'dawn' ? 0.4 : 0, heat: hard ? 1 : 0 });
   sound.room = s.delve ? 0.9 : !s.town ? 0.1 : ({ cathedral: 0.9, tomb: 1, dungeon: 0.9, castle: 0.6, fortress: 0.6, vision: 0.9 } as Partial<Record<Cue, number>>)[PLACE_CUE[s.town.id]] ?? 0.14; sound.music(cue); sound.air(airFor(g, m, cue));
   if (!s.town) { sound.prepare(m.realm ? 'battle2' : 'battle', 'victory'); for (const e of ENTRANCES) if (Math.abs(e.x - s.x) + Math.abs(e.y - s.y) < 6) sound.prepare(PLACE_CUE[e.id] ?? (m.realm ? 'bazaar' : 'town')); } else sound.prepare('chase', ...(PLACE_CUE[s.town.id] ? (['boss', 'battle', 'battle2', 'victory'] as const) : []));

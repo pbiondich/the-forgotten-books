@@ -10,6 +10,7 @@ import { Fall, FALL_ART } from './fall.ts';
 
 export interface PrologueCast extends FinaleCast {
   /** Start the game's own picture under this one. */ wake(): void;
+  /** The first painting stands already, on the screen of src/box.ts: begin with it instead of out of the dark, and say when it is here. */ shown?: () => void;
   /** Whether that picture is ready to be seen. */ ready(): boolean;
   /** Where the hero stands in it: the middle and the soles of the figure, and the height of its picture, in parts of the window. */ spot(): { x: number; y: number; h: number } | null;
 }
@@ -102,7 +103,7 @@ export class Prologue extends Finale {
       return () => {
         const real = performance.now(), dt = Math.min(0.25, (real - last) / 1000); last = real; ran += dt;
         if (cut !== shape()) { cut = shape(); for (const n of HUNG) hang(n); }
-        if (now < 0) { const p = hang(1); if (p.ok || p.bad || clock() - born > 5) go(0); }
+        if (now < 0) { const p = hang(1); if (p.ok || p.bad || clock() - born > 5) { go(0); if (c.shown) setTimeout(c.shown, 60); } }
         const t = clock() - since, b = beats[Math.max(0, now)], W = innerWidth, H = innerHeight, r = this.gl.getPixelRatio(); u.res.value.set(W * r, H * r); u.time.value = calm ? 4 : clock() - born;
         if (b.long !== undefined && t >= b.long) { go(now + 1); return; }
         // the slow move over each painting goes on from where it was
@@ -138,7 +139,7 @@ export class Prologue extends Finale {
 
         // ---- the words
         const wait = now === at.victory ? 1.3 : now === at.book ? 2.4 : now === at.sun ? (calm ? 0.6 : 1.9) : now === at.land ? (seen ? Math.max(0.2, ahead - since + (calm ? 0.5 : 2)) : 99) : now === at.sent ? 0.3 : 1.2; if (now >= 0 && b.lines && t > (calm && now < at.sun ? 0.3 : wait)) this.once(1, 0, 'page' + now, () => speak(b, now));
-        this.flash(now < 1 ? 1 - span(t, now < 0 ? 9e9 : 0, 1.1) : 0, '#02030a'); if (left && clock() - left > (calm ? 0.05 : 0.35)) this.close('walk');
+        this.flash(now < 1 && !c.shown ? 1 - span(t, now < 0 ? 9e9 : 0, 1.1) : 0, '#02030a'); if (left && clock() - left > (calm ? 0.05 : 0.35)) this.close('walk');
       };
     });
   }

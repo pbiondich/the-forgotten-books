@@ -15,11 +15,11 @@ import castleArt from '../web/art/castle.png'; import cast48 from '../web/art/ca
 import { Game, DIRS, plural, type Fight, type Person, type State } from './game.ts';
 import * as Q from './story.ts'; import { easeOf, terms, type Ease } from './ease.ts'; import { DREADS, dreadKnown, guideOf, type Guide } from './rumours.ts';
 import { DATA } from './data.ts';
-import { sound } from './sound.ts'; import { fought, overhear, setScene, tread } from './sound/scene.ts'; import { soundControls, titleSpeaker } from './sound/panel.ts';
+import { sound } from './sound.ts'; import { noise } from './micro-sound.ts'; import { fought, overhear, setScene, tread } from './sound/scene.ts'; import { soundControls, titleSpeaker } from './sound/panel.ts';
 import { sightOf } from './sight.ts'; import type { Choice } from './places.ts';
 import churchArt from '../web/art/church.png'; import tombArt from '../web/art/tomb.png'; import ruinArt from '../web/art/ruin.png'; import fortArt from '../web/art/fortress.png'; import ringArt from '../web/art/conclave.png';
 import { DungeonPage } from './dungeon-ui.ts';
-import { Finale, type FinaleCue } from './finale.ts'; import { Prologue, fetchPaintings } from './prologue.ts'; import { rise } from './rising.ts';
+import { Finale, type FinaleCue } from './finale.ts'; import { Prologue, fetchPaintings } from './prologue.ts'; import { rise } from './rising.ts'; import { Box } from './box.ts';
 import { DUNGEON } from './dungeon-data.ts';
 
 const $ = <T extends HTMLElement>(id: string) => document.getElementById(id) as T;
@@ -475,7 +475,9 @@ function sitDown(q: Shop, i: number) { sound.fx('open'); parlour.show(q.name, q.
 
 // ---- covers: title, death, notes ---------------------------------------------------
 /** The painted title. It is part of the page, so it shows while the game is still loading. */
-const painting = $('cover').querySelector('picture')!;
+const painting = $('shelf');
+/** The title's box, with the game's own country out of focus behind it when there is one to show. */
+const crate: Box = new Box({ calm, scene: () => !!solid() && !game.s.town && !game.s.delve && !game.s.fight && !game.s.sea, ready: () => land3d!.ready > 0.98 && warm > 8, sound: (n) => sound.raw((c, to) => noise(c, to, n)) }, painting.querySelector('img')!);
 /** What a new game will be played on, and what each choice means. */
 let hardness: Ease = '1988';
 const HARD: [Ease, string][] = [['1988', 'Normal'], ['story', 'Casual']], EASE: Record<Ease, string> = { 1988: 'True to the 1988 original. You start nearly broke, fights are long, and death strips away your gear, your magic and all but 200 gold.', story: 'The same story and the same prices, with less sting. Fights take half as long, guards are slower to spot you, and death lets you keep your gear and half your gold.' };
@@ -486,9 +488,9 @@ function hardOrSoft(): Kid[] {
 /** What the Casual death would take of the gold you have. */
 const toll = () => { const g = game.s.hero.gold; return Math.max(0, g - Math.max(200, g >> 1)); };
 function cover() {
-  const c = $('cover'); if (covered === 'menu' || covered === 'casino') return; c.hidden = !covered; if (!covered) { c.dataset.on = ''; return; } const now = covered + naming; if (c.dataset.on === now) return; c.dataset.on = now; c.className = covered;
+  const c = $('cover'); if (covered === 'menu' || covered === 'casino') return; c.hidden = !covered; if (!covered) { c.dataset.on = ''; return; } const now = covered + naming; if (c.dataset.on === now) return; c.dataset.on = now; c.className = covered; if (covered === 'title') crate.show();
   if (covered === 'title') { const call = h('input', { type: 'text', id: 'heroname', maxlength: 14, value: 'Hero', autocomplete: 'off', spellcheck: 'false', 'aria-label': 'Your name' }) as HTMLInputElement, go = () => begin(null, null, call.value.trim());
-    c.replaceChildren(painting, titleSpeaker, naming ? h('form', { cls: 'sheet name' }, h('label', { for: 'heroname' }, 'What shall we call you?'), call, ...hardOrSoft(), h('div', { cls: 'row' }, button('Begin', go, { cls: 'main' }), button('Back', () => { naming = false; draw(); })), saved ? h('p', { cls: 'fine' }, 'Your current game is safely tucked away under Saved games.') : null)
+    c.replaceChildren(crate.air, painting, crate.choice, titleSpeaker, naming ? h('form', { cls: 'sheet name' }, h('label', { for: 'heroname' }, 'What shall we call you?'), call, ...hardOrSoft(), h('div', { cls: 'row' }, button('Begin', go, { cls: 'main' }), button('Back', () => { naming = false; draw(); })), saved ? h('p', { cls: 'fine' }, 'Your current game is safely tucked away under Saved games.') : null)
       : h('div', { cls: 'sheet' }, h('div', { cls: 'row' }, saved ? button('Continue', () => begin(saved), { cls: 'main', note: `${saved.hero.name}, day ${saved.hero.day}` }) : null, button('New game', () => { naming = true; fetchPaintings(); draw(); }, { cls: saved ? '' : 'main' })), h('div', { cls: 'row lesser' }, button('Saved games', () => openMenu('saves')), button('Settings', () => openMenu('settings')))));
     c.querySelector('form')?.addEventListener('submit', (e) => { e.preventDefault(); go(); }); if (naming) { if (handsNow() === 'keys') { call.focus(); call.select(); return; } } }
   if (covered === 'dead') c.replaceChildren(h('div', { cls: 'sheet' }, bust('mesron'), h('h2', {}, 'You have died'), h('p', {}, (game.second ? 'You can try the last road again with everything you brought to it, or ' : '') + `Mesron can call you back from the winds of time. ${easeOf(game.s) === '1988' ? 'You’ll wake with 200 hit points, some food, 200 gold, a single dagger and battered armour, with no magic to speak of. Your keys and banked gold stay safe.' : `You’ll wake with 200 hit points and all your gear${toll() ? `, though ${toll()} of your gold won’t make the trip` : ''}. Your banked gold stays safe.`}`), game.second ? button('Try again from the edge of the Conclave', () => { covered = null; act(() => game.retry()); snap(); $('view').focus(); }, { cls: 'main' }) : null, game.nearby && !game.second ? button('Wake outside the last gate', () => { covered = null; act(() => game.resurrect(true)); snap(); $('view').focus(); }, { cls: 'main' }) : null, button(easeOf(game.s) === '1988' ? 'Return to Landor' : 'Return to Folman, in Landor', () => { covered = null; act(() => game.resurrect()); snap(); $('view').focus(); }, { cls: game.nearby || game.second ? '' : 'main' }), SLOTS.some((k) => kept_(k)) ? button('Load a saved game', () => openMenu('saves')) : null));
@@ -498,7 +500,7 @@ function cover() {
 /** Take up a game, or begin a new one. The one being left is put aside, never lost. */
 function begin(s: State | null, from: SaveKey | null = null, name = '', visit: string | null = null) {
   visiting = visit;   if (!s || from) setAside(); if (!s) climate.sky.clock = newSky().clock; game = new Game(R.systemRand, s ?? undefined); started = true; naming = false; journey = null; talk = null; fading = null; voyage = null; climate.turn = 0; painter = null; peek = false; tab = 'map'; pause(); stage?.end(); covered = game.s.over ? 'dead' : null;
-  if (!s) { game.s.hero.name = name || 'Hero'; game.s.ease = hardness; game.begin(); } lastShop = null; snap(); den.settle(); shotAt = -1e9; act(() => {}); view.focus(); stopTeaching(); if (!s) opening(); else if (!visit) resume(coach);
+  if (!s) { game.s.hero.name = name || 'Hero'; game.s.ease = hardness; game.begin(); } lastShop = null; snap(); den.settle(); shotAt = -1e9; act(() => {}); view.focus(); stopTeaching(); if (!s) opening(); else { if (crate.up && deep()) landfall = performance.now(); crate.leave(); if (!visit) resume(coach); }
 }
 /** See a place at once, as a seasoned hero. */
 function visit(v: Visit) { save(); begin(guest(), null, '', v.name); act(() => { game.s.log.length = 0; v.go(game); }); snap(); view.focus({ preventScroll: true }); }
@@ -612,7 +614,7 @@ function beat(now: number) {
       if (d < 0) stop(); else { const then = after; go(d); if (!path.length && then && after === then) { after = null; pending = then; } }
     } else if (pending) { const f = pending; pending = null; f(); }
   }
-  if ((covered !== 'title' && !(covered === 'menu' && (!started || menu.page === 'map' || (warm & 7))) && !((covered === 'casino' || booth.open) && (warm & 7))) || warm < 4) render(now); warm++; // behind the title a few pictures are enough to have everything ready
+  if (crate.wants(warm) || (covered !== 'title' && !(covered === 'menu' && (!started || menu.page === 'map' || (warm & 7))) && !((covered === 'casino' || booth.open) && (warm & 7))) || warm < 4) render(now); warm++; // behind the title a few pictures are enough to have everything ready
 }
 let tapped = -1; // a key pressed and let go while a step was still being taken: it gets its step too
 let pending: (() => void) | null = null, warm = 0, listened = 0, zapped = -9999;
@@ -832,7 +834,7 @@ function arriving(now: number, x = 0, z = 0, across = 9): Mood | undefined {
     return { cam: out };
   }
   if (voyage && game.s.riding === 2) { const k = voyage.close(now), sway = Math.sin(now / 2600) * 0.06; return { cam: { x: voyage.dx * 0.7 * k, y: 1.15 * k, z: voyage.dy * 0.7 * k, near: 1 - 0.36 * k, pitch: -0.3 * k, yaw: ((voyage.dx ? -voyage.dx * 0.55 : 0.4) + sway) * k, roll: 0 } }; } // the camera comes down to the boat for the crossing
-  const l = waking ? 0 : (now - landfall) / 3200; if (!calm && l >= 0 && l < 1) { const k = 1 - l * l * (3 - 2 * l), s = waking ? { x: 0, z: 0, near: 1 } : slide; return { cam: { x: (s.x * Math.cos(CLOSE.yaw) + s.z * Math.sin(CLOSE.yaw)) * k, y: 0, z: (s.z * Math.cos(CLOSE.yaw) - s.x * Math.sin(CLOSE.yaw)) * k, near: 1 + (CLOSE.near * s.near - 1) * k, pitch: CLOSE.pitch * k, yaw: CLOSE.yaw * k, roll: 0 } }; } // the opening leaves the camera low and close, and it draws back to its usual place
+  const l = waking || crate.up ? 0 : (now - landfall) / 3200; if (!calm && l >= 0 && l < 1) { const k = 1 - l * l * (3 - 2 * l), s = waking || crate.up ? { x: 0, z: 0, near: 1 } : slide; return { cam: { x: (s.x * Math.cos(CLOSE.yaw) + s.z * Math.sin(CLOSE.yaw)) * k, y: 0, z: (s.z * Math.cos(CLOSE.yaw) - s.x * Math.sin(CLOSE.yaw)) * k, near: 1 + (CLOSE.near * s.near - 1) * k, pitch: CLOSE.pitch * k, yaw: CLOSE.yaw * k, roll: 0 } }; } // the opening leaves the camera low and close, and it draws back to its usual place
   const q = (now - curtain) / 1100; if (calm || q >= 1 || q < 0) return; const k = (1 - q) ** 3; return { cam: { x: 0, y: 0, z: 0, near: 1 - k * 0.3, pitch: -k * 0.1, yaw: 0, roll: 0 } };
 }
 /** Nothing should lie over the hero: not the name and the task above, nor the last message, the buttons, a tip or a talk below. Where one of them would, the picture moves up or down, and well clear of the shade under the name. The answer is a part of its height. */
@@ -1095,7 +1097,9 @@ function opening() {
     if (was) { const near = (v.width * reach) / (before.width * reach3d()), tile = before.width / (reach * CLOSE.near); slide = { near, x: -(before.left + before.width / 2 - v.left - v.width / 2) / tile, z: -(before.top + before.height / 2 - v.top - v.height / 2) / tile / Math.sin(PITCH + CLOSE.pitch) }; }
     landfall = performance.now(); curtain = -1e9; newest = ''; draw(); view.focus({ preventScroll: true }); if (!prefs.taught) teach(coach, true);
   };
-  stop(); if (finale) return; try { finale = new Prologue({ name: game.s.hero.name, calm, cue: (c) => TOLL[c](), done: over, record: [], pics: { hero: cutout('mesron', 9, art.hero, '', true) }, wake: () => { waking = true; curtain = -1e9; document.body.dataset.opening = 'true'; size(); }, ready: () => waking && !unbuilt && (!solid() || land3d!.ready > 0.98), spot: () => (waking ? heroAt() : null) }); draw(); } catch { finale = null; over(); }
+  const play = (shown?: () => void) => { try { finale = new Prologue({ name: game.s.hero.name, calm, cue: (c) => TOLL[c](), done: over, record: [], pics: { hero: cutout('mesron', 9, art.hero, '', true) }, wake: () => { waking = true; curtain = -1e9; document.body.dataset.opening = 'true'; size(); }, ready: () => waking && !unbuilt && (!solid() || land3d!.ready > 0.98), spot: () => (waking ? heroAt() : null), shown }); draw(); } catch { finale = null; shown?.(); over(); } };
+  stop(); if (finale) return; const tall = innerWidth / innerHeight < 0.9, disk = crate.open((shown) => { finale = null; play(shown); }, `art/prologue-1-${tall ? 'tall' : 'wide'}.webp`, tall);
+  if (disk) { finale = { close: () => disk.skip() } as unknown as Finale; sound.music(null); sound.air({}); draw(); } else play();
 }
 /** A character's figure cut out on its own, tinted if there is no picture of them yet. */
 function cutout(who: Who | null, tile: number, img = art.town, tint = '', plain = false) { const c = document.createElement('canvas'); c.width = c.height = 96; const g = c.getContext('2d')!, f = who && figure(who); g.imageSmoothingEnabled = false; if (f && img !== art.hero) { g.drawImage(castSheet(96), (f.t % 16) * 96, (f.t >> 4) * 96, 96, 96, 0, 0, 96, 96); return c; } const s = img === art.hero && !plain ? clad(96) : sheet(img, 96), n = img.naturalWidth / 16; g.drawImage(s, (tile % n) * 96, ((tile / n) | 0) * 96, 96, 96, 0, 0, 96, 96); if (tint) { g.globalCompositeOperation = 'source-atop'; g.fillStyle = tint; g.fillRect(0, 0, 96, 96); } return c; }
@@ -1235,6 +1239,6 @@ function start(hot: any) {
 const hot = (window as any).claude?.hot;
 hot?.snapshot?.(() => ({ state: game.s, started }));
 if (hot?.ready) hot.ready(start); else start(hot?.data ?? {});
-(window as any).questron = { get game() { return game; }, get finale() { return finale; }, ending, opening, rise: (to: number, gains = 'Strength +10') => { risen = { to, gains }; raising(); }, den, walls: (id: number, l: number) => mazeWalls(id, l), act, walkToShop, walkOut }; // for play-testing
+(window as any).questron = { get game() { return game; }, get finale() { return finale; }, crate, ending, opening, rise: (to: number, gains = 'Strength +10') => { risen = { to, gains }; raising(); }, den, walls: (id: number, l: number) => mazeWalls(id, l), act, walkToShop, walkOut }; // for play-testing
 (window as any).questron3d = () => land3d; (window as any).questronSky = climate
 ; (window as any).questronSound = sound;

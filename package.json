@@ -3,7 +3,7 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "test": "node --experimental-strip-types --test test/rules.test.ts test/story.test.ts test/rumours.test.ts",
+    "test": "node --experimental-strip-types --test test/rules.test.ts test/story.test.ts test/rumours.test.ts test/tale.test.ts",
     "check": "tsc --noEmit",
     "build": "node tools/build.mjs",
     "home": "node tools/build.mjs && node tools/home.mjs"

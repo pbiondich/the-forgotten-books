@@ -8,6 +8,7 @@ import { CASTLE, CRAMFORD, ENTRANCES, ISLE, LANDS, RUINS, SEACREST, TOWNS, entra
 import * as Q from './story.ts';
 import { after as delveTurn, cast as delveCast, danger, enterDungeon, inSight, mobsHere, type Deed, type Delve } from './dungeon.ts';
 import { terms, type Ease } from './ease.ts';
+import type { Mark } from './tale.ts';
 import { dreadKnown, journal, tell, type Guide, type Heard } from './rumours.ts';
 import { chestAsk } from './warn.ts';
 import { RULES, beastName, type Ahead, type Here, type PlaceRules } from './places.ts';
@@ -48,6 +49,7 @@ export interface State {
   sea?: number; // squares of the open sea between the lands already behind you, if something has stopped you there
   brink?: string; // the hero and the quest as they were on coming into the Conclave, to go back to
   ease?: Ease; // how hard the game is (src/ease.ts); the gentler 'story' if not said
+  tale?: Mark[]; // the hero's own story, for the journal (src/tale.ts)
   hour?: number; // the time of day (light.ts counts it), so that a loaded game goes on at its own
   tour?: boolean; // a visit (src/visits.ts), which is never saved
   delve?: Delve | null; // inside one of the two dungeons (src/dungeon.ts)

@@ -35,10 +35,11 @@ test('older saves keep their full guidance, and a new game writes a journal', ()
   const s = at(2, [Q.WAND]); delete s.guide; delete s.heard; const g = new Game(lcg(1), JSON.parse(JSON.stringify(s))); assert.equal(guideOf(g.s), 'guide'); assert.deepEqual(g.goal, Q.goal(g.s.quest, 0)); assert.ok(!knows(g.s, 'moral'));
   const n = new Game(lcg(1)); n.begin(); assert.equal(guideOf(n.s), 'journal'); assert.equal(n.goal.title, 'Speak with Mesron'); assert.ok(n.goal.at);
 });
-test('a tavern tells a poor hero of the casino once, never first, and nobody else does', () => {
+test('a tavern tells a poor hero of the casino first, once, and nobody else does', () => {
   for (let seed = 1; seed <= 20; seed++) {
     const s = at(0), r = lcg(seed); for (let i = 0; i < 60; i++) tell(s, r, 'The barber in Demph'); assert.ok(!heard(s, 'casino'));
-    const p = at(0); assert.doesNotMatch(tell(p, r, 'The tavern in Santor').text, /^The tables/); assert.match(tell(p, r, 'The tavern in Santor').text, /^The tables/); assert.equal(p.heard!.filter((h) => h.id === 'casino').length, 1);
+    const p = at(0); assert.match(tell(p, r, 'The tavern in Santor').text, /^The tables/); assert.equal(p.heard!.filter((h) => h.id === 'casino').length, 1);
+    const late = at(1); late.hero.rank = 1; assert.ok([1, 2].some(() => /^The tables/.test(tell(late, r, 'The tavern in Santor').text))); // after Mesron too
   }
 });
 test('the door of the castle, a tomb, the fortress and a dungeon says it is a good time to save, and a town does not', () => {

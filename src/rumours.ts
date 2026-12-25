@@ -35,7 +35,7 @@ export const DREADS: readonly { monster: number; weapon: number }[] = DATA.monst
 const an = (n: string) => `${/^[AEIOU]/.test(n) ? 'an' : 'a'} ${n}`;
 export const RUMOURS: Record<string, Rumour> = {
   ...Object.fromEntries(DATA.hints.map((text, i): [string, Rumour] => [`old${i}`, { text, old: true, ...([1, 4, 9, 11, 22].includes(i) ? { place: CASTLE } : i === 21 ? { place: 28 } : {}) }])), ...TOLD,
-  casino: { text: 'The tables have made poorer folk than you rich.' }, // only a tavern says it: a new hero loses gold on most fights, and nothing else says where to find any
+  casino: { text: 'The tables have made poorer folk than you rich.' }, // only a tavern says it, and before anything else until the hero is a Scout: a new hero loses gold on most fights, and nothing else says where to find any
   ...Object.fromEntries(DREADS.map((d): [string, Rumour] => [`dread${d.monster}`, { text: `Face ${an(R.monsterName(d.monster))} with ${an(R.WEAPONS[d.weapon])} in hand. There’s nothing it dreads more.`, dread: d.monster }])),
 };
 export const heard = (s: State, id: string) => !!s.heard?.some((h) => h.id === id);
@@ -73,7 +73,8 @@ export function timely(s: State): string[] {
 /** Someone tells the hero something. It is one of the things the story needs at least every other time, so nobody can be left without. Barkeepers know their monsters. */
 export function tell(s: State, r: R.Rand, from: string): Rumour & { fresh: boolean } {
   const want = wanting(s)[0], fresh = Object.keys(RUMOURS).filter((id) => !(id in TOLD) && !heard(s, id) && (id !== 'casino' || from.startsWith('The tavern'))); let id: string;
-  if (want && (s.idle || r() & 1 || !fresh.length)) { id = want; s.idle = 0; } else { if (want) s.idle = 1; const now = s.heard?.length && !s.hero.rank && fresh.includes('casino') ? ['casino'] : timely(s), dreads = now[0] !== 'casino' && from.startsWith('The tavern') && r() & 1 ? fresh.filter((f) => f.startsWith('dread')) : [], from_ = dreads.length ? dreads : now.length ? now : fresh.length ? fresh : DATA.hints.map((_, i) => `old${i}`); id = from_[r() % from_.length]; }
+  if (s.hero.rank < 2 && fresh.includes('casino') && !(want && s.idle)) { id = 'casino'; if (want) s.idle = 1; }
+  else if (want && (s.idle || r() & 1 || !fresh.length)) { id = want; s.idle = 0; } else { if (want) s.idle = 1; const now = timely(s), dreads = from.startsWith('The tavern') && r() & 1 ? fresh.filter((f) => f.startsWith('dread')) : [], from_ = dreads.length ? dreads : now.length ? now : fresh.length ? fresh : DATA.hints.map((_, i) => `old${i}`); id = from_[r() % from_.length]; }
   const isNew = !heard(s, id), more = (RUMOURS[id].also ?? []).filter((a) => !heard(s, a)); for (const a of isNew ? [id, ...more] : more) (s.heard ??= []).push({ id: a, day: s.hero.day, from });
   return { ...RUMOURS[id], text: [RUMOURS[id].text, ...more.map((a) => RUMOURS[a].text)].join(' '), fresh: isNew };
 }

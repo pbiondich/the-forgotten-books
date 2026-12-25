@@ -4,6 +4,7 @@ import { clearCard, placard } from './placard.ts';
 import { wonder } from './wonders.ts';
 import { acclaim, behold, relic, unhold } from './relics.ts';
 import { guest, type Visit } from './visits.ts';
+import { remember } from './tale.ts';
 import { CASTLE, ENTRANCES, ISLE, LANDS, RUINS, SEACREST, findPath, findRoute, inside, roughness, isleTerrain, tileAt, type Shop, TOWNS } from './world.ts';
 import { Climate, Lamp, Motes, newSky, readStuff, silhouette, type Hour, type Light, type Sky, type Weather } from './light.ts';
 import { A, Painter, SPAN, model, triple } from './redraw.ts';
@@ -90,7 +91,7 @@ const load = (): State | null => kept_('auto')?.state ?? null;
 
 /** Every action goes through here: act, animate what happened, redraw, save. */
 function act(fn: () => void) {
-  const wasTown = game.s.town?.id, wasLand = game.s.land, was = game.s.fight, wasFight = !!was, slight = settledHere(was, climate.sky.meet), staged = !!was && !!solid() && !slight, below = !!game.s.delve; if (staged && show().fight !== was) show().begin(was, game.s.hero.weapon, layout(was)); const had = new Set(game.s.quest.has); fn(); finds.push(...game.s.quest.has.filter((i) => !had.has(i)));
+  const wasTown = game.s.town?.id, wasLand = game.s.land, was = game.s.fight, wasFight = !!was, slight = settledHere(was, climate.sky.meet), staged = !!was && !!solid() && !slight, below = !!game.s.delve; if (staged && show().fight !== was) show().begin(was, game.s.hero.weapon, layout(was)); const had = new Set(game.s.quest.has); fn(); remember(game.s); finds.push(...game.s.quest.has.filter((i) => !had.has(i)));
   if (staged && (game.events.length || game.s.fight !== was)) { const ended = game.s.fight !== was, how = !ended ? 'on' : !was.foes.some((q) => q.hp > 0) ? 'won' : game.s.over ? 'dead' : was.stranger || was.offer ? 'parted' : 'fled'; show().round(game.events, how); game.events = game.events.filter((e) => !PLAYED.has(e.e)); if (ended) fading = { f: was, t: performance.now() }; }
   else if (was && !slight && !game.s.fight && !was.foes.some((q) => q.hp > 0)) { if (lit()) fading = { f: was, t: performance.now() }; }
   const crossed = game.events.some((e) => e.e === 'cross'); if (crossed || wasTown !== game.s.town?.id) herald(wasTown, crossed);
@@ -1205,7 +1206,7 @@ const booth: Counter = new Counter({
   ride: (i) => { const c = h('canvas', { width: 96, height: 96 }) as HTMLCanvasElement, t = RIDE[i].side[0]; c.getContext('2d')!.drawImage(sheet(art.isle, 96), (t % 16) * 96, (t >> 4) * 96, 96, 96, 0, 0, 96, 96); return c; },
 });
 const coach: Coach = { state: () => game.s, menu: () => menu.mapped, page: () => menu.page, busy: () => !!covered || menu.open || booth.open || parlour.open || !!talk || !!voyage || !!finale || !!asking || (innerWidth <= 820 && !!game.shop), button };
-$('last').addEventListener('click', () => { openMenu('journal'); document.getElementById('happened')?.scrollIntoView(); });
+$('last').addEventListener('click', () => { openMenu('journal'); const all = document.getElementById('lately') as HTMLDetailsElement | null; if (all) { all.open = true; all.scrollIntoView(); } });
 let picking = false;
 /** Where a controller chooses from: the menu, a cover, someone speaking, a fight, or a panel or row of buttons the player has stepped into. */
 function choosing(): HTMLElement | null {

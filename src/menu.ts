@@ -7,6 +7,7 @@ import { RANKS, SPELLS, count } from './rules.ts';
 import { TRADE } from './counter.ts';
 import type { State } from './game.ts';
 import { RUMOURS, guideOf, mesronSaid } from './rumours.ts';
+import { story } from './tale.ts';
 import { TOWNS, type Town } from './world.ts';
 import { VISITS, type Visit } from './visits.ts';
 
@@ -88,7 +89,7 @@ export class Menu {
     return h('div', { cls: 'leaf diary' }, h('section', {}, mode === 'mesron' ? null : h('h2', {}, g.title), mode === 'mesron' ? null : h('p', { cls: 'lead' }, g.text), g.at && mode !== 'mesron' ? h('div', { cls: 'row' }, button('Show it on the map', () => { this.show('map'); this.land = true; this.atlas.showing = g.land === s.land ? null : g.land; this.draw(); }, { k: 'onmap', cls: 'main' })) : null,
       q.won ? null : h('h2', {}, 'Mesron’s last words to you'), q.won ? null : h('blockquote', {}, mesronSaid(s)), ...(s.delve ? this.o.floor() : [])),
       h('section', {}, h('h2', {}, 'What people have told you'), said.length ? h('ol', {}, ...said.map((r) => h('li', {}, h('p', {}, RUMOURS[r.id].text), h('p', { cls: 'fine' }, `${r.from}, day ${r.day}`)))) : h('p', {}, 'Nothing yet. Innkeepers, bartenders, barbers and mystics share rumours when you spend a little gold, and so do some strangers on the road. Nobody in Folman does; the nearest inn is in Ontaga, to the south.')),
-      h('section', { id: 'happened' }, h('h2', {}, 'Your story so far'), h('ol', { cls: 'tales' }, ...[...s.log].reverse().map((l) => h('li', { cls: l.tone }, l.t + (l.n > 1 ? ` (×${l.n})` : ''))))));
+      h('section', { id: 'happened' }, h('h2', {}, 'Your story so far'), h('ol', { cls: 'tales deeds' }, ...story(s).map((m) => h('li', { cls: m.tone }, m.text, h('span', { cls: 'fine' }, m.day ? `Day ${m.day}` : 'Earlier')))), h('details', { id: 'lately' }, h('summary', {}, 'Recent messages'), h('ol', { cls: 'tales' }, ...[...s.log].reverse().map((l) => h('li', { cls: l.tone }, l.t + (l.n > 1 ? ` (×${l.n})` : '')))))));
   }
 
   // ---- the menu itself -----------------------------------------------------------------------------------

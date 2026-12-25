@@ -402,7 +402,8 @@ button { font: inherit; color: inherit; }
 /* A fight: who it is and how much they can take on one line; then the two acts and the way out, always in the same places; then magic. */
 .facing { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; gap: 0 12px; } #panel .facing h2 { margin: 0; } .facing b { padding-right: 2px; font-variant-numeric: tabular-nums; } .stack + .stack { margin-top: 8px; }
 @media (min-width: 821px) and (min-height: 481px) { .foes:has(> :nth-child(4)) { grid-template-columns: 1fr 1fr; } .foes:has(> :nth-child(4)) .btn { padding: 4px 12px; } }
-.tales .good::before, .tales .gold::before { content: '+ '; } .tales .bad::before { content: '− '; }
+.deeds { max-width: 640px; } .deeds li { display: flex; gap: 14px; justify-content: space-between; align-items: baseline; } .deeds .fine { white-space: nowrap; } #lately { margin-top: 18px; } #lately summary { min-height: 44px; display: flex; align-items: center; cursor: pointer; text-decoration: underline; text-underline-offset: 3px; }
+.tales .good::before, .tales .gold::before { content: '+ '; } .tales .bad::before { content: '− '; } .deeds li::before { content: none !important; }
 .short, #deeds .aside { display: none; }
 .booth-body:has(> .table), .booth-body:has(> .vault) { display: grid; align-content: center; }
 #place { z-index: 0; } #place::before { content: ''; position: absolute; z-index: -1; left: -60px; top: -50px; width: calc(100% + 200px); height: calc(100% + 110px); background: radial-gradient(closest-side, #0b0919e0 45%, #0b0919a0 65%, #0000); pointer-events: none; } [data-fight="true"] #place::before { display: none; }

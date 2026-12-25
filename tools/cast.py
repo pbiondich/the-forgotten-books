@@ -33,6 +33,8 @@ FIGURES = {
  }.items()},
  '21-figures-conclave': (3, 2, [('sorcerer', 1.08), ('sorcerer.cast', 1.08), ('demon', 1.25), ('demon.strike', 1.25), ('ghost', 1.0), ('blindpriest', 1.0)]),
 }
+# Drawn, but not used: these two do not look like their portraits. Take a name out once a better sheet 16 is in.
+NOT_YET = {'morle', 'kelfar'}
 def load(src, name):
     for e in ('.png', '.jpg', '.jpeg', '.webp'):
         p = os.path.join(src, name + e)
@@ -101,7 +103,9 @@ def main(src):
         for poses in one.values():
             room = max(max(got[i].shape[:2]) for i in poses); q = {d: {i: shrink(got[i], (d - 1) / room) for i in poses} for d in (48, 96)}
             for d in q: settle(q[d], 40)
-            for i in poses: k, tall = who[i]; figs.append((k, round(tall * room / got[poses[0]].shape[0], 2), q[48][i], q[96][i]))
+            for i in poses:
+                k, tall = who[i]
+                if k not in NOT_YET: figs.append((k, round(tall * room / got[poses[0]].shape[0], 2), q[48][i], q[96][i]))
     # The dungeon creatures as the original drew them (tools/sheet-parts/dungeon.png, from MON0.OUT and MON1.OUT, in the tombs' colours), until they are redrawn.
     done = {f[0] for f in figs}; old = Image.open(root + '/tools/sheet-parts/dungeon.png').convert('RGBA'); beasts = [b for n in sorted(FIGURES) if 'dungeon' in n for b in FIGURES[n][2][:4]]
     for i, (k, tall) in enumerate(beasts):

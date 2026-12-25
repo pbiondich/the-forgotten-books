@@ -29,9 +29,24 @@ test('the original\'s advice comes when it helps: what to flee first, and the ba
     const s = at(0), r = lcg(seed); assert.equal(tell(s, r, 'someone').text, 'Learn what to fight and what to flee.');
     const c = at(1, [Q.WAND].slice(1)); let t = tell(c, r, 'someone'); for (let i = 0; i < 9 && !heard(c, 'emerald'); i++) t = tell(c, r, 'someone'); assert.ok(heard(c, 'emerald')); assert.ok(heard(c, 'old6') && heard(c, 'old20')); assert.equal(new Set(c.heard!.map((h) => h.id)).size, c.heard!.length); void t;
   }
-  const s = at(1); s.heard = [{ id: 'old5', day: 1, from: 'x' }, { id: 'wand', day: 1, from: 'x' }, { id: 'old15', day: 1, from: 'x' }]; s.idle = 1; const t = tell(s, lcg(3), 'x'); assert.match(t.text, /finest chests in Redstone Castle\. Put money in the bank, in case of death\. Time Sap the guards\.$/); assert.ok(t.fresh);
+  const s = at(1); s.heard = [{ id: 'old5', day: 1, from: 'x' }, { id: 'wand', day: 1, from: 'x' }, { id: 'old15', day: 1, from: 'x' }]; s.idle = 1; const t = tell(s, lcg(3), 'x'); assert.match(t.text, /finest chests in Redstone Castle\. Keep your gold in the bank, just in case you don’t make it back\. Time Sap the guards\.$/); assert.ok(t.fresh);
 });
 test('older saves keep their full guidance, and a new game writes a journal', () => {
   const s = at(2, [Q.WAND]); delete s.guide; delete s.heard; const g = new Game(lcg(1), JSON.parse(JSON.stringify(s))); assert.equal(guideOf(g.s), 'guide'); assert.deepEqual(g.goal, Q.goal(g.s.quest, 0)); assert.ok(!knows(g.s, 'moral'));
   const n = new Game(lcg(1)); n.begin(); assert.equal(guideOf(n.s), 'journal'); assert.equal(n.goal.title, 'Speak with Mesron'); assert.ok(n.goal.at);
+});
+test('a tavern tells a poor hero of the casino once, never first, and nobody else does', () => {
+  for (let seed = 1; seed <= 20; seed++) {
+    const s = at(0), r = lcg(seed); for (let i = 0; i < 60; i++) tell(s, r, 'The barber in Demph'); assert.ok(!heard(s, 'casino'));
+    const p = at(0); assert.doesNotMatch(tell(p, r, 'The tavern in Santor').text, /^The tables/); assert.match(tell(p, r, 'The tavern in Santor').text, /^The tables/); assert.equal(p.heard!.filter((h) => h.id === 'casino').length, 1);
+  }
+});
+test('the door of the castle, a tomb, the fortress and a dungeon says it is a good time to save, and a town does not', () => {
+  const said = (id: number, set?: (g: Game) => void) => { const g = new Game(lcg(3)); g.begin(); set?.(g); g.s.log.length = 0; g.enterPlace(id); return g.s.log.filter((l) => /good time to save/.test(l.t)).length; };
+  for (const id of [16, 26, 28, 29, 30]) assert.equal(said(id, (g) => { g.s.quest.has.push(Q.WAND); }), 1, `place ${id}`); for (const id of [4, 7, 14]) assert.equal(said(id), 0);
+});
+test('a magic shop\'s prices are remembered once the hero has stood at its counter', () => {
+  const g = new Game(lcg(3)); g.begin(); g.enterPlace(7); assert.equal(g.s.wares, undefined); const q = g.townDef!.shops.find((x) => x.type === 1)!; g.s.town!.people = g.s.town!.people.filter((p) => p.x === q.kx && p.y === q.ky);
+  for (let y = q.y1; y <= q.y2 && !g.s.wares; y++) for (let x = q.x1; x <= q.x2 && !g.s.wares; x++) for (const d of [0, 1, 2, 3]) { g.s.x = x; g.s.y = y; g.step(d); if (g.s.wares) break; }
+  assert.equal(g.s.wares![7].length, 4); assert.ok(g.s.wares![7].every((n) => n > 0));
 });

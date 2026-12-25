@@ -14,18 +14,18 @@ export const magic = (h: R.Hero) => h.spells[1] + h.spells[3] + (h.spells[0] >> 
 const list = (a: string[]) => (a.length > 1 ? `${a.slice(0, -1).join(', ')} and ${a.at(-1)}` : a[0]);
 /** What death would take from you now: everything the setting takes, less what you have not got. */
 export function stake(s: State): string {
-  const h = s.hero, safe = ' Gold in a bank is safe.'; if (terms(s).soft) return h.gold > 200 ? `If you fall, you lose ${num(h.gold - Math.max(200, h.gold >> 1))} of your ${num(h.gold)} gold.${safe}` : '';
+  const h = s.hero, safe = ' Gold in the bank stays safe.'; if (terms(s).soft) return h.gold > 200 ? `If you fall, you’ll lose ${num(h.gold - Math.max(200, h.gold >> 1))} of your ${num(h.gold)} gold.${safe}` : '';
   const lost = [h.weapons.some((n, i) => i > 0 && n > 0) ? 'your weapons' : '', h.spells.some((n) => n > 0) ? 'your magic' : '', h.gold > 200 ? `all but 200 of your ${num(h.gold)} gold` : ''].filter(Boolean);
-  return lost.length ? `Death takes ${list(lost)}.${h.gold > 200 ? safe : ''}` : '';
+  return lost.length ? `If you die, you lose ${list(lost)}.${h.gold > 200 ? safe : ''}` : '';
 }
 /** Asked before you open a chest whose lid raises the alarm. */
 export function chestAsk(s: State, where: string): { text: string; yes: string } {
-  const h = s.hero, n = h.spells[1], help = magic(h) >= 10 ? '' : Q.holds(s.quest, Q.WAND) && s.quest.wand > 0 ? 'Keep the Wand ready.' : terms(s).soft ? 'Fireballs stop them.' : `Fireballs stop them: ten would give you a fair chance, and you have ${n || 'none'}.`;
-  return { text: [`What is inside is yours, but every guard in the ${where} will come for you until you leave.`, help, stake(s)].filter(Boolean).join(' '), yes: 'Open it' };
+  const h = s.hero, n = h.spells[1], help = magic(h) >= 10 ? '' : Q.holds(s.quest, Q.WAND) && s.quest.wand > 0 ? 'Keep the Wand ready.' : terms(s).soft ? 'Fireballs stop them.' : `Fireballs stop them cold: ten give you a fighting chance, and you have ${n || 'none'}.`;
+  return { text: [`Whatever’s inside is yours, though every guard in the ${where} will chase you until you get out.`, help, stake(s)].filter(Boolean).join(' '), yes: 'Open it' };
 }
 /** Said at the stairs of Rivercrest Tomb until the Wand is yours, or null when you are ready for it. */
 export function tombRisk(s: State): string | null {
   const h = s.hero, most = Math.min(900, R.hpCap(h.rank)), low = h.hp < most * 0.75, bare = magic(h) < 5; if (Q.holds(s.quest, Q.WAND) || (!low && !bare)) return null;
   const blow = R.beastMost(h, Math.max(...TOMB_CREATURES.map((c) => c[1])));
-  return `One blow down there can take ${blow} hit points. You have ${h.hp}${low ? ` of ${most}` : ''}${bare ? `${low ? ',' : ''} and ${magic(h) ? 'few' : 'no'} spells` : ''}. ${bare ? 'Take five Fireballs, and read the Book of Magic when they are gone.' : 'A healer can mend that, for a gold piece each.'}`;
+  return `A single hit down there can cost ${blow} hit points. You have ${h.hp}${low ? ` of ${most}` : ''}${bare ? `${low ? ',' : ''} and ${magic(h) ? 'few' : 'no'} spells` : ''}. ${bare ? 'Pack five Fireballs, and fall back on the Book of Magic when they run out.' : 'A healer can patch you up for one gold per hit point.'}`;
 }

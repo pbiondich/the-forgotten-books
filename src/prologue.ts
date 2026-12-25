@@ -19,15 +19,18 @@ export function fetchPaintings() { for (let n = 1; n <= 4; n++) new Image().src 
 
 /** The middle of what each painting is about, and how close the camera comes to it. The prompts for the paintings ask for these places. */
 const LOOK: Record<number, { from: [number, number, number]; to: [number, number, number] }> = {
-  1: { from: [0.6, 0.36, 1.24], to: [0.5, 0.5, 1.02] }, 2: { from: [0.5, 0.5, 1.02], to: [0.5, 0.4, 1.16] },
+  1: { from: [0.6, 0.36, 1.24], to: [0.5, 0.5, 1.02] }, 2: { from: [0.5, 0.5, 1.0], to: [0.5, 0.5, 1.06] },
   3: { from: [0.5, 0.47, 1.0], to: [0.5, 0.47, 1.1] }, 4: { from: [0.5, 0.44, 1.18], to: [0.5, 0.5, 1.03] },
 };
+/** How far a wide painting is moved up, so that the Book on the table stays clear of the words below it. */ const LIFT: Record<number, number> = { 2: 0.17 };
 const VERT = 'varying vec2 at; void main() { at = uv; gl_Position = vec4(position.xy, 0., 1.); }';
 const FRAG = `varying vec2 at; uniform vec2 res; uniform sampler2D picA, picB, boy; uniform vec4 dimA, dimB; uniform vec3 seeA, seeB, sunAt; uniform vec4 stand;
 uniform float time, turn, cell, dusk, embers, green, shed, young, whole, sun, open; ${NOISE}
 vec3 paint(sampler2D p, vec4 dim, vec3 see, vec2 u, float px) {
-  if (dim.z < .5) return vec3(0.); float want = res.x / res.y, have = dim.x / dim.y; vec2 k = have > want ? vec2(want / have, 1.) : vec2(1., have / want); k /= see.z;
-  vec2 mid = clamp(see.xy, k * .5, 1. - k * .5), q = mid + (u - .5) * k; return textureLod(p, q, max(0., log2(px * k.y * dim.y / res.y))).rgb; }
+  if (dim.z < .5) return vec3(0.); float want = res.x / res.y, have = dim.x / dim.y;
+  if (have < 1. && want < have) { vec2 k = vec2(1., have / want) / see.z, q = vec2(clamp(see.x, k.x * .5, 1. - k.x * .5) + (u.x - .5) * k.x, 1. - (1. - u.y) * k.y); return mix(vec3(.02, .018, .045), textureLod(p, clamp(q, 0., 1.), max(0., log2(px * k.x * dim.x / res.x))).rgb, smoothstep(0., .16, q.y)); } // on a narrow phone all its width is shown, from the top, and it sinks into the dark where the words are
+  vec2 k = have > want ? vec2(want / have, 1.) : vec2(1., have / want); k /= see.z;
+  vec2 mid = vec2(k.x > 1. ? .5 : clamp(see.x, k.x * .5, 1. - k.x * .5), k.y > 1. ? .5 : clamp(see.y, k.y * .5, 1. - k.y * .5)), q = mid + (u - .5) * k; q.y -= dim.w; vec3 c = textureLod(p, clamp(q, 0., 1.), max(0., log2(px * k.y * dim.y / res.y))).rgb; return dim.w > 0. ? mix(vec3(.02, .018, .045), c, smoothstep(0., .14, q.y) * (k.x > 1. ? smoothstep(0., .16, min(q.x, 1. - q.x)) : 1.)) : c; }
 void main() {
   vec2 f = at * res, c = vec2(max(cell, 1.)), g = floor((f - res * .5) / c), u = cell > 1.01 ? ((g + .5) * c + res * .5) / res : at; float px = max(cell, 1.), n = hash2(g + 3.);
   vec3 a = paint(picA, dimA, seeA, u, px), b = paint(picB, dimB, seeB, u, px); vec2 v = (u - .5) * vec2(res.x / res.y, 1.);
@@ -80,29 +83,29 @@ export class Prologue extends Finale {
         if (!b.lines) { this.words.classList.remove('on'); this.skip = () => go(n + 1); }
       };
       const speak = (b: Beat, n: number) => { this.say(b.lines!, n === at.land ? () => { left = clock(); c.cue('ashore'); this.say([], null); } : () => { this.words.classList.remove('on'); go(n + 1); }, { who: b.who, big: b.big, label: b.label ?? 'Next' }); };
-      const put = (to: 'A' | 'B', n: number, see: [number, number, number]) => { const p = n ? hang(n) : null, img = p?.ok ? (p.t.image as HTMLImageElement) : null; u[`pic${to}`].value = img ? p!.t : blank; u[`dim${to}`].value.set(img?.width ?? 1, img?.height ?? 1, img ? 1 : 0, 0); u[`see${to}`].value.set(see[0], 1 - see[1], see[2]); };
-      const seeing = (n: number, q: number): [number, number, number] => { const l = LOOK[n]; return l ? (l.from.map((v, i) => v + (l.to[i] - v) * q) as [number, number, number]) : [0.5, 0.5, 1]; };
+      const put = (to: 'A' | 'B', n: number, see: [number, number, number]) => { const p = n ? hang(n) : null, low = cut === 'wide' && innerHeight < 480 /* a phone on its side: the words take nearly half of it, so the painting is smaller */, img = p?.ok ? (p.t.image as HTMLImageElement) : null; u[`pic${to}`].value = img ? p!.t : blank; u[`dim${to}`].value.set(img?.width ?? 1, img?.height ?? 1, img ? 1 : 0, cut === 'wide' ? LIFT[n] ? (low ? 0.32 : LIFT[n]) : 0 : 0); u[`see${to}`].value.set(see[0], 1 - see[1], see[2] * (low && LIFT[n] && img ? 0.77 * Math.min(1, img.width / img.height / (innerWidth / innerHeight)) : 1)); };
+      const seeing = (n: number, q: number): [number, number, number] => { const l = LOOK[n]; const near = cut === 'tall' ? 0.35 : 1; return l ? (l.from.map((v, i) => { const w = v + (l.to[i] - v) * q; return i === 2 ? 1 + (w - 1) * near : i === 0 && cut === 'tall' ? 0.5 : w; }) as [number, number, number]) : [0.5, 0.5, 1]; };
       const drift: Record<number, number> = {}; let ahead = 0;
 
       let last = performance.now();
       return () => {
-        const real = performance.now(), dt = Math.min(0.1, (real - last) / 1000); last = real; ran += dt;
+        const real = performance.now(), dt = Math.min(0.25, (real - last) / 1000); last = real; ran += dt;
         if (cut !== shape()) { cut = shape(); for (let n = 1; n <= 4; n++) hang(n); }
         if (now < 0) { const p = hang(1); if (p.ok || p.bad || clock() - born > 5) go(0); }
         const t = clock() - since, b = beats[Math.max(0, now)], W = innerWidth, H = innerHeight, r = this.gl.getPixelRatio(); u.res.value.set(W * r, H * r); u.time.value = calm ? 4 : clock() - born;
         if (b.long !== undefined && t >= b.long) { go(now + 1); return; }
         // the slow move over each painting goes on from where it was
-        const ease = (n: number) => (calm ? 0.5 : 1 - Math.exp(-(drift[n] ?? 0) / 9)); if (now >= 0) drift[b.pic] = (drift[b.pic] ?? 0) + dt;
-        let a = was, z = b.pic, turn = calm ? clamp(t / 0.5) : span(t, 0, 1.9), cell = b.cell?.(t) ?? 1; if (now < 0) z = turn = 0; if (a === z) turn = 1; if (now > 0 && now < at.rewind) turn = calm ? turn : span(t, 0.15, 2.2);
+        const ease = (n: number) => (calm ? 0.5 : 1 - Math.exp(-(drift[n] ?? 0) / (n === 2 ? 14 : 9))); if (now >= 0) drift[b.pic] = (drift[b.pic] ?? 0) + dt;
+        let a = was, z = b.pic, turn = calm ? clamp(t / 0.5) : span(t, 0, 1), cell = b.cell?.(t) ?? 1; if (now < 0) z = turn = 0; if (a === z) turn = 1; if (now > 0 && now < at.rewind) turn = calm ? turn : now === at.book ? span(t, 0.2, 2.8) : span(t, 0.1, 1.5);
         if (now === at.rewind) { // the legend runs backwards, further away and coarser at each picture
           const run = [4, 2, 1, 3], k = clamp(t / b.long! || 0) * 3, i = Math.min(2, Math.floor(k)); a = run[i]; z = run[i + 1]; turn = span(k - i, 0.3, 1); cell = Math.max(1, Math.round(1 + k * k * 1.4 * r)); drift[a] = Math.max(0, (drift[a] ?? 0) - dt * 14); cell = Math.min(cell, dot * 2.4 * r); cell = k > 2.5 ? Math.max(dot * r, cell * (1 - (k - 2.5))) : cell; }
         else cell *= cell === 1 ? 1 : r;
-        put('A', a, seeing(a, ease(a))); put('B', z, seeing(z, ease(z)));
-        u.embers.value += ((z === 1 || z === 2 ? 1 : 0) * (calm ? 0 : 1) * (now === at.rewind ? 0 : 1) - u.embers.value) * Math.min(1, dt * 2); u.green.value += ((z === 4 && !calm ? 1 : 0) - u.green.value) * Math.min(1, dt * 2);
-        u.dusk.value = now === at.book ? (calm ? 0.35 : 0.5 * span(t, 2, 9)) : now === at.void_ && was === 2 ? 0.5 * (1 - span(t, 0, 1.5)) : 0; u.shed.value += ((!calm && (now === at.shed || (now === at.young && t < 1.5)) ? 1 : 0) - u.shed.value) * Math.min(1, dt * 0.8);
+        put('A', a, seeing(a, ease(a))); put('B', z, seeing(z, ease(z))); u.turn.value = turn;
+        u.embers.value += ((z === 1 ? 1 : z === 2 ? 0.45 : 0) * (calm ? 0 : 1) * (now === at.rewind ? 0 : 1) - u.embers.value) * Math.min(1, dt * 2); u.green.value += ((z === 4 && !calm ? 1 : 0) - u.green.value) * Math.min(1, dt * 2);
+        u.dusk.value = now === at.book ? (calm ? 0.2 : 0.25 * span(t, 3, 12)) : now === at.void_ && was === 2 ? 0.25 * (1 - span(t, 0, 1.5)) : 0; u.shed.value += ((!calm && (now === at.shed || (now === at.young && t < 1.5)) ? 1 : 0) - u.shed.value) * Math.min(1, dt * 0.8);
 
         // ---- the Baron becomes the hero: the squares grow, change hands, and shrink again to the hero's own
-        const hold = LOOK[3], pic = hang(3), wide = pic.ok ? (pic.t.image as HTMLImageElement).width / (pic.t.image as HTMLImageElement).height : cut === 'wide' ? 16 / 9 : 2 / 3, tall = Math.max(H, W / wide) * seeing(3, ease(3))[2] * (cut === 'wide' ? 0.5 : 0.36), mine = { x: W / 2, y: H * (1 - hold.to[1]) - tall * 0.5, h: tall * 1.18 }, fine = (mine.h / 96) * r;
+        const hold = LOOK[3], pic = hang(3), wide = pic.ok ? (pic.t.image as HTMLImageElement).width / (pic.t.image as HTMLImageElement).height : cut === 'wide' ? 16 / 9 : 2 / 3, big = seeing(3, ease(3))[2] * (cut === 'tall' && W / H < wide ? W / wide : Math.max(H, W / wide)), tall = big * (cut === 'wide' ? 0.5 : 0.42), mine = { x: W / 2, y: (cut === 'tall' && W / H < wide ? H - big * 0.44 : H * (1 - hold.to[1])) - tall * 0.5, h: tall * 1.18 }, fine = (mine.h / 96) * r;
         if (now === at.young) { if (calm) { cell = fine; u.young.value = clamp(t / 0.8); } else { const most = tall * 0.085 * r, up = span(t, 0, 1.3), down = span(t, 2.1, 3.3); cell = Math.max(1, up < 1 ? dot * 2 * r + (most - dot * 2 * r) * Math.floor(up * 5) / 5 : most + (fine - most) * Math.ceil(down * 5) / 5); u.young.value = span(t, 1.2, 2.1) * 1.001; } } else if (now > at.young) { cell = fine; u.young.value = 1.001; }
         u.cell.value = cell;
 
@@ -112,8 +115,8 @@ export class Prologue extends Finale {
         const to = day ? c.spot() : null, put_ = (p: number, q: number) => p + (q - p) * (to ? move : 0), hero = { x: put_(mine.x, (to?.x ?? 0) * W), y: put_(mine.y, (1 - (to?.y ?? 0)) * H), h: put_(mine.h, (to?.h ?? 0) * H) }; if (day) u.cell.value = Math.max(1, (hero.h / 96) * r); u.stand.value.set(hero.x * r, hero.y * r, hero.h * r, 0); u.sunAt.value.set(hero.x / W, (hero.y + hero.h * 0.4) / H, Math.max(8, Math.round(H / 26)) * r); this.gl.domElement.style.opacity = calm && seen ? String(1 - open) : '1';
 
         // ---- the words
-        const wait = now === at.victory ? 1.6 : now === at.sun ? (calm ? 0.6 : 1.9) : now === at.land ? (seen ? Math.max(0.2, ahead - since + (calm ? 0.5 : 2)) : 99) : now === at.sent ? 0.3 : 0.9; if (now >= 0 && b.lines && t > (calm && now < at.sun ? 0.3 : wait)) this.once(1, 0, 'page' + now, () => speak(b, now));
-        this.flash(now < 1 ? 1 - span(t, now < 0 ? 9e9 : 0, 1.6) : 0, '#02030a'); if (left && clock() - left > (calm ? 0.05 : 0.35)) this.close('walk');
+        const wait = now === at.victory ? 1.3 : now === at.book ? 2.4 : now === at.sun ? (calm ? 0.6 : 1.9) : now === at.land ? (seen ? Math.max(0.2, ahead - since + (calm ? 0.5 : 2)) : 99) : now === at.sent ? 0.3 : 1.2; if (now >= 0 && b.lines && t > (calm && now < at.sun ? 0.3 : wait)) this.once(1, 0, 'page' + now, () => speak(b, now));
+        this.flash(now < 1 ? 1 - span(t, now < 0 ? 9e9 : 0, 1.1) : 0, '#02030a'); if (left && clock() - left > (calm ? 0.05 : 0.35)) this.close('walk');
       };
     });
   }

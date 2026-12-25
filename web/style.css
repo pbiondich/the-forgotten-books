@@ -453,3 +453,5 @@ button { font: inherit; color: inherit; }
 @media (max-height: 480px) and (min-width: 560px) { [data-book="true"] #panel { padding-block: 6px 4px; } [data-book="true"] #panel .tome { margin-top: 0; } [data-book="true"] #panel .stack.change { margin-top: 4px; } }
 #panel[data-more="true"] { -webkit-mask-image: linear-gradient(#000 calc(100% - 22px), #0003); mask-image: linear-gradient(#000 calc(100% - 22px), #0003); }
 @media (max-height: 480px) and (min-width: 560px) { #panel .stack :is([data-k="one"], [data-k="Run"]):not(.main) { padding: 4px 2px; } #panel .stack [data-k="one"] > small { white-space: nowrap; letter-spacing: -.2px; } }
+.trades, .asked { list-style: none; margin: 6px 0 0; padding: 0; display: grid; gap: 6px 14px; line-height: 1.2; } .trades { grid-template-columns: repeat(2, minmax(0, 1fr)); } .trades b, .trades span { display: block; } .trades span { color: var(--soft); font-size: 16px; } #mapcard h3 { margin: 18px 0 0; }
+.asked li { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; } .asked b { color: var(--gilt); white-space: nowrap; } .asked small { display: block; font-size: 15px; color: var(--soft); }

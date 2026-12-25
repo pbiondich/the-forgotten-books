@@ -3,10 +3,11 @@ import { Atlas, LANDS, aim, placeAt, placesKnown, plan, type Place } from './atl
 import { patch } from './patch.ts';
 import { icon, onHands, prefs, setPrefs, type Prefs } from './comforts.ts';
 import { SLOTS, ago, chapter, cloudState, drop, keep, onSaves, saved, type Key, type Saved } from './saves.ts';
-import { RANKS, count } from './rules.ts';
+import { RANKS, SPELLS, count } from './rules.ts';
+import { TRADE } from './counter.ts';
 import type { State } from './game.ts';
 import { RUMOURS, guideOf, mesronSaid } from './rumours.ts';
-import type { Town } from './world.ts';
+import { TOWNS, type Town } from './world.ts';
 import { VISITS, type Visit } from './visits.ts';
 
 type Kid = Node | string | null | false | undefined;
@@ -59,15 +60,22 @@ export class Menu {
     this.atlas.indoors = !inside ? null : def && !deep ? (g, W, H) => plan(g, W, H, def, s, (...a) => this.o.tile(...a), this.o.rooms()) : (g, W, H) => { const n = Math.min(W, H) * 0.94, k = devicePixelRatio || 1, c = document.createElement('canvas'); c.width = c.height = Math.max(1, Math.round(n * k)); this.o.dungeon(c); g.drawImage(c, (W - n) / 2, (H - n) / 2, n, n); };
     const tools = h('div', { cls: 'tools' }); if (def || deep) tools.append(button(inside ? 'Show the land' : def && !deep ? 'Show this place' : 'Show this level', () => { this.land = !this.land; this.draw(); }, { k: 'land' }));
     if (!inside) { const now = this.atlas.showing ?? s.land, other = LANDS[1 - now]; if (other.seen(s).includes('1')) tools.append(button(other.name, () => { this.atlas.showing = other.id === s.land ? null : other.id; this.draw(); }, { k: 'otherland' })); }
-    if (!inside) for (const [n, l, f] of [['+', 'Closer', () => this.atlas.zoom(1.5)], ['−', 'Further away', () => this.atlas.zoom(1 / 1.5)], ['All', 'The whole land', () => this.atlas.whole()]] as const) { const b = button(n, f, { k: 'zoom' + n }); b.setAttribute('aria-label', l); tools.append(b); }
+    if (!inside) for (const [n, l, f] of [['+', 'Zoom in', () => this.atlas.zoom(1.5)], ['−', 'Zoom out', () => this.atlas.zoom(1 / 1.5)], ['All', 'The whole land', () => this.atlas.whole()]] as const) { const b = button(n, f, { k: 'zoom' + n }); b.setAttribute('aria-label', l); tools.append(b); }
     return h('div', { cls: 'leaf atlas' }, h('div', { cls: 'sea' }, this.atlas.view, tools), h('aside', { id: 'mapcard' }, ...this.cardOf(inside)));
   }
-  private card() { const c = this.el.querySelector('#mapcard'); if (!c) return; const k = (document.activeElement as HTMLElement | null)?.dataset?.k; c.replaceChildren(...(this.cardOf(false).filter(Boolean) as Node[])); if (k) (c.querySelector(`[data-k="${CSS.escape(k)}"]`) as HTMLElement | null)?.focus({ preventScroll: true }); }
+  private card() { const c = this.el.querySelector<HTMLElement>('#mapcard'); if (!c) return; const k = (document.activeElement as HTMLElement | null)?.dataset?.k; c.replaceChildren(...(this.cardOf(false).filter(Boolean) as Node[])); if (this.atlas.picked && c.scrollHeight > c.clientHeight) { c.tabIndex = 0; c.setAttribute('role', 'region'); c.setAttribute('aria-label', this.atlas.picked.name); } else for (const x of ['tabindex', 'role', 'aria-label']) c.removeAttribute(x); /* so that the arrow keys can scroll a long card */ if (k) (c.querySelector(`[data-k="${CSS.escape(k)}"]`) as HTMLElement | null)?.focus({ preventScroll: true }); }
   private cardOf(inside: boolean): Kid[] {
     const { h, button } = this.o, s = this.o.state(), g = this.o.goal(), quest = [h('h2', {}, g.title), h('p', {}, g.text)]; if (inside) return quest;
     const l = LANDS[this.atlas.showing ?? s.land], away = l.id !== s.land, a = aim(l, s), q = a && placeAt(l, a.x, a.y), all = placesKnown(l, s), p = this.atlas.picked, far = (r: Place) => Math.abs(r.x - s.x) + Math.abs(r.y - s.y), out: Kid[] = [];
-    if (p) { const no = away ? 'It is in the other land.' : this.o.canTravel(p), kind = { town: 'A town', cathedral: 'A cathedral', castle: 'A castle', dungeon: 'A way below ground', ruin: 'A town in ruins' }[p.kind]; out.push(h('h2', {}, p.name), h('p', {}, `${kind}${p.id === q?.id ? ', where your quest leads' : ''}.${s.town || s.delve || away ? '' : ` ${count(far(p), 'square')} ${bearing(p.x - s.x, p.y - s.y)}.`}${no ? ` ${no}` : ''}`), h('div', { cls: 'row' }, no ? null : button('Walk there', () => { this.hide(); this.o.travel(p); }, { cls: 'main', k: 'travel' }), button('Back to the list', () => this.atlas.pick(null), { k: 'unpick' }))); return out; }
+    if (p) { const no = away ? 'That’s in the other land.' : this.o.canTravel(p), kind = { town: 'A town', cathedral: 'A cathedral', castle: 'A castle', dungeon: 'An underground entrance', ruin: 'A town in ruins' }[p.kind]; out.push(h('h2', {}, p.name), h('p', {}, `${kind}${p.id === q?.id ? ', where your quest leads' : ''}.${s.town || s.delve || away ? '' : ` ${count(far(p), 'square')} ${bearing(p.x - s.x, p.y - s.y)}.`}${no ? ` ${no}` : ''}`), h('div', { cls: 'row' }, no ? null : button('Walk there', () => { this.hide(); this.o.travel(p); }, { cls: 'main', k: 'travel' }), button('Back to the list', () => this.atlas.pick(null), { k: 'unpick' })), ...this.shopsOf(p, s)); return out; }
     out.push(...quest, h('h3', {}, all.length ? 'Places you know' : 'No places found here yet'), h('div', { cls: 'gazette' }, ...all.sort((m, n) => Number(n.id === q?.id) - Number(m.id === q?.id) || far(m) - far(n)).map((r) => button(r.name, () => this.atlas.pick(r), { k: 'place' + r.id, note: r.id === q?.id ? 'Your quest' : '' })))); const seen = l.seen(s); let n = 0; for (const c of seen) if (c === '1') n++; out.push(h('p', { cls: 'fine' }, `${Math.max(1, Math.round((100 * n) / (l.w * l.h)))}% of ${l.name} explored.`)); return out;
+  }
+
+  /** The shops of a town the hero has been in, and what its magic shop asked when last looked at. */
+  private shopsOf(p: Place, s: State): Kid[] {
+    const { h } = this.o, shops = p.kind === 'town' && s.quest.been.includes(p.id) ? TOWNS[p.id].shops : [], magic = shops.find((q) => q.type === 1), asked = s.wares?.[p.id]; if (!shops.length) return [];
+    return [h('h3', {}, 'Shops'), h('ul', { cls: 'trades' }, ...shops.map((q) => h('li', {}, h('b', {}, TRADE[q.type] ?? ''), h('span', {}, q.name)))),
+      magic && h('h3', {}, `Spells at ${magic.name}`), magic && (asked ? h('ul', { cls: 'asked' }, ...asked.map((price, i) => (price ? h('li', {}, h('span', {}, SPELLS[i], magic.stock![i] > s.hero.rank ? h('small', {}, `${RANKS[magic.stock![i]]}${magic.stock![i] < 4 ? ' or higher' : ''}`) : null), h('b', {}, `${price.toLocaleString('en')} gold`)) : null))) : h('p', { cls: 'fine' }, 'Stop by its counter, and its prices will show up here.'))];
   }
 
   // ---- the journal -------------------------------------------------------------------------------------
@@ -75,9 +83,9 @@ export class Menu {
   private journal() {
     const { h, button } = this.o, s = this.o.state(), g = this.o.goal(), mode = guideOf(s), said = [...(s.heard ?? [])].reverse().filter((r) => RUMOURS[r.id]), q = s.quest;
     return h('div', { cls: 'leaf diary' }, h('section', {}, mode === 'mesron' ? null : h('h2', {}, g.title), mode === 'mesron' ? null : h('p', { cls: 'lead' }, g.text), g.at && mode !== 'mesron' ? h('div', { cls: 'row' }, button('Show it on the map', () => { this.show('map'); this.land = true; this.atlas.showing = g.land === s.land ? null : g.land; this.draw(); }, { k: 'onmap', cls: 'main' })) : null,
-      q.won ? null : h('h2', {}, 'Mesron\'s last words to you'), q.won ? null : h('blockquote', {}, mesronSaid(s)), ...(s.delve ? this.o.floor() : [])),
-      h('section', {}, h('h2', {}, 'What people have told you'), said.length ? h('ol', {}, ...said.map((r) => h('li', {}, h('p', {}, RUMOURS[r.id].text), h('p', { cls: 'fine' }, `${r.from}, day ${r.day}`)))) : h('p', {}, 'Nothing yet. Innkeepers, barkeepers, barbers and mystics share what they hear when you buy from them, and so do some strangers on the road.')),
-      h('section', { id: 'happened' }, h('h2', {}, 'What has happened'), h('ol', { cls: 'tales' }, ...[...s.log].reverse().map((l) => h('li', { cls: l.tone }, l.t + (l.n > 1 ? ` (×${l.n})` : ''))))));
+      q.won ? null : h('h2', {}, 'Mesron’s last words to you'), q.won ? null : h('blockquote', {}, mesronSaid(s)), ...(s.delve ? this.o.floor() : [])),
+      h('section', {}, h('h2', {}, 'What people have told you'), said.length ? h('ol', {}, ...said.map((r) => h('li', {}, h('p', {}, RUMOURS[r.id].text), h('p', { cls: 'fine' }, `${r.from}, day ${r.day}`)))) : h('p', {}, 'Nothing yet. Innkeepers, bartenders, barbers and mystics share rumours when you spend a little gold, and so do some strangers on the road.')),
+      h('section', { id: 'happened' }, h('h2', {}, 'Your story so far'), h('ol', { cls: 'tales' }, ...[...s.log].reverse().map((l) => h('li', { cls: l.tone }, l.t + (l.n > 1 ? ` (×${l.n})` : ''))))));
   }
 
   // ---- the menu itself -----------------------------------------------------------------------------------
@@ -86,8 +94,8 @@ export class Menu {
     const line = (pic: string, label: string, note: string, on: () => void, k: string, cls = '') => { const b = button(icon(pic) as unknown as Node, on, { k, cls }); b.append(h('span', {}, label, note ? h('small', {}, note) : null)); return b; };
     return h('div', { cls: 'leaf pause' }, h('h2', {}, `${s.hero.name}, ${RANKS[s.hero.rank]}`), h('p', { cls: 'fine' }, `Day ${s.hero.day}, ${this.o.card().place}`), h('div', { cls: 'stack' },
       line('play', 'Back to the game', '', () => this.hide(), 'resume', 'main'), away ? line('visit', 'Back to my own game', `You are visiting ${away}`, () => { this.hide(); this.o.home(); }, 'p-home') : null,
-      line('save', 'Save or load', 'The game also saves itself as you go', go('saves'), 'p-saves'), line('settings', 'Settings', 'Picture, sound, pace, guidance, words', go('settings'), 'p-settings'), line('help', 'How to play', 'Keys, controller and touch', go('help'), 'p-help'), line('visit', 'Visit any place', 'See it at once, without touching your game', go('visit'), 'p-visit'),
-      line('leave', 'Leave to the title', away ? 'Your own game is safe' : 'Your game is kept', () => { this.hide(); this.o.title(); }, 'totitle')));
+      line('save', 'Save or load', 'Auto-saves as you play', go('saves'), 'p-saves'), line('settings', 'Settings', 'Visuals, sound, speed, hints and text size', go('settings'), 'p-settings'), line('help', 'How to play', 'Keyboard, controller and touch controls', go('help'), 'p-help'), line('visit', 'Visit any place', 'Jump straight there without touching your main save', go('visit'), 'p-visit'),
+      line('leave', 'Return to title screen', away ? 'Your own game is safe' : 'Your progress is saved', () => { this.hide(); this.o.title(); }, 'totitle')));
   }
   /** Something was done from a page that stays open: say what came of it. */
   tell(t: string) { this.said = t; this.draw(); }
@@ -100,35 +108,35 @@ export class Menu {
       const v = saved(k), asks = this.sure?.k === k ? this.sure.what : null; if (!v && !empty) return null;
       const pic = v?.pic ? h('img', { src: v.pic, alt: '', width: 176, height: 110 }) : h('div', { cls: 'blank' }), can = playing && k !== 'auto' && k !== 'before', hero = v?.state.hero;
       const words = v && hero ? h('div', {}, h('h3', {}, name), h('p', {}, `${hero.name}, ${RANKS[hero.rank]}, day ${hero.day}`), h('p', { cls: 'fine' }, `${v.place ? v.place + '. ' : ''}${chapter(v.state)}. ${ago(v.at)}.`)) : h('div', {}, h('h3', {}, name), h('p', { cls: 'fine' }, empty));
-      const doit = asks ? h('div', { cls: 'row' }, button({ load: 'Yes, load it', save: 'Yes, replace it', drop: 'Yes, delete it' }[asks], () => { const w = asks; this.sure = null; if (w === 'load') this.load(k); else if (w === 'save') this.save(k); else { drop(k); this.said = `${name} is empty again.`; this.draw(); } }, { cls: w_(asks), k: 'yes' + k }), button('No', () => { this.sure = null; this.draw(); }, { k: 'no' + k }))
+      const doit = asks ? h('div', { cls: 'row' }, button({ load: 'Yes, load it', save: 'Yes, replace it', drop: 'Yes, delete it' }[asks], () => { const w = asks; this.sure = null; if (w === 'load') this.load(k); else if (w === 'save') this.save(k); else { drop(k); this.said = `${name} has been cleared.`; this.draw(); } }, { cls: w_(asks), k: 'yes' + k }), button('No', () => { this.sure = null; this.draw(); }, { k: 'no' + k }))
         : h('div', { cls: 'row' }, can ? button('Save here', () => { if (v) { this.sure = { k, what: 'save' }; this.draw(); this.focus('no' + k); } else this.save(k); }, { k: 'save' + k, cls: k === first ? 'main' : '' }) : null, v && !(k === 'auto' && playing) ? button('Load', () => { if (playing) { this.sure = { k, what: 'load' }; this.draw(); this.focus('no' + k); } else this.load(k); }, { k: 'load' + k, cls: !playing && k === first ? 'main' : '' }) : null, v && k !== 'auto' ? button('Delete', () => { this.sure = { k, what: 'drop' }; this.draw(); this.focus('no' + k); }, { k: 'drop' + k, cls: 'quiet' }) : null);
       return h('li', { cls: v ? '' : 'empty' }, pic, words, doit);
     };
-    const how = { on: 'Your games are kept with your account too, so you can carry on from another device.', home: 'Your games are kept on your home server too, so you can carry on from another device.', off: 'Your games are kept in this browser on this device.', waiting: 'Your games are kept in this browser.' }[cloudState()];
-    return h('div', { cls: 'leaf' }, h('p', { cls: 'lead' }, playing ? 'The game saves itself as you go. Save here as well when you want to be able to come back to a moment.' : 'Choose a game to go on with.'), this.said ? h('p', { cls: 'said', role: 'status' }, this.said) : null,
-      h('ul', { cls: 'slots' }, row('auto', playing ? 'This game, saved by itself' : 'Your latest game', playing ? 'Not saved yet.' : 'No game yet.'), ...SLOTS.map((k, i) => row(k, `Save ${i + 1}`, 'Empty')), row('before', 'The game you played before', '')), h('p', { cls: 'fine' }, how));
+    const how = { on: 'Your saves also sync with your account, so you can pick up on another device.', home: 'Your saves also sync with your home server, so you can pick up on another device.', off: 'Your saves are stored in this browser on this device.', waiting: 'Your saves are stored in this browser.' }[cloudState()];
+    return h('div', { cls: 'leaf' }, h('p', { cls: 'lead' }, playing ? 'The game auto-saves as you play. Use these slots whenever you want a backup before doing something risky.' : 'Choose a saved game to continue.'), this.said ? h('p', { cls: 'said', role: 'status' }, this.said) : null,
+      h('ul', { cls: 'slots' }, row('auto', playing ? 'Auto-save' : 'Your latest game', playing ? 'Not saved yet.' : 'No game yet.'), ...SLOTS.map((k, i) => row(k, `Save ${i + 1}`, 'Empty')), row('before', 'Previous game', '')), h('p', { cls: 'fine' }, how));
   }
   private focus(k: string) { (this.el.querySelector(`[data-k="${k}"]`) as HTMLElement | null)?.focus({ preventScroll: true }); }
-  private save(k: Key) { const ok = keep(k, this.o.state(), { at: Date.now(), ...this.o.card() }); this.said = ok ? `Saved in ${k.replace('slot', 'Save ')}.` : 'This browser would not keep the save. Private browsing or a full disk can cause that.'; this.draw(); this.focus('save' + k); }
+  private save(k: Key) { const ok = keep(k, this.o.state(), { at: Date.now(), ...this.o.card() }); this.said = ok ? `Saved in ${k.replace('slot', 'Save ')}.` : 'Your browser couldn’t save the game. Private browsing mode or low disk space can cause that.'; this.draw(); this.focus('save' + k); }
   private load(k: Key) { const v: Saved | null = saved(k); if (!v) return; this.hide(); this.o.load(v.state, k); }
 
   // ---- visits ---------------------------------------------------------------------------------------------
   private visits() {
     const { h, button } = this.o, now = this.o.visiting();
-    return h('div', { cls: 'leaf' }, h('h2', {}, 'Visit any place'), h('p', { cls: 'lead' }, 'See a place at once, as a seasoned Knight with every key. Your own game is saved first and stays as you left it. Nothing you do on a visit is kept.'), now ? h('div', { cls: 'row' }, button('Back to my own game', () => { this.hide(); this.o.home(); }, { cls: 'main', k: 'endvisit' })) : null,
+    return h('div', { cls: 'leaf' }, h('h2', {}, 'Visit any place'), h('p', { cls: 'lead' }, 'Tour any location right away as a fully geared Knight with every key. Your real game is saved first and stays untouched; nothing you do on a visit carries over.'), now ? h('div', { cls: 'row' }, button('Back to my own game', () => { this.hide(); this.o.home(); }, { cls: 'main', k: 'endvisit' })) : null,
       ...VISITS.flatMap(({ group, list }, i) => [h('h3', {}, group), h('div', { cls: 'row' }, ...list.map((v) => button(v.name, () => { this.hide(); this.o.visit(v); }, { k: `visit${i}${v.name}`, pressed: now === v.name })))]));
   }
 
   // ---- settings ----------------------------------------------------------------------------------------
   private settings() {
     const { h, button } = this.o; const pick = <K extends keyof Prefs>(k: K, all: [Prefs[K], string][]) => h('div', { cls: 'row', role: 'radiogroup' }, ...all.map(([v, n]) => button(n, () => { setPrefs({ [k]: v } as unknown as Partial<Prefs>); this.draw(); }, { chosen: prefs[k] === v, k: `${k}${String(v)}` })));
-    const part = (name: string, ...kids: Kid[]) => h('section', {}, h('h2', {}, name), ...kids), look = this.o.look(), group = (names: string[]) => names.flatMap((n) => look.filter(([m]) => m === n)).flatMap(([n, kids]) => [n === 'Style' ? null : h('h3', {}, n === 'Guidance' ? 'What the journal tells you' : n), ...kids]);
+    const part = (name: string, ...kids: Kid[]) => h('section', {}, h('h2', {}, name), ...kids), look = this.o.look(), group = (names: string[]) => names.flatMap((n) => look.filter(([m]) => m === n)).flatMap(([n, kids]) => [n === 'Style' ? null : h('h3', {}, n === 'Guidance' ? 'Journal hints' : n), ...kids]);
     return h('div', { cls: 'leaf sheets' },
-      part('Comfort', h('h3', {}, 'Size of the words'), pick('text', [['normal', 'Normal'], ['large', 'Large'], ['largest', 'Largest']]), h('h3', {}, 'Movement on the screen'), pick('still', [[false, 'Full'], [true, 'Less']]), prefs.still ? h('p', { cls: 'fine' }, 'All of it settles down the next time you open the game.') : null,
-        h('h3', {}, 'Your thumb is on the'), pick('hand', [['left', 'Left'], ['right', 'Right']]), h('h3', {}, 'Drag on the picture to walk'), pick('stick', [[true, 'On'], [false, 'Off']]), this.o.playing() ? h('h3', {}, 'New here?') : null, this.o.playing() ? h('div', { cls: 'row' }, button('Show me the controls', () => { this.hide(); this.o.teach(); }, { k: 'teach' })) : null),
-      part('Play', ...group(['Difficulty', 'Guidance', 'Fights']), h('h3', {}, 'Walking'), pick('walk', [['steady', 'Steady'], ['brisk', 'Brisk'], ['swift', 'Swift']])),
-      part('Picture', ...group(['Style', 'Figures up close', 'Time of day', 'Weather'])), part('Sound', this.o.sound()),
-      part('Controller', h('p', {}, this.o.pad()), h('h3', {}, 'Shaking when you are hurt'), pick('buzz', [[true, 'On'], [false, 'Off']])));
+      part('Accessibility & comfort', h('h3', {}, 'Text size'), pick('text', [['normal', 'Normal'], ['large', 'Large'], ['largest', 'Largest']]), h('h3', {}, 'Screen motion'), pick('still', [[false, 'Full'], [true, 'Reduced']]), prefs.still ? h('p', { cls: 'fine' }, 'Takes full effect the next time you open the game.') : null,
+        h('h3', {}, 'Thumb side'), pick('hand', [['left', 'Left'], ['right', 'Right']]), h('h3', {}, 'Drag on screen to walk'), pick('stick', [[true, 'On'], [false, 'Off']]), this.o.playing() ? h('h3', {}, 'New here?') : null, this.o.playing() ? h('div', { cls: 'row' }, button('Show me the controls', () => { this.hide(); this.o.teach(); }, { k: 'teach' })) : null),
+      part('Gameplay', ...group(['Difficulty', 'Guidance', 'Fights']), h('h3', {}, 'Walking speed'), pick('walk', [['steady', 'Steady'], ['brisk', 'Brisk'], ['swift', 'Swift']])),
+      part('Visuals', ...group(['Style', 'Close-up detail', 'Time of day', 'Weather'])), part('Sound', this.o.sound()),
+      part('Controller', h('p', {}, this.o.pad()), h('h3', {}, 'Screen shake when hit'), pick('buzz', [[true, 'On'], [false, 'Off']])));
   }
 }
 const w_ = (_w: string) => 'warn'; // each of them loses something

@@ -73,13 +73,13 @@ function church(id: number): PlaceRules {
     },
     ahead(g, x, y, t) {
       if (t < 74 || t > 77) return null; const at = x - (t & 1);
-      return t < 76 ? { kind: 'relic', x: at, y, label: 'Open the chest' } : { kind: 'offering', x: at, y, label: 'Rob the offering', ask: { text: 'This is what the poor were promised. Take it, and every guard in the cathedral will come for you.', yes: 'Take it' } };
+      return t < 76 ? { kind: 'relic', x: at, y, label: 'Open the chest' } : { kind: 'offering', x: at, y, label: 'Rob the offering', ask: { text: 'That gold was promised to the poor. Steal it, and every guard in the cathedral will come after you.', yes: 'Take it' } };
     },
     open(g, a) {
       const s = g.s, t = s.town!, q = s.quest;
       if (a.kind === 'relic') { if (t.people.some((p) => p.cast === 'priest')) { g.say(`${WORDS.cathedral[10]}.`, 'dim'); return; } t.taken = [...(t.taken ?? []), key(a.x, a.y)]; g.say('Empty!', 'dim'); return; }
       const n = q.robbed < 5 ? c.purse / 2 ** q.robbed : 0, gold = Math.round(n - n / 4); q.robbed++; t.taken = [...(t.taken ?? []), key(a.x, a.y)]; g.events.push({ e: 'chest' });
-      if (gold) { g.earn(gold); g.say(`You steal ${gold} gold.`, 'gold'); } else g.say('Empty! Word of you has gone round.', 'dim');
+      if (gold) { g.earn(gold); g.say(`You steal ${gold} gold.`, 'gold'); } else g.say('Empty! Word of your reputation got here first.', 'dim');
       flags(g).robbed = 1; g.alarm(); g.townTurn();
     },
     here(g) {
@@ -87,22 +87,22 @@ function church(id: number): PlaceRules {
       if (within(g, c.holy)) {
         const n = loaves(g), can = Math.min(n, Math.trunc(h.gold / c.price)), worthy = q.worthy.includes(id) || c.relic === null;
         const buy = (k: number): Choice => ({ label: k === 1 ? 'One loaf' : `${k} loaves`, note: `${k * c.price} gold`, off: k > can, main: k === 1, go: (x) => sell(x, c, k) });
-        return { who: 'holyone', title: 'The Holy One', text: `"The Bread of Life may ease your way." Each loaf restores 100 hit points, whenever you eat it. ${worthy ? '' : `"Until you prove yourself worthy, I can only sell ${n} ${n === 1 ? 'loaf' : 'loaves'}." Something holy is missing from this place. `}You carry ${q.bread}.`,
+        return { who: 'holyone', title: 'The Holy One', text: `“The Bread of Life may ease your way.” Each loaf restores 100 hit points whenever you eat it. ${worthy ? '' : `“Until you prove yourself worthy, I can sell you only ${n} ${n === 1 ? 'loaf' : 'loaves'}.” Something sacred is missing from this cathedral. `}You’re carrying ${q.bread}.`,
           choices: n ? [...new Set([1, Math.min(5, n), n])].filter((k) => k > 0).map(buy) : [{ label: 'No more bread today', off: true }] };
       }
       if (within(g, c.gift)) {
-        const given = f.gift ?? 0, give = (n: number): Choice => ({ label: `${n} gold`, off: h.gold < n, main: n === 10 && given < 10, go: (x) => { if (!x.pay(n)) return; flags(x).gift = given + n; x.say(given + n >= 10 ? '"Visit the Holy One."' : '"Can you spare no more than that?"', 'gold'); } });
-        return { who: 'priest', title: 'The priest', text: given >= 10 ? `"Bless you. Visit the Holy One."${amulet ? '' : ' He glances at your bare neck. "If the way will let you."'}` : given ? '"Can you spare no more than that?"' : '"Please give a donation. How much will you give?"', choices: [...(given >= 10 ? [{ label: 'To the Holy One', main: true, walk: amulet ? c.stand : c.field } as Choice] : []), give(1), give(10), give(100), { label: 'Nothing', go: (x) => x.say('"The choice is yours."', 'dim') }] };
+        const given = f.gift ?? 0, give = (n: number): Choice => ({ label: `${n} gold`, off: h.gold < n, main: n === 10 && given < 10, go: (x) => { if (!x.pay(n)) return; flags(x).gift = given + n; x.say(given + n >= 10 ? '“Visit the Holy One.”' : '“Is that truly all you can spare?”', 'gold'); } });
+        return { who: 'priest', title: 'The priest', text: given >= 10 ? `“Bless you. Visit the Holy One.”${amulet ? '' : ' He glances at your bare neck. “If the way will let you.”'}` : given ? '“Is that truly all you can spare?”' : '“Would you care to make a donation? How much will you give?”', choices: [...(given >= 10 ? [{ label: 'To the Holy One', main: true, walk: amulet ? c.stand : c.field } as Choice] : []), give(1), give(10), give(100), { label: 'Nothing', go: (x) => x.say('“The choice is yours.”', 'dim') }] };
       }
-      return { title: g.townDef!.name, text: `A priest keeps the altar, and the Holy One waits in a chamber behind it.${amulet ? '' : ' Something unseen fills the chamber\'s doorway, and will not let you by.'}${c.crypt ? ' A trapdoor leads down to the tomb.' : ''}`, choices: [{ label: 'The priest', walk: c.front }, { label: 'The Holy One', walk: amulet ? c.stand : c.field }, ...(c.crypt ? [{ label: 'The tomb', walk: [c.crypt.at[0], c.crypt.at[1]] as const, main: true }] : [])] };
+      return { title: g.townDef!.name, text: `A priest tends the altar, and the Holy One waits in the chamber behind it.${amulet ? '' : ' An unseen barrier fills the doorway and refuses to let you pass.'}${c.crypt ? ' A trapdoor leads down into the tomb.' : ''}`, choices: [{ label: 'The priest', walk: c.front }, { label: 'The Holy One', walk: amulet ? c.stand : c.field }, ...(c.crypt ? [{ label: 'The tomb', walk: [c.crypt.at[0], c.crypt.at[1]] as const, main: true }] : [])] };
     },
   };
 }
 /** Your first words with the Holy One on a visit, and the return of a relic. */
 function bless(g: Game, c: Church) {
   const q = g.s.quest, id = g.s.town!.id; if (c.relic === null || q.worthy.includes(id) || !Q.holds(q, c.relic)) return;
-  Q.loses(q, c.relic); q.worthy.push(id); g.events.push({ e: 'prize' }); g.say(`You give back the ${Q.ITEMS[c.relic].name}.`, 'gold');
-  scene(g, 'holyone', 'The Holy One', `${WORDS.cathedral[2]} ${Q.ITEMS[c.relic].name}.\n${WORDS.cathedral[3]}\nThe Bread of Life may ease your way. I will sell you ${c.bonus} loaves more than before, at ${c.price} gold each.`);
+  Q.loses(q, c.relic); q.worthy.push(id); g.events.push({ e: 'prize' }); g.say(`You return the ${Q.ITEMS[c.relic].name}.`, 'gold');
+  scene(g, 'holyone', 'The Holy One', `${WORDS.cathedral[2]} ${Q.ITEMS[c.relic].name}.\n${WORDS.cathedral[3]}\nThe Bread of Life may ease your way. I’ll now sell you ${c.bonus} more loaves than before, at ${c.price} gold each.`);
 }
 function sell(g: Game, c: Church, n: number) { n = Math.min(n, loaves(g)); if (n < 1 || !g.pay(n * c.price)) return; const f = flags(g); f.sold = (f.sold ?? 0) + n; g.s.quest.bread += n; Q.gives(g.s.quest, Q.BREAD); g.say(`You buy ${n} ${n === 1 ? 'loaf' : 'loaves'} of the Bread of Life.`, 'good'); g.events.push({ e: 'prize' }); }
 
@@ -161,11 +161,11 @@ function tomb(id: number): PlaceRules {
     bar(g, x, y) {
       const s = g.s, q = s.quest;
       if (dusk && DARK(x, y) && !flags(g).flame) {
-        if (!Q.holds(q, Q.FLAME)) { scene(g, null, 'The dark hall', `${WORDS.twilightTomb[10].replace('\n\n you', '\nYou')}`); return true; }
+        if (!Q.holds(q, Q.FLAME)) { scene(g, null, 'The dark hall', WORDS.twilightTomb[10]); return true; }
         flags(g).flame = 1; g.say(WORDS.twilightTomb[11], 'gold'); g.events.push({ e: 'wonder', what: 'kindle', x: s.x, y: s.y }); see(g); return true;
       }
       if (!dusk && x === GATE[0] && y === GATE[1] && !flags(g).gate) {
-        if (!Q.holds(q, Q.EMERALD)) { g.say('A gate of green stone. The lock is emerald, and you have nothing to fit it.', 'dim'); return true; }
+        if (!Q.holds(q, Q.EMERALD)) { g.say('A gate of green stone with an emerald lock, and nothing in your satchel fits it.', 'dim'); return true; }
         flags(g).gate = 1; g.say('The Emerald Key turns, and the green stone slides away.', 'good'); g.say(WORDS.rivercrestTomb[19], 'gold'); g.events.push({ e: 'door' }); see(g); return true;
       }
       return false;
@@ -175,7 +175,7 @@ function tomb(id: number): PlaceRules {
     step(g) {
       const q = g.s.quest, before = sightOf(g), was = before && beasts(g) ? near(g) : 0; see(g);
       if (!dusk && within(g, MORAL) && !flags(g).moral && g.s.town!.people.some((p) => p.cast === 'morle')) { flags(g).moral = 1; moral(g); return true; }
-      if (!dusk && within(g, BLIND) && !flags(g).blind) { flags(g).blind = 1; if (!flags(g).paid) scene(g, 'blindpriest', 'The blind priest', WORDS.rivercrestTomb[10].replace('He turns', '\nHe turns').replace('\nThere', '\nThere')); return true; }
+      if (!dusk && within(g, BLIND) && !flags(g).blind) { flags(g).blind = 1; if (!flags(g).paid) scene(g, 'blindpriest', 'The blind priest', WORDS.rivercrestTomb[10]); return true; }
       if (!dusk && within(g, GHOST) && !flags(g).ghost && g.s.town!.people.some((p) => p.cast === 'ghost')) { flags(g).ghost = 1; scene(g, 'ghost', 'The gnarled old man', WORDS.rivercrestTomb[24]); return true; }
       return near(g) > was || (q.stage < 0); // something has come into view: stop and look
     },
@@ -224,20 +224,20 @@ function tomb(id: number): PlaceRules {
     here(g) {
       const s = g.s, q = s.quest, h = s.hero, f = flags(g), W = WORDS.rivercrestTomb, up: Choice = { label: 'Back to the stairs', walk: [g.townDef!.map.x, g.townDef!.map.y + 1] };
       if (!dusk && within(g, MORAL) && s.town!.people.some((p) => p.cast === 'morle')) {
-        if (Q.holds(q, Q.ORB)) return { who: 'morle', title: 'Morle the Magician', text: `"${W[15]}" You will arrive on foot, and anything you ride stays in Landor.`, choices: [{ label: 'Send me there', main: true, go: (x) => x.transport() }, up] };
-        return { who: 'morle', title: 'Morle the Magician', text: `"${W[16]}" It is kept in Redstone Castle, behind a brass lock and then a copper one.`, choices: [up] };
+        if (Q.holds(q, Q.ORB)) return { who: 'morle', title: 'Morle the Magician', text: `“${W[15]}” You’ll arrive on foot; any mount or boat stays behind in Landor.`, choices: [{ label: 'Send me there', main: true, go: (x) => x.transport() }, up] };
+        return { who: 'morle', title: 'Morle the Magician', text: `“${W[16]}” It’s locked away in Redstone Castle, behind a brass door and then a copper one.`, choices: [up] };
       }
-      if (!dusk && within(g, BLIND)) return f.paid ? { who: 'blindpriest', title: 'The blind priest', text: `"${W[12]}"`, choices: [up] } : { who: 'blindpriest', title: 'The blind priest', text: '"There are many rewards for those who help the poor. Please give 200 gold."', choices: [{ label: 'Give 200 gold', main: true, off: h.gold < 200, go: (x) => { if (!x.pay(200)) return; flags(x).paid = 1; x.s.quest.alms = true; const old = x.s.town!.people.find((p) => p.cast === 'blindpriest'); if (old && old.x === 90 && old.y === 3) old.y = 4; /* the passage is one square wide, so he has to stand aside */ x.say(`"${W[12]}"`, 'gold'); x.events.push({ e: 'door' }); see(x); } }, { label: 'Refuse', go: (x) => x.say(`"${W[11]}"`, 'dim') }] };
-      if (!dusk && within(g, GHOST) && s.town!.people.some((p) => p.cast === 'ghost')) return { who: 'ghost', title: 'The gnarled old man', text: '"Give me 500 gold and I will help you."', choices: [{ label: 'Give 500 gold', off: h.gold < 500, go: (x) => { if (!x.pay(500)) return; const old = x.s.town!.people.find((p) => p.cast === 'ghost')!; x.s.town!.people = x.s.town!.people.filter((p) => p !== old); x.say(W[25], 'bad'); x.events.push({ e: 'wonder', what: 'smoke', x: old.x, y: old.y }); } }, { label: 'Keep your gold', go: (x) => x.say('He looks through you, and says nothing.', 'dim') }] };
-      const goal = journal(s), open = guideOf(s) === 'guide' || (guideOf(s) === 'journal' && knows(s, dusk ? 'black' : q.stage === 1 ? 'wand' : 'moral')); return { title: g.townDef!.name, text: goal.at && open && (dusk ? [4, 6].includes(q.stage) : [1, 2, 3].includes(q.stage)) ? `${goal.title}. ${hint(g, dusk)}` : 'Chests, urns and coffins are full again on every visit, and so are the shadows.', choices: [up], chart: true };
+      if (!dusk && within(g, BLIND)) return f.paid ? { who: 'blindpriest', title: 'The blind priest', text: `“${W[12]}”`, choices: [up] } : { who: 'blindpriest', title: 'The blind priest', text: '“Many rewards await those who help the poor. Please spare 200 gold.”', choices: [{ label: 'Give 200 gold', main: true, off: h.gold < 200, go: (x) => { if (!x.pay(200)) return; flags(x).paid = 1; x.s.quest.alms = true; const old = x.s.town!.people.find((p) => p.cast === 'blindpriest'); if (old && old.x === 90 && old.y === 3) old.y = 4; /* the passage is one square wide, so he has to stand aside */ x.say(`“${W[12]}”`, 'gold'); x.events.push({ e: 'door' }); see(x); } }, { label: 'Refuse', go: (x) => x.say(`“${W[11]}”`, 'dim') }] };
+      if (!dusk && within(g, GHOST) && s.town!.people.some((p) => p.cast === 'ghost')) return { who: 'ghost', title: 'The gnarled old man', text: '“Give me 500 gold, and I’ll help you.”', choices: [{ label: 'Give 500 gold', off: h.gold < 500, go: (x) => { if (!x.pay(500)) return; const old = x.s.town!.people.find((p) => p.cast === 'ghost')!; x.s.town!.people = x.s.town!.people.filter((p) => p !== old); x.say(W[25], 'bad'); x.events.push({ e: 'wonder', what: 'smoke', x: old.x, y: old.y }); } }, { label: 'Keep your gold', go: (x) => x.say('He looks through you, and says nothing.', 'dim') }] };
+      const goal = journal(s), open = guideOf(s) === 'guide' || (guideOf(s) === 'journal' && knows(s, dusk ? 'black' : q.stage === 1 ? 'wand' : 'moral')); return { title: g.townDef!.name, text: goal.at && open && (dusk ? [4, 6].includes(q.stage) : [1, 2, 3].includes(q.stage)) ? `${goal.title}. ${hint(g, dusk)}` : 'Chests, urns and coffins refill on every visit, and so do the shadows.', choices: [up], chart: true };
     },
   };
 }
 /** The original gives no directions at all inside; these are read from its map. */
 function hint(g: Game, dusk: boolean) {
-  const q = g.s.quest; if (dusk) return Q.holds(q, Q.BLACK) ? 'You have the Black Key. Climb out and take it home.' : 'The Black Key is in the far southwest, past the hall that puts out every light.';
-  if (q.stage === 1) return Q.holds(q, Q.WAND) ? 'You have the Wand. Climb out and take it home.' : Q.holds(q, Q.EMERALD) ? 'The gate of the Inner Sanctum is in the middle of the south.' : 'The gate of the Inner Sanctum is in the middle of the south, but you have no key to it yet.';
-  return flags(g).paid ? 'Morle the Magician has his home in the middle of the north, along the passage the blind priest opened.' : 'Morle the Magician has his home in the middle of the north. The only way there is past the blind priest, just to the west of it.';
+  const q = g.s.quest; if (dusk) return Q.holds(q, Q.BLACK) ? 'You have the Black Key. Climb out and take it home.' : 'The Black Key lies in the far southwest, past the hall that snuffs out every light.';
+  if (q.stage === 1) return Q.holds(q, Q.WAND) ? 'You have the Wand. Climb out and take it home.' : Q.holds(q, Q.EMERALD) ? 'The gate to the Inner Sanctum lies in the middle of the south section.' : 'The gate to the Inner Sanctum lies in the middle of the south section, though you don’t have the key yet.';
+  return flags(g).paid ? 'Morle the Magician lives in the middle of the north section, down the passage the blind priest opened.' : 'Morle the Magician lives in the middle of the north section. The only way in is past the blind priest, just to the west.';
 }
 function moral(g: Game) {
   const q = g.s.quest, W = WORDS.rivercrestTomb, [, ...rest] = W[13].split('\n').filter(Boolean), who = 'Morle the Magician'; // the original's card alone says Moral

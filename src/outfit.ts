@@ -3,7 +3,7 @@ import { ARMS, weaponSheet } from './spectacle.ts';
 
 type Spot = readonly [number, number];
 /** Where the weapon hand is on each picture of the hero (its number in the hero's row), in dots of a 96-dot square. Seen from the side it is the near hand. */
-const HAND: Record<number, Spot> = { 3: [43, 65], 0: [34, 65], 1: [40, 65], 2: [30, 65], 9: [30, 64], 8: [28, 66], 10: [28, 66], 11: [30, 64], 14: [66, 64], 13: [66, 66], 15: [66, 66], 16: [66, 64] };
+const HAND: Record<number, Spot> = { 3: [43, 65], 0: [34, 65], 1: [40, 65], 2: [34, 65], 9: [30, 64], 8: [28, 66], 10: [28, 66], 11: [30, 64], 14: [66, 64], 13: [66, 66], 15: [66, 66], 16: [66, 64] };
 const LONG = new Set([3, 7, 9, 10]), BOW = 11, FOOT = 95; // staff, fauchard and spears stand on the ground like a walking stick
 /** How far a blade leans from upright, clockwise: forward from the side, outward from the front and the back. */
 const LEAN = (t: number) => (t < 4 ? 1.02 : t < 13 ? -0.36 : 0.36);

@@ -9,17 +9,18 @@ const make = (s: Synth, key: string): Clip => { const [kind, name, n] = key.spli
 
 export class Bank {
   private kept = new Map<string, AudioBuffer>(); private queue: string[] = []; private asked = new Set<string>(); private waiting = new Map<string, ((b: AudioBuffer) => void)[]>();
-  private worker: Worker | null = null; private own: Synth | null = null; private idle = true;
-  /** Seconds of work done, for testing. */ spent = 0; slow = false;
-  constructor(background = true) {
-    if (background) try {
-      const url = URL.createObjectURL(new Blob([`const s=(${makeSynth.toString()})();const make=(${`function(key){const p=key.split(':'),n=+p[2];return p[0]==='v'?s.voice(p[1],n):p[0]==='x'?s.effect(p[1],n):p[0]==='b'?s.bed(p[1]):s.hall(2.9,.62)}`});onmessage=(e)=>{const c=make(e.data);postMessage({key:e.data,c},[...new Set(c.ch.map((x)=>x.buffer))])};postMessage({key:''})`], { type: 'text/javascript' }));
-      const w = new Worker(url); let alive = false;
-      w.onmessage = (e) => { if (!e.data.key) { alive = true; return; } this.idle = true; this.keep(e.data.key, e.data.c); this.pump(); };
-      const quit = () => { if (this.worker !== w) return; this.worker = null; w.terminate(); this.idle = true; this.queue = [...this.asked].filter((k) => !this.kept.has(k)); this.pump(); };
-      w.onerror = (e) => { e.preventDefault(); quit(); }; setTimeout(() => { if (!alive) quit(); }, 2500); this.worker = w;
-    } catch { this.worker = null; }
+  private free: Worker[] = []; private crew = 0; private own: Synth | null = null; private busy = false;
+  constructor(background = true) { if (background) for (let i = 0; i < ((navigator.hardwareConcurrency ?? 2) > 3 ? 2 : 1); i++) this.hire(); }
+  private hire() {
+    try {
+      const url = URL.createObjectURL(new Blob([`const s=(${makeSynth.toString()})();const make=function(key){const p=key.split(':'),n=+p[2];return p[0]==='v'?s.voice(p[1],n):p[0]==='x'?s.effect(p[1],n):p[0]==='b'?s.bed(p[1]):s.hall(2.9,.62)};onmessage=(e)=>{const c=make(e.data);postMessage({key:e.data,c},[...new Set(c.ch.map((x)=>x.buffer))])};postMessage({key:''})`], { type: 'text/javascript' }));
+      const w = new Worker(url); let alive = false, gone = false, job = ''; this.crew++;
+      const quit = () => { if (gone) return; gone = true; w.terminate(); this.crew--; this.free = this.free.filter((q) => q !== w); if (job) this.queue.unshift(job); this.pump(); };
+      w.onmessage = (e) => { if (gone) return; job = ''; if (e.data.key) this.keep(e.data.key, e.data.c); alive = true; this.free.push(w); this.pump(); }; w.onerror = (e) => { e.preventDefault(); quit(); };
+      const post = w.postMessage.bind(w); w.postMessage = (m: string) => { job = m; post(m); }; setTimeout(() => { if (!alive) quit(); }, 4000);
+    } catch { /* not allowed here */ }
   }
+  /** How many workers are at it; none means the page does the work itself. */ get hands() { return this.crew; }
   has(key: Key) { return this.kept.get(key) ?? null; }
   /** Ask for sounds. Urgent ones go to the head of the queue. */
   want(keys: Iterable<Key>, urgent = false) {
@@ -33,9 +34,9 @@ export class Bank {
     this.kept.set(key, b); for (const f of this.waiting.get(key) ?? []) f(b); this.waiting.delete(key);
   }
   private pump() {
-    if (!this.idle || !this.queue.length) return; this.idle = false;
-    if (this.worker) { this.worker.postMessage(this.queue.shift()); return; }
-    const work = () => { const key = this.queue.shift(); if (key) { this.own ??= makeSynth(); const t = performance.now(); this.keep(key, make(this.own, key)); this.spent += performance.now() - t; } this.idle = true; this.pump(); };
+    while (this.free.length && this.queue.length) this.free.pop()!.postMessage(this.queue.shift()!);
+    if (this.crew || this.busy || !this.queue.length) return; this.busy = true;
+    const work = () => { const key = this.queue.shift(); if (key) { this.own ??= makeSynth(); this.keep(key, make(this.own, key)); } this.busy = false; this.pump(); };
     const later = (globalThis as any).requestIdleCallback; if (later) later(work, { timeout: 200 }); else setTimeout(work, 16);
   }
 }

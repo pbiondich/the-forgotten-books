@@ -124,3 +124,9 @@ button { font: inherit; color: inherit; }
   #chart { max-width: 220px; }
 }
 @media (prefers-reduced-motion: reduce) { * { transition: none !important; animation: none !important; } #cover picture::after { opacity: .5; } }
+
+/* sound */
+.sound { display: grid; gap: 8px; justify-items: start; }
+.volume { display: grid; grid-template-columns: 5em 1fr; align-items: center; gap: 10px; width: 100%; min-height: 44px; }
+.volume input { width: 100%; min-height: 32px; accent-color: var(--gilt); }
+.speaker { position: absolute; top: max(12px, env(safe-area-inset-top)); right: max(12px, env(safe-area-inset-right)); z-index: 2; background: #1b0709b0; font-size: 16px; }

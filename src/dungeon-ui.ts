@@ -8,7 +8,7 @@ import type { Event, Game } from './game.ts';
 
 type Kid = Node | string | null | false | undefined;
 export interface Page {
-  game(): Game; act(fn: () => void): void; draw(): void; blip(...n: [number, number][]): void; calm: boolean; pen: CanvasRenderingContext2D; size(): [number, number];
+  game(): Game; act(fn: () => void): void; draw(): void; calm: boolean; pen: CanvasRenderingContext2D; size(): [number, number];
   h(tag: string, props?: Record<string, any>, ...kids: Kid[]): HTMLElement;
   button(label: Kid, on: () => void, o?: { note?: string; key?: string; cls?: string; off?: boolean; k?: string; pressed?: boolean }): HTMLElement;
   satchel(): Node; notes(): Node;
@@ -23,13 +23,10 @@ export class DungeonPage {
 
   // ---- what happened ---------------------------------------------------------------------------------
   react(e: Event) {
-    const d = this.s.delve ?? null, b = this.p.blip, say = (text: string, color: string, id = 0) => { const at = id ? this.solid?.spot(id) : null; this.words.push({ t: performance.now(), text, color, id, x: at?.[0] ?? 0.5, y: at?.[1] ?? (id ? 0.35 : 0.72) }); };
-    if (e.e === 'hurt') { say(`-${e.amount}`, '#ff8a6b'); b([150, 90], [90, 120]); } if (e.e === 'foeMiss') say('miss', '#f7e9da');
-    if (e.e === 'door') b([98, 110], [82, 90], [110, 140]);
+    const d = this.s.delve ?? null, say = (text: string, color: string, id = 0) => { const at = id ? this.solid?.spot(id) : null; this.words.push({ t: performance.now(), text, color, id, x: at?.[0] ?? 0.5, y: at?.[1] ?? (id ? 0.35 : 0.72) }); };
+    if (e.e === 'hurt') { say(`-${e.amount}`, '#ff8a6b'); } if (e.e === 'foeMiss') say('miss', '#f7e9da');
     if (e.e === 'delve') {
       if (e.what === 'hit' || e.what === 'slay') say(`-${e.amount}`, '#ffd257', e.id); if (e.what === 'miss') say('miss', '#f7e9da', e.id);
-      if (e.what === 'hit') b([420, 50], [260, 70]); if (e.what === 'slay') b([420, 60], [300, 80], [180, 160]); if (e.what === 'miss') b([200, 60]); if (e.what === 'step') b([74, 24]); if (e.what === 'bump') b([60, 60]);
-      if (e.what === 'trap') b([700, 40], [120, 160]); if (e.what === 'fall') b([420, 90], [320, 90], [230, 90], [150, 160]); if (e.what === 'climb') b([196, 60], [220, 60], [247, 60]); if (e.what === 'spawn') b([92, 160], [87, 260]); if (e.what === 'whine') b([1400, 90], [1700, 90], [2000, 160]);
     }
     this.solid?.react(e, d);
   }

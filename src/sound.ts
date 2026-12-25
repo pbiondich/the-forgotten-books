@@ -26,7 +26,7 @@ const FX = {
   tap: 0.1, page: 0.22, coin: 0.26, coins: 0.34, deny: 0.16, equip: 0.4, eat: 0.4, card: 0.36, roll: 0.36, drink: 0.34,
   door: 0.55, gate: 0.6, locked: 0.4, chest: 0.5, trap: 0.6, stairs: 0.5, prize: 0.4, heal: 0.4,
   swing: 0.34, 'swing.heavy': 0.42, 'swing.thrust': 0.3, bow: 0.42, 'hit.blade': 0.62, 'hit.blunt': 0.68, 'hit.arrow': 0.55, 'hit.armor': 0.5, crit: 0.8, miss: 0.3, block: 0.44, hurt: 0.6, fall: 0.6, dust: 0.34, meet: 0.7, alarm: 0.5,
-  'missile.cast': 0.4, 'missile.hit': 0.55, 'fire.cast': 0.5, 'fire.hit': 0.8, sonic: 0.6, 'time.stop': 0.55, 'time.go': 0.4, fizzle: 0.36, ward: 0.44, curse: 0.56, vanish: 0.4, creak: 0.3,
+  'missile.cast': 0.4, 'missile.hit': 0.55, 'fire.cast': 0.5, 'fire.hit': 0.8, sonic: 0.6, 'time.stop': 0.55, 'time.go': 0.4, fizzle: 0.36, ward: 0.44, curse: 0.56, vanish: 0.4, creak: 0.3, 'cry.growl': 0.4, 'cry.roar': 0.45, 'cry.hiss': 0.34, 'cry.buzz': 0.3, 'cry.shriek': 0.34, 'cry.moan': 0.4, 'cry.squelch': 0.4, 'cry.click': 0.34, 'cry.shout': 0.4, 'cry.splash': 0.5,
 } as const;
 export type Fx = keyof typeof FX;
 const STEP: Record<Ground, number> = { grass: 0.2, forest: 0.22, sand: 0.2, stone: 0.2, wood: 0.22, mud: 0.24, rock: 0.24, carpet: 0.2, water: 0.22, hoof: 0.3, wing: 0.3 };
@@ -48,7 +48,7 @@ class Sound {
   settings: Settings = { on: true, music: 0.8, fx: 0.9 }; readonly bank = new Bank();
   private ctx: AudioContext | null = null; private out!: GainNode; private musicBus!: GainNode; private duck!: GainNode; private fxBus!: GainNode; private hall!: GainNode; private musicHall!: GainNode; private fxHall!: GainNode;
   private now: { cue: Cue; p: Player | null; at: number } | null = null; private old: Player[] = []; private stings: Player[] = []; private kept = new Map<Cue, number>(); private wish: Cue | null = null; private feel: Mood = { night: 0, heat: 0 };
-  private beds = new Map<Bed, { src: AudioBufferSourceNode; g: GainNode; to: number }>(); private around: Air = {}; private due = new Map<Stray, number>(); private last = new Map<string, number>(); private voices = 0; private timer = 0; private listeners = new Set<() => void>();
+  private beds = new Map<Bed, { src: AudioBufferSourceNode; g: GainNode; to: number }>(); private around: Air = {}; private due = new Map<Stray, number>(); private last = new Map<string, number>(); private voices = 0; private heard = 0; private timer = 0; private listeners = new Set<() => void>();
 
   constructor() {
     try { Object.assign(this.settings, localStorage.getItem('questron2-landor-mute') === '1' ? { on: false } : {}, JSON.parse(localStorage.getItem(STORE) ?? '{}')); } catch { /* storage may be blocked */ }
@@ -58,18 +58,19 @@ class Sound {
   }
   /** Has the browser let the page make sound yet? */
   get awake() { return this.ctx?.state === 'running'; }
+  /** When a tap last started the engine. */ wokeAt = -1e9;
   onChange(f: () => void) { this.listeners.add(f); }
   /** Start the engine. Called by itself on the first tap or key. */
   wake() {
-    if (this.ctx) { if (this.ctx.state !== 'running' && !document.hidden) void this.ctx.resume(); return; }
-    if (!this.settings.on) return;
+    if (this.ctx) { if (this.ctx.state !== 'running') this.wokeAt = performance.now(); if (this.ctx.state !== 'running' && !document.hidden) void this.ctx.resume(); return; }
+    if (!this.settings.on) return; this.wokeAt = performance.now();
     try {
       const c = (this.ctx = new AudioContext({ latencyHint: 'interactive' })), gain = (to: AudioNode, v = 1) => { const g = c.createGain(); g.gain.value = v; g.connect(to); return g; };
       const guard = c.createDynamicsCompressor(); guard.threshold.value = -8; guard.knee.value = 8; guard.ratio.value = 14; guard.attack.value = 0.004; guard.release.value = 0.18; const trim = gain(c.destination, 0.74); guard.connect(trim); // catches the few moments when everything lands at once
       this.out = gain(guard, 0); const echo = c.createConvolver(); echo.normalize = false; echo.connect(this.out); void this.bank.get('h').then((b) => { echo.buffer = b; });
       this.hall = gain(echo); this.musicBus = gain(this.out); this.duck = gain(this.musicBus); this.musicHall = gain(this.hall); this.fxBus = gain(this.out); this.fxHall = gain(this.hall);
       this.level(); c.onstatechange = () => { for (const f of this.listeners) f(); }; void c.resume(); this.timer = window.setInterval(() => this.tick(), 90);
-      const common: Key[] = []; for (const n of ['swing', 'hit.blade', 'hit.blunt', 'hurt', 'miss', 'meet', 'tap', 'coin', 'step.grass', 'step.forest', 'step.sand', 'step.rock', 'step.stone', 'fall', 'dust', 'door', 'chest', 'prize', 'missile.cast', 'missile.hit', 'fire.cast', 'fire.hit']) for (let i = 0; i < versions(n); i++) common.push(`x:${n}:${i}`); this.bank.want(common);
+      const common: Key[] = []; for (const n of ['swing', 'hit.blade', 'hit.blunt', 'hurt', 'miss', 'meet', 'tap', 'coin', 'step.grass', 'step.forest', 'step.sand', 'step.rock', 'step.stone', 'fall', 'dust', 'door', 'chest', 'prize', 'missile.cast', 'missile.hit', 'fire.cast', 'fire.hit']) for (let i = 0; i < versions(n); i++) common.push(`x:${n}:${i}`); this.bank.want(common, true);
       if (this.wish) this.begin(this.wish); this.air(this.around); this.prepare('victory', 'battle');
     } catch { this.ctx = null; /* no sound on this machine */ }
   }
@@ -88,7 +89,7 @@ class Sound {
   private begin(cue: Cue, quick = true) {
     const c = this.ctx!, t = score(cue); this.now = { cue, p: null, at: 0 }; const mine = this.now, first = [...needs({ ...t, notes: t.notes.filter((n) => n.t < 24) })];
     const go = () => { if (this.now !== mine || mine.p) return; const from = quick && QUICK.has(cue) ? 0 : this.kept.get(cue) ?? 0; mine.p = new Player(c, this.bank, t, this.duck, this.musicHall, c.currentTime + (quick ? 0.12 : 0.7), this.feel, from, quick ? 0 : 1.6); this.tick(); };
-    if (this.bank.left === 0 || first.every((k) => this.bank.has(k))) go(); else { this.bank.want(needs(t), true); this.bank.want(first, true); void Promise.all(first.map((k) => this.bank.get(k))).then(go); }
+    if (this.bank.left === 0 || first.every((k) => this.bank.has(k))) go(); else { this.bank.want(needs(t), true); this.bank.want(first, true); void Promise.all(first.map((k) => this.bank.get(k))).then(go); setTimeout(go, quick ? 700 : 2600); } // a late player joins in; the band does not wait
   }
   mood(m: Partial<Mood>) { const f = { ...this.feel, ...m }; if (Math.abs(f.night - this.feel.night) + Math.abs(f.heat - this.feel.heat) < 0.04) return; this.feel = f; if (this.ctx) this.now?.p?.setMood(f, this.ctx.currentTime, 3); }
   /** A flourish. The theme steps back for it, then returns. */
@@ -107,7 +108,7 @@ class Sound {
   private shot(name: string, gain: number, pan: number, wait: number, pitch: number, echo: number) {
     const c = this.ctx; if (!c || c.state !== 'running' || !this.settings.on || !this.settings.fx) return; const was = this.last.get(name) ?? -9, at = c.currentTime + wait; if (at - was >= 0 && at - was < 0.028) return; if (this.voices > 28 && gain < 0.35) return; this.last.set(name, at);
     const n = versions(name), key: Key = `x:${name}:${(Math.random() * n) | 0}`, b = this.bank.has(key);
-    const play = (b: AudioBuffer) => { const late = c.currentTime - at; if (late > 0.16) return; const src = c.createBufferSource(), g = c.createGain(), p = c.createStereoPanner(), e = c.createGain(); src.buffer = b; src.playbackRate.value = pitch * (n > 1 ? 0.95 + Math.random() * 0.1 : 1); g.gain.value = gain; p.pan.value = Math.max(-1, Math.min(1, pan)); e.gain.value = Math.max(echo, this.room * 0.7); src.connect(g); g.connect(p).connect(this.fxBus); g.connect(e).connect(this.fxHall); this.voices++; src.onended = () => { this.voices--; p.disconnect(); e.disconnect(); }; src.start(Math.max(at, c.currentTime)); };
+    const play = (b: AudioBuffer) => { const late = c.currentTime - at; if (late > 0.16) return; const src = c.createBufferSource(), g = c.createGain(), p = c.createStereoPanner(), e = c.createGain(); src.buffer = b; src.playbackRate.value = pitch * (n > 1 ? 0.95 + Math.random() * 0.1 : 1); g.gain.value = gain; p.pan.value = Math.max(-1, Math.min(1, pan)); e.gain.value = Math.max(echo, this.room * 0.7); src.connect(g); g.connect(p).connect(this.fxBus); g.connect(e).connect(this.fxHall); this.voices++; this.heard++; src.onended = () => { this.voices--; p.disconnect(); e.disconnect(); }; src.start(Math.max(at, c.currentTime)); };
     if (b) play(b); else { if (n > 1) for (let i = 0; i < n; i++) { const other = this.bank.has(`x:${name}:${i}`); if (other) { play(other); this.bank.want([key]); return; } } void this.bank.get(key).then(play); }
   }
 
@@ -128,7 +129,7 @@ class Sound {
     for (const [name, b] of this.beds) if (b.to === 0 && b.src.buffer && b.g.gain.value < 0.0008) { b.src.stop(); b.g.disconnect(); this.beds.delete(name); }
   }
   /** For testing. */
-  get state() { return { ctx: this.ctx?.state, now: this.now?.cue, beat: this.ctx && this.now?.p?.beat(this.ctx.currentTime), missed: this.now?.p?.missed, beds: [...this.beds.keys()], left: this.bank.left, voices: this.voices, feel: this.feel, air: this.around }; }
+  get state() { return { ctx: this.ctx?.state, now: this.now?.cue, beat: this.ctx && this.now?.p?.beat(this.ctx.currentTime), missed: this.now?.p?.missed, beds: [...this.beds.keys()], left: this.bank.left, hands: this.bank.hands, voices: this.voices, heard: this.heard, feel: this.feel, air: this.around }; }
 }
 const QUICK = new Set<Cue>(['battle', 'battle2', 'boss', 'chase', 'defeat']);
 export const sound = new Sound();

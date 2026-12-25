@@ -73,7 +73,12 @@ def squat(p):
     body = im.crop((0, 330, im.width, im.height)); body = body.resize((round(im.width * 1.04), round(body.height * .74)), Image.NEAREST)
     neck = round(330 * HEAD); W = Image.new('RGBA', (body.width + 40, neck + body.height)); W.alpha_composite(body, (20, neck)); W.alpha_composite(big, (round(20 + 307 * 1.04 - 227 * HEAD), 0)); return np.asarray(W).copy()
 HEAD = 1.2
-RETOUCH = {'morle': plain_staff, 'maps': squat, 'vine': lambda p: p, 'vine.strike': lambda p: p, **{k: lambda p: p for k in ('mindzap', 'mindzap.strike', 'serpent', 'serpent.strike', 'vision', 'vision.strike', 'wraith', 'wraith.strike', 'rotan', 'rotan.strike')}} # daylight shows between vines # changes made here to a returned figure, before it is shrunk
+def yellow_eyes(p):
+    """The demon's eyes are only a few dots across: a little bigger and one bright yellow, or they fade into the red face."""
+    p = p.copy(); c = p[..., :3].astype(int); e = (c[..., 0] > 200) & (c[..., 1] > 120) & (c[..., 2] < 70) & (p[..., 3] > 0); e[len(p) * 4 // 10:] = False
+    for _ in range(4): n = np.pad(e, 1); e = n[1:-1, 1:-1] | n[:-2, 1:-1] | n[2:, 1:-1] | n[1:-1, :-2] | n[1:-1, 2:]
+    p[e, :3] = (255, 208, 0); return p
+RETOUCH = {'demon': yellow_eyes, 'demon.strike': yellow_eyes, 'morle': plain_staff, 'maps': squat, 'vine': lambda p: p, 'vine.strike': lambda p: p, **{k: lambda p: p for k in ('mindzap', 'mindzap.strike', 'serpent', 'serpent.strike', 'vision', 'vision.strike', 'wraith', 'wraith.strike', 'rotan', 'rotan.strike')}} # daylight shows between vines # changes made here to a returned figure, before it is shrunk
 def unpink(p):
     """The backdrop tints the outline of a figure purple here and there: those dots become plain outline."""
     c = p[..., :3].astype(int); on = np.pad(p[..., 3] > 0, 1); rim = on[1:-1, 1:-1] & ~(on[:-2, 1:-1] & on[2:, 1:-1] & on[1:-1, :-2] & on[1:-1, 2:])
@@ -163,7 +168,7 @@ def main(src):
             if i in got: one.setdefault(k.split('.')[0], []).append(i)
         for poses in one.values():
             room = max(max(got[i].shape[:2]) for i in poses); room = max(room, 95 * BLOCK) if name in COARSE else room; q = {d: {i: shrink(got[i], (d - 1) / room) for i in poses} for d in (48, 96)}
-            for d in q: settle(q[d], 40)
+            for d in q: settle(q[d], 60 if name == '21-figures-conclave' else 40) # small bright eyes need the room
             for i in poses:
                 k, tall = who[i]
                 if (name, k) not in NOT_YET: figs.append((k, round(tall * room / got[poses[0]].shape[0], 2), dust(unpink(q[48][i])), dust(unpink(q[96][i]))))

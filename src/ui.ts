@@ -184,13 +184,13 @@ function draw() {
     h('div', { cls: 'purse' }, stat('Hit points', hero.rank >= 4 ? num(hero.hp) : `${hero.hp}/${cap}`, hero.hp < 70 ? 'low' : ''), stat('Food', num(hero.food), hero.food <= 20 ? 'low' : ''), stat('Gold', num(hero.gold), 'g'), hero.bank ? stat('In bank', hero.bank, 'g') : null)]);
   quiet = false; const here = panel().filter(Boolean).map((n) => (typeof n === 'string' ? document.createTextNode(n) : n as Node)); if (quiet && peek) here.unshift(h('div', { cls: 'row shutter' }, button('Hide', () => { peek = false; draw(); }, { k: 'unpeek' }))); const acts = deeds(); if (acts.some((b) => (b as HTMLElement).matches('.main:not(:disabled)'))) for (const n of here) (n as HTMLElement).querySelectorAll?.('.btn.main').forEach((b) => b.classList.remove('main')); // one gold button at a time: the one that Space presses
   patch($('panel'), here);
-  document.body.dataset.panel = quiet && !peek ? 'quiet' : 'busy'; document.body.dataset.ask = String(!!asking); document.body.dataset.fight = String(!!s.fight || !!(fading && stage?.fight)); patch($('deeds'), acts); $('bar').hidden = !started || covered === 'title' || covered === 'dead' || !!talk || !!voyage; patch($('bar'), standing());
-  if (!stage?.fight || stale || !stage.busy) chronicle(s.log), patch($('last'), [h('span', {}, ...s.log.slice(-2).reverse().map((l) => h('span', { cls: l.tone }, l.t + (l.n > 1 ? ` (×${l.n})` : '')))), icon('more')]); freshen(); $('last').hidden = !!covered || !!talk || !s.log.length;
+  const amid = !!s.fight || !!(fading && stage?.fight); /* in a fight, and until its end has been seen */ document.body.dataset.panel = quiet && !peek ? 'quiet' : 'busy'; document.body.dataset.ask = String(!!asking); document.body.dataset.fight = String(amid); patch($('deeds'), acts); $('bar').hidden = !started || covered === 'title' || covered === 'dead' || !!talk || !!voyage; patch($('bar'), standing());
+  if (!stage?.fight || (stale && (stage.outcome === 'on' || stage.told)) || !stage.busy) chronicle(s.log), patch($('last'), [h('span', {}, ...s.log.slice(-2).reverse().map((l) => h('span', { cls: l.tone }, l.t + (l.n > 1 ? ` (×${l.n})` : '')))), icon('more')]); freshen(); $('last').hidden = !!covered || !!talk || !s.log.length;
   const names = ['Open water', 'Field', 'Forest', 'Swamp', 'Mountains', 'Town'];
-  const place: (Node | string)[] = [s.fight ? '' : voyage || s.sea ? 'Open sea' : s.town ? game.townDef!.name : LANDS[s.land].name, h('small', {}, s.fight || voyage || s.sea ? '' : s.town ? (s.town.hostile ? (s.town.id === 31 ? 'Mantor knows you are here' : 'The guards are after you') : game.shop?.name ?? (game.room ? ROOM[game.room] : '')) : names[isleTerrain(s.x, s.y)] + (lit() ? `, ${climate.name}` : '') + (s.riding ? `, ${s.riding === 2 ? 'aboard the' : 'riding the'} ${R.TRANSPORTS[s.riding].toLowerCase()}` : ''))];
-  if (s.delve && !s.fight) { const [n, m] = den.place(); place.splice(0, 2, n, h('small', {}, m)); }
-  if (!s.fight && !s.over) { const p = button(game.goal.title, () => openMenu('journal'), { k: 'task', cls: 'pill' }); p.prepend(icon('quest')); place.push(p); }
-  if (visiting && !s.fight) { const p = button('Back to my own game', goHome, { k: 'home', cls: 'pill home' }); p.prepend(icon('visit')); place.push(p); }
+  const place: (Node | string)[] = [amid ? '' : voyage || s.sea ? 'Open sea' : s.town ? game.townDef!.name : LANDS[s.land].name, h('small', {}, amid || voyage || s.sea ? '' : s.town ? (s.town.hostile ? (s.town.id === 31 ? 'Mantor knows you are here' : 'The guards are after you') : game.shop?.name ?? (game.room ? ROOM[game.room] : '')) : names[isleTerrain(s.x, s.y)] + (lit() ? `, ${climate.name}` : '') + (s.riding ? `, ${s.riding === 2 ? 'aboard the' : 'riding the'} ${R.TRANSPORTS[s.riding].toLowerCase()}` : ''))];
+  if (s.delve && !amid) { const [n, m] = den.place(); place.splice(0, 2, n, h('small', {}, m)); }
+  if (!amid && !s.over) { const p = button(game.goal.title, () => openMenu('journal'), { k: 'task', cls: 'pill' }); p.prepend(icon('quest')); place.push(p); }
+  if (visiting && !amid) { const p = button('Back to my own game', goHome, { k: 'home', cls: 'pill home' }); p.prepend(icon('visit')); place.push(p); }
   patch($('place'), place.map((n) => (typeof n === 'string' ? document.createTextNode(n) : n)));
   cover(); chart(); speech(); booth.draw();
   hush();
@@ -379,7 +379,7 @@ function press() {
   const next = () => {
     if (s !== game.s || s.fight !== foes || !foes || covered) { pause(); return; } if (stage?.fight && !stage.ready) return;
     const rounds = Math.min(foes.boss ? 3 : 6, [1, 1, 2, 3, 4][turn++] ?? turn), standing = foes.foes.filter((q) => q.hp > 0).length;
-    act(() => { for (let k = 0; k < rounds; k++) { game.attack(target); if (s.fight !== foes || s.hero.hp < floor || foes.foes.filter((q) => q.hp > 0).length < standing) break; } game.events = condense(game.events); });
+    act(() => { for (let k = 0; k < rounds; k++) { game.attack(target); if (s.fight !== foes || s.hero.hp < floor || foes.foes.filter((q) => q.hp > 0).length < standing) break; } game.events = condense(game.events, (i) => foes.foes[i].hp <= 0); });
     if (!s.fight || s.hero.hp < floor) { const alone = !s.fight; pause(); if (stage) stage.brisk = alone; }
   };
   auto = window.setInterval(next, solid() ? 40 : 800); next();
@@ -387,15 +387,16 @@ function press() {
 /** The same on the map: a handful of exchanges, a blow and its answer each, that together tell the whole fight. */
 function settle() {
   const s = game.s, f = s.fight!; let turn = 0; floor = floorNow();
-  const next = () => { if (s !== game.s || s.fight !== f || covered || !small()) { pause(); return; } act(() => { game.brawl(target, [1, 3, 6, 10][turn++] ?? 14, floor); game.events = condense(game.events); }); if (s.fight !== f || s.hero.hp < floor) pause(); };
+  const next = () => { if (s !== game.s || s.fight !== f || covered || !small()) { pause(); return; } act(() => { game.brawl(target, [1, 3, 6, 10][turn++] ?? 14, floor); game.events = condense(game.events, (i) => f.foes[i].hp <= 0); }); if (s.fight !== f || s.hero.hp < floor) pause(); };
   auto = window.setInterval(next, 560); next();
 }
 /** Someone already below the mark stops when half of what is left has gone. */
 const weak = () => game.s.hero.hp <= LOW;
 const floorNow = () => { const half = Math.ceil(game.s.hero.hp / 2); return weak() ? half : small() ? Math.max(LOW, half) : LOW; };
 const hpOf = (hp: number, i: number) => stage?.foeHp(i, hp) ?? hp;
-/** While the end of a fight plays out. */
-function endPanel(): Kid[] { const o = stage!.outcome; return [h('h2', {}, o === 'won' ? 'Victory!' : o === 'dead' ? 'You fall' : 'You get away'), h('div', { cls: 'stack' }, button('Go on', () => show().hurry(), { cls: 'main', k: 'goon', key: 'Space' }))]; }
+const called = (f: NonNullable<State['fight']>) => f.boss?.name ?? f.alias ?? R.monsterName(f.monster);
+/** While the end of a fight plays out. How it ended is not said before it is seen. */
+function endPanel(): Kid[] { const o = stage!.outcome; return [h('h2', {}, !stage!.told ? called(fading!.f) : o === 'won' ? 'Victory!' : o === 'dead' ? 'You fall' : 'You get away'), h('div', { cls: 'stack' }, button('Go on', () => show().hurry(), { cls: 'main', k: 'goon', key: 'Space' }))]; }
 /** Strike now: if the last blow is still playing, run on to the end of it first. */
 function blow(fn: () => void) { if (fading) { stage?.hurry(); return; } if (stage?.fight && stage.fight === game.s.fight && !stage.ready) stage.hurry(); act(fn); }
 let arming = false, reading = false;
@@ -415,7 +416,7 @@ const arm = (w: number) => { arming = false; if (auto) pause(); blow(() => game.
 /** Words there is no room for on a phone. */
 const roomy = (t: string) => h('span', { cls: 'roomy' }, t);
 function fightPanel(): Kid[] {
-  const s = game.s, f = s.fight!, hero = s.hero, n = f.boss?.name ?? f.alias ?? R.monsterName(f.monster), o = f.offer;
+  const s = game.s, f = s.fight!, hero = s.hero, n = called(f), o = f.offer;
   if (o) return [h('h2', {}, n), h('p', {}, { hp: `"I can mend you: ${(o as any).amount} hit points for ${o.cost} gold."`, news: `"I know something worth ${o.cost} gold."`, weapon: `"A fine ${R.WEAPONS[(o as any).item]}, ${o.cost} gold."`, armor: `"Good ${R.ARMORS[(o as any).item]}, ${o.cost} gold."` }[o.kind]),
     h('div', { cls: 'row' }, button('Accept', () => blow(() => game.accept()), { cls: 'main', note: `${o.cost} gold`, off: hero.gold < o.cost }), button('Decline', () => blow(() => game.decline())))];
   if (f.stranger) return [h('h2', {}, n), h('p', {}, 'A stranger on the road. They may have something to sell, or they may not like being refused.'), h('div', { cls: 'stack' }, button('Talk', () => blow(() => game.talk()), { cls: 'main', key: 'T' }), button('Walk on', () => blow(() => game.flee()), { key: 'R' }), button('Attack', () => blow(() => game.attack()), { cls: 'warn', key: 'F' }))];
@@ -425,9 +426,9 @@ function fightPanel(): Kid[] {
   const flee = weak() && !f.frozen && !f.boss && !auto, book = Q.holds(s.quest, Q.BOOK); // too weak to press on without thinking, so the gold button gets away
   const one = button('Attack', () => { if (auto) pause(); blow(() => game.attack(target)); }, { cls: slight || flee ? '' : 'main', note: [`${R.WEAPONS[hero.weapon]}, ${pct}%`, roomy(' to hit')], key: 'F', k: 'one' }), out = button(auto ? 'Stop' : 'Fight it out', () => (auto ? pause() : press()), { cls: slight && !flee ? 'main' : '', key: 'G', k: 'auto', note: auto ? '' : [`stops at ${floorNow()}`, h('span', { cls: 'long' }, ' hit points')], pressed: auto ? true : undefined }), spare = hero.weapons.map((c, i) => (c && i !== hero.weapon ? i : -1)).filter((i) => i >= 0);
   const charms = [...hero.spells.map((c, i) => (c ? button(R.SPELLS[i], () => blow(() => game.cast(i, target)), { note: `${c} left`, key: String(i + 1) }) : null)), Q.holds(s.quest, Q.WAND) && s.quest.wand ? button(h('span', {}, h('span', { cls: 'long' }, 'Wave the '), 'Wand'), () => blow(() => game.waveWand()), { note: ['+200', roomy(' hit points'), `, ${s.quest.wand} left`], key: 'Z', k: 'wand' }) : null].filter(Boolean) as Node[];
-  return [h('div', { cls: 'facing' }, h('h2', {}, alive.length > 1 ? `${alive.length} ${plural(n)}` : n), f.foes.length > 1 ? null : h('b', {}, `${hpOf(f.foes[0].hp, 0)} hit points`)),
-    f.frozen ? h('p', {}, `Frozen in time for ${f.frozen} more turns.`) : null,
-    h('div', { cls: 'foes' }, ...f.foes.map((q, i) => f.foes.length > 1 && hpOf(q.hp, i) <= 0 ? h('div', { cls: 'btn fallen' }, 'Fallen', h('div', { cls: 'bar' })) : /* a fallen foe keeps its row, so that nothing below it moves under a finger */ h(f.foes.length > 1 ? 'button' : 'div', f.foes.length > 1 ? { cls: 'btn', type: 'button', 'data-k': 'foe' + i, 'aria-pressed': String(i === target), 'aria-label': `Aim at ${n} ${i + 1}, ${hpOf(q.hp, i)} hit points`, on: () => { target = i; draw(); } } : { cls: 'foe' }, f.foes.length > 1 ? h('span', {}, `${hpOf(q.hp, i)}`, h('span', { cls: 'long' }, ' hit points')) : null, h('div', { cls: 'bar' }, h('i', { style: `width:${(100 * hpOf(q.hp, i)) / q.max}%` }))))),
+  return [h('div', { cls: 'facing' }, h('h2', {}, alive.length > 1 ? `${alive.length} ${plural(n)}` : n), f.foes.length > 1 ? null : h('b', {}, R.count(hpOf(f.foes[0].hp, 0), 'hit point'))),
+    f.frozen ? h('p', {}, `Frozen in time for ${R.count(f.frozen, 'more turn')}.`) : null,
+    h('div', { cls: 'foes' }, ...f.foes.map((q, i) => f.foes.length > 1 && hpOf(q.hp, i) <= 0 ? h('div', { cls: 'btn fallen' }, 'Fallen', h('div', { cls: 'bar' })) : /* a fallen foe keeps its row, so that nothing below it moves under a finger */ h(f.foes.length > 1 ? 'button' : 'div', f.foes.length > 1 ? { cls: 'btn', type: 'button', 'data-k': 'foe' + i, 'aria-pressed': String(i === target), 'aria-label': `Aim at ${n} ${i + 1}, ${R.count(hpOf(q.hp, i), 'hit point')}`, on: () => { target = i; draw(); } } : { cls: 'foe' }, f.foes.length > 1 ? h('span', {}, `${hpOf(q.hp, i)}`, h('span', { cls: 'long' }, hpOf(q.hp, i) === 1 ? ' hit point' : ' hit points')) : null, h('div', { cls: 'bar' }, h('i', { style: `width:${(100 * hpOf(q.hp, i)) / q.max}%` }))))),
     // these three keep their places, whatever else the hero carries
     h('div', { cls: 'stack' }, ...(slight ? [out, one] : [one, out]), button('Run', () => blow(() => game.flee()), { cls: flee ? 'main' : '', note: `${f.frozen ? 100 : run}% to escape`, key: 'R' })),
     known && hero.weapons[dread] && hero.weapon !== dread ? h('div', { cls: 'stack lone' }, button(`Switch to the ${R.WEAPONS[dread as 0]}`, () => borrow(dread), { cls: 'dreaded', key: 'C', k: 'dread', note: f.frozen ? 'it dreads this' : 'it dreads this, takes your turn' })) : null,
@@ -867,8 +868,8 @@ let arms: HTMLCanvasElement | null = null;
 function footing() { const v = view.getBoundingClientRect(); let low = v.bottom; for (const id of ['last', 'bar']) { const b = $(id).getBoundingClientRect(); if (b.height > 4 && b.left < v.right - 9 && b.bottom > v.top && b.top < low) low = b.top; } return ((v.bottom - low) / v.height) * vh; }
 /** One picture of a fight in the solid world; src/spectacle.ts decides what everyone is doing. */
 function spectacle(now: number, f: NonNullable<State['fight']>) {
-  const p = show(), lay = layout(f); if (p.fight !== f) p.begin(f, game.s.hero.weapon, lay); p.target = target; p.hp = game.s.hero.hp; const was = p.busy, { figures, mood } = p.frame(now, lay, (arms ??= weaponSheet()), game.s.hero.weapon);
-  diorama(now, true, p.busy, figures, [lay.sx, lay.sy], 0, mood); p.overlay(pen, vw, vh, px, devicePixelRatio || 1, f.boss && p.titled ? footing() : 0); if (stale || (was && !p.busy)) { stale = true; draw(); stale = false; }
+  const p = show(), lay = layout(f); if (p.fight !== f) p.begin(f, game.s.hero.weapon, lay); p.target = target; p.hp = game.s.hero.hp; const was = p.busy, knew = p.told, { figures, mood } = p.frame(now, lay, (arms ??= weaponSheet()), game.s.hero.weapon);
+  diorama(now, true, p.busy, figures, [lay.sx, lay.sy], 0, mood); p.overlay(pen, vw, vh, px, devicePixelRatio || 1, f.boss && p.titled ? footing() : 0); if (stale || (was && !p.busy) || p.told !== knew) { stale = true; draw(); stale = false; }
 }
 function outdoors(now: number, hx: number, hy: number, moving: boolean) {
   const near = brush ? brush.foes(now).map((q): Figure3D => { const m = brush!.f.monster, pose = shifting(q, now), hit = struck(q, now), key = FAR_KEYS[m - 32], a = key && actor(key, pose ? 'strike' : '');
@@ -971,6 +972,14 @@ function touched(u: number, v: number): [number, number] {
   const below = game.townDef!.kind === 'tomb'; for (const p of s.town!.people) if (!murk(p.x, p.y)) try_(p.x + 0.5, p.y + 0.6, 0.5, 0.42, 0.55, [p.x, p.y]); const [fx, fy] = w.pick(u, v);
   if (!at) for (let y = Math.floor(fy) - 1; y <= fy + 2; y++) for (let x = Math.floor(fx) - 1; x <= fx + 1; x++) if (inside(m, x, y)) { const t = game.cell(x, y); if ((t >= 74 && t <= 77) || (below && t >= 29 && t <= 32)) try_(x + 0.5, y + 0.55, 0.3, 0.5, 0.42, [x, y]); }
   return at ?? [fx, fy];
+}
+/** Which square a tap on the open land means: that of a foe, a mount or the hero if one is under the finger, or else the building or the ground. They stand up, so most of each picture lies over the squares behind it. */
+function trodden(u: number, v: number): [number, number] {
+  const w = land3d!, s = game.s, unit = 1.05 / reach3d(); let best = 1, at: [number, number] | null = null;
+  const try_ = (x: number, y: number, k: number, to: [number, number]) => { const [a, b] = w.spot(x + 0.5, y + 0.6, 0.5 * k), d = Math.max(Math.abs(a - u) / (unit * 0.45 * k), (Math.abs(b - v) * vh) / vw / (unit * 0.55 * k)); if (d < best) { best = d; at = to; } };
+  if (brush && s.fight) { const k = Math.max(1, BULK[s.fight.monster] ?? 1); for (const q of brush.foes(performance.now())) if (q.hp > 0) try_(q.x, q.y, k, [q.x, q.y]); }
+  else { try_(s.x, s.y, 1, [s.x, s.y]); for (const p of s.parked) if (p && (p.land ?? 0) === s.land) try_(p.x + beside(p), p.y, 1, [p.x, p.y]); }
+  return at ?? w.pick(u, v);
 }
 /** The castle's bright original colours, brought down to sit with the redrawn figures. */
 function calmed(c: HTMLCanvasElement) {
@@ -1086,7 +1095,7 @@ function tap(e: PointerEvent) {
   const r = view.getBoundingClientRect();
   if (s.fight && !small()) { if (!s.fight.stranger && !s.fight.offer) { const i = stage?.fight === s.fight ? stage.touch((e.clientX - r.left) / r.width, (e.clientY - r.top) / r.height) : -1; if (i >= 0) target = i; blow(() => game.attack(target)); } return; }
   if (s.delve) { den.tap((e.clientX - r.left) / r.width, (e.clientY - r.top) / r.height); return; }
-  const k = vw / r.width, solid = deep() && (s.town ? touched : (a: number, b: number) => deep()!.pick(a, b))((e.clientX - r.left) / r.width, (e.clientY - r.top) / r.height), x = Math.floor(solid ? solid[0] : ((e.clientX - r.left) * k - (vw / 2 - px / 2 - cam.x * px)) / px), y = Math.floor(solid ? solid[1] : ((e.clientY - r.top) * k - (vh / 2 - px / 2 - lift - cam.y * px)) / px);
+  const k = vw / r.width, solid = deep() && (s.town ? touched : trodden)((e.clientX - r.left) / r.width, (e.clientY - r.top) / r.height), x = Math.floor(solid ? solid[0] : ((e.clientX - r.left) * k - (vw / 2 - px / 2 - cam.x * px)) / px), y = Math.floor(solid ? solid[1] : ((e.clientY - r.top) * k - (vh / 2 - px / 2 - lift - cam.y * px)) / px);
   if (s.fight) { const i = s.fight.stranger || s.fight.offer ? -1 : brush?.at(x, y) ?? -1; if (i >= 0) { target = i; if (auto) pause(); blow(() => game.attack(i)); } return; }
   pending = null; held = -1; journey = null; if (x === s.x && y === s.y) { stop(); return; }
   if (s.town) {

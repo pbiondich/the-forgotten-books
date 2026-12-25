@@ -267,8 +267,11 @@ export class World3D {
   aim(x: number, y: number, z: number): [number, number] { const v = new T.Vector3(x, y, z).project(this.eye); return [(v.x + 1) / 2, (1 - v.y) / 2]; }
   /** Where a spot on the map falls in the last picture, from 0 to 1 across and down. */
   spot(x: number, z: number, up = 0): [number, number] { const v = new T.Vector3(x, this.floor(x, z) + up, z).project(this.eye); return [(v.x + 1) / 2, (1 - v.y) / 2]; }
-  /** The map spot under a point of the picture. */
+  /** The map spot under a point of the picture. A building counts as the squares it stands on, for it hides the ground behind it. */
   pick(u: number, v: number): [number, number] {
-    const p = new T.Vector3(u * 2 - 1, 1 - v * 2, 0.5).unproject(this.eye), o = this.eye.position, d = p.sub(o).normalize(), c = Math.min(-0.05, d.y); if (this.indoors) { const s = -o.y / c; return [o.x + d.x * s, o.z + d.z * s]; } let s = (3 - o.y) / c; for (let i = 0; i < 400; i++) { const x = o.x + d.x * s, z = o.z + d.z * s; if (o.y + d.y * s <= this.floor(x, z)) return [x, z]; s += 0.05; } return [o.x + d.x * s, o.z + d.z * s];
+    const p = new T.Vector3(u * 2 - 1, 1 - v * 2, 0.5).unproject(this.eye), o = this.eye.position, d = p.sub(o).normalize(), c = Math.min(-0.05, d.y); if (this.indoors) { const s = -o.y / c; return [o.x + d.x * s, o.z + d.z * s]; } let s = (3 - o.y) / c;
+    const hit = this.lands[this.land] && new T.Raycaster(o, d).intersectObject(this.lands[this.land].built.group)[0], on = hit && ENTRANCES.find((e) => Math.abs(hit.point.x - e.x - e.w / 2) < e.w / 2 + 1 && Math.abs(hit.point.z - e.y - e.h / 2) < e.h / 2 + 1);
+    for (let i = 0; i < 400; i++) { const x = o.x + d.x * s, z = o.z + d.z * s; if (on && s >= hit.distance) return [clamp(hit.point.x, on.x, on.x + on.w - 0.01), clamp(hit.point.z, on.y, on.y + on.h - 0.01)]; if (o.y + d.y * s <= this.floor(x, z)) return [x, z]; s += 0.05; }
+    return [o.x + d.x * s, o.z + d.z * s];
   }
 }

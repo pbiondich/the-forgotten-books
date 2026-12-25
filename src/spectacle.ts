@@ -58,13 +58,15 @@ export class Spectacle {
   pace: Pace = 'full'; brisk = false; /** Fighting on alone: one blow at a time, from a camera that keeps still. */ private steady = 0; hp = 0; private most = 1; private heroBar = 0; fight: Fight | null = null; outcome: Outcome = 'on'; target = 0;
   private t = 0; private last = 0; private stop = 0; private slow = 1; private slowTo = 0; private tail = 0; private free = 0; private tracks: Track[] = []; private beats: { at: number; fn: () => void }[] = []; private words: Word[] = [];
   private hero!: Actor; private foes: Actor[] = []; private lay!: Layout; private cam: Cam = { x: 0, y: 0, z: 0, near: 1, pitch: 0, yaw: 0, roll: 0 }; private shake = 0; private flash: [number, number, number] = [0, 0, 0]; private gloom = 0; private red = 0; private owed = 0; private mood: Mood = {}; private warp: { x: number; y: number; z: number; born: number; life: number; k: number } | null = null; private banner: { text: string; sub: string; born: number; life: number; gold?: boolean } | null = null;
-  private weapon = 0; private arm = { angle: 0.5, reach: 0, hide: false }; private frozen = false; private chill = 0; private puff = 0; private cheer = false; private enraged = false; private bossWas = 1; private over = 0; private skipTo = 0;
+  private weapon = 0; private arm = { angle: 0.5, reach: 0, hide: false }; private frozen = false; private chill = 0; private puff = 0; private cheer = false; private enraged = false; private bossWas = 1; private over = 0; private tell = 0; private skipTo = 0;
   constructor(private fx: Effects, private calm: boolean) {}
 
   // ---- what the page asks ------------------------------------------------------------------------------
   /** Still playing something out. */
   get busy() { return !!this.fight && this.t < this.tail; }
   get done() { return this.outcome !== 'on' && this.t >= this.over; }
+  /** The blow that ended it has landed in the picture. */
+  get told() { return this.outcome !== 'on' && this.t >= this.tell; }
   /** The hero is free to swing again without waiting, though the last blow may still be fading. */
   get ready() { return this.t >= this.free; }
   /** Hit points as they stand in the picture, which can be a moment behind the rules. */
@@ -108,7 +110,7 @@ export class Spectacle {
       }
     }
     this.free = Math.max(start, last) + (plain ? 20 : this.brisk ? 360 : 60); this.tail = Math.max(this.tail, last + 260); if (result === 'on') return;
-    this.outcome = result; const T = Math.max(last, start);
+    this.outcome = result; const T = (this.tell = Math.max(last, start));
     if (result === 'won') this.victory(T, gold?.e === 'win' ? gold.gold : 0); else if (result === 'fled') this.flight(T); else if (result === 'dead') this.death(T); else { this.over = this.tail = T + 40; } void killed;
   }
 
@@ -398,14 +400,14 @@ export function weaponSheet(): HTMLCanvasElement {
   const d = g.getImageData(0, 0, c.width, SMALL), a = d.data, was = new Uint8Array(c.width * SMALL); for (let i = 0; i < was.length; i++) was[i] = a[i * 4 + 3] ? 1 : 0; for (let y = 0; y < SMALL; y++) for (let x = 0; x < c.width; x++) { const i = y * c.width + x; if (was[i]) { a[i * 4 + 3] = 255; continue; } if ((x && was[i - 1]) || (x < c.width - 1 && was[i + 1]) || (y && was[i - c.width]) || (y < SMALL - 1 && was[i + c.width])) { a[i * 4] = 22; a[i * 4 + 1] = 12; a[i * 4 + 2] = 14; a[i * 4 + 3] = 255; } } g.putImageData(d, 0, 0); return c;
 }
 
-/** Several rounds told as one exchange: what the hero did to each foe, then what the foes did, by the one who did most of it. */
-export function condense(events: readonly Event[]): Event[] {
+/** Several rounds told as one exchange: what the hero did to each foe, then what the foes did, by the one who did most of it. If that one fell in these rounds, its blows come first, for the dead do not strike. */
+export function condense(events: readonly Event[], fell: (i: number) => boolean): Event[] {
   const rest: Event[] = [], hits = new Map<number, [number, number]>(), harm = new Map<number, number>(); let hurt = 0, blows = 0, missed = -1, dodged = -1;
   for (const e of events) {
     if (e.e === 'hitFoe') { const h = hits.get(e.i) ?? [0, 0]; hits.set(e.i, [h[0] + e.amount, h[1] + 1]); } else if (e.e === 'missFoe') missed = e.i;
     else if (e.e === 'hurt') { hurt += e.amount; blows++; if (e.by !== undefined) harm.set(e.by, (harm.get(e.by) ?? 0) + e.amount); } else if (e.e === 'foeMiss') dodged = e.by ?? dodged; else rest.push(e);
   }
-  const out: Event[] = [...hits].map(([i, [amount, blows]]) => ({ e: 'hitFoe' as const, i, amount, blows })); if (!out.length && missed >= 0) out.push({ e: 'missFoe', i: missed });
-  if (hurt) out.push({ e: 'hurt', amount: hurt, by: [...harm].sort((a, b) => b[1] - a[1])[0]?.[0], blows }); else if (dodged >= 0) out.push({ e: 'foeMiss', by: dodged });
-  return [...out, ...rest];
+  const mine: Event[] = [...hits].map(([i, [amount, blows]]) => ({ e: 'hitFoe' as const, i, amount, blows })); if (!mine.length && missed >= 0) mine.push({ e: 'missFoe', i: missed });
+  const by = hurt ? [...harm].sort((a, b) => b[1] - a[1])[0]?.[0] : dodged >= 0 ? dodged : undefined, theirs: Event[] = hurt ? [{ e: 'hurt', amount: hurt, by, blows }] : by !== undefined ? [{ e: 'foeMiss', by }] : [];
+  return by !== undefined && fell(by) ? [...theirs, ...mine, ...rest] : [...mine, ...theirs, ...rest];
 }

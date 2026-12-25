@@ -33,7 +33,7 @@ export class Counter {
   draw() {
     const { h, button } = this.o, g = this.o.game(), q = this.shop; if (!this.open || !q) return; if (g.shop !== q || !this.serves(q) || g.s.fight || g.s.over) return this.hide();
     const scroll = this.el.querySelector('.booth-body')?.scrollTop ?? 0, fresh = this.been !== q.name + this.selling, x = button(icon('close') as unknown as Node, () => this.hide(), { k: 'b-shut', cls: 'shut' }); x.setAttribute('aria-label', 'Leave the counter');
-    const purse = h('div', { cls: 'purse-now' }, scene('coin'), h('b', {}, g.s.hero.gold.toLocaleString('en')), h('small', {}, 'gold')), [line, ...body] = this.body(q), said = this.said.filter((l) => !l.t.startsWith('"'));
+    const purse = h('div', { cls: 'purse-now' }, scene('coin'), h('b', {}, g.s.hero.gold.toLocaleString('en')), h('small', {}, 'gold')), [line, ...body] = this.body(q), said = this.said.filter((l) => !l.t.startsWith('"') && !l.t.startsWith('You write it')); // those stand beside the picture
     this.el.replaceChildren(h('section', { cls: `booth ${this.been ? '' : 'rise'} full`, role: 'dialog', 'aria-modal': 'true', 'aria-label': q.name }, h('header', { cls: 'booth-head' }, this.o.keeper(q), h('div', {}, h('h2', {}, q.name), h('p', {}, line)), purse, x), h('div', { cls: 'booth-body' }, ...body), h('footer', { cls: 'booth-foot' }, h('p', { role: 'status', cls: said.at(-1)?.tone ?? '' }, said.map((l) => l.t).join(' ')), button('Step away', () => this.hide(), { k: 'b-leave' }))));
     this.been = q.name + this.selling; if (!fresh) this.el.querySelector('.booth-body')!.scrollTop = scroll;
   }

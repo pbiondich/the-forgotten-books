@@ -404,7 +404,9 @@ button { font: inherit; color: inherit; }
 .short, #deeds .aside { display: none; }
 .booth-body:has(> .table), .booth-body:has(> .vault) { display: grid; align-content: center; }
 #place { z-index: 0; } #place::before { content: ''; position: absolute; z-index: -1; left: -60px; top: -50px; width: calc(100% + 200px); height: calc(100% + 110px); background: radial-gradient(closest-side, #0b0919e0 45%, #0b0919a0 65%, #0000); pointer-events: none; } [data-fight="true"] #place::before { display: none; }
-@media (max-width: 820px) { [data-panel="busy"] #stage:has(#coach:not([hidden])) #place, [data-panel="busy"] #game:has(#coach:not([hidden])) #last { display: none; } [data-panel="busy"] #coach { top: 8px; bottom: auto !important; } }
+@media (max-width: 820px) { [data-panel="busy"] #game:has(#coach:not([hidden])) #last { display: none; } }
+@media (max-width: 820px) and (min-height: 481px) { [data-panel="busy"] #coach { top: auto; bottom: calc(var(--deeds, 0px) + 10px) !important; } } /* on an upright phone a tip stands just above the buttons that it speaks of, and clear of whoever is fighting */
+@media (max-height: 480px) and (min-width: 560px) { #stage:has(#coach:not([hidden], [data-low="true"])) #place { display: none; } } /* on a sideways one it would lie over the name of the place */
 @media (max-height: 480px) and (min-width: 560px) {
   .long { display: none; } .short { display: inline; } #deeds .aside { display: inline-flex; align-items: center; } .folds .apart, #panel .task.here h2 { display: none; } .shops { gap: 6px; } .shops .btn { min-height: 44px; padding-block: 3px; } #status h1 { font-size: 21px; } .purse { gap: 0 12px; }
   .cz-sq { width: 18.4%; height: 18.4%; margin: -1.2% 0 0 -1.2%; }

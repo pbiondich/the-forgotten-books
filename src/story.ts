@@ -1,7 +1,7 @@
 // The quest: what you carry, what Mesron says, and what to do next. Pure data and lookups.
 // The words, the order of events, the keys and the gains are the original's (docs/original-rules.md, docs/original-endgame.md).
 import { DATA } from './data.ts';
-import { RANKS, type Hero } from './rules.ts';
+import { RANKS, count, type Hero } from './rules.ts';
 import { CASTLE, RIVERCREST, SEACREST, TWILIGHT, whereIs } from './world.ts';
 
 /** Items as the original numbers them. */
@@ -111,7 +111,7 @@ export function goal(q: Quest, land = 0, toll = 14000): Goal {
   if (q.stage === 5) {
     if (q.clock === SAVED) return tell('Seacrest is saved');
     if (q.clock === LOST) return to('Seacrest is lost', TELL + (land ? BACK : ''), HOME);
-    return to('Save Seacrest', `Mantor himself is in the town, in the west of Landor. Reach him and strike once. ${LOST - q.clock} more meals on the road and it will be too late.`, SEA);
+    return to('Save Seacrest', `Mantor himself is in the town, in the west of Landor. Reach him and strike once. ${count(LOST - q.clock, 'more meal')} on the road and it will be too late.`, SEA);
   }
   if (q.stage === 6) {
     if (holds(q, BLACK)) return tell('Take the Black Key to Mesron');

@@ -9,6 +9,8 @@ export const systemRand: Rand = () => Math.floor(Math.random() * 0x100000000);
 export const rnd = (r: Rand) => r() % 102;
 const div = (a: number, b: number) => Math.trunc(a / b);
 
+/** "1 hit point", "2 hit points". */
+export const count = (n: number, thing: string) => `${n} ${thing}${n === 1 ? '' : 's'}`;
 export const RANKS = ['Plebe', 'Adventurer', 'Scout', 'Apprentice', 'Knight'] as const;
 export const SPELLS = ['Magic Missile', 'Fireball', 'Sonic Whine', 'Time Sap'] as const;
 /** What the Book of Magic takes for each spell, and for Destruct, in hit points. */

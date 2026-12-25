@@ -112,7 +112,7 @@ export class Game {
   /** Seacrest holds out for 39 meals eaten on the road. */
   private seacrest(meals: number) {
     const q = this.s.quest; if (q.clock < 1 || q.clock >= Q.LOST) return; if (this.s.hero.day % 3 < 3 - 3 / terms(this.s).meals - 0.01) return; const was = q.clock; q.clock = Math.min(Q.LOST, q.clock + meals);
-    if (q.clock === Q.LOST) this.say('A red glow stands over the west of Landor all night. Seacrest is gone.', 'bad'); else for (const n of [20, 30, 35]) if (was < n && q.clock >= n) this.say(`Seacrest cannot hold out much longer. ${Q.LOST - q.clock} more meals on the road, no more.`, 'bad');
+    if (q.clock === Q.LOST) this.say('A red glow stands over the west of Landor all night. Seacrest is gone.', 'bad'); else for (const n of [20, 30, 35]) if (was < n && q.clock >= n) this.say(`Seacrest cannot hold out much longer. ${R.count(Q.LOST - q.clock, 'more meal')} on the road, no more.`, 'bad');
   }
   /** INVENTED, on the Gentler setting: you may also wake where you last stood outside a gate, in either land. */
   get nearby() { return this.s.over === 'dead' && terms(this.s).soft; }
@@ -536,7 +536,7 @@ export class Game {
     this.say(`Sold for ${g} gold.`, 'gold'); return true;
   }
   buyFood(gold: number) { const h = this.s.hero, n = Math.min(gold, h.gold); if (n < 1 || !this.open4business) return; h.gold -= n; const f = n * R.foodPerGold(h); h.food = Math.min(65535, h.food + f); this.say(`You buy ${f} food.`, 'good'); }
-  buyHealing(points: number) { const h = this.s.hero, n = Math.min(points, h.gold, R.hpCap(h.rank) - h.hp); if (n < 1 || !this.open4business) return; h.gold -= n; this.heal(n); this.say(`You gain ${n} hit points.`, 'good'); }
+  buyHealing(points: number) { const h = this.s.hero, n = Math.min(points, h.gold, R.hpCap(h.rank) - h.hp); if (n < 1 || !this.open4business) return; h.gold -= n; this.heal(n); this.say(`You gain ${R.count(n, 'hit point')}.`, 'good'); }
   bank(amount: number) { // positive deposits, negative withdraws
     const h = this.s.hero; if (!this.open4business) return;
     const n = amount > 0 ? Math.min(amount, h.gold, 65535 - h.bank) : -Math.min(-amount, h.bank, 65535 - h.gold); if (!n) return;
@@ -546,7 +546,7 @@ export class Game {
     const q = this.shop, t = this.s.town!; if (!q || !this.open4business) return false;
     const i = this.townDef!.shops.indexOf(q); if (t.served[i]) return false;
     if (!this.pay(R.serviceCost(this.s.hero))) return false; t.served[i] = true;
-    if (q.type === 7) { const got = this.heal(this.r() & 7); if (got) this.say(`You rest and gain ${got} hit points.`, 'good'); }
+    if (q.type === 7) { const got = this.heal(this.r() & 7); if (got) this.say(`You rest and gain ${R.count(got, 'hit point')}.`, 'good'); }
     this.rumour(`${({ 7: 'The inn', 8: 'The barber', 9: 'The mystic', 10: 'The tavern' } as Record<number, string>)[q.type] ?? 'Someone'} in ${this.townDef!.name}`); return true;
   }
   /** Someone tells you something, and you write it down. */
@@ -651,7 +651,7 @@ export class Game {
   talk() { const f = this.s.fight; if (f?.stranger && !f.offer) f.offer = R.strangerOffer(this.r, this.s.hero); }
   accept() {
     const f = this.s.fight, o = f?.offer, h = this.s.hero; if (!o || !this.pay(o.cost)) return;
-    if (o.kind === 'hp') this.say(`You gain ${this.heal(o.amount)} hit points.`, 'good');
+    if (o.kind === 'hp') this.say(`You gain ${R.count(this.heal(o.amount), 'hit point')}.`, 'good');
     else if (o.kind === 'news') this.rumour(`A stranger on the road in ${LANDS[this.s.land].name.replace('The ', 'the ')}`);
     else if (o.kind === 'weapon') { h.weapons[o.item]++; this.say(`You buy a ${R.WEAPONS[o.item]}.`, 'good'); }
     else { h.armors[o.item]++; this.say(`You buy ${R.ARMORS[o.item]}.`, 'good'); }

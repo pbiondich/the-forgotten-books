@@ -23,7 +23,7 @@ export type Stray = 'birds' | 'gulls' | 'owls' | 'wolves' | 'crows' | 'drips' | 
 export type Air = Partial<Record<Bed | Stray, number>>;
 /** Every one-off sound, with how loud it sits. */
 const FX = {
-  tap: 0.1, page: 0.22, coin: 0.26, coins: 0.34, deny: 0.16, equip: 0.4, eat: 0.4, card: 0.36, roll: 0.36, drink: 0.34,
+  tap: 0.1, open: 0.14, close: 0.14, page: 0.22, coin: 0.26, coins: 0.34, deny: 0.16, equip: 0.4, eat: 0.4, card: 0.36, roll: 0.36, drink: 0.34,
   door: 0.55, gate: 0.6, locked: 0.4, chest: 0.5, trap: 0.6, stairs: 0.5, prize: 0.4, heal: 0.4,
   swing: 0.34, 'swing.heavy': 0.42, 'swing.thrust': 0.3, bow: 0.42, 'hit.blade': 0.62, 'hit.blunt': 0.68, 'hit.arrow': 0.55, 'hit.armor': 0.5, crit: 0.8, miss: 0.3, block: 0.44, hurt: 0.6, fall: 0.6, dust: 0.34, meet: 0.7, alarm: 0.5,
   'missile.cast': 0.4, 'missile.hit': 0.55, 'fire.cast': 0.5, 'fire.hit': 0.8, sonic: 0.6, 'time.stop': 0.55, 'time.go': 0.4, fizzle: 0.36, ward: 0.44, curse: 0.56, vanish: 0.4, creak: 0.3, 'cry.growl': 0.4, 'cry.roar': 0.45, 'cry.hiss': 0.34, 'cry.buzz': 0.3, 'cry.shriek': 0.34, 'cry.moan': 0.4, 'cry.squelch': 0.4, 'cry.click': 0.34, 'cry.shout': 0.4, 'cry.splash': 0.5,

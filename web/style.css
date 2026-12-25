@@ -105,6 +105,7 @@ button { font: inherit; color: inherit; }
 .keeper .face.sage { width: 108px; height: 108px; } .face.sage { background: #2b3350 !important; }
 /* Portraits: large, and in a conversation standing a little above the box. */
 .bust { flex: none; display: block; background: radial-gradient(circle at 50% 35%, #4d4a72, #211a33 75%); object-fit: cover; border-radius: 8px; box-shadow: 0 0 0 2px #b98a3c, 0 0 0 5px #2a1013, 0 8px 24px #000a; }
+.bust.of-mantor { background: radial-gradient(circle at 50% 42%, #c2401f, #6d1714 45%, #240608 80%); } .bust.of-kelfar { background: radial-gradient(circle at 50% 35%, #3f6a74, #14262f 75%); } .bust.of-elfron { background: radial-gradient(circle at 50% 35%, #6b5a3c, #251b14 75%); } .bust.of-simon { background: radial-gradient(circle at 50% 35%, #6f6a52, #26241d 75%); }
 #talk .bust { width: 208px; height: 208px; margin: -70px 4px 2px 2px; align-self: flex-end; } #talk .bust + .says h2 { color: var(--gilt); } #talk:has(.bust) { width: min(780px, calc(100% - 24px)); }
 .keeper .bust { width: 132px; height: 132px; margin: 5px; } #cover .bust { width: 260px; height: 260px; max-width: 60vw; max-height: 60vw; }
 #talk .says { flex: 1; min-width: 0; } #talk h2 { font: 400 27px/1.1 var(--title); margin: 0 0 4px; color: #a9c4ff; } #talk .face + .says h2 { color: var(--gilt); }

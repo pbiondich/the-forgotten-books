@@ -63,11 +63,20 @@ def panels(im, cols, rows):
     return out
 def backdrop(im):
     a = np.asarray(im.convert('RGB').resize((192, 128), Image.NEAREST)).astype(int); return ((np.minimum(a[..., 0], a[..., 2]) - a[..., 1] > 90) & (np.abs(a[..., 0] - a[..., 2]) < 80)).mean()
+def keyed(im):
+    a = np.asarray(im.convert('RGB')).astype(int); r, g, b = a[..., 0], a[..., 1], a[..., 2]; solid = ~((np.minimum(r, b) - g > 60) & (np.abs(r - b) < 90)); return np.dstack([a, solid * 255]).astype('uint8')
+def busts(im, cols, rows):
+    """Pixel busts from a sheet, cell by cell. The rim of each cell is left out, since models like to rule thin lines between cells and to run the shoulders up to them."""
+    W, H = im.size; m = W // 115; out = []
+    for j in range(rows):
+        for i in range(cols):
+            p = keyed(im.crop((W * i // cols + m, H * j // rows + m, W * (i + 1) // cols - m, H * (j + 1) // rows - m))); ys, xs = np.nonzero(p[..., 3]); out.append(p[ys.min():ys.max() + 1, xs.min():xs.max() + 1])
+            deep = np.nonzero((p[..., 3] > 0).mean(1) > .3)[0]; out[-1] = out[-1][:deep.max() + 1 - ys.min()] # nothing hangs below the chest
+    return out
 def alone(im, dots=72, up=7):
     """A single pixel portrait, which may run off the foot of the picture. Models draw these finer than sheet 14, so it is brought down to
     `dots` high with a small palette (settle keeps rare vivid colours, such as the green eye on Mesron's hat), then enlarged in whole steps."""
-    a = np.asarray(im.convert('RGB')).astype(int); r, g, b = a[..., 0], a[..., 1], a[..., 2]; solid = ~((np.minimum(r, b) - g > 60) & (np.abs(r - b) < 90))
-    ys, xs = np.nonzero(solid); p = np.dstack([a, solid * 255]).astype('uint8')[ys.min():ys.max() + 1, xs.min():xs.max() + 1]; q = shrink(p, dots / max(p.shape[:2])); settle({0: q}, 40)
+    p = keyed(im); ys, xs = np.nonzero(p[..., 3]); p = p[ys.min():ys.max() + 1, xs.min():xs.max() + 1]; q = shrink(p, dots / max(p.shape[:2])); settle({0: q}, 40)
     W = Image.new('RGBA', (dots, dots)); i = Image.fromarray(q); W.paste(i, ((dots - i.width) // 2, dots - i.height)); return W.resize((dots * up, dots * up), Image.NEAREST)
 def square(p):
     w, h = p.size; s = min(w, h); return p.crop(((w - s) // 2, 0, (w - s) // 2 + s, s)).resize((SIDE, SIDE), Image.LANCZOS) # keep the top: hats matter more than chests
@@ -78,9 +87,9 @@ def main(src):
         if im is None: continue
         if backdrop(im) > .3: # pixel art on magenta, like sheet 14: cut out, one scale for the whole sheet, no smoothing
             if len(who) == 1: alone(im).save(f'{art}cast/{who[0]}.webp', lossless=True, method=6); faces.append(who[0]); print('pixel portrait', who[0]); continue
-            sheets.SHEETS[name] = (cols, rows, who); got = cut(im, name); room = max(max(q.shape[:2]) for q in got.values())
-            for i, q in got.items():
-                q = Image.fromarray(q); q = q.resize((round(q.width * SIDE / room), round(q.height * SIDE / room)), Image.NEAREST); W = Image.new('RGBA', (SIDE, SIDE)); W.paste(q, ((SIDE - q.width) // 2, SIDE - q.height)); W.save(f'{art}cast/{who[i]}.webp', lossless=True, method=6); faces.append(who[i]); print('pixel portrait', who[i])
+            got = busts(im, cols, rows); room = max(max(q.shape[:2]) for q in got)
+            for k, q in zip(who, got):
+                q = Image.fromarray(q); q = q.resize((round(q.width * SIDE / room), round(q.height * SIDE / room)), Image.NEAREST); W = Image.new('RGBA', (SIDE, SIDE)); W.paste(q, ((SIDE - q.width) // 2, SIDE - q.height)); W.save(f'{art}cast/{k}.webp', quality=92, method=6); faces.append(k); print('pixel portrait', k, q.size)
             continue
         for k, p in zip(who, panels(im, cols, rows)): square(p).save(f'{art}cast/{k}.webp', quality=86, method=6); faces.append(k); print('portrait', k, p.size)
     for name, (cols, rows, who) in FIGURES.items():

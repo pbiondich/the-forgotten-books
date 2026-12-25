@@ -208,7 +208,7 @@ function sage(name: string, t = 82) { if (!drawn()) return portrait(t === 82 ? 4
 /** Someone's face, large: their painted portrait, or until there is one the best older picture. The original look keeps the original's. */
 function bust(who: Who, name = member(who).name): HTMLElement {
   const src = drawn() ? portraitOf(who) : null, m = member(who), old = () => (who === 'mesron' ? h('div', { cls: 'mug mesron', role: 'img', 'aria-label': 'Mesron the wizard' }) : m.face !== undefined ? portrait(m.face, name) : sage(name, m.tile));
-  if (!src) return old(); const i = h('img', { cls: 'bust', src, width: 512, height: 512, alt: `${name}, ${m.about}`, draggable: 'false' }); i.addEventListener('error', () => i.replaceWith(old()), { once: true }); return i;
+  if (!src) return old(); const i = h('img', { cls: `bust of-${who}`, src, width: 512, height: 512, alt: `${name}, ${m.about}`, draggable: 'false' }); i.addEventListener('error', () => i.replaceWith(old()), { once: true }); return i;
 }
 const face = (who: Who, line: string, name = member(who).name) => h('div', { cls: 'keeper' }, bust(who, name), h('div', {}, h('h2', {}, name), h('p', {}, line)));
 function castlePanel(): Kid[] {

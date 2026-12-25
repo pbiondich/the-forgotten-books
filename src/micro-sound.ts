@@ -3,7 +3,8 @@ export type Noise = { kind: 'card' | 'clack' | 'stop' } | { kind: 'slide' | 'mot
 let motor: (() => void) | null = null, hiss: AudioBuffer | null = null;
 /** Stop the drive's motor. */
 export function hum(_: null) { motor?.(); motor = null; }
-export function noise(c: AudioContext, to: AudioNode, n: Noise) {
+export function noise(c: AudioContext, out: AudioNode, n: Noise) {
+  const to = c.createGain(); to.gain.value = 1.8; to.connect(out); // as loud as the game's other small sounds
   const t = c.currentTime + 0.01; if (!hiss || hiss.sampleRate !== c.sampleRate) { hiss = c.createBuffer(1, c.sampleRate, c.sampleRate); const d = hiss.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1; }
   /** A burst of hiss through a filter: at, how long, how loud, and its pitch at the start and the end. */
   const puff = (at: number, long: number, v: number, f: number, g = f, q = 1, type: BiquadFilterType = 'bandpass') => { const s = c.createBufferSource(), b = c.createBiquadFilter(), k = c.createGain(); s.buffer = hiss; s.loop = true; b.type = type; b.Q.value = q; b.frequency.setValueAtTime(f, at); b.frequency.exponentialRampToValueAtTime(g, at + long); k.gain.setValueAtTime(0.0001, at); k.gain.exponentialRampToValueAtTime(v, at + Math.min(0.01, long / 4)); k.gain.exponentialRampToValueAtTime(0.0001, at + long); s.connect(b).connect(k).connect(to); s.start(at, Math.random() * 0.8); s.stop(at + long + 0.02); s.onended = () => k.disconnect(); };

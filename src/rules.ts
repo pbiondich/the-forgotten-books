@@ -80,21 +80,23 @@ export function tire(h: Hero, points: number): { ate: number; starved: number; i
 const CHANCE = [8, 8, 11, 23, 23];
 const PICK = [5, 6, 7, 8, 5, 6, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 19, 16, 21, 22, 23, 24, 25, 22, 24, 26, 27, 28, 29, 30, 26, 27, 0, 1, 2, 3, 4, 0, 1];
 const STRANGER = [0, 15, 25, 26, 35];
-export function encounterChance(terrain: number): number {
-  return CHANCE[terrain] - 4 - (terrain >= 3 ? 4 : 0); // Landor is gentler than Questron
+/** What the Realm of Sorcerers puts in place of Landor's creature; 0 leaves it as it is. */
+const PICK_FAR = [0, 32, 0, 31, 0, 31, 32, 33, 0, 0, 0, 34, 0, 0, 35, 0, 36, 0, 37, 0, 35, 0, 38, 0, 39, 40, 0, 38, 39, 0, 41, 0, 42, 0, 0];
+export function encounterChance(terrain: number, land = 0): number {
+  return land ? CHANCE[terrain] : CHANCE[terrain] - 4 - (terrain >= 3 ? 4 : 0); // Landor is gentler than the Realm
 }
 export interface Encounter { monster: number; count: number; stranger: boolean }
-export function rollEncounter(r: Rand, h: Hero, terrain: number): Encounter | null {
-  if (terrain > 4 || rnd(r) > encounterChance(terrain)) return null;
+export function rollEncounter(r: Rand, h: Hero, terrain: number, land = 0): Encounter | null {
+  if (terrain > 4 || rnd(r) > encounterChance(terrain, land)) return null;
   const size = rnd(r);
   let count = 1 + [67, 80, 88, 94].filter((n) => size >= n).length;
   count = Math.min(count, h.rank + 1);
   if (h.hp < 150) count = 1; else if (h.hp < 250) count = Math.min(count, 2); else if (h.hp < 256) count = Math.min(count, 3);
-  if (rnd(r) < STRANGER[terrain]) {
+  if (!land && rnd(r) < STRANGER[terrain]) { // nobody on the Realm's roads means well
     let i = 35 + (r() & 7); if (i > 41) i = 38;
     return { monster: PICK[i], count: 1, stranger: true };
   }
-  return { monster: PICK[terrain * 7 + (r() % 7)], count, stranger: false };
+  const i = terrain * 7 + (r() % 7); return { monster: (land && PICK_FAR[i]) || PICK[i], count, stranger: false };
 }
 
 // ---- fighting outdoors ----------------------------------------------------
@@ -153,9 +155,15 @@ export const castleGuardHp = (r: Rand) => 40 + (r() & 15);
 /** Gold in a castle chest: a few coins up to 54. */
 export const chestGold = (r: Rand) => { const g = (r() & 63) + 5 + (r() & 1) * 5; return g - (g >> 2); };
 export const townsfolkHp = (r: Rand) => 3 + (r() & 7);
-export function guardAttack(r: Rand, h: Hero): number {
+/** `extra` is 211 for the guards of the Realm. */
+export function guardAttack(r: Rand, h: Hero, extra = 0): number {
   if (rnd(r) < h.agility) return 0;
-  return div(div((r() & 1 ? 256 : 0) + 300, h.armor + 2) + 2, h.stamina - div(h.stamina, 3));
+  return div(div((r() & 1 ? 256 : 0) + 300 + extra, h.armor + 2) + 2, h.stamina - div(h.stamina, 3));
+}
+/** A tomb creature's blow; `s` is its strength. */
+export function beastAttack(r: Rand, h: Hero, s: number): number {
+  if (r() % 100 < h.agility) return 0;
+  return div(div(s + (r() % s), h.armor + 2) + 2, h.stamina - div(h.stamina, 3));
 }
 
 // ---- trade ----------------------------------------------------------------

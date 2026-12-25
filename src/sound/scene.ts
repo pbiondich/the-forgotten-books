@@ -8,7 +8,7 @@ import { sound, type Air, type Cry, type Cue, type Fx, type Ground } from '../so
 
 /** Themes for the places you walk into, by the number the original gives them. Towns not named here get the town dance. */
 export const PLACE_CUE: Record<number, Cue> = { 13: 'cathedral', 14: 'cathedral', 15: 'cathedral', 25: 'cathedral', 16: 'castle', 26: 'dungeon', 27: 'dungeon', 28: 'fortress', 29: 'tomb', 30: 'tomb', 31: 'vision' };
-/** Towns that lie in ruins. */ export const RUINED = new Set<number>();
+/** Towns that lie in ruins. */ export const RUINED = new Set<number>([110, 112]);
 export interface Moment { covered: 'title' | 'dead' | 'notes' | string | null; talk: { who: string } | null; time: string; raining: boolean; /** the second land */ realm?: boolean; ending?: boolean; /** a fight still being acted out, which the rules may already have settled */ fight?: Fight | null }
 
 let settled = false; const fightOf = (g: Game, m: Moment) => (settled ? null : m.fight ?? g.s.fight);

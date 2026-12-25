@@ -191,7 +191,7 @@ export class World3D {
   }
   /** The town to show, built the first time you come to it. The last few are kept. */
   private visit(t: NonNullable<Shot['town']>): Town3D {
-    let q = this.towns.find((a) => a.plan.id === t.plan.id); if (q) { this.towns.splice(this.towns.indexOf(q), 1); this.towns.push(q); return q; }
+    let q = this.towns.find((a) => a.plan === t.plan); if (q) { this.towns.splice(this.towns.indexOf(q), 1); this.towns.push(q); return q; }
     q = new Town3D(t.plan, t.art(), this.glow, (fill) => this.grove(fill), { vertexShader: SEA_V, fragmentShader: SEA_F }); this.towns.push(q); this.scene.add(q.group); if (this.towns.length > 2) { const old = this.towns.shift()!; this.scene.remove(old.group); old.free(); } return q;
   }
   /** Height to stand at: the land outside, or the level floor of a room. */

@@ -4,7 +4,7 @@ import { CASTLE, ENTRANCES, ISLE, findPath, inside, isleTerrain, tileAt, type Sh
 import { Climate, Lamp, Motes, newSky, readStuff, silhouette, type Hour, type Light, type Sky, type Weather } from './light.ts';
 import { A, Painter, SPAN, model, triple } from './redraw.ts';
 import { World3D, type Figure3D, type Mood } from './world3d.ts';
-import { townLook, creatures, type Plan } from './town3d.ts'; import { styleOf } from './townstyle.ts';
+import { townLook, creatures, type Plan } from './town3d.ts'; import { STYLES, styleOf } from './townstyle.ts';
 import { Skirmish } from './skirmish.ts'; import { Spectacle, weaponSheet, type Cue, type Layout, type Pace } from './spectacle.ts';
 import isleArt from '../web/art/isle.png'; import townArt from '../web/art/town.png'; import heroArt from '../web/art/hero.png'; import new48 from '../web/art/new48.png'; import new96 from '../web/art/new96.png'; import { NEW_ART, BULK } from './newart.ts';
 import castleArt from '../web/art/castle.png'; import cast48 from '../web/art/cast48.png'; import cast96 from '../web/art/cast96.png'; import { figure, member, portraitOf, type Beast, type Who } from './cast.ts';
@@ -55,7 +55,7 @@ let land3d: World3D | null | undefined;
 /** The town we are in, as the solid world wants to hear of it, or null if it has no 3D form. */
 const plans = new Map<number, Plan>();
 function townPlan(): Plan | null {
-  const d = game.townDef; if (!d || d.doors || d.id > 12) return null; let p = plans.get(d.id); if (!p) plans.set(d.id, (p = { id: d.id, grid: d.map, shops: d.shops, look: townLook, style: styleOf(d.id) })); return p;
+  const d = game.townDef; if (!d || d.doors || !(d.id in STYLES)) return null; let p = plans.get(d.id); if (!p) plans.set(d.id, (p = { id: d.id, grid: d.map, shops: d.shops, look: townLook, style: styleOf(d.id) })); return p;
 }
 /** The solid world, when it is chosen, possible, and we are somewhere it knows. */
 const deep = () => (game.s.town && !inCastle() && !townPlan() ? null : solid());
@@ -677,6 +677,7 @@ function dressed(kind: 'guard' | 'keeper' | 'folk', id: number): HTMLCanvasEleme
 function indoors(now: number, hx: number, hy: number, moving: boolean) {
   const s = game.s, all: Figure3D[] = [], v = s.town!, img = sheet(art.town, fineOf()) as HTMLCanvasElement, wide = reach3d() / 2 + 2, seen = (x: number, y: number) => Math.abs(x - hx) < wide && y > hy - 13 && y < hy + 8;
   const shut = (x: number, y: number) => !!townPlan() && !!land3d!.town && land3d!.town.plan.id === v.id && land3d!.town.hides(x, y), shy = !!townPlan();
+  if (shy && land3d?.town?.plan === townPlan()) for (const b of land3d!.town!.bones) if (seen(b.x, b.z) && !shut(b.x, b.z)) all.push({ img, t: 91, shy, x: b.x, y: b.z, size: 0.9, flip: (b.x + b.z) % 2 === 0 });
   for (const b of v.bodies) if (seen(b.x, b.y) && !shut(b.x, b.y)) all.push({ img, t: 91, shy, x: b.x, y: b.y, size: 0.9 });
   for (const p of v.people) {
     const w = (tween[p.id] ??= { x: p.x, y: p.y }); w.x += (p.x - w.x) * (calm ? 1 : 0.2); w.y += (p.y - w.y) * (calm ? 1 : 0.2); if (Math.abs(w.x - p.x) + Math.abs(w.y - p.y) < 0.02) { w.x = p.x; w.y = p.y; } if (!seen(w.x, w.y) || shut(w.x, w.y)) continue;

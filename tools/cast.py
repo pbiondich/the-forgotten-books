@@ -24,7 +24,7 @@ PORTRAITS = {
 # Pixel figures: (name, height beside the hero, who is 1). Two entries for one person are two poses.
 FIGURES = {
  '16-figures-main': (3, 2, [('mesron', 1.13), ('mesron.arms', 1.13), ('morle', 1.01), ('elfron', 1.05), ('kelfar', 1.09), ('mantor', 1.1)]),
- '18-figures-others': (3, 2, [('guard', 1.08), ('fortguard', 1.12), ('simon', .98), ('maps', .95), ('holyone', 1.05), ('priest', 1.0)]),
+ '18-figures-others': (3, 2, [('guard', 1.05), ('fortguard', 1.1), ('simon', 1.05), ('maps', 1.0), ('holyone', 1.02), ('priest', 1.02)]),
  # Creatures: the calm row, then the same four attacking.
  **{name: (4, 2, [(k, tall) for k, tall in four] + [(k + '.strike', tall) for k, tall in four]) for name, four in {
   '22-creatures-tomb-a': (('dustfiend', 1.05), ('ratlord', .85), ('asp', .8), ('vermin', 1.0)), '23-creatures-tomb-b': (('toad', .75), ('vine', .95), ('weird', 1.05), ('pluck', 1.0)),
@@ -33,8 +33,8 @@ FIGURES = {
  }.items()},
  '21-figures-conclave': (3, 2, [('sorcerer', 1.08), ('sorcerer.cast', 1.08), ('demon', 1.25), ('demon.strike', 1.25), ('ghost', 1.0), ('blindpriest', 1.0)]),
 }
-# Drawn, but not used, because they do not look like their portraits.
-NOT_YET = set()
+# Drawn, but not used, because they do not fit in. Sheet 18's keeper of the maps was cut off at the knees.
+NOT_YET = {'maps'}
 def plain_staff(p):
     """Morle was drawn from the town mage and kept the mage's green gem: a plain wooden knob tells them apart."""
     p = p.copy(); p[:138, :66] = 0; shaft = p[142:170, 18:46].copy(); y, x = np.mgrid[:len(p), :p.shape[1]]

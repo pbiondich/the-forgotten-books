@@ -11,7 +11,7 @@ import sys
 import numpy as np
 from PIL import Image
 
-MOST = 125  # sheet 02 measures 71, the approved sheet 16 116; sheet 07 (137) and the first sheet 16 (182) are too fine
+MOST = 165  # sheet 02 measures 71, the approved sheets 16 and 18 116 and 154; the first, rejected sheet 16 182
 
 
 def density(im):

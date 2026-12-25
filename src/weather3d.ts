@@ -2,7 +2,7 @@
 // things that drift down through the air. All of it is for show and none of it touches the rules.
 import * as T from 'three';
 
-export type Drift = 'snow' | 'petals' | 'leaves' | 'ash';
+export type Drift = 'snow' | 'petals' | 'leaves' | 'ash' | 'motes';
 /** For the last pass over the picture. It works out from the depth where in the world each dot lies. */
 export const SKY_U = () => ({ back: { value: new T.Matrix4() }, open: { value: 0 }, fog: { value: 0 }, snow: { value: 0 }, gold: { value: 0 }, wind: { value: 0 } });
 export const SKY_HEAD = `uniform mat4 back; uniform float open, fog, snow, gold, wind;
@@ -30,6 +30,7 @@ const LOOK: Record<Drift, { tint: [number, number, number][]; fall: number; sway
   petals: { tint: [[1, 0.62, 0.75], [1, 0.8, 0.88], [0.95, 0.5, 0.68]], fall: 0.28, sway: 0.7, size: 0.07, n: 0.5 },
   leaves: { tint: [[0.85, 0.32, 0.06], [0.9, 0.55, 0.08], [0.6, 0.16, 0.05]], fall: 0.34, sway: 0.8, size: 0.09, n: 0.4 },
   ash: { tint: [[0.28, 0.26, 0.26], [0.16, 0.15, 0.15], [1.9, 0.55, 0.12]], fall: 0.16, sway: 0.5, size: 0.05, n: 0.7 },
+  motes: { tint: [[0.35, 1.5, 1.25], [1.15, 0.6, 1.7], [0.4, 0.95, 1.7]], fall: -0.1, sway: 1.1, size: 0.05, n: 0.3 }, // the Realm of Sorcerers: specks of light that rise
 };
 const MANY = 240, WIDE = 18, HIGH = 5;
 /** Petals, leaves, ash or snow in the air around the hero. One mesh, moved entirely on the graphics chip. */
@@ -43,7 +44,7 @@ export class Flurry {
       void main() { q = uv; float w = 6.283 * seed.y; int k = int(floor(fract(seed.y * 7.) * 3.)); c = k == 0 ? tints[0] : k == 1 ? tints[1] : tints[2]; float t = time * (.75 + seed.y * .5);
       vec3 at = position + vec3(t * .35 + sin(t * 1.3 + w) * sway, -t * fall, t * .12 + cos(t * 1.1 + w) * sway * .6); at.xz = hero.xz + mod(at.xz - hero.xz, ${WIDE}.) - ${WIDE / 2}.; at.y = mod(at.y, ${HIGH}.);
       vec4 v = viewMatrix * vec4(at, 1.); float a = t * 2. + w; vec2 o = (uv - .5) * dot_ * vec2(1., .45 + .55 * abs(sin(a))); v.xy += mat2(cos(a), sin(a), -sin(a), cos(a)) * o; gl_Position = seed.x < part ? projectionMatrix * v : vec4(2., 2., 2., 1.); }`,
-      fragmentShader: `varying vec3 c; varying vec2 q; uniform vec3 amb; void main() { if (length(q - .5) > .5) discard; gl_FragColor = vec4(c.r > 1.2 ? c : c * amb, 1.); }` }));
+      fragmentShader: `varying vec3 c; varying vec2 q; uniform vec3 amb; void main() { if (length(q - .5) > .5) discard; gl_FragColor = vec4(max(c.r, max(c.g, c.b)) > 1.2 ? c : c * amb, 1.); }` }));
     this.mesh.frustumCulled = false; this.mesh.visible = false;
   }
   update(kind: Drift | null | undefined, x: number, z: number, time: number, amb: T.Vector3) {

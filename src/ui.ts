@@ -1,5 +1,6 @@
 // The browser side: draws the world on a canvas and the panels in HTML.
 import * as R from './rules.ts';
+import { clearCard, placard } from './placard.ts';
 import { CASTLE, ENTRANCES, ISLE, LANDS, RUINS, findPath, inside, isleTerrain, tileAt, type Shop, TOWNS } from './world.ts';
 import { Climate, Lamp, Motes, newSky, readStuff, silhouette, type Hour, type Light, type Sky, type Weather } from './light.ts';
 import { A, Painter, SPAN, model, triple } from './redraw.ts';
@@ -84,7 +85,8 @@ function act(fn: () => void) {
   const wasTown = game.s.town?.id, wasLand = game.s.land, was = game.s.fight, wasFight = !!was, staged = !!was && !!solid(), below = !!game.s.delve; if (staged && show().fight !== was) show().begin(was, game.s.hero.weapon, layout(was)); fn();
   if (staged && (game.events.length || game.s.fight !== was)) { const ended = game.s.fight !== was, how = !ended ? 'on' : !was.foes.some((q) => q.hp > 0) ? 'won' : game.s.over ? 'dead' : was.stranger || was.offer ? 'parted' : 'fled'; show().round(game.events, how); game.events = game.events.filter((e) => !PLAYED.has(e.e)); if (ended) fading = { f: was, t: performance.now() }; }
   else if (was && !game.s.fight && !was.foes.some((q) => q.hp > 0)) { if (lit()) fading = { f: was, t: performance.now() }; }
-  if (wasTown !== game.s.town?.id || (!wasFight && game.s.fight) || game.events.some((e) => e.e === 'cross')) { curtain = performance.now(); motes.all = []; sparks.all = []; if (!staged) fading = null; }
+  const crossed = game.events.some((e) => e.e === 'cross'); if (crossed || wasTown !== game.s.town?.id) herald(wasTown, crossed);
+  if (wasTown !== game.s.town?.id || (!wasFight && game.s.fight) || crossed) { curtain = performance.now(); motes.all = []; sparks.all = []; if (!staged) fading = null; }
   if (below !== !!game.s.delve) { curtain = performance.now(); stop(); snap(); tab = 'map'; peek = false; asking = null; den.settle(); }
   if (!was && !game.s.fight && !below && !game.s.delve && game.events.length && deep()) scrap().show(game.events, game.s, (id) => game.s.town?.people.find((p) => p.id === id), performance.now());
   const late: typeof game.events = auto && was && !solid() ? game.events.filter((e) => e.e === 'hurt' || e.e === 'foeMiss') : [], first = late.length ? game.events.filter((e) => !late.includes(e)) : game.events; // in the flat looks too, the foes answer after the hero's blow
@@ -95,6 +97,12 @@ function act(fn: () => void) {
   if (game.s.over === 'dead') { stop(); if (!fading) covered = 'dead'; }
   if (game.shop !== lastShop) { lastShop = game.shop; peek = false; sellTab = false; bj = null; hl = { card: null, note: '' }; wiz.note = ''; wiz.ball = -1; if (lastShop?.type === 11) casino = [0, 1, 2].find((i) => lastShop!.games! >> i & 1) ?? 0; asking = null; if (innerWidth <= 820) $('side').scrollTop = 0; }
   if (journey && (game.s.town || game.s.over)) journey = null; draw(); save(); watch();
+}
+const met = new Set<number>(); let hushed = 320; // places whose name has been shown, and how long the view stays dark on arrival
+/** Say where you have come to: always for a land or a place in the story, once for a town. */
+function herald(from: number | undefined, crossed: boolean) {
+  const { town, land, over } = game.s, id = town?.id; hushed = crossed ? 1500 : 320; clearCard(); if (over || game.events.some((e) => e.e === 'finale')) return;
+  if (crossed) placard(LANDS[land].name, land ? 'Where the evil sorcerers rule' : 'You are home', 4600, calm); else if (id !== undefined && id !== from && (TOWNS[id].kind || !met.has(id))) { met.add(id); placard(TOWNS[id].name, LANDS[land].name, 2600, calm); }
 }
 /** What the 3D fight shows for itself. */
 const PLAYED = new Set(['hitFoe', 'missFoe', 'spellFoe', 'aura', 'hurt', 'foeMiss', 'win', 'mend', 'fizzle', 'backfire']);
@@ -820,7 +828,7 @@ function paint(l: Lamp, x0: number, y0: number, cols: number, rows: number, id: 
   }
 }
 /** A short fade when the scene changes. */
-function veil(now: number) { const q = (now - curtain) / 320; if (lit() && !calm && q < 1) { pen.fillStyle = `rgba(14,5,6,${1 - q})`; pen.fillRect(0, 0, vw, vh); } }
+function veil(now: number) { const q = (now - curtain) / hushed; if (lit() && !calm && q < 1) { pen.fillStyle = `rgba(14,5,6,${1 - q})`; pen.fillRect(0, 0, vw, vh); } }
 function rings(now: number, x: number, y: number, unit: number) {
   for (let i = auras.length - 1; i >= 0; i--) {
     const a = auras[i], q = (now - a.t) / 800; if (q >= 1) { auras.splice(i, 1); continue; } pen.save(); pen.globalCompositeOperation = 'lighter';

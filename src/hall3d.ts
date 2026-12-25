@@ -151,7 +151,7 @@ export class Cathedral3D implements Inside {
       marble: () => [swatch(48, (x, y) => { const v = Math.abs(loop(x, y, 48, 9, 5, 433) - 0.5) + Math.abs(loop(x, y, 48, 4, 3, 434) - 0.5) * 0.4; return step(['9a9a9a', 'c4c4c4', 'dcdcdc', 'f0f0f0', 'ffffff'], clamp(0.2 + v * 3), x, y, 0.3); }), 1],
       wood: () => [swatch(48, plank), 1], paint: () => [swatch(48, speck(WHITE, 5, 4, 384)), 1],
       rug: () => [swatch(48, (x, y) => step(['b8b8b8', 'd4d4d4', 'eeeeee', 'ffffff'], clamp(0.6 + ((x + y) % 4 === 0 ? -0.2 : 0) + (Math.abs((x % 16) - 8) + Math.abs((y % 16) - 8) === 4 ? 0.4 : 0) + (loop(x, y, 48, 5, 4, 385) - 0.5) * 0.5), x, y)), 1],
-      grass: () => [swatch(192, (x, y) => step(['2f5f3a', '3a7044', '46824c', '549456', '66a662'], clamp(0.5 + (loop(x, y, 192, 41, 35, 378) - 0.5) * 0.9 + (loop(x, y, 192, 4, 3, 379) - 0.5) * 0.7), x, y, 0.6)), 0.25],
+      grass: () => [swatch(192, (x, y) => step(this.look === FAITH[25] ? (loop(x, y, 192, 34, 26, 381) * 0.7 + loop(x, y, 192, 9, 7, 382) * 0.3 > 0.55 ? ['4a3258', '5c406c', '704f80', '876494', 'a27fac'] : ['2c4a4a', '385a56', '476c62', '5a806f', '749682']) : ['2f5f3a', '3a7044', '46824c', '549456', '66a662'], clamp(0.5 + (loop(x, y, 192, 41, 35, 378) - 0.5) * 0.9 + (loop(x, y, 192, 4, 3, 379) - 0.5) * 0.7), x, y, 0.6)), 0.25],
     };
     const [map, scale] = ink[m](), mat = surface('hall', map, scale, this.glow, {}, '', '', m === 'rug'); this.mats.set(m, mat); return mat;
   }

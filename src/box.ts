@@ -6,7 +6,7 @@ import * as T from 'three';
 import { desk, screenArt, type Desk } from './micro.ts';
 import { hum, type Noise } from './micro-sound.ts';
 
-const W = 8.4, H = (W * 1400) / 1024, D = W * 0.195, FOV = 28, TAN = Math.tan((FOV * Math.PI) / 360);
+const W = 8.4, H = W * 1.5, D = W * 0.195, FOV = 28, TAN = Math.tan((FOV * Math.PI) / 360);
 const clamp = (v: number, a = 0, b = 1) => Math.max(a, Math.min(b, v)), ease = (q: number) => q * q * (3 - 2 * q), span = (t: number, a: number, b: number) => ease(clamp((t - a) / (b - a)));
 const HOME = new T.Vector3(0, 9, 70), STAND = new T.Vector3(-13.6, H / 2, 0.5);
 /** The disk's way: when, and how far it has turned from standing in its box to lying flat before the drive. */

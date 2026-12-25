@@ -9,21 +9,21 @@
 [data-box="world"] #stage > :not(#view, #cover), [data-box="world"] #side, [data-box="world"] #side > *, [data-box="world"] #bar { visibility: hidden; }
 [data-box="world"] #view { inset: -20px; width: calc(100% + 40px); height: calc(100% + 40px); filter: blur(5px) brightness(.72) saturate(1.1); }
 #shelf { position: relative; width: 100%; height: 100%; min-width: 0; container-type: size; display: grid; place-items: center; }
-#shelf .front { display: block; position: relative; z-index: 1; --h: min(82cqh, 74cqw / .7314); height: var(--h); width: calc(var(--h) * .7314); cursor: grab; touch-action: pan-y; user-select: none; -webkit-user-drag: none; filter: drop-shadow(0 24px 40px #000a); }
+#shelf .front { display: block; position: relative; z-index: 1; --h: min(82cqh, 74cqw / .6667); height: var(--h); width: calc(var(--h) * .6667); cursor: grab; touch-action: pan-y; user-select: none; -webkit-user-drag: none; filter: drop-shadow(0 24px 40px #000a); }
 #shelf .front:active { cursor: grabbing; }
 .air, .carton3d { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; } .air { filter: drop-shadow(0 26px 30px #0009); }
-#cover.title #shelf .turn { position: absolute; z-index: 2; left: calc(50% + min(82cqh * .7314, 74cqw) * .5 + 6px); bottom: 5cqh; min-height: 44px; width: 44px; padding: 0; display: grid; place-items: center; border-radius: 50%; opacity: .85; }
+#cover.title #shelf .turn { position: absolute; z-index: 2; left: calc(50% + min(82cqh * .6667, 74cqw) * .5 + 6px); bottom: 5cqh; min-height: 44px; width: 44px; padding: 0; display: grid; place-items: center; border-radius: 50%; opacity: .85; }
 #cover.title .sheet { position: relative; inset: auto; width: min(340px, 100%); padding: 24px 32px 24px 0; background: none; z-index: 2; }
 #cover.title .sheet:not(.name) { justify-items: stretch; } #cover.title .sheet:not(.name) .row { display: grid; grid-template-columns: minmax(0, 1fr); width: 100%; } #cover.title .sheet:not(.name) .btn { width: 100%; text-align: center; }
 #cover.title .sheet:not(.name) .lesser .btn { min-height: 46px; font-size: 19px; }
 @media (max-aspect-ratio: 9/10) {
   #cover.title { grid-template: minmax(0, 1fr) auto / minmax(0, 1fr); padding-top: calc(60px + env(safe-area-inset-top)); }
-  #shelf .front { --h: min(94cqh, 76cqw / .7314); } #cover.title #shelf .turn { left: auto; right: 10px; bottom: 0; }
+  #shelf .front { --h: min(94cqh, 76cqw / .6667); } #cover.title #shelf .turn { left: auto; right: 10px; bottom: 0; }
   #cover.title .sheet, #cover.title .sheet.name { justify-self: center; padding: 14px 16px calc(24px + env(safe-area-inset-bottom)); width: min(460px, 100%); }
   #cover.title .sheet:not(.name) .lesser { grid-template-columns: none; grid-auto-flow: column; grid-auto-columns: 1fr; } #cover.title .sheet:not(.name) .lesser .btn { padding: 6px 4px; font-size: 17px; }
   #cover.title .speaker { top: max(12px, env(safe-area-inset-top)); bottom: auto; left: auto; right: max(12px, env(safe-area-inset-right)); transform: none; min-height: 40px; }
 }
-@media (max-height: 480px) and (min-aspect-ratio: 9/10) { #shelf .front { --h: min(88cqh, 74cqw / .7314); } #cover.title .sheet { padding: 44px 20px 10px 0; gap: 8px; align-self: end; } #cover.title .sheet { justify-items: center; } #cover.title .sheet.name { padding-top: 48px; } #cover.title .sheet:not(.name) .row { gap: 8px; } #cover.title .sheet:not(.name) .btn { min-height: 44px; } #cover.title .sheet:not(.name) .lesser .btn { padding: 4px; font-size: 16px; white-space: nowrap; } #cover.title .sheet:not(.name) .lesser { grid-template-columns: none; grid-auto-flow: column; grid-auto-columns: 1fr; } }
+@media (max-height: 480px) and (min-aspect-ratio: 9/10) { #shelf .front { --h: min(88cqh, 74cqw / .6667); } #cover.title .sheet { padding: 44px 20px 10px 0; gap: 8px; align-self: end; } #cover.title .sheet { justify-items: center; } #cover.title .sheet.name { padding-top: 48px; } #cover.title .sheet:not(.name) .row { gap: 8px; } #cover.title .sheet:not(.name) .btn { min-height: 44px; } #cover.title .sheet:not(.name) .lesser .btn { padding: 4px; font-size: 16px; white-space: nowrap; } #cover.title .sheet:not(.name) .lesser { grid-template-columns: none; grid-auto-flow: column; grid-auto-columns: 1fr; } }
 /* once the title is gone: the box on its way out, or the disk, the drive and the screen */
 #boot { position: fixed; inset: 0; z-index: 25; pointer-events: none; transition: opacity .4s; } #boot.dark { pointer-events: auto; } #boot.plain { background: radial-gradient(75% 85% at 38% 46%, #43387f, #1b1638 55%, #0b0919); } #boot.out { opacity: 0; pointer-events: none; }
 #boot .past { position: absolute; top: calc(14px + env(safe-area-inset-top)); right: calc(14px + env(safe-area-inset-right)); opacity: .8; min-height: 44px; }

@@ -31,7 +31,7 @@ export interface Quest {
   clock: number; // the attack on Seacrest: 0 not yet, 1 to 39 running, LOST or SAVED
   been: number[]; // places entered at least once
   coffins?: number; // opened in the dungeons
-  fort?: number[]; clever?: boolean; // chests opened in the Great Fortress, and Simon's lesson paid for
+  fort?: number[]; clever?: boolean; alms?: boolean; /* the blind priest has been paid, and remembers */ // chests opened in the Great Fortress, and Simon's lesson paid for
   won?: boolean; // the Evil Book is destroyed
 }
 export const LOST = 40, SAVED = 255;

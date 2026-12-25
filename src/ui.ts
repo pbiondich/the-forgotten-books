@@ -9,7 +9,7 @@ import { Skirmish } from './skirmish.ts'; import { Spectacle, weaponSheet, type 
 import isleArt from '../web/art/isle.png'; import townArt from '../web/art/town.png'; import heroArt from '../web/art/hero.png'; import new48 from '../web/art/new48.png'; import new96 from '../web/art/new96.png'; import { NEW_ART, BULK } from './newart.ts';
 import castleArt from '../web/art/castle.png'; import cast48 from '../web/art/cast48.png'; import cast96 from '../web/art/cast96.png'; import { figure, member, portraitOf, type Beast, type Who } from './cast.ts';
 import { Game, DIRS, plural, type Person, type State } from './game.ts';
-import * as Q from './story.ts';
+import * as Q from './story.ts'; import { easeOf, terms, type Ease } from './ease.ts';
 import { DATA } from './data.ts';
 import { sound } from './sound.ts'; import { fought, overhear, setScene, tread } from './sound/scene.ts'; import { soundControls, titleSpeaker } from './sound/panel.ts';
 import { sightOf } from './sight.ts'; import type { Choice } from './places.ts';
@@ -208,7 +208,8 @@ function lookParts(): [string, Kid[]][] {
       h('p', { cls: 'fine' }, { deep: land3d === null ? 'This browser cannot draw the 3D world, so you are seeing the redrawn look.' : 'A solid world with flat, pixel-drawn characters.', drawn: 'The land and towns painted new, seen from above.', new: 'The original pixels, with light and weather.', old: 'The Atari ST picture, pixel for pixel.' }[s.look])]],
     ...(fine ? [['Figures up close', [pick<'96' | '48'>(s.detail === 48 ? '48' : '96', [['96', 'Finer'], ['48', 'Chunkier']], (v) => { s.detail = v === '48' ? 48 : 96; })]] as [string, Kid[]]] : []),
     ...(s.look !== 'old' ? [['Time of day', [pick<Hour>(s.hour, [['auto', 'As you walk'], ['dawn', 'Dawn'], ['day', 'Day'], ['dusk', 'Dusk'], ['night', 'Night']], (v) => { s.hour = v; })]], ['Weather', [pick<Weather>(s.weather, [['auto', 'Changeable'], ['clear', 'Clear'], ['rain', 'Rain'], ['storm', 'Storm'], ...((s.look === 'deep' ? [['mist', 'Mist'], ['snow', 'Snow']] : []) as [Weather, string][])], (v) => { s.weather = v; })]]] as [string, Kid[]][] : []),
-    ...(s.look === 'deep' ? [['Fights', [pick<Pace>(s.fights ?? 'full', [['full', 'Full show'], ['quick', 'Quick'], ['plain', 'Plain']], (v) => { s.fights = v; })]] as [string, Kid[]]] : [])];
+    ...(s.look === 'deep' ? [['Fights', [pick<Pace>(s.fights ?? 'full', [['full', 'Full show'], ['quick', 'Quick'], ['plain', 'Plain']], (v) => { s.fights = v; })]] as [string, Kid[]]] : []),
+    ['Difficulty', [pick<Ease>(easeOf(game.s), [['story', 'Story'], ['1988', 'As in 1988']], (v) => { game.s.ease = v; }), h('p', {}, easeOf(game.s) === 'story' ? 'The original rules with the grind taken out: gentler blows, richer finds, and meals and inns that heal.' : 'The original numbers. Expect to be poor, hungry and dead quite often.')]]];
 }
 /** Wherever a place has rules of its own, it says for itself who is here and what can be done. */
 function herePanel(): Kid[] {
@@ -286,12 +287,12 @@ function shopPanel(q: Shop): Kid[] {
     case 11: return casinoPanel(q, head);
     default: {
       const done = s.town!.served[game.townDef!.shops.indexOf(q)], what = { 7: 'Take a room', 8: 'Have a trim', 9: 'Hear your fortune', 10: 'Buy a round' }[q.type] ?? 'Talk';
-      return [head(done ? '"Come back another day."' : '"Sit down. People talk in here."'), done ? null : button(what, () => act(() => game.service()), { note: `${R.serviceCost(hero)} gold`, cls: 'main', off: hero.gold < R.serviceCost(hero) })];
+      return [head(done ? '"Come back another day."' : q.type === 7 && terms(game.s).room ? '"A bed, a bath and a hot supper. You will wake up whole."' : '"Sit down. People talk in here."'), done ? null : button(what, () => act(() => game.service()), { note: `${R.serviceCost(hero)} gold`, cls: 'main', off: hero.gold < R.serviceCost(hero) })];
     }
   }
 }
 const amounts = (have: number): [number, string][] => [[10, '10'], [50, '50'], [200, '200']].filter(([n]) => (n as number) < have).concat([[have, 'All']]) as [number, string][];
-function blows(w: number) { const b = (game.s.hero.strength - (w ? 0 : 5)) * (Math.trunc(w / 3) + 2); return `${Math.trunc(b / 5) + 1} to ${Math.trunc(b / 2) + 1}`; }
+function blows(w: number) { const b = (game.s.hero.strength - (w ? 0 : 5)) * (Math.trunc(w / 3) + 2); const k = terms(game.s).force; return `${Math.round((Math.trunc(b / 5) + 1) * k)} to ${Math.round((Math.trunc(b / 2) + 1) * k)}`; }
 function armourNote(a: number) { const now = game.s.hero.armor; if (a === now) return 'What you are wearing'; const c = Math.round((1 - (now + 2) / (a + 2)) * 100); return c > 0 ? `Blows land ${c}% softer than now` : `Weaker than what you wear`; }
 
 // The original's dice make early fights twenty rounds long, so the hero can press on alone.
@@ -313,7 +314,7 @@ function fightPanel(): Kid[] {
     h('div', { cls: 'row' }, button('Accept', () => blow(() => game.accept()), { cls: 'main', note: `${o.cost} gold`, off: hero.gold < o.cost }), button('Decline', () => blow(() => game.decline())))];
   if (f.stranger) return [h('h2', {}, n), h('p', {}, 'A stranger on the road. They may have something to sell, or they may not like being refused.'), h('div', { cls: 'stack' }, button('Talk', () => blow(() => game.talk()), { cls: 'main', key: 'T' }), button('Walk on', () => blow(() => game.flee()), { key: 'R' }), button('Attack', () => blow(() => game.attack()), { cls: 'warn', key: 'F' }))];
   const alive = f.foes.map((q, i) => ({ q, i })).filter(({ q }) => q.hp > 0); if (!alive.some(({ i }) => i === target)) target = alive[0]?.i ?? 0;
-  const pct = Math.min(100, Math.round((R.playerHitChance(f.monster, hero) / 102) * 100)), run = Math.round(100 * (1 - ((101 - Math.min(101, hero.agility)) / 102) * 0.5) ** alive.length);
+  const pct = game.aim(f.monster), run = Math.round(100 * (1 - ((101 - Math.min(101, hero.agility)) / 102) * 0.5) ** alive.length);
   return [h('h2', {}, alive.length > 1 ? `${alive.length} ${plural(n)}` : n),
     f.frozen ? h('p', {}, `Frozen in time for ${f.frozen} more turns.`) : null,
     h('div', { cls: 'foes' }, ...alive.map(({ q, i }) => h('button', { cls: 'btn', type: 'button', 'data-k': 'foe' + i, 'aria-pressed': alive.length > 1 ? String(i === target) : null, on: () => { target = i; draw(); } }, `${hpOf(q.hp, i)} hit points`, h('div', { cls: 'bar' }, h('i', { style: `width:${(100 * hpOf(q.hp, i)) / q.max}%` }))))),
@@ -382,7 +383,7 @@ function cover() {
     c.replaceChildren(painting, titleSpeaker, naming ? h('form', { cls: 'sheet name' }, h('label', { for: 'heroname' }, 'What are you called?'), call, h('div', { cls: 'row' }, button('Begin', go, { cls: 'main' }), button('Back', () => { naming = false; draw(); })), saved ? h('p', { cls: 'fine' }, 'The game you were playing is kept under Saved games.') : null)
       : h('div', { cls: 'sheet' }, h('div', { cls: 'row' }, saved ? button('Continue', () => begin(saved), { cls: 'main', note: `${saved.hero.name}, day ${saved.hero.day}` }) : null, button('New game', () => { naming = true; draw(); }, { cls: saved ? '' : 'main' })), h('div', { cls: 'row lesser' }, button('Saved games', () => openMenu('saves')), button('Settings', () => openMenu('settings')))));
     c.querySelector('form')?.addEventListener('submit', (e) => { e.preventDefault(); go(); }); if (naming) { if (handsNow() === 'keys') { call.focus(); call.select(); return; } } }
-  if (covered === 'dead') c.replaceChildren(h('div', { cls: 'sheet' }, bust('mesron'), h('h2', {}, 'You have died'), h('p', {}, 'Mesron can call you back from the winds of time. The gold you carried will not come with you. Gold in the bank is safe.'), game.second ? button('Try again from the edge of the Conclave', () => { covered = null; act(() => game.retry()); snap(); $('view').focus(); }, { cls: 'main' }) : null, button('Return to Landor', () => { covered = null; act(() => game.resurrect()); snap(); $('view').focus(); }, { cls: game.second ? '' : 'main' }), SLOTS.some((k) => kept_(k)) ? button('Load a saved game', () => openMenu('saves')) : null));
+  if (covered === 'dead') c.replaceChildren(h('div', { cls: 'sheet' }, bust('mesron'), h('h2', {}, 'You have died'), h('p', {}, `Mesron can call you back from the winds of time. ${terms(game.s).toll < 1 ? 'Half the' : 'The'} gold you carried will not come with you. Gold in the bank is safe.`), game.second ? button('Try again from the edge of the Conclave', () => { covered = null; act(() => game.retry()); snap(); $('view').focus(); }, { cls: 'main' }) : null, game.nearby && !game.second ? button('Wake outside the last gate', () => { covered = null; act(() => game.resurrect(true)); snap(); $('view').focus(); }, { cls: 'main' }) : null, button('Return to Folman, in Landor', () => { covered = null; act(() => game.resurrect()); snap(); $('view').focus(); }, { cls: game.nearby || game.second ? '' : 'main' }), SLOTS.some((k) => kept_(k)) ? button('Load a saved game', () => openMenu('saves')) : null));
   (c.querySelector('.btn.main') as HTMLElement | null)?.focus({ preventScroll: true });
 }
 
@@ -398,9 +399,8 @@ function helpPage(): Kid[] {
   return [h('h2', {}, 'How to play'), h('p', {}, 'Walk about, step onto a town to enter it, and stand at a counter to trade. Your next task stands under the name of the place, and a gold ring on the map marks where it leads. The game saves itself.'),
     h('p', {}, 'On a phone, put your thumb anywhere on the picture and lean it the way you want to go. A tap walks to that spot.'),
     h('div', { cls: 'scroll' }, h('table', {}, h('thead', {}, h('tr', {}, h('th', {}, ''), h('th', {}, 'Keyboard'), h('th', {}, 'Controller'))), h('tbody', {}, ...HANDS.map((q) => h('tr', {}, h('th', { scope: 'row' }, q[0]), h('td', {}, q[1]), h('td', {}, q[2])))))),
-    h('h3', {}, 'From the original program'), h('ul', {}, ...['Maps, art, shops, prices and stock', 'Combat, encounter, spell, theft and healing rules', 'Travel, hunger and mountain rules', 'Casino odds and payouts', 'Redstone Castle: its plan, locks, keys, chests and guards, what Mesron says, and the promotions he gives'].map((t) => h('li', {}, t))),
-      h('h3', {}, 'Stand-ins for now'), h('ul', {}, ...['Three sets of guardians hold the Wand of Power and the Brass Key at Rivercrest Cathedral. In the original you find both in the tomb below it.', 'The torches, carpet, banners and laid tables in the castle.', 'Dying costs the gold you carry. The original cost is not known yet.', 'What townsfolk and shopkeepers say.'].map((t) => h('li', {}, t))),
-      h('h3', {}, 'Not here yet'), h('p', {}, 'Cathedrals, tombs, dungeons, the second land of Questron, and the story after you become an Apprentice.')];
+    h('h3', {}, 'From the original program'), h('ul', {}, ...['Maps, art, shops, prices and stock', 'Combat, encounter, spell, theft and healing rules', 'Travel, hunger and mountain rules', 'Casino odds and payouts', 'The castle, fortress, cathedrals, tombs and dungeons: their plans, locks, keys and chests', 'The whole story, and nearly every word that Mesron and the others say'].map((t) => h('li', {}, t))),
+      h('h3', {}, 'New in this version'), h('ul', {}, ...['The Story difficulty. Choose As in 1988 in Settings for the original numbers.', 'The two guardians in the tombs, and the shape of the hills.', 'The torches, carpet, banners and laid tables in the castle.', 'What dying costs. The original also takes your magic and weapons.', 'What townsfolk and shopkeepers say.'].map((t) => h('li', {}, t)))];
 }
 
 // ---- the chart -----------------------------------------------------------------------

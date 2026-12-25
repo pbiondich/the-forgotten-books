@@ -84,7 +84,7 @@ export class Menu {
     const part = (name: string, ...kids: Kid[]) => h('section', {}, h('h2', {}, name), ...kids), look = this.o.look(), group = (names: string[]) => look.filter(([n]) => names.includes(n)).flatMap(([n, kids]) => [n === 'Style' ? null : h('h3', {}, n), ...kids]);
     return h('div', { cls: 'leaf sheets' },
       part('Picture', ...group(['Style', 'Figures up close', 'Time of day', 'Weather'])), part('Sound', this.o.sound()),
-      part('Pace', h('h3', {}, 'Walking'), pick('walk', [['steady', 'Steady'], ['brisk', 'Brisk'], ['swift', 'Swift']]), ...group(['Fights'])),
+      part('Pace', h('h3', {}, 'Walking'), pick('walk', [['steady', 'Steady'], ['brisk', 'Brisk'], ['swift', 'Swift']]), ...group(['Difficulty', 'Fights'])),
       part('Reading', h('h3', {}, 'Size of the words'), pick('text', [['normal', 'Normal'], ['large', 'Large']])),
       part('Touch', h('h3', {}, 'Your thumb is on the'), pick('hand', [['left', 'Left'], ['right', 'Right']]), h('h3', {}, 'Drag on the picture to walk'), pick('stick', [[true, 'On'], [false, 'Off']])),
       part('Controller', h('p', {}, this.o.pad()), h('h3', {}, 'Shaking when you are hurt'), pick('buzz', [[true, 'On'], [false, 'Off']]), h('h3', {}, 'New here?'), this.o.playing() ? h('div', { cls: 'row' }, button('Show me the controls', () => { this.hide(); this.o.teach(); }, { k: 'teach' })) : null));

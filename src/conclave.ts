@@ -5,6 +5,7 @@ import * as Q from './story.ts';
 import { DIRS, type Game, type Person } from './game.ts';
 import { scent, type Choice, type Here, type PlaceRules } from './places.ts';
 import { setLand } from './world.ts';
+import { part, terms } from './ease.ts';
 
 const CIRCLE = [34, 9, 41, 17] as const, CALL = [23, 28] as const, WOKEN = { x: 28, y1: 7, y2: 10 };
 const flags = (g: Game) => (g.s.town!.flags ??= {});
@@ -58,12 +59,12 @@ export const conclave: PlaceRules = {
   },
   turn(g) {
     const s = g.s, t = s.town!, f = flags(g), h = s.hero; f.turns = (f.turns ?? 0) + 1; if (t.people.filter((p) => p.cast === 'sorcerer').length < 6) wake(g);
-    if (f.turns % (f.awake ? ZAP.awake : ZAP.asleep) === 0) { const d = 20 + (g.r() % 32); g.events.push({ e: 'zap' }); g.hurt(d); g.say(`Mantor's Mind Zap burns you for ${d}.`, 'bad'); if (g.checkDeath()) return true; }
+    if (f.turns % (f.awake ? ZAP.awake : ZAP.asleep) === 0) { const d = part(20 + (g.r() % 32), terms(s).blow); g.events.push({ e: 'zap' }); g.hurt(d); g.say(`Mantor's Mind Zap burns you for ${d}.`, 'bad'); if (g.checkDeath()) return true; }
     const trail = scent(g, 22), far = (x: number, y: number) => trail.get(y * 256 + x) ?? 99;
     for (const p of [...t.people]) {
       if (p.still) continue; const dx = s.x - p.x, dy = s.y - p.y;
       if (Math.abs(dx) + Math.abs(dy) === 1) {
-        const d = R.beastAttack(g.r, h, p.cast === 'demon' ? FURY : FURY * 1.4); if (d) { g.hurt(d, p.id); g.say(`${p.cast === 'mantor' ? 'Mantor' : p.cast === 'demon' ? 'A demon' : 'A sorcerer'} hits you for ${d}.`, 'bad'); if (g.checkDeath()) return true; } else g.events.push({ e: 'foeMiss', by: p.id });
+        const d = part(R.beastAttack(g.r, h, p.cast === 'demon' ? FURY : FURY * 1.4), terms(s).blow); if (d) { g.hurt(d, p.id); g.say(`${p.cast === 'mantor' ? 'Mantor' : p.cast === 'demon' ? 'A demon' : 'A sorcerer'} hits you for ${d}.`, 'bad'); if (g.checkDeath()) return true; } else g.events.push({ e: 'foeMiss', by: p.id });
       } else if (Math.abs(dx) <= 13 && Math.abs(dy) <= 9 && !(p.cast !== 'demon' && f.turns % 2)) {
         const here = far(p.x, p.y), ways = DIRS.map(([i, j]) => [p.x + i, p.y + j]).filter(([x, y]) => far(x, y) < here && g.free(x, y)); if (ways.length) [p.x, p.y] = ways[g.r() % ways.length];
       }

@@ -1,5 +1,6 @@
 // King Kelfar's Great Fortress. Read from the original (docs/original-endgame.md) unless a line says it is invented.
 import * as Q from './story.ts';
+import { terms } from './ease.ts';
 import { WORDS } from './words.ts';
 import { tileAt } from './world.ts';
 import type { Game } from './game.ts';
@@ -33,7 +34,7 @@ export const fortress: PlaceRules = {
     if (rich) { // whichever of the two you open first holds the Sapphire Key, and the other the Ruby
       const key = Q.holds(q, Q.OPAL) ? null : !Q.holds(q, Q.SAPPHIRE) ? Q.SAPPHIRE : !Q.holds(q, Q.RUBY) ? Q.RUBY : null;
       if (key === null) g.say('Empty!', 'dim'); else { Q.gives(q, key); g.events.push({ e: 'prize' }); g.say(`You find the ${Q.ITEMS[key].name}!`, 'gold'); }
-    } else { const n = (g.r() & 63) + 15 + (g.r() & 1) * 5, gold = n - (n >> 2); g.earn(gold); g.say(`You find ${gold} gold.`, 'gold'); }
+    } else { const n = (g.r() & 63) + 15 + (g.r() & 1) * 5, gold = Math.round((n - (n >> 2)) * terms(g.s).chests); g.earn(gold); g.say(`You find ${gold} gold.`, 'gold'); }
     g.alarm(); g.townTurn();
   },
   step(g) {

@@ -4,6 +4,7 @@
 import type { Who } from './cast.ts';
 import * as R from './rules.ts';
 import * as Q from './story.ts';
+import { part, terms } from './ease.ts';
 import { look, sightOf } from './sight.ts';
 import { LAIRS, TOMB_CREATURES, WORDS } from './words.ts';
 import { DOOR_EW, DOOR_NS, RIVERCREST, RIVER_TOMB, TWILIGHT, TWILIGHT_TOMB, tileAt, type Zone } from './world.ts';
@@ -144,6 +145,7 @@ function tomb(id: number): PlaceRules {
       const s = g.s, q = s.quest, t = s.town!, f = flags(g);
       t.people = t.people.filter((p) => !(p.tile === 82 && (q.stage > 6 || Q.holds(q, Q.BLACK)))).map((p) => ({ ...p, safe: true, still: true, cast: (p.tile === 82 ? 'morle' : p.tile === 83 ? 'blindpriest' : 'ghost') as Who }));
       for (const [x, y, what] of hoard) if (what === 'never' || (what === 'first' ? first(q) === undefined : spent(q, what))) (t.taken ??= []).push(-key(x, y)); // minus: not there at all
+      if (!dusk && q.alms && terms(s).meal) { f.paid = f.blind = 1; const old = t.people.find((p) => p.cast === 'blindpriest'); if (old) old.y = 4; } // INVENTED: he asks only once
       f.born = 0; const lairs = LAIRS[id]; let n = 0; for (const [x, y] of shuffle(g, lairs.still)) if (n < 11 && spawn(g, x, y, true)) n++; n = 0; for (const [x, y] of shuffle(g, lairs.hunt)) if (n < 21 && spawn(g, x, y, false)) n++;
       see(g);
     },
@@ -183,7 +185,7 @@ function tomb(id: number): PlaceRules {
       for (const p of [...t.people]) {
         if (p.beast === undefined) continue; const dx = s.x - p.x, dy = s.y - p.y;
         if (Math.max(Math.abs(dx), Math.abs(dy)) === 1 && trail.has(key(p.x, p.y)) && trail.get(key(p.x, p.y))! <= 3) {
-          p.still = false; const d = Math.ceil(R.beastAttack(g.r, h, TOMB_CREATURES[p.beast][1]) * SOFT);
+          p.still = false; const d = part(R.beastAttack(g.r, h, TOMB_CREATURES[p.beast][1]), terms(s).tomb);
           if (d) { g.hurt(d); g.say(`The ${beastName(p)} hits you for ${d}.`, 'bad'); if (g.checkDeath()) return true; } else g.events.push({ e: 'foeMiss' });
         } else if (!p.still && (g.r() & 7) !== 0) {
           const at = trail.get(key(p.x, p.y)); if (at === undefined) continue;
@@ -207,7 +209,7 @@ function tomb(id: number): PlaceRules {
         t.taken = [...(t.taken ?? []), key(a.x, a.y)]; g.events.push({ e: 'chest' }, { e: 'prize' }); Q.gives(q, item); g.say(`${W[20]} ${Q.ITEMS[item].name}!`, 'gold'); g.townTurn(); return;
       }
       t.taken = [...(t.taken ?? []), key(a.x, a.y)]; g.events.push({ e: 'chest' });
-      if (a.kind === 'chest') { const n = 10 * ((r() & 31) + (dusk ? 9 : 5)), gold = n - (n >> 2) + (r() & 1) * 5; g.earn(gold); g.say(`You find ${gold} gold.`, 'gold'); }
+      if (a.kind === 'chest') { const n = 10 * ((r() & 31) + (dusk ? 9 : 5)), gold = Math.round((n - (n >> 2) + (r() & 1) * 5) * (1 + terms(s).chests) / 2); g.earn(gold); g.say(`You find ${gold} gold.`, 'gold'); }
       else if (a.kind === 'cabinet') { const k = r() & 7; if (k === 0) gear(g, 'weapon'); else if (k === 1) gear(g, 'armor'); else { const n = 2 * (5 + (r() & 63)); h.food = Math.min(65535, h.food + n); g.say(`You find ${n} food.`, 'good'); } }
       else if (a.kind === 'urn') {
         const k = r() & 15; if (k > 1) { const n = g.heal(dusk ? 15 * (k + 9) : 10 * (k + 7)); g.events.push({ e: 'mend', amount: n }); g.say(`${W[17]}${n}`, 'good'); }
@@ -224,7 +226,7 @@ function tomb(id: number): PlaceRules {
         if (Q.holds(q, Q.ORB)) return { who: 'morle', title: 'Moral the Magician', text: `"${W[15]}" You will arrive on foot, and anything you ride stays in Landor.`, choices: [{ label: 'Send me there', main: true, go: (x) => x.transport() }, up] };
         return { who: 'morle', title: 'Moral the Magician', text: `"${W[16]}" It is kept in Redstone Castle, behind a brass lock and then a copper one.`, choices: [up] };
       }
-      if (!dusk && within(g, BLIND)) return f.paid ? { who: 'blindpriest', title: 'The blind priest', text: `"${W[12]}"`, choices: [up] } : { who: 'blindpriest', title: 'The blind priest', text: '"There are many rewards for those who help the poor. Please give 200 gold."', choices: [{ label: 'Give 200 gold', main: true, off: h.gold < 200, go: (x) => { if (!x.pay(200)) return; flags(x).paid = 1; x.say(`"${W[12]}"`, 'gold'); x.events.push({ e: 'door' }); see(x); } }, { label: 'Refuse', go: (x) => x.say(`"${W[11]}"`, 'dim') }] };
+      if (!dusk && within(g, BLIND)) return f.paid ? { who: 'blindpriest', title: 'The blind priest', text: `"${W[12]}"`, choices: [up] } : { who: 'blindpriest', title: 'The blind priest', text: '"There are many rewards for those who help the poor. Please give 200 gold."', choices: [{ label: 'Give 200 gold', main: true, off: h.gold < 200, go: (x) => { if (!x.pay(200)) return; flags(x).paid = 1; x.s.quest.alms = true; const old = x.s.town!.people.find((p) => p.cast === 'blindpriest'); if (old && old.x === 90 && old.y === 3) old.y = 4; /* the passage is one square wide, so he has to stand aside */ x.say(`"${W[12]}"`, 'gold'); x.events.push({ e: 'door' }); see(x); } }, { label: 'Refuse', go: (x) => x.say(`"${W[11]}"`, 'dim') }] };
       if (!dusk && within(g, GHOST) && s.town!.people.some((p) => p.cast === 'ghost')) return { who: 'ghost', title: 'The gnarled old man', text: '"Give me 500 gold and I will help you."', choices: [{ label: 'Give 500 gold', off: h.gold < 500, go: (x) => { if (!x.pay(500)) return; x.s.town!.people = x.s.town!.people.filter((p) => p.cast !== 'ghost'); x.say(W[25], 'bad'); x.events.push({ e: 'fizzle' }); } }, { label: 'Keep your gold', go: (x) => x.say('He looks through you, and says nothing.', 'dim') }] };
       const goal = Q.goal(q, s.land); return { title: g.townDef!.name, text: goal.at && (dusk ? [4, 6].includes(q.stage) : [1, 2, 3].includes(q.stage)) ? `${goal.title}. ${hint(g, dusk)}` : 'Chests, urns and coffins are full again on every visit, and so are the shadows.', choices: [up], chart: true };
     },
@@ -243,8 +245,6 @@ function moral(g: Game) {
 }
 const near = (g: Game) => { const v = sightOf(g), m = g.townDef!.map; return v ? g.s.town!.people.filter((p) => p.beast !== undefined && v.lit[p.y * m.w + p.x]).length : 0; };
 const shuffle = <T,>(g: Game, a: readonly T[]) => { const b = [...a]; for (let i = b.length - 1; i > 0; i--) { const j = g.r() % (i + 1); [b[i], b[j]] = [b[j], b[i]]; } return b; };
-/** INVENTED: tomb creatures hit for this much of what they did in the original, where a hero of the right rank lasts about ten blows. */
-const SOFT = 0.6;
 /** INVENTED: what rises when you reach for the Wand of Power, and for the Black Key. */
 const WARDEN: Parameters<Game['challenge']> = [{ key: 'warden', name: 'The Warden', title: 'Coiled about the Wand', says: 'The lid lifts by itself. Something has been asleep on the Wand of Power for a very long time.', set: 'tomb', glow: 'venom', size: 1.8 }, 14, 1, 130];
 const GLOOM: Parameters<Game['challenge']> = [{ key: 'gloom', name: 'The Gloom', title: 'What put out the torches', says: 'The dark of the hall gathers itself together over the Black Key, and opens its eyes.', set: 'tomb', glow: 'shadow', size: 1.9, figure: ['isle', 57, 58] }, 38, 1, 420];

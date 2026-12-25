@@ -30,11 +30,11 @@ const SAY = {
 interface Hand { cards: number[]; bet: number; done: boolean; box: HTMLElement }
 export class Casino {
   readonly el: HTMLElement; open = false; game = 0; private games = 7; private name = ''; private bet = 10; private busy = false; private run = 0;
-  private hand: { hands: Hand[]; now: number; dealer: number[]; hole: boolean } | null = null; private seen: number[] = []; private spot = 9; private quick = false; private spins = 0; private shown = 0; private counting = 0;
+  private hand: { hands: Hand[]; now: number; dealer: number[]; hole: boolean } | null = null; private seen: number[] = []; private spot = 9; private quick = false; private spins = 0; private began = 0; private shown = 0; private counting = 0;
   private felt!: HTMLElement; private rail!: HTMLElement; private purse!: HTMLElement; private says!: HTMLElement; private banner!: HTMLElement; private back: HTMLCanvasElement | null = null;
-  constructor(private o: House) { this.el = o.h('div', { id: 'casino', role: 'dialog', 'aria-modal': 'true', 'aria-label': 'Casino', hidden: true }); document.body.append(this.el); this.el.addEventListener('click', (e) => { if (e.target === this.el) this.leave(); else if (this.busy && this.game === 1) this.quick = true; }); }
+  constructor(private o: House) { this.el = o.h('div', { id: 'casino', role: 'dialog', 'aria-modal': 'true', 'aria-label': 'Casino', hidden: true }); document.body.append(this.el); this.el.addEventListener('click', (e) => { if (e.target === this.el) this.leave(); else if (this.busy && this.game === 1 && performance.now() - this.began > 200) this.quick = true; /* but not the click that set it rolling */ }); }
 
-  show(name: string, games: number, game: number) { warm(); this.name = name; this.games = games; this.game = game; this.hand = null; this.busy = false; this.seen = []; this.spins = 0; this.run++; this.shown = this.o.gold(); this.open = true; this.el.hidden = false; this.o.turned(true); this.lay(); if (!this.o.calm) this.el.firstElementChild!.animate([{ opacity: 0, transform: 'translateY(18px) scale(.97)' }, { opacity: 1, transform: 'none' }], { duration: 220, easing: 'ease-out' }); }
+  show(name: string, games: number, game: number) { warm(); this.name = name; this.games = games; this.game = game; this.hand = null; this.busy = false; this.seen = []; this.run++; this.shown = this.o.gold(); this.open = true; this.el.hidden = false; this.o.turned(true); this.lay(); if (!this.o.calm) this.el.firstElementChild!.animate([{ opacity: 0, transform: 'translateY(18px) scale(.97)' }, { opacity: 1, transform: 'none' }], { duration: 220, easing: 'ease-out' }); }
   /** A hand in play has gold on it, so it must be finished first. */
   leave() { if (!this.open) return; if (this.busy || this.hand) { this.nope(); this.talk(pick(SAY.busy)); return; } this.hide(); }
   hide() { if (!this.open) return; this.run++; this.open = false; this.hand = null; this.busy = false; this.el.hidden = true; this.el.replaceChildren(); this.o.turned(false); }
@@ -44,7 +44,7 @@ export class Casino {
   // ---- the room ------------------------------------------------------------
   private lay() {
     const { h } = this.o, tabs = [0, 1, 2].filter((i) => this.games >> i & 1);
-    this.purse = h('b', {}, this.shown.toLocaleString('en')); this.says = h('p', { cls: 'cz-says' }); this.banner = h('div', { cls: 'cz-banner', role: 'status' }); this.felt = h('div', { cls: 'cz-felt' }); this.felt.addEventListener('pointerdown', () => { if (this.busy) this.quick = true; }); this.rail = h('div', { cls: 'cz-rail', 'data-up': this.game === 1 ? '.cz-sq.pick' : null });
+    this.purse = h('b', {}, this.shown.toLocaleString('en')); this.says = h('p', { cls: 'cz-says' }); this.banner = h('div', { cls: 'cz-banner', role: 'status' }); this.felt = h('div', { cls: 'cz-felt' }); this.rail = h('div', { cls: 'cz-rail', 'data-up': this.game === 1 ? '.cz-sq.pick' : null });
     const shut = h('button', { cls: 'btn shut', type: 'button', 'aria-label': 'Leave the table', 'data-k': 'cz-shut', on: () => this.leave() }, this.o.icon('close'));
     this.el.replaceChildren(h('div', { cls: 'cz-window', 'data-game': this.game }, h('header', {}, h('h2', {}, this.name), tabs.length > 1 ? h('div', { cls: 'cz-tabs', role: 'tablist', 'aria-label': 'Tables' }, ...tabs.map((i) => h('button', { type: 'button', role: 'tab', 'aria-selected': String(i === this.game), 'data-k': 'cz-tab' + i, on: () => this.sit(i) }, GAMES[i]))) : h('span', { cls: 'cz-only' }, GAMES[this.game]), h('div', { cls: 'cz-purse' }, coin(), this.purse, h('span', { cls: 'cz-hush' }, ' gold')), shut), this.felt, this.rail));
     const dealer = h('div', { cls: 'cz-dealer' }, h('div', { cls: 'keeper' }, this.o.dealer()), this.says);
@@ -158,7 +158,7 @@ export class Casino {
     this.felt.querySelectorAll('line').forEach((l) => l.classList.toggle('near', +l.dataset.a! === i || +l.dataset.b! === i));
   }
   private async roll() {
-    const run = this.start(), gait = Math.max(0.4, 1 - 0.15 * Math.max(0, this.spins++ - 1)) /* the ball runs quicker once you have watched it a few times; a tap or Space hurries it at once */; this.quick = false; this.foot(); this.talk(pick(SAY.roll)); const walk = R.rollBall(this.o.rand), el = this.felt.querySelector('.cz-ball') as HTMLElement, all = this.felt.querySelectorAll('.cz-sq'), inner = el.querySelector('canvas')!; el.hidden = false; all.forEach((e) => e.classList.remove('hit'));
+    const run = this.start(), gait = [1, 0.7, 0.5][this.spins++] ?? 0.35 /* once you have watched the ball a few times it runs quicker; a tap or Space hurries it at once */; this.began = performance.now(); this.quick = false; this.foot(); this.talk(pick(SAY.roll)); const walk = R.rollBall(this.o.rand), el = this.felt.querySelector('.cz-ball') as HTMLElement, all = this.felt.querySelectorAll('.cz-sq'), inner = el.querySelector('canvas')!; el.hidden = false; all.forEach((e) => e.classList.remove('hit'));
     const place = (i: number) => { el.style.left = `${COL[i] * CELL + 10}%`; el.style.top = `${ROW[i] * CELL + 10}%`; };
     place(walk[0]); this.noise('hop', 1.2); if (!this.o.calm) { inner.animate([{ transform: 'translateY(-260%) scale(1.5)', opacity: 0 }, { transform: 'none', opacity: 1 }], { duration: 260, easing: 'ease-in' }); await this.wait(270); }
     if (this.o.calm) place(walk[walk.length - 1]);

@@ -440,7 +440,8 @@ function go(dir: number) {
 const way = (p: Place) => { const s = game.s, seen = game.charted, g = ISLE; let best: [number, number][] | null = null; for (let i = 0; i < p.w; i++) for (let j = 0; j < p.h; j++) { const q = findPath(g.w, g.h, s.x, s.y, p.x + i, p.y + j, (a, b) => seen[b * g.w + a] === '1' && game.open(a, b), 40000); if (q && (!best || q.length < best.length)) best = q; } return best; };
 function travel(p: Place) { const q = way(p); tab = 'map'; peek = false; if (!q) { journey = null; act(() => game.say(`You do not know a way to ${p.name} yet.`, 'dim')); return; } journey = p; pending = null; held = -1; path = q; after = null; draw(); }
 function walkTo(x: number, y: number, then: (() => void) | null = null) {
-  const s = game.s, m = game.townDef?.map ?? ISLE, p = findPath(m.w, m.h, s.x, s.y, x, y, (a, b) => game.open(a, b), 40000);
+  const s = game.s, m = game.townDef?.map ?? ISLE, p = findPath(m.w, m.h, s.x, s.y, x, y, (a, b) => game.open(a, b), 40000)
+    ?? (game.townDef ? findPath(m.w, m.h, s.x, s.y, x, y, (a, b) => game.open(a, b) || (!!game.personAt(a, b) && game.cell(a, b) >= game.townDef!.map.walk), 40000) : null); // someone stands in a narrow place: walk up to them
   if (!p) { act(() => game.say('You see no way there.', 'dim')); return; }
   path = p; after = then; if (!p.length && then) { after = null; then(); }
 }

@@ -1102,7 +1102,7 @@ let picking = false;
 /** Where a controller chooses from: the menu, a cover, someone speaking, a fight, or a panel or row of buttons the player has stepped into. */
 function choosing(): HTMLElement | null {
   if (finale) return document.querySelector<HTMLElement>('#finale, .finale') ?? document.body; if (menu.open) return menu.el; if (parlour.open) return parlour.el; if (covered) return $('cover'); if (talk) return $('talk'); if (booth.open) return booth.el; if (game.s.fight || (fading && stage?.fight) || asking || tab !== 'map') return $('panel');
-  if (!picking) return null; const f = document.activeElement; return $('deeds').contains(f) ? $('deeds') : $('panel').contains(f) ? $('panel') : ((picking = false), null);
+  if (!picking) return null; const f = document.activeElement; return $('game').contains(f) && f !== view && f?.tagName === 'BUTTON' ? $('game') : ((picking = false), null); // the stick goes from the bar to the panel and back
 }
 const enterPanel = () => { if (!$('panel').querySelector('button:not(:disabled)')) return false; if (quiet) { peek = true; draw(); } picking = true; pad.first($('panel')); return true; };
 let wasShop: Shop | null = null, wasScope: HTMLElement | null = null;
@@ -1117,7 +1117,7 @@ const pad: Pad = new Pad({
     if (w === 'menu') openMenu('menu'); else if (w === 'map') openMenu('map'); else if (w === 'more') { if (foes.length) (auto ? pause() : press()); else if (s.delve) den.key('g', undefined, false); else if (s.town && game.targets()[0]) strike(); }
     else if (foes.length && (w === 'prev' || w === 'next')) { target = foes[(foes.indexOf(target) + (w === 'next' ? 1 : -1) + foes.length) % foes.length]; sound.fx('tap'); draw(); }
     else if (s.fight || fading) return; else if (w === 'back') { if (asking) asking = null; else if (tab !== 'map') tab = 'map'; else if (picking) { picking = false; peek = false; view.focus({ preventScroll: true }); } else { if (s.delve) den.key(' ', undefined, false); else act(() => game.wait()); return; } draw(); }
-    else if (w === 'prev') openMenu('satchel'); else if (w === 'next') { picking = true; pad.first($('deeds')); }
+    else if (w === 'prev') openMenu('satchel'); else if (w === 'next') { picking = true; pad.first($('deeds').querySelector('button:not(:disabled)') ? $('deeds') : $('bar')); }
     else if (w === 'main') { const b = document.querySelector<HTMLElement>('#deeds .main:not(:disabled)'); if (b) b.click(); else enterPanel(); }
   },
 });

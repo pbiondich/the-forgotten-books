@@ -32,10 +32,24 @@ FIGURES = {
   '24-creatures-dungeon-a': (('shifter', 1.0), ('hulk', 1.35), ('seeker', 1.3), ('warlock', 1.1)), '25-creatures-dungeon-b': (('winsel', .8), ('thunder', 1.05), ('drone', 1.5), ('zabor', .9)),
   '26-creatures-dungeon-c': (('rotan', 1.2), ('mindzap', .9), ('disembowler', 1.05), ('wraith', 1.15)), '27-creatures-dungeon-d': (('serpent', 1.15), ('vision', 1.05), ('squealer', .95), ('ogre', 1.35)),
  }.items()},
+ '26b-death-wraith': (1, 2, [('wraith', 1.15), ('wraith.strike', 1.15)]),
  '21-figures-conclave': (3, 2, [('sorcerer', 1.08), ('sorcerer.cast', 1.08), ('demon', 1.25), ('demon.strike', 1.25), ('ghost', 1.0), ('blindpriest', 1.0)]),
 }
 # Drawn, but not used, because they do not fit in. Sheet 18's keeper of the maps was cut off at the knees; 18b is the keeper alone.
-NOT_YET = {('18-figures-others', 'maps')}
+# Paul chose the wraith of an earlier try at sheet 26, which is 26b.
+NOT_YET = {('18-figures-others', 'maps'), ('26-creatures-dungeon-c', 'wraith'), ('26-creatures-dungeon-c', 'wraith.strike')}
+# Sheets drawn with finer pixels than the approved figures: how many of the sheet's own dots make one pixel here. They are redrawn with
+# pixels that size (coarsen) and then taken over one for one, so nothing is resampled twice.
+COARSE = {'24-creatures-dungeon-a': 5.8, '26-creatures-dungeon-c': 5.8, '26b-death-wraith': 5.8}
+BLOCK = 6
+def coarsen(im, b):
+    """The same figures in larger pixels. The backdrop never bleeds in, edges stay hard, and a dark outline is drawn again."""
+    from PIL import ImageFilter
+    a = np.asarray(im.convert('RGB')).astype(int); H, W = a.shape[:2]; w, h = round(W / b), round(H / b); on = ~((a[..., 0] > 170) & (a[..., 2] > 170) & (a[..., 1] < 90))
+    small = lambda v: np.asarray(Image.fromarray(v.astype('float32')).resize((w, h), Image.BOX)); part = small(on); solid = part > .5
+    c = np.dstack([small(a[..., i] * on) for i in range(3)]) / np.maximum(part, .01)[..., None]; o = np.asarray(Image.fromarray(np.clip(c, 0, 255).astype('uint8')).filter(ImageFilter.UnsharpMask(1, 60, 0))).copy()
+    n = np.pad(solid, 1); rim = solid & ~(n[:-2, 1:-1] & n[2:, 1:-1] & n[1:-1, :-2] & n[1:-1, 2:]) & (o.astype(int).sum(-1) < 420); o[rim] = (o[rim] * .3).astype('uint8'); o[~solid] = (255, 0, 255)
+    return Image.fromarray(o).resize((w * BLOCK, h * BLOCK), Image.NEAREST)
 def plain_staff(p):
     """Morle was drawn from the town mage and kept the mage's green gem: a plain wooden knob tells them apart."""
     p = p.copy(); p[:138, :66] = 0; shaft = p[142:170, 18:46].copy(); y, x = np.mgrid[:len(p), :p.shape[1]]
@@ -59,7 +73,7 @@ def squat(p):
     body = im.crop((0, 330, im.width, im.height)); body = body.resize((round(im.width * 1.04), round(body.height * .74)), Image.NEAREST)
     neck = round(330 * HEAD); W = Image.new('RGBA', (body.width + 40, neck + body.height)); W.alpha_composite(body, (20, neck)); W.alpha_composite(big, (round(20 + 307 * 1.04 - 227 * HEAD), 0)); return np.asarray(W).copy()
 HEAD = 1.2
-RETOUCH = {'morle': plain_staff, 'maps': squat, 'vine': lambda p: p, 'vine.strike': lambda p: p} # daylight shows between vines # changes made here to a returned figure, before it is shrunk
+RETOUCH = {'morle': plain_staff, 'maps': squat, 'vine': lambda p: p, 'vine.strike': lambda p: p, **{k: lambda p: p for k in ('mindzap', 'mindzap.strike', 'wraith', 'wraith.strike', 'rotan', 'rotan.strike')}} # daylight shows between vines # changes made here to a returned figure, before it is shrunk
 def unpink(p):
     """The backdrop tints the outline of a figure purple here and there: those dots become plain outline."""
     c = p[..., :3].astype(int); on = np.pad(p[..., 3] > 0, 1); rim = on[1:-1, 1:-1] & ~(on[:-2, 1:-1] & on[2:, 1:-1] & on[1:-1, :-2] & on[1:-1, 2:])
@@ -143,11 +157,12 @@ def main(src):
     for name, (cols, rows, who) in FIGURES.items():
         im = load(src, name)
         if im is None: continue
+        if name in COARSE: im = coarsen(im, COARSE[name])
         density.warn(im, name, rows); sheets.SHEETS[name] = (cols, rows, who); got = cut(im, name); got = {i: RETOUCH.get(who[i][0], plug if 'creatures' in name else lambda p: p)(p) for i, p in got.items()}; one = {}
         for i, (k, _) in enumerate(who): # a person's poses share one scale, set by the tallest standing height of the first
             if i in got: one.setdefault(k.split('.')[0], []).append(i)
         for poses in one.values():
-            room = max(max(got[i].shape[:2]) for i in poses); q = {d: {i: shrink(got[i], (d - 1) / room) for i in poses} for d in (48, 96)}
+            room = max(max(got[i].shape[:2]) for i in poses); room = max(room, 95 * BLOCK) if name in COARSE else room; q = {d: {i: shrink(got[i], (d - 1) / room) for i in poses} for d in (48, 96)}
             for d in q: settle(q[d], 40)
             for i in poses:
                 k, tall = who[i]

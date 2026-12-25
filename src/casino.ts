@@ -30,7 +30,7 @@ const SAY = {
 interface Hand { cards: number[]; bet: number; done: boolean; box: HTMLElement }
 export class Casino {
   readonly el: HTMLElement; open = false; game = 0; private games = 7; private name = ''; private bet = 10; private busy = false; private run = 0;
-  private hand: { hands: Hand[]; now: number; dealer: number[]; hole: boolean } | null = null; private seen: number[] = []; private spot = 9; private quick = false; private spins = 0; private began = 0; private shown = 0; private counting = 0;
+  private hand: { hands: Hand[]; now: number; dealer: number[]; hole: boolean } | null = null; private seen: number[] = []; private spot = -1; /* none until one is chosen */ private quick = false; private spins = 0; private began = 0; private shown = 0; private counting = 0;
   private felt!: HTMLElement; private rail!: HTMLElement; private purse!: HTMLElement; private says!: HTMLElement; private banner!: HTMLElement; private back: HTMLCanvasElement | null = null;
   constructor(private o: House) { this.el = o.h('div', { id: 'casino', role: 'dialog', 'aria-modal': 'true', 'aria-label': 'Casino', hidden: true }); document.body.append(this.el); this.el.addEventListener('click', (e) => { if (e.target === this.el) this.leave(); else if (this.busy && this.game === 1 && performance.now() - this.began > 200) this.quick = true; /* but not the click that set it rolling */ }); }
 
@@ -62,8 +62,9 @@ export class Casino {
     const chips = this.chips().map((n, i) => { const k = 'cz-chip' + i, b = h('button', { type: 'button', cls: 'cz-chip', 'data-k': k, 'data-n': n, 'aria-label': `Add ${n} to your bet`, 'aria-disabled': can(n) ? null : 'true', on: put(n, k) }, chipTop(n), h('span', {}, n === 1000 ? '1k' : String(n))); return b; });
     const small = (label: string, k: string, n: number) => h('button', { type: 'button', cls: 'btn', 'data-k': k, 'aria-disabled': live || !g ? 'true' : null, on: put(n, k) }, label);
     const acts = this.game === 0 ? (this.hand ? [act('Draw', 'hit', () => void this.hit(), 'D'), act('Stand', 'stand', () => void this.stand(), 'S', ''), act('Double', 'double', () => void this.double(), 'B', '', this.cannot('double')), act('Split', 'split', () => void this.split(), 'P', '', this.cannot('split'))] : [act('Deal', 'go', () => void this.deal(), 'D')])
-      : this.game === 1 ? [act(this.busy ? 'Rolling…' : 'Roll the ball', 'go', () => void this.roll(), 'R')] : [act('Lower', 'lower', () => void this.guess(false), 'L'), act('Higher', 'go', () => void this.guess(true), 'H')];
+      : this.game === 1 ? [act(this.busy ? 'Rolling…' : 'Roll the ball', 'go', () => void this.roll(), 'R', 'main', this.spot < 0 ? '"Choose a square first."' : '')] : [act('Lower', 'lower', () => void this.guess(false), 'L'), act('Higher', 'go', () => void this.guess(true), 'H')];
     this.rail.replaceChildren(h('div', { cls: 'cz-bet' }, chipPile(this.staked()), h('div', { 'aria-live': 'polite' }, h('span', {}, 'Your bet'), h('b', {}, this.staked().toLocaleString('en')))), h('div', { cls: 'cz-chips', role: 'group', 'aria-label': 'Add to your bet' }, ...chips), h('div', { cls: 'cz-small' }, small('Clear', 'cz-clear', -1), small(g > R.MAX_BET ? 'The most' : 'All in', 'cz-all', most - this.bet)), h('div', { cls: 'cz-acts' }, ...acts));
+    if (this.game === 1) this.rail.dataset.up = this.spot < 0 ? '[data-k="cz-sq12"]' : '.cz-sq.pick';
     this.rail.dataset.live = String(live); this.rail.dataset.playing = String(!!this.hand); if (key?.startsWith('cz-')) this.mark(key);
   }
   /** All the gold on the table: a doubled or split hand has more on it than the first bet. */
@@ -153,7 +154,7 @@ export class Casino {
     queueMicrotask(() => this.choose(this.spot)); return h('div', { cls: 'cz-frame' }, b);
   }
   private choose(i: number) {
-    this.spot = i; const near = R.squareNeighbours(i); if (!this.busy) this.clean();
+    const first = this.spot < 0 && i >= 0; this.spot = i; const near = i < 0 ? [] : R.squareNeighbours(i); if (first) this.foot(); if (!this.busy) this.clean();
     this.felt.querySelectorAll('.cz-sq').forEach((e, j) => { e.classList.toggle('pick', j === i); e.classList.toggle('near', near.includes(j)); e.setAttribute('aria-pressed', String(j === i)); e.setAttribute('aria-label', `Square ${j + 1}${j === i ? ', your guess' : near.includes(j) ? ', joined to yours' : ''}`); });
     this.felt.querySelectorAll('line').forEach((l) => l.classList.toggle('near', +l.dataset.a! === i || +l.dataset.b! === i));
   }

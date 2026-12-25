@@ -32,12 +32,12 @@ export class Menu {
     this.el = o.h('div', { id: 'menu', role: 'dialog', 'aria-modal': 'true', 'aria-label': 'Menu', hidden: true }); document.body.append(this.el); this.atlas = new Atlas(() => o.state(), () => o.route(), o.calm); this.atlas.onPick = () => this.card();
     onSaves(() => { if (this.open && this.page === 'saves') this.draw(); }); onHands(() => { if (this.open && this.page === 'settings') this.draw(); });
   }
-  show(p: Page) { if (!this.open) { this.back = document.activeElement as HTMLElement | null; this.keys = !!this.back?.matches(':focus-visible') || !this.o.playing(); this.open = true; this.el.hidden = false; this.o.turned(true); } this.via = false; this.page = PAGES.some(([q]) => q === p) && !this.o.playing() ? 'saves' : p; if (this.page === 'map') this.mapped = true; this.sure = null; this.said = ''; this.land = false; this.atlas.showing = null; this.draw(); this.el.querySelector('.leaf')?.scrollTo(0, 0); (this.el.querySelector('.leaves [aria-selected=true]') as HTMLElement | null)?.focus({ preventScroll: true }); }
+  show(p: Page, tab = false) { if (!this.open) { this.back = document.activeElement as HTMLElement | null; this.keys = !!this.back?.matches(':focus-visible') || !this.o.playing(); this.open = true; this.el.hidden = false; this.o.turned(true); } this.via = false; this.page = PAGES.some(([q]) => q === p) && !this.o.playing() ? 'saves' : p; if (this.page === 'map') this.mapped = true; this.sure = null; this.said = ''; this.land = false; this.atlas.showing = null; this.draw(); this.el.querySelector('.leaf')?.scrollTo(0, 0); const inside = !tab && this.o.playing() && this.tab() === 'menu' ? this.el.querySelector<HTMLElement>('.leaf .main, .leaf [aria-checked=true], .leaf .btn:not(.crumb)') ?? this.el.querySelector<HTMLElement>('.crumb') : null; (inside ?? this.el.querySelector<HTMLElement>('.leaves [aria-selected=true]'))?.focus({ preventScroll: true }); }
   hide() { if (!this.open) return; this.open = false; this.el.hidden = true; this.atlas.shut(); this.o.turned(false); const b = this.back, k = b?.dataset.k, now = b?.isConnected ? b : k ? document.querySelector<HTMLElement>(`[data-k="${CSS.escape(k)}"]:not(:disabled)`) : null; if (now && this.keys) now.focus({ preventScroll: true }); }
   /** One step back: from a page opened in the menu to the menu, and from anything else to the game. */
-  back1() { if (this.via) this.show('menu'); else this.hide(); }
+  back1() { const was = this.page; if (this.via) { this.show('menu'); this.focus('p-' + was); } else this.hide(); }
   /** The next page along, for a controller's shoulder buttons. */
-  turn(by: number) { const all = this.pages(), i = all.findIndex(([p]) => p === this.tab()); this.show(all[(i + by + all.length) % all.length][0]); }
+  turn(by: number) { const all = this.pages(), i = all.findIndex(([p]) => p === this.tab()); this.show(all[(i + by + all.length) % all.length][0], true); }
   /** Move the map with a stick. */
   steer(dx: number, dy: number, zoom: number) { if (this.page !== 'map' || this.atlas.indoors) return false; if (dx || dy) this.atlas.push(dx, dy); if (zoom) this.atlas.zoom(Math.exp(zoom)); return true; }
   private pages() { return this.o.playing() ? PAGES : LESSER; }
@@ -45,10 +45,10 @@ export class Menu {
   private tab(): Page { return this.o.playing() && LESSER.some(([p]) => p === this.page) ? 'menu' : this.page; }
   draw() {
     const { h, button } = this.o, key = (document.activeElement as HTMLElement | null)?.dataset?.k;
-    const tab = ([p, name, pic]: (typeof PAGES)[number]) => { const b = h('button', { type: 'button', role: 'tab', 'aria-selected': String(p === this.tab()), 'data-k': 'page' + p, on: () => this.show(p) }, icon(pic) as unknown as Node, h('span', {}, name)); return b; };
+    const tab = ([p, name, pic]: (typeof PAGES)[number]) => { const b = h('button', { type: 'button', role: 'tab', 'aria-selected': String(p === this.tab()), 'data-k': 'page' + p, on: () => this.show(p, true) }, icon(pic) as unknown as Node, h('span', {}, name)); return b; };
     const x = button(icon('close') as unknown as Node, () => this.hide(), { k: 'shut', cls: 'shut' }); x.setAttribute('aria-label', 'Back to the game');
     const body = { map: () => this.map(), journal: () => this.journal(), satchel: () => h('div', { cls: 'leaf bag' }, this.said ? h('p', { cls: 'said', role: 'status' }, this.said) : null, ...this.o.satchel()), menu: () => this.pause(), saves: () => this.saves(), visit: () => this.visits(), settings: () => this.settings(), help: () => h('div', { cls: 'leaf prose' }, ...this.o.help()) }[this.page]();
-    if (this.o.playing() && LESSER.some(([p]) => p === this.page)) { const b = button(icon('back') as unknown as Node, () => this.show('menu'), { k: 'tomenu', cls: 'quiet crumb' }); b.append(h('span', {}, 'Menu')); body.prepend(b); }
+    if (this.o.playing() && LESSER.some(([p]) => p === this.page)) { const b = button(icon('back') as unknown as Node, () => { this.via = true; this.back1(); }, { k: 'tomenu', cls: 'quiet crumb' }); b.append(h('span', {}, 'Menu')); body.prepend(b); }
     const whole = [h('header', {}, h('div', { cls: 'leaves', role: 'tablist' }, ...this.pages().map(tab)), x), body]; if (this.page !== 'map' && this.el.dataset.page === this.page && this.el.childElementCount) patch(this.el, whole); else this.el.replaceChildren(...whole); this.el.dataset.page = this.page;
     if (this.page === 'map') this.atlas.open(); else this.atlas.shut(); if (key) (this.el.querySelector(`[data-k="${CSS.escape(key)}"]:not(:disabled)`) as HTMLElement | null)?.focus({ preventScroll: true });
   }

@@ -1,7 +1,7 @@
 // A short, optional introduction: one line at a time, each when it first applies, beside what it is about and gone once it has been done.
 import { handsNow, onHands, prefs, setPrefs, type Hands } from './comforts.ts';
 import type { State } from './game.ts';
-export interface Coach { state(): State; /** the map has been looked at */ menu(): boolean; /** the page of the menu last opened */ page(): string; button(label: Node | string, on: () => void, o?: { cls?: string; k?: string }): HTMLElement }
+export interface Coach { state(): State; /** something else has the picture, or the hero is at a counter on a small screen */ busy(): boolean; /** the map has been looked at */ menu(): boolean; /** the page of the menu last opened */ page(): string; button(label: Node | string, on: () => void, o?: { cls?: string; k?: string }): HTMLElement }
 interface From { x: number; y: number; hp: number }
 /** `low`: it is about the bar of buttons, or belongs in a fight, so it stands at the foot of the picture. */
 interface Tip { id: string; low?: boolean; say: Record<Hands, string>; when(s: State): boolean; done(s: State, c: Coach, from: From): boolean }
@@ -28,7 +28,8 @@ export function answer(yes: boolean) { const all = box?.querySelectorAll('button
 const finish = () => { setPrefs({ taught: true }); stopTeaching(); };
 /** This one is learned. The next waits until it applies. */
 function learned() { if (!now) return; const tips = [...prefs.tips, now.id]; now = null; setPrefs({ tips, taught: tips.length >= TIPS.length }); if (tips.length >= TIPS.length) on = false; since = performance.now(); draw(); }
-function draw() {
+function draw() { const had = !!box?.contains(document.activeElement); dress(); if (had && document.activeElement === document.body) document.getElementById('view')?.focus({ preventScroll: true }); }
+function dress() {
   if (!host) return; if (!box) { box = document.createElement('div'); box.id = 'coach'; box.setAttribute('role', 'status'); document.getElementById('stage')!.append(box); } if (!asking && !now) { box.hidden = true; box.replaceChildren(); return; }
   box.hidden = false; box.dataset.low = String(!!now?.low); box.dataset.tip = now?.id ?? 'ask'; const p = document.createElement('p'), row = document.createElement('div'); row.className = 'row';
   if (asking) { p.textContent = 'First time here? A few short tips can show you the controls, each when you need it.'; row.append(host.button('Show me', () => teach(host!), { cls: 'main', k: 'teachme' }), host.button('I know my way', finish, { k: 'noteach' })); }
@@ -36,9 +37,10 @@ function draw() {
   box.replaceChildren(p, row);
 }
 onHands(() => { if (now) draw(); });
+setInterval(() => watch(), 400); // some things come to pass without anyone doing anything
 /** Look, after every action, whether the present tip has been followed, and whether another applies. */
 export function watch() {
-  if (!host || !on) return; const s = host.state(), t = performance.now();
+  if (!host || !on) return; const s = host.state(), t = performance.now(), wait = host.busy(); if (box && now && box.hidden !== wait) box.hidden = wait;
   if (now && t - since > 700 && now.done(s, host, from)) learned(); if (now && now.id !== 'fight' && s.fight) { now = null; draw(); }
-  if (!now && on && (t - since > 1500 || s.fight)) { const n = next(); if (n) { now = n; since = t; from = { x: s.x, y: s.y, hp: s.hero.hp }; draw(); } }
+  if (!now && on && !wait && (t - since > 1500 || s.fight)) { const n = next(); if (n) { now = n; since = t; from = { x: s.x, y: s.y, hp: s.hero.hp }; draw(); } }
 }

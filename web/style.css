@@ -144,7 +144,10 @@ button { font: inherit; color: inherit; }
 .tryout h4 { margin: 14px 0 6px; } .tryout div { display: flex; flex-wrap: wrap; gap: 6px; } .tryout .btn { width: auto; flex: 0 1 auto; } .tryout .wrong { outline: 2px solid var(--gilt); outline-offset: 1px; text-decoration: line-through; } .tryout p { margin: 4px 0; }
 .volume input { width: 100%; min-height: 32px; accent-color: var(--gilt); }
 .speaker { position: absolute; top: max(12px, env(safe-area-inset-top)); right: max(12px, env(safe-area-inset-right)); z-index: 2; background: #140f2cc0; font-size: 16px; }
-/* The end of the game: src/finale.ts */
+/* The end of the game and its start: src/finale.ts and src/prologue.ts */
+.landfall { position: fixed; inset: 0; z-index: 20; pointer-events: none; transition: opacity 1.3s ease-out; }
+#finale .past { position: absolute; top: calc(14px + env(safe-area-inset-top)); right: 14px; opacity: .75; }
+#finale.dawn .big { align-content: end; padding-bottom: calc(5vh + env(safe-area-inset-bottom)); } #finale.dawn .big p { font-size: clamp(56px, min(16vh, 18vw), 140px); }
 #finale { position: fixed; inset: 0; z-index: 20; background: #000; cursor: pointer; } #finale canvas { position: absolute; inset: 0; width: 100% !important; height: 100% !important; display: block; } #finale .veil { position: absolute; inset: 0; opacity: 0; pointer-events: none; }
 #finale .words { position: absolute; left: 0; right: 0; bottom: 0; padding: 90px 20px calc(30px + env(safe-area-inset-bottom)); display: grid; justify-items: center; text-align: center; background: linear-gradient(#0000, #05030ad9 55%); opacity: 0; transition: opacity .5s; pointer-events: none; }
 #finale .words.on { opacity: 1; } #finale .words > div { max-width: 44ch; display: grid; gap: 10px; justify-items: center; pointer-events: auto; } #finale p { margin: 0; font-size: clamp(19px, 2.3vh + 4px, 26px); line-height: 1.35; text-wrap: balance; text-shadow: 0 2px 8px #000; } #finale h2 { margin: 0; font: 400 30px/1.1 var(--title); color: var(--gilt); }

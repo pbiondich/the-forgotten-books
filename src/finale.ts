@@ -9,12 +9,12 @@ import winArt from '../web/art/win.png';
 import { Effects, type RGB } from './fx3d.ts';
 import { NOISE } from './mason.ts';
 
-export type Role = 'hero' | 'back' | 'mantor' | 'sorcerer' | 'morle' | 'child';
-export type FinaleCue = 'book' | 'ignite' | 'burn' | 'mantor' | 'swallow' | 'silence' | 'morle' | 'fade' | 'crowd' | 'fanfare' | 'night' | 'omen' | 'end';
-export interface FinaleCast { name: string; pics: Record<Role, HTMLCanvasElement>; record: [string, string][]; calm: boolean; cue(c: FinaleCue): void; done(choice: 'walk' | 'title'): void }
+export type Role = 'hero' | 'back' | 'mantor' | 'sorcerer' | 'morle' | 'child' | 'mesron';
+export type FinaleCue = 'book' | 'ignite' | 'burn' | 'mantor' | 'swallow' | 'silence' | 'morle' | 'fade' | 'crowd' | 'fanfare' | 'night' | 'omen' | 'end' | 'sail' | 'vision' | 'dawn' | 'ashore';
+export interface FinaleCast { name: string; pics: Partial<Record<Role, HTMLCanvasElement>>; record: [string, string][]; calm: boolean; cue(c: FinaleCue): void; done(choice: 'walk' | 'title'): void }
 
-const clamp = (v: number, a = 0, b = 1) => Math.max(a, Math.min(b, v)), ease = (q: number) => q * q * (3 - 2 * q), span = (t: number, a: number, b: number) => ease(clamp((t - a) / (b - a)));
-type P3 = [number, number, number]; type Key = [t: number, eye: P3, at: P3, fov: number];
+export const clamp = (v: number, a = 0, b = 1) => Math.max(a, Math.min(b, v)), ease = (q: number) => q * q * (3 - 2 * q), span = (t: number, a: number, b: number) => ease(clamp((t - a) / (b - a)));
+export type P3 = [number, number, number]; export type Key = [t: number, eye: P3, at: P3, fov: number];
 const CIRCLE_F = `varying vec2 p; uniform float time, heat, lit; uniform vec3 cold, warm; ${NOISE}
 float line(vec2 u, vec2 a, vec2 b) { vec2 d = b - a, e = u - a; return length(e - d * clamp(dot(e, d) / dot(d, d), 0., 1.)); }
 void main() { vec2 u = (floor(p * 230.) + .5) / 230.; float r = length(u), a = atan(u.y, u.x), k = smoothstep(.014, 0., abs(r - .95)) + smoothstep(.01, 0., abs(r - .84)) + smoothstep(.01, 0., abs(r - .3)) + smoothstep(.007, 0., abs(r - .24));
@@ -22,15 +22,15 @@ void main() { vec2 u = (floor(p * 230.) + .5) / 230.; float r = length(u), a = a
   float s = 9.; for (int i = 0; i < 6; i++) { float t = float(i) * 1.0472 + 1.5708; s = min(s, line(u, .84 * vec2(cos(t), sin(t)), .84 * vec2(cos(t + 2.0944), sin(t + 2.0944)))); } k += smoothstep(.008, 0., s) * .7;
   float front = heat * 1.5, on = smoothstep(front, front - .25, r); vec3 c = mix(cold * .8, warm * 1.15, on * step(.001, heat)); k += on * pow(max(0., 1. - abs(r - front) * 6.), 2.) * step(.001, 1. - step(1.2, front)) * .35 + (1. - r) * .1 * on; if (r > 1.) discard; gl_FragColor = vec4(c * k * lit, 1.); }`;
 const BEAM_F = `varying vec2 uv0; uniform float time, power; uniform vec3 ink; ${NOISE} void main() { float w = abs(uv0.y - .5) * 2., n = noise2(vec2(uv0.x * 7. - time * 5., uv0.y * 3.)); float k = pow(max(0., 1. - w), 2.4) * (.55 + n) * power * .6; gl_FragColor = vec4(ink * k + vec3(1.) * pow(max(0., 1. - w * 3.), 3.) * power * .45, 1.); }`;
-const UV_V = `varying vec2 uv0; void main() { uv0 = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.); }`, POS_V = `varying vec2 p; void main() { p = position.xy; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.); }`;
+export const UV_V = `varying vec2 uv0; void main() { uv0 = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.); }`, POS_V = `varying vec2 p; void main() { p = position.xy; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.); }`;
 const GLOW_BLEND = { transparent: true, depthWrite: false, blending: T.AdditiveBlending } as const;
 
 interface Actor { mesh: T.Mesh<T.BufferGeometry, T.MeshBasicMaterial>; u: { burn: { value: number }; lift: { value: number }; ghost: { value: number }; glow: { value: T.Vector3 } }; x: number; z: number; tall: number }
 export class Finale {
-  private box = document.createElement('div'); private words = document.createElement('div'); private gl: T.WebGLRenderer; private comp: EffectComposer; private pass: RenderPass; private bloom: UnrealBloomPass; private eye = new T.PerspectiveCamera(50, 1, 0.1, 120);
-  private fx = new Effects(); private lamps = [0, 1, 2].map(() => new T.PointLight(0xffffff, 0, 14, 1.5)); private act: ((t: number, dt: number) => void) | null = null; private began = 0; private last = 0; private over = false; private done = new Set<string>(); private skip: (() => void) | null = null;
-  private white = document.createElement('div'); private shake = 0; private wind: () => void = () => {}; private pics: Record<string, T.Texture> = {}; private onKey = (e: KeyboardEvent) => { if (e.key === ' ' || e.key === 'Enter' || e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); if (!e.repeat && !(document.activeElement as HTMLElement | null)?.dataset?.choice) this.next(); else if (!e.repeat) (document.activeElement as HTMLElement).click(); } else e.stopPropagation(); };
-  constructor(private c: FinaleCast) {
+  protected box = document.createElement('div'); protected words = document.createElement('div'); protected gl: T.WebGLRenderer; protected comp: EffectComposer; protected pass: RenderPass; protected bloom: UnrealBloomPass; protected eye = new T.PerspectiveCamera(50, 1, 0.1, 120);
+  protected fx = new Effects(); protected lamps = [0, 1, 2].map(() => new T.PointLight(0xffffff, 0, 14, 1.5)); protected act: ((t: number, dt: number) => void) | null = null; protected began = 0; protected last = 0; protected over = false; protected done = new Set<string>(); protected skip: (() => void) | null = null;
+  protected white = document.createElement('div'); protected shake = 0; protected wind: () => void = () => {}; protected pics: Record<string, T.Texture> = {}; protected onKey = (e: KeyboardEvent) => { if (e.key === ' ' || e.key === 'Enter' || e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); if (!e.repeat && !(document.activeElement as HTMLElement | null)?.dataset?.choice) this.next(); else if (!e.repeat) (document.activeElement as HTMLElement).click(); } else e.stopPropagation(); };
+  constructor(protected c: FinaleCast) {
     this.gl = new T.WebGLRenderer({ antialias: false, powerPreference: 'high-performance' }); this.gl.toneMapping = T.ACESFilmicToneMapping; this.gl.toneMappingExposure = 1.15;
     this.box.id = 'finale'; this.white.className = 'veil'; this.words.className = 'words'; this.words.setAttribute('aria-live', 'polite'); this.box.append(this.gl.domElement, this.white, this.words); document.body.append(this.box); this.box.addEventListener('pointerdown', (e) => { if (!(e.target as HTMLElement).closest('button')) this.next(); }); addEventListener('keydown', this.onKey, true);
     const scene = new T.Scene(); this.comp = new EffectComposer(this.gl); this.pass = new RenderPass(scene, this.eye); this.bloom = new UnrealBloomPass(new T.Vector2(256, 256), 0.32, 0.5, 1); this.comp.addPass(this.pass); this.comp.addPass(this.bloom); this.comp.addPass(new OutputPass());
@@ -39,37 +39,37 @@ export class Finale {
     this.casting(); requestAnimationFrame(this.loop);
   }
   // ---- the machinery ---------------------------------------------------------------------------------
-  private loop = () => {
+  protected loop = () => {
     if (this.over) return; const now = performance.now() / 1000, dt = Math.min(0.05, now - this.last || 0.016); this.last = now; for (const l of this.lamps) l.intensity = 0;
     this.act?.(now - this.began, dt); this.fx.update(dt, this.eye, innerHeight, this.lamps);
     if (this.shake > 0 && !this.c.calm) { this.eye.position.x += (Math.random() - 0.5) * this.shake; this.eye.position.y += (Math.random() - 0.5) * this.shake; this.shake = Math.max(0, this.shake - dt * 0.12); }
     this.comp.render(dt); requestAnimationFrame(this.loop);
   };
-  private set(build: (s: T.Scene) => (t: number, dt: number) => void) { const old = this.pass.scene; old.traverse((o) => { const m = o as T.Mesh; if (m.isMesh) { m.geometry.dispose(); (Array.isArray(m.material) ? m.material : [m.material]).forEach((q) => q.dispose()); } }); this.fx = new Effects(); const s = new T.Scene(); s.add(this.fx.group, ...this.lamps); this.pass.scene = s; this.done.clear(); this.act = build(s); this.began = performance.now() / 1000; }
-  private once(t: number, at: number, id: string, fn: () => void) { if (t >= at && !this.done.has(id)) { this.done.add(id); fn(); } }
-  private fly(keys: Key[], t: number) { let i = 0; while (i < keys.length - 2 && t > keys[i + 1][0]) i++; const a = keys[i], b = keys[i + 1], q = ease(clamp((t - a[0]) / (b[0] - a[0]))), m = (u: P3, v: P3) => u.map((k, j) => k + (v[j] - k) * q) as P3; this.eye.position.set(...m(a[1], b[1])); this.eye.fov = (a[3] + (b[3] - a[3]) * q) * (this.eye.aspect < 1 ? 1.45 : 1); this.eye.updateProjectionMatrix(); this.eye.lookAt(...m(a[2], b[2])); }
-  private flash(v: number, color = '#fffdf4') { this.white.style.background = color; this.white.style.opacity = String(clamp(v)); }
+  protected set(build: (s: T.Scene) => (t: number, dt: number) => void) { const old = this.pass.scene; old.traverse((o) => { const m = o as T.Mesh; if (m.isMesh) { m.geometry.dispose(); (Array.isArray(m.material) ? m.material : [m.material]).forEach((q) => q.dispose()); } }); this.fx = new Effects(); const s = new T.Scene(); s.add(this.fx.group, ...this.lamps); this.pass.scene = s; this.done.clear(); this.act = build(s); this.began = performance.now() / 1000; }
+  protected once(t: number, at: number, id: string, fn: () => void) { if (t >= at && !this.done.has(id)) { this.done.add(id); fn(); } }
+  protected fly(keys: Key[], t: number) { let i = 0; while (i < keys.length - 2 && t > keys[i + 1][0]) i++; const a = keys[i], b = keys[i + 1], q = ease(clamp((t - a[0]) / (b[0] - a[0]))), m = (u: P3, v: P3) => u.map((k, j) => k + (v[j] - k) * q) as P3; this.eye.position.set(...m(a[1], b[1])); this.eye.fov = (a[3] + (b[3] - a[3]) * q) * (this.eye.aspect < 1 ? 1.45 : 1); this.eye.updateProjectionMatrix(); this.eye.lookAt(...m(a[2], b[2])); }
+  protected flash(v: number, color = '#fffdf4') { this.white.style.background = color; this.white.style.opacity = String(clamp(v)); }
   /** Words at the foot of the picture. With `go`, the reader turns the page; without, they pass by themselves. */
-  private say(lines: string[], go: (() => void) | null, o: { who?: string; big?: boolean; label?: string } = {}) {
+  protected say(lines: string[], go: (() => void) | null, o: { who?: string; big?: boolean; label?: string } = {}) {
     const w = this.words; this.skip = go; w.className = `words ${o.big ? 'big' : ''} ${lines.length ? 'on' : ''}`; if (!lines.length) { w.replaceChildren(); return; } const box = document.createElement('div'); if (o.who) { const h = document.createElement('h2'); h.textContent = o.who; box.append(h); }
     for (const l of lines) { const p = document.createElement('p'); p.textContent = l; box.append(p); } if (go) { const b = document.createElement('button'); b.className = 'btn main'; b.type = 'button'; b.textContent = o.label ?? 'Go on'; b.onclick = () => this.next(); box.append(b); } w.replaceChildren(box); if (go) (w.querySelector('button') as HTMLElement).focus({ preventScroll: true });
   }
-  private next() { const f = this.skip; if (!f) return; this.skip = null; f(); }
-  private read(pages: { lines: string[]; who?: string; big?: boolean; label?: string; on?: () => void }[], then: () => void) { const go = (i: number) => { const p = pages[i]; if (!p) { this.say([], null); then(); return; } p.on?.(); this.say(p.lines, () => go(i + 1), p); }; go(0); }
-  private actor(s: T.Scene, role: Role, x: number, z: number, tall: number, bright = 0.55): Actor {
+  protected next() { const f = this.skip; if (!f) return; this.skip = null; f(); }
+  protected read(pages: { lines: string[]; who?: string; big?: boolean; label?: string; on?: () => void }[], then: () => void) { const go = (i: number) => { const p = pages[i]; if (!p) { this.say([], null); then(); return; } p.on?.(); this.say(p.lines, () => go(i + 1), p); }; go(0); }
+  protected actor(s: T.Scene, role: Role, x: number, z: number, tall: number, bright = 0.55): Actor {
     const u = { burn: { value: 0 }, lift: { value: bright }, ghost: { value: 1 }, glow: { value: new T.Vector3() } }, m = new T.MeshBasicMaterial({ map: this.pics[role], alphaTest: 0.4, transparent: true, side: T.DoubleSide });
     m.onBeforeCompile = (p) => { Object.assign(p.uniforms, u); p.fragmentShader = p.fragmentShader.replace('#include <common>', `#include <common>\nuniform float burn, lift, ghost; uniform vec3 glow; ${NOISE}`).replace('#include <opaque_fragment>', `vec2 q = floor(vMapUv * 48.); float ash = hash2(q) * .5 + hash2(floor(q / 4.)) * .25 + vMapUv.y * .25; if (ash < burn) discard; outgoingLight = outgoingLight * (vec3(lift) + glow) + step(ash, burn + .09) * step(.001, burn) * vec3(3., 1., .2); diffuseColor.a *= ghost;\n#include <opaque_fragment>`); };
     const g = new T.PlaneGeometry(tall, tall); g.translate(0, tall / 2 - tall * 0.03, 0); const mesh = new T.Mesh(g, m); mesh.position.set(x, 0, z); mesh.renderOrder = 5; s.add(mesh); return { mesh, u, x, z, tall };
   }
-  private face(a: Actor) { a.mesh.rotation.y = Math.atan2(this.eye.position.x - a.mesh.position.x, this.eye.position.z - a.mesh.position.z); }
-  private book(cover: number, light: RGB) {
+  protected face(a: Actor) { a.mesh.rotation.y = Math.atan2(this.eye.position.x - a.mesh.position.x, this.eye.position.z - a.mesh.position.z); }
+  protected book(cover: number, light: RGB) {
     const g = new T.Group(), leather = new T.MeshStandardMaterial({ color: cover, roughness: 0.6, emissive: cover, emissiveIntensity: 0.25 }), page = new T.MeshBasicMaterial({ color: new T.Color(...light) }), left = new T.Group(), right = new T.Group();
     for (const [h, s] of [[left, -1], [right, 1]] as const) { const c = new T.Mesh(new T.BoxGeometry(0.62, 0.05, 0.86), leather), p = new T.Mesh(new T.BoxGeometry(0.55, 0.07, 0.78), page); c.position.set(s * 0.32, 0, 0); p.position.set(s * 0.29, 0.055, 0); h.add(c, p); h.rotation.z = s * 0.22; g.add(h); } return { g, left, right, page };
   }
-  private beam(s: T.Scene, ink: RGB, wide = 0.5) { const u = { time: { value: 0 }, power: { value: 0 }, ink: { value: new T.Vector3(...ink) } }, geo = new T.PlaneGeometry(1, wide, 1, 1); geo.translate(0.5, 0, 0); const m = new T.Mesh(geo, new T.ShaderMaterial({ uniforms: u, vertexShader: UV_V, fragmentShader: BEAM_F, side: T.DoubleSide, ...GLOW_BLEND })); m.frustumCulled = false; m.renderOrder = 8; s.add(m); return { u, aim: (a: T.Vector3, b: T.Vector3) => { const d = b.clone().sub(a), long = d.length(), x = d.normalize(), z = this.eye.position.clone().sub(a).normalize(), y = z.clone().cross(x).normalize(); z.crossVectors(x, y); m.matrixAutoUpdate = false; m.matrix.makeBasis(x.clone().multiplyScalar(long), y, z).setPosition(a); m.matrixWorldNeedsUpdate = true; } }; }
+  protected beam(s: T.Scene, ink: RGB, wide = 0.5) { const u = { time: { value: 0 }, power: { value: 0 }, ink: { value: new T.Vector3(...ink) } }, geo = new T.PlaneGeometry(1, wide, 1, 1); geo.translate(0.5, 0, 0); const m = new T.Mesh(geo, new T.ShaderMaterial({ uniforms: u, vertexShader: UV_V, fragmentShader: BEAM_F, side: T.DoubleSide, ...GLOW_BLEND })); m.frustumCulled = false; m.renderOrder = 8; s.add(m); return { u, aim: (a: T.Vector3, b: T.Vector3) => { const d = b.clone().sub(a), long = d.length(), x = d.normalize(), z = this.eye.position.clone().sub(a).normalize(), y = z.clone().cross(x).normalize(); z.crossVectors(x, y); m.matrixAutoUpdate = false; m.matrix.makeBasis(x.clone().multiplyScalar(long), y, z).setPosition(a); m.matrixWorldNeedsUpdate = true; } }; }
 
   /** The Conclave's hall: the circle, its pillars and its six thrones of power. */
-  private hall(s: T.Scene) {
+  protected hall(s: T.Scene) {
     s.background = new T.Color(0x03050c); s.fog = new T.FogExp2(0x03050c, 0.035); const c = document.createElement('canvas'); c.width = c.height = 64; const g = c.getContext('2d')!; for (let y = 0; y < 64; y++) for (let x = 0; x < 64; x++) { const v = (x + y) % 16 === 0 || (x - y + 64) % 16 === 0, n = ((x * 37 + y * 91) % 13) / 13; g.fillStyle = v ? '#4d6fa0' : `hsl(214 52% ${15 + n * 4}%)`; g.fillRect(x, y, 1, 1); }
     const t = new T.CanvasTexture(c); t.wrapS = t.wrapT = T.RepeatWrapping; t.repeat.set(26, 26); t.colorSpace = T.SRGBColorSpace; t.magFilter = T.NearestFilter; t.anisotropy = 8; const stone = new T.MeshStandardMaterial({ color: 0x3d5878, roughness: 0.55, metalness: 0.15 }), floor = new T.Mesh(new T.CircleGeometry(26, 48), new T.MeshStandardMaterial({ map: t, roughness: 0.35, metalness: 0.25 })); floor.rotation.x = -Math.PI / 2; s.add(floor);
     const n = 16, shaft = new T.InstancedMesh(new T.CylinderGeometry(0.62, 0.78, 13, 10), stone, n), foot = new T.InstancedMesh(new T.BoxGeometry(2, 0.6, 2), stone, n), M = new T.Matrix4(); for (let i = 0; i < n; i++) { const a = ((i + 0.5) / n) * Math.PI * 2; M.setPosition(Math.cos(a) * 12.5, 6.5, Math.sin(a) * 12.5); shaft.setMatrixAt(i, M); M.setPosition(Math.cos(a) * 12.5, 0.3, Math.sin(a) * 12.5); foot.setMatrixAt(i, M); } const wall = new T.Mesh(new T.CylinderGeometry(18, 18, 16, 48, 1, true), new T.MeshStandardMaterial({ color: 0x1b2b44, roughness: 0.9, side: T.BackSide })); wall.position.y = 7; s.add(shaft, foot, wall);
@@ -77,7 +77,7 @@ export class Finale {
   }
 
   // ---- one: the spell -----------------------------------------------------------------------------------
-  private casting() {
+  protected casting() {
     const calm = this.c.calm; this.c.cue('book');
     this.set((s) => {
       const ring = this.hall(s), evil = this.book(0x7a0f16, [1.8, 0.25, 0.15]), mine = this.book(0x2c4aa0, [1.5, 1.15, 0.5]), evilLight = new T.PointLight(0xff3020, 30, 16, 1.6), goldLight = new T.PointLight(0xffc060, 0, 22, 1.4), base = new T.Mesh(new T.CylinderGeometry(0.6, 0.85, 0.7, 8), new T.MeshStandardMaterial({ color: 0x24324a, roughness: 0.5 })); base.position.y = 0.35; s.add(base, evil.g, mine.g, evilLight, goldLight);
@@ -101,7 +101,7 @@ export class Finale {
     });
   }
   // ---- two: Morle ------------------------------------------------------------------------------------------
-  private morle() {
+  protected morle() {
     let gone = 0; const calm = this.c.calm;
     this.set((s) => {
       const ring = this.hall(s); ring.lit.value = 0.12; const hero = this.actor(s, 'hero', -0.7, 2, 1.8, 0.6), m = this.actor(s, 'morle', 0.95, 1.7, 1.8, 0.8), blue = new T.PointLight(0x7fb0ff, 0, 14, 1.4), up = this.beam(s, [0.5, 1.1, 2.6], 2.2); blue.position.set(0.9, 1.6, 2.4); s.add(blue);
@@ -113,7 +113,7 @@ export class Finale {
     });
   }
   // ---- three: Redstone Castle ---------------------------------------------------------------------------------
-  private castle() {
+  protected castle() {
     let shot = 0, since = 0; const calm = this.c.calm, to = (n: number) => { shot = n; since = performance.now() / 1000; };
     this.set((s) => {
       s.background = new T.Color(0x9fc8f4); const tex = new T.TextureLoader().load(winArt); tex.colorSpace = T.SRGBColorSpace; tex.magFilter = T.NearestFilter; const m = new T.Mesh(new T.PlaneGeometry(16, 10), new T.MeshBasicMaterial({ map: tex, toneMapped: false })); s.add(m); const at = { x: 0.6, y: 3.2, w: 6 }; this.bloom.strength = 0.12;
@@ -136,7 +136,7 @@ export class Finale {
     });
   }
   // ---- four: hundreds of years later -----------------------------------------------------------------------------
-  private night() {
+  protected night() {
     const calm = this.c.calm; this.bloom.strength = 0.4; this.c.cue('night'); let reveal = 0, shut = 0;
     this.set((s) => {
       s.background = new T.Color(0x0b1028); s.fog = new T.FogExp2(0x141a3a, 0.045); s.add(new T.HemisphereLight(0x5a6fc0, 0x1a1420, 1.1)); const moon = new T.DirectionalLight(0xb8c8ff, 1.6); moon.position.set(-6, 8, -8); s.add(moon); const disc = new T.Mesh(new T.CircleGeometry(2.6, 40), new T.MeshBasicMaterial({ color: new T.Color(1.5, 1.5, 1.35), fog: false })); disc.position.set(-9, 9, -30); s.add(disc);
@@ -154,13 +154,13 @@ export class Finale {
       };
     });
   }
-  private last_() {
+  protected last_() {
     this.c.cue('end'); this.act = null; this.say(['The story will continue in', 'Questron III'], () => this.record(), { big: true });
   }
-  private record() {
+  protected record() {
     const w = this.words, box = document.createElement('div'), h = document.createElement('h2'), dl = document.createElement('dl'), row = document.createElement('div'), note = document.createElement('p'); w.className = 'words roll on'; h.textContent = `Baron ${this.c.name} of Landor`; for (const [a, b] of this.c.record) { const d = document.createElement('div'), x = document.createElement('dt'), y = document.createElement('dd'); x.textContent = a; y.textContent = b; d.append(x, y); dl.append(d); } row.className = 'row'; for (const [l, k] of [['Walk on in Landor', 'walk'], ['Title screen', 'title']] as const) { const b = document.createElement('button'); b.type = 'button'; b.className = `btn ${k === 'walk' ? 'main' : ''}`; b.dataset.choice = k; b.textContent = l; b.onclick = () => this.close(k); row.append(b); } note.className = 'fine'; note.textContent = 'Questron II was made by Westwood Associates for Strategic Simulations, Inc., 1988.'; box.append(h, dl, row, note); w.replaceChildren(box); (row.firstChild as HTMLElement).focus({ preventScroll: true });
   }
-  private close(k: 'walk' | 'title') { this.over = true; removeEventListener('keydown', this.onKey, true); removeEventListener('resize', this.wind); this.box.remove(); this.comp.dispose(); this.gl.dispose(); this.gl.forceContextLoss(); this.c.done(k); }
+  protected close(k: 'walk' | 'title') { this.over = true; removeEventListener('keydown', this.onKey, true); removeEventListener('resize', this.wind); this.box.remove(); this.comp.dispose(); this.gl.dispose(); this.gl.forceContextLoss(); this.c.done(k); }
   /** For play-testing: go straight to a part. */
   jump(k: 'morle' | 'castle' | 'night') { this.say([], null); this[k](); }
 }

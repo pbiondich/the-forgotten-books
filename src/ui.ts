@@ -17,7 +17,7 @@ import { sound } from './sound.ts'; import { fought, overhear, setScene, tread }
 import { sightOf } from './sight.ts'; import type { Choice } from './places.ts';
 import churchArt from '../web/art/church.png'; import tombArt from '../web/art/tomb.png'; import ruinArt from '../web/art/ruin.png'; import fortArt from '../web/art/fortress.png'; import ringArt from '../web/art/conclave.png';
 import { DungeonPage } from './dungeon-ui.ts';
-import { Finale, type FinaleCue } from './finale.ts';
+import { Finale, type FinaleCue } from './finale.ts'; import { Prologue } from './prologue.ts';
 import { DUNGEON } from './dungeon-data.ts';
 
 const $ = <T extends HTMLElement>(id: string) => document.getElementById(id) as T;
@@ -413,7 +413,7 @@ function cover() {
 /** Take up a game, or begin a new one. The one being left is put aside, never lost. */
 function begin(s: State | null, from: SaveKey | null = null, name = '', visit: string | null = null) {
   visiting = visit;   if (!s || from) setAside(); if (!s) climate.sky.clock = newSky().clock; game = new Game(R.systemRand, s ?? undefined); started = true; naming = false; journey = null; talk = null; fading = null; painter = null; peek = false; tab = 'map'; pause(); stage?.end(); covered = game.s.over ? 'dead' : null;
-  if (!s) { game.s.hero.name = name || 'Hero'; game.begin(); } lastShop = null; snap(); den.settle(); shotAt = -1e9; act(() => {}); view.focus(); stopTeaching(); if (!s && !prefs.taught) teach(coach, true);
+  if (!s) { game.s.hero.name = name || 'Hero'; game.begin(); } lastShop = null; snap(); den.settle(); shotAt = -1e9; act(() => {}); view.focus(); stopTeaching(); if (!s) opening();
 }
 /** See a place at once, as a seasoned hero. */
 function visit(v: Visit) { save(); begin(guest(), null, '', v.name); act(() => { game.s.log.length = 0; v.go(game); }); snap(); view.focus({ preventScroll: true }); }
@@ -427,7 +427,7 @@ function helpPage(): Kid[] {
     h('p', {}, 'On a phone, put your thumb anywhere on the picture and lean it the way you want to go. A tap walks to that spot.'),
     h('div', { cls: 'scroll' }, h('table', {}, h('thead', {}, h('tr', {}, h('th', {}, ''), h('th', {}, 'Keyboard'), h('th', {}, 'Controller'))), h('tbody', {}, ...HANDS.map((q) => h('tr', {}, h('th', { scope: 'row' }, q[0]), h('td', {}, q[1]), h('td', {}, q[2])))))),
     h('h3', {}, 'From the original program'), h('ul', {}, ...['Maps, art, shops, prices and stock', 'Combat, encounter, spell, theft and healing rules', 'Travel, hunger and mountain rules', 'Casino odds and payouts', 'The castle, fortress, cathedrals, tombs and dungeons: their plans, locks, keys and chests', 'The whole story, and nearly every word that Mesron and the others say'].map((t) => h('li', {}, t))),
-      h('h3', {}, 'New in this version'), h('ul', {}, ...['The Story difficulty. Choose As in 1988 in Settings for the original numbers.', 'The two guardians in the tombs, and the shape of the hills.', 'The torches, carpet, banners and laid tables in the castle.', 'What dying costs. The original also takes your magic and weapons.', 'What townsfolk and shopkeepers say.', 'Mantor\'s Mind Zap strikes less often than the original\'s, his demons strike harder, and dying in the Conclave lets you try again.'].map((t) => h('li', {}, t)))];
+      h('h3', {}, 'New in this version'), h('ul', {}, ...['The Story difficulty. Choose As in 1988 in Settings for the original numbers.', 'The two guardians in the tombs, and the shape of the hills.', 'The torches, carpet, banners and laid tables in the castle.', 'The voyage that opens a new game.', 'What dying costs. The original also takes your magic and weapons.', 'What townsfolk and shopkeepers say.', 'Mantor\'s Mind Zap strikes less often than the original\'s, his demons strike harder, and dying in the Conclave lets you try again.'].map((t) => h('li', {}, t)))];
 }
 
 // ---- the chart -----------------------------------------------------------------------
@@ -713,6 +713,7 @@ function arriving(now: number, x = 0, z = 0, across = 9): Mood | undefined {
     }
     return { cam: out };
   }
+  const l = (now - landfall) / 3200; if (!calm && l >= 0 && l < 1) { const k = 1 - l * l * (3 - 2 * l); return { cam: { x: -k * 3, y: 0, z: k * 2.5, near: 1 + k * 1.1, pitch: -k * 0.2, yaw: 0, roll: 0 } }; } // in from the sea
   const q = (now - curtain) / 1100; if (calm || q >= 1 || q < 0) return; const k = (1 - q) ** 3; return { cam: { x: 0, y: 0, z: 0, near: 1 - k * 0.3, pitch: -k * 0.1, yaw: 0, roll: 0 } };
 }
 function diorama(now: number, fight: boolean, moving: boolean, extra: Figure3D[] = [], [mx, my] = [cam.x, cam.y], hear = 0, mood?: Mood) {
@@ -911,7 +912,15 @@ const TOLL: Record<FinaleCue, () => void> = {
   mantor: () => { sound.fx('cry.roar', { gain: 1.6, pitch: 0.7 }); sound.fx('curse', { delay: 700 }); }, swallow: () => { sound.fx('vanish', { gain: 1.4 }); sound.fx('time.stop', { gain: 1.6, pitch: 0.5 }); sound.fx('sonic', { delay: 900, pitch: 0.45, gain: 1.3 }); }, silence: () => { sound.fx('fire.hit', { gain: 1.6, pitch: 0.5 }); sound.music(null); sound.air({}); },
   morle: () => { sound.fx('ward'); sound.fx('missile.cast', { delay: 200 }); sound.air({ magic: 0.7 }); }, fade: () => { sound.fx('vanish'); sound.air({}); }, crowd: () => { sound.music('ending'); sound.air({ crowd: 1, birds: 0.6, bells: 0.5 }); }, fanfare: () => { sound.sting('promotion'); sound.air({ crowd: 1, bells: 1 }); },
   night: () => { sound.music('vision'); sound.air({ night: 0.8, owls: 0.6, wind: 0.3 }); }, omen: () => { sound.music(null); sound.fx('curse', { gain: 1.5, pitch: 0.7 }); sound.fx('fire.cast', { delay: 600, pitch: 0.6 }); sound.air({ magic: 0.8, wind: 0.6 }); }, end: () => { sound.music('title'); sound.air({ wind: 0.3 }); },
+  sail: () => { sound.music('voyage'); sound.air({ sea: 0.9, wind: 0.6, creaks: 0.5, night: 0.2 }); }, vision: () => { sound.music('vision'); sound.air({ sea: 0.25, magic: 0.9 }); sound.fx('ward'); sound.fx('sonic', { delay: 300, pitch: 0.5, gain: 0.5 }); },
+  dawn: () => { sound.fx('vanish'); sound.music('landor'); sound.air({ sea: 0.7, gulls: 0.8, wind: 0.3 }); }, ashore: () => { sound.fx('ward', { gain: 0.7 }); sound.air({ sea: 0.5, birds: 0.4 }); },
 };
+let landfall = -1e9;
+/** The start of a new game: src/prologue.ts. The four tips wait until it is over. */
+function opening() {
+  const over = () => { finale = null; landfall = performance.now(); curtain = -1e9; draw(); view.focus({ preventScroll: true }); if (!prefs.taught) teach(coach, true); };
+  stop(); if (finale) return; try { finale = new Prologue({ name: game.s.hero.name, calm, cue: (c) => TOLL[c](), done: over, record: [], pics: { back: cutout('mesron', 14, art.hero), mesron: cutout('mesron', 82) } }); } catch { finale = null; over(); }
+}
 /** A character's figure cut out on its own, tinted if there is no picture of them yet. */
 function cutout(who: Who | null, tile: number, img = art.town, tint = '') { const c = document.createElement('canvas'); c.width = c.height = 96; const g = c.getContext('2d')!, f = who && figure(who); g.imageSmoothingEnabled = false; if (f && img !== art.hero) { g.drawImage(castSheet(96), (f.t % 16) * 96, (f.t >> 4) * 96, 96, 96, 0, 0, 96, 96); return c; } const s = sheet(img, 96), n = img.naturalWidth / 16; g.drawImage(s, (tile % n) * 96, ((tile / n) | 0) * 96, 96, 96, 0, 0, 96, 96); if (tint) { g.globalCompositeOperation = 'source-atop'; g.fillStyle = tint; g.fillRect(0, 0, 96, 96); } return c; }
 function ending() {
@@ -1031,6 +1040,6 @@ function start(hot: any) {
 const hot = (window as any).claude?.hot;
 hot?.snapshot?.(() => ({ state: game.s, started }));
 if (hot?.ready) hot.ready(start); else start(hot?.data ?? {});
-(window as any).questron = { get game() { return game; }, get finale() { return finale; }, ending, den, walls: (id: number, l: number) => mazeWalls(id, l), act, walkToShop, walkOut }; // for play-testing
+(window as any).questron = { get game() { return game; }, get finale() { return finale; }, ending, opening, den, walls: (id: number, l: number) => mazeWalls(id, l), act, walkToShop, walkOut }; // for play-testing
 (window as any).questron3d = () => land3d; (window as any).questronSky = climate
 ; (window as any).questronSound = sound;

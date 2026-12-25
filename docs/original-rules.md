@@ -17,7 +17,7 @@ Source: Paul's disk image `questr2e.zip` (an MSA image of a FAT12 disk). `QUESTR
 ## Second land, entrances [size, x, y, place]
 [2,6,57,28] [4,7,10,25] [2,10,34,23] [2,13,86,22] [2,20,9,24] [2,39,46,27] [2,48,47,20] [2,55,6,18] [2,57,23,19] [2,67,66,21] [2,78,35,17] [2,84,45,26]
 17 Slippery Rock, 18 Lookout Point, 19 Big Oak, 20 Demph, 21 Grissold, 22 Orchard Lake, 23 Brantown, 24 Burnside, 25 Twilight Cathedral, 26 a dungeon, 27 Dungeon of Despair, 28 a Great Fortress, 29 Rivercrest Tomb, 30 Twilight Tomb, 31 Conclave of Sorcerers.
-Encounter odds there are the raw table (8, 8, 11, 23, 23); Landor subtracts 4, and 4 more in swamp and mountain. Creatures come from table -2198. Player damage outdoors divides by a further 2, and town hit chance by 39 rather than 38. Guards add 211 to their blow.
+Encounter odds, in 102, by water, field, forest, swamp and mountain: 4, 4, 7, 15, 15 in Landor and 8, 8, 7, 15, 15 in the Realm [ee7e]. Creatures come from table -2198. The divisor of your damage outdoors is 2 higher there (4 to 7, not 2 to 5) [ed74], and town hit chance by 39 rather than 38. Guards add 211 to their blow. A weapon a creature is weak to hits 100 times in 102 [ecae].
 
 ## Rank and story (built up to Apprentice)
 Mesron in the Hall of Visions at Redstone Castle (code at 0x15d34, text in C4.TXT) drives rank. `[-7701]` is the story stage and `[-7786]` the rank. Scores stop at 80.
@@ -45,6 +45,10 @@ Items are flags at `[-7815+n]`; the DAT files call them 47+n. 0 Gold Key, 1 Opal
 - Fortress guards have 60 or more hit points (castle guards, now built, have 40 to 55). Mantor's Mind Zap does 20 to 51.
 - Unicorn Horn costs 10 hit points. Moonstone gives 60 to 187 food, four times. Bread of Life gives 100 hit points. The Wand (now built) gives 200, three times.
 - Bolts do 20 more in tombs and dungeons.
+
+- Guards notice you within 13 columns and 9 rows [125c6]. Each turn they step first, in any of eight directions, and then every guard in the eight squares around you strikes [12688, 12c92]. You can strike in eight directions too [fa84].
+- No casino takes a bet over 1,000 [3aa8]. The ball at Wizard's Squares slips on to a square beside the next one about half the time, a diagonal [4bca].
+- A healer sells up to 1,000 hit points at a time, 1 gold each, and refuses once you have bought more than 1,000 in the visit [10bc4].
 
 ## Corrections to the handoff
 - Maps do have headers. "Rob chances" 8, 8, 11, 23, 23 are encounter odds. Kill gold is divided by 1 to 4, not multiplied.

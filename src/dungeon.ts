@@ -141,7 +141,7 @@ export function inSight(g: Game, range = Math.min(4, R.weaponRange(g.s.hero.weap
 }
 export function strike(g: Game) {
   const s = g.s, t = inSight(g); if (!s.delve || s.over) return; tell(g, 'swing', { amount: t?.d ?? 1 });
-  if (!t) g.say('You strike at the air.', 'dim'); else { const n = R.townAttack(g.r, s.hero, t.d); if (n) wound(g, t.m, n); else { g.say(`You miss ${low(the(name(s.delve, t.m)))}.`, 'dim'); tell(g, 'miss', { id: t.m.id }); } } after(g);
+  if (!t) g.say('You strike at the air.', 'dim'); else { const n = R.townAttack(g.r, s.hero, t.d, s.land); if (n) wound(g, t.m, n); else { g.say(`You miss ${low(the(name(s.delve, t.m)))}.`, 'dim'); tell(g, 'miss', { id: t.m.id }); } } after(g);
 }
 function wound(g: Game, m: Mob, n: number) {
   const d = g.s.delve!, who = low(the(name(d, m))); m.hp -= n;

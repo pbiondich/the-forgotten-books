@@ -32,7 +32,7 @@ export interface PlaceRules {
   here?(g: Game): Here | null;
   struck?(g: Game, p: Person): boolean; // you have struck at someone; true if the blow comes to nothing, having said why
   hush?(g: Game, spell: number): boolean; // true if a spell cannot work here, having said why
-  pace?: number; // travel points to a step; 1 if left out
+  pace?: (g: Game) => number; // travel points to a step; 1 if left out
   guards?: { hp: (r: R.Rand) => number; extra: number };
   alarm?: string;
 }
@@ -139,7 +139,7 @@ function tomb(id: number): PlaceRules {
   const dusk = id === TWILIGHT_TOMB, hoard = HOARD[id];
   return {
     wake: (g) => { see(g); },
-    pace: 2, // INVENTED: the original charges 5, which starves you long before you have seen the place
+    pace: (g) => terms(g.s).pace,
     enter(g) {
       const s = g.s, q = s.quest, t = s.town!, f = flags(g);
       t.people = t.people.filter((p) => !(p.tile === 82 && (q.stage > 6 || Q.holds(q, Q.BLACK)))).map((p) => ({ ...p, safe: true, still: true, cast: (p.tile === 82 ? 'morle' : p.tile === 83 ? 'blindpriest' : 'ghost') as Who }));

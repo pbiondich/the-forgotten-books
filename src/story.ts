@@ -80,7 +80,7 @@ export const CASTLE_AT = spot(CASTLE).at, RIVERCREST_AT = spot(RIVERCREST).at;
 const HOME = spot(CASTLE), RIVER = spot(RIVERCREST), DUSK = spot(TWILIGHT), FORT = spot(28, 1, 0), PIT = spot(26, 1, 0), DESPAIR = spot(27, 1, 0), SEA = spot(SEACREST, 1, 0);
 const TELL = 'Return to the Hall of Visions at Redstone Castle.', BACK = ' From the Realm, a boat or an eagle will carry you home over the edge of the map.';
 /** What to do next, and where. `land` is the land you stand in. */
-export function goal(q: Quest, land = 0): Goal {
+export function goal(q: Quest, land = 0, hard = false): Goal {
   const to = (title: string, text: string, w: { at: { x: number; y: number } | null; land: number }): Goal => ({ title, text, ...w });
   const tell = (title: string) => to(title, TELL + (land ? BACK : ''), HOME);
   if (q.won) return { title: 'Count of Questron, Baron of Landor', text: 'Mantor is gone, and both books with him. The land is at peace, and yours to wander for as long as you like.', at: null, land };
@@ -116,5 +116,5 @@ export function goal(q: Quest, land = 0): Goal {
     if (!holds(q, FLAME)) return to('Take the Eternal Flame', 'The Black Key lies in Twilight Tomb, past a hall that puts out every other light. The Flame burns in the Great Fortress, behind a door that needs the Ruby Key.', FORT);
     return to('Find the Black Key', 'It lies in Twilight Tomb, past the hall where only the Eternal Flame will burn.', DUSK);
   }
-  return to('Enter the Dungeon of Despair', `Morle has been kidnapped, and the sorcerers are about to finish a new Evil Book. You are a ${RANKS[4]}, and the Black Key opens the door. The lowest level has a pit that leads to them. Read the Destruct spell from your Book of Magic inside their circle.`, DESPAIR);
+  return to('Enter the Dungeon of Despair', `Morle has been kidnapped, and the sorcerers are about to finish a new Evil Book. You are a ${RANKS[4]}, and the Black Key opens the door. The lowest level has a pit that leads to them. Read the Destruct spell from your Book of Magic inside their circle.${hard ? ' Mantor will burn you at every step of that last road, so go with twelve thousand hit points or more: a Knight has no limit, and any healer sells them.' : ''}`, DESPAIR);
 }

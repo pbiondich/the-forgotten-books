@@ -48,8 +48,15 @@ Run `npm install`, then `npm test`, `npm run check` and `npm run build`. Serve `
 
 ## Play-testing and difficulty
 
-- `src/ease.ts` holds the difficulty. "Story", the default, is invented: gentler blows, richer finds, meals and inns that heal, a softer death, and a Conclave that eases after each fall. "As in 1988", in Settings, keeps the original numbers.
-- `test/bot.ts` plays the whole story. `node --experimental-strip-types test/playthrough.ts 8` plays eight games without a screen and reports time and deaths. `node test/page.mjs phone 560 /tmp/shots` plays in the real page (`desktop`, `phone` or `wide`) with pictures, and reports errors and text that runs over.
+- `src/ease.ts` holds the difficulty. A new game is played "As in 1988", on the original's own numbers, unless the player picks "Gentler" when naming the hero or later in Settings. Gentler (`story` in the code) is invented: softer blows, richer finds, meals and inns that heal, a softer death, and a Conclave that eases after each fall. Both show the same scenes and words. A game saved before 25 December 2026 has no setting in it and stays on Gentler, which it was played on.
+- The numbers of "As in 1988" were read again from the disassembly on 25 December 2026: creatures' hit points and blows, your blows, kill and chest gold, encounter odds, group sizes, prices, food, healing, inns, rank-ups, death, guards, tombs, the casino and the Conclave. What still differs there:
+  - Blackjack, at Paul's wish. The two guardians in the tombs. King Kelfar calling off his guards. The sea crossed in one step, for the same food.
+  - You and the guards strike along four directions. In the original both could strike in eight.
+  - The original's healers turn you away once you have bought more than 1,000 hit points in one visit. Ours do not; walking out and in again was all it took.
+  - The dagger you wake with after dying is already in your hand, because the engine has no bare hands.
+  - Guards find their way round walls more simply than the original's do.
+- How the original is won: Wizard's Squares pays the player about 60% on the four squares that touch four others, up to 1,000 gold a bet. That money buys the hit points for the last road, where the Mind Zap falls on every turn: a Knight has no limit, and the automatic player takes 14,500. In eight games played this way six reached the ending inside the time allowed, after two to five hours of action and two to eight deaths, and the other two were still going.
+- `test/bot.ts` plays the whole story. `node --experimental-strip-types test/playthrough.ts 8` plays eight games without a screen and reports time and deaths; add `-gentle` for the other setting. `node test/page.mjs phone 560 /tmp/shots` plays in the real page (`desktop`, `phone` or `wide`) with pictures, and reports errors and text that runs over.
 - `python3 tools/pack.py` packs the pictures inside `game.js` as lossless WebP. Run it after changing a PNG in `web/art`; until then the build uses the PNG, which is right but larger.
 
 ## Ways into buildings

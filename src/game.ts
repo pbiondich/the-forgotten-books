@@ -68,7 +68,8 @@ export class Game {
     s.seen = '0'.repeat(LANDS[0].grid.w * LANDS[0].grid.h); s.far = '0'.repeat(LANDS[1].grid.w * LANDS[1].grid.h);
     return s;
   }
-  begin() { this.look(); this.say('You stand on the shore road of Landor. The town of Folman lies just to the north.', 'dim'); this.say('Mesron the wizard has sent for you. He waits in the Hall of Visions at Redstone Castle, far to the southwest.', 'gold'); }
+  /** A new game is played on the original's numbers unless `ease` says otherwise; one saved before there was a choice stays on the gentler ones. */
+  begin() { this.s.ease ??= '1988'; this.look(); this.say('You stand on the shore road of Landor. The town of Folman lies just to the north.', 'dim'); this.say('Mesron the wizard has sent for you. He waits in the Hall of Visions at Redstone Castle, far to the southwest.', 'gold'); }
 
   say(t: string, tone: Tone = 'plain') {
     const log = this.s.log, last = log[log.length - 1];
@@ -81,7 +82,7 @@ export class Game {
 
   get townDef(): Town | null { return this.s.town ? TOWNS[this.s.town.id] : null; }
   get rules(): PlaceRules | null { return this.s.town ? RULES[this.s.town.id] ?? null : null; }
-  get goal(): Q.Goal { if (this.s.town?.id === 31) return { title: 'Reach the sorcerers\' circle', text: 'The circle is at the far end of the road, in the northeast. No weapon can hurt Mantor. Stand inside the circle and read Destruct from your Book of Magic. It costs 120 hit points.', at: null, land: this.s.land }; return Q.goal(this.s.quest, this.s.land); }
+  get goal(): Q.Goal { if (this.s.town?.id === 31) return { title: 'Reach the sorcerers\' circle', text: 'The circle is at the far end of the road, in the northeast. No weapon can hurt Mantor. Stand inside the circle and read Destruct from your Book of Magic. It costs 120 hit points.', at: null, land: this.s.land }; return Q.goal(this.s.quest, this.s.land, !terms(this.s).meal); }
   get busy() { return !!this.s.fight || !!this.s.over; }
 
   // ---- time ---------------------------------------------------------------
@@ -127,8 +128,8 @@ export class Game {
     this.say('Mesron resurrects you from the winds of time.', 'good'); this.say('You have a dagger, some rawhide to put on, and 200 gold.', 'dim'); this.look();
   }
 
-  /** INVENTED: whoever falls in the Conclave may choose to stand at its edge again, just as they were. */
-  get second() { return this.s.over === 'dead' && !!this.s.brink; }
+  /** INVENTED, in the Story setting: whoever falls in the Conclave may choose to stand at its edge again, just as they were. */
+  get second() { return this.s.over === 'dead' && !!this.s.brink && !!terms(this.s).meal; }
   retry() {
     const s = this.s; if (!this.second) return; const was = JSON.parse(s.brink!) as { hero: R.Hero; quest: Q.Quest; back: { x: number; y: number } };
     Object.assign(s, { over: null, town: null, fight: null, delve: null, hero: was.hero, quest: was.quest, x: was.back.x, y: was.back.y });
@@ -304,7 +305,7 @@ export class Game {
       const k = this.townDef!.doors![lock].key; if (!Q.fits(s.quest, k)) { this.say(`This door is locked. The lock is ${METAL[k]}.`, 'dim'); return 'turned'; }
       s.town!.open = [...(s.town!.open ?? []), lock]; this.say(`Your ${Q.ITEMS[Q.holds(s.quest, k) ? k : [Q.RUBY, Q.AGATE, Q.SAPPHIRE].includes(k) ? Q.OPAL : Q.SILVER].name} unlocks the door.`, 'good'); this.events.push({ e: 'door' });
     } else if (this.cell(x, y) < m.walk) return 'turned';
-    const was = this.room; s.x = x; s.y = y; this.tire(rule?.pace ?? 1); if (!s.over) this.townTurn();
+    const was = this.room; s.x = x; s.y = y; this.tire(rule?.pace?.(this) ?? 1); if (!s.over) this.townTurn();
     if (!s.over && s.town && rule?.step?.(this)) return 'stopped';
     if (!s.over && this.room === 'visions' && was !== 'visions') { this.vision(); return 'stopped'; }
     return 'moved';
@@ -378,7 +379,7 @@ export class Game {
     if (key === 'warden') this.say('The coils go slack. The Wand of Power is there for the taking.', 'good');
     if (key === 'gloom') this.say('The dark comes apart like smoke. Something small and black is left lying in the chest.', 'good');
   }
-  wait() { const s = this.s; if (this.busy) return; if (s.delve) { delveTurn(this); return; } this.tire(s.town ? this.rules?.pace ?? 1 : 3); if (s.town && !s.over) this.townTurn(); }
+  wait() { const s = this.s; if (this.busy) return; if (s.delve) { delveTurn(this); return; } this.tire(s.town ? this.rules?.pace?.(this) ?? 1 : 3); if (s.town && !s.over) this.townTurn(); }
   private greet(p: Person) {
     if (p.cast && p.cast !== 'guard' && this.rules) this.say({ priest: 'The priest bows his head.', blindpriest: 'His eyes are white. He turns to the sound of you.', ghost: 'You can see the wall through him.', fortguard: 'The guard of the fortress watches you pass.', simon: 'He grins at you, and then at the wall.' }[p.cast as string] ?? 'They wait for you to speak.', 'dim');
     else if (p.kind === 'guard') this.say('The guard watches you pass.', 'dim');
@@ -412,7 +413,7 @@ export class Game {
   townStrike(p: Person) {
     const s = this.s, h = s.hero, d = p.kind === 'beast' && Math.abs(p.x - s.x) < 2 && Math.abs(p.y - s.y) < 2 ? 1 : Math.abs(p.x - s.x) + Math.abs(p.y - s.y);
     this.face(p); if (p.kind !== 'beast' && !s.town!.hostile) this.alarm(); if (this.rules?.struck?.(this, p)) { this.townTurn(); return; } if (p.cast === 'mantor') { this.banish(p); return; }
-    const dmg = R.townAttack(this.r, h, d);
+    const dmg = R.townAttack(this.r, h, d, s.land);
     if (d > 1) this.events.push({ e: 'bolt', tx: p.x, ty: p.y, spell: -1 });
     this.wound(p, dmg); if (!dmg) this.say(`You miss the ${label(p)}.`, 'dim');
     this.townTurn();
@@ -433,18 +434,19 @@ export class Game {
   townTurn() {
     const s = this.s, t = s.town!; if (!t || this.rules?.turn?.(this)) return;
     if (t.frozen > 0) { t.frozen--; if (!t.frozen) this.say('The guards can move again.', 'dim'); return; }
-    let press = terms(s).press;
+    const { watch, swift } = terms(s); let press = terms(s).press;
     for (const p of [...t.people]) {
       if (p.still) continue; if (p.kind === 'folk') { if (this.r() % 4 === 0) { const [dx, dy] = DIRS[this.r() & 3]; if (this.free(p.x + dx, p.y + dy)) { p.x += dx; p.y += dy; } } continue; }
       if (p.kind !== 'guard' || !t.hostile) continue;
-      const dx = s.x - p.x, dy = s.y - p.y;
-      if (Math.abs(dx) + Math.abs(dy) === 1) {
+      const dx = s.x - p.x, dy = s.y - p.y, beside = () => Math.abs(s.x - p.x) + Math.abs(s.y - p.y) === 1, was = beside();
+      if (!was && Math.abs(dx) <= watch[0] && Math.abs(dy) <= watch[1]) {
+        const a: [number, number] = [Math.sign(dx), 0], b: [number, number] = [0, Math.sign(dy)];
+        for (const [mx, my] of Math.abs(dx) >= Math.abs(dy) ? [a, b] : [b, a]) if ((mx || my) && this.free(p.x + mx, p.y + my)) { p.x += mx; p.y += my; break; }
+      }
+      if (beside() && (was || swift)) {
         if (press-- <= 0) continue;
         const dmg = part(R.guardAttack(this.r, s.hero, this.rules?.guards?.extra ?? (s.land ? 211 : 0)), terms(s).guard);
         if (dmg) { this.hurt(dmg, p.id); this.say(`A guard hits you for ${dmg}.`, 'bad'); if (this.checkDeath()) return; } else this.events.push({ e: 'foeMiss', by: p.id });
-      } else if (Math.abs(dx) <= 6 && Math.abs(dy) <= 4) {
-        const a: [number, number] = [Math.sign(dx), 0], b: [number, number] = [0, Math.sign(dy)];
-        for (const [mx, my] of Math.abs(dx) >= Math.abs(dy) ? [a, b] : [b, a]) if ((mx || my) && this.free(p.x + mx, p.y + my)) { p.x += mx; p.y += my; break; }
       }
     }
   }
@@ -520,8 +522,8 @@ export class Game {
   /** The chance, in 100, that your own blow lands. */
   aim(monster: number) { return Math.max(terms(this.s).aim, Math.min(100, Math.round((R.playerHitChance(monster, this.s.hero) / 102) * 100))); }
   private blowAt(monster: number) {
-    const k = terms(this.s), h = this.s.hero; let n = R.playerAttack(this.r, monster, h); // a second chance makes up the difference, so the harm done is still the original's roll
-    if (!n && k.aim) { const p = Math.min(1, R.playerHitChance(monster, h) / 102), want = k.aim / 100; if (p < want && this.r() % 1000 < (1000 * (want - p)) / (1 - p)) while (!n) n = R.playerAttack(this.r, monster, h); } return part(n, k.force);
+    const k = terms(this.s), h = this.s.hero; let n = R.playerAttack(this.r, monster, h, k.far * this.s.land); // a second chance makes up the difference, so the harm done is still the original's roll
+    if (!n && k.aim) { const p = Math.min(1, R.playerHitChance(monster, h) / 102), want = k.aim / 100; if (p < want && this.r() % 1000 < (1000 * (want - p)) / (1 - p)) while (!n) n = R.playerAttack(this.r, monster, h, k.far * this.s.land); } return part(n, k.force);
   }
   attack(i = 0) {
     const f = this.s.fight, h = this.s.hero; if (!f) return; if (!f.foes[i] || f.foes[i].hp <= 0) i = f.foes.findIndex((q) => q.hp > 0);

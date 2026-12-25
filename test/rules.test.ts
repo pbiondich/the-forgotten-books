@@ -28,7 +28,9 @@ test('monster blows scale with armour and stamina', () => {
 test('your blows: ordinary, special-weapon and wrong-weapon', () => {
   assert.equal(R.playerAttack(seq(0, 0), 0, hero()), 11);
   const boar = 5; assert.equal(DATA.monsters.weak[boar], 6);
-  assert.equal(R.playerAttack(seq(101, 0), boar, hero({ weapon: 6 })), 20); assert.ok(R.playerAttack(seq(0, 3), boar, hero()) <= 6);
+  assert.equal(R.playerAttack(seq(99, 0), boar, hero({ weapon: 6 })), 20); assert.equal(R.playerAttack(seq(100, 0), boar, hero({ weapon: 6 })), 0);
+  assert.deepEqual([0, 1].map((far) => R.playerAttack(seq(0, 0), 0, hero({ strength: 40, weapon: 9 }), far)), [101, 51], 'the Realm shrugs off more of a blow');
+  assert.deepEqual([0, 1, 2, 3, 4].map((t) => [R.encounterChance(t), R.encounterChance(t, 1)]), [[4, 8], [4, 8], [7, 7], [15, 15], [15, 15]]); assert.ok(R.playerAttack(seq(0, 3), boar, hero()) <= 6);
 });
 test('group size is capped by rank and health', () => {
   const big = () => seq(0, 101, 101, 0); assert.equal(R.rollEncounter(big(), hero(), 1)!.count, 1);
@@ -46,9 +48,9 @@ test('blackjack: only a true one pays double, five cards win, the dealer stands 
   const d = [9, 5]; R.dealerPlays(() => 0, d); assert.deepEqual(d, [9, 5, 0]); const e = [9, 6]; R.dealerPlays(() => 0, e); assert.equal(e.length, 2);
 });
 test('high-low ties on eight and counts aces high', () => { assert.equal(R.highLow(7, true), 0); assert.equal(R.highLow(0, true), 1); assert.equal(R.highLow(1, true), -1); });
-test("Wizard's Squares: neighbours are mutual and the ball only walks to neighbours", () => {
+test("Wizard's Squares: neighbours are mutual and the ball walks to a neighbour or slips a diagonal past it", () => {
   for (let a = 0; a < 16; a++) { assert.ok(R.squareNeighbours(a).length >= 1); for (const b of R.squareNeighbours(a)) assert.ok(R.squareNeighbours(b).includes(a), `${a}-${b}`); }
-  const p = R.rollBall(lcg(3)); for (let i = 1; i < p.length; i++) assert.ok(R.squareNeighbours(p[i - 1]).includes(p[i]));
+  const p = R.rollBall(lcg(3)), near = R.squareNeighbours; for (let i = 1; i < p.length; i++) assert.ok(near(p[i - 1]).some((n) => n === p[i] || near(n).includes(p[i])));
 });
 test('movement table: boats, ropes, towns', () => {
   assert.equal(R.stepRule(0, R.WATER, false), 'boat'); assert.equal(R.stepRule(0, R.MOUNTAIN, false), 'rope'); assert.equal(R.stepRule(0, R.MOUNTAIN, true), 'ok');
@@ -91,7 +93,7 @@ test('a thousand random games never break the state', () => {
       else if (k === 4) g.dismount(); else if (k === 5 && seed % 3 === 0 && !s.town) { const e = ENTRANCES[r() % 15]; s.x = e.x; s.y = e.y - 1; g.step(2); if (seed % 6 === 0) { h.gold = 9999; h.rank = r() % 5; } }
       else g.step(r() % 4);
       for (const [n, v] of Object.entries({ hp: h.hp, food: h.food, gold: h.gold, bank: h.bank })) assert.ok(Number.isInteger(v) && v >= 0 && v <= 65535, `seed ${seed} step ${i} ${n}=${v}`);
-      assert.ok(h.weapons[h.weapon] > 0 && h.armors[h.armor] > 0, `seed ${seed} equipped`);
+      assert.ok(h.weapons[h.weapon] > 0 && (h.armor < 0 || h.armors[h.armor] > 0), `seed ${seed} equipped`);
       g.events.length = 0;
     }
     assert.deepEqual(JSON.parse(JSON.stringify(g.s)), g.s);
@@ -197,7 +199,7 @@ test('nobody can stand where they block the only road past the blind priest once
   const m = g.townDef!.map, on = (x: number, y: number) => g.townOpen(x, y); assert.ok(findPath(m.w, m.h, g.s.x, g.s.y, 112, 23, on, 1e6)?.length, 'the road to the magician is clear with everyone in place');
 });
 test('death in Story keeps half the gold, feeds you and may wake you nearby', () => {
-  const g = new Game(lcg(6)); g.begin(); Object.assign(g.s.hero, { gold: 101, food: 0, hp: 0 }); g.s.hero.weapons[5] = 1; g.s.back = { x: g.s.x, y: g.s.y }; g.checkDeath(); assert.equal(g.s.over, 'dead');
+  const g = new Game(lcg(6)); g.s.ease = 'story'; g.begin(); Object.assign(g.s.hero, { gold: 101, food: 0, hp: 0 }); g.s.hero.weapons[5] = 1; g.s.back = { x: g.s.x, y: g.s.y }; g.checkDeath(); assert.equal(g.s.over, 'dead');
   assert.ok(g.nearby); g.resurrect(true); assert.equal(g.s.over, null); assert.equal(g.s.hero.gold, 50); assert.equal(g.s.hero.food, 150); assert.equal(g.s.hero.weapons[5], 1);
 });
 test('death as in 1988: 200 of each whatever you had, stripped of magic, weapons, rope and mount, with keys, bank and rank kept', () => {
@@ -209,6 +211,6 @@ test('death as in 1988: 200 of each whatever you had, stripped of magic, weapons
   }
 });
 test('an eagle left behind stays in the land where you left it', () => {
-  setLand(1); const g = new Game(lcg(7)); g.begin(); g.s.land = 1; setLand(1); g.s.riding = 1; g.s.back = { x: g.s.x, y: g.s.y }; g.s.hero.hp = 0; g.checkDeath(); g.resurrect(false);
+  setLand(1); const g = new Game(lcg(7)); g.s.ease = 'story'; g.begin(); g.s.land = 1; setLand(1); g.s.riding = 1; g.s.back = { x: g.s.x, y: g.s.y }; g.s.hero.hp = 0; g.checkDeath(); g.resurrect(false);
   assert.equal(g.s.parked[1]?.land, 1); assert.equal(g.s.land, 0); assert.equal(g.s.riding, 0); setLand(0);
 });

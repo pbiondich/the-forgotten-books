@@ -83,7 +83,7 @@ const STRANGER = [0, 15, 25, 26, 35];
 /** What the Realm of Sorcerers puts in place of Landor's creature; 0 leaves it as it is. */
 const PICK_FAR = [0, 32, 0, 31, 0, 31, 32, 33, 0, 0, 0, 34, 0, 0, 35, 0, 36, 0, 37, 0, 35, 0, 38, 0, 39, 40, 0, 38, 39, 0, 41, 0, 42, 0, 0];
 export function encounterChance(terrain: number, land = 0): number {
-  return land ? CHANCE[terrain] : CHANCE[terrain] - 4 - (terrain >= 3 ? 4 : 0); // Landor is gentler than the Realm
+  return CHANCE[terrain] - (land && terrain < 2 ? 0 : 4) - (terrain >= 3 ? 4 : 0); // the Realm is worse only on water and open field
 }
 export interface Encounter { monster: number; count: number; stranger: boolean }
 export function rollEncounter(r: Rand, h: Hero, terrain: number, land = 0): Encounter | null {
@@ -112,17 +112,18 @@ export function monsterAttack(r: Rand, m: number, h: Hero): number {
   return Math.max(1, div(d, (h.armor + 2) * h.stamina));
 }
 export function playerHitChance(m: number, h: Hero): number {
-  if (M.weak[m] === h.weapon) return 102;
+  if (M.weak[m] === h.weapon) return 100;
   const d = div(M.dex[m], h.agility);
   return d > 110 ? 25 : Math.max(25, div((110 - d) * (100 + 5 * h.weapon), 125));
 }
-export function playerAttack(r: Rand, m: number, h: Hero): number {
+/** `far` is 1 in the Realm of Sorcerers, whose creatures shrug off more of a blow. */
+export function playerAttack(r: Rand, m: number, h: Hero, far = 0): number {
   if (rnd(r) >= playerHitChance(m, h)) return 0;
   if (M.weak[m] !== 50) {
     return M.weak[m] === h.weapon ? h.strength + 5 + (r() & 31) : 3 + (r() & 3) + (h.weapon >> 1);
   }
   const base = (h.strength - (h.weapon === 0 ? 5 : 0)) * (div(h.weapon, 3) + 2);
-  return div(base, 2 + (r() & 3)) + 1;
+  return div(base, 2 + (r() & 3) + 2 * far) + 1;
 }
 /** The original checks every creature in the group; any one can cut you off. */
 export function tryFlee(r: Rand, h: Hero, alive: number): boolean {
@@ -144,9 +145,9 @@ export const timeSap = (r: Rand) => ((r() & 255) < 2 ? { backfire: true, turns: 
 
 // ---- fighting in town -----------------------------------------------------
 export const weaponRange = (weapon: number) => (weapon === 11 || weapon === 13 ? 6 : weapon === 9 ? 2 : 1);
-export const townHitChance = (h: Hero) => Math.min(102, div(h.agility * (100 + 5 * (h.weapon + 1)), 38));
-export function townAttack(r: Rand, h: Hero, distance: number): number {
-  if (rnd(r) >= townHitChance(h)) return 0;
+export const townHitChance = (h: Hero, land = 0) => Math.min(102, div(h.agility * (100 + 5 * (h.weapon + 1)), 38 + land));
+export function townAttack(r: Rand, h: Hero, distance: number, land = 0): number {
+  if (rnd(r) >= townHitChance(h, land)) return 0;
   let roll = r() & 127; while (roll >= h.strength) roll = r() & 127;
   return div(((roll + 1) * ((h.weapon + 2) >> 1) + 1) >> 1, Math.max(1, distance)) + 1;
 }
@@ -251,16 +252,16 @@ export function blackjackPay(cards: number[], dealer: number[], split = false): 
 const SQ_OK = [0, 0, 0, 1, 0, 1, 0, 1, 1, 0, 1, 0, 1, 0, 1, 1, 0, 0, 1, 1, 1, 1, 0, 0, 0, 1, 1, 1, 1, 0, 0, 0, 1, 1, 0, 1, 0, 1, 0, 1, 1, 0, 1, 0, 1, 0, 0, 0, 0, 0, 0, 1, 1, 1, 1, 0, 0, 0, 1, 1, 1, 1, 0, 0];
 const SQ_TO = [14, 15, 9, 0, 11, 1, 13, 3, 5, 2, 7, 4, 8, 6, 10, 12, 1, 0, 3, 4, 5, 6, 2, 8, 7, 10, 11, 12, 13, 9, 15, 14, 3, 5, 9, 7, 11, 8, 13, 10, 12, 2, 14, 4, 15, 6, 0, 1, 1, 0, 6, 2, 3, 4, 5, 8, 7, 13, 9, 10, 11, 12, 15, 14];
 export const squareNeighbours = (s: number) => [0, 1, 2, 3].filter((d) => SQ_OK[d * 16 + s]).map((d) => SQ_TO[d * 16 + s]);
-/** The ball's walk across the board; the last square is where it lands. */
+/** The most the original's houses take on one bet. */
+export const MAX_BET = 1000;
+/** The ball's walk across the board; the last square is where it lands. About half the time it slips on to a square beside the next one, a diagonal. */
 export function rollBall(r: Rand): number[] {
   const path = [[3, 4, 5, 7, 8, 10, 11, 12][r() & 7]];
-  let steps = 10 + (r() & 7);
-  while (steps-- > 0) {
-    const at = path[path.length - 1], prev = path[path.length - 2] ?? -1;
-    let next = squareNeighbours(at);
-    if (r() & 7) next = next.filter((n) => n !== prev); // it seldom doubles straight back
-    if (!next.length) next = squareNeighbours(at);
-    path.push(next[r() % next.length]);
+  for (let steps = 10 + (r() & 7); steps > 0; ) {
+    const at = path[path.length - 1], prev = path[path.length - 2] ?? -1, way = (r() & 3) * 16; let to = SQ_TO[way + at];
+    if (!SQ_OK[way + at] || to === at || (to === prev && r() & 7)) continue; // it seldom doubles straight back
+    const roll = r(); if (roll & 1) { const k = (way + (roll & 32) + 16 + to) & 63; if (SQ_OK[k] && SQ_TO[k] !== at && SQ_TO[k] !== prev) to = SQ_TO[k]; }
+    path.push(to); steps--;
   }
   return path;
 }

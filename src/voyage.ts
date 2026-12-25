@@ -5,7 +5,8 @@ const LONG = 7600, FAR = 30, smooth = (q: number) => q * q * (3 - 2 * q), hold =
 export class Voyage {
   /** Whether the middle is past, and the other land lies ahead. */
   over = false; private from: number; readonly dx: number; readonly dy: number;
-  constructor(dx: number, dy: number, now: number) { this.dx = dx; this.dy = dy; this.from = now; }
+  /** `done` is how much of it to leave out, when the boat has been stopped on the way. */
+  constructor(dx: number, dy: number, now: number, done = 0) { this.dx = dx; this.dy = dy; this.from = now - LONG * done; }
   /** How much of it is done, 0 to 1. */
   at(now: number) { return hold((now - this.from) / LONG); }
   /** Squares off the edge of the map, the way you are heading: less than nothing once you are coming in. */

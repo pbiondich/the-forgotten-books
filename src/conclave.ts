@@ -2,24 +2,18 @@
 // Nobody ever beats Mantor. You reach the circle, read Destruct from the Book of Magic, and lose 120 hit points for it.
 import * as R from './rules.ts';
 import * as Q from './story.ts';
-import { DIRS, type Game, type Person } from './game.ts';
+import { DIRS, reach, type Game, type Person } from './game.ts';
 import { scent, type Choice, type Here, type PlaceRules } from './places.ts';
 import { setLand } from './world.ts';
-import { part, terms } from './ease.ts';
+import { terms } from './ease.ts';
 
 const CIRCLE = [34, 9, 41, 17] as const, CALL = [23, 28] as const, WOKEN = { x: 28, y1: 7, y2: 10 };
 const flags = (g: Game) => (g.s.town!.flags ??= {});
 export const inCircle = (g: Game) => g.s.x >= CIRCLE[0] && g.s.x <= CIRCLE[2] && g.s.y >= CIRCLE[1] && g.s.y <= CIRCLE[3];
 /** Hit points a spell costs when it is read from the Book of Magic. */
 const PRICE = { missile: 35, fireball: 70, destruct: 120 };
-/** INVENTED, in the Story setting: his demons strike like the worst things in the Dungeon of Despair, and his Mind Zap falls less often (`zap` in ease.ts).
- *  In the original they hit no harder than the Realm's guards, but the Mind Zap falls on every turn: about 5,700 hit points between the gate and the circle. */
-const FURY = 3200;
-const hard = (g: Game) => !terms(g.s).meal;
-const blow = (g: Game, p: Person) => (hard(g) ? R.guardAttack(g.r, g.s.hero, 211) : part(R.beastAttack(g.r, g.s.hero, p.cast === 'demon' ? FURY : FURY * 1.4), fury(g)));
-
-/** INVENTED: the share of a blow that lands. In the Story setting each fall takes a third off, down to a fifth. */
-const fury = (g: Game) => terms(g.s).blow * (terms(g.s).meal ? Math.max(0.2, 0.65 ** (g.s.falls ?? 0)) : 1);
+// His demons hit no harder than the Realm's guards. The toll is his Mind Zap, which falls on every turn: about 5,700 hit points between the
+// gate and the circle. INVENTED: on the Gentler setting it falls on every third (`zap` in ease.ts), so the road costs less but is still a toll.
 const strong = (hp: number) => ({ hp, max: hp });
 function wake(g: Game) {
   const f = flags(g); if (f.awake) return; f.awake = 1; for (const p of g.s.town!.people) p.still = false;
@@ -57,19 +51,19 @@ export const conclave: PlaceRules = {
     const s = g.s, f = flags(g); if (s.x === WOKEN.x && s.y >= WOKEN.y1 && s.y <= WOKEN.y2 && !f.awake) { wake(g); return true; }
     if (s.x === CALL[0] && s.y === CALL[1] && !f.morle) { f.morle = 1; if (s.falls) return false; g.events.push({ e: 'scene', who: 'morle', title: 'Morle the Magician', text: 'Behind the bars of light an old man in blue struggles to his feet.\nQuickly! In moments the evil book will be born!' }); return true; }
     if (inCircle(g) && !f.inside) { f.inside = 1; g.say('You are inside the circle. Read Destruct from the Book of Magic!', 'gold'); return true; }
-    return s.town!.people.some((p) => p.cast === 'demon' && Math.abs(p.x - s.x) + Math.abs(p.y - s.y) === 1);
+    return s.town!.people.some((p) => p.cast === 'demon' && reach(s, p, true));
   },
   turn(g) {
     const s = g.s, t = s.town!, f = flags(g); f.turns = (f.turns ?? 0) + 1; if (t.people.filter((p) => p.cast === 'sorcerer').length < 6) wake(g);
-    if (f.turns % terms(g.s).zap[f.awake ? 1 : 0] === 0) { const d = part(20 + (g.r() % 32), fury(g)); g.events.push({ e: 'zap' }); g.hurt(d); g.say(`Mantor's Mind Zap burns you for ${d}.`, 'bad'); if (g.checkDeath()) return true; }
-    const trail = scent(g, 22), far = (x: number, y: number) => trail.get(y * 256 + x) ?? 99;
+    if (f.turns % terms(g.s).zap === 0) { const d = 20 + (g.r() % 32); g.events.push({ e: 'zap' }); g.hurt(d); g.say(`Mantor's Mind Zap burns you for ${d}.`, 'bad'); if (g.checkDeath()) return true; }
+    const { swift } = terms(s), trail = scent(g, 22), far = (x: number, y: number) => trail.get(y * 256 + x) ?? 99;
     for (const p of [...t.people]) {
-      if (p.still) continue; const dx = s.x - p.x, dy = s.y - p.y, beside = () => Math.abs(s.x - p.x) + Math.abs(s.y - p.y) === 1, was = beside();
+      if (p.still) continue; const dx = s.x - p.x, dy = s.y - p.y, beside = () => reach(s, p, swift), was = beside();
       if (!was && Math.abs(dx) <= 13 && Math.abs(dy) <= 9 && !(p.cast !== 'demon' && f.turns % 2)) {
         const here = far(p.x, p.y), ways = DIRS.map(([i, j]) => [p.x + i, p.y + j]).filter(([x, y]) => far(x, y) < here && g.free(x, y)); if (ways.length) [p.x, p.y] = ways[g.r() % ways.length];
       }
-      if (beside() && (was || terms(s).swift)) {
-        const d = blow(g, p); if (d) { g.hurt(d, p.id); g.say(`${p.cast === 'mantor' ? 'Mantor' : p.cast === 'demon' ? 'A demon' : 'A sorcerer'} hits you for ${d}.`, 'bad'); if (g.checkDeath()) return true; } else g.events.push({ e: 'foeMiss', by: p.id });
+      if (beside() && (was || swift)) {
+        const d = R.guardAttack(g.r, s.hero, 211); if (d) { g.hurt(d, p.id); g.say(`${p.cast === 'mantor' ? 'Mantor' : p.cast === 'demon' ? 'A demon' : 'A sorcerer'} hits you for ${d}.`, 'bad'); if (g.checkDeath()) return true; } else g.events.push({ e: 'foeMiss', by: p.id });
       }
     }
     return true;
@@ -79,6 +73,6 @@ export const conclave: PlaceRules = {
     const doom: Choice = { label: 'Read Destruct', note: `${PRICE.destruct} HP`, main: inCircle(g), off: hp < PRICE.destruct, go: destruct }, on: Choice = { label: 'Make for the circle', walk: [36, 13], main: true };
     if (inCircle(g)) return { title: 'Inside the circle', text: 'The runes blaze under your feet and the Evil Book turns its own pages. The Book of Magic is open in your hands. Read Destruct, and end this.', choices: [doom, ...more], brave: true };
     if (f.awake) return { title: 'They have seen you', text: 'Mantor cannot be beaten by any weapon. Get inside the circle, and read Destruct.', choices: [on, ...more], brave: true };
-    return { title: 'The Conclave of Sorcerers', text: `Mantor's mind finds yours ${hard(g) ? 'at every step' : 'every few steps'}, wherever you stand, so do not linger. ${f.morle ? 'The book is almost born.' : 'Somewhere ahead they are writing a new Evil Book.'} The circle is at the far end of the road. Destruct must be read inside it.`, choices: [on, doom, ...more], brave: true };
+    return { title: 'The Conclave of Sorcerers', text: `Mantor's mind finds yours ${terms(g.s).zap === 1 ? 'at every step' : 'every few steps'}, wherever you stand, so do not linger. ${f.morle ? 'The book is almost born.' : 'Somewhere ahead they are writing a new Evil Book.'} The circle is at the far end of the road. Destruct must be read inside it.`, choices: [on, doom, ...more], brave: true };
   },
 };

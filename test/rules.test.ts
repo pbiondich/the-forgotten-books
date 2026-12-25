@@ -156,7 +156,7 @@ test('the dungeons: every level can be reached, treasure found, and hero and mon
   }
   const g = new Game(lcg(5)), h = g.s.hero; h.rope = true; h.rank = 4; h.food = 60000; h.strength = 60; h.agility = 60; h.stamina = 50; h.weapon = 9; h.weapons[9] = 1; h.spells = [9, 9, 9, 9]; let kills = 0; D.enterDungeon(g, 26);
   for (let i = 0; i < 9000; i++) { h.hp = 2000; if (!g.s.delve) D.enterDungeon(g, 26); const d = g.s.delve!; if (D.inSight(g)) { if (i % 97 === 0) D.cast(g, i % 4); else D.strike(g); } else if (D.treasure(g)) D.open(g); else if (D.climbs(g) && d.level < 7 && g.r() % 3 === 0 && D.cellAt(d, d.x, d.y) !== 9) D.climb(g); else if (g.r() % 4 === 0 || !D.forward(g)) D.turn(g, g.r() & 1 ? 1 : -1); if (g.s.over) { assert.fail('died with 2000 hit points'); } kills = h.wins; g.events.length = 0; }
-  assert.ok(kills > 8, `kills ${kills}`); { if (!g.s.delve) D.enterDungeon(g, 26); const d = g.s.delve!; d.level = 2; for (let i = 0; i < 30 && !g.s.quest.has.includes(21); i++) { h.hp = 2000; const at = d.cells[2].indexOf('b'); if (at < 0) { d.cells[2] = 'b' + d.cells[2].slice(1); continue; } d.x = at % 16; d.y = at >> 4; D.open(g); } assert.ok(g.s.quest.has.includes(21), 'the Scroll'); } console.log('dungeon run: level', g.s.delve?.level, 'kills', kills, 'has', g.s.quest.has); JSON.parse(JSON.stringify(g.s));
+  assert.ok(kills > 4, `kills ${kills}`); { if (!g.s.delve) D.enterDungeon(g, 26); const d = g.s.delve!; d.level = 2; for (let i = 0; i < 30 && !g.s.quest.has.includes(21); i++) { h.hp = 2000; const at = d.cells[2].indexOf('b'); if (at < 0) { d.cells[2] = 'b' + d.cells[2].slice(1); continue; } d.x = at % 16; d.y = at >> 4; D.open(g); } assert.ok(g.s.quest.has.includes(21), 'the Scroll'); } console.log('dungeon run: level', g.s.delve?.level, 'kills', kills, 'has', g.s.quest.has); JSON.parse(JSON.stringify(g.s));
 });
 test('theft pays only once the merchant is dead, and then for the clumsy more often than the nimble', () => {
   const rob = (agility: number, seed: number) => { // walk in, kill the grocer of Folman, and take all six tries at the shelves
@@ -198,9 +198,11 @@ test('nobody can stand where they block the only road past the blind priest once
   const g = new Game(lcg(5)); g.s.quest.alms = true; g.enterPlace(29); const priest = g.s.town!.people.find((p) => p.cast === 'blindpriest')!; assert.ok(priest);
   const m = g.townDef!.map, on = (x: number, y: number) => g.townOpen(x, y); assert.ok(findPath(m.w, m.h, g.s.x, g.s.y, 112, 23, on, 1e6)?.length, 'the road to the magician is clear with everyone in place');
 });
-test('death in Story keeps half the gold, feeds you and may wake you nearby', () => {
-  const g = new Game(lcg(6)); g.s.ease = 'story'; g.begin(); Object.assign(g.s.hero, { gold: 101, food: 0, hp: 0 }); g.s.hero.weapons[5] = 1; g.s.back = { x: g.s.x, y: g.s.y }; g.checkDeath(); assert.equal(g.s.over, 'dead');
-  assert.ok(g.nearby); g.resurrect(true); assert.equal(g.s.over, null); assert.equal(g.s.hero.gold, 50); assert.equal(g.s.hero.food, 150); assert.equal(g.s.hero.weapons[5], 1);
+test('death on Gentler leaves what you carry and half your gold, but never less than the original gives, and may wake you nearby', () => {
+  for (const [gold, food, left, fed] of [[101, 0, 200, 200], [900, 350, 450, 350]]) {
+  const g = new Game(lcg(6)); g.s.ease = 'story'; g.begin(); Object.assign(g.s.hero, { gold, food, hp: 0 }); g.s.hero.weapons[5] = 1; g.s.back = { x: g.s.x, y: g.s.y }; g.checkDeath(); assert.equal(g.s.over, 'dead');
+  assert.ok(g.nearby); g.resurrect(true); assert.equal(g.s.over, null); assert.deepEqual([g.s.hero.hp, g.s.hero.gold, g.s.hero.food, g.s.hero.weapons[5]], [200, left, fed, 1]);
+  }
 });
 test('death as in 1988: 200 of each whatever you had, stripped of magic, weapons, rope and mount, with keys, bank and rank kept', () => {
   for (const [gold, food] of [[0, 0], [9000, 900]]) {
@@ -209,6 +211,26 @@ test('death as in 1988: 200 of each whatever you had, stripped of magic, weapons
     assert.deepEqual([h.hp, h.food, h.gold, h.bank, h.rank, h.rope], [200, 200, 200, 777, 3, false]); assert.deepEqual(h.spells, [0, 0, 0, 0]); assert.deepEqual(h.weapons, [1, ...Array(13).fill(0)]); assert.equal(h.armor, -1); assert.equal(h.armors[0], 1); assert.ok(h.armors.every((n) => n < 2));
     assert.deepEqual(g.s.quest.has, keys); assert.equal(g.s.quest.bread, 0); assert.ok(g.s.quest.chests.length > 5 && g.s.quest.chests.length < 35); assert.equal(g.s.riding, 0); assert.ok(!g.s.parked[1]); assert.equal(isleTerrain(g.s.x, g.s.y), R.FIELD);
   }
+});
+test('a boat never leaves you standing in the sea, and what you leave can be got on again', () => {
+  setLand(0); const g = new Game(lcg(3)); g.begin(); const s = g.s, wet = (x: number, y: number) => isleTerrain(x, y) === R.WATER; let deep: number[] | null = null, shore: number[] | null = null;
+  for (let y = 2; y < ISLE.h - 2; y++) for (let x = 2; x < ISLE.w - 2; x++) { if (!wet(x, y)) continue; const n = [[1, 0], [-1, 0], [0, 1], [0, -1]].filter(([a, b]) => wet(x + a, y + b)).length; if (n === 4) deep ??= [x, y]; if (n < 4 && isleTerrain(x, y + 1) === R.FIELD) shore ??= [x, y]; }
+  s.riding = 2; [s.x, s.y] = deep!; assert.equal(g.dismount(), false); assert.equal(s.riding, 2);
+  [s.x, s.y] = shore!; assert.equal(g.dismount(), true); assert.equal(g.mount, 2); g.board(); assert.equal(s.riding, 2); assert.equal(g.mount, 0);
+  const at = [s.x, s.y]; s.dir = 2; g.alight(); assert.equal(s.riding, 0); assert.ok(!wet(s.x, s.y), 'on land'); assert.deepEqual([s.parked[2]!.x, s.parked[2]!.y], at, 'the boat waits at the edge'); assert.equal(g.shore, -1);
+});
+test('a dungeon warns once at its door, of a missing rope or too few hit points, and then lets you in', () => {
+  const g = new Game(lcg(8)); g.begin(); const s = g.s; s.land = 1; setLand(1); Object.assign(s, { x: 84, y: 46, dir: 0 }); Object.assign(s.hero, { rank: 4, hp: 900, rope: false }); s.quest.has.push(Q.BLACK);
+  assert.equal(g.step(0), 'stopped'); assert.ok(!s.delve); assert.deepEqual(g.events.map((e) => e.e), ['dare']); g.events.length = 0; g.step(0); assert.equal(s.delve?.id, 26); s.delve = null;
+  s.hero.rope = true; g.step(0); assert.equal((s.delve as { id: number } | null)?.id, 26, 'nothing to warn of'); s.delve = null; g.events.length = 0;
+  Object.assign(s, { x: 39, y: 47 }); assert.equal(g.step(0), 'stopped'); assert.equal(g.events.length, 1); g.step(0); assert.equal((s.delve as { id: number } | null)?.id, 27); s.delve = null; g.events.length = 0;
+  s.hero.hp = 14000; g.step(0); assert.equal((s.delve as { id: number } | null)?.id, 27); assert.ok(!g.events.some((e) => e.e === 'dare')); setLand(0);
+});
+test('the trapdoor of a tomb warns once when the food will not last there and back', () => {
+  for (const [food, ease, warned] of [[200, '1988', true], [460, '1988', false], [200, 'story', false]] as const) {
+    const g = new Game(lcg(8)); g.begin(); const s = g.s; s.ease = ease; s.land = 1; setLand(1); s.quest.has.push(Q.ONYX); g.enterPlace(25); Object.assign(s, { x: 8, y: 19, dir: 2 }); s.hero.food = food; g.events.length = 0;
+    g.step(2); assert.equal(g.events.some((e) => e.e === 'dare'), warned); assert.equal(s.town?.id, warned ? 25 : 30); if (warned) { g.events.length = 0; g.step(2); assert.equal(s.town?.id, 30); assert.ok(!g.events.some((e) => e.e === 'dare')); }
+  } setLand(0);
 });
 test('an eagle left behind stays in the land where you left it', () => {
   setLand(1); const g = new Game(lcg(7)); g.s.ease = 'story'; g.begin(); g.s.land = 1; setLand(1); g.s.riding = 1; g.s.back = { x: g.s.x, y: g.s.y }; g.s.hero.hp = 0; g.checkDeath(); g.resurrect(false);

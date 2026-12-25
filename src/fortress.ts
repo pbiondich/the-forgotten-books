@@ -12,11 +12,11 @@ const flags = (g: Game) => (g.s.town!.flags ??= {});
 const tidy = (t: string) => t.trim();
 const at = (x: number, y: number) => y * 100 + x;
 
-/** What King Kelfar gives for a yes. INVENTED: he also calls off his guards, whom you have probably roused by now. */
+/** What King Kelfar gives for a yes. INVENTED, on the Gentler setting: he also calls off his guards, whom you have probably roused by now. */
 function swear(g: Game) {
   const s = g.s, q = s.quest, h = s.hero; if (Q.holds(q, Q.OPAL)) return;
   Q.loses(q, Q.SAPPHIRE, Q.RUBY, Q.AGATE); Q.gives(q, Q.OPAL); g.earn(5000); Q.gain(h, { stamina: 5 }); g.events.push({ e: 'prize' }, { e: 'scene', who: 'kelfar', title: 'King Kelfar', text: tidy(W[7]) });
-  g.say('King Kelfar gives you the Opal Key and 5000 gold. Stamina +5.', 'gold'); if (s.town!.hostile) { s.town!.hostile = false; g.say('The king lifts a hand, and his guards put up their swords.', 'good'); }
+  g.say('King Kelfar gives you the Opal Key and 5000 gold. Stamina +5.', 'gold'); if (s.town!.hostile && terms(s).soft) { s.town!.hostile = false; g.say('The king lifts a hand, and his guards put up their swords.', 'good'); }
 }
 export const fortress: PlaceRules = {
   guards: { hp: (r) => 60 + (r() & 15), extra: 211 }, alarm: 'A horn sounds from the walls. The guards of the fortress come for you!',
@@ -34,7 +34,7 @@ export const fortress: PlaceRules = {
     if (rich) { // whichever of the two you open first holds the Sapphire Key, and the other the Ruby
       const key = Q.holds(q, Q.OPAL) ? null : !Q.holds(q, Q.SAPPHIRE) ? Q.SAPPHIRE : !Q.holds(q, Q.RUBY) ? Q.RUBY : null;
       if (key === null) g.say('Empty!', 'dim'); else { Q.gives(q, key); g.events.push({ e: 'prize' }); g.say(`You find the ${Q.ITEMS[key].name}!`, 'gold'); }
-    } else { const n = (g.r() & 63) + 15 + (g.r() & 1) * 5, gold = Math.round((n - (n >> 2)) * terms(g.s).chests); g.earn(gold); g.say(`You find ${gold} gold.`, 'gold'); }
+    } else { const n = (g.r() & 63) + 15 + (g.r() & 1) * 5, gold = n - (n >> 2); g.earn(gold); g.say(`You find ${gold} gold.`, 'gold'); }
     g.alarm(); g.townTurn();
   },
   step(g) {

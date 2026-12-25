@@ -133,7 +133,7 @@ function herald(from: number | undefined, crossed: boolean) {
 /** What the 3D fight shows for itself. */
 const PLAYED = new Set(['hitFoe', 'missFoe', 'spellFoe', 'aura', 'hurt', 'foeMiss', 'win', 'mend', 'fizzle', 'backfire']);
 let stage: Spectacle | null = null, stale = false, brawl: Skirmish | null = null;
-let voyage: Voyage | null = null; // between the two lands
+let voyage: Voyage | null = null; // between the two lands; `game.s.sea` says how far out a boat lies that was stopped on the way
 const siege = new Siege(), usurper = () => (game.s.town?.id === SEACREST ? game.s.town.people.find((p) => p.cast === 'mantor') : undefined); // Mantor, while he holds Seacrest
 const scrap = () => (brawl ??= new Skirmish(solid()!.fx, (x, z) => solid()?.floor(x, z) ?? 0, calm, (g) => show().radiance(g, 1.1, [1.3, 1.15, 0.45])));
 const show = () => { if (!stage) { stage = new Spectacle(solid()!.fx, calm); stage.cue = cue; stage.landed = () => { stale = true; }; } stage.pace = climate.sky.fights ?? 'full'; return stage; };
@@ -150,6 +150,7 @@ function react(e: Game['events'][number]) {
   if (lit()) dazzle(e, now);
   if (e.e === 'banish' && solid()) { const w = solid()!; siege.vanish(w.fx, (x, z) => w.floor(x, z), e, calm); }
   if (e.e === 'wonder') { pale = e.what === 'passage'; if (solid()) { const w = solid()!; wonder(w.fx, (x, z) => w.floor(x, z), e.what, e, calm); } }
+  if (e.e === 'dare') { stop(); ask(e.text, 'Go down all the same', () => act(() => { game.step(game.s.dir); })); }
   if (e.e === 'finale') ending();
   if (e.e === 'rank' && e.to) risen = { to: e.to, gains: e.gains ?? '' };
   if (e.e === 'zap') { zapped = performance.now(); sound.fx('spark'); }
@@ -181,7 +182,7 @@ function draw() {
   document.body.dataset.panel = quiet && !peek ? 'quiet' : 'busy'; document.body.dataset.fight = String(!!s.fight || !!(fading && stage?.fight)); $('deeds').replaceChildren(...deeds());
   if (!stage?.fight || stale || !stage.busy) $('log').replaceChildren(...s.log.slice(-30).reverse().map((l, i) => h('p', { cls: `${l.tone} ${i > 4 ? 'old' : ''}` }, l.t + (l.n > 1 ? ` (×${l.n})` : '')))); freshen();
   const names = ['Open water', 'Field', 'Forest', 'Swamp', 'Mountains', 'Town'];
-  $('place').replaceChildren(s.fight ? '' : voyage ? 'Open sea' : s.town ? game.townDef!.name : LANDS[s.land].name, h('small', {}, s.fight || voyage ? '' : s.town ? (s.town.hostile ? (s.town.id === 31 ? 'Mantor knows you are here' : 'The guards are after you') : game.shop?.name ?? (game.room ? ROOM[game.room] : '')) : names[isleTerrain(s.x, s.y)] + (lit() ? `, ${climate.name}` : '') + (s.riding ? `, ${s.riding === 2 ? 'aboard the' : 'riding the'} ${R.TRANSPORTS[s.riding].toLowerCase()}` : '')));
+  $('place').replaceChildren(s.fight ? '' : voyage || s.sea ? 'Open sea' : s.town ? game.townDef!.name : LANDS[s.land].name, h('small', {}, s.fight || voyage || s.sea ? '' : s.town ? (s.town.hostile ? (s.town.id === 31 ? 'Mantor knows you are here' : 'The guards are after you') : game.shop?.name ?? (game.room ? ROOM[game.room] : '')) : names[isleTerrain(s.x, s.y)] + (lit() ? `, ${climate.name}` : '') + (s.riding ? `, ${s.riding === 2 ? 'aboard the' : 'riding the'} ${R.TRANSPORTS[s.riding].toLowerCase()}` : '')));
   if (s.delve && !s.fight) { const [n, m] = den.place(); $('place').replaceChildren(n, h('small', {}, m)); }
   if (!s.fight && !s.over) { const p = button(game.goal.title, () => { peek = !peek; draw(); }, { k: 'peek', cls: 'pill' }); p.prepend(icon('quest')); $('place').append(p); }
   if (visiting && !s.fight) { const p = button('Back to my own game', goHome, { k: 'home', cls: 'pill home' }); p.prepend(icon('visit')); $('place').append(p); }
@@ -202,7 +203,7 @@ function deeds(): Node[] {
     out.push(...[0, 1, 3].filter((i) => s.hero.spells[i] && (s.town!.hostile || i === 3 || (hall() && game.targets(6).length))).map((i) => button(R.SPELLS[i], () => act(() => game.cast(i)), { note: String(s.hero.spells[i]) })));
     out.push(button('Wait', () => act(() => game.wait()), { key: 'Space' }));
   } else if (game.horizon) out.push(button(`${s.riding === 2 ? 'Sail' : 'Fly'} on`, sail, { key: 'O', cls: 'main', k: 'sail' }));
-  if (!s.town && s.riding) out.push(button('Dismount', () => act(() => game.dismount()), { key: 'E' }));
+  const ride = game.mount ? (game.mount === 2 ? 'Board' : 'Mount') : s.town || !s.riding || s.sea ? '' : s.riding === 2 ? (game.shore < 0 ? '' : 'Step ashore') : 'Dismount'; if (ride) out.push(button(ride, () => act(() => game.alight()), { key: 'E' }));
   if (journey && !s.town && !path.length) { const p = journey; out.push(button(`On to ${p.name}`, () => travel(p), { key: 'J', cls: out.length ? '' : 'main', k: 'onward' })); }
   out.push(standing());
   return out;
@@ -222,11 +223,11 @@ function strike() {
 /** Open or take what stands in front of you. */
 function reach() { const a = game.ahead; if (!a) return; const go = () => act(() => game.take()); if (!a.ask || game.s.town!.hostile) go(); else ask(a.ask.text, a.ask.yes, go); }
 /** Out over the edge of the map, to the other land. */
-function sail() { if (!game.horizon) return; const s = game.s, to = LANDS[1 - s.land].name.replace('The', 'the'); ask(`${s.riding === 2 ? 'Sail' : 'Fly'} on over open sea to ${to}? It is a long way, and takes ${s.riding === 2 ? 15 : 3} food.`, s.riding === 2 ? 'Sail on' : 'Fly on', setOut); }
+function sail() { if (!game.horizon) return; if (asking) { const a = asking; asking = null; a.go(); return; } /* pressed again: yes */ const s = game.s, to = LANDS[1 - s.land].name.replace('The', 'the'); if (s.sea) { setOut(); return; } ask(`${s.riding === 2 ? 'Sail' : 'Fly'} on over open sea to ${to}? It is a long way, and takes ${s.riding === 2 ? 15 : 3} food.${s.riding === 2 && !terms(s).soft ? ' A boat is a small thing to whatever lives out there.' : ''}`, s.riding === 2 ? 'Sail on' : 'Fly on', setOut); }
 /** Out over the edge of the map. The rules settle it in one go, half way across, while the picture is of the open sea. */
 function setOut() {
-  const s = game.s; if (calm || !lit()) { act(() => game.crossSea()); return; } stop(); held = -1; const [dx, dy] = DIRS[s.dir]; voyage = new Voyage(dx, dy, performance.now());
-  placard('Open sea', `${s.land ? 'The Realm' : 'Landor'} sinks away behind you`, 2800, calm); draw();
+  const s = game.s; if (calm || !lit()) { act(() => game.crossSea()); return; } stop(); held = -1; const [dx, dy] = DIRS[s.dir]; voyage = new Voyage(dx, dy, performance.now(), s.sea ? 0.36 : 0);
+  if (!s.sea) placard('Open sea', `${s.land ? 'The Realm' : 'Landor'} sinks away behind you`, 2800, calm); draw();
 }
 function underway(now: number, v: Voyage) {
   if (!v.over && v.at(now) >= 0.5) { const was = game.s.land; v.over = true; act(() => game.crossSea()); curtain = -9999; if (game.s.land === was) { voyage = null; climate.turn = 0; draw(); return 0; } }
@@ -287,7 +288,7 @@ function mapPanel(): Kid[] {
 }
 /** What to do next. */
 function journal(): Node[] { const g = game.goal; return [h('h2', {}, g.title), h('p', {}, g.text), h('div', { cls: 'row' }, button('Read your journal', () => openMenu('journal'), { key: 'Q', k: 'journal' }))]; }
-const portrait = (f: number, name: string) => h('div', { cls: drawn() ? 'face drawn' : 'face', style: drawn() ? `background-position:-${f * 108}px 0` : `background-position:-${(f % 5) * 85.5}px -${f >= 5 ? 73 : 0}px`, role: 'img', 'aria-label': name });
+const portrait = (f: number, name: string) => h('div', { cls: drawn() ? 'face drawn' : 'face', style: drawn() ? `background-position:${f * 20}% 0` : `background-position:${(f % 5) * 24.89}% ${f >= 5 ? 100 : 0}%`, role: 'img', 'aria-label': name });
 /** The old wizard in blue and Elfron have no portraits of their own, so show their figures close up. */
 function sage(name: string, t = 82, who?: Who) {
   if (!drawn() && (who === undefined || who === 'morle' || t === 255)) return portrait(t === 82 ? 4 : 2, name);
@@ -329,7 +330,7 @@ function shopPanel(q: Shop): Kid[] {
   if (s.town!.hostile) return [head('"Get out! Guards!"'), h('div', { cls: 'row' }, button('Run for the gate', walkOut, { cls: 'main' }))];
   return [head('"Which table will it be?"'), h('div', { cls: 'stack tables' }, ...GAMES.map((n, i) => (q.games! >> i & 1 ? button(h('span', {}, n, h('small', {}, TEASE[i])), () => sitDown(q, i), { k: 'table' + i, cls: q.games! & ((1 << i) - 1) ? '' : 'main' }) : null))), ...away()];
 }
-function blowsOf(w: number): [number, number] { const b = (game.s.hero.strength - (w ? 0 : 5)) * (Math.trunc(w / 3) + 2), k = terms(game.s).force, far = 2 * terms(game.s).far * game.s.land; return [Math.round((Math.trunc(b / (5 + far)) + 1) * k), Math.round((Math.trunc(b / (2 + far)) + 1) * k)]; }
+function blowsOf(w: number): [number, number] { const b = (game.s.hero.strength - (w ? 0 : 5)) * (Math.trunc(w / 3) + 2), k = terms(game.s).force, far = 2 * game.s.land; return [Math.round((Math.trunc(b / (5 + far)) + 1) * k), Math.round((Math.trunc(b / (2 + far)) + 1) * k)]; }
 const blows = (w: number) => blowsOf(w).join(' to ');
 const softer = (a: number) => Math.round((1 - (game.s.hero.armor + 2) / (a + 2)) * 100);
 
@@ -412,18 +413,20 @@ function sitDown(q: Shop, i: number) { sound.fx('open'); parlour.show(q.name, q.
 const painting = $('cover').querySelector('picture')!;
 /** What a new game will be played on, and what each choice means. */
 let hardness: Ease = '1988';
-const HARD: [Ease, string][] = [['1988', 'As in 1988'], ['story', 'Gentler']], EASE: Record<Ease, string> = { 1988: 'The original\'s own numbers. You start poor, and death takes nearly all you carry.', story: 'The same story with softer blows, richer finds, and meals and inns that heal.' };
+const HARD: [Ease, string][] = [['1988', 'As in 1988'], ['story', 'Gentler']], EASE: Record<Ease, string> = { 1988: 'The original\'s own numbers. You start poor, fights are long, and death takes your gear, your magic and all but 200 gold.', story: 'The same story and the same prices. Fights take half as long, guards are slower to see you, and death leaves you your gear and half your gold.' };
 function hardOrSoft(): Kid[] {
   const say = h('p', { cls: 'fine', 'aria-live': 'polite' }, EASE[hardness]), all = HARD.map(([v, n]) => button(n, () => { hardness = v; say.textContent = EASE[v]; all.forEach((b, i) => b.setAttribute('aria-pressed', String(HARD[i][0] === v))); }, { pressed: v === hardness, k: 'hard' + v }));
   return [h('div', { cls: 'row', role: 'group', 'aria-label': 'How hard the game is' }, ...all), say];
 }
+/** What the Gentler death would take of the gold you have. */
+const toll = () => { const g = game.s.hero.gold; return Math.max(0, g - Math.max(200, g >> 1)); };
 function cover() {
   const c = $('cover'); if (covered === 'menu' || covered === 'casino') return; c.hidden = !covered; if (!covered) { c.dataset.on = ''; return; } const now = covered + naming; if (c.dataset.on === now) return; c.dataset.on = now; c.className = covered;
   if (covered === 'title') { const call = h('input', { type: 'text', id: 'heroname', maxlength: 14, value: 'Hero', autocomplete: 'off', spellcheck: 'false', 'aria-label': 'Your name' }) as HTMLInputElement, go = () => begin(null, null, call.value.trim());
     c.replaceChildren(painting, titleSpeaker, naming ? h('form', { cls: 'sheet name' }, h('label', { for: 'heroname' }, 'What are you called?'), call, ...hardOrSoft(), h('div', { cls: 'row' }, button('Begin', go, { cls: 'main' }), button('Back', () => { naming = false; draw(); })), saved ? h('p', { cls: 'fine' }, 'The game you were playing is kept under Saved games.') : null)
       : h('div', { cls: 'sheet' }, h('div', { cls: 'row' }, saved ? button('Continue', () => begin(saved), { cls: 'main', note: `${saved.hero.name}, day ${saved.hero.day}` }) : null, button('New game', () => { naming = true; draw(); }, { cls: saved ? '' : 'main' })), h('div', { cls: 'row lesser' }, button('Saved games', () => openMenu('saves')), button('Settings', () => openMenu('settings')))));
     c.querySelector('form')?.addEventListener('submit', (e) => { e.preventDefault(); go(); }); if (naming) { if (handsNow() === 'keys') { call.focus(); call.select(); return; } } }
-  if (covered === 'dead') c.replaceChildren(h('div', { cls: 'sheet' }, bust('mesron'), h('h2', {}, 'You have died'), h('p', {}, (game.second ? 'You can take the last road again, with all you brought to it. Or ' : '') + `Mesron can call you back from the winds of time. ${easeOf(game.s) === '1988' ? 'You will have 200 hit points, food and gold, but no magic, one dagger, and little of your armour. Your keys and your gold in the bank are safe.' : 'Half the gold you carried will not come with you. Gold in the bank is safe.'}`), game.second ? button('Try again from the edge of the Conclave', () => { covered = null; act(() => game.retry()); snap(); $('view').focus(); }, { cls: 'main' }) : null, game.nearby && !game.second ? button('Wake outside the last gate', () => { covered = null; act(() => game.resurrect(true)); snap(); $('view').focus(); }, { cls: 'main' }) : null, button(easeOf(game.s) === '1988' ? 'Return to Landor' : 'Return to Folman, in Landor', () => { covered = null; act(() => game.resurrect()); snap(); $('view').focus(); }, { cls: game.nearby || game.second ? '' : 'main' }), SLOTS.some((k) => kept_(k)) ? button('Load a saved game', () => openMenu('saves')) : null));
+  if (covered === 'dead') c.replaceChildren(h('div', { cls: 'sheet' }, bust('mesron'), h('h2', {}, 'You have died'), h('p', {}, (game.second ? 'You can take the last road again, with all you brought to it. Or ' : '') + `Mesron can call you back from the winds of time. ${easeOf(game.s) === '1988' ? 'You will have 200 hit points, food and gold, but no magic, one dagger, and little of your armour. Your keys and your gold in the bank are safe.' : `You will have 200 hit points and all that you carry${toll() ? `, but ${toll()} of your gold will be gone` : ''}. Gold in the bank is safe.`}`), game.second ? button('Try again from the edge of the Conclave', () => { covered = null; act(() => game.retry()); snap(); $('view').focus(); }, { cls: 'main' }) : null, game.nearby && !game.second ? button('Wake outside the last gate', () => { covered = null; act(() => game.resurrect(true)); snap(); $('view').focus(); }, { cls: 'main' }) : null, button(easeOf(game.s) === '1988' ? 'Return to Landor' : 'Return to Folman, in Landor', () => { covered = null; act(() => game.resurrect()); snap(); $('view').focus(); }, { cls: game.nearby || game.second ? '' : 'main' }), SLOTS.some((k) => kept_(k)) ? button('Load a saved game', () => openMenu('saves')) : null));
   (c.querySelector('.btn.main') as HTMLElement | null)?.focus({ preventScroll: true });
 }
 
@@ -443,9 +446,9 @@ function helpPage(): Kid[] {
   return [h('h2', {}, 'How to play'), h('p', {}, 'Walk about, step onto a town to enter it, and stand at a counter to trade. Your next task stands under the name of the place. Ask about: innkeepers, barkeepers, barbers, mystics and strangers all hear things, and what they tell you goes into your journal and onto the map. If you would rather be shown the way, choose the full guide in Settings. The game saves itself.'),
     h('p', {}, 'On a phone, put your thumb anywhere on the picture and lean it the way you want to go. A tap walks to that spot.'),
     h('div', { cls: 'scroll' }, h('table', {}, h('thead', {}, h('tr', {}, h('th', {}, ''), h('th', {}, 'Keyboard'), h('th', {}, 'Controller'))), h('tbody', {}, ...HANDS.map((q) => h('tr', {}, h('th', { scope: 'row' }, q[0]), h('td', {}, q[1]), h('td', {}, q[2])))))),
-    h('h3', {}, 'Staying alive'), h('ul', {}, ...['You begin poor. Buy a better weapon first, then armour, and keep food for the walk back.', 'Wizard\'s Squares pays better than the road. Pick a square that touches four others, and bet a little at a time.', 'Gold in a bank is still there after you die. So are your keys, your rank and your place in the story.', 'Save the game before you open a chest in the castle or go down into a tomb.'].map((t) => h('li', {}, t))),
+    h('h3', {}, 'Staying alive'), h('ul', {}, ...['You begin poor. Buy a better weapon first, then armour, and keep food for the walk back.', 'Gold in a bank is still there after you die. So are your keys, your rank and your place in the story.', 'Save the game before you open a chest in the castle or go down into a tomb.'].map((t) => h('li', {}, t))),
     h('p', {}, 'The Book of Landor is a remake of Questron II, made by Westwood Associates for Strategic Simulations, Inc., 1988.'), h('h3', {}, 'From the original program'), h('ul', {}, ...['Maps, art, shops, prices and stock', 'Combat, encounter, spell, theft and healing rules', 'Travel, hunger and mountain rules', 'Casino odds and payouts, except at Blackjack', 'The castle, fortress, cathedrals, tombs and dungeons: their plans, locks, keys and chests', 'The whole story, and nearly every word that Mesron and the others say'].map((t) => h('li', {}, t))),
-      h('h3', {}, 'New in this version'), h('ul', {}, ...['The name, The Book of Landor, and the name of the sequel the ending promises. The original promises Questron III.', 'The Gentler difficulty, for anyone who wants it. A new game uses the original\'s own numbers.', 'The two guardians in the tombs, and the directions given there.', 'The shape of the hills, the colours of the Realm, and the dark sky over Seacrest.', 'Crossing the sea in one step. The original makes you sail every mile.', 'The pictures of the keys and treasures, which were only names.', 'The Visit page, the map, the journal, and the rumours that say where things are. The other rumours are the original\'s.', 'The torches, carpet, banners and laid tables in the castle.', 'The light and the fanfare when Mesron raises your rank.', 'The pictures of the opening. Its story is the original\'s, shortened.', 'What dying costs on Gentler. As in 1988 follows the original, except that the dagger is already in your hand.', 'What townsfolk and shopkeepers say, and the look of the casino tables and cards.', 'Blackjack: doubling, splitting, and double pay for a true blackjack only. In 1988 any 21 paid double.', 'On Gentler, Mantor\'s Mind Zap strikes less often, his demons strike harder, and dying in the Conclave lets you try again.'].map((t) => h('li', {}, t)))];
+      h('h3', {}, 'New in this version'), h('ul', {}, ...['The name, The Book of Landor, and the name of the sequel the ending promises. The original promises Questron III.', 'The Gentler difficulty, for anyone who wants it. A new game uses the original\'s own numbers.', 'The two guardians in the tombs, the directions given there, and the warnings at a way down.', 'The shape of the hills, the colours of the Realm, and the dark sky over Seacrest.', 'Crossing the sea in one go, unless something in the water stops you. The original makes you steer every mile.', 'The pictures of the keys and treasures, which were only names.', 'The Visit page, the map, the journal, and the rumours that say where things are. The other rumours are the original\'s.', 'The torches, carpet, banners and laid tables in the castle.', 'The light and the fanfare when Mesron raises your rank.', 'The pictures of the opening. Its story is the original\'s, shortened.', 'What dying costs on Gentler. As in 1988 follows the original, except that the dagger is already in your hand.', 'What townsfolk and shopkeepers say, and the look of the casino tables and cards.', 'Blackjack: doubling, splitting, and double pay for a true blackjack only. In 1988 any 21 paid double.', 'On Gentler, every blow in a fight does twice the harm, yours and theirs. Guards are slower to see you, Mantor\'s Mind Zap falls on every third turn, and dying in the Conclave lets you try again.'].map((t) => h('li', {}, t)))];
 }
 
 // ---- the chart -----------------------------------------------------------------------
@@ -590,7 +593,7 @@ function render(now: number) {
   const jolt = lit() && !calm && !stage?.fight ? now - (flash.hero ?? -999) : 999; view.style.transform = jolt < 170 ? `translate(${Math.round(Math.sin(jolt / 14) * 5 * (1 - jolt / 170))}px, ${Math.round(Math.cos(jolt / 11) * 3 * (1 - jolt / 170))}px)` : '';
   const s = game.s; pen.imageSmoothingEnabled = false; pen.fillStyle = '#000'; pen.fillRect(0, 0, vw, vh); if (!art.isle.complete || !art.town.complete || !art.hero.complete || !art.castle.complete || !art.church.complete || !art.tomb.complete || !art.ruin.complete || !fresh[48].complete || !fresh[96].complete || !players[48].complete || !players[96].complete) return;
   let k = calm ? 1 : Math.min(1, (now - stepAt) / STEP), hx = from.x + (s.x - from.x) * k, hy = from.y + (s.y - from.y) * k, moving = k < 1 || !!voyage; if (k >= 1) { from.x = s.x; from.y = s.y; }
-  if (voyage) { const v = voyage, off = underway(now, v); hx = game.s.x + v.dx * off; hy = game.s.y + v.dy * off; } cam.x = hx; cam.y = hy;
+  if (voyage) { const v = voyage, off = underway(now, v); hx = game.s.x + v.dx * off; hy = game.s.y + v.dy * off; } else if (s.sea && !s.town) { hx += DIRS[s.dir][0] * 30; hy += DIRS[s.dir][1] * 30; } cam.x = hx; cam.y = hy;
   if (brush && (brush.done(now) || (s.fight && s.fight !== brush.f) || s.town || s.delve)) brush = null; if (small()) brushed(s.fight!);
   if ((s.fight && !small()) || fading) { const f = fading?.f ?? s.fight!; if (solid()) spectacle(now, f); else battle(now, f); veil(now); return; }
   const dt = Math.min(200, now - lastFrame); lastFrame = now; vision = !s.town ? 0 : clamp01(vision + (talk?.who === 'mesron' && !fading ? dt / 1200 : -dt / 500)); if (talk && !fading && $('talk').hidden) speech();
@@ -609,7 +612,7 @@ function render(now: number) {
     }
     const aim = s.town.hostile && game.targets()[0]; if (aim) { const [x, y] = at(aim.p.x, aim.p.y); pen.strokeStyle = '#edb84f'; pen.lineWidth = Math.max(2, px / 20); pen.strokeRect(x + 1, y + 1, px - 2, px - 2); }
   } else if (!glow) {
-    s.parked.forEach((p, i) => { if (p && (p.land ?? 0) === s.land) rideSprite(i, ...at(p.x, p.y), 1, now, false); });
+    s.parked.forEach((p, i) => { if (p && (p.land ?? 0) === s.land) rideSprite(i, ...at(p.x + beside(p), p.y), 1, now, false); });
     for (const q of brush?.foes(now) ?? []) { const [x, y] = at(q.x, q.y); pen.globalAlpha = 1 - q.gone; if (struck(q, now)) pen.filter = 'brightness(3)'; tile(art.isle, brush!.f.monster * 2 + 1 + shifting(q, now), x, y); pen.filter = 'none'; pen.globalAlpha = 1; }
   }
   gauges(now, (x, y) => { const [X, Y] = at(x, y); return [X + px / 2, Y - px * 0.12]; }, px);
@@ -709,7 +712,7 @@ function relight(now: number, zoom: number, moving: boolean) {
     if (s.town) {
       for (const b of s.town.bodies) all.push({ img: folk(), t: 91, x: b.x, y: b.y, flat: true });
       for (const p of s.town.people) { if (murk(p.x, p.y) > 0) continue; const w = tween[p.id] ?? p, angry = s.town.hostile && p.kind === 'guard'; if (p.kind === 'guard') add(w.x, w.y, 40, WARM, angry ? 0.9 : 0.55); all.push({ img: folkOf(p), cast: own(p, cellOf()) ?? undefined, t: looks(p) + stir(p, now), x: w.x, y: w.y, hot: now - (flash['p' + p.id] ?? -999) < 90, high: angry && !calm ? Math.abs(Math.sin(now / 130 + p.id)) * 1.6 : 0 }); }
-    } else s.parked.forEach((p, i) => { if (p && (p.land ?? 0) === s.land) all.push({ img: art.isle, t: RIDE[i].side[0], x: p.x, y: p.y }); });
+    } else s.parked.forEach((p, i) => { if (p && (p.land ?? 0) === s.land) all.push({ img: art.isle, t: RIDE[i].side[0], x: p.x + beside(p), y: p.y }); });
     if (!s.town) for (const q of brush?.foes(now) ?? []) { if (q.gone > 0.6) continue; const m = brush!.f.monster, pose = shifting(q, now), key = FAR_KEYS[m - 32]; all.push({ img: art.isle, cast: (key && actor(key, pose ? 'strike' : '', cellOf())) || undefined, t: m * 2 + 1 + pose, x: q.x, y: q.y, hot: struck(q, now) }); }
     const hot = now - (flash.hero ?? -999) < 90;
     if (s.riding && !s.town) { const r = RIDE[s.riding], set = s.dir === 0 ? r.up : s.dir === 2 ? r.down : r.side; all.push({ img: art.isle, t: set[moving || (s.riding < 3 && !calm) ? ((now / 180) | 0) % set.length : 0], x: cx, y: cy, flip: s.dir === 3, hot, high: s.riding === 1 ? 9 + (calm ? 0 : Math.sin(now / 400) * 2) : s.riding === 2 && !calm ? Math.round(Math.sin(now / 520)) * 0.6 : 0 }); }
@@ -754,9 +757,11 @@ function arriving(now: number, x = 0, z = 0, across = 9): Mood | undefined {
   const l = (now - landfall) / 3200; if (!calm && l >= 0 && l < 1) { const k = 1 - l * l * (3 - 2 * l); return { cam: { x: -k * 3, y: 0, z: k * 2.5, near: 1 + k * 1.1, pitch: -k * 0.2, yaw: 0, roll: 0 } }; } // in from the sea
   const q = (now - curtain) / 1100; if (calm || q >= 1 || q < 0) return; const k = (1 - q) ** 3; return { cam: { x: 0, y: 0, z: 0, near: 1 - k * 0.3, pitch: -k * 0.1, yaw: 0, roll: 0 } };
 }
+/** What you have just got off stands at your side, not on top of you. */
+const beside = (p: { x: number; y: number }) => (!game.s.riding && p.x === game.s.x && p.y === game.s.y ? 0.5 : 0);
 function diorama(now: number, fight: boolean, moving: boolean, extra: Figure3D[] = [], [mx, my] = [cam.x, cam.y], hear = 0, mood?: Mood) {
   const s = game.s, w = land3d!, figures: Figure3D[] = [...extra], hot = calm || !brawl ? now - (flash.hero ?? -999) < 90 : brawl.hot('hero', now), isle = sheet(art.isle, fineOf()) as HTMLCanvasElement, walk = moving ? (stepNo % 2) * 2 + (((now - stepAt) / (STEP / 2)) | 0) % 2 : 0;
-  if (!fight && !s.town) s.parked.forEach((p, i) => { if (p && (p.land ?? 0) === s.land) figures.push({ img: isle, t: RIDE[i].side[0], x: p.x, y: p.y }); });
+  if (!fight && !s.town) s.parked.forEach((p, i) => { if (p && (p.land ?? 0) === s.land) figures.push({ img: isle, t: RIDE[i].side[0], x: p.x + beside(p), y: p.y }); });
   if (!fight) {
     if (s.riding) { const r = RIDE[s.riding], set = s.dir === 0 ? r.up : s.dir === 2 ? r.down : r.side; figures.push({ img: hot ? white(art.isle, fineOf()) : isle, t: set[moving || (s.riding < 3 && !calm) ? ((now / 180) | 0) % set.length : 0], x: cam.x, y: cam.y, flip: s.dir === 3, size: 1.3, high: s.riding === 1 ? 1.1 + (calm ? 0 : Math.sin(now / 400) * 0.1) : s.riding === 2 && !calm ? Math.sin(now / 520) * 0.03 - 0.04 : 0 }); }
     else figures.push({ img: hot ? white(art.hero, fineOf()) : sheet(art.hero, fineOf()) as HTMLCanvasElement, t: s.dir === 2 ? 8 + (moving ? walk : 1) : s.dir === 0 ? 13 + (moving ? walk : 1) : moving ? walk : 3, x: cam.x, y: cam.y, flip: s.dir === 3, ...shoved('hero', cam.x, cam.y, now) });
@@ -1031,7 +1036,7 @@ addEventListener('keydown', (e) => {
     const f = s.fight; if (f.offer) return;
     if (small() && !f.stranger && (k === 'f' || k === 'g')) { if (!e.repeat) (auto ? pause() : press()); } else if (k === 'f' || (k === 'b' && !f.stranger)) blow(() => game.attack(target)); else if (k === 'g' && !f.stranger) (auto ? pause() : press()); else if (k === 'r') blow(() => game.flee()); else if (k === 'c' && !f.stranger && dreadKnown(s, f.monster) && s.hero.weapons[DATA.monsters.weak[f.monster]]) arm(DATA.monsters.weak[f.monster]); else if (k === 't') blow(() => game.talk()); else if (k === 'w' && !f.stranger) blow(() => game.waveWand()); else if ('1234'.includes(k) && !f.stranger) blow(() => game.cast(+k - 1, target)); else return; e.preventDefault(); return;
   }
-  if (k === 'f' && s.town) strike(); else if (k === 'l' && game.shop) loot(); else if (k === 'o' && game.ahead) reach(); else if (k === 'o' && game.horizon) sail(); else if (k === ' ') act(() => game.wait()); else if (k === 'i') { tab = tab === 'satchel' ? 'map' : 'satchel'; draw(); } else if (k === 'e') act(() => game.dismount()); else if (k === 'j' && journey) travel(journey); else if ('1234'.includes(k) && s.town) act(() => game.cast(+k - 1)); else return;
+  if (k === 'f' && s.town) strike(); else if (k === 'l' && game.shop) loot(); else if (k === 'o' && game.ahead) reach(); else if (k === 'o' && game.horizon) sail(); else if (k === ' ') act(() => game.wait()); else if (k === 'i') { tab = tab === 'satchel' ? 'map' : 'satchel'; draw(); } else if (k === 'e') act(() => game.alight()); else if (k === 'j' && journey) travel(journey); else if ('1234'.includes(k) && s.town) act(() => game.cast(+k - 1)); else return;
   e.preventDefault();
 });
 addEventListener('keyup', (e) => { const k = e.key.length === 1 ? e.key.toLowerCase() : e.key; if (KEYS[k] === held) held = -1; if (k in KEYS) den.lift(KEYS[k]); });
@@ -1054,7 +1059,7 @@ const menu: Menu = new Menu({
 });
 $('panel').addEventListener('click', (e) => { if (!menu.open && (e.target as HTMLElement).tagName === 'CANVAS') openMenu('map'); });
 const booth: Counter = new Counter({
-  h, button, game: () => game, act, blows: blowsOf, softer, rested: () => !!terms(game.s).room, tap: () => { sound.fx('open'); $('game').inert = true; }, closed: () => { $('game').inert = false; sound.fx('close'); view.focus({ preventScroll: true }); },
+  h, button, game: () => game, act, blows: blowsOf, softer, tap: () => { sound.fx('open'); $('game').inert = true; }, closed: () => { $('game').inert = false; sound.fx('close'); view.focus({ preventScroll: true }); },
   keeper: (q) => (game.keeper ? bust(q.type === 9 ? 'mystic' : `keeper${FACE[q.type] ?? 0}` as Who, 'The shopkeeper') : null),
   ride: (i) => { const c = h('canvas', { width: 96, height: 96 }) as HTMLCanvasElement, t = RIDE[i].side[0]; c.getContext('2d')!.drawImage(sheet(art.isle, 96), (t % 16) * 96, (t >> 4) * 96, 96, 96, 0, 0, 96, 96); return c; },
 });

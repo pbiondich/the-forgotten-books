@@ -4,7 +4,7 @@
 import type { Who } from './cast.ts';
 import * as R from './rules.ts';
 import * as Q from './story.ts';
-import { part, terms } from './ease.ts';
+import { terms } from './ease.ts';
 import { look, sightOf } from './sight.ts';
 import { LAIRS, TOMB_CREATURES, WORDS } from './words.ts';
 import { DOOR_EW, DOOR_NS, RIVERCREST, RIVER_TOMB, TWILIGHT, TWILIGHT_TOMB, tileAt, type Zone } from './world.ts';
@@ -62,6 +62,7 @@ function church(id: number): PlaceRules {
     bar(g, x, y) {
       if (x === c.field[0] && y === c.field[1] && !Q.holds(g.s.quest, Q.AMULET)) { g.say('A strange force repels you.', 'bad'); g.events.push({ e: 'fizzle' }); return true; }
       if (c.crypt?.key !== undefined && inn(c.crypt.at, x, y)) { if (!Q.holds(g.s.quest, c.crypt.key)) { g.say(WORDS.cathedral[0], 'dim'); return true; } if (!flags(g).unlocked) { flags(g).unlocked = 1; g.say(WORDS.cathedral[1], 'good'); g.events.push({ e: 'door' }); } }
+      if (c.crypt && inn(c.crypt.at, x, y) && g.warned(c.crypt.to)) return true;
       return false;
     },
     out: (g, x, y) => tileAt(g.townDef!.map, x, y) === 92,
@@ -145,7 +146,7 @@ function tomb(id: number): PlaceRules {
       const s = g.s, q = s.quest, t = s.town!, f = flags(g);
       t.people = t.people.filter((p) => !(p.tile === 82 && (q.stage > 6 || Q.holds(q, Q.BLACK)))).map((p) => ({ ...p, safe: true, still: true, cast: (p.tile === 82 ? 'morle' : p.tile === 83 ? 'blindpriest' : 'ghost') as Who }));
       for (const [x, y, what] of hoard) if (what === 'never' || (what === 'first' ? first(q) === undefined : spent(q, what))) (t.taken ??= []).push(-key(x, y)); // minus: not there at all
-      if (!dusk && q.alms && terms(s).meal) { f.paid = f.blind = 1; const old = t.people.find((p) => p.cast === 'blindpriest'); if (old) old.y = 4; } // INVENTED: he asks only once
+      if (!dusk && q.alms && terms(s).soft) { f.paid = f.blind = 1; const old = t.people.find((p) => p.cast === 'blindpriest'); if (old) old.y = 4; } // INVENTED, on the Gentler setting: he asks only once
       f.born = 0; const lairs = LAIRS[id]; let n = 0; for (const [x, y] of shuffle(g, lairs.still)) if (n < 11 && spawn(g, x, y, true)) n++; n = 0; for (const [x, y] of shuffle(g, lairs.hunt)) if (n < 21 && spawn(g, x, y, false)) n++;
       see(g);
     },
@@ -185,7 +186,7 @@ function tomb(id: number): PlaceRules {
       for (const p of [...t.people]) {
         if (p.beast === undefined) continue; const dx = s.x - p.x, dy = s.y - p.y;
         if (Math.max(Math.abs(dx), Math.abs(dy)) === 1 && trail.has(key(p.x, p.y)) && trail.get(key(p.x, p.y))! <= 3) {
-          p.still = false; const d = part(R.beastAttack(g.r, h, TOMB_CREATURES[p.beast][1]), terms(s).tomb);
+          p.still = false; const d = R.beastAttack(g.r, h, TOMB_CREATURES[p.beast][1]) * terms(s).force;
           if (d) { g.hurt(d); g.say(`The ${beastName(p)} hits you for ${d}.`, 'bad'); if (g.checkDeath()) return true; } else g.events.push({ e: 'foeMiss' });
         } else if (!p.still && (g.r() & 7) !== 0) {
           const at = trail.get(key(p.x, p.y)); if (at === undefined) continue;
@@ -209,7 +210,7 @@ function tomb(id: number): PlaceRules {
         t.taken = [...(t.taken ?? []), key(a.x, a.y)]; g.events.push({ e: 'chest' }, { e: 'prize' }); Q.gives(q, item); g.say(`${W[20]} ${Q.ITEMS[item].name}!`, 'gold'); g.townTurn(); return;
       }
       t.taken = [...(t.taken ?? []), key(a.x, a.y)]; g.events.push({ e: 'chest' });
-      if (a.kind === 'chest') { const n = 10 * ((r() & 31) + (dusk ? 9 : 5)), gold = Math.round((n - (n >> 2) + (r() & 1) * 5) * (1 + terms(s).chests) / 2); g.earn(gold); g.say(`You find ${gold} gold.`, 'gold'); }
+      if (a.kind === 'chest') { const n = 10 * ((r() & 31) + (dusk ? 9 : 5)), gold = n - (n >> 2) + (r() & 1) * 5; g.earn(gold); g.say(`You find ${gold} gold.`, 'gold'); }
       else if (a.kind === 'cabinet') { const k = r() & 7; if (k === 0) gear(g, 'weapon'); else if (k === 1) gear(g, 'armor'); else { const n = 2 * (5 + (r() & 63)); h.food = Math.min(65535, h.food + n); g.say(`You find ${n} food.`, 'good'); } }
       else if (a.kind === 'urn') {
         const k = r() & 15; if (k > 1) { const n = g.heal(dusk ? 15 * (k + 9) : 10 * (k + 7)); g.events.push({ e: 'mend', amount: n }); g.say(`${W[17]}${n}`, 'good'); }
@@ -247,6 +248,7 @@ const near = (g: Game) => { const v = sightOf(g), m = g.townDef!.map; return v ?
 const shuffle = <T,>(g: Game, a: readonly T[]) => { const b = [...a]; for (let i = b.length - 1; i > 0; i--) { const j = g.r() % (i + 1); [b[i], b[j]] = [b[j], b[i]]; } return b; };
 /** INVENTED: what rises when you reach for the Wand of Power, and for the Black Key. */
 const WARDEN: Parameters<Game['challenge']> = [{ key: 'warden', name: 'The Warden', title: 'Coiled about the Wand', says: 'The lid lifts by itself. Something has been asleep on the Wand of Power for a very long time.', set: 'tomb', glow: 'venom', size: 1.8 }, 14, 1, 130];
-const GLOOM: Parameters<Game['challenge']> = [{ key: 'gloom', name: 'The Gloom', title: 'What put out the torches', says: 'The dark of the hall gathers itself together over the Black Key, and opens its eyes.', set: 'tomb', glow: 'shadow', size: 1.9, figure: ['isle', 57, 58] }, 38, 1, 420];
+/** It strikes by the rule of the tombs (`might`), so that a scene the original does not have costs no more than one of the creatures about it. */
+const GLOOM: Parameters<Game['challenge']> = [{ key: 'gloom', might: 300, name: 'The Gloom', title: 'What put out the torches', says: 'The dark of the hall gathers itself together over the Black Key, and opens its eyes.', set: 'tomb', glow: 'shadow', size: 1.9, figure: ['isle', 57, 58] }, 38, 1, 220];
 
 export const RULES: Record<number, PlaceRules> = { 13: church(13), 14: church(14), 15: church(15), 25: church(25), [RIVER_TOMB]: tomb(RIVER_TOMB), [TWILIGHT_TOMB]: tomb(TWILIGHT_TOMB), 28: fortress, 31: conclave };

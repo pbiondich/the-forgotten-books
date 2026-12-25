@@ -25,6 +25,6 @@ test('every rumour can be heard, each is written down once, and all the original
   assert.equal(DREADS.length, 5); for (const d of DREADS) assert.ok(dreadKnown(s, d.monster)); assert.ok(!dreadKnown(at(1), DREADS[0].monster));
 });
 test('older saves keep their full guidance, and a new game writes a journal', () => {
-  const s = at(2, [Q.WAND]); delete s.guide; delete s.heard; const g = new Game(lcg(1), JSON.parse(JSON.stringify(s))); assert.equal(guideOf(g.s), 'guide'); assert.deepEqual(g.goal, Q.goal(g.s.quest, 0, false)); assert.ok(!knows(g.s, 'moral'));
+  const s = at(2, [Q.WAND]); delete s.guide; delete s.heard; const g = new Game(lcg(1), JSON.parse(JSON.stringify(s))); assert.equal(guideOf(g.s), 'guide'); assert.deepEqual(g.goal, Q.goal(g.s.quest, 0)); assert.ok(!knows(g.s, 'moral'));
   const n = new Game(lcg(1)); n.begin(); assert.equal(guideOf(n.s), 'journal'); assert.equal(n.goal.title, 'Speak with Mesron'); assert.ok(n.goal.at);
 });

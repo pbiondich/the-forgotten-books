@@ -82,7 +82,7 @@ export const CASTLE_AT = spot(CASTLE).at, RIVERCREST_AT = spot(RIVERCREST).at;
 const HOME = spot(CASTLE), RIVER = spot(RIVERCREST), DUSK = spot(TWILIGHT), FORT = spot(28, 1, 0), PIT = spot(26, 1, 0), DESPAIR = spot(27, 1, 0), SEA = spot(SEACREST, 1, 0);
 const TELL = 'Return to the Hall of Visions at Redstone Castle.', BACK = ' From the Realm, a boat or an eagle will carry you home over the edge of the map.';
 /** What to do next, and where. `land` is the land you stand in. */
-export function goal(q: Quest, land = 0, hard = false): Goal {
+export function goal(q: Quest, land = 0, toll = 12000): Goal {
   const to = (title: string, text: string, w: { at: { x: number; y: number } | null; land: number }): Goal => ({ title, text, ...w });
   const tell = (title: string) => to(title, TELL + (land ? BACK : ''), HOME);
   if (q.won) return { title: 'Count of Questron, Baron of Landor', text: 'Mantor is gone, and both books with him. The land is at peace, and yours to wander for as long as you like.', at: null, land };
@@ -100,13 +100,13 @@ export function goal(q: Quest, land = 0, hard = false): Goal {
   if (q.stage === 3) {
     if (holds(q, OPAL) || holds(q, AGATE)) return tell('Bring Mesron word from the Realm');
     if (!land) return to('Cross to the Realm of Sorcerers', 'Show the Orb to Moral the Magician, in the tomb under Rivercrest Cathedral, and he can send you there. A boat or a trained eagle can also carry you over the edge of the map.', RIVER);
-    return to('Find the Agate Key', 'It is on the sixth level of a dungeon in the east of the Realm. It opens the way to King Kelfar in the Great Fortress.', PIT);
+    return to('Find the Agate Key', 'It is on the sixth level of a dungeon in the east of the Realm. It opens the way to King Kelfar in the Great Fortress. Take Rope & Hooks, or you will not climb out again.', PIT);
   }
   if (q.stage === 4) {
     if (q.been.includes(30)) return tell('Tell Mesron of Twilight Tomb');
-    if (!holds(q, ONYX)) return to('Find the Onyx Key', 'It opens the tomb under Twilight Cathedral, in the Realm. It is on the eighth and lowest level of the dungeon in the east.', PIT);
+    if (!holds(q, ONYX)) return to('Find the Onyx Key', 'It opens the tomb under Twilight Cathedral, in the Realm. It is on the eighth and lowest level of the dungeon in the east. Take Rope & Hooks, or you will not climb out again.', PIT);
     if (!holds(q, FLAME)) return to('Take the Eternal Flame', 'A hall in Twilight Tomb puts out every other light. The Flame burns in the Great Fortress, in the southwest of the Realm, behind a door that needs the Ruby Key.', FORT);
-    return to('Enter Twilight Tomb', 'The way down is in Twilight Cathedral, in the northwest of the Realm. The Onyx Key opens it, and the Eternal Flame will light the dark hall.', DUSK);
+    return to('Enter Twilight Tomb', 'The way down is in Twilight Cathedral, in the northwest of the Realm. The Onyx Key opens it, and the Eternal Flame will light the dark hall. It is a very long way down there, so take plenty of food.', DUSK);
   }
   if (q.stage === 5) {
     if (q.clock === SAVED) return tell('Seacrest is saved');
@@ -116,7 +116,7 @@ export function goal(q: Quest, land = 0, hard = false): Goal {
   if (q.stage === 6) {
     if (holds(q, BLACK)) return tell('Take the Black Key to Mesron');
     if (!holds(q, FLAME)) return to('Take the Eternal Flame', 'The Black Key lies in Twilight Tomb, past a hall that puts out every other light. The Flame burns in the Great Fortress, behind a door that needs the Ruby Key.', FORT);
-    return to('Find the Black Key', 'It lies in Twilight Tomb, past the hall where only the Eternal Flame will burn.', DUSK);
+    return to('Find the Black Key', 'It lies at the far end of Twilight Tomb, past the hall where only the Eternal Flame will burn. It is a very long way, so take plenty of food.', DUSK);
   }
-  return to('Enter the Dungeon of Despair', `Morle has been kidnapped, and the sorcerers are about to finish a new Evil Book. You are a ${RANKS[4]}, and the Black Key opens the door. The lowest level has a pit that leads to them. Read the Destruct spell from your Book of Magic inside their circle.${hard ? ' Mantor will burn you at every step of that last road, so go with twelve thousand hit points or more: a Knight has no limit, and any healer sells them.' : ''}`, DESPAIR);
+  return to('Enter the Dungeon of Despair', `Morle has been kidnapped, and the sorcerers are about to finish a new Evil Book. You are a ${RANKS[4]}, and the Black Key opens the door. The lowest level has a pit that leads to them. Read the Destruct spell from your Book of Magic inside their circle. Mantor will burn you all along that last road, so go with ${toll.toLocaleString('en')} hit points or more: a Knight has no limit, and any healer sells them.`, DESPAIR);
 }

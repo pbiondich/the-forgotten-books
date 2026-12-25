@@ -9,7 +9,7 @@ import type { Town } from './world.ts';
 import { VISITS, type Visit } from './visits.ts';
 
 type Kid = Node | string | null | false | undefined;
-export type Page = 'map' | 'journal' | 'saves' | 'visit' | 'settings' | 'help';
+export type Page = 'map' | 'journal' | 'satchel' | 'menu' | 'saves' | 'visit' | 'settings' | 'help';
 export interface Host {
   h(tag: string, props?: Record<string, any>, ...kids: Kid[]): HTMLElement;
   button(label: Kid, on: () => void, o?: { note?: string; key?: string; cls?: string; off?: boolean; k?: string; pressed?: boolean }): HTMLElement;
@@ -17,30 +17,37 @@ export interface Host {
   /** the menu has opened or shut */ turned(open: boolean): void;
   /** walk to a place on the land */ travel(p: Place): void; canTravel(p: Place): string | null;
   town(): Town | null; tile(g: CanvasRenderingContext2D, x: number, y: number, X: number, Y: number, z: number): void; rooms(): { x: number; y: number; name: string; main?: boolean }[]; dungeon(c: HTMLCanvasElement): void;
+  /** what the hero owns */ satchel(): Kid[]; /** what is known of this level of a dungeon */ floor(): Kid[];
   goal(): { title: string; text: string; at: { x: number; y: number } | null; land: number }; card(): { place: string; pic?: string }; load(s: State, k: Key): void; title(): void;
   /** see a place without playing up to it; the name of the one being seen; go back to one's own game */ visit(v: Visit): void; visiting(): string | null; home(): void;
   look(): [string, Kid[]][]; sound(): HTMLElement; help(): Kid[]; pad(): string; teach(): void;
 }
-const PAGES: [Page, string, string][] = [['map', 'Map', 'map'], ['journal', 'Journal', 'quest'], ['saves', 'Saves', 'save'], ['visit', 'Visit', 'visit'], ['settings', 'Settings', 'settings'], ['help', 'How to play', 'help']];
+/** The four pages of a game going on, the same four as the buttons under the picture. The rest open from the last of them; on the title screen, where there is no game, they stand by themselves. */
+const PAGES: [Page, string, string][] = [['map', 'Map', 'map'], ['journal', 'Journal', 'quest'], ['satchel', 'Satchel', 'satchel'], ['menu', 'Menu', 'menu']], LESSER: typeof PAGES = [['saves', 'Saves', 'save'], ['visit', 'Visit', 'visit'], ['settings', 'Settings', 'settings'], ['help', 'How to play', 'help']];
 
 export class Menu {
-  readonly el: HTMLElement; page: Page = 'map'; open = false; /** the map has been looked at since this was last cleared */ mapped = false; private atlas: Atlas; private side = false; private sure: { k: Key; what: 'load' | 'save' | 'drop' } | null = null; private said = ''; private back: HTMLElement | null = null; /** it was opened from a button with the keyboard */ private keys = false; private land = false;
+  readonly el: HTMLElement; page: Page = 'map'; open = false; /** the map has been looked at since this was last cleared */ mapped = false; private via = false; private atlas: Atlas; private side = false; private sure: { k: Key; what: 'load' | 'save' | 'drop' } | null = null; private said = ''; private back: HTMLElement | null = null; /** it was opened from a button with the keyboard */ private keys = false; private land = false;
   constructor(private o: Host) {
     this.el = o.h('div', { id: 'menu', role: 'dialog', 'aria-modal': 'true', 'aria-label': 'Menu', hidden: true }); document.body.append(this.el); this.atlas = new Atlas(() => o.state(), () => o.route(), o.calm); this.atlas.onPick = () => this.card();
     onSaves(() => { if (this.open && this.page === 'saves') this.draw(); }); onHands(() => { if (this.open && this.page === 'settings') this.draw(); });
   }
-  show(p: Page) { if (!this.open) { this.back = document.activeElement as HTMLElement | null; this.keys = !!this.back?.matches(':focus-visible') || !this.o.playing(); this.open = true; this.el.hidden = false; this.o.turned(true); } this.page = (p === 'map' || p === 'journal') && !this.o.playing() ? 'saves' : p; if (this.page === 'map') this.mapped = true; this.sure = null; this.said = ''; this.land = false; this.atlas.showing = null; this.draw(); this.el.querySelector('.leaf')?.scrollTo(0, 0); (this.el.querySelector('.leaves [aria-selected=true]') as HTMLElement | null)?.focus({ preventScroll: true }); }
+  show(p: Page) { if (!this.open) { this.back = document.activeElement as HTMLElement | null; this.keys = !!this.back?.matches(':focus-visible') || !this.o.playing(); this.open = true; this.el.hidden = false; this.o.turned(true); } this.via = false; this.page = PAGES.some(([q]) => q === p) && !this.o.playing() ? 'saves' : p; if (this.page === 'map') this.mapped = true; this.sure = null; this.said = ''; this.land = false; this.atlas.showing = null; this.draw(); this.el.querySelector('.leaf')?.scrollTo(0, 0); (this.el.querySelector('.leaves [aria-selected=true]') as HTMLElement | null)?.focus({ preventScroll: true }); }
   hide() { if (!this.open) return; this.open = false; this.el.hidden = true; this.atlas.shut(); this.o.turned(false); const b = this.back, k = b?.dataset.k, now = b?.isConnected ? b : k ? document.querySelector<HTMLElement>(`[data-k="${CSS.escape(k)}"]:not(:disabled)`) : null; if (now && this.keys) now.focus({ preventScroll: true }); }
+  /** One step back: from a page opened in the menu to the menu, and from anything else to the game. */
+  back1() { if (this.via) this.show('menu'); else this.hide(); }
   /** The next page along, for a controller's shoulder buttons. */
-  turn(by: number) { const all = this.pages(), i = all.findIndex(([p]) => p === this.page); this.show(all[(i + by + all.length) % all.length][0]); }
+  turn(by: number) { const all = this.pages(), i = all.findIndex(([p]) => p === this.tab()); this.show(all[(i + by + all.length) % all.length][0]); }
   /** Move the map with a stick. */
   steer(dx: number, dy: number, zoom: number) { if (this.page !== 'map' || this.atlas.indoors) return false; if (dx || dy) this.atlas.push(dx, dy); if (zoom) this.atlas.zoom(Math.exp(zoom)); return true; }
-  private pages() { return PAGES.filter(([p]) => (p !== 'map' && p !== 'journal') || this.o.playing()); }
+  private pages() { return this.o.playing() ? PAGES : LESSER; }
+  /** The page whose tab is lit. */
+  private tab(): Page { return this.o.playing() && LESSER.some(([p]) => p === this.page) ? 'menu' : this.page; }
   draw() {
     const { h, button } = this.o, key = (document.activeElement as HTMLElement | null)?.dataset?.k;
-    const tab = ([p, name, pic]: (typeof PAGES)[number]) => { const b = h('button', { type: 'button', role: 'tab', 'aria-selected': String(p === this.page), 'data-k': 'page' + p, on: () => this.show(p) }, icon(pic) as unknown as Node, h('span', {}, name)); return b; };
+    const tab = ([p, name, pic]: (typeof PAGES)[number]) => { const b = h('button', { type: 'button', role: 'tab', 'aria-selected': String(p === this.tab()), 'data-k': 'page' + p, on: () => this.show(p) }, icon(pic) as unknown as Node, h('span', {}, name)); return b; };
     const x = button(icon('close') as unknown as Node, () => this.hide(), { k: 'shut', cls: 'shut' }); x.setAttribute('aria-label', 'Back to the game');
-    const body = { map: () => this.map(), journal: () => this.journal(), saves: () => this.saves(), visit: () => this.visits(), settings: () => this.settings(), help: () => h('div', { cls: 'leaf prose' }, ...this.o.help()) }[this.page]();
+    const body = { map: () => this.map(), journal: () => this.journal(), satchel: () => h('div', { cls: 'leaf bag' }, this.said ? h('p', { cls: 'said', role: 'status' }, this.said) : null, ...this.o.satchel()), menu: () => this.pause(), saves: () => this.saves(), visit: () => this.visits(), settings: () => this.settings(), help: () => h('div', { cls: 'leaf prose' }, ...this.o.help()) }[this.page]();
+    if (this.o.playing() && LESSER.some(([p]) => p === this.page)) { const b = button(icon('back') as unknown as Node, () => this.show('menu'), { k: 'tomenu', cls: 'quiet crumb' }); b.append(h('span', {}, 'Menu')); body.prepend(b); }
     this.el.replaceChildren(h('header', {}, h('div', { cls: 'leaves', role: 'tablist' }, ...this.pages().map(tab)), x), body); this.el.dataset.page = this.page;
     if (this.page === 'map') this.atlas.open(); else this.atlas.shut(); if (key) (this.el.querySelector(`[data-k="${CSS.escape(key)}"]:not(:disabled)`) as HTMLElement | null)?.focus({ preventScroll: true });
   }
@@ -67,10 +74,22 @@ export class Menu {
   private journal() {
     const { h, button } = this.o, s = this.o.state(), g = this.o.goal(), mode = guideOf(s), said = [...(s.heard ?? [])].reverse().filter((r) => RUMOURS[r.id]), q = s.quest;
     return h('div', { cls: 'leaf diary' }, h('section', {}, mode === 'mesron' ? null : h('h2', {}, g.title), mode === 'mesron' ? null : h('p', { cls: 'lead' }, g.text), g.at && mode !== 'mesron' ? h('div', { cls: 'row' }, button('Show it on the map', () => { this.show('map'); this.land = true; this.atlas.showing = g.land === s.land ? null : g.land; this.draw(); }, { k: 'onmap', cls: 'main' })) : null,
-      q.won ? null : h('h2', {}, 'Mesron\'s last words to you'), q.won ? null : h('blockquote', {}, mesronSaid(s))),
+      q.won ? null : h('h2', {}, 'Mesron\'s last words to you'), q.won ? null : h('blockquote', {}, mesronSaid(s)), ...(s.delve ? this.o.floor() : [])),
       h('section', {}, h('h2', {}, 'What people have told you'), said.length ? h('ol', {}, ...said.map((r) => h('li', {}, h('p', {}, RUMOURS[r.id].text), h('p', { cls: 'fine' }, `${r.from}, day ${r.day}`)))) : h('p', {}, 'Nothing yet. Innkeepers, barkeepers, barbers and mystics share what they hear when you buy from them, and so do some strangers on the road.')),
       h('section', { id: 'happened' }, h('h2', {}, 'What has happened'), h('ol', { cls: 'tales' }, ...[...s.log].reverse().map((l) => h('li', { cls: l.tone }, l.t + (l.n > 1 ? ` (×${l.n})` : ''))))));
   }
+
+  // ---- the menu itself -----------------------------------------------------------------------------------
+  private pause() {
+    const { h, button } = this.o, s = this.o.state(), away = this.o.visiting(), go = (p: Page) => () => { this.show(p); this.via = true; };
+    const line = (pic: string, label: string, note: string, on: () => void, k: string, cls = '') => { const b = button(icon(pic) as unknown as Node, on, { k, cls }); b.append(h('span', {}, label, note ? h('small', {}, note) : null)); return b; };
+    return h('div', { cls: 'leaf pause' }, h('h2', {}, `${s.hero.name}, ${RANKS[s.hero.rank]}`), h('p', { cls: 'fine' }, `Day ${s.hero.day}, ${this.o.card().place}`), h('div', { cls: 'stack' },
+      line('play', 'Back to the game', '', () => this.hide(), 'resume', 'main'), away ? line('visit', 'Back to my own game', `You are visiting ${away}`, () => { this.hide(); this.o.home(); }, 'p-home') : null,
+      line('save', 'Save or load', 'The game also saves itself as you go', go('saves'), 'p-saves'), line('settings', 'Settings', 'Picture, sound, pace, guidance, words', go('settings'), 'p-settings'), line('help', 'How to play', 'Keys, controller and touch', go('help'), 'p-help'), line('visit', 'Visit any place', 'See it at once, without touching your game', go('visit'), 'p-visit'),
+      line('leave', 'Leave to the title', away ? 'Your own game is safe' : 'Your game is kept', () => { this.hide(); this.o.title(); }, 'totitle')));
+  }
+  /** Something was done from a page that stays open: say what came of it. */
+  tell(t: string) { this.said = t; this.draw(); }
 
   // ---- saved games --------------------------------------------------------------------------------------
   private saves() {
@@ -85,7 +104,7 @@ export class Menu {
     };
     const how = { on: 'Your games are kept with your account too, so you can carry on from another device.', off: 'Your games are kept in this browser on this device.', waiting: 'Your games are kept in this browser.' }[cloudState()];
     return h('div', { cls: 'leaf' }, h('p', { cls: 'lead' }, playing ? 'The game saves itself as you go. Save here as well when you want to be able to come back to a moment.' : 'Choose a game to go on with.'), this.said ? h('p', { cls: 'said', role: 'status' }, this.said) : null,
-      h('ul', { cls: 'slots' }, row('auto', playing ? 'This game, saved by itself' : 'Your latest game', playing ? 'Not saved yet.' : 'No game yet.'), ...SLOTS.map((k, i) => row(k, `Save ${i + 1}`, 'Empty')), row('before', 'The game you played before', '')), h('p', { cls: 'fine' }, how), playing ? h('div', { cls: 'row' }, button('Back to the title', () => { this.hide(); this.o.title(); }, { k: 'totitle' })) : null);
+      h('ul', { cls: 'slots' }, row('auto', playing ? 'This game, saved by itself' : 'Your latest game', playing ? 'Not saved yet.' : 'No game yet.'), ...SLOTS.map((k, i) => row(k, `Save ${i + 1}`, 'Empty')), row('before', 'The game you played before', '')), h('p', { cls: 'fine' }, how));
   }
   private focus(k: string) { (this.el.querySelector(`[data-k="${k}"]`) as HTMLElement | null)?.focus({ preventScroll: true }); }
   private save(k: Key) { const ok = keep(k, this.o.state(), { at: Date.now(), ...this.o.card() }); this.said = ok ? `Saved in ${k.replace('slot', 'Save ')}.` : 'This browser would not keep the save. Private browsing or a full disk can cause that.'; this.draw(); this.focus('save' + k); }

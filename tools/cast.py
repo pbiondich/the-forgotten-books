@@ -9,7 +9,7 @@ Anybody not returned yet keeps the picture they had. adopt.py handles the older 
 import sys, os
 import numpy as np
 from PIL import Image
-import sheets
+import sheets, density
 from intake import cut, shrink, settle, clear
 SIDE = 512
 # Portraits, painted or pixel art: one person to a panel, in reading order. `cols` x `rows` panels with flat magenta between them.
@@ -89,7 +89,7 @@ def main(src):
         if im is None: continue
         if backdrop(im) > .3: # pixel art on magenta, like sheet 14: cut out, one scale for the whole sheet, no smoothing
             if len(who) == 1: alone(im).save(f'{art}cast/{who[0]}.webp', lossless=True, method=6); faces.append(who[0]); print('pixel portrait', who[0]); continue
-            got = busts(im, cols, rows); room = max(max(q.shape[:2]) for q in got)
+            density.warn(im, name, rows); got = busts(im, cols, rows); room = max(max(q.shape[:2]) for q in got)
             for k, q in zip(who, got):
                 q = Image.fromarray(q); q = q.resize((round(q.width * SIDE / room), round(q.height * SIDE / room)), Image.NEAREST); W = Image.new('RGBA', (SIDE, SIDE)); W.paste(q, ((SIDE - q.width) // 2, SIDE - q.height)); W.save(f'{art}cast/{k}.webp', quality=92, method=6); faces.append(k); print('pixel portrait', k, q.size)
             continue
@@ -97,7 +97,7 @@ def main(src):
     for name, (cols, rows, who) in FIGURES.items():
         im = load(src, name)
         if im is None: continue
-        sheets.SHEETS[name] = (cols, rows, who); got = cut(im, name); one = {}
+        density.warn(im, name, rows); sheets.SHEETS[name] = (cols, rows, who); got = cut(im, name); one = {}
         for i, (k, _) in enumerate(who): # a person's poses share one scale, set by the tallest standing height of the first
             if i in got: one.setdefault(k.split('.')[0], []).append(i)
         for poses in one.values():
@@ -115,6 +115,6 @@ def main(src):
         W = Image.new('RGBA', (d * 16, d * 16))
         for i, f in enumerate(figs): c = f[at]; W.paste(Image.fromarray(c), (i % 16 * d + (d - c.shape[1]) // 2, i // 16 * d + d - c.shape[0]))
         a = np.asarray(W).copy(); a[a[..., 3] == 0] = 0; Image.fromarray(a).save(f'{art}cast{d}.png', optimize=True)
-    open(root + '/src/castart.ts', 'w').write('// Written by tools/cast.py. Who has a painted portrait in web/art/cast/, and whose figure is in each square of web/art/cast48.png and cast96.png\n// (16 to a row), with how big the square is drawn beside the hero\'s.\n'
+    open(root + '/src/castart.ts', 'w').write('// Written by tools/cast.py. Who has a portrait in web/art/cast/, and whose figure is in each square of web/art/cast48.png and cast96.png\n// (16 to a row), with how big the square is drawn beside the hero\'s.\n'
         f'export const PAINTED: readonly string[] = {list(dict.fromkeys(faces))!r};\nexport const FIGURES: readonly (readonly [string, number])[] = [' + ', '.join(f"['{k}', {b}]" for k, b, *_ in figs) + '];\n'); print(len(faces), 'portraits,', len(figs), 'figures')
 if __name__ == '__main__': main(*sys.argv[1:2])

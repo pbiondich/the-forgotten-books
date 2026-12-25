@@ -1,88 +1,120 @@
-// The start of the game, played out: Mesron sends the hero across a black void and back in time, and Landor rises out of the dawn.
-// The story and its words are the original's own four screens (docs/original-rules.md, "The opening"), shortened. INVENTED: the pictures, the boat, and Mesron being seen as well as heard.
+// The start of the game, played out. It begins as paintings in the manner of the title screen: Mantor beaten, the Book that cannot be
+// destroyed, the six sorcerers. In the void the paint breaks into larger and larger pixels while the Baron loses armour, title and years,
+// until the small hero of the game is left; then the sun comes up, the last pixels fall away, and behind them the game itself is running.
+// The story is the original's own four screens (docs/original-rules.md, "The opening") in Paul's words. INVENTED: the pictures.
+// The paintings are web/art/prologue-<1 to 4>-<wide|tall>.webp. One that is missing is simply dark.
 import * as T from 'three';
-import { Finale, UV_V, clamp, span, type Key, type P3 } from './finale.ts';
+import { Finale, clamp, span, type FinaleCast } from './finale.ts';
 import { NOISE } from './mason.ts';
 
-/** When each part begins, in seconds. The last is where Skip jumps to. Every page waits for the reader: the clock stops at the end of it until the page is turned. */
-const AT = { sail: 1.4, vision: 10, voice: 18, call: 25.4, dawn: 31.4, wake: 32.6, land: 38 } as const;
-const SKY_F = `varying vec3 dir; uniform float dawn, time; ${NOISE}
-void main() { vec3 d = normalize(dir); d.xy = floor(d.xy * 150.) / 150.; float h = clamp(d.y, 0., 1.);
-  vec3 night = mix(vec3(.02,.016,.06), vec3(.003,.003,.014), pow(h, .5)), day = mix(vec3(.95,.42,.2), mix(vec3(.42,.27,.42), vec3(.06,.15,.42), smoothstep(.1, .5, h)), smoothstep(0., .2, h));
-  vec2 u = d.xz / (h + .16); float c = .55 * noise2(u * 1.3 + vec2(time * .02, 0.)) * .6 + noise2(u * 3.1 - vec2(time * .03, 0.)) * .4, k = smoothstep(.45, .8, c) * smoothstep(.0, .14, h);
-  vec3 col = mix(night + vec3(.07,.03,.14) * k, day + mix(vec3(.5,.2,.12), vec3(.2,.14,.14), h) * k, dawn);
-  vec2 g = floor(normalize(dir).xy * 230.); float s = step(.9945, hash2(g + 7.)) * (.25 + .75 * hash2(g + 3.)) * (1. - k * .6) * (1. - dawn) * step(.03, h); col += s * vec3(.75,.85,1.1) * (.6 + .4 * sin(time * 2. + g.x));
-  vec3 sun = normalize(vec3(.2, .02 + dawn * .05, -1.)); float q = distance(normalize(dir), sun); col += dawn * (smoothstep(.06, .054, q) * vec3(2.6,1.9,1.) + vec3(.8,.36,.1) * exp(-q * 6.));
-  gl_FragColor = vec4(col, 1.); }`;
-const SKY_V = `varying vec3 dir; void main() { dir = position; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.); }`;
-const SEA_V = `varying vec3 w; uniform float time, swell; void main() { vec4 p = modelMatrix * vec4(position, 1.); p.y += swell * (.16 * sin(p.x * .7 + time * 1.1) + .13 * sin(p.z * .9 - time * 1.4 + p.x * .3)); w = p.xyz; gl_Position = projectionMatrix * viewMatrix * p; }`;
-const SEA_F = `varying vec3 w; uniform float time, dawn, swell, call; uniform vec3 eye, ghost; ${NOISE}
-void main() { float far = distance(w, eye), px = mix(9., 3., smoothstep(8., 34., far)); vec2 u = floor(w.xz * px) / px; float t = floor(time * 8.) / 8.;
-  float n = noise2(u * vec2(.8, 1.7) + vec2(t * .35, t * .5) * (.25 + swell)) * .6 + noise2(u * vec2(2.2, 4.3) - vec2(t * .6, t * .3)) * .4;
-  vec3 deep = mix(vec3(.004,.006,.024), vec3(.05,.17,.27), dawn), light = mix(vec3(.03,.045,.12), vec3(.34,.38,.42), dawn), col = mix(deep, light, floor(smoothstep(.28, .85, n) * 4.) / 4.);
-  vec2 v = normalize(u - eye.xz); float star = step(.985, hash2(floor(w.xz * 2.) + floor(time * .7))), sun = pow(max(0., dot(v, normalize(vec2(.2, -1.)))), 60.); float spark = step(.58, n);
-  col += (1. - dawn) * star * spark * smoothstep(7., 16., far) * vec3(.5,.6,.95) + spark * (dawn * sun * vec3(1.8,.85,.3));
-  float r = distance(u, ghost.xz), ring = smoothstep(.86, 1., sin(r * 2.2 - time * 3.)) * exp(-r * .16); col += call * (vec3(.12,.4,1.) * ring * .9 + vec3(.1,.3,.8) * exp(-r * .28) * (.4 + n * .8));
-  col = mix(col, mix(vec3(.02,.016,.06), vec3(.72,.33,.18), dawn), smoothstep(24., 90., far) * .92); gl_FragColor = vec4(col, 1.); }`;
-const wave = (x: number, z: number, t: number) => 0.16 * Math.sin(x * 0.7 + t * 1.1) + 0.13 * Math.sin(z * 0.9 - t * 1.4 + x * 0.3);
+export interface PrologueCast extends FinaleCast {
+  /** Start the game's own picture under this one. */ wake(): void;
+  /** Whether that picture is ready to be seen. */ ready(): boolean;
+  /** Where the hero stands in it: the middle and the soles of the figure, and the height of its picture, in parts of the window. */ spot(): { x: number; y: number; h: number } | null;
+}
+const shape = () => (innerWidth / innerHeight < 0.9 ? 'tall' : 'wide');
+const file = (n: number) => `art/prologue-${n}-${shape()}.webp`;
+/** Fetch the paintings while the hero is being named. */
+export function fetchPaintings() { for (let n = 1; n <= 4; n++) new Image().src = file(n); }
+
+/** The middle of what each painting is about, and how close the camera comes to it. The prompts for the paintings ask for these places. */
+const LOOK: Record<number, { from: [number, number, number]; to: [number, number, number] }> = {
+  1: { from: [0.6, 0.36, 1.24], to: [0.5, 0.5, 1.02] }, 2: { from: [0.5, 0.5, 1.02], to: [0.5, 0.4, 1.16] },
+  3: { from: [0.5, 0.47, 1.0], to: [0.5, 0.47, 1.1] }, 4: { from: [0.5, 0.44, 1.18], to: [0.5, 0.5, 1.03] },
+};
+const VERT = 'varying vec2 at; void main() { at = uv; gl_Position = vec4(position.xy, 0., 1.); }';
+const FRAG = `varying vec2 at; uniform vec2 res; uniform sampler2D picA, picB, boy; uniform vec4 dimA, dimB; uniform vec3 seeA, seeB, sunAt; uniform vec4 stand;
+uniform float time, turn, cell, dusk, embers, green, shed, young, whole, sun, open; ${NOISE}
+vec3 paint(sampler2D p, vec4 dim, vec3 see, vec2 u, float px) {
+  if (dim.z < .5) return vec3(0.); float want = res.x / res.y, have = dim.x / dim.y; vec2 k = have > want ? vec2(want / have, 1.) : vec2(1., have / want); k /= see.z;
+  vec2 mid = clamp(see.xy, k * .5, 1. - k * .5), q = mid + (u - .5) * k; return textureLod(p, q, max(0., log2(px * k.y * dim.y / res.y))).rgb; }
+void main() {
+  vec2 f = at * res, c = vec2(max(cell, 1.)), g = floor((f - res * .5) / c), u = cell > 1.01 ? ((g + .5) * c + res * .5) / res : at; float px = max(cell, 1.), n = hash2(g + 3.);
+  vec3 a = paint(picA, dimA, seeA, u, px), b = paint(picB, dimB, seeB, u, px); vec2 v = (u - .5) * vec2(res.x / res.y, 1.);
+  float edge = noise2(v * 5. + 9.) * .6 + noise2(v * 17.) * .25, m = smoothstep(0., .3, turn * 1.3 - edge * .999); vec3 col = mix(a, b, m);
+  col *= 1. - dusk * smoothstep(1.15 - dusk * 1.15, 1.3 - dusk * .75, length(v) + noise2(v * 4. + time * .1) * .3);
+  // embers on the air, green motes over the sorcerers, and what falls away from the Baron
+  for (int i = 0; i < 2; i++) { float s = i == 0 ? 26. : 41.; vec2 w = vec2(v.x * s + sin(time * .4 + v.y * 5.) * .7, v.y * s - time * (i == 0 ? 1.1 : 1.7)), id = floor(w); float h = hash2(id + float(i) * 17.); vec2 o = fract(w) - .5 - (vec2(hash2(id + 5.), hash2(id + 8.)) - .5) * .6; float d = step(.955, h) * smoothstep(.13, .03, length(o)) * (.6 + .4 * sin(time * 5. + h * 90.)); col += d * (embers * vec3(1., .45, .12) + green * vec3(.25, .9, .3)); }
+  if (shed > 0.) { float s = 15.; vec2 r = vec2(v.x * s * (1. + max(0., v.y) * .25), v.y * s - time * 1.5), id = floor(r); float h = hash2(id + 31.); vec2 o = abs(fract(r) - .5); float near = smoothstep(.42, .1, abs(v.x)) * smoothstep(-.32, .05, v.y); if (step(1. - .2 * near * shed, h) > .5 && max(o.x, o.y) < .1 + .13 * hash2(id + 2.)) col = mix(col, h > .93 ? vec3(1., .78, .28) : hash2(id) > .5 ? vec3(.72, .78, .9) : vec3(.8, .5, .2), .9); }
+  // the hero of the game takes the Baron's place, a square at a time
+  vec2 s = (u * res - vec2(stand.x, stand.y)) / stand.z + vec2(.5, .03); vec4 lad = s.x > 0. && s.x < 1. && s.y > 0. && s.y < 1. ? textureLod(boy, s, max(0., log2(px / stand.z * 96.))) : vec4(0.); float on = step(n, young); vec3 self = lad.rgb / max(lad.a, .01); bool is = lad.a > .5 && on > .5;
+  col = mix(col, vec3(.012, .012, .022), on); if (is) col = self * .92;
+  // the sun, and then the light itself breaks up and lets the game through
+  vec2 e = (at - sunAt.xy) * vec2(res.x / res.y, 1.); float far = length(e), ray = .5 + .5 * noise2(vec2(atan(e.y, e.x) * 5., time * .35)), lit = smoothstep(0., .5, sun * 2.6 - far - (1. - ray) * .5 * (1. - sun)); vec3 gold = mix(vec3(1., .96, .82), vec3(1., .78, .42), clamp(far * .9, 0., 1.));
+  vec3 day = mix(col, gold, is ? lit * .22 : lit); float alpha = 1.;
+  if (open > 0.) { vec2 big = floor(f / sunAt.z), mid = ((big + .5) * sunAt.z / res - sunAt.xy) * vec2(res.x / res.y, 1.); float t = hash2(big + 1.) * .45 + clamp(length(mid) * .55, 0., .55), gone = smoothstep(t, t + .12, open * 1.13); alpha = is ? 1. - whole : 1. - gone; }
+  gl_FragColor = vec4(day * alpha, alpha); }`;
+
+interface Beat { pic: number; lines?: string[]; who?: string; big?: boolean; label?: string; long?: number; on?: () => void; cell?: (t: number) => number }
 
 export class Prologue extends Finale {
-  /** One picture from end to end. It stands where the end of the game begins its own. */
+  constructor(c: PrologueCast) { super(c, true); }
+  protected override paint() { this.gl.render(this.pass.scene, this.eye); }
   protected override casting() {
-    const calm = this.c.calm; this.box.classList.add('dawn'); let left = 0;
+    const c = this.c as PrologueCast, calm = c.calm, load = new T.TextureLoader(), blank = new T.DataTexture(new Uint8Array([0, 0, 0, 255]), 1, 1); blank.needsUpdate = true; this.box.classList.add('dawn', 'glass'); this.gl.setClearColor(0, 0);
+    // ---- the paintings, each in the shape of the window
+    let cut = shape(); const hung = new Map<string, { t: T.Texture; ok: boolean; bad: boolean }>(), hang = (n: number) => { const f = file(n); let p = hung.get(f); if (!p) { const q = { t: null as unknown as T.Texture, ok: false, bad: false }; q.t = load.load(f, () => { q.ok = true; }, undefined, () => { q.bad = true; }); q.t.minFilter = T.LinearMipmapLinearFilter; hung.set(f, q); p = q; } return p; }; for (let n = 1; n <= 4; n++) hang(n);
+    const lad = new T.CanvasTexture(c.pics.hero!); lad.magFilter = T.NearestFilter; lad.minFilter = T.NearestMipmapNearestFilter; lad.premultiplyAlpha = true;
     this.set((s) => {
-      const tall = innerHeight > innerWidth, sky = { dawn: { value: 0 }, time: { value: 0 } }, dome = new T.Mesh(new T.SphereGeometry(110, 32, 20), new T.ShaderMaterial({ uniforms: sky, vertexShader: SKY_V, fragmentShader: SKY_F, side: T.BackSide, depthWrite: false })); dome.frustumCulled = false; s.add(dome);
-      const G: P3 = tall ? [0.7, 3.9, -9] : [3.4, 1.5, -8], sea = { time: { value: 0 }, dawn: sky.dawn, swell: { value: 1 }, call: { value: 0 }, eye: { value: this.eye.position }, ghost: { value: new T.Vector3(...G) } }, water = new T.Mesh(new T.PlaneGeometry(200, 200, 160, 160), new T.ShaderMaterial({ uniforms: sea, vertexShader: SEA_V, fragmentShader: SEA_F })); water.rotation.x = -Math.PI / 2; s.add(water);
-      const fog = new T.FogExp2(0x05040f, 0.03); s.fog = fog; const hemi = new T.HemisphereLight(0x6f8fe0, 0x141a30, 1), beam = new T.DirectionalLight(0xbfd0ff, 1.3); beam.position.set(-5, 6, -6); s.add(hemi, beam);
-      const boat = this.boat(), hero = this.actor(s, 'back', 0, 0, 1.45, 0.42); s.add(boat.g); const land = this.shore(); s.add(land);
-      const mage = this.actor(s, 'mesron', G[0], G[2], tall ? 5.6 : 6.2, 0.8), blue = new T.PointLight(0x5f9dff, 0, 40, 1.1); mage.mesh.material.depthWrite = false; mage.mesh.material.fog = false; mage.u.ghost.value = 0; blue.position.set(G[0], G[1] + 2.5, G[2] + 1); s.add(blue); let next = 0;
-      const keys: Key[] = tall ? [[0, [4.6, 1.2, 7], [-0.6, 1.5, 0], 38], [AT.vision, [2.2, 1.5, 7.8], [-0.3, 2, -2], 40], [AT.dawn, [0.9, 1.7, 8.4], [-0.1, 3.1, -8], 42], [AT.land + 1, [0.4, 5, 11], [-0.6, 2.6, -24], 38], [60, [0.3, 5.6, 9.4], [-0.6, 2.6, -24], 37]]
-        : [[0, [7, 1, 4.6], [-0.4, 1.4, -0.6], 40], [AT.vision, [4.4, 1.5, 6.4], [0.9, 1.9, -4], 42], [AT.dawn, [3, 1.8, 7], [1.5, 2.8, -8], 42], [AT.land + 1, [3.1, 4.6, 9.4], [2, 3, -24], 40], [60, [2.8, 5.2, 7.6], [2, 3, -24], 39]];
-      const rest = (t: number) => (t < AT.vision ? AT.vision : t < AT.dawn ? AT.dawn : AT.land + 1), to = () => { till = 0; this.began = performance.now() / 1000 - AT.land; this.words.classList.remove('on'); }; let till = 0, turned = false; const begun = performance.now() / 1000, tell = (lines: string[], end: number, who?: string) => { till = end; turned = false; this.say(lines, () => { turned = true; this.words.classList.remove('on'); }, { who, label: 'Next' }); }; const past = document.createElement('button'); past.type = 'button'; past.className = 'btn past'; past.textContent = 'Skip'; past.dataset.choice = '1'; /* Enter presses it, not the page */ past.onclick = (e) => { e.stopPropagation(); to(); }; this.box.append(past);
-      const cold = new T.Color(0x05040f), gold = new T.Color(0.68, 0.36, 0.26), moonlit = new T.Color(0xbfd0ff), sunlit = new T.Color(1, 0.72, 0.42);
-      return (t, dt) => {
-        if (till && turned) { const jump = calm ? till - t : Math.min(till - t, dt * 9); if (jump > 0) { this.began -= jump; t += jump; } if (t >= till - 0.001) till = 0; } else if (till && t > till) { this.began += t - till; t = till; }
-        const T_ = calm ? 3 : performance.now() / 1000 - begun, d = span(t, AT.dawn - 0.4, AT.land), hush = span(t, AT.vision - 1.2, AT.vision + 1.4) * (1 - span(t, AT.dawn - 0.5, AT.dawn + 2)), call = span(t, AT.vision + 0.4, AT.vision + 3) * (1 - span(t, AT.dawn - 0.6, AT.dawn + 1.6)), swell = 1 - hush * 0.86, gone = span(t, AT.dawn - 0.6, AT.dawn + 1.6);
-        this.fly(keys, calm ? rest(t) : t); dome.position.copy(this.eye.position); sky.time.value = sea.time.value = T_; sky.dawn.value = d; sea.swell.value = swell; sea.call.value = call; fog.color.copy(cold).lerp(gold, d); fog.density = 0.042 - 0.031 * d; hemi.intensity = 0.9 + d * 0.25; hemi.color.setHex(0x6f8fe0).lerp(new T.Color(1, 0.8, 0.72), d); hemi.groundColor.setHex(0x141a30).lerp(new T.Color(0.3, 0.3, 0.36), d); beam.color.copy(moonlit).lerp(sunlit, d); beam.position.set(-5 + 8 * d, 6, -6 + d * 8); beam.intensity = 1.3 + d * 1.1;
-        const x = -0.6, z = 0.6, y = wave(x, z, T_) * swell, pitch = (wave(x, z - 1.4, T_) - wave(x, z + 1.4, T_)) * swell * 0.36, roll = (wave(x + 0.8, z, T_) - wave(x - 0.8, z, T_)) * swell * 0.3; boat.g.position.set(x, y, z); boat.g.rotation.set(pitch, 0, roll); boat.sail.scale.z = 0.35 + swell * 0.65 + (calm ? 0 : Math.sin(T_ * 2.3) * 0.05); boat.lamp.intensity = (9 - d * 6.5) * (calm ? 1 : 0.9 + Math.sin(T_ * 11) * 0.06 + Math.sin(T_ * 17) * 0.04); hero.mesh.position.set(x + 0.02, y + 0.2, z + 0.75); this.face(hero); hero.u.lift.value = 0.5 + d * 0.35; hero.u.glow.value.set(0.05 + 0.25 * d, 0.12 * call + 0.1 * d, 0.35 * call);
-        const bob = calm ? 0 : Math.sin(T_ * 1.1) * 0.14; mage.mesh.position.y = G[1] + bob + gone * 1.6; mage.u.ghost.value = call * (calm ? 0.86 : 0.8 + 0.09 * Math.sin(T_ * 7) * Math.sin(T_ * 2.3)); mage.u.glow.value.set(0.12, 0.3, 0.85).multiplyScalar(0.55 + (1 - call) * 1.6); mage.u.burn.value = 0; mage.mesh.visible = call > 0.01; this.face(mage); blue.intensity = call * 70; blue.position.y = G[1] + 2.5 + bob; land.visible = d > 0;
-        if (!calm && call > 0.15 && (next -= dt) < 0) { next = 0.045; this.fx.sparks(2, () => { const a = Math.random() * 6.28, r = 0.6 + Math.random() * 2.2; return { x: G[0] + Math.cos(a) * r, y: 0.2 + Math.random() * 1.2, z: G[2] + Math.sin(a) * r * 0.6, vx: -Math.sin(a) * 0.5, vy: 1 + Math.random() * 1.6, vz: 0, life: 2.6, c0: [0.5, 1.2, 3], c1: [0.05, 0.1, 0.8], s0: 0.07, round: 1 }; }); }
-        this.once(t, 0.05, 'a', () => this.c.cue('sail')); if (t < AT.vision) this.once(t, AT.sail, 'b', () => tell([`${this.c.name}, with the aid of the great and kind wizard Mesron, you sought and destroyed the evil wizard Mantor and retrieved the immensely evil book of magic.`, 'But this was only the first part of your quest.'], AT.vision - 1.25));
-        if (t < AT.dawn) { this.once(t, AT.vision - 1.2, 'c', () => this.say([], null)); this.once(t, AT.vision, 'd', () => { this.c.cue('vision'); tell(['Through what seems to be an endless black void you hear Mesron\'s voice:', '“The evil book was created long ago on a distant planet. It is the creation of six twisted sorcerers.”'], AT.voice - 0.02); if (!calm) for (let i = 0; i < 3; i++) this.fx.shape({ kind: 'ring', x: G[0], y: 0.35, z: G[2], size: 7, life: 2200, delay: i * 420, color: [0.2, 0.5, 1.6], lie: 'ground' }); });
-          this.once(t, AT.voice, 'e', () => tell(['“You are traveling to the planet Landor, the book\'s origin, and back to the time before the book was made.', 'You must prevent the book from ever being created!”'], AT.call - 0.02, 'Mesron')); this.once(t, AT.call, 'f', () => tell(['“Although you are now a baron on Questron, you will have no title on Landor.', 'Remember your people and good luck.”'], AT.dawn - 0.65, 'Mesron')); }
-        if (t < AT.land) this.once(t, AT.wake, 'i', () => tell(['Blinded by the sun, you begin to take in your surroundings.', 'You feel somewhat weaker, almost younger...'], AT.land - 0.05));
-        this.once(t, AT.dawn, 'g', () => { this.say([], null); this.c.cue('dawn'); if (!calm && t < AT.land) this.fx.sparks(220, () => ({ x: G[0] + (Math.random() - 0.5) * 2.6, y: G[1] + Math.random() * 5.4, z: G[2] + (Math.random() - 0.5), vx: (Math.random() - 0.3) * 1.6, vy: 0.5 + Math.random() * 1.4, vz: 0.6, life: 2.8, drag: 0.4, c0: [0.8, 1.5, 3], c1: [2.4, 1, 0.3], s0: 0.08, round: 1 })); });
-        this.once(t, AT.dawn + 1.5, 'only', () => { if (document.activeElement === document.body) past.focus({ preventScroll: true }); });
-        this.once(t, AT.land, 'h', () => { past.remove(); this.say(['Landor'], () => { left = performance.now() / 1000; this.c.cue('ashore'); this.say([], null); }, { big: true, label: 'Step ashore' }); });
-        const go = left ? performance.now() / 1000 - left : 0; const sun = calm || t > AT.land - 1 ? 0 : 0.92 * span(t, AT.dawn - 0.5, AT.dawn + 0.5) * (1 - span(t, AT.dawn + 0.8, AT.dawn + 3.4)); this.flash(left ? span(go, 0, calm ? 0.3 : 0.8) : Math.max(sun, 1 - span(t, 0.2, 2.4)), left || sun ? '#ffeccb' : '#02030a'); if (left && go > (calm ? 0.35 : 0.85)) this.close('walk');
+      const u = { res: { value: new T.Vector2() }, picA: { value: blank as T.Texture }, picB: { value: blank as T.Texture }, boy: { value: lad }, dimA: { value: new T.Vector4() }, dimB: { value: new T.Vector4() }, seeA: { value: new T.Vector3(0.5, 0.5, 1) }, seeB: { value: new T.Vector3(0.5, 0.5, 1) }, sunAt: { value: new T.Vector3(0.5, 0.5, 20) }, stand: { value: new T.Vector4(0, 0, 100, 0) }, time: { value: 0 }, turn: { value: 0 }, cell: { value: 1 }, dusk: { value: 0 }, embers: { value: 0 }, green: { value: 0 }, shed: { value: 0 }, young: { value: 0 }, whole: { value: 0 }, sun: { value: 0 }, open: { value: 0 } };
+      const sheet = new T.Mesh(new T.PlaneGeometry(2, 2), new T.ShaderMaterial({ uniforms: u, vertexShader: VERT, fragmentShader: FRAG, transparent: true, blending: T.NoBlending, depthTest: false, toneMapped: false })); sheet.frustumCulled = false; s.add(sheet);
+
+      // ---- the story, a page at a time
+      const at = { victory: 0, book: 1, void_: 2, six: 3, rewind: 4, sent: 5, shed: 6, young: 7, sun: 8, land: 9 }, dot = Math.max(3, Math.round(innerHeight / 190));
+      const beats: Beat[] = [
+        { pic: 1, on: () => c.cue('legend'), lines: [`${c.name}, on your home world of Questron, you teamed up with the great wizard Mesron to defeat the evil sorcerer Mantor and seize his Book of Evil Magic.`] },
+        { pic: 2, on: () => c.cue('undying'), lines: ['Yet the book’s dark power cannot be destroyed, and while it exists, Questron will never be safe.'] },
+        { pic: 3, on: () => c.cue('void'), lines: ['As Mesron’s spell carries you across an endless black void, his voice reaches you:'] },
+        { pic: 4, on: () => c.cue('six'), who: 'Mesron', lines: ['“The Evil Book was forged long ago on a distant planet by six twisted sorcerers.”'] },
+        { pic: 3, on: () => c.cue('rewind'), long: calm ? 0 : 3 },
+        { pic: 3, who: 'Mesron', lines: ['“I am sending you to that world, Landor, and back to the age before the book was ever written.', 'You must stop the Evil Book from ever being created!”'], cell: () => dot },
+        { pic: 3, on: () => { c.cue('shed'); c.wake(); }, who: 'Mesron', lines: ['“Though you are a Baron on Questron, you will arrive on Landor with no title and no allies.', 'Remember the people of Questron, and good luck.”'], cell: (t) => dot * (calm ? 2 : 1 + Math.floor(clamp(t / 6) * 2.99) * 0.5) },
+        { pic: 3, on: () => c.cue('younger'), long: calm ? 1.6 : 4 },
+        { pic: 3, on: () => c.cue('dawn'), lines: ['Blinded by sudden sunlight, you squint at an unfamiliar shore.', 'You feel strangely weaker, almost younger…'] },
+        { pic: 3, big: true, label: 'Set out', lines: ['Landor'] },
+      ];
+      let now = -1, since = 0, was = 0, seen = false, left = 0, awake = false; let ran = 0; const clock = () => ran, born = 0; // a clock that waits for a slow machine, so that nothing is missed on one
+      const past = document.createElement('button'); past.type = 'button'; past.className = 'btn past'; past.textContent = 'Skip'; past.dataset.choice = '1'; /* Enter presses it, not the page */ past.onclick = (e) => { e.stopPropagation(); if (!awake) { awake = true; c.wake(); } this.say([], null); go(at.land); }; this.box.append(past);
+      const go = (n: number) => {
+        was = now < 0 ? 0 : beats[now].pic; const from = now; now = n; const day = since; since = clock(); if (n !== at.land || from !== at.sun) seen = false; else since = day; /* the same picture goes on */ const b = beats[n]; if (n === at.shed) awake = true; if (n >= at.land) { past.remove(); if (from < at.sun) c.cue('dawn'); } if (b.on) b.on();
+        if (!b.lines) { this.words.classList.remove('on'); this.skip = () => go(n + 1); }
+      };
+      const speak = (b: Beat, n: number) => { this.say(b.lines!, n === at.land ? () => { left = clock(); c.cue('ashore'); this.say([], null); } : () => { this.words.classList.remove('on'); go(n + 1); }, { who: b.who, big: b.big, label: b.label ?? 'Next' }); };
+      const put = (to: 'A' | 'B', n: number, see: [number, number, number]) => { const p = n ? hang(n) : null, img = p?.ok ? (p.t.image as HTMLImageElement) : null; u[`pic${to}`].value = img ? p!.t : blank; u[`dim${to}`].value.set(img?.width ?? 1, img?.height ?? 1, img ? 1 : 0, 0); u[`see${to}`].value.set(see[0], 1 - see[1], see[2]); };
+      const seeing = (n: number, q: number): [number, number, number] => { const l = LOOK[n]; return l ? (l.from.map((v, i) => v + (l.to[i] - v) * q) as [number, number, number]) : [0.5, 0.5, 1]; };
+      const drift: Record<number, number> = {}; let ahead = 0;
+
+      let last = performance.now();
+      return () => {
+        const real = performance.now(), dt = Math.min(0.1, (real - last) / 1000); last = real; ran += dt;
+        if (cut !== shape()) { cut = shape(); for (let n = 1; n <= 4; n++) hang(n); }
+        if (now < 0) { const p = hang(1); if (p.ok || p.bad || clock() - born > 5) go(0); }
+        const t = clock() - since, b = beats[Math.max(0, now)], W = innerWidth, H = innerHeight, r = this.gl.getPixelRatio(); u.res.value.set(W * r, H * r); u.time.value = calm ? 4 : clock() - born;
+        if (b.long !== undefined && t >= b.long) { go(now + 1); return; }
+        // the slow move over each painting goes on from where it was
+        const ease = (n: number) => (calm ? 0.5 : 1 - Math.exp(-(drift[n] ?? 0) / 9)); if (now >= 0) drift[b.pic] = (drift[b.pic] ?? 0) + dt;
+        let a = was, z = b.pic, turn = calm ? clamp(t / 0.5) : span(t, 0, 1.9), cell = b.cell?.(t) ?? 1; if (now < 0) z = turn = 0; if (a === z) turn = 1; if (now > 0 && now < at.rewind) turn = calm ? turn : span(t, 0.15, 2.2);
+        if (now === at.rewind) { // the legend runs backwards, further away and coarser at each picture
+          const run = [4, 2, 1, 3], k = clamp(t / b.long! || 0) * 3, i = Math.min(2, Math.floor(k)); a = run[i]; z = run[i + 1]; turn = span(k - i, 0.3, 1); cell = Math.max(1, Math.round(1 + k * k * 1.4 * r)); drift[a] = Math.max(0, (drift[a] ?? 0) - dt * 14); cell = Math.min(cell, dot * 2.4 * r); cell = k > 2.5 ? Math.max(dot * r, cell * (1 - (k - 2.5))) : cell; }
+        else cell *= cell === 1 ? 1 : r;
+        put('A', a, seeing(a, ease(a))); put('B', z, seeing(z, ease(z)));
+        u.embers.value += ((z === 1 || z === 2 ? 1 : 0) * (calm ? 0 : 1) * (now === at.rewind ? 0 : 1) - u.embers.value) * Math.min(1, dt * 2); u.green.value += ((z === 4 && !calm ? 1 : 0) - u.green.value) * Math.min(1, dt * 2);
+        u.dusk.value = now === at.book ? (calm ? 0.35 : 0.5 * span(t, 2, 9)) : now === at.void_ && was === 2 ? 0.5 * (1 - span(t, 0, 1.5)) : 0; u.shed.value += ((!calm && (now === at.shed || (now === at.young && t < 1.5)) ? 1 : 0) - u.shed.value) * Math.min(1, dt * 0.8);
+
+        // ---- the Baron becomes the hero: the squares grow, change hands, and shrink again to the hero's own
+        const hold = LOOK[3], pic = hang(3), wide = pic.ok ? (pic.t.image as HTMLImageElement).width / (pic.t.image as HTMLImageElement).height : cut === 'wide' ? 16 / 9 : 2 / 3, tall = Math.max(H, W / wide) * seeing(3, ease(3))[2] * (cut === 'wide' ? 0.5 : 0.36), mine = { x: W / 2, y: H * (1 - hold.to[1]) - tall * 0.5, h: tall * 1.18 }, fine = (mine.h / 96) * r;
+        if (now === at.young) { if (calm) { cell = fine; u.young.value = clamp(t / 0.8); } else { const most = tall * 0.085 * r, up = span(t, 0, 1.3), down = span(t, 2.1, 3.3); cell = Math.max(1, up < 1 ? dot * 2 * r + (most - dot * 2 * r) * Math.floor(up * 5) / 5 : most + (fine - most) * Math.ceil(down * 5) / 5); u.young.value = span(t, 1.2, 2.1) * 1.001; } } else if (now > at.young) { cell = fine; u.young.value = 1.001; }
+        u.cell.value = cell;
+
+        // ---- sunrise, and the game behind it
+        const day = now === at.sun || now === at.land; if (day && !seen && t > 0.8 && (c.ready() || t > 6)) { seen = true; ahead = clock(); }
+        const o = seen ? clock() - ahead : 0, open = !seen ? 0 : calm ? clamp(o / 0.6) : span(o, 0.5, 3.4), move = seen ? (calm ? 1 : span(o, 0, 1.3)) : 0; u.sun.value = day ? (calm ? clamp(t / 0.4) : span(t, 0, 1.1)) : 0; u.open.value = calm && open > 0 ? 0.001 : open; u.whole.value = calm ? open : span(o, 1.4, 1.9);
+        const to = day ? c.spot() : null, put_ = (p: number, q: number) => p + (q - p) * (to ? move : 0), hero = { x: put_(mine.x, (to?.x ?? 0) * W), y: put_(mine.y, (1 - (to?.y ?? 0)) * H), h: put_(mine.h, (to?.h ?? 0) * H) }; if (day) u.cell.value = Math.max(1, (hero.h / 96) * r); u.stand.value.set(hero.x * r, hero.y * r, hero.h * r, 0); u.sunAt.value.set(hero.x / W, (hero.y + hero.h * 0.4) / H, Math.max(8, Math.round(H / 26)) * r); this.gl.domElement.style.opacity = calm && seen ? String(1 - open) : '1';
+
+        // ---- the words
+        const wait = now === at.victory ? 1.6 : now === at.sun ? (calm ? 0.6 : 1.9) : now === at.land ? (seen ? Math.max(0.2, ahead - since + (calm ? 0.5 : 2)) : 99) : now === at.sent ? 0.3 : 0.9; if (now >= 0 && b.lines && t > (calm && now < at.sun ? 0.3 : wait)) this.once(1, 0, 'page' + now, () => speak(b, now));
+        this.flash(now < 1 ? 1 - span(t, now < 0 ? 9e9 : 0, 1.6) : 0, '#02030a'); if (left && clock() - left > (calm ? 0.05 : 0.35)) this.close('walk');
       };
     });
-  }
-  /** The bright veil stays a moment longer than the picture, so that the land comes out of the light. */
-  protected override close(k: 'walk' | 'title') {
-    const veil = this.white; super.close(k); veil.className = 'landfall'; veil.style.opacity = '1'; document.body.append(veil); requestAnimationFrame(() => requestAnimationFrame(() => { veil.style.opacity = '0'; })); setTimeout(() => veil.remove(), 1500);
-  }
-  private boat() {
-    const g = new T.Group(), c = document.createElement('canvas'); c.width = 32; c.height = 32; const p = c.getContext('2d')!; for (let y = 0; y < 32; y++) for (let x = 0; x < 32; x++) { p.fillStyle = y % 8 === 0 ? '#2b170d' : `hsl(24 48% ${20 + ((x * 7 + (y >> 3) * 13) % 5) * 1.6}%)`; p.fillRect(x, y, 1, 1); }
-    const planks = new T.CanvasTexture(c); planks.colorSpace = T.SRGBColorSpace; planks.magFilter = T.NearestFilter; planks.wrapS = planks.wrapT = T.RepeatWrapping; const wood = new T.MeshStandardMaterial({ map: planks, roughness: 0.85, side: T.DoubleSide }), dark = new T.MeshStandardMaterial({ color: 0x4a2c18, roughness: 0.9 }), trim = new T.MeshStandardMaterial({ color: 0xb98a3a, roughness: 0.5, metalness: 0.2 });
-    const N = 12, M = 8, pos: number[] = [], uv: number[] = [], ix: number[] = [], wide = (q: number) => 0.78 * Math.pow(Math.sin(Math.PI * (0.06 + 0.8 * q)), 0.75), rim = (q: number) => 0.42 + 0.5 * Math.pow(Math.abs(q - 0.55) * 1.9, 2.2);
-    for (let i = 0; i <= N; i++) { const q = i / N; for (let j = 0; j <= M; j++) { const a = Math.PI * (j / M), w = q === 0 ? 0.02 : wide(q); pos.push(-Math.cos(a) * w, rim(q) - Math.pow(Math.sin(a), 0.7) * (0.75 + 0.1 * Math.sin(Math.PI * q)), -2.1 + q * 3.9); uv.push(q * 3, j / M * 2); if (i < N && j < M) { const k = i * (M + 1) + j; ix.push(k, k + M + 1, k + 1, k + 1, k + M + 1, k + M + 2); } } }
-    const hull = new T.BufferGeometry(); hull.setAttribute('position', new T.Float32BufferAttribute(pos, 3)); hull.setAttribute('uv', new T.Float32BufferAttribute(uv, 2)); hull.setIndex(ix); hull.computeVertexNormals(); g.add(new T.Mesh(hull, wood));
-    for (const e of [-1, 1]) { const line = new T.CatmullRomCurve3(Array.from({ length: 9 }, (_, i) => { const q = i / 8; return new T.Vector3(e * (q === 0 ? 0.02 : wide(q)), rim(q) + 0.02, -2.1 + q * 3.9); })); g.add(new T.Mesh(new T.TubeGeometry(line, 24, 0.045, 5), trim)); }
-    const put = (geo: T.BufferGeometry, m: T.Material, x: number, y: number, z: number, rx = 0, rz = 0) => { const q = new T.Mesh(geo, m); q.position.set(x, y, z); q.rotation.set(rx, 0, rz); g.add(q); return q; }; put(new T.BoxGeometry(1.1, 0.06, 2.4), dark, 0, 0.05, 0.1); put(new T.BoxGeometry(0.1, 0.62, 0.66), dark, 0, 0.1, 1.98); put(new T.CylinderGeometry(0.05, 0.075, 3.6, 7), dark, 0, 1.7, -0.55); put(new T.CylinderGeometry(0.035, 0.035, 2.3, 6), dark, 0, 3.15, -0.62, 0, Math.PI / 2); put(new T.CylinderGeometry(0.03, 0.03, 2.1, 6), dark, 0, 1.25, -0.62, 0, Math.PI / 2); put(new T.BoxGeometry(0.5, 0.34, 0.36), trim, -0.24, 0.25, -1.1);
-    const cs = document.createElement('canvas'); cs.width = cs.height = 48; const q = cs.getContext('2d')!; for (let x = 0; x < 48; x++) { q.fillStyle = ((x / 8) | 0) % 2 ? '#a8322a' : '#e8dcc0'; q.fillRect(x, 0, 1, 48); } q.fillStyle = '#e8b13a'; q.beginPath(); q.arc(24, 22, 9, 0, 7); q.fill(); q.strokeStyle = '#7d1f1c'; q.lineWidth = 2; q.strokeRect(21, 15, 6, 5); q.fillStyle = '#7d1f1c'; q.fillRect(23, 20, 2, 10); q.fillRect(25, 25, 3, 1); q.fillRect(25, 28, 3, 1);
-    const cloth = new T.CanvasTexture(cs); cloth.wrapS = T.RepeatWrapping; cloth.repeat.x = -1; /* we see it from behind */ cloth.colorSpace = T.SRGBColorSpace; cloth.magFilter = T.NearestFilter; const sheet = new T.PlaneGeometry(2.1, 1.9, 10, 10), a = sheet.attributes.position as T.BufferAttribute; for (let i = 0; i < a.count; i++) a.setZ(i, -0.55 * Math.cos((a.getX(i) / 2.1) * Math.PI) * Math.cos((a.getY(i) / 1.9) * Math.PI)); sheet.computeVertexNormals(); const sail = put(sheet, new T.MeshStandardMaterial({ map: cloth, side: T.DoubleSide, roughness: 1, emissive: 0xffffff, emissiveMap: cloth, emissiveIntensity: 0.36 }), 0, 2.2, -0.64);
-    put(new T.BoxGeometry(0.11, 0.17, 0.11), new T.MeshBasicMaterial({ color: new T.Color(1.6, 0.8, 0.25) }), 0, 1.62, -2.16); put(new T.BoxGeometry(0.13, 1.7, 0.16), dark, 0, 0.72, -2.1); put(new T.BoxGeometry(0.05, 0.05, 0.05), trim, 0, 1.75, -2.16); const lamp = new T.PointLight(0xffa24a, 5, 9, 1.3); lamp.position.set(0, 1.7, -1.7); g.add(lamp); return { g, sail, lamp };
-  }
-  /** Landor as it is seen from the sea: beach, woods, mountains, Folman's roofs, and far to the left the red towers of Redstone Castle. */
-  private shore() {
-    const g = new T.Group(), W = 110, D = 46, geo = new T.PlaneGeometry(W, D, 110, 46); geo.rotateX(-Math.PI / 2); const p = geo.attributes.position as T.BufferAttribute, ink: number[] = [], col = new T.Color(), n = (x: number, z: number) => Math.sin(x * 0.31 + 1) * Math.cos(z * 0.4) * 0.5 + Math.sin(x * 0.83 + z * 0.5) * 0.25 + Math.sin(x * 0.12 - z * 0.2 + 2) * 0.6;
-    const high = (x: number, z: number) => { const in_ = clamp((D / 2 - z - 3 - Math.sin(x * 0.24) * 2.2 - Math.sin(x * 0.07 + 1) * 2) / 7), back = clamp((-z - 2) / 18), peak = Math.max(0, n(x * 1.4, z * 1.5)) * 7.5 * back * clamp((Math.abs(x + 9) - 5) / 9); return -0.7 + in_ * (1.5 + n(x, z) * 0.55 * in_) + peak; };
-    for (let i = 0; i < p.count; i++) p.setY(i, high(p.getX(i), p.getZ(i))); const flat = geo.toNonIndexed(), f = flat.attributes.position as T.BufferAttribute; for (let i = 0; i < f.count; i += 3) { const y = (f.getY(i) + f.getY(i + 1) + f.getY(i + 2)) / 3, v = ((i * 37) % 11) / 90; if (y < 0.3) col.setHSL(0.11, 0.42, 0.56 + v); else if (y < 2.6) col.setHSL(0.29, 0.42, 0.27 + v); else if (y < 5.6) col.setHSL(0.07, 0.16, 0.34 + v); else col.setHSL(0.6, 0.12, 0.8); for (let k = 0; k < 3; k++) ink.push(col.r, col.g, col.b); } flat.setAttribute('color', new T.Float32BufferAttribute(ink, 3)); flat.computeVertexNormals(); g.add(new T.Mesh(flat, new T.MeshStandardMaterial({ vertexColors: true, roughness: 1, flatShading: true })));
-    const spots: P3[] = []; for (let i = 0; i < 900 && spots.length < 260; i++) { const x = Math.sin(i * 12.99) * 50, z = D / 2 - 6 - Math.abs(Math.sin(i * 78.2)) * 26, y = high(x, z); if (y > 0.7 && y < 2.4 && Math.hypot(x - 7, z - 13) > 5 && Math.hypot(x + 9, z - 6) > 6) spots.push([x, y, z]); } const M = new T.Matrix4(), wood = new T.InstancedMesh(new T.ConeGeometry(0.75, 2, 6), new T.MeshStandardMaterial({ color: 0x24502c, roughness: 1, flatShading: true }), spots.length); spots.forEach(([x, y, z], i) => { const k = 0.8 + ((i * 7) % 10) / 14; M.makeScale(k, k, k).setPosition(x, y + 0.8 * k, z); wood.setMatrixAt(i, M); }); g.add(wood);
-    const mat = (c: number, glow = 0) => new T.MeshStandardMaterial({ color: c, roughness: 0.9, flatShading: true, emissive: glow ? c : 0, emissiveIntensity: glow }), red = mat(0xa04838), roof = mat(0x8a2a24), wall = mat(0xe0d0ac), tile = mat(0xb4482c), lit = new T.MeshBasicMaterial({ color: new T.Color(2, 1.3, 0.5), fog: false }), put = (geo2: T.BufferGeometry, m: T.Material, x: number, y: number, z: number, r = 0) => { const q = new T.Mesh(geo2, m); q.position.set(x, y, z); q.rotation.y = r; g.add(q); };
-    const cx = -9, cz = 6, cy = high(cx, cz) - 0.3; put(new T.BoxGeometry(6.4, 2.4, 3.6), red, cx, cy + 1.2, cz); for (const [x, z, h, r] of [[-3.4, 1.9, 3.8, 0.75], [3.4, 1.9, 3.8, 0.75], [-1.5, -0.6, 5.4, 0.8], [1.5, -0.8, 6.4, 0.85], [0, 0.6, 4.4, 0.7]] as const) { put(new T.CylinderGeometry(r, r * 1.08, h, 8), red, cx + x, cy + h / 2, cz + z); put(new T.ConeGeometry(r * 1.4, r * 2.4, 8), roof, cx + x, cy + h + r * 1.1, cz + z); put(new T.BoxGeometry(0.22, 0.42, 0.1), lit, cx + x, cy + h * 0.72, cz + z + r); }
-    for (const [x, z, k] of [[5, 13.4, 1], [7, 14, 1.15], [8.9, 13.2, 0.95], [6.1, 11.8, 1.1], [8.2, 11.6, 1.2]]) { const y = high(x, z) - 0.15; put(new T.BoxGeometry(1.5 * k, 1 * k, 1.2 * k), wall, x, y + 0.5 * k, z); put(new T.ConeGeometry(1.2 * k, 0.9 * k, 4), tile, x, y + 1.42 * k, z, Math.PI / 4); put(new T.BoxGeometry(0.2, 0.25, 0.06), lit, x + 0.2, y + 0.5 * k, z + 0.6 * k); }
-    g.position.set(0, 0, -36); return g;
   }
 }

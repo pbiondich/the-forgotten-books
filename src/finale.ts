@@ -10,7 +10,7 @@ import { Effects, type RGB } from './fx3d.ts';
 import { NOISE } from './mason.ts';
 
 export type Role = 'hero' | 'back' | 'mantor' | 'sorcerer' | 'morle' | 'child' | 'mesron';
-export type FinaleCue = 'book' | 'ignite' | 'burn' | 'mantor' | 'swallow' | 'silence' | 'morle' | 'fade' | 'crowd' | 'fanfare' | 'night' | 'omen' | 'end' | 'sail' | 'vision' | 'dawn' | 'ashore' | 'raise';
+export type FinaleCue = 'book' | 'ignite' | 'burn' | 'mantor' | 'swallow' | 'silence' | 'morle' | 'fade' | 'crowd' | 'fanfare' | 'night' | 'omen' | 'end' | 'raise' | 'legend' | 'undying' | 'void' | 'six' | 'rewind' | 'shed' | 'younger' | 'dawn' | 'ashore';
 export interface FinaleCast { name: string; pics: Partial<Record<Role, HTMLCanvasElement>>; record: [string, string][]; calm: boolean; cue(c: FinaleCue): void; done(choice: 'walk' | 'title'): void }
 
 export const clamp = (v: number, a = 0, b = 1) => Math.max(a, Math.min(b, v)), ease = (q: number) => q * q * (3 - 2 * q), span = (t: number, a: number, b: number) => ease(clamp((t - a) / (b - a)));
@@ -30,8 +30,8 @@ export class Finale {
   protected box = document.createElement('div'); protected words = document.createElement('div'); protected gl: T.WebGLRenderer; protected comp: EffectComposer; protected pass: RenderPass; protected bloom: UnrealBloomPass; protected eye = new T.PerspectiveCamera(50, 1, 0.1, 120);
   protected fx = new Effects(); protected lamps = [0, 1, 2].map(() => new T.PointLight(0xffffff, 0, 14, 1.5)); protected act: ((t: number, dt: number) => void) | null = null; protected began = 0; protected last = 0; protected over = false; protected done = new Set<string>(); protected skip: (() => void) | null = null;
   protected white = document.createElement('div'); protected shake = 0; protected wind: () => void = () => {}; protected pics: Record<string, T.Texture> = {}; protected onKey = (e: KeyboardEvent) => { if (e.key === 'ArrowRight') { e.preventDefault(); e.stopPropagation(); if (!e.repeat) this.next(); } else if (e.key === ' ' || e.key === 'Enter' || e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); if (!e.repeat && !(document.activeElement as HTMLElement | null)?.dataset?.choice) this.next(); else if (!e.repeat) (document.activeElement as HTMLElement).click(); } else e.stopPropagation(); };
-  constructor(protected c: FinaleCast) {
-    this.gl = new T.WebGLRenderer({ antialias: false, powerPreference: 'high-performance' }); this.gl.toneMapping = T.ACESFilmicToneMapping; this.gl.toneMappingExposure = 1.15;
+  constructor(protected c: FinaleCast, /** The game shows through where nothing is drawn. */ glass = false) {
+    this.gl = new T.WebGLRenderer({ antialias: false, alpha: glass, powerPreference: 'high-performance' }); this.gl.toneMapping = T.ACESFilmicToneMapping; this.gl.toneMappingExposure = 1.15;
     this.box.id = 'finale'; this.white.className = 'veil'; this.words.className = 'words'; this.words.setAttribute('aria-live', 'polite'); this.box.append(this.gl.domElement, this.white, this.words); document.body.append(this.box); this.box.addEventListener('pointerdown', (e) => { if (!(e.target as HTMLElement).closest('button')) this.next(); }); addEventListener('keydown', this.onKey, true);
     const scene = new T.Scene(); this.comp = new EffectComposer(this.gl); this.pass = new RenderPass(scene, this.eye); this.bloom = new UnrealBloomPass(new T.Vector2(256, 256), 0.32, 0.5, 1); this.comp.addPass(this.pass); this.comp.addPass(this.bloom); this.comp.addPass(new OutputPass());
     this.wind = () => { const w = innerWidth, h = innerHeight, r = Math.min(devicePixelRatio || 1, 1800 / Math.max(w, h), 2); this.gl.setPixelRatio(r); this.gl.setSize(w, h); this.comp.setPixelRatio(r); this.comp.setSize(w, h); this.eye.aspect = w / h; }; addEventListener('resize', this.wind); this.wind();
@@ -43,8 +43,9 @@ export class Finale {
     if (this.over) return; const now = performance.now() / 1000, dt = Math.min(0.05, now - this.last || 0.016); this.last = now; for (const l of this.lamps) l.intensity = 0;
     this.act?.(now - this.began, dt); this.fx.update(dt, this.eye, innerHeight, this.lamps);
     if (this.shake > 0 && !this.c.calm) { this.eye.position.x += (Math.random() - 0.5) * this.shake; this.eye.position.y += (Math.random() - 0.5) * this.shake; this.shake = Math.max(0, this.shake - dt * 0.12); }
-    this.comp.render(dt); requestAnimationFrame(this.loop);
+    this.paint(dt); requestAnimationFrame(this.loop);
   };
+  protected paint(dt: number) { this.comp.render(dt); }
   protected set(build: (s: T.Scene) => (t: number, dt: number) => void) { const old = this.pass.scene; old.traverse((o) => { const m = o as T.Mesh; if (m.isMesh) { m.geometry.dispose(); (Array.isArray(m.material) ? m.material : [m.material]).forEach((q) => q.dispose()); } }); this.fx = new Effects(); const s = new T.Scene(); s.add(this.fx.group, ...this.lamps); this.pass.scene = s; this.done.clear(); this.act = build(s); this.began = performance.now() / 1000; }
   protected once(t: number, at: number, id: string, fn: () => void) { if (t >= at && !this.done.has(id)) { this.done.add(id); fn(); } }
   protected fly(keys: Key[], t: number) { let i = 0; while (i < keys.length - 2 && t > keys[i + 1][0]) i++; const a = keys[i], b = keys[i + 1], q = ease(clamp((t - a[0]) / (b[0] - a[0]))), m = (u: P3, v: P3) => u.map((k, j) => k + (v[j] - k) * q) as P3; this.eye.position.set(...m(a[1], b[1])); this.eye.fov = (a[3] + (b[3] - a[3]) * q) * (this.eye.aspect < 1 ? 1.45 : 1); this.eye.updateProjectionMatrix(); this.eye.lookAt(...m(a[2], b[2])); }

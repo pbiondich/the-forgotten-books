@@ -146,6 +146,8 @@ button { font: inherit; color: inherit; }
 /* The end of the game and its start: src/finale.ts and src/prologue.ts */
 .landfall { position: fixed; inset: 0; z-index: 20; pointer-events: none; transition: opacity 1.3s ease-out; }
 #finale .past { position: absolute; top: calc(14px + env(safe-area-inset-top)); right: 14px; opacity: .75; }
+/* the game, seen through the last of the opening: the whole window, and nothing but the land */
+[data-opening] #stage { position: fixed; inset: 0; z-index: 2; } [data-opening] #stage > :not(#view), [data-opening] #side, [data-opening] #side > *, [data-opening] #bar { visibility: hidden; } #finale.glass { background: none; } #finale.glass::before { content: none; }
 #finale.dawn .big { align-content: end; padding-bottom: calc(5vh + env(safe-area-inset-bottom)); } #finale.dawn .big p { font-size: clamp(56px, min(16vh, 18vw), 140px); }
 #finale { position: fixed; inset: 0; z-index: 20; background: #000; cursor: pointer; } #finale canvas { position: absolute; inset: 0; width: 100% !important; height: 100% !important; display: block; } #finale .veil { position: absolute; inset: 0; opacity: 0; pointer-events: none; }
 #finale .words { position: absolute; left: 0; right: 0; bottom: 0; padding: 90px 20px calc(30px + env(safe-area-inset-bottom)); display: grid; justify-items: center; text-align: center; background: linear-gradient(#0000, #05030ad9 55%); opacity: 0; transition: opacity .5s; pointer-events: none; }

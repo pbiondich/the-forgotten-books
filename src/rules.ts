@@ -231,21 +231,22 @@ export function highLow(card: number, higher: boolean): number {
   const v = handValue([card]);
   return v === 8 ? 0 : v > 8 === higher ? 1 : -1;
 }
-/** Blackjack as the original deals it. Null means the player may still draw. */
-export function blackjackAfterDraw(player: number[]): number | null {
-  const v = handValue(player);
-  if (v === 21) return 2;
-  if (v > 21) return -1;
-  return player.length >= 5 ? 1 : null; // five cards without busting wins
-}
-export function blackjackDealer(draw: () => number, dealer: number[], player: number[]): number {
-  for (;;) {
-    const v = handValue(dealer);
-    if (v === 21) return -1;
-    if (v > 21) return 1;
-    if (v >= 17 || dealer.length >= 5) return Math.sign(handValue(player) - v) || 0;
-    dealer.push(draw());
-  }
+// Blackjack, changed at Paul's wish: only an ace and a ten-value card, dealt first, pays double (in the original any 21 did), and a hand may be
+// doubled or split. Kept from the original: a hand stops at 21, five cards without going over win outright, the dealer stands on 17, and a dealer's
+// blackjack beats everything except your own. With perfect play the player gains about 3.7% of the first bet a hand; the original gave 8.3%.
+export const cardValue = (c: number) => handValue([c]);
+export const isBlackjack = (cards: number[]) => cards.length === 2 && handValue(cards) === 21;
+/** A hand that can take no more cards: gone over, at 21, or five cards long. */
+export const handFull = (cards: number[]) => handValue(cards) >= 21 || cards.length >= 5;
+/** Two cards worth the same may be split, once. */
+export const canSplit = (cards: number[]) => cards.length === 2 && cardValue(cards[0]) === cardValue(cards[1]);
+/** Won or lost without the dealer: gone over, or five cards. Null means the dealer must play. */
+export const handSettled = (cards: number[]): number | null => (handValue(cards) > 21 ? -1 : cards.length >= 5 ? 1 : null);
+export function dealerPlays(draw: () => number, dealer: number[]) { while (handValue(dealer) < 17 && dealer.length < 5) dealer.push(draw()); }
+/** Net change as a multiple of the hand's bet, once the dealer is done. A 21 in a split hand is not a blackjack. */
+export function blackjackPay(cards: number[], dealer: number[], split = false): number {
+  if (isBlackjack(cards) && !split) return 2; const settled = handSettled(cards); if (settled !== null) return settled;
+  const v = handValue(dealer); return v > 21 ? 1 : Math.sign(handValue(cards) - v) || 0;
 }
 const SQ_OK = [0, 0, 0, 1, 0, 1, 0, 1, 1, 0, 1, 0, 1, 0, 1, 1, 0, 0, 1, 1, 1, 1, 0, 0, 0, 1, 1, 1, 1, 0, 0, 0, 1, 1, 0, 1, 0, 1, 0, 1, 1, 0, 1, 0, 1, 0, 0, 0, 0, 0, 0, 1, 1, 1, 1, 0, 0, 0, 1, 1, 1, 1, 0, 0];
 const SQ_TO = [14, 15, 9, 0, 11, 1, 13, 3, 5, 2, 7, 4, 8, 6, 10, 12, 1, 0, 3, 4, 5, 6, 2, 8, 7, 10, 11, 12, 13, 9, 15, 14, 3, 5, 9, 7, 11, 8, 13, 10, 12, 2, 14, 4, 15, 6, 0, 1, 1, 0, 6, 2, 3, 4, 5, 8, 7, 13, 9, 10, 11, 12, 15, 14];

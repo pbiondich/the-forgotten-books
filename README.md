@@ -54,5 +54,10 @@ Run `npm install`, then `npm test`, `npm run check` and `npm run build`. Serve `
 
 ## The casino
 
-- `src/casino.ts` is the window with the three tables; `src/cardart.ts` draws its cards, chips and ball. The rules, odds and payments are the original's (`src/rules.ts`). The look, the dealer's words and the list of cards already out of the deck are invented, and so is the court: Simon is the jack, King Kelfar the king, and the queen comes from her own picture (`tools/queen.py`).
+- `src/casino.ts` is the window with the three tables; `src/cardart.ts` draws its cards, chips and ball. The rules, odds and payments are the original's (`src/rules.ts`), except at Blackjack, changed at Paul's wish on 25 December:
+  - Only a true blackjack (an ace and a ten-value card dealt first) pays two to one. In 1988 any 21 did. Any other 21 pays even money and ties with a dealer's 21.
+  - The first two cards can be doubled, for one card more. Two cards worth the same can be split, once; split hands can be doubled, split aces get one card each, and a 21 after a split is not a blackjack.
+  - Kept from 1988: five cards without going over win outright, a hand stops at 21, and the dealer stands on 17 or on five cards.
+  - With perfect play the player gains about 3.7% of the first bet a hand, worked out for an endless deck. The 1988 rules gave 8.3%.
+-  The look, the dealer's words and the list of cards already out of the deck are invented, and so is the court: Simon is the jack, King Kelfar the king, and the queen comes from her own picture (`tools/queen.py`).
 - `node test/casino.mjs desktop /tmp/shots` (or `phone`, `browser`, `small`, `wide`, `tablet`) plays all three with pictures and checks the gold and the layout; `node test/hands.mjs` plays them by keys and by a stand-in controller.

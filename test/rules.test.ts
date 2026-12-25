@@ -38,10 +38,12 @@ test('encounter rate over open field is about five in a hundred', () => {
   const r = lcg(7), h = hero(); let n = 0; for (let i = 0; i < 20000; i++) if (R.rollEncounter(r, h, 1)) n++;
   assert.ok(n > 800 && n < 1200, String(n));
 });
-test('blackjack: naturals, busts, five cards, dealer stands on 17', () => {
-  assert.equal(R.handValue([0, 12]), 21); assert.equal(R.handValue([0, 13, 8]), 21); assert.equal(R.blackjackAfterDraw([0, 12]), 2);
-  assert.equal(R.blackjackAfterDraw([9, 10, 11]), -1); assert.equal(R.blackjackAfterDraw([1, 14, 27, 2, 3]), 1);
-  assert.equal(R.blackjackDealer(() => 0, [9, 6], [9, 7]), 1); assert.equal(R.blackjackDealer(() => 9, [9, 5], [9, 1]), 1);
+test('blackjack: only a true one pays double, five cards win, the dealer stands on 17', () => {
+  assert.equal(R.handValue([0, 12]), 21); assert.equal(R.handValue([0, 13, 8]), 21); const at20 = [9, 10];
+  assert.equal(R.blackjackPay([0, 12], at20), 2); assert.equal(R.blackjackPay([0, 12], at20, true), 1); assert.equal(R.blackjackPay([6, 19, 32], at20), 1); assert.equal(R.blackjackPay([6, 19, 32], [6, 19, 32]), 0);
+  assert.equal(R.blackjackPay([9, 10, 11], [9, 5, 9]), -1); assert.equal(R.blackjackPay([1, 14, 27, 2, 3], at20), 1); assert.equal(R.blackjackPay([9, 1], [9, 5, 9]), 1); assert.equal(R.blackjackPay([9, 10], [9, 10]), 0);
+  assert.ok(R.canSplit([9, 12])); assert.ok(R.canSplit([0, 13])); assert.ok(!R.canSplit([8, 9])); assert.ok(!R.canSplit([4, 17, 30])); assert.ok(R.handFull([6, 19, 32])); assert.ok(!R.handFull([9, 10]));
+  const d = [9, 5]; R.dealerPlays(() => 0, d); assert.deepEqual(d, [9, 5, 0]); const e = [9, 6]; R.dealerPlays(() => 0, e); assert.equal(e.length, 2);
 });
 test('high-low ties on eight and counts aces high', () => { assert.equal(R.highLow(7, true), 0); assert.equal(R.highLow(0, true), 1); assert.equal(R.highLow(1, true), -1); });
 test("Wizard's Squares: neighbours are mutual and the ball only walks to neighbours", () => {

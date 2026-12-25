@@ -7,7 +7,17 @@ import * as Q from './story.ts';
 
 export type Tone = 'plain' | 'good' | 'bad' | 'gold' | 'dim';
 export interface Person { id: number; kind: 'guard' | 'keeper' | 'folk'; tile: number; x: number; y: number; hp: number; max: number; under: number }
-export interface Fight { monster: number; stranger: boolean; foes: { hp: number; max: number }[]; frozen: number; offer: R.Offer | null; terrain: number; guardian?: boolean }
+export interface Fight { monster: number; stranger: boolean; foes: { hp: number; max: number }[]; frozen: number; offer: R.Offer | null; terrain: number; guardian?: boolean; boss?: Boss }
+/** A fight with ceremony: a name card, a set of its own, a bigger figure and a longer fall. How it is shown is in src/spectacle.ts. */
+export interface Boss {
+  key: string; // handed to `bossFell` when it dies
+  name: string; title?: string; // "Mantor", "Sorcerer of Evil"
+  says?: string; // one line, under the name card
+  size?: number; // times the usual size of the figure; 1.7 if left out
+  glow?: 'ember' | 'shadow' | 'frost' | 'venom' | 'gold'; // the light it gives off
+  set?: 'land' | 'tomb' | 'throne' | 'dungeon'; // where it is fought; the open land if left out
+  figure?: ['isle' | 'town' | 'castle', number, number]; // picture sheet and its two poses, if it should not look like its creature
+}
 export interface TownVisit { id: number; people: Person[]; bodies: { x: number; y: number }[]; hostile: boolean; frozen: number; tries: number[]; served: boolean[]; open?: number[]; taught?: boolean }
 export interface State {
   v: 1; hero: R.Hero; x: number; y: number; dir: number; riding: number;
@@ -18,7 +28,7 @@ export interface State {
 }
 /** Things that just happened, for the screen to animate. */
 export type Event =
-  | { e: 'hurt'; amount: number } | { e: 'hitFoe'; i: number; amount: number } | { e: 'missFoe'; i: number } | { e: 'foeMiss' }
+  | { e: 'hurt'; amount: number; by?: number } | { e: 'hitFoe'; i: number; amount: number } | { e: 'missFoe'; i: number } | { e: 'foeMiss'; by?: number }
   | { e: 'hitPerson'; id: number; amount: number; x: number; y: number } | { e: 'bolt'; tx: number; ty: number; spell: number } | { e: 'spellFoe'; i: number; spell: number }
   | { e: 'aura'; spell: number } | { e: 'enter' } | { e: 'leave' } | { e: 'meet' } | { e: 'rank' }
   | { e: 'door' } | { e: 'chest' } | { e: 'prize' } | { e: 'scene'; who: 'mesron' | 'moral'; title: string; text: string };
@@ -45,7 +55,7 @@ export class Game {
     if (last && last.t === t) last.n++; else log.push({ t, tone, n: 1 });
     if (log.length > 60) log.splice(0, log.length - 60);
   }
-  private hurt(amount: number) { this.s.hero.hp = Math.max(0, this.s.hero.hp - amount); this.events.push({ e: 'hurt', amount }); }
+  private hurt(amount: number, by?: number) { this.s.hero.hp = Math.max(0, this.s.hero.hp - amount); this.events.push({ e: 'hurt', amount, by }); }
   private heal(amount: number) { const h = this.s.hero, was = h.hp; h.hp = Math.min(Math.max(R.hpCap(h.rank), h.hp), h.hp + amount); return h.hp - was; }
   private earn(g: number) { this.s.hero.gold = Math.min(65535, this.s.hero.gold + g); }
 
@@ -270,6 +280,13 @@ export class Game {
     s.fight = { monster: g.monster, stranger: false, terrain: R.FIELD, frozen: 0, offer: null, guardian: true, foes: Array.from({ length: g.count }, () => { const hp = R.rollMonsterHp(this.r, g.monster); return { hp, max: hp }; }) };
     this.events.push({ e: 'meet' }); this.say(g.says, 'bad');
   }
+  /** Start a boss fight. Its blows and defence are those of `monster`; `hp` replaces the rolled hit points. */
+  challenge(boss: Boss, monster: number, count = 1, hp = 0) {
+    this.s.fight = { monster, stranger: false, terrain: R.FIELD, frozen: 0, offer: null, boss, foes: Array.from({ length: count }, () => { const n = hp || R.rollMonsterHp(this.r, monster); return { hp: n, max: n }; }) };
+    this.events.push({ e: 'meet' }); this.say(boss.says ?? `${boss.name} stands before you!`, 'bad');
+  }
+  /** What the story does when a boss dies; `s.fight` is already over. Story code adds its keys here. */
+  bossFell(_key: string) {}
   private guardianFell() {
     const s = this.s, q = s.quest; q.guardians++;
     if (q.guardians < 3) { this.say(q.guardians === 1 ? 'The tomb gates shudder. Two guardians remain.' : 'The tomb gates open a hand wide. One guardian remains.', 'good'); return; }
@@ -404,9 +421,9 @@ export class Game {
   // ---- fights on the road -------------------------------------------------
   attack(i = 0) {
     const f = this.s.fight, h = this.s.hero; if (!f) return; if (!f.foes[i] || f.foes[i].hp <= 0) i = f.foes.findIndex((q) => q.hp > 0);
-    const n = R.monsterName(f.monster), dmg = R.playerAttack(this.r, f.monster, h); f.stranger = false; f.offer = null;
-    if (!dmg) { this.events.push({ e: 'missFoe', i }); this.say(`You miss the ${n}.`, 'dim'); }
-    else { f.foes[i].hp -= dmg; this.events.push({ e: 'hitFoe', i, amount: dmg }); this.say(`You hit the ${n} for ${dmg}${DATA.monsters.weak[f.monster] === h.weapon ? '. It dreads that weapon!' : '.'}`); }
+    const n = foeName(f), dmg = R.playerAttack(this.r, f.monster, h); f.stranger = false; f.offer = null;
+    if (!dmg) { this.events.push({ e: 'missFoe', i }); this.say(`You miss ${n}.`, 'dim'); }
+    else { f.foes[i].hp -= dmg; this.events.push({ e: 'hitFoe', i, amount: dmg }); this.say(`You hit ${n} for ${dmg}${DATA.monsters.weak[f.monster] === h.weapon ? '. It dreads that weapon!' : '.'}`); }
     this.foesTurn();
   }
   cast(spell: number, i = 0) {
@@ -414,6 +431,7 @@ export class Game {
     const f = s.fight;
     if (!f && !s.town) { this.say('There is nothing here to cast that on.', 'dim'); return; }
     if (f) {
+      if (f.boss && spell === 2) { this.say(`${f.boss.name} is too strong for Sonic Whine.`, 'dim'); return; } // the original only allows it on creatures of the open land
       h.spells[spell]--; f.stranger = false; f.offer = null; if (!f.foes[i] || f.foes[i].hp <= 0) i = f.foes.findIndex((q) => q.hp > 0);
       if (spell < 2) { const d = R.boltDamage(this.r, h, spell as 0 | 1, 1); this.events.push({ e: 'spellFoe', i, spell }); if (d) { f.foes[i].hp -= d; this.events.push({ e: 'hitFoe', i, amount: d }); this.say(`Your ${R.SPELLS[spell]} strikes for ${d}!`, 'good'); } else this.say('The spell fizzles.', 'dim'); }
       else if (spell === 2) { this.events.push({ e: 'aura', spell }); f.foes.forEach((q, k) => { if (q.hp > 0) this.events.push({ e: 'hitFoe', i: k, amount: q.hp }); q.hp = 0; }); this.say('The monsters dissolve.', 'good'); }
@@ -435,13 +453,14 @@ export class Game {
       const g = R.killGold(this.r, f.monster, f.foes.length); this.earn(g); h.wins += f.foes.length; s.fight = null;
       this.say(`Victory! You find ${g} gold.`, 'gold');
       if (f.guardian) this.guardianFell();
+      if (f.boss) this.bossFell(f.boss.key);
       return;
     }
     if (f.frozen > 0) { f.frozen--; if (!f.frozen) this.say('The monsters can move again.', 'dim'); return; }
     this.tire(1); if (s.over) return;
-    for (let i = 0; i < alive; i++) {
-      const d = R.monsterAttack(this.r, f.monster, h);
-      if (d) { this.hurt(d); this.say(`The ${R.monsterName(f.monster)} hits you for ${d}.`, 'bad'); if (this.checkDeath()) return; } else this.events.push({ e: 'foeMiss' });
+    for (const [i, q] of f.foes.entries()) {
+      if (q.hp <= 0) continue; const d = R.monsterAttack(this.r, f.monster, h);
+      if (d) { this.hurt(d, i); this.say(`${upper(foeName(f))} hits you for ${d}.`, 'bad'); if (this.checkDeath()) return; } else this.events.push({ e: 'foeMiss', by: i });
     }
   }
   flee() {
@@ -471,6 +490,9 @@ const GUARDIANS = [
   { monster: 24, count: 2, says: 'The last guardians pour out of the tomb, vermin as big as hounds!' },
 ] as const;
 const label = (p: Person) => (p.kind === 'folk' ? 'townsperson' : p.kind === 'keeper' ? (p.tile === MYSTIC ? 'mystic' : 'merchant') : 'guard');
+const upper = (t: string) => t[0].toUpperCase() + t.slice(1);
+/** "the Troll", or a boss by name. */
+export const foeName = (f: Fight) => (f.boss ? f.boss.name : `the ${R.monsterName(f.monster)}`);
 export const an = (n: string) => (/^[AEIOU]/.test(n) ? 'An ' : 'A ') + n;
 export const plural = (n: string) => n.replace(/y$/, 'ie') + 's';
 export { ENTRANCES };

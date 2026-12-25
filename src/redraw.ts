@@ -118,15 +118,15 @@ export function scatter(s: Slab, ok: (x: number, y: number) => boolean) {
   }
 }
 function peak(s: Slab, x: number, y: number, wide: number, tall: number, k: number) {
-  const half = wide / 2, snow = tall > 46, crag = tall > 30; if (x + half < s.x0 - 8 || x - half > s.x0 + SIDE + 8 || y < s.y0 - 4 || y - tall > s.y0 + SIDE + 4) return;
-  s.shadow(x + 3, y - 1, half * 1.05, Math.max(4, tall * 0.13), 0.7); const lean = (hash(k, 1, 40) - 0.5) * wide * 0.22, hue = crag ? P.rock : P.earth;
+  const half = wide / 2, cap = tall > 48 ? 0.6 : 0.72; if (x + half < s.x0 - 8 || x - half > s.x0 + SIDE + 8 || y < s.y0 - 4 || y - tall > s.y0 + SIDE + 4) return;
+  s.shadow(x + 3, y - 1, half * 1.05, Math.max(4, tall * 0.13), 0.7); const lean = (hash(k, 1, 40) - 0.5) * wide * 0.22, hue = P.rock;
   for (let i = -half; i <= half; i++) {
-    const q = Math.abs(i - lean * (1 - Math.abs(i) / half)) / half, rough = (noise((x + i) / 5, k, 41) - 0.5) * tall * 0.2 + (noise((x + i) / 2, k, 42) - 0.5) * 3, top = Math.max(0, Math.pow(clamp(1 - q), crag ? 1.12 : 0.62) * tall + rough * Math.min(1, (1 - q) * 3)), foot = (noise((x + i) / 6, k, 43) - 0.5) * 6;
+    const q = Math.abs(i - lean * (1 - Math.abs(i) / half)) / half, rough = (noise((x + i) / 5, k, 41) - 0.5) * tall * 0.2 + (noise((x + i) / 2, k, 42) - 0.5) * 3, top = Math.max(0, Math.pow(clamp(1 - q), tall > 48 ? 1.12 : 0.96) * tall + rough * Math.min(1, (1 - q) * 3)), foot = (noise((x + i) / 6, k, 43) - 0.5) * 6;
     for (let j = Math.round(foot); j <= top; j++) {
       const up = j / tall, X = Math.round(x + i), Y = Math.round(y - j), ridge = lean * (1 - up * 0.3) + (noise(Y / 6, k, 44) - 0.5) * wide * 0.26 * (1.1 - up), side = i - ridge, span = Math.max(3, half * (1.04 - up)), slope = clamp(1 - Math.abs(side) / span), gully = noise((X + Y * 0.6 * Math.sign(side)) / 4.5, Y / 13, k + 45);
       let c = pick(hue, clamp((side < 0 ? 0.66 : 0.3) + (gully - 0.5) * 0.75 + up * 0.14), X, Y, 0.5);
-      if (snow && up > 0.6 + (noise(X / 4, k, 46) - 0.5) * 0.26 + (gully - 0.5) * 0.3) c = pick(P.snow, clamp((side < 0 ? 0.82 : 0.3) + (gully - 0.5) * 0.4), X, Y, 0.4);
-      else if (up < 0.24 && gully > 0.5 + up * 1.3) c = pick(P.grass, clamp(0.2 + gully * 0.4), X, Y);
+      if (up > cap + (noise(X / 4, k, 46) - 0.5) * 0.26 + (gully - 0.5) * 0.3) c = pick(P.snow, clamp((side < 0 ? 0.82 : 0.3) + (gully - 0.5) * 0.4), X, Y, 0.4);
+      else if (up < 0.17 + (gully - 0.5) * 0.22) c = pick(P.earth, clamp((side < 0 ? 0.42 : 0.12) + gully * 0.45), X, Y); // a brown foot, so that it stands off the grass
       s.put(X, Y, c, clamp(46 + slope * tall * 2.6 + (gully - 0.5) * 34, 0, 255));
     }
   }
@@ -197,7 +197,7 @@ function paint(s: Slab, water: Mask | undefined, flat: boolean) {
     for (const { x, y, pine, n } of treesOn(i, j, f)) things.push({ y, go: () => { s.shadow(x + 1, y - 1, 11, 5, 0.6); stamp(s, wood[pine ? 12 + (n % 6) : n], x, y); } });
     if (kind === MOUNTAIN) {
       let near = 0; for (let b = -2; b <= 2; b++) for (let a = -2; a <= 2; a++) if (cellKind(i + a, j + b) === MOUNTAIN) near += Math.abs(a) + Math.abs(b) < 3 ? 1 : 0.4; const big = clamp((near - 3) / 12);
-      for (let k = 0; k < (big > 0.35 ? 2 : 1); k++) { const y = j * A + (k ? 24 : 43) + (hash(i, j, 65 + k) - 0.5) * 8, x = i * A + (k ? 4 : 24) + (hash(i, j, 67 + k) - 0.5) * 14, n = i * 131 + j * 17 + k; if (f.get(x, y) < 2) continue; things.push({ y, go: () => peak(s, Math.round(x), Math.round(y), 40 + big * 34 + hash(n, 2) * 10, 17 + big * 52 + hash(n, 3) * 11, n) }); }
+      for (let k = 0; k < (big > 0.35 ? 2 : 1); k++) { const y = j * A + (k ? 24 : 43) + (hash(i, j, 65 + k) - 0.5) * 8, x = i * A + (k ? 4 : 24) + (hash(i, j, 67 + k) - 0.5) * 14, n = i * 131 + j * 17 + k; if (f.get(x, y) < 2) continue; things.push({ y, go: () => peak(s, Math.round(x), Math.round(y), 48 + big * 26 + hash(n, 2) * 10, 38 + big * 31 + hash(n, 3) * 11, n) }); }
     }
     if (kind === SWAMP) for (let k = 0; k < 4; k++) { const x = Math.round((i + hash(i, j * 5 + k, 70)) * A), y = Math.round((j + hash(i, j * 5 + k, 71)) * A), r = hash(i, j * 5 + k, 72); things.push({ y, go: () => { if (r < 0.16) { for (let q = 0; q < 20; q++) { s.put(x, y - q, P.wood[1], 90); s.put(x + 1, y - q, P.wood[0], 70); } for (const [q, d] of [[9, 1], [13, -1], [17, 1]]) for (let a = 0; a < 6; a++) s.put(x + d * a, y - q - (a >> 1), P.wood[1], 90); } else for (let a = -3; a <= 3; a++) for (let q = 0; q < 6 + ((hash(a, k, 73) * 6) | 0); q++) s.put(x + a * 2 + ((q * a) >> 4), y - q, P.bog[q > 7 ? 3 : 2], 80, LEAF); } }); }
   }

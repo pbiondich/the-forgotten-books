@@ -180,6 +180,14 @@ export function makeSynth() {
     equip: () => mix(0.45, [clang(r(1500, 1800), 0.3, 6), 0.5, 0.05], [noise(0.12, 'band', 1400, 3000, 1, 0.05, 30), 0.6], [thump(120, 0.12, 36), 0.8, 0.06]),
     eat: () => mix(0.5, [crackle(0.09, 16, 900, 3200), 1], [crackle(0.09, 14, 800, 2700), 0.8, 0.17], [crackle(0.08, 11, 700, 2400), 0.6, 0.33]),
     card: () => mix(0.16, [noise(0.09, 'band', 2600, 5200, 1, 0.03, 45), 0.8], [noise(0.03, 'band', 1700, 1200, 1, 0.0005, 130), 0.9, 0.08]),
+    'card.flip': () => mix(0.14, [noise(0.03, 'band', 2200, 3800, 1, 0.004, 90), 0.7], [noise(0.03, 'band', 1500, 1000, 1, 0.0005, 120), 1, 0.045]),
+    'card.shuffle': () => mix(1.1, [crackle(0.95, 46, 1800, 5200), 1], [noise(0.12, 'band', 1600, 900, 1, 0.01, 40), 0.7, 0.96]),
+    chip: () => mix(0.12, [clang(r(2400, 3000), 0.06, 4), 0.8], [noise(0.02, 'band', 3500, 2500, 1, 0.0005, 160), 0.6]),
+    'chips.lost': () => mix(0.6, [noise(0.45, 'band', 900, 1500, 0.9, 0.12, 7), 0.8], ...Array.from({ length: 5 }, (_, i): [Float32Array, number, number] => [clang(r(2200, 3000), 0.05, 4), r(0.15, 0.35), 0.05 + i * 0.08])),
+    payout: () => mix(0.6, ...Array.from({ length: 5 }, (_, i): [Float32Array, number, number] => [clang(r(3000, 4600), 0.25, 4), r(0.4, 0.9), i * 0.07])),
+    'payout.big': () => mix(1.7, ...Array.from({ length: 24 }, (_, i): [Float32Array, number, number] => [clang(r(2800, 4900), 0.32, 4), r(0.35, 0.9), i * 0.055 + r(0, 0.04)])),
+    ball: () => mix(0.09, [ring([[r(1000, 1300), 1, 0.035], [r(2400, 2900), 0.4, 0.02]], 0.08), 1], [noise(0.01, 'band', 3000, 2000, 1, 0.0005, 200), 0.4]),
+    'ball.rest': () => mix(0.45, ...[0, 0.09, 0.155, 0.2].map((t, i): [Float32Array, number, number] => [ring([[1050 - i * 40, 1, 0.04], [2500, 0.35, 0.02]], 0.08), 0.8 * 0.6 ** i, t]), [thump(150, 0.12, 34), 0.7, 0.2]),
     roll: () => mix(1.5, ...Array.from({ length: 17 }, (_, i): [Float32Array, number, number] => [ring([[r(900, 1300), 1, 0.05], [r(2300, 2900), 0.5, 0.03]], 0.07), 1 - i * 0.045, 0.045 * i + 0.0019 * i * i])),
     drink: () => mix(0.6, ...[0, 0.16, 0.33].map((t): [Float32Array, number, number] => [glide(0.09, r(230, 280), r(400, 480), { attack: 0.02, fall: 9 }), 0.9, t])),
     // feet
@@ -264,7 +272,7 @@ export function makeSynth() {
     chatter: () => { const p: [Float32Array, number, number][] = []; let t = 0; const f = r(105, 215); for (let i = 0; i < 4 + rnd() * 5; i++) { const d = r(0.09, 0.2); p.push([vox(d + 0.04, f * r(0.9, 1.25), f * r(0.85, 1.1), [[r(320, 780), 1], [r(900, 2100), 0.6], [2700, 0.2]], { rough: 0.02, attack: 0.02, air: 0.15 }), r(0.5, 1), t]); t += d + (rnd() < 0.2 ? 0.14 : 0); } return mix(1.9, ...p); },
     creak: () => mix(1, [vox(0.9, 96, 142, [[560, 1], [1300, 0.6], [2300, 0.3]], { rough: 0.12, attack: 0.1, air: 0.05 }), 1]),
   };
-  const CHOICE = /^(step|hit|swing|bird|cry|miss|hurt|coin|drip|crow|gull|chatter|block|thunder|creak|card|tap)/;
+  const CHOICE = /^(step|hit|swing|bird|cry|miss|hurt|coin|drip|crow|gull|chatter|block|thunder|creak|card|chip|ball|tap)/;
   /** How many versions there are of a sound that is heard again and again. */
   const versions = (name: string) => (CHOICE.test(name) ? (name.startsWith('step') ? 8 : 3) : 1);
   const peak1 = (x: Float32Array) => { let m = 0; for (const v of x) m = Math.max(m, Math.abs(v)); return m > 0.95 ? peak(x, 0.95) : x; };

@@ -23,7 +23,7 @@ export type Stray = 'birds' | 'gulls' | 'owls' | 'wolves' | 'crows' | 'drips' | 
 export type Air = Partial<Record<Bed | Stray, number>>;
 /** Every one-off sound, with how loud it sits. */
 const FX = {
-  tap: 0.2, open: 0.24, close: 0.24, page: 0.22, coin: 0.26, coins: 0.34, deny: 0.16, equip: 0.4, eat: 0.4, card: 0.36, roll: 0.36, drink: 0.34,
+  tap: 0.2, open: 0.24, close: 0.24, page: 0.22, coin: 0.26, coins: 0.34, deny: 0.16, equip: 0.4, eat: 0.4, card: 0.36, 'card.flip': 0.36, 'card.shuffle': 0.34, chip: 0.4, 'chips.lost': 0.24, payout: 0.26, 'payout.big': 0.34, ball: 0.36, 'ball.rest': 0.3, roll: 0.36, drink: 0.34,
   bump: 0.4, arrive: 0.3, slab: 0.5, rumble: 0.7, spark: 0.8, door: 0.55, gate: 0.6, locked: 0.4, chest: 0.5, trap: 0.6, stairs: 0.5, prize: 0.4, heal: 0.4,
   swing: 0.42, 'swing.heavy': 0.42, 'swing.thrust': 0.42, bow: 0.6, 'hit.blade': 0.85, 'hit.blunt': 0.68, 'hit.arrow': 0.74, 'hit.armor': 0.74, crit: 0.8, miss: 0.22, block: 0.44, hurt: 0.7, fall: 0.6, dust: 0.34, meet: 0.7, alarm: 0.5,
   'missile.cast': 0.32, 'missile.hit': 0.55, 'fire.cast': 0.5, 'fire.hit': 0.8, sonic: 0.48, 'time.stop': 0.55, 'time.go': 0.4, fizzle: 0.36, ward: 0.44, curse: 0.56, vanish: 0.32, thunder: 0.6, 'thunder.far': 0.55, creak: 0.3, 'cry.growl': 0.4, 'cry.roar': 0.45, 'cry.hiss': 0.34, 'cry.buzz': 0.3, 'cry.shriek': 0.34, 'cry.moan': 0.4, 'cry.squelch': 0.4, 'cry.click': 0.6, 'cry.shout': 0.4, 'cry.splash': 0.5,
@@ -37,7 +37,7 @@ const STRAYS: Record<Stray, [string[], number, number, number]> = {
   birds: [['bird.a', 'bird.b', 'bird.c', 'bird.d'], 3, 0.085, 0.25], gulls: [['gull'], 11, 0.09, 0.25], owls: [['owl'], 17, 0.1, 0.5], wolves: [['wolf'], 45, 0.09, 0.8], crows: [['crow'], 14, 0.16, 0.3], drips: [['drip'], 2.4, 0.2, 1.1],
   thunder: [['thunder', 'thunder.far', 'thunder.far'], 20, 0.62, 0.3], bells: [['toll'], 24, 0.16, 0.8], anvil: [['anvil'], 9, 0.13, 0.5], creaks: [['creak'], 19, 0.14, 0.7],
 };
-const MANY: Record<string, number> = {}; const versions = (n: string) => (MANY[n] ??= /^step/.test(n) ? 8 : /^(hit|swing|bird|cry|miss|hurt|coin|drip|crow|gull|chatter|block|thunder|creak|card|tap)/.test(n) ? 3 : 1);
+const MANY: Record<string, number> = {}; const versions = (n: string) => (MANY[n] ??= /^step/.test(n) ? 8 : /^(hit|swing|bird|cry|miss|hurt|coin|drip|crow|gull|chatter|block|thunder|creak|card|chip|ball|tap)/.test(n) ? 3 : 1);
 /** What each of the game's 43 creatures sounds like, by its number. */
 const CRIES: Cry[] = ['moan', 'shriek', 'shout', 'growl', 'shout', 'splash', 'splash', 'splash', 'click', 'shriek', 'hiss', 'growl', 'roar', 'growl', 'hiss', 'growl', 'growl', 'squelch', 'squelch', 'buzz', 'shriek', 'squelch', 'click', 'moan', 'click', 'squelch', 'roar', 'click', 'moan', 'click', 'click', 'hiss', 'splash', 'moan', 'click', 'growl', 'squelch', 'shout', 'squelch', 'hiss', 'splash', 'roar', 'shriek'];
 
@@ -71,7 +71,7 @@ class Sound {
       this.out = gain(guard, 0); const echo = c.createConvolver(); echo.normalize = false; echo.connect(this.out); void this.bank.get('h').then((b) => { echo.buffer = b; });
       this.hall = gain(echo); this.musicBus = gain(this.out); this.duck = gain(this.musicBus); this.musicHall = gain(this.hall); this.fxBus = gain(this.out); this.fxHall = gain(this.hall);
       this.level(); c.onstatechange = () => { for (const f of this.listeners) f(); }; void c.resume(); this.timer = window.setInterval(() => this.tick(), 90);
-      const common: Key[] = []; for (const n of ['swing', 'hit.blade', 'hit.blunt', 'hurt', 'miss', 'meet', 'tap', 'coin', 'step.grass', 'step.forest', 'step.sand', 'step.rock', 'step.stone', 'fall', 'dust', 'door', 'chest', 'prize', 'missile.cast', 'missile.hit', 'fire.cast', 'fire.hit']) for (let i = 0; i < versions(n); i++) common.push(`x:${n}:${i}`); this.bank.want(common, true);
+      const common: Key[] = []; for (const n of ['swing', 'hit.blade', 'hit.blunt', 'hurt', 'miss', 'meet', 'tap', 'coin', 'step.grass', 'step.forest', 'step.sand', 'step.rock', 'step.stone', 'fall', 'dust', 'door', 'chest', 'prize', 'missile.cast', 'missile.hit', 'fire.cast', 'fire.hit']) for (let i = 0; i < this.many(n); i++) common.push(`x:${n}:${i}`); this.bank.want(common, true);
       if (this.wish) this.begin(this.wish); this.air(this.around); this.prepare('victory', 'battle');
     } catch { this.ctx = null; /* no sound on this machine */ }
   }
@@ -113,9 +113,10 @@ class Sound {
   /** One of a sound's versions, never the same twice running. */
   private another(name: string, n: number) { if (n < 2) return 0; const was = this.turn.get(name) ?? -1; let v = (Math.random() * (n - 1)) | 0; if (v >= was && was >= 0) v++; this.turn.set(name, v); return v; }
   private turn = new Map<string, number>();
+  private many(name: string) { return this.bank.recorded(name) || versions(name); }
   private shot(name: string, gain: number, pan: number, wait: number, pitch: number, echo: number) {
     const c = this.ctx; if (!c || c.state !== 'running' || !this.settings.on || !this.settings.fx) return; const was = this.last.get(name) ?? -9, at = c.currentTime + wait; if (at - was >= 0 && at - was < 0.028) return; if (this.voices > 28 && gain < 0.35) return; this.last.set(name, at);
-    const n = versions(name), pick = this.another(name, n), key: Key = `x:${name}:${pick}`, b = this.bank.has(key);
+    const n = this.many(name), pick = this.another(name, n), key: Key = `x:${name}:${pick}`, b = this.bank.has(key);
     const play = (b: AudioBuffer) => { const late = c.currentTime - at; if (late > 0.16) return; const src = c.createBufferSource(), g = c.createGain(), p = c.createStereoPanner(), e = c.createGain(); src.buffer = b; src.playbackRate.value = pitch * (n > 1 ? 0.95 + Math.random() * 0.1 : 1); g.gain.value = gain; p.pan.value = Math.max(-1, Math.min(1, pan)); e.gain.value = Math.max(echo, this.room * 0.7); src.connect(g); g.connect(p).connect(this.fxBus); g.connect(e).connect(this.fxHall); this.voices++; this.heard++; src.onended = () => { this.voices--; p.disconnect(); e.disconnect(); }; src.start(Math.max(at, c.currentTime)); };
     if (b) play(b); else { if (n > 1) for (let i = 0; i < n; i++) { const other = this.bank.has(`x:${name}:${i}`); if (other) { play(other); this.bank.want([key]); return; } } void this.bank.get(key).then(play); }
   }

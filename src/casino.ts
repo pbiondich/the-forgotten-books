@@ -43,7 +43,7 @@ export class Casino {
   // ---- the room ------------------------------------------------------------
   private lay() {
     const { h } = this.o, tabs = [0, 1, 2].filter((i) => this.games >> i & 1);
-    this.purse = h('b', {}, this.shown.toLocaleString('en')); this.says = h('p', { cls: 'cz-says' }); this.banner = h('div', { cls: 'cz-banner', role: 'status' }); this.felt = h('div', { cls: 'cz-felt' }); this.rail = h('div', { cls: 'cz-rail' });
+    this.purse = h('b', {}, this.shown.toLocaleString('en')); this.says = h('p', { cls: 'cz-says' }); this.banner = h('div', { cls: 'cz-banner', role: 'status' }); this.felt = h('div', { cls: 'cz-felt' }); this.rail = h('div', { cls: 'cz-rail', 'data-up': this.game === 1 ? '.cz-sq.pick' : null });
     const shut = h('button', { cls: 'btn shut', type: 'button', 'aria-label': 'Leave the table', 'data-k': 'cz-shut', on: () => this.leave() }, this.o.icon('close'));
     this.el.replaceChildren(h('div', { cls: 'cz-window', 'data-game': this.game }, h('header', {}, h('h2', {}, this.name), tabs.length > 1 ? h('div', { cls: 'cz-tabs', role: 'tablist', 'aria-label': 'Tables' }, ...tabs.map((i) => h('button', { type: 'button', role: 'tab', 'aria-selected': String(i === this.game), 'data-k': 'cz-tab' + i, on: () => this.sit(i) }, GAMES[i]))) : h('span', { cls: 'cz-only' }, GAMES[this.game]), h('div', { cls: 'cz-purse' }, coin(), this.purse, h('span', { cls: 'cz-hush' }, ' gold')), shut), this.felt, this.rail));
     const dealer = h('div', { cls: 'cz-dealer' }, h('div', { cls: 'keeper' }, this.o.dealer()), this.says);

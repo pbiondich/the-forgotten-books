@@ -44,7 +44,7 @@ export interface State {
 export type Event =
   | { e: 'hurt'; amount: number; by?: number; blows?: number } | { e: 'hitFoe'; i: number; amount: number; blows?: number } | { e: 'missFoe'; i: number } | { e: 'foeMiss'; by?: number }
   | { e: 'hitPerson'; id: number; amount: number; x: number; y: number } | { e: 'bolt'; tx: number; ty: number; spell: number } | { e: 'spellFoe'; i: number; spell: number }
-  | { e: 'aura'; spell: number } | { e: 'cross'; land: number } | { e: 'enter' } | { e: 'leave' } | { e: 'meet' } | { e: 'rank' }
+  | { e: 'aura'; spell: number } | { e: 'cross'; land: number } | { e: 'enter' } | { e: 'leave' } | { e: 'meet' } | { e: 'rank'; /** the rank just won, if one was */ to?: number; gains?: string }
   | { e: 'win'; gold: number } | { e: 'mend'; amount: number } | { e: 'fizzle' } | { e: 'backfire' }
   | { e: 'finale' } | { e: 'zap' } | { e: 'delve'; what: Deed; id?: number; amount?: number; x?: number; y?: number; kind?: number }
   | { e: 'door' } | { e: 'chest' } | { e: 'prize' } | { e: 'scene'; who: Who | 'moral'; title: string; text: string };
@@ -314,7 +314,7 @@ export class Game {
     this.events.push({ e: 'scene', who: 'mesron', title: 'The Hall of Visions', text: v.text });
     if (!v.rose) { this.say('Mesron flickers and vanishes. "Have faith and continue adventuring."', 'dim'); return; }
     const n = R.RANKS[v.rank ?? 0]; if (terms(s).meal) this.heal(full(s.hero.rank)); if (v.rank !== null) this.say(`Mesron appoints you ${n}!${v.kept ? ' You already held that rank, so your scores stay as they are.' : ` ${v.gains}.`}`, 'good'); else if (v.gains) this.say(`${v.gains}.`, 'good');
-    if (was === 2) this.say('Mesron gives you the Silver Key.', 'gold'); if (was === 3) this.say('Cramford has fallen to Mantor. Nothing can be done for it now.', 'bad'); if (was === 4) this.say(`Mantor is attacking Seacrest! It can hold out for ${Q.LOST - 1} meals eaten on the road.`, 'bad'); if (v.rank !== null || v.gains) this.events.push({ e: 'rank' });
+    if (was === 2) this.say('Mesron gives you the Silver Key.', 'gold'); if (was === 3) this.say('Cramford has fallen to Mantor. Nothing can be done for it now.', 'bad'); if (was === 4) this.say(`Mantor is attacking Seacrest! It can hold out for ${Q.LOST - 1} meals eaten on the road.`, 'bad'); if (v.rank !== null || v.gains) this.events.push(v.rank !== null && !v.kept ? { e: 'rank', to: v.rank, gains: v.gains } : { e: 'rank' });
   }
   /** Take the lid off the chest in front of you. Any chest brings the guards. */
   openChest() {

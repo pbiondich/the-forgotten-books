@@ -2,12 +2,12 @@
 import * as R from './rules.ts';
 import { clearCard, placard } from './placard.ts';
 import { guest, type Visit } from './visits.ts';
-import { CASTLE, ENTRANCES, ISLE, LANDS, RUINS, findPath, inside, isleTerrain, tileAt, type Shop, TOWNS } from './world.ts';
+import { CASTLE, ENTRANCES, ISLE, LANDS, RUINS, SEACREST, findPath, inside, isleTerrain, tileAt, type Shop, TOWNS } from './world.ts';
 import { Climate, Lamp, Motes, newSky, readStuff, silhouette, type Hour, type Light, type Sky, type Weather } from './light.ts';
 import { A, Painter, SPAN, model, triple } from './redraw.ts';
 import { World3D, roomed, type Figure3D, type Mood } from './world3d.ts';
 import { townLook, creatures, type Plan } from './town3d.ts'; import { STYLES, styleOf } from './townstyle.ts';
-import { Skirmish } from './skirmish.ts'; import { Spectacle, condense, weaponSheet, type Cue, type Layout, type Pace } from './spectacle.ts';
+import { Siege } from './siege.ts'; import { Skirmish } from './skirmish.ts'; import { Spectacle, condense, weaponSheet, type Cue, type Layout, type Pace } from './spectacle.ts';
 import isleArt from '../web/art/isle.png'; import townArt from '../web/art/town.png'; import heroArt from '../web/art/hero.png'; import new48 from '../web/art/new48.png'; import new96 from '../web/art/new96.png'; import { NEW_ART, BULK } from './newart.ts';
 import castleArt from '../web/art/castle.png'; import cast48 from '../web/art/cast48.png'; import cast96 from '../web/art/cast96.png'; import { figure, member, TOMB_KEYS, portraitOf, type Beast, type Who } from './cast.ts';
 import { Game, DIRS, plural, type Person, type State } from './game.ts';
@@ -110,6 +110,7 @@ function herald(from: number | undefined, crossed: boolean) {
 /** What the 3D fight shows for itself. */
 const PLAYED = new Set(['hitFoe', 'missFoe', 'spellFoe', 'aura', 'hurt', 'foeMiss', 'win', 'mend', 'fizzle', 'backfire']);
 let stage: Spectacle | null = null, stale = false, brawl: Skirmish | null = null;
+const siege = new Siege(), usurper = () => (game.s.town?.id === SEACREST ? game.s.town.people.find((p) => p.cast === 'mantor') : undefined); // Mantor, while he holds Seacrest
 const scrap = () => (brawl ??= new Skirmish(solid()!.fx, (x, z) => solid()?.floor(x, z) ?? 0, calm, (g) => show().radiance(g, 1.1, [1.3, 1.15, 0.45])));
 const show = () => { if (!stage) { stage = new Spectacle(solid()!.fx, calm); stage.cue = cue; stage.landed = () => { stale = true; }; } stage.pace = climate.sky.fights ?? 'full'; return stage; };
 const cue = (c: Cue, power: number) => fought(c, power, game, stage?.fight ?? null);
@@ -123,6 +124,7 @@ function react(e: Game['events'][number]) {
   if (e.e === 'bolt') bolts.push({ t: now, x0: game.s.x, y0: game.s.y, x1: e.tx, y1: e.ty, spell: e.spell });
   if (e.e === 'spellFoe') { bolts.push({ t: now, x0: -1, y0: 0, x1: e.i, y1: 0, spell: e.spell }); }
   if (lit()) dazzle(e, now);
+  if (e.e === 'banish' && solid()) { const w = solid()!; siege.vanish(w.fx, (x, z) => w.floor(x, z), e, calm); }
   if (e.e === 'finale') ending();
   if (e.e === 'rank' && e.to) risen = { to: e.to, gains: e.gains ?? '' };
   if (e.e === 'zap') { zapped = performance.now(); sound.fx('spark'); }
@@ -237,6 +239,9 @@ function mapPanel(): Kid[] {
   const s = game.s, c = h('canvas', { id: 'chart', width: 600, height: 600, title: 'Open the map', on: () => openMenu('map'), role: 'img', 'aria-label': `Chart of the parts of ${LANDS[s.land].name.replace('The', 'the')} you have seen` });
   if (s.town && game.townDef!.ruined) return [h('h2', {}, game.townDef!.name), h('p', {}, 'Mantor has been here. The shops are open to the sky, and nobody is left to bury the dead.'), h('div', { cls: 'row' }, button('Leave', walkOut, { cls: 'main' }))];
   if (s.town) {
+    const foe = usurper();
+    if (foe) return [face('mantor', 'Every guard in Seacrest does his bidding. One blow that reaches him, of any kind, will break the spell.', 'Mantor is here'), h('div', { cls: 'row' }, button('Go to Mantor', () => { walkTo(foe.x, foe.y + 1, () => { game.s.dir = 0; draw(); }); draw(); }, { cls: 'main' }), button('Leave town', walkOut))];
+    if (s.town.hostile) return [h('h2', {}, 'The guards are after you'), h('p', {}, 'Nobody here will trade with you now. The guards give up once you are out of the town, but it will be a while before they forget you.'), h('div', { cls: 'row' }, button('Run for the gate', walkOut, { cls: 'main' }))];
     const def = game.townDef!, word = def.mod === 0 ? 'Prices here are ordinary.' : def.mod & 128 ? 'Things are cheaper here than elsewhere.' : 'Things cost more here than elsewhere.';
     return [h('h2', {}, def.name), h('p', {}, word + ' Choose a shop to walk to its counter, or walk off the edge of town to leave.'),
       h('div', { cls: 'row' }, ...def.shops.map((q) => button(TRADE[q.type], () => walkToShop(q), { k: q.name })), button('Leave town', walkOut))];
@@ -268,7 +273,7 @@ function castlePanel(): Kid[] {
     if (!game.host) return [h('h2', {}, 'The Hall of Maps'), h('p', {}, 'Nobody is here.'), bye];
     return [face('maps', q.maps ? '"You know the way of the world now. Look as long as you like."' : '"Every land there is, drawn true. One look costs 1000 gold, and the maps are yours to remember."', 'The Hall of Maps'), h('div', { cls: 'row' }, q.maps ? button('Look at the maps', () => { tab = 'maps'; draw(); }, { cls: 'main' }) : button('Buy the maps', () => { act(() => game.buyMaps()); if (q.maps) { tab = 'maps'; draw(); } }, { cls: 'main', note: '1000 gold', off: hero.gold < 1000 }), bye)];
   }
-  quiet = r !== 'visions'; return [...journal(), h('div', { cls: 'row' }, r === 'visions' ? button('Call on Mesron', () => act(() => game.vision()), { cls: 'main' }) : Q.fits(q, Q.GOLD) ? button('Hall of Visions', () => { tab = 'map'; walkTo(39, 34); draw(); }, { cls: q.stage === 0 || (q.stage === 1 && Q.holds(q, Q.WAND)) || (q.stage === 2 && Q.holds(q, Q.ORB)) ? 'main' : '' }) : null, bye), plan,
+  quiet = r !== 'visions'; return [...journal(), h('div', { cls: 'row' }, r === 'visions' ? button('Call on Mesron', () => act(() => game.vision()), { cls: Q.ready(q) ? 'main' : '' }) : Q.fits(q, Q.GOLD) ? button('Hall of Visions', () => { tab = 'map'; walkTo(39, 34); draw(); }, { cls: Q.ready(q) ? 'main' : '' }) : null, bye), plan,
     h('p', { style: 'margin-top:8px' }, `${q.chests.length ? `${q.chests.length} of 45 chests opened. ` : ''}Doors on the plan are coloured like the keys that open them.`)];
 }
 const MAPS: [string, string][] = [['Landor', 'landor'], ['Realm of Sorcerers', 'realm'], ['Twilight Tomb', 'tomb']];
@@ -611,7 +616,7 @@ const WARM = [1.0, 0.66, 0.34] as const, FIRE = [1.0, 0.5, 0.18] as const, COOL 
 function relight(now: number, zoom: number, moving: boolean) {
   const s = game.s, town = game.townDef, m = town?.map ?? ISLE, img = ground(), stuff = once('stuff' + nameOf(img), () => (tiled() ? bare() : readStuff(img, !!town))), l = lamp!, P = px * zoom, D = cellOf(), Z = D / 16, u = P / D;
   const cx = Math.round(cam.x * D) / D, cy = Math.round(cam.y * D) / D, ox = Math.round(vw / 2 - P / 2 - cx * P), oy = Math.round(vh / 2 - P / 2 - lift - cy * P), x0 = Math.floor(-ox / P), y0 = Math.floor(-oy / P) - 1;
-  const cols = Math.ceil(vw / P) + 1, rows = Math.ceil(vh / P) + 2, air = climate.now(calm), t = calm ? 40 : now / 1000; l.begin(cols * D, rows * D);
+  const cols = Math.ceil(vw / P) + 1, rows = Math.ceil(vh / P) + 2, air = siege.sky(climate.now(calm), !!usurper(), now, calm), t = calm ? 40 : now / 1000; l.begin(cols * D, rows * D);
   const cellAt = (x: number, y: number) => { const t = town && inside(m, x, y) ? game.cell(x, y) : tileAt(m, x, y); return town?.kind === 'tomb' ? rock(x, y, t) : t; };
   if (drawn() && tiled()) { const raw = once('raw' + nameOf(img), () => calmed(triple(img))); for (let j = 0; j < rows; j++) for (let i = 0; i < cols; i++) { const c = cellAt(x0 + i, y0 + j); l.pen.drawImage(raw, (c % 16) * A, (c >> 4) * A, A, A, i * A, j * A, A, A); l.mark.fillStyle = '#000'; l.mark.fillRect(i * A, j * A, A, A); } }
   else if (drawn()) paint(l, x0, y0, cols, rows, town?.id ?? -s.land, m, img, stuff, cellAt, now);
@@ -681,7 +686,7 @@ function diorama(now: number, fight: boolean, moving: boolean, extra: Figure3D[]
     else figures.push({ img: hot ? white(art.hero, fineOf()) : sheet(art.hero, fineOf()) as HTMLCanvasElement, t: s.dir === 2 ? 8 + (moving ? walk : 1) : s.dir === 0 ? 13 + (moving ? walk : 1) : moving ? walk : 3, x: cam.x, y: cam.y, flip: s.dir === 3, ...shoved('hero', cam.x, cam.y, now) });
   }
   const across = reach3d(); pen.imageSmoothingEnabled = true;
-  pen.drawImage(w.draw({ x: mx, y: my, w: vw, h: vh, across: fight ? across * 0.62 : roomed(s.town?.id) ? across * (0.92 + hear * 0.16) : across, lift: hear && hear * hidden() - (hear * (vw < vh * 1.1 ? 0.07 : 0)), pitch: fight ? 0.42 : s.town ? (roomed(s.town.id) ? 0.96 : 0.84) : 0.68, halls: s.town && !fight ? halls() : null, town: s.town && !fight && townPlan() ? { plan: townPlan()!, art: () => ({ stuff: once('stufftown', () => readStuff(art.town, true)), big: once('flat', () => triple(art.town)) }) } : null, rooms: s.town && roomed(s.town.id) && !fight ? { id: s.town.id, cell: (x, z) => game.cell(x, z), folk: s.town.people, flags: s.town.flags ?? {}, sight: sightOf(game), veil: !Q.holds(s.quest, Q.AMULET), grid: game.townDef!.map, doors: game.townDef!.doors ?? [], open: s.town.open ?? [], chests: s.quest.chests, orb: !Q.holds(s.quest, Q.ORB), vision, mage: actor('mesron', 'arms') ?? { img: inRed(), t: 82 } } : null, clearing: fight ? 3.6 : 0, air: climate.now(calm), time: calm ? 40 : now / 1000, figures, hurry: now - curtain < 60 || !w.ready, moving, mood: mood ?? (fight ? undefined : arriving(now, mx, my, across)) }), 0, 0, vw, vh); pen.imageSmoothingEnabled = false;
+  pen.drawImage(w.draw({ x: mx, y: my, w: vw, h: vh, across: fight ? across * 0.62 : roomed(s.town?.id) ? across * (0.92 + hear * 0.16) : across, lift: hear && hear * hidden() - (hear * (vw < vh * 1.1 ? 0.07 : 0)), pitch: fight ? 0.42 : s.town ? (roomed(s.town.id) ? 0.96 : 0.84) : 0.68, halls: s.town && !fight ? halls() : null, town: s.town && !fight && townPlan() ? { plan: townPlan()!, art: () => ({ stuff: once('stufftown', () => readStuff(art.town, true)), big: once('flat', () => triple(art.town)) }) } : null, rooms: s.town && roomed(s.town.id) && !fight ? { id: s.town.id, cell: (x, z) => game.cell(x, z), folk: s.town.people, flags: s.town.flags ?? {}, sight: sightOf(game), veil: !Q.holds(s.quest, Q.AMULET), grid: game.townDef!.map, doors: game.townDef!.doors ?? [], open: s.town.open ?? [], chests: s.quest.chests, orb: !Q.holds(s.quest, Q.ORB), vision, mage: actor('mesron', 'arms') ?? { img: inRed(), t: 82 } } : null, clearing: fight ? 3.6 : 0, air: siege.sky(climate.now(calm), !!usurper(), now, calm), time: calm ? 40 : now / 1000, figures, hurry: now - curtain < 60 || !w.ready, moving, mood: mood ?? (fight ? undefined : arriving(now, mx, my, across)) }), 0, 0, vw, vh); pen.imageSmoothingEnabled = false;
 }
 const hero3d = (wide: number) => Math.min(wide * 0.21, (wide * vh) / vw * 0.25), foe3d = (wide: number, n: number, kind: number) => Math.min(hero3d(wide) * (BULK[kind] ?? 1), wide * (n > 2 ? 0.25 : 0.32));
 /** Where each foe stands, in tiles from the middle of the clearing: a front row of up to three, then a second behind. */
@@ -774,10 +779,11 @@ function indoors(now: number, hx: number, hy: number, moving: boolean) {
   const s = game.s, all: Figure3D[] = [], v = s.town!, img = sheet(art.town, fineOf()) as HTMLCanvasElement, wide = reach3d() / 2 + 2, seen = (x: number, y: number) => Math.abs(x - hx) < wide && y > hy - 13 && y < hy + 8;
   const shut = (x: number, y: number) => !!townPlan() && !!land3d!.town && land3d!.town.plan.id === v.id && land3d!.town.hides(x, y), shy = !!townPlan();
   if (shy && land3d?.town?.plan === townPlan()) for (const b of land3d!.town!.bones) if (seen(b.x, b.z) && !shut(b.x, b.z)) all.push({ img, t: 91, shy, x: b.x, y: b.z, size: 0.9, flip: (b.x + b.z) % 2 === 0 });
+  const lord = usurper(); if (lord) siege.smoulder(land3d!.fx, (x, z) => land3d!.floor(x, z), lord, now, calm);
   for (const b of v.bodies) if (seen(b.x, b.y) && !shut(b.x, b.y)) all.push({ img, t: 91, shy, x: b.x, y: b.y, size: 0.9 });
   for (const p of v.people) {
     const w = (tween[p.id] ??= { x: p.x, y: p.y }); w.x += (p.x - w.x) * (calm ? 1 : 0.2); w.y += (p.y - w.y) * (calm ? 1 : 0.2); if (Math.abs(w.x - p.x) + Math.abs(w.y - p.y) < 0.02) { w.x = p.x; w.y = p.y; } if (!seen(w.x, w.y) || shut(w.x, w.y) || murk(p.x, p.y) > 0) continue;
-    const hit = calm || !brawl ? now - (flash['p' + p.id] ?? -999) < 90 : brawl.hot(p.id, now); if (p.beast !== undefined) { all.push({ ...prowler(p, w.x, w.y, now, hit), ...shoved(p.id, w.x, w.y, now) }); continue; } const who = whoIs(p), b = who && !actor(who) ? understudy(who) : null, a = b ? { ...b, t: hit ? 1 : 0 } : who && actor(who, attitude(p, who, now)), idle = shy && !v.hostile && p.kind !== 'guard' && !calm; all.push({ img: b ? b.img : hit ? (a ? castSheet(fineOf() as 48 | 96, true) : white(art.town, fineOf())) : a ? a.img : shy || (p.kind === 'guard' && sworn(v.id)) ? dressed(p.kind, p.id) : img, t: a ? a.t : looks(p), size: a ? a.size : undefined, burns: who && !hit ? BURNS[who] : undefined, shy, flip: idle && Math.sin(now / 2900 + p.id * 1.7) > 0.55, x: w.x, y: w.y, high: v.hostile && p.kind === 'guard' && !calm ? Math.abs(Math.sin(now / 130 + p.id)) * 0.06 : 0, ...shoved(p.id, w.x, w.y, now) });
+    const hit = calm || !brawl ? now - (flash['p' + p.id] ?? -999) < 90 : brawl.hot(p.id, now); if (p.beast !== undefined) { all.push({ ...prowler(p, w.x, w.y, now, hit), ...shoved(p.id, w.x, w.y, now) }); continue; } const who = whoIs(p), b = who && !actor(who) ? understudy(who) : null, a = b ? { ...b, t: hit ? 1 : 0 } : who && actor(who, attitude(p, who, now)), idle = shy && !v.hostile && p.kind !== 'guard' && !calm; all.push({ img: b ? b.img : hit ? (a ? castSheet(fineOf() as 48 | 96, true) : white(art.town, fineOf())) : a ? a.img : shy || (p.kind === 'guard' && sworn(v.id)) ? dressed(p.kind, p.id) : img, t: a ? a.t : looks(p), size: a ? a.size : undefined, burns: who && !hit ? BURNS[who] : undefined, ...(lord && (p === lord || p.kind === 'guard') ? { rim: (p === lord ? [0.75, 0.2, 1.2] : [0.3, 0.06, 0.5]) as [number, number, number] } : null), shy, flip: idle && Math.sin(now / 2900 + p.id * 1.7) > 0.55, x: w.x, y: w.y, high: v.hostile && p.kind === 'guard' && !calm ? Math.abs(Math.sin(now / 130 + p.id)) * 0.06 : 0, ...shoved(p.id, w.x, w.y, now) });
   }
   if (sworn(v.id)) { const k = actor('holyone') ?? understudy('holyone')!, m = game.townDef!.map, i = m.cells.indexOf(72), x = (i % m.w) + 0.5, y = Math.floor(i / m.w) + 0.3; if (seen(x, y)) all.push({ img: k.img, t: k.t, size: k.size * 1.3, x, y, high: 0.26 + (calm ? 0 : Math.sin(now / 1400) * 0.025) }); }
   if (v.id === 28) { const k = actor('kelfar') ?? understudy('kelfar')!; if (seen(16.5, 9)) all.push({ img: k.img, t: k.t, size: k.size, x: 16.5, y: 8.45, high: 0.42 }); }

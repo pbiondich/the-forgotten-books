@@ -47,7 +47,7 @@ export type Event =
   | { e: 'aura'; spell: number } | { e: 'cross'; land: number } | { e: 'enter' } | { e: 'leave' } | { e: 'meet' } | { e: 'rank'; /** the rank just won, if one was */ to?: number; gains?: string }
   | { e: 'win'; gold: number } | { e: 'mend'; amount: number } | { e: 'fizzle' } | { e: 'backfire' }
   | { e: 'finale' } | { e: 'zap' } | { e: 'delve'; what: Deed; id?: number; amount?: number; x?: number; y?: number; kind?: number }
-  | { e: 'door' } | { e: 'chest' } | { e: 'prize' } | { e: 'scene'; who: Who | 'moral' | null; title: string; text: string }; // who is null when a place speaks for itself
+  | { e: 'door' } | { e: 'chest' } | { e: 'prize' } | { e: 'banish'; x: number; y: number } | { e: 'scene'; who: Who | 'moral' | null; title: string; text: string }; // who is null when a place speaks for itself
 
 export const DIRS = [[0, -1], [1, 0], [0, 1], [-1, 0]] as const; // north east south west
 const GUARD = 80, KEEPER = 81, MYSTIC = 82, FOLK = 83;
@@ -409,7 +409,7 @@ export class Game {
   private face(p: { x: number; y: number }) { const s = this.s, dx = p.x - s.x, dy = p.y - s.y; s.dir = Math.abs(dx) > Math.abs(dy) ? (dx > 0 ? 1 : 3) : dy > 0 ? 2 : 0; }
   /** Mantor will not stand and fight. One blow that reaches him, of any kind, and Seacrest is free. */
   private banish(p: Person) {
-    const s = this.s, t = s.town!; this.events.push({ e: 'hitPerson', id: p.id, amount: 0, x: p.x, y: p.y }, { e: 'prize' }); s.quest.clock = Q.SAVED; s.wanted = null; const { x, y, dir } = s; this.enterPlace(t.id, { x, y }, t.above); s.dir = dir;
+    const s = this.s, t = s.town!; this.events.push({ e: 'hitPerson', id: p.id, amount: 0, x: p.x, y: p.y }, { e: 'banish', x: p.x, y: p.y }, { e: 'prize' }); s.quest.clock = Q.SAVED; s.wanted = null; const { x, y, dir } = s; this.enterPlace(t.id, { x, y }, t.above); s.dir = dir;
     this.say('The spell is broken! Seacrest has been saved!', 'gold'); this.events.push({ e: 'scene', who: 'mantor', title: 'Mantor', text: 'Before your attack hits Mantor, he vanishes!\nThe spell is broken! Seacrest has been saved!' });
   }
   alarm() { const t = this.s.town!; if (!t.hostile) { t.hostile = true; this.say(this.rules?.alarm ? this.rules.alarm : t.id === CASTLE ? 'The alarm is raised. The castle guards come for you!' : 'The town turns on you. Guards!', 'bad'); } }

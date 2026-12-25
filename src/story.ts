@@ -59,6 +59,8 @@ const DEEDS: Deed[] = [
 ];
 export interface Vision { text: string; rose: boolean; kept: boolean; gains: string; rank: number | null }
 export const RISES = DEEDS.length;
+/** Whether Mesron has something to say to you now. */
+export const ready = (q: Quest) => !!DEEDS[q.stage]?.done(q) || (q.stage === 5 && q.clock === LOST);
 const spell = (g: Gains) => Object.entries(g).map(([k, v]) => `${k[0].toUpperCase()}${k.slice(1)} +${v}`).join(', ');
 /** Stand before Mesron. Changes the hero and the quest when a stage is complete. */
 export function vision(h: Hero, q: Quest): Vision {

@@ -33,6 +33,8 @@ export class Pad {
   private scroller(scope: HTMLElement | null) { for (const e of [scope?.querySelector<HTMLElement>('.leaf') ?? null, scope, document.getElementById('panel'), document.getElementById('side')]) if (e && e.scrollHeight > e.clientHeight + 4 && /auto|scroll/.test(getComputedStyle(e).overflowY)) return e; return null; }
   /** Put the marker somewhere sensible: the gold button, or the first. */
   first(scope: HTMLElement) { const all = reach(scope), f = document.activeElement as HTMLElement | null; if (f && all.includes(f)) return; (all.find((e) => e.classList.contains('main')) ?? all[0])?.focus({ preventScroll: true }); }
+  /** The arrow keys move the marker the same way in a window that wants them to. */
+  nudge(scope: HTMLElement, d: number) { this.move(scope, d); }
   private move(scope: HTMLElement, d: number) {
     const all = reach(scope), f = document.activeElement as HTMLElement | null; if (!f || !all.includes(f)) { this.first(scope); return; }
     if (f.tagName === 'INPUT' && (f as HTMLInputElement).type === 'range' && d & 1) { const i = f as HTMLInputElement; if (d === 1) i.stepUp(); else i.stepDown(); i.dispatchEvent(new Event('input', { bubbles: true })); i.dispatchEvent(new Event('change', { bubbles: true })); return; }

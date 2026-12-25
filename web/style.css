@@ -389,3 +389,4 @@ button { font: inherit; color: inherit; }
 @media (max-width: 820px) { .bag section + section { margin-top: 26px; } }
 @media (max-width: 820px) { .booth.full { height: 100dvh; } #panel { max-height: calc(min(47dvh, 440px) / var(--words, 1)); } .ware > .row { grid-area: b; display: grid; gap: 6px; margin: 0; } .ware > .row .btn { text-align: center; } }
 @media (max-height: 480px) and (min-width: 560px) { #panel { max-height: none; } [data-text="largest"] { --words: 1.2; } .task > p { display: none; } .booth.full { height: 100dvh; } }
+@media (max-width: 820px) { [data-panel="busy"][data-fight="false"] #last > span > span:nth-child(2) { display: none; } }

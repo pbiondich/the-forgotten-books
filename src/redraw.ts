@@ -10,7 +10,12 @@ export type RGB = readonly [number, number, number];
 const LEAF = 96, MIST = 128, WINDOW = 204, INDOORS = 255;
 
 export const hash = (x: number, y: number, k = 0) => { let h = (x * 374761393 + y * 668265263 + k * 1274126177) | 0; h = Math.imul(h ^ (h >>> 13), 1274126177); return ((h ^ (h >>> 16)) >>> 0) / 4294967296; };
-export function noise(x: number, y: number, k = 0) { const i = Math.floor(x), j = Math.floor(y); let f = x - i, g = y - j; f = f * f * (3 - 2 * f); g = g * g * (3 - 2 * g); const a = hash(i, j, k), b = hash(i + 1, j, k), c = hash(i, j + 1, k), d = hash(i + 1, j + 1, k); return a + (b - a) * f + (c - a + (a - b - c + d) * f) * g; }
+const KEPT = 512, spot = new Int32Array(KEPT * 3).fill(1 << 30), corner = new Float64Array(KEPT * 4); // for each layer of noise, the cell last asked about: neighbouring dots nearly always share one
+export function noise(x: number, y: number, k = 0) {
+  const i = Math.floor(x), j = Math.floor(y), n = k & (KEPT - 1), p = n * 3, q = n * 4; let f = x - i, g = y - j; f = f * f * (3 - 2 * f); g = g * g * (3 - 2 * g);
+  if (spot[p] !== i || spot[p + 1] !== j || spot[p + 2] !== k) { spot[p] = i; spot[p + 1] = j; spot[p + 2] = k; corner[q] = hash(i, j, k); corner[q + 1] = hash(i + 1, j, k); corner[q + 2] = hash(i, j + 1, k); corner[q + 3] = hash(i + 1, j + 1, k); }
+  const a = corner[q], b = corner[q + 1], c = corner[q + 2], d = corner[q + 3]; return a + (b - a) * f + (c - a + (a - b - c + d) * f) * g;
+}
 const mix = (a: number, b: number, t: number) => a + (b - a) * t;
 export const clamp = (v: number, a = 0, b = 1) => (v < a ? a : v > b ? b : v);
 export const hex = (s: string): RGB => [parseInt(s.slice(0, 2), 16), parseInt(s.slice(2, 4), 16), parseInt(s.slice(4, 6), 16)];
@@ -99,13 +104,23 @@ function stamp(s: Slab, t: Stamp, x: number, y: number, kind = LEAF, small = 1) 
 type Mask = (tile: number, x: number, y: number) => number; // red channel of the original's material sheet
 let wet: Mask | null = null, shore: Field | null = null, shoreOf: Grid | null = null; const shores = new Map<Grid, Field>();
 /** Which land is being painted or stood upon. */
-const cellKind = (x: number, y: number) => (inside(ISLE, x, y) && !ENTRANCES.some((e) => x >= e.x && x < e.x + e.w && y >= e.y && y < e.y + e.h) ? terrainOf(tileAt(ISLE, x, y)) : 0);
-/** How much of a terrain is around a dot, 0 to 1, blended between tiles so edges come out ragged and natural. */
-export function amount(kind: number, x: number, y: number) { const u = x / A - 0.5, v = y / A - 0.5, i = Math.floor(u), j = Math.floor(v), f = u - i, g = v - j, q = (a: number, b: number) => (cellKind(a, b) === kind ? 1 : 0); return (q(i, j) * (1 - f) + q(i + 1, j) * f) * (1 - g) + (q(i, j + 1) * (1 - f) + q(i + 1, j + 1) * f) * g; }
-
-export function grass(s: Slab, x: number, y: number, bias = 0, height = 40): void {
-  const t = clamp(0.5 + (noise(x / 95, y / 95, 1) - 0.5) * 0.9 + (noise(x / 21, y / 17, 2) - 0.5) * 0.45 + (noise(x / 4, y / 3, 3) - 0.5) * 0.34 + bias); s.put(x, y, pick(P.heath && noise(x / 88, y / 64, 31) * 0.62 + noise(x / 15, y / 10, 32) * 0.38 > 0.56 ? P.heath : P.grass, t, x, y, 0.35), height + noise(x / 5, y / 4, 4) * 12);
+const kinds = new Map<Grid, Uint8Array>();
+function cellKind(x: number, y: number) {
+  let t = kinds.get(ISLE); if (!t) { t = Uint8Array.from(ISLE.cells, (_, i) => { const a = i % ISLE.w, b = Math.floor(i / ISLE.w); return ENTRANCES.some((e) => a >= e.x && a < e.x + e.w && b >= e.y && b < e.y + e.h) ? 0 : terrainOf(tileAt(ISLE, a, b)); }); kinds.set(ISLE, t); }
+  return inside(ISLE, x, y) ? t[y * ISLE.w + x] : 0;
 }
+/** How much of a terrain is around a dot, 0 to 1, blended between tiles so edges come out ragged and natural. */
+export function amount(kind: number, x: number, y: number) {
+  const u = x / A - 0.5, v = y / A - 0.5, i = Math.floor(u), j = Math.floor(v); if (i !== nearI || j !== nearJ || nearOf !== ISLE) { nearI = i; nearJ = j; nearOf = ISLE; near.set([cellKind(i, j), cellKind(i + 1, j), cellKind(i, j + 1), cellKind(i + 1, j + 1)]); }
+  const a = near[0] === kind ? 1 : 0, b = near[1] === kind ? 1 : 0, c = near[2] === kind ? 1 : 0, d = near[3] === kind ? 1 : 0; if (a + b + c + d === 0) return 0; const f = u - i, g = v - j; return (a * (1 - f) + b * f) * (1 - g) + (c * (1 - f) + d * f) * g;
+}
+const near = new Uint8Array(4); let nearI = 0, nearJ = 0, nearOf: Grid | null = null; // the four squares last asked about
+
+/** The colour of the grass at a dot. */
+export function turf(x: number, y: number, bias = 0): RGB {
+  const t = clamp(0.5 + (noise(x / 95, y / 95, 1) - 0.5) * 0.9 + (noise(x / 21, y / 17, 2) - 0.5) * 0.45 + (noise(x / 4, y / 3, 3) - 0.5) * 0.34 + bias); return pick(P.heath && noise(x / 88, y / 64, 31) * 0.62 + noise(x / 15, y / 10, 32) * 0.38 > 0.56 ? P.heath : P.grass, t, x, y, 0.35);
+}
+export function grass(s: Slab, x: number, y: number, bias = 0, height = 40): void { s.put(x, y, turf(x, y, bias), height + noise(x / 5, y / 4, 4) * 12); }
 /** Tufts, flowers and pebbles, scattered by position so neighbouring chunks agree. */
 export function scatter(s: Slab, ok: (x: number, y: number) => boolean) {
   for (let j = Math.floor(s.y0 / 9) - 1; j <= (s.y0 + SIDE) / 9; j++) for (let i = Math.floor(s.x0 / 9) - 1; i <= (s.x0 + SIDE) / 9; i++) {
@@ -173,22 +188,24 @@ export function treesOn(i: number, j: number, f: Field): Tree[] {
   } else if (kind === 1 && hash(i, j, 75) < 0.055 && f.get(i * A + 24, j * A + 40) > 9) out.push({ x: i * A + 24, y: j * A + 40, pine: false, n: LAND && hash(i, j, 77) < 0.3 ? 10 + (i & 1) : sort(i * A, j * A, (hash(i, j, 76) * 12) | 0) });
   return out;
 }
-/** Paint a square of Landor. Flat means only the ground, for the 3D look to stand things on. */
-function paintLand(s: Slab, water: Mask | undefined, flat = false) { P = PAINTS[LAND]; paint(s, water, flat); P = LANDOR; }
-function paint(s: Slab, water: Mask | undefined, flat: boolean) {
-  const f = coast(water), wood = woodsOf(LAND);
-  for (let y = s.y0; y < s.y0 + SIDE; y++) for (let x = s.x0; x < s.x0 + SIDE; x++) {
-    const d = f.get(x, y) + (noise(x / 7, y / 7, 50) - 0.5) * 1.1;
+/** Some rows of dots of bare country. Flat means that something else will stand on it: no cliffs are drawn, and the light is told nothing. */
+function rows(s: Slab, f: Field, flat: boolean, from: number, to: number) {
+  for (let y = from; y < to; y++) for (let x = s.x0; x < s.x0 + SIDE; x++) {
+    const far = f.get(x, y), d = far > 10 ? far : far + (noise(x / 7, y / 7, 50) - 0.5) * 1.1; // well inland, a ragged shore makes no difference
     if (d <= 0) { if (flat) s.put(x, y, pick(P.sand, clamp(0.4 + d / 22 + (noise(x / 9, y / 7, 53) - 0.5) * 0.4), x, y)); else s.put(x, y, hex('2a5a86'), 0, 0, 128 + clamp(-d / 16) * 127); continue; }
     const south = d < 7 ? f.get(x, y - 6) - f.get(x, y + 6) : 0; // water lies below: show the cliff face
     if (!flat && south > 1.2 && d < 4.4) { const crack = noise(x / 3, y / 11, 51); if (d > 3.5) s.put(x, y, P.grass[4], 110); else s.put(x, y, pick(P.cliff, clamp(0.12 + (d / 4) * 0.62 + (crack - 0.5) * 0.8), x, y, 0.5), 40 + d * 16 + crack * 30); continue; }
-    if (d < 2.6 + noise(x / 30, y / 30, 52) * 2.4) { s.put(x, y, pick(P.sand, clamp(d / 5 + 0.12 + (noise(x / 5, y / 4, 53) - 0.5) * 0.4), x, y), 26 + d * 4); continue; }
+    if (d < 5 && d < 2.6 + noise(x / 30, y / 30, 52) * 2.4) { s.put(x, y, pick(P.sand, clamp(d / 5 + 0.12 + (noise(x / 5, y / 4, 53) - 0.5) * 0.4), x, y), 26 + d * 4); continue; }
     const bog = amount(SWAMP, x, y);
     if (bog > 0) { const q = bog + (noise(x / 12, y / 10, 54) - 0.5) * 0.7; if (q > 0.45) { const pool = noise(x / 19, y / 11, 55) * 0.7 + noise(x / 7, y / 5, 56) * 0.3; if (pool > 0.61 && q > 0.6) s.put(x, y, P.pool, 0, 0, 166 + clamp((pool - 0.61) * 5) * 24); else s.put(x, y, pick(P.bog, clamp(0.5 + (noise(x / 8, y / 5, 57) - 0.5) * 1.1 - clamp((pool - 0.48) * 4) * 0.4), x, y), 40 + noise(x / 5, y / 4, 58) * 26, MIST); continue; } }
-    grass(s, x, y, -0.16 * amount(FOREST, x, y) - 0.05 * amount(MOUNTAIN, x, y) + (d < 9 ? 0.07 : 0));
+    const bias = -0.16 * amount(FOREST, x, y) - 0.05 * amount(MOUNTAIN, x, y) + (d < 9 ? 0.07 : 0); if (flat) s.put(x, y, turf(x, y, bias)); else grass(s, x, y, bias);
   }
-  scatter(s, (x, y) => f.get(x, y) > 6 && amount(SWAMP, x, y) < 0.2 && amount(FOREST, x, y) < 0.7);
-  if (flat) return;
+}
+const strew = (s: Slab, f: Field) => scatter(s, (x, y) => f.get(x, y) > 6 && amount(SWAMP, x, y) < 0.2 && amount(FOREST, x, y) < 0.7);
+/** Paint a square of Landor with all that stands on it. */
+function paintLand(s: Slab, water: Mask) { P = PAINTS[LAND]; paint(s, water); P = LANDOR; }
+function paint(s: Slab, water: Mask) {
+  const f = coast(water), wood = woodsOf(LAND); rows(s, f, false, s.y0, s.y0 + SIDE); strew(s, f);
   // everything that stands up, painted from the back forward
   const things: { y: number; go: () => void }[] = [], x1 = Math.floor(s.x0 / A), y1 = Math.floor(s.y0 / A);
   for (let j = y1 - 1; j <= y1 + SPAN + 2; j++) for (let i = x1 - 2; i <= x1 + SPAN + 1; i++) {
@@ -263,8 +280,11 @@ export function model(c: HTMLCanvasElement): HTMLCanvasElement {
 // ---- keeping finished squares -------------------------------------------------------------------------
 export const isleMask = (stuff: HTMLCanvasElement): Mask => { const d = stuff.getContext('2d')!.getImageData(0, 0, stuff.width, stuff.height).data; return (n, x, y) => d[(((n >> 4) * 16 + y) * 256 + (n % 16) * 16 + x) * 4]; };
 export interface Square { col: HTMLCanvasElement; mat: HTMLCanvasElement; used: number }
-/** The colours of a square of bare ground. */
-export function ground(cx: number, cy: number): Uint8ClampedArray { const s = new Slab(cx, cy); paintLand(s, undefined, true); return s.col; }
+/** The colours of a square of bare ground, for the 3D look to stand things on. A few rows at each call. */
+export function* ground(cx: number, cy: number): Generator<void, Uint8ClampedArray> {
+  const s = new Slab(cx, cy), f = coast(), mine = PAINTS[LAND], work = (go: () => void) => { P = mine; go(); P = LANDOR; };
+  for (let y = s.y0; y < s.y0 + SIDE; y += 12) { work(() => rows(s, f, true, y, y + 12)); yield; } work(() => strew(s, f)); return s.col;
+}
 export class Painter {
   private done = new Map<string, Square>(); private water: { isle: Mask; town: Mask }; private ink: Ink;
   constructor(isleStuff: HTMLCanvasElement, townStuff: HTMLCanvasElement, townBig: HTMLCanvasElement) {

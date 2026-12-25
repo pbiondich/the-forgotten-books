@@ -1,6 +1,6 @@
 // Saved games. The autosave keeps the place and shape it has always had; beside it are six places to save by hand,
 // and one that quietly keeps the game you were playing before you began or loaded another.
-// Where the page offers it, everything is also kept with the account, so that a game can go on from another device.
+// Where the page offers it, everything is also kept with the account (on claude.ai) or on the server it came from (tools/home.mjs), so that a game can go on from another device.
 import type { State } from './game.ts';
 import { journal } from './rumours.ts';
 
@@ -31,7 +31,7 @@ export function ago(at: number) {
 
 // ---- kept with the account --------------------------------------------------------------------------
 type Doc = { get(): Promise<any>; set(v: any): Promise<any> };
-let shelf: ((k: Key) => Doc) | null = null, cloud: 'waiting' | 'on' | 'off' = 'waiting'; export const cloudState = () => cloud;
+let shelf: ((k: Key) => Doc) | null = null, cloud: 'waiting' | 'on' | 'home' | 'off' = 'waiting'; export const cloudState = () => cloud;
 const queue = new Map<Key, number>(), busy = new Set<Key>();
 async function push(k: Key) {
   const t = queue.get(k); if (t) clearTimeout(t); queue.delete(k); if (!shelf) return; if (busy.has(k)) { send(k, 2000); return; } busy.add(k); const s = saved(k), c = read(note(k)) as Card | null;
@@ -39,12 +39,17 @@ async function push(k: Key) {
 }
 function send(k: Key, wait: number) { if (!shelf) return; const t = queue.get(k); if (t && wait) return; if (t) clearTimeout(t); queue.set(k, window.setTimeout(() => void push(k), wait)); }
 document.addEventListener('visibilitychange', () => { if (document.hidden) for (const k of [...queue.keys()]) void push(k); });
+/** The shelf of a home server: one small file a game, read and written over the web. Only a page built by tools/home.mjs names one. */
+const home = (at: string) => (k: Key): Doc => ({
+  async get() { const r = await fetch(`${at}${k}.json`, { cache: 'no-store' }); if (r.status === 404) return { exists: false }; if (!r.ok) throw new Error(`saves: ${r.status}`); const v = await r.json(); return { exists: true, data: () => v }; },
+  async set(v) { const r = await fetch(`${at}${k}.json`, { method: 'PUT', body: JSON.stringify(v), headers: { 'Content-Type': 'application/json' } }); if (!r.ok) throw new Error(`saves: ${r.status}`); },
+});
 /** `mayReplace` says whether the autosave may still be swapped for a newer one from another device. */
 export async function connect(mayReplace: () => boolean) {
-  const claude = (window as any).claude; if (!claude?.use) { cloud = 'off'; return; }
+  const claude = (window as any).claude, own = document.querySelector<HTMLMetaElement>('meta[name="landor-saves"]')?.content; if (!own && !claude?.use) { cloud = 'off'; return; }
   try {
-    const [db, user] = await Promise.all([claude.use('db'), claude.use('user')]), id = db && user ? await user.id() : null; if (!id) { cloud = 'off'; tell(); return; }
-    const at = (k: Key): Doc => db.doc(`data/users/${id}/${k}`), all: Key[] = ['auto', 'before', ...SLOTS];
+    let at: (k: Key) => Doc; if (own) at = home(own); else { const [db, user] = await Promise.all([claude.use('db'), claude.use('user')]), id = db && user ? await user.id() : null; if (!id) { cloud = 'off'; tell(); return; } at = (k) => db.doc(`data/users/${id}/${k}`); }
+    const all: Key[] = ['auto', 'before', ...SLOTS];
     await Promise.all(all.map(async (k) => {
       const snap = await at(k).get(), far = snap.exists ? snap.data() : null, near = saved(k), mine = near?.at ?? (read(note(k)) as Card | null)?.at ?? 0;
       if (far && far.at > mine) {
@@ -53,7 +58,7 @@ export async function connect(mayReplace: () => boolean) {
         if (k === 'auto' && !mayReplace()) keep('before', s, card, false); else { if (k === 'auto' && near) keep('before', near.state, near, false); keep(k, s, card, false); }
       }
     }));
-    shelf = at; cloud = 'on'; for (const k of all) { const n = saved(k); if (n) { const snap = await at(k).get(); if (!snap.exists || snap.data().at < n.at || !n.at) { if (!n.at) write(note(k), { at: Date.now(), place: n.place, pic: n.pic }); void push(k); } } }
+    shelf = at; cloud = own ? 'home' : 'on'; for (const k of all) { const n = saved(k); if (n) { const snap = await at(k).get(); if (!snap.exists || snap.data().at < n.at || !n.at) { if (!n.at) write(note(k), { at: Date.now(), place: n.place, pic: n.pic }); void push(k); } } }
   } catch { cloud = 'off'; } tell();
 }
 const tell = () => { for (const f of listeners) f(); };

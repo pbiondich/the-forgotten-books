@@ -72,7 +72,7 @@ const deep = () => (game.s.town && !roomed(game.s.town.id) && !townPlan() && !ha
 function halls() { const d = game.townDef, t = game.s.town, q = game.s.quest; return d && t && (d.kind === 'fortress' || d.kind === 'conclave') ? { id: d.id, grid: d.map, doors: d.doors ?? [], open: t.open ?? [], chests: q.fort ?? [], prize: !Q.holds(q, Q.FLAME), stir: t.flags?.inside ? 1 : t.flags?.awake ? 0.7 : 0 } : null; }
 const solid = () => { if (climate.sky.look !== 'deep' || !lit()) return null; if (land3d === undefined) land3d = World3D.make(once('stuffisle', () => readStuff(art.isle, false))); return land3d && !land3d.lost ? land3d : null; };
 const keepSky = () => { try { localStorage.setItem(SAVE + '-sky', JSON.stringify(climate.sky)); } catch { /* convenience only */ } };
-let fading: { f: NonNullable<State['fight']>; t: number } | null = null, curtain = 0; const auras: { t: number; spell: number }[] = [];
+let fading: { f: NonNullable<State['fight']>; t: number } | null = null, curtain = 0, glance: { t: number; go: number; long: number } | null = null; const auras: { t: number; spell: number }[] = [];
 
 /** A small picture of the moment, for the list of saved games. */
 let photo = '', shotAt = -1e9;
@@ -89,6 +89,7 @@ function act(fn: () => void) {
   else if (was && !game.s.fight && !was.foes.some((q) => q.hp > 0)) { if (lit()) fading = { f: was, t: performance.now() }; }
   const crossed = game.events.some((e) => e.e === 'cross'); if (crossed || wasTown !== game.s.town?.id) herald(wasTown, crossed);
   if (wasTown !== game.s.town?.id || (!wasFight && game.s.fight) || crossed) { curtain = performance.now(); motes.all = []; sparks.all = []; if (!staged) fading = null; }
+  if (wasTown !== game.s.town?.id) glance = game.s.town && !calm ? { t: performance.now(), go: 0, long: 1300 } : null;
   if (below !== !!game.s.delve) { curtain = performance.now(); stop(); snap(); tab = 'map'; peek = false; asking = null; den.settle(); }
   if (!was && !game.s.fight && !below && !game.s.delve && game.events.length && deep()) scrap().show(game.events, game.s, (id) => game.s.town?.people.find((p) => p.id === id), performance.now());
   const late: typeof game.events = auto && was && !solid() ? game.events.filter((e) => e.e === 'hurt' || e.e === 'foeMiss') : [], first = late.length ? game.events.filter((e) => !late.includes(e)) : game.events; // in the flat looks too, the foes answer after the hero's blow
@@ -699,7 +700,21 @@ const shoved = (id: number | 'hero', x: number, y: number, now: number) => { con
 const reach3d = () => Math.max(8.5, Math.min(15, (vw / vh) * 10.5));
 /** The solid world, drawn to the page. In a fight the camera drops low and the figures step out of it. */
 /** Coming to a new place, the camera starts close to the hero and draws back. */
-function arriving(now: number): Mood | undefined { const q = (now - curtain) / 1100; if (calm || q >= 1 || q < 0) return; const k = (1 - q) ** 3; return { cam: { x: 0, y: 0, z: 0, near: 1 - k * 0.3, pitch: -k * 0.1, yaw: 0, roll: 0 } }; }
+function arriving(now: number, x = 0, z = 0, across = 9): Mood | undefined {
+  const town = game.s.town && townPlan() ? game.townDef : null;
+  if (town) { // near the edge of town the camera leans inward, so that less of the picture is spent on the trees outside
+    const { w, h } = town.map, lean = (at: number, size: number, room: number, most: number) => Math.max(-most, Math.min(most, Math.max(room, Math.min(size - 1 - room, at)) - at)), out = { x: lean(x, w, across * 0.5, across * 0.27), y: 0, z: lean(z, h, 5, 2), near: 1, pitch: 0, yaw: 0, roll: 0 };
+    if (glance && !glance.go && stepAt <= curtain + 50 && land3d!.ready < 1 && now - curtain < 2200) glance.t = now; // wait for the ground to be laid
+    if (glance && !calm) { // on walking in, it first takes in the hero and the nearest shop together, then comes down to the hero
+      if (!glance.go) { if (stepAt > curtain + 50) { glance.go = now; glance.long = 650; } else if (now - glance.t > 1100) glance.go = now; }
+      const q = glance.go ? Math.min(1, (now - glance.go) / glance.long) : 0, k = 1 - q * q * (3 - 2 * q), far = (v: { kx: number; ky: number }) => Math.hypot(v.kx - x, v.ky - z), to = town.shops.length ? town.shops.reduce((a, b) => (far(b) < far(a) ? b : a)) : { kx: w / 2, ky: h / 2 };
+      const need = Math.max((Math.abs(to.kx - x) + 5) / across, (Math.abs(to.ky - z) * 0.8 + 5) / ((across * vh) / vw)), both = need < 2.2; // too far apart for one picture: begin at the shop and travel back to the hero
+      const sway = both ? 0.5 : 1; out.x += ((to.kx - x) * sway - out.x) * k; out.z += ((to.ky - z) * sway - out.z) * k; out.near = both ? 1 + (Math.max(1.35, need) - 1) * k : 1.25 + Math.sin(Math.PI * k) * 0.55 - 0.25 * (1 - k); if (!both && glance.long === 1300) glance.long = 2000; if (q >= 1) glance = null;
+    }
+    return { cam: out };
+  }
+  const q = (now - curtain) / 1100; if (calm || q >= 1 || q < 0) return; const k = (1 - q) ** 3; return { cam: { x: 0, y: 0, z: 0, near: 1 - k * 0.3, pitch: -k * 0.1, yaw: 0, roll: 0 } };
+}
 function diorama(now: number, fight: boolean, moving: boolean, extra: Figure3D[] = [], [mx, my] = [cam.x, cam.y], hear = 0, mood?: Mood) {
   const s = game.s, w = land3d!, figures: Figure3D[] = [...extra], hot = calm || !brawl ? now - (flash.hero ?? -999) < 90 : brawl.hot('hero', now), isle = sheet(art.isle, fineOf()) as HTMLCanvasElement, walk = moving ? (stepNo % 2) * 2 + (((now - stepAt) / (STEP / 2)) | 0) % 2 : 0;
   if (!fight && !s.town) s.parked.forEach((p, i) => { if (p && (p.land ?? 0) === s.land) figures.push({ img: isle, t: RIDE[i].side[0], x: p.x, y: p.y }); });
@@ -708,7 +723,7 @@ function diorama(now: number, fight: boolean, moving: boolean, extra: Figure3D[]
     else figures.push({ img: hot ? white(art.hero, fineOf()) : sheet(art.hero, fineOf()) as HTMLCanvasElement, t: s.dir === 2 ? 8 + (moving ? walk : 1) : s.dir === 0 ? 13 + (moving ? walk : 1) : moving ? walk : 3, x: cam.x, y: cam.y, flip: s.dir === 3, ...shoved('hero', cam.x, cam.y, now) });
   }
   const across = reach3d(); pen.imageSmoothingEnabled = true;
-  pen.drawImage(w.draw({ x: mx, y: my, w: vw, h: vh, across: fight ? across * 0.62 : roomed(s.town?.id) ? across * (0.92 + hear * 0.16) : across, lift: hear && hear * hidden() - (hear * (vw < vh * 1.1 ? 0.07 : 0)), pitch: fight ? 0.42 : s.town ? (roomed(s.town.id) ? 0.96 : 0.84) : 0.68, halls: s.town && !fight ? halls() : null, town: s.town && !fight && townPlan() ? { plan: townPlan()!, art: () => ({ stuff: once('stufftown', () => readStuff(art.town, true)), big: once('flat', () => triple(art.town)) }) } : null, rooms: s.town && roomed(s.town.id) && !fight ? { id: s.town.id, cell: (x, z) => game.cell(x, z), folk: s.town.people, flags: s.town.flags ?? {}, sight: sightOf(game), veil: !Q.holds(s.quest, Q.AMULET), grid: game.townDef!.map, doors: game.townDef!.doors ?? [], open: s.town.open ?? [], chests: s.quest.chests, orb: !Q.holds(s.quest, Q.ORB), vision, mage: actor('mesron', 'arms') ?? { img: inRed(), t: 82 } } : null, clearing: fight ? 3.6 : 0, air: climate.now(calm), time: calm ? 40 : now / 1000, figures, hurry: now - curtain < 60 || !w.ready, moving, mood: mood ?? arriving(now) }), 0, 0, vw, vh); pen.imageSmoothingEnabled = false;
+  pen.drawImage(w.draw({ x: mx, y: my, w: vw, h: vh, across: fight ? across * 0.62 : roomed(s.town?.id) ? across * (0.92 + hear * 0.16) : across, lift: hear && hear * hidden() - (hear * (vw < vh * 1.1 ? 0.07 : 0)), pitch: fight ? 0.42 : s.town ? (roomed(s.town.id) ? 0.96 : 0.84) : 0.68, halls: s.town && !fight ? halls() : null, town: s.town && !fight && townPlan() ? { plan: townPlan()!, art: () => ({ stuff: once('stufftown', () => readStuff(art.town, true)), big: once('flat', () => triple(art.town)) }) } : null, rooms: s.town && roomed(s.town.id) && !fight ? { id: s.town.id, cell: (x, z) => game.cell(x, z), folk: s.town.people, flags: s.town.flags ?? {}, sight: sightOf(game), veil: !Q.holds(s.quest, Q.AMULET), grid: game.townDef!.map, doors: game.townDef!.doors ?? [], open: s.town.open ?? [], chests: s.quest.chests, orb: !Q.holds(s.quest, Q.ORB), vision, mage: actor('mesron', 'arms') ?? { img: inRed(), t: 82 } } : null, clearing: fight ? 3.6 : 0, air: climate.now(calm), time: calm ? 40 : now / 1000, figures, hurry: now - curtain < 60 || !w.ready, moving, mood: mood ?? (fight ? undefined : arriving(now, mx, my, across)) }), 0, 0, vw, vh); pen.imageSmoothingEnabled = false;
 }
 const hero3d = (wide: number) => Math.min(wide * 0.21, (wide * vh) / vw * 0.25), foe3d = (wide: number, n: number, kind: number) => Math.min(hero3d(wide) * (BULK[kind] ?? 1), wide * (n > 2 ? 0.25 : 0.32));
 /** Where each foe stands, in tiles from the middle of the clearing: a front row of up to three, then a second behind. */

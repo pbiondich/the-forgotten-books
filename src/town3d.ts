@@ -306,7 +306,18 @@ export class Town3D {
       if (k === 'water' && d[(((t >> 4) * 16 + py) * 256 + (t % 16) * 16 + px) * 4] > 127) { wet[y * W2 + x] = 1; anyWet = true; } else if (k === 'bridgeH' || k === 'bridgeV') { const ends = k === 'bridgeH' ? [[0, -1], [0, 1], [0, -2], [0, 2]] : [[-1, 0], [1, 0], [-2, 0], [2, 0]]; if (ends.some(([a, b]) => kind(cx + a, cz + b) === 'water')) { wet[y * W2 + x] = 1; anyWet = true; } }
       if (k === 'land') { const c = this.ink(t, px * 3 + 1, py * 3 + 1); if (c[0] > 130 && c[1] < 125 && c[2] < 90 && (within(t, [160, 163]) || within(t, [98, 119]))) { mud[y * W2 + x] = 1; anyMud = true; } }
     }
+    const trail = this.plan.style.ruined ? [] : this.trail(kind), onto = (x: number, z: number) => kind(clamp(Math.floor(x), 0, g.w - 1), clamp(Math.floor(z), 0, g.h - 1)) === 'land'; // a footpath from the gate, about as wide as a cart
+    if (trail.length && !mud[((g.y + PAD) * 8 + 4) * W2 + (g.x + PAD) * 8 + 4]) for (let i = 1; i < trail.length; i++) for (let k = 0; k < 8; k++) { const [a, b] = trail[i - 1], [c, e] = trail[i], x = a + ((c - a) * k) / 8, z = b + ((e - b) * k) / 8, r = 2.7 + (noise(x * 3, z * 3, 97) - 0.5) * 1.4, X = (x + PAD) * 8, Z = (z + PAD) * 8; for (let q = Math.floor(Z - 4); q <= Z + 4; q++) for (let p = Math.floor(X - 4); p <= X + 4; p++) if (p >= 0 && q >= 0 && p < W2 && q < H2 && (p + 0.5 - X) ** 2 + (q + 0.5 - Z) ** 2 < r * r && onto((p + 0.5) / 8 - PAD, (q + 0.5) / 8 - PAD)) { mud[q * W2 + p] = 1; anyMud = true; } }
     if (anyWet) this.water = new Field(W2, H2, wet, 2); if (anyMud) this.dirt = new Field(W2, H2, mud, 2);
+  }
+  /** The way feet would have worn from outside the gate to the nearest shop, going round trees and buildings: invented, and only a colour on the ground. */
+  private trail(kind: (x: number, z: number) => Kind): [number, number][] {
+    const g = this.g, n = g.w * g.h, from = g.y * g.w + g.x, cost = new Float32Array(n).fill(1e9), back = new Int32Array(n).fill(-1), todo = new Set([from]), done = new Uint8Array(n); if (!this.plan.shops.length || !inside(g, g.x, g.y) || kind(g.x, g.y) !== 'land') return []; cost[from] = 0;
+    while (todo.size) { let at = -1; for (const i of todo) if (at < 0 || cost[i] < cost[at]) at = i; todo.delete(at); done[at] = 1; const x = at % g.w, z = (at / g.w) | 0; for (const [i, j] of WAYS) { const X = x + i, Z = z + j, to = Z * g.w + X; if (!inside(g, X, Z) || done[to]) continue; const k = kind(X, Z); if (k !== 'land' && k !== 'floor' && k !== 'road' && k !== 'sign' && k !== 'person' && k !== 'bridgeH' && k !== 'bridgeV') continue; const c = cost[at] + (k === 'land' || k === 'person' ? 1 + noise(X * 0.6, Z * 0.6, 96) : 0.7); if (c < cost[to]) { cost[to] = c; back[to] = at; todo.add(to); } } }
+    let end = -1, best = 1e9; for (let i = 0; i < n; i++) if (done[i]) for (const s of this.plan.shops) { const off = Math.hypot((i % g.w) - s.kx, ((i / g.w) | 0) - s.ky); if (off < 4 && cost[i] + off * 6 < best) { best = cost[i] + off * 6; end = i; } } if (end < 0) return [];
+    let way: [number, number][] = []; for (let i = end; i >= 0; i = back[i]) way.unshift([(i % g.w) + 0.5, ((i / g.w) | 0) + 0.5]);
+    const gaps = [g.x, g.w - 1 - g.x, g.y, g.h - 1 - g.y], side = gaps.indexOf(Math.min(...gaps)), [ox, oz] = [[-1, 0], [1, 0], [0, -1], [0, 1]][side]; for (let k = 1; k <= gaps[side] + PAD; k++) way.unshift([g.x + 0.5 + ox * k, g.y + 0.5 + oz * k]);
+    for (let r = 0; r < 3; r++) way = way.map((p, i) => (i && i < way.length - 1 ? [(way[i - 1][0] + p[0] * 2 + way[i + 1][0]) / 4, (way[i - 1][1] + p[1] * 2 + way[i + 1][1]) / 4] : p)); return way; // corners rounded off
   }
   /** Distance into the water, in tiles; negative on land. */
   private wet(x: number, z: number, f = this.water) { return f ? (f.get(((x + PAD) * 8 - 0.5) * 3 + 1, ((z + PAD) * 8 - 0.5) * 3 + 1) + (noise(x * 7, z * 7, 89) - 0.5) * 0.5) / 8 : -9; }
@@ -343,10 +354,15 @@ export class Town3D {
     const n = wet ? SPAN * 6 : 1, geo = new T.PlaneGeometry(SPAN, SPAN, n, n).rotateX(-Math.PI / 2).translate((i + 0.5) * SPAN, 0, (j + 0.5) * SPAN); if (wet) { const p = geo.attributes.position; for (let k = 0; k < p.count; k++) { const d = this.wet(p.getX(k), p.getZ(k)), t = clamp((d + 0.1) / 0.55); p.setY(k, -0.62 * t * t * (3 - 2 * t)); } geo.computeVertexNormals(); }
     const mesh = new T.Mesh(geo, mat), group = new T.Group(); mesh.receiveShadow = true; group.add(mesh); return { group, free: () => { geo.dispose(); tex.dispose(); mat.dispose(); } };
   }
+  /** A plain sheet in the colour of the grass, seen only where the real ground is still to be laid. */
+  private sheet: T.Mesh | null = null;
+  private plain() { if (this.sheet) return this.sheet; const m = new T.MeshLambertMaterial({ color: parseInt(this.plan.style.turf?.[2] ?? '588936', 16) }); this.mats.push(m); this.sheet = new T.Mesh(new T.PlaneGeometry(this.g.w + 60, this.g.h + 60).rotateX(-Math.PI / 2), m); this.sheet.position.set(this.g.w / 2, -0.4, this.g.h / 2); this.sheet.receiveShadow = true; this.group.add(this.sheet); return this.sheet; }
   /** Lay the ground that is in view, nearest first, a little in each picture. */
-  stock(x: number, z: number, wide: number, north: number, south: number, until: number): boolean {
-    const todo: [number, number][] = [], g = this.g; let made = false; for (let j = Math.floor((z - north) / SPAN); j * SPAN < z + south; j++) for (let i = Math.floor((x - wide) / SPAN); i * SPAN < x + wide; i++) if (i * SPAN < g.w + 14 && j * SPAN < g.h + 14 && i >= -3 && j >= -4) todo.push([i, j]); const off = ([i, j]: [number, number]) => Math.hypot((i + 0.5) * SPAN - x, (j + 0.5) * SPAN - z); todo.sort((a, b) => off(a) - off(b)); for (const c of this.chunks.values()) c.group.visible = false; let n = 0;
-    for (const [i, j] of todo) { const k = `${i},${j}`; let c = this.chunks.get(k); if (!c) { if (performance.now() > until) continue; c = this.chunk(i, j); this.chunks.set(k, c); this.group.add(c.group); made = true; } c.group.visible = true; n++; } this.ready = todo.length ? n / todo.length : 1; return made;
+  stock(x: number, z: number, wide: number, north: number, south: number, cam: { x: number; z: number; near: number }, until: number): boolean {
+    // when the camera is away from the hero, everything between the two is laid as well, so that it never flies over bare ground
+    const k = Math.max(1, cam.near), x0 = Math.min(x - wide, x + cam.x - wide * k), x1 = Math.max(x + wide, x + cam.x + wide * k), z0 = Math.min(z - north, z + cam.z - north * k), z1 = Math.max(z + south, z + cam.z + south * k); x += cam.x; z += cam.z;
+    const todo: [number, number][] = [], g = this.g; let made = false; for (let j = Math.floor(z0 / SPAN); j * SPAN < z1; j++) for (let i = Math.floor(x0 / SPAN); i * SPAN < x1; i++) if (i * SPAN < g.w + 14 && j * SPAN < g.h + 14 && i >= -3 && j >= -4) todo.push([i, j]); const off = ([i, j]: [number, number]) => Math.hypot((i + 0.5) * SPAN - x, (j + 0.5) * SPAN - z); todo.sort((a, b) => off(a) - off(b)); for (const c of this.chunks.values()) c.group.visible = false; let n = 0;
+    for (const [i, j] of todo) { const k = `${i},${j}`; let c = this.chunks.get(k); if (!c) { if (performance.now() > until) continue; c = this.chunk(i, j); this.chunks.set(k, c); this.group.add(c.group); made = true; } c.group.visible = true; n++; } this.ready = todo.length ? n / todo.length : 1; this.plain().visible = this.ready < 1; return made;
   }
 
   // ---- light and movement --------------------------------------------------------------------------------

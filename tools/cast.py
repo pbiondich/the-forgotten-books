@@ -25,6 +25,7 @@ PORTRAITS = {
 FIGURES = {
  '16-figures-main': (3, 2, [('mesron', 1.13), ('mesron.arms', 1.13), ('morle', 1.01), ('elfron', 1.05), ('kelfar', 1.09), ('mantor', 1.1)]),
  '18-figures-others': (3, 2, [('guard', 1.05), ('fortguard', 1.1), ('simon', 1.05), ('maps', 1.0), ('holyone', 1.02), ('priest', 1.02)]),
+ '18b-keeper-of-maps': (1, 1, [('maps', 1.0)]),
  # Creatures: the calm row, then the same four attacking.
  **{name: (4, 2, [(k, tall) for k, tall in four] + [(k + '.strike', tall) for k, tall in four]) for name, four in {
   '22-creatures-tomb-a': (('dustfiend', 1.05), ('ratlord', .85), ('asp', .8), ('vermin', 1.0)), '23-creatures-tomb-b': (('toad', .75), ('vine', .95), ('weird', 1.05), ('pluck', 1.0)),
@@ -33,8 +34,8 @@ FIGURES = {
  }.items()},
  '21-figures-conclave': (3, 2, [('sorcerer', 1.08), ('sorcerer.cast', 1.08), ('demon', 1.25), ('demon.strike', 1.25), ('ghost', 1.0), ('blindpriest', 1.0)]),
 }
-# Drawn, but not used, because they do not fit in. Sheet 18's keeper of the maps was cut off at the knees.
-NOT_YET = {'maps'}
+# Drawn, but not used, because they do not fit in. Sheet 18's keeper of the maps was cut off at the knees; 18b is the keeper alone.
+NOT_YET = {('18-figures-others', 'maps')}
 def plain_staff(p):
     """Morle was drawn from the town mage and kept the mage's green gem: a plain wooden knob tells them apart."""
     p = p.copy(); p[:138, :66] = 0; shaft = p[142:170, 18:46].copy(); y, x = np.mgrid[:len(p), :p.shape[1]]
@@ -42,7 +43,23 @@ def plain_staff(p):
     d = np.hypot(x - 31, (y - 36) * .9); lit = np.hypot(x - 25, y - 29)
     for near, colour in ((19, (44, 24, 12)), (15, (116, 66, 30))): p[d < near] = (*colour, 255)
     p[(d < 15) & (lit < 9)] = (168, 104, 52, 255); return p
-RETOUCH = {'morle': plain_staff} # changes made here to a returned figure, before it is shrunk
+def squat(p):
+    """The keeper of the maps came back lanky: a bigger head on a shorter body, like the townsfolk, with a smooth brow and a plain coat."""
+    from PIL import ImageDraw, ImageFilter
+    p = p.copy(); y, x = np.mgrid[:p.shape[0], :p.shape[1]]
+    p[(y > 112) & (y < 152) & (x > 226) & (x < 390) & (p[..., 0] > 150) & (p[..., 2] < 120), :3] = (240, 150, 78)
+    c = p[..., :3].astype(int); coat = (c[..., 2] > c[..., 0] + 25) & (c[..., 2] > 60) & (y > 330)
+    p[coat, :3] = np.asarray(Image.fromarray(p[..., :3]).filter(ImageFilter.MedianFilter(27)))[coat] if coat.any() else 0
+    e = Image.fromarray(p); d = ImageDraw.Draw(e) # simple eyes in clear round spectacles, which vanish otherwise
+    for cx in (262, 358): d.ellipse((cx - 41, 182, cx + 41, 262), fill=(74, 42, 26, 255)); d.ellipse((cx - 30, 193, cx + 30, 251), fill=(240, 232, 224, 255)); d.rectangle((cx - 12, 196, cx + 14, 246), fill=(30, 22, 24, 255))
+    d.rectangle((300, 212, 320, 221), fill=(74, 42, 26, 255)); p = np.asarray(e).copy()
+    im = Image.fromarray(p); m = Image.new('L', im.size)
+    ImageDraw.Draw(m).polygon([(80, 0), (510, 0), (510, 378), (470, 380), (436, 350), (420, 318), (396, 318), (376, 360), (340, 384), (300, 386), (256, 372), (232, 344), (222, 318), (196, 326), (166, 358), (130, 378), (80, 378)], fill=255)
+    head = im.copy(); head.putalpha(Image.fromarray(np.minimum(np.asarray(m), p[..., 3]))); head = head.crop((80, 0, 510, 390)); big = head.resize((round(head.width * HEAD), round(head.height * HEAD)), Image.NEAREST)
+    body = im.crop((0, 330, im.width, im.height)); body = body.resize((round(im.width * 1.04), round(body.height * .74)), Image.NEAREST)
+    neck = round(330 * HEAD); W = Image.new('RGBA', (body.width + 40, neck + body.height)); W.alpha_composite(body, (20, neck)); W.alpha_composite(big, (round(20 + 307 * 1.04 - 227 * HEAD), 0)); return np.asarray(W).copy()
+HEAD = 1.2
+RETOUCH = {'morle': plain_staff, 'maps': squat} # changes made here to a returned figure, before it is shrunk
 def unpink(p):
     """The backdrop tints the outline of a figure purple here and there: those dots become plain outline."""
     c = p[..., :3].astype(int); on = np.pad(p[..., 3] > 0, 1); rim = on[1:-1, 1:-1] & ~(on[:-2, 1:-1] & on[2:, 1:-1] & on[1:-1, :-2] & on[1:-1, 2:])
@@ -117,7 +134,7 @@ def main(src):
             for d in q: settle(q[d], 40)
             for i in poses:
                 k, tall = who[i]
-                if k not in NOT_YET: figs.append((k, round(tall * room / got[poses[0]].shape[0], 2), unpink(q[48][i]), unpink(q[96][i])))
+                if (name, k) not in NOT_YET: figs.append((k, round(tall * room / got[poses[0]].shape[0], 2), unpink(q[48][i]), unpink(q[96][i])))
     # The dungeon creatures as the original drew them (tools/sheet-parts/dungeon.png, from MON0.OUT and MON1.OUT, in the tombs' colours), until they are redrawn.
     done = {f[0] for f in figs}; old = Image.open(root + '/tools/sheet-parts/dungeon.png').convert('RGBA'); beasts = [b for n in sorted(FIGURES) if 'dungeon' in n for b in FIGURES[n][2][:4]]
     for i, (k, tall) in enumerate(beasts):

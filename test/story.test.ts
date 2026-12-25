@@ -36,7 +36,7 @@ test('Seacrest: 39 meals to reach it, one blow frees it, and too late it is a ru
   assert.equal(q.clock, Q.SAVED); assert.ok(g.events.some((e) => e.e === 'banish')); assert.ok(!g.s.town!.hostile && !g.s.town!.people.some((p) => p.cast === 'mantor')); assert.ok(Q.ready(q)); g.s.town = null; const wits = g.s.hero.intelligence; g.vision(); assert.equal(q.stage, 6); assert.equal(g.s.hero.intelligence, Math.min(80, wits + 5));
   const late = game(10); late.s.ease = '1988'; late.s.quest.stage = 5; late.s.quest.clock = 1; for (let i = 0; i < 60 && late.s.quest.clock < Q.LOST; i++) late.tire(20); assert.equal(late.s.quest.clock, Q.LOST); late.enterPlace(SEACREST); assert.ok(late.townDef!.ruined); assert.ok(Q.ready(late.s.quest)); late.s.town = null; late.vision(); assert.ok(late.s.quest.stage >= 6, 'the story goes on without Seacrest');
 });
-test('the sea can be crossed both ways, by boat and by eagle, and Moral sends you on foot', () => {
+test('the sea can be crossed both ways, by boat and by eagle, and Morle sends you on foot', () => {
   for (const [ride, cost] of [[2, 15], [1, 3]] as const) {
     const g = game(11 + ride), s = g.s; s.riding = ride; const w = LANDS[0].grid.w; s.x = w - 1; s.y = 5; s.dir = 1; assert.ok(g.horizon, 'open sea ahead'); const food = s.hero.food; g.crossSea(); assert.equal(s.land, 1); assert.equal(s.x, 0); assert.equal(s.riding, ride); assert.equal(food - s.hero.food, cost);
     s.dir = 3; assert.ok(g.horizon); g.crossSea(); assert.equal(s.land, 0); assert.equal(s.x, w - 1); assert.equal(s.y, 5);

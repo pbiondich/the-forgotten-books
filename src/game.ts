@@ -284,7 +284,7 @@ export class Game {
     const s = this.s, land = s.land, gone = s.sea!; if (this.afloat(60 - gone, 60, (n) => (n < 30 ? 1 - land : land))) { if (s.sea) { s.sea = 60 - s.sea; if (!s.sea) delete s.sea; } return 'stopped'; }
     delete s.sea; s.dir = (s.dir + 2) & 3; this.say(`You turn about. The coast of ${LANDS[land].name.replace('The', 'the')} comes up again.`, 'dim'); return 'stopped';
   }
-  /** Moral the Magician sends you, on foot, with the power of the Orb. */
+  /** Morle the Magician sends you, on foot, with the power of the Orb. */
   transport() {
     const s = this.s; if (!Q.holds(s.quest, Q.ORB)) return; s.town = null; s.riding = 0; this.arrive(1, 50, 50); s.dir = 2; this.events.push({ e: 'wonder', what: 'passage', x: s.x, y: s.y });
     this.say('Light pours out of the Orb. When it fades, you are standing under a different sky.', 'gold'); this.say('This is the Realm of Sorcerers.', 'gold');

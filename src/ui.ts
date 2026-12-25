@@ -563,22 +563,23 @@ function attend(now: number) {
   const q = game.shop; if (tended || !q || !started || covered || talk || fading || asking || menu.open || tab !== 'map' || game.s.fight || path.length || held >= 0 || now - stepAt < STEP + 260 || !game.keeper || game.s.town?.hostile) return;
   tended = true; if (q.type === 11) sitDown(q, [0, 1, 2].find((i) => q.games! >> i & 1) ?? 0); else booth.show(q);
 }
-function tick(now: number) {
+/** One fault in a picture or a step must not stop the game for good. */
+function tick(now: number) { try { beat(now); } catch (e) { console.error(e); } requestAnimationFrame(tick); }
+function beat(now: number) {
   pad.poll(now);
-  if (finale) return void requestAnimationFrame(tick);
+  if (finale) return;
   attend(now); marvel(now); if (now - listened > 200) { listened = now; setScene(game, { covered: covered === 'menu' && !started ? 'title' : covered === 'menu' || covered === 'casino' ? null : covered, talk: fading ? null : talk, time: climate.name.split(',')[0], raining: climate.raining, snowing: climate.sky.weather === 'snow', realm: game.s.land === 1, slight: small(), fight: game.s.fight ?? (stage && !stage.done && (stage.outcome === 'won' || stage.outcome === 'dead') ? stage.fight : null) }); }
   if (game.s.delve) { if (started && !covered && !talk && !game.busy) den.tick(now); }
   else if (started && !covered && !talk && !game.busy && !fading && !voyage && !booth.open && now - stepAt >= STEP) {
     STEP = path.length && journey ? Math.min(90, STEPS[prefs.walk]) : STEPS[prefs.walk]; if (held >= 0 || tapped >= 0) { const d = held >= 0 ? held : tapped; tapped = -1; path = []; go(d); }
     else if (path.length) {
       if (blocked()) detour();
-      if (!path.length) return void (render(now), requestAnimationFrame(tick));
+      if (!path.length) return render(now);
       const [x, y] = path.shift()!, s = game.s, d = DIRS.findIndex(([dx, dy]) => s.x + dx === x && s.y + dy === y);
       if (d < 0) stop(); else { const then = after; go(d); if (!path.length && then && after === then) { after = null; pending = then; } }
     } else if (pending) { const f = pending; pending = null; f(); }
   }
   if ((covered !== 'title' && !(covered === 'menu' && (!started || menu.page === 'map' || (warm & 7))) && !((covered === 'casino' || booth.open) && (warm & 7))) || warm < 4) render(now); warm++; // behind the title a few pictures are enough to have everything ready
-  requestAnimationFrame(tick);
 }
 let tapped = -1; // a key pressed and let go while a step was still being taken: it gets its step too
 let pending: (() => void) | null = null, warm = 0, listened = 0, zapped = -9999;
@@ -794,6 +795,16 @@ function arriving(now: number, x = 0, z = 0, across = 9): Mood | undefined {
   const l = (now - landfall) / 3200; if (!calm && l >= 0 && l < 1) { const k = 1 - l * l * (3 - 2 * l); return { cam: { x: -k * 3, y: 0, z: k * 2.5, near: 1 + k * 1.1, pitch: -k * 0.2, yaw: 0, roll: 0 } }; } // in from the sea
   const q = (now - curtain) / 1100; if (calm || q >= 1 || q < 0) return; const k = (1 - q) ** 3; return { cam: { x: 0, y: 0, z: 0, near: 1 - k * 0.3, pitch: -k * 0.1, yaw: 0, roll: 0 } };
 }
+/** Nothing should lie over the hero: not the name and the task above, nor the last message, the buttons, a tip or a talk below. Where one of them would, the picture moves up or down. The answer is a part of its height. */
+let nudge = 0, wish = 0, felt = 0, eased = 0, idle = 0, lifted = 0;
+function clearOf(now: number): number {
+  if (now - felt > 150 && !glance && now - curtain > 60) {
+    felt = now; const v = view.getBoundingClientRect(), w = land3d!, [u, foot] = w.spot(cam.x + 0.5, cam.y + 0.9), [, head] = w.spot(cam.x + 0.5, cam.y + 0.6, 1.2), x = v.left + u * v.width, half = v.width / reach3d() * 0.45, y1 = head + lifted, y2 = foot + lifted, gap = 7 / v.height; let top = 0, low = 1;
+    for (const e of document.querySelectorAll('#place > *, #last, #deeds > *, #talk, #coach')) { const b = e.getBoundingClientRect(); if (b.height < 5 || b.right < x - half || b.left > x + half || b.bottom <= v.top || b.top >= v.bottom) continue; const a = (b.top - v.top) / v.height, z = (b.bottom - v.top) / v.height; if ((a + z) / 2 < 0.42) top = Math.max(top, z + gap); else low = Math.min(low, a - gap); }
+    const up = Math.max(0, y2 - low), down = Math.max(0, top - y1), to = Math.max(-0.25, Math.min(0.3, up && down ? (y1 + y2 - top - low) / 2 : up ? Math.min(up, Math.max(0, y1 - top)) || up / 2 : -Math.min(down, Math.max(0, low - y2)))); if (to) idle = now; if (to || now - idle > 1500) wish = to;
+  }
+  const k = calm ? 1 : Math.min(1, (now - eased) / 260); eased = now; nudge += (wish - nudge) * k; if (Math.abs(wish - nudge) < 0.001) nudge = wish; return nudge;
+}
 /** What you have just got off stands at your side, not on top of you. */
 const beside = (p: { x: number; y: number }) => (!game.s.riding && p.x === game.s.x && p.y === game.s.y ? 0.5 : 0);
 function diorama(now: number, fight: boolean, moving: boolean, extra: Figure3D[] = [], [mx, my] = [cam.x, cam.y], hear = 0, mood?: Mood) {
@@ -803,8 +814,8 @@ function diorama(now: number, fight: boolean, moving: boolean, extra: Figure3D[]
     if (s.riding) { const r = RIDE[s.riding], set = s.dir === 0 ? r.up : s.dir === 2 ? r.down : r.side; figures.push({ img: hot ? white(art.isle, fineOf()) : isle, t: set[moving || (s.riding < 3 && !calm) ? ((now / 180) | 0) % set.length : 0], x: cam.x, y: cam.y, flip: s.dir === 3, size: 1.3, high: s.riding === 1 ? 1.1 + (calm ? 0 : Math.sin(now / 400) * 0.1) : s.riding === 2 && !calm ? Math.sin(now / 520) * 0.03 - 0.04 : 0 }); }
     else figures.push({ img: hot ? white(art.hero, fineOf()) : sheet(art.hero, fineOf()) as HTMLCanvasElement, t: s.dir === 2 ? 8 + (moving ? walk : 1) : s.dir === 0 ? 13 + (moving ? walk : 1) : moving ? walk : 3, x: cam.x, y: cam.y, flip: s.dir === 3, ...shoved('hero', cam.x, cam.y, now) });
   }
-  const across = reach3d(); pen.imageSmoothingEnabled = true;
-  pen.drawImage(w.draw({ x: mx, y: my, w: vw, h: vh, across: fight ? across * 0.62 : roomed(s.town?.id) ? across * (0.92 + hear * 0.16) : across, lift: hear && hear * hidden() - (hear * (vw < vh * 1.1 ? 0.07 : 0)), pitch: fight ? 0.42 : s.town ? (roomed(s.town.id) ? 0.96 : 0.84) : 0.68, halls: s.town && !fight ? halls() : null, town: s.town && !fight && townPlan() ? { plan: townPlan()!, art: () => ({ stuff: once('stufftown', () => readStuff(art.town, true)), big: once('flat', () => triple(art.town)) }) } : null, rooms: s.town && roomed(s.town.id) && !fight ? { id: s.town.id, cell: (x, z) => game.cell(x, z), folk: s.town.people, flags: s.town.flags ?? {}, sight: sightOf(game), veil: !Q.holds(s.quest, Q.AMULET), grid: game.townDef!.map, doors: game.townDef!.doors ?? [], open: s.town.open ?? [], chests: s.quest.chests, orb: !Q.holds(s.quest, Q.ORB), vision, mage: actor('mesron', 'arms') ?? { img: inRed(), t: 82 } } : null, clearing: fight ? 3.6 : 0, air: siege.sky(climate.now(calm), !!usurper(), now, calm), time: calm ? 40 : now / 1000, figures, hurry: now - curtain < 60 || !w.ready, moving, mood: mood ?? (fight ? undefined : arriving(now, mx, my, across)) }), 0, 0, vw, vh); pen.imageSmoothingEnabled = false;
+  const across = reach3d(), raise = fight ? 0 : clearOf(now); pen.imageSmoothingEnabled = true; lifted = fight ? 0 : raise * (1 - hear) + (hear && hear * hidden() - (hear * (vw < vh * 1.1 ? 0.07 : 0)));
+  pen.drawImage(w.draw({ x: mx, y: my, w: vw, h: vh, across: fight ? across * 0.62 : roomed(s.town?.id) ? across * (0.92 + hear * 0.16) : across, lift: lifted, pitch: fight ? 0.42 : s.town ? (roomed(s.town.id) ? 0.96 : 0.84) : 0.68, halls: s.town && !fight ? halls() : null, town: s.town && !fight && townPlan() ? { plan: townPlan()!, art: () => ({ stuff: once('stufftown', () => readStuff(art.town, true)), big: once('flat', () => triple(art.town)) }) } : null, rooms: s.town && roomed(s.town.id) && !fight ? { id: s.town.id, cell: (x, z) => game.cell(x, z), folk: s.town.people, flags: s.town.flags ?? {}, sight: sightOf(game), veil: !Q.holds(s.quest, Q.AMULET), grid: game.townDef!.map, doors: game.townDef!.doors ?? [], open: s.town.open ?? [], chests: s.quest.chests, orb: !Q.holds(s.quest, Q.ORB), vision, mage: actor('mesron', 'arms') ?? { img: inRed(), t: 82 } } : null, clearing: fight ? 3.6 : 0, air: siege.sky(climate.now(calm), !!usurper(), now, calm), time: calm ? 40 : now / 1000, figures, hurry: now - curtain < 60 || !w.ready, moving, mood: mood ?? (fight ? undefined : arriving(now, mx, my, across)) }), 0, 0, vw, vh); pen.imageSmoothingEnabled = false;
 }
 const hero3d = (wide: number) => Math.min(wide * 0.21, (wide * vh) / vw * 0.25), foe3d = (wide: number, n: number, kind: number) => Math.min(hero3d(wide) * (BULK[kind] ?? 1), wide * (n > 2 ? 0.25 : 0.32));
 /** Where each foe stands, in tiles from the middle of the clearing: a front row of up to three, then a second behind. */

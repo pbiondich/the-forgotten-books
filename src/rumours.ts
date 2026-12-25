@@ -20,9 +20,9 @@ export type Topic = 'wand' | 'emerald' | 'moral' | 'copper' | 'realm' | 'agate' 
 const TOLD: Record<Topic, Rumour> = {
   wand: { text: 'The Wand of Power lies in the tomb under Rivercrest Cathedral, in the northwest of Landor. Look in the south of the tomb.', place: RIVERCREST },
   emerald: { text: 'An emerald key opens the gate before the Wand. It is in one of the five finest chests in Redstone Castle.', place: CASTLE },
-  moral: { text: 'Moral the Magician knows what Mesron needs next. He lives in the tomb under Rivercrest Cathedral. Carry 200 gold for the blind priest on the way.', place: RIVERCREST },
+  moral: { text: 'Morle the Magician knows what Mesron needs next. He lives in the tomb under Rivercrest Cathedral. Carry 200 gold for the blind priest on the way.', place: RIVERCREST },
   copper: { text: 'A copper key opens the room of the Orb. It is in one of the five finest chests in Redstone Castle.', place: CASTLE },
-  realm: { text: 'Show the Orb to Moral, under Rivercrest Cathedral, and he can send you to the Realm. A boat or an eagle will also carry you over the edge of the map.', place: RIVERCREST },
+  realm: { text: 'Show the Orb to Morle, under Rivercrest Cathedral, and he can send you to the Realm. A boat or an eagle will also carry you over the edge of the map.', place: RIVERCREST },
   agate: { text: 'There is a dungeon in the east of the Realm. The Agate Key is on its sixth level, and it opens the way to King Kelfar.', place: 26 },
   twilight: { text: 'Mantor\'s secret is in the tomb under Twilight Cathedral, in the northwest of the Realm. Only the Onyx Key opens the way down.', place: TWILIGHT },
   onyx: { text: 'The Onyx Key is on the eighth and lowest level of the dungeon in the east of the Realm.', place: 26 },
@@ -84,8 +84,8 @@ export function journal(s: State, toll?: number): Q.Goal {
     return ask('Find the Wand of Power', `Mesron needs it soon, or the Hall of Visions will fall silent. ${has(Q.EMERALD) ? 'You have an Emerald Key, but nobody' : 'Nobody'} has told you where the Wand is.`);
   }
   if (q.stage === 2 && !has(Q.ORB)) {
-    if (!has(Q.BRASS)) return k('moral') ? go(RIVERCREST, 'Visit Moral the Magician', `He lives in the tomb under Rivercrest Cathedral, and he may know what comes next.${q.alms ? '' : ' Carry 200 gold: a blind priest on the way down asks for it.'}`) : ask('Learn what comes next', 'Mesron has the Wand, and has made you a Scout. He did not say what the land needs now.');
-    return k('copper') ? full : go(CASTLE, 'Find the Orb of Enchantment', 'Moral says it is in Redstone Castle, behind a brass lock and then a copper one. You have the Brass Key. Nobody has told you where the copper one is.');
+    if (!has(Q.BRASS)) return k('moral') ? go(RIVERCREST, 'Visit Morle the Magician', `He lives in the tomb under Rivercrest Cathedral, and he may know what comes next.${q.alms ? '' : ' Carry 200 gold: a blind priest on the way down asks for it.'}`) : ask('Learn what comes next', 'Mesron has the Wand, and has made you a Scout. He did not say what the land needs now.');
+    return k('copper') ? full : go(CASTLE, 'Find the Orb of Enchantment', 'Morle says it is in Redstone Castle, behind a brass lock and then a copper one. You have the Brass Key. Nobody has told you where the copper one is.');
   }
   if (q.stage === 3 && !has(Q.OPAL) && !has(Q.AGATE)) {
     if (!land) return k('realm') ? full : ask('Reach the Realm of Sorcerers', 'Mesron says it is your only chance, but not how to get there.');

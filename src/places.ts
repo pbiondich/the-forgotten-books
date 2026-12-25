@@ -224,8 +224,8 @@ function tomb(id: number): PlaceRules {
     here(g) {
       const s = g.s, q = s.quest, h = s.hero, f = flags(g), W = WORDS.rivercrestTomb, up: Choice = { label: 'Back to the stairs', walk: [g.townDef!.map.x, g.townDef!.map.y + 1] };
       if (!dusk && within(g, MORAL) && s.town!.people.some((p) => p.cast === 'morle')) {
-        if (Q.holds(q, Q.ORB)) return { who: 'morle', title: 'Moral the Magician', text: `"${W[15]}" You will arrive on foot, and anything you ride stays in Landor.`, choices: [{ label: 'Send me there', main: true, go: (x) => x.transport() }, up] };
-        return { who: 'morle', title: 'Moral the Magician', text: `"${W[16]}" It is kept in Redstone Castle, behind a brass lock and then a copper one.`, choices: [up] };
+        if (Q.holds(q, Q.ORB)) return { who: 'morle', title: 'Morle the Magician', text: `"${W[15]}" You will arrive on foot, and anything you ride stays in Landor.`, choices: [{ label: 'Send me there', main: true, go: (x) => x.transport() }, up] };
+        return { who: 'morle', title: 'Morle the Magician', text: `"${W[16]}" It is kept in Redstone Castle, behind a brass lock and then a copper one.`, choices: [up] };
       }
       if (!dusk && within(g, BLIND)) return f.paid ? { who: 'blindpriest', title: 'The blind priest', text: `"${W[12]}"`, choices: [up] } : { who: 'blindpriest', title: 'The blind priest', text: '"There are many rewards for those who help the poor. Please give 200 gold."', choices: [{ label: 'Give 200 gold', main: true, off: h.gold < 200, go: (x) => { if (!x.pay(200)) return; flags(x).paid = 1; x.s.quest.alms = true; const old = x.s.town!.people.find((p) => p.cast === 'blindpriest'); if (old && old.x === 90 && old.y === 3) old.y = 4; /* the passage is one square wide, so he has to stand aside */ x.say(`"${W[12]}"`, 'gold'); x.events.push({ e: 'door' }); see(x); } }, { label: 'Refuse', go: (x) => x.say(`"${W[11]}"`, 'dim') }] };
       if (!dusk && within(g, GHOST) && s.town!.people.some((p) => p.cast === 'ghost')) return { who: 'ghost', title: 'The gnarled old man', text: '"Give me 500 gold and I will help you."', choices: [{ label: 'Give 500 gold', off: h.gold < 500, go: (x) => { if (!x.pay(500)) return; const old = x.s.town!.people.find((p) => p.cast === 'ghost')!; x.s.town!.people = x.s.town!.people.filter((p) => p !== old); x.say(W[25], 'bad'); x.events.push({ e: 'wonder', what: 'smoke', x: old.x, y: old.y }); } }, { label: 'Keep your gold', go: (x) => x.say('He looks through you, and says nothing.', 'dim') }] };
@@ -237,11 +237,11 @@ function tomb(id: number): PlaceRules {
 function hint(g: Game, dusk: boolean) {
   const q = g.s.quest; if (dusk) return Q.holds(q, Q.BLACK) ? 'You have the Black Key. Climb out and take it home.' : 'The Black Key is in the far southwest, past the hall that puts out every light.';
   if (q.stage === 1) return Q.holds(q, Q.WAND) ? 'You have the Wand. Climb out and take it home.' : Q.holds(q, Q.EMERALD) ? 'The gate of the Inner Sanctum is in the middle of the south.' : 'The gate of the Inner Sanctum is in the middle of the south, but you have no key to it yet.';
-  return flags(g).paid ? 'Moral the Magician has his home in the middle of the north, along the passage the blind priest opened.' : 'Moral the Magician has his home in the middle of the north. The only way there is past the blind priest, just to the west of it.';
+  return flags(g).paid ? 'Morle the Magician has his home in the middle of the north, along the passage the blind priest opened.' : 'Morle the Magician has his home in the middle of the north. The only way there is past the blind priest, just to the west of it.';
 }
 function moral(g: Game) {
-  const q = g.s.quest, W = WORDS.rivercrestTomb, [who, ...rest] = W[13].split('\n').filter(Boolean);
-  if (!Q.holds(q, Q.BRASS) && !Q.holds(q, Q.SILVER)) { Q.gives(q, Q.BRASS); g.say('Moral the Magician gives you the Brass Key.', 'gold'); g.events.push({ e: 'prize' }); scene(g, 'moral', who, `${rest.join('\n')}\n${W[14]}`); }
+  const q = g.s.quest, W = WORDS.rivercrestTomb, [, ...rest] = W[13].split('\n').filter(Boolean), who = 'Morle the Magician'; // the original's card alone says Moral
+  if (!Q.holds(q, Q.BRASS) && !Q.holds(q, Q.SILVER)) { Q.gives(q, Q.BRASS); g.say('Morle the Magician gives you the Brass Key.', 'gold'); g.events.push({ e: 'prize' }); scene(g, 'moral', who, `${rest.join('\n')}\n${W[14]}`); }
   else scene(g, 'moral', who, `${rest.join('\n')}\n${Q.holds(q, Q.ORB) ? W[15] : W[16]}`);
 }
 const near = (g: Game) => { const v = sightOf(g), m = g.townDef!.map; return v ? g.s.town!.people.filter((p) => p.beast !== undefined && v.lit[p.y * m.w + p.x]).length : 0; };

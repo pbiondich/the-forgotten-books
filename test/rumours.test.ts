@@ -5,7 +5,7 @@ const lcg = (a: number) => () => { a = (a + 0x6d2b79f5) | 0; let t = Math.imul(a
 const at = (stage: number, has: number[] = [], more: Partial<Q.Quest> = {}, land = 0): State => { const s = Game.fresh('Told'); s.guide = 'journal'; s.land = land; Object.assign(s.quest, { stage }, more); Q.gives(s.quest, ...has); return s; };
 /** Every step of the story at which the hero could be left wondering. */
 const STEPS: [string, () => State][] = [
-  ['the Wand', () => at(1)], ['the Wand, key in hand', () => at(1, [Q.EMERALD])], ['Moral', () => at(2, [Q.WAND])], ['the copper key', () => at(2, [Q.WAND, Q.BRASS])], ['the crossing', () => at(3, [Q.ORB, Q.SILVER])], ['the Realm', () => at(3, [Q.ORB, Q.SILVER], {}, 1)],
+  ['the Wand', () => at(1)], ['the Wand, key in hand', () => at(1, [Q.EMERALD])], ['Morle', () => at(2, [Q.WAND])], ['the copper key', () => at(2, [Q.WAND, Q.BRASS])], ['the crossing', () => at(3, [Q.ORB, Q.SILVER])], ['the Realm', () => at(3, [Q.ORB, Q.SILVER], {}, 1)],
   ['Twilight, from Landor', () => at(4, [Q.AGATE])], ['Twilight', () => at(4, [Q.AGATE], {}, 1)], ['Twilight, key in hand', () => at(4, [Q.ONYX], {}, 1)], ['the Black Key', () => at(6, [Q.ONYX], { been: [25, 30], clock: Q.SAVED })], ['the Black Key, Seacrest lost', () => at(6, [Q.ONYX], { been: [25, 30], clock: Q.LOST }, 1)], ['the sorcerers', () => at(7, [Q.BLACK, Q.FLAME], { been: [25, 30] }, 1)],
 ];
 test('nobody can get stuck: a few rumours always bring back all the guidance there is', () => {

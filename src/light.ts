@@ -103,12 +103,16 @@ export class Lamp {
   readonly out = document.createElement('canvas');
   readonly scene = document.createElement('canvas'); readonly stuff = document.createElement('canvas');
   readonly pen: CanvasRenderingContext2D; readonly mark: CanvasRenderingContext2D;
-  private gl: WebGL2RenderingContext; private u: Record<string, WebGLUniformLocation | null> = {}; private tex: WebGLTexture[]; lost = false;
+  private gl: WebGL2RenderingContext; private u: Record<string, WebGLUniformLocation | null> = {}; private tex: WebGLTexture[] = []; lost = false;
   static make(): Lamp | null { try { return new Lamp(); } catch { return null; } }
   private constructor() {
     const gl = this.out.getContext('webgl2', { alpha: false, antialias: false, depth: false, preserveDrawingBuffer: true }); if (!gl) throw new Error('no WebGL2'); this.gl = gl;
-    this.pen = this.scene.getContext('2d')!; this.mark = this.stuff.getContext('2d')!;
-    const p = gl.createProgram()!;
+    this.pen = this.scene.getContext('2d')!; this.mark = this.stuff.getContext('2d')!; this.wire();
+    // a phone takes the graphics away from a page left in the background, and gives them back when it is looked at again
+    this.out.addEventListener('webglcontextlost', (e) => { e.preventDefault(); this.lost = true; }); this.out.addEventListener('webglcontextrestored', () => { try { this.wire(); this.lost = false; } catch { /* the plain look stays */ } });
+  }
+  private wire() {
+    const gl = this.gl, p = gl.createProgram()!;
     for (const [kind, src] of [[gl.VERTEX_SHADER, VERT], [gl.FRAGMENT_SHADER, FRAG]] as const) { const s = gl.createShader(kind)!; gl.shaderSource(s, src); gl.compileShader(s); if (!gl.getShaderParameter(s, gl.COMPILE_STATUS)) throw new Error(gl.getShaderInfoLog(s) ?? 'shader'); gl.attachShader(p, s); }
     gl.linkProgram(p); if (!gl.getProgramParameter(p, gl.LINK_STATUS)) throw new Error('link'); gl.useProgram(p);
     for (const n of ['A', 'M', 'R', 'O', 'F', 'Z', 'T', 'night', 'rain', 'sun', 'amb', 'N', 'town', 'L', 'C']) this.u[n] = gl.getUniformLocation(p, n);
@@ -116,7 +120,6 @@ export class Lamp {
     const at = gl.getAttribLocation(p, 'at'); gl.enableVertexAttribArray(at); gl.vertexAttribPointer(at, 2, gl.FLOAT, false, 0, 0);
     this.tex = [0, 1].map((i) => { const t = gl.createTexture()!; gl.activeTexture(gl.TEXTURE0 + i); gl.bindTexture(gl.TEXTURE_2D, t); for (const k of [gl.TEXTURE_MIN_FILTER, gl.TEXTURE_MAG_FILTER]) gl.texParameteri(gl.TEXTURE_2D, k, gl.NEAREST); for (const k of [gl.TEXTURE_WRAP_S, gl.TEXTURE_WRAP_T]) gl.texParameteri(gl.TEXTURE_2D, k, gl.CLAMP_TO_EDGE); return t; });
     gl.uniform1i(this.u.A, 0); gl.uniform1i(this.u.M, 1);
-    this.out.addEventListener('webglcontextlost', () => { this.lost = true; });
   }
   /** Start a picture w by h original pixels. */
   begin(w: number, h: number) {

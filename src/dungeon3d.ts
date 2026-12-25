@@ -28,7 +28,7 @@ interface Beast { mesh: T.Mesh<T.BufferGeometry, T.MeshStandardMaterial>; x: num
 interface Leaf { hinge: T.Group; x: number; y: number; dir: number; open: number }
 
 /** What shines by itself on a creature: 1 embers and hot metal, 2 pale blue fire, 3 green eyes and lightning. */
-const GLOW: Record<string, number> = { drone: 1, thunder: 1, rotan: 1, warlock: 2, wraith: 2, mindzap: 3 };
+const GLOW: Record<string, number> = { drone: 1, thunder: 1, rotan: 1, warlock: 2, wraith: 2, mindzap: 3, squealer: 1 };
 export class Dungeon3D {
   readonly canvas: HTMLCanvasElement; lost = false; ready = false; readonly fx = new Effects();
   private gl: T.WebGLRenderer; private scene = new T.Scene(); private eye = new T.PerspectiveCamera(74, 1, 0.05, 40); private level = new T.Group(); private hand = new T.Group();

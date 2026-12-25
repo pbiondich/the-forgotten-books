@@ -73,7 +73,7 @@ def squat(p):
     body = im.crop((0, 330, im.width, im.height)); body = body.resize((round(im.width * 1.04), round(body.height * .74)), Image.NEAREST)
     neck = round(330 * HEAD); W = Image.new('RGBA', (body.width + 40, neck + body.height)); W.alpha_composite(body, (20, neck)); W.alpha_composite(big, (round(20 + 307 * 1.04 - 227 * HEAD), 0)); return np.asarray(W).copy()
 HEAD = 1.2
-RETOUCH = {'morle': plain_staff, 'maps': squat, 'vine': lambda p: p, 'vine.strike': lambda p: p, **{k: lambda p: p for k in ('mindzap', 'mindzap.strike', 'wraith', 'wraith.strike', 'rotan', 'rotan.strike')}} # daylight shows between vines # changes made here to a returned figure, before it is shrunk
+RETOUCH = {'morle': plain_staff, 'maps': squat, 'vine': lambda p: p, 'vine.strike': lambda p: p, **{k: lambda p: p for k in ('mindzap', 'mindzap.strike', 'serpent', 'serpent.strike', 'vision', 'vision.strike', 'wraith', 'wraith.strike', 'rotan', 'rotan.strike')}} # daylight shows between vines # changes made here to a returned figure, before it is shrunk
 def unpink(p):
     """The backdrop tints the outline of a figure purple here and there: those dots become plain outline."""
     c = p[..., :3].astype(int); on = np.pad(p[..., 3] > 0, 1); rim = on[1:-1, 1:-1] & ~(on[:-2, 1:-1] & on[2:, 1:-1] & on[1:-1, :-2] & on[1:-1, 2:])

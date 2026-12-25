@@ -1,6 +1,6 @@
 # Questron II (Atari ST): the story after Apprentice, and the places it needs
 
-Everything here was **read from the program** (addresses in brackets) or its data files, unless a line starts with *Inferred*. Maps, doors, creatures and text are in `data/places/*.json`, made by `tools/places.py`. Text is quoted by file and line number as in `data/places/text.json`, which counts lines the way the program does. `r` is a fresh random number each time it appears.
+Everything here was **read from the program** (addresses in brackets) or its data files, unless a line starts with *Inferred*. Maps, doors, creatures and text are in `data/places/*.json`, made by `tools/places.py` (except `tomb-creatures.json` and `dungeon-coffins.json`, read from the program's own tables). Text is quoted by file and line number as in `data/places/text.json`, which counts lines the way the program does. `r` is a fresh random number each time it appears.
 
 ## What the player must do, in order
 1. Rank 1 to 3 as in original-rules.md: Hall of Visions, Wand of Power, Orb of Enchantment. Mesron makes you Apprentice and gives the Silver Key.

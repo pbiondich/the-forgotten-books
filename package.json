@@ -5,7 +5,7 @@
   "scripts": {
     "test": "node --experimental-strip-types --test test/rules.test.ts",
     "check": "tsc --noEmit",
-    "build": "esbuild src/ui.ts --bundle --minify --format=esm --charset=utf8 --loader:.png=dataurl --outfile=web/game.js"
+    "build": "node tools/build.mjs"
   },
   "devDependencies": {
     "esbuild": "*",

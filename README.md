@@ -26,3 +26,9 @@ A private prototype that rebuilds the Atari ST game from its own disk. It covers
 
 Run `npm install`, then `npm test`, `npm run check` and `npm run build`. Serve `web/` with any static server to play.
 - `src/cast.ts` lists everyone with a face of their own. Their pictures come from other image models (sheets 15 on): put them in `/mnt/project-files/art-guide/returns/`, run `python3 tools/cast.py /mnt/project-files/art-guide/returns/` and build. It says when a sheet's pixels are much finer than sheet 02's (`tools/density.py`): look at it beside the townsfolk first. Portraits (pixel art, like sheet 14) land in `web/art/cast/`, figures in `web/art/cast48.png` and `cast96.png`. Whoever has none yet keeps older art, and the Original look always does. Mesron's and Mantor's looks follow the original's own pictures; most of the others follow a line of its text and are otherwise invented.
+
+## Play-testing and difficulty
+
+- `src/ease.ts` holds the difficulty. "Story", the default, is invented: gentler blows, richer finds, meals and inns that heal, a softer death, and a Conclave that eases after each fall. "As in 1988", in Settings, keeps the original numbers.
+- `test/bot.ts` plays the whole story. `node --experimental-strip-types test/playthrough.ts 8` plays eight games without a screen and reports time and deaths. `node test/page.mjs phone 560 /tmp/shots` plays in the real page (`desktop`, `phone` or `wide`) with pictures, and reports errors and text that runs over.
+- `python3 tools/pack.py` packs the pictures inside `game.js` as lossless WebP. Run it after changing a PNG in `web/art`; until then the build uses the PNG, which is right but larger.

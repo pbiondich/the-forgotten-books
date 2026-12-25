@@ -1,0 +1,35 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Questron II: Landor</title>
+<meta name="claude:search" content="Playable browser remake of the Atari ST role-playing game Questron II, rebuilt from the original disk. Opens on a painted title screen, then a 3D land with pixel-art characters. Walk or tap across Landor, visit eleven towns, fight, trade, steal, gamble, and follow the wizard Mesron's story through Redstone Castle. Saves by itself in the browser.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Alegreya+Sans:wght@400;500;700&family=Pirata+One&display=swap">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<main id="game">
+  <section id="stage" aria-label="Game view">
+    <canvas id="view" tabindex="0" aria-label="The world. Arrow keys or tap to walk."></canvas>
+    <div id="place" aria-live="polite"></div>
+    <div id="deeds" role="toolbar" aria-label="Actions"></div>
+    <div id="talk" role="dialog" aria-live="polite" aria-label="Someone is speaking" hidden></div>
+    <div id="cover" class="title">
+      <picture>
+        <source media="(max-aspect-ratio: 9/10)" srcset="art/title-tall.webp" width="1152" height="1728">
+        <img src="art/title-wide.webp" width="1792" height="1008" fetchpriority="high" alt="Questron II. A warrior in a winged helm raises a sword beneath a glowing open book. Behind stand a castle in a storm, a king on a golden throne, a knight and two cloaked figures.">
+      </picture>
+      <div class="sheet"><p>Loading…</p></div>
+    </div>
+  </section>
+  <aside id="side">
+    <div id="status"></div>
+    <div id="panel"></div>
+    <div id="log" role="log" aria-label="What has happened"></div>
+  </aside>
+</main>
+<script type="module" src="game.js"></script>
+</body>
+</html>

@@ -1,0 +1,140 @@
+import test from 'node:test'; import assert from 'node:assert/strict';
+import * as R from '../src/rules.ts'; import { DATA } from '../src/data.ts';
+import { ISLE, TOWNS, ENTRANCES, isleTerrain, findPath, tileAt } from '../src/world.ts';
+import { Game } from '../src/game.ts'; import * as Q from '../src/story.ts';
+
+const seq = (...n: number[]) => { let i = 0; return () => n[i++ % n.length]; };
+export const lcg = (seed: number) => () => (seed = (Math.imul(seed, 1664525) + 1013904223) >>> 0) >>> 5;
+const hero = (o: Partial<R.Hero> = {}) => Object.assign(R.newHero('T'), o);
+
+test('new hero matches the original start', () => {
+  const h = hero(); assert.deepEqual([h.hp, h.food, h.gold, h.strength, h.rank], [200, 200, 200, 15, 0]);
+  assert.deepEqual([0, 1, 2, 3, 4].map(R.hpCap), [300, 400, 500, 600, 65535]);
+});
+test('town prices follow the modifier byte', () => {
+  assert.equal(R.weaponPrice(0, 0), 30); assert.equal(R.townPrice(100, 134), 84); assert.equal(R.townPrice(100, 10), 110);
+  assert.equal(R.goodsPrice(5, 0), 3000); assert.equal(R.armorPrice(6, 0), 1300);
+});
+test('every table has one entry per monster', () => { for (const [k, v] of Object.entries(DATA.monsters)) assert.equal(v.length, 43, k); assert.equal(DATA.hints.length, 24); });
+test('twenty fatigue costs one food, and starving costs ten hit points', () => {
+  const h = hero({ food: 1 }); R.tire(h, 20); assert.equal(h.food, 0); assert.equal(h.hp, 200); R.tire(h, 20); assert.equal(h.hp, 190);
+});
+test('the bank pays five per cent every 256 days', () => { const h = hero({ bank: 1000, day: 255 }); R.tire(h, 20); assert.equal(h.bank, 1050); });
+test('monster blows scale with armour and stamina', () => {
+  const always = seq(0, 0, 0); assert.equal(R.monsterAttack(always, 0, hero()), Math.trunc(70 / 30));
+  assert.equal(R.monsterAttack(seq(0, 0, 1), 0, hero()), Math.trunc(140 / 30));
+  assert.ok(R.monsterAttack(seq(0, 0, 1), 0, hero({ armor: 6 })) < 4); assert.equal(R.monsterAttack(seq(101), 0, hero()), 0);
+});
+test('your blows: ordinary, special-weapon and wrong-weapon', () => {
+  assert.equal(R.playerAttack(seq(0, 0), 0, hero()), 11);
+  const boar = 5; assert.equal(DATA.monsters.weak[boar], 6);
+  assert.equal(R.playerAttack(seq(101, 0), boar, hero({ weapon: 6 })), 20); assert.ok(R.playerAttack(seq(0, 3), boar, hero()) <= 6);
+});
+test('group size is capped by rank and health', () => {
+  const big = () => seq(0, 101, 101, 0); assert.equal(R.rollEncounter(big(), hero(), 1)!.count, 1);
+  assert.equal(R.rollEncounter(big(), hero({ rank: 4, hp: 900 }), 1)!.count, 5); assert.equal(R.rollEncounter(big(), hero({ rank: 4, hp: 200 }), 1)!.count, 2);
+});
+test('encounter rate over open field is about five in a hundred', () => {
+  const r = lcg(7), h = hero(); let n = 0; for (let i = 0; i < 20000; i++) if (R.rollEncounter(r, h, 1)) n++;
+  assert.ok(n > 800 && n < 1200, String(n));
+});
+test('blackjack: naturals, busts, five cards, dealer stands on 17', () => {
+  assert.equal(R.handValue([0, 12]), 21); assert.equal(R.handValue([0, 13, 8]), 21); assert.equal(R.blackjackAfterDraw([0, 12]), 2);
+  assert.equal(R.blackjackAfterDraw([9, 10, 11]), -1); assert.equal(R.blackjackAfterDraw([1, 14, 27, 2, 3]), 1);
+  assert.equal(R.blackjackDealer(() => 0, [9, 6], [9, 7]), 1); assert.equal(R.blackjackDealer(() => 9, [9, 5], [9, 1]), 1);
+});
+test('high-low ties on eight and counts aces high', () => { assert.equal(R.highLow(7, true), 0); assert.equal(R.highLow(0, true), 1); assert.equal(R.highLow(1, true), -1); });
+test("Wizard's Squares: neighbours are mutual and the ball only walks to neighbours", () => {
+  for (let a = 0; a < 16; a++) { assert.ok(R.squareNeighbours(a).length >= 1); for (const b of R.squareNeighbours(a)) assert.ok(R.squareNeighbours(b).includes(a), `${a}-${b}`); }
+  const p = R.rollBall(lcg(3)); for (let i = 1; i < p.length; i++) assert.ok(R.squareNeighbours(p[i - 1]).includes(p[i]));
+});
+test('movement table: boats, ropes, towns', () => {
+  assert.equal(R.stepRule(0, R.WATER, false), 'boat'); assert.equal(R.stepRule(0, R.MOUNTAIN, false), 'rope'); assert.equal(R.stepRule(0, R.MOUNTAIN, true), 'ok');
+  assert.equal(R.stepRule(0, R.TOWN, false), 'enter'); assert.equal(R.stepRule(2, R.WATER, false), 'ok'); assert.equal(R.stepRule(2, R.FIELD, false), 'dismount'); assert.equal(R.stepRule(1, R.WATER, false), 'ok');
+});
+test('maps: sizes, start square, entrances sit on town tiles', () => {
+  assert.equal(ISLE.cells.length, ISLE.w * ISLE.h); assert.ok([R.FIELD, R.FOREST, R.SWAMP].includes(isleTerrain(72, 43)));
+  for (const e of ENTRANCES) { const t = tileAt(ISLE, e.x, e.y); assert.ok(t >= 186 && t <= 200, `${e.name} ${t}`); }
+});
+test('every counter in every town can be reached on foot from its gate', () => {
+  for (const t of Object.values(TOWNS)) {
+    const g = new Game(lcg(1)); g.s.town = { id: t.id, people: [], bodies: [], hostile: false, frozen: 0, tries: [], served: [] };
+    for (const q of t.shops) {
+      let ok = false;
+      for (let y = q.y1; y <= q.y2 && !ok; y++) for (let x = q.x1; x <= q.x2 && !ok; x++)
+        if (!(x === q.kx && y === q.ky) && g.cell(x, y) >= t.map.walk && ((x === t.map.x && y === t.map.y) || findPath(t.map.w, t.map.h, t.map.x, t.map.y, x, y, (a, b) => g.cell(a, b) >= t.map.walk))) ok = true;
+      assert.ok(ok, `${t.name}: ${q.name}`);
+    }
+  }
+});
+test('transport shops park on ground that suits what they sell', () => {
+  for (const t of Object.values(TOWNS)) for (const q of t.shops) if (q.type === 4) {
+    if ((q.stock![4] ?? 9) < 5) assert.equal(isleTerrain(q.park![0], q.park![1]), R.WATER, `${t.name} boat`);
+    assert.notEqual(isleTerrain(q.park![2], q.park![3]), R.WATER, `${t.name} mount`);
+  }
+});
+test('which Landor towns can be walked to from the start without rope or boat', () => {
+  const reach = ENTRANCES.filter((e) => [[0, 0], [1, 0]].some(([i]) => findPath(ISLE.w, ISLE.h, ISLE.x, ISLE.y, e.x + i, e.y, (x, y) => [1, 2, 3].includes(isleTerrain(x, y)), 1e6))).map((e) => e.name);
+  console.log('reachable on foot:', reach.join(', ')); assert.ok(reach.length >= 1);
+});
+test('a thousand random games never break the state', () => {
+  for (let seed = 1; seed <= 1000; seed++) {
+    const r = lcg(seed), g = new Game(r); g.begin();
+    for (let i = 0; i < 400; i++) {
+      const s = g.s, h = s.hero, k = r() % 20;
+      if (s.over) g.resurrect();
+      else if (s.fight) { if (s.fight.offer) (k & 1 ? g.accept() : g.decline()); else if (s.fight.stranger && k < 10) g.talk(); else if (k < 14) g.attack(r() % 5); else if (k < 16) g.cast(r() % 4); else g.flee(); }
+      else if (s.town && k === 0) { const t = g.targets()[0]; if (t) g.townStrike(t.p); } else if (k === 1) g.loot(); else if (k === 2) g.buy(r() % 14); else if (k === 3) { g.buyFood(5); g.service(); g.buyHealing(20); g.bank(r() % 50 - 25); g.sell('weapon', r() % 14); }
+      else if (k === 4) g.dismount(); else if (k === 5 && seed % 3 === 0 && !s.town) { const e = ENTRANCES[r() % 15]; s.x = e.x; s.y = e.y - 1; g.step(2); if (seed % 6 === 0) { h.gold = 9999; h.rank = r() % 5; } }
+      else g.step(r() % 4);
+      for (const [n, v] of Object.entries({ hp: h.hp, food: h.food, gold: h.gold, bank: h.bank })) assert.ok(Number.isInteger(v) && v >= 0 && v <= 65535, `seed ${seed} step ${i} ${n}=${v}`);
+      assert.ok(h.weapons[h.weapon] > 0 && h.armors[h.armor] > 0, `seed ${seed} equipped`);
+      g.events.length = 0;
+    }
+    assert.deepEqual(JSON.parse(JSON.stringify(g.s)), g.s);
+  }
+});
+
+const DIR = (dx: number, dy: number) => [[0, -1], [1, 0], [0, 1], [-1, 0]].findIndex(([a, b]) => a === dx && b === dy);
+/** Walk a game to a spot on its present map, the way a tap does. */
+function walk(g: Game, x: number, y: number): string {
+  let res = 'moved';
+  for (let n = 0; n < 400 && (g.s.x !== x || g.s.y !== y); n++) {
+    const m = g.townDef!.map, p = findPath(m.w, m.h, g.s.x, g.s.y, x, y, (a, b) => g.open(a, b)); if (!p) return 'no way';
+    res = g.step(DIR(p[0][0] - g.s.x, p[0][1] - g.s.y)); if (p.length === 1) return res;
+  }
+  return res;
+}
+const atCastle = () => { const g = new Game(lcg(5)); g.begin(); g.s.x = 17; g.s.y = 75; g.step(0); assert.equal(g.s.town?.id, 16); return g; };
+test('the castle: first audience, locks, chests, the Orb and all three promotions', () => {
+  const g = atCastle(), h = g.s.hero, q = g.s.quest;
+  assert.equal(walk(g, 8, 16), 'no way'); // the brass doors are shut
+  walk(g, 39, 33); assert.equal(g.room, 'visions'); assert.deepEqual([h.rank, h.strength, h.agility, q.stage], [1, 20, 20, 1]); assert.ok(g.events.some((e) => e.e === 'scene' && /adventurer/.test(e.text)));
+  walk(g, 39, 40); walk(g, 39, 33); assert.equal(q.stage, 1); assert.ok(g.events.some((e) => e.e === 'scene' && /^After a moment/.test(e.text)));
+  const loot = (x: number, y: number) => { g.s.town!.people = g.s.town!.people.filter((p) => p.kind !== 'guard'); g.s.town!.hostile = false; walk(g, x, y); assert.equal(g.ahead?.kind, 'chest', `chest at ${x},${y}`); g.openChest(); assert.ok(g.s.town!.hostile); };
+  loot(20, 26); assert.ok(Q.holds(q, Q.EMERALD)); loot(23, 3); assert.ok(Q.holds(q, Q.COPPER)); assert.equal(h.strength, 25); loot(5, 43); assert.ok(Q.holds(q, Q.IRON));
+  const gold = h.gold; loot(29, 43); assert.ok(h.gold > gold); const left = h.gold; g.openChest(); assert.equal(h.gold, left); assert.equal(g.cell(29, 43), 78);
+  g.s.town!.hostile = false; walk(g, 4, 33); assert.equal(g.room, 'elfron'); assert.ok(g.host); h.gold = 9000; g.learnCharm(); assert.deepEqual([h.charisma, h.gold], [25, 7500]); g.learnCharm(); assert.equal(h.charisma, 25);
+  g.leave(); assert.equal(g.s.wanted, null);
+  q.has.push(Q.WAND, Q.BRASS); q.wand = 3; g.s.x = 17; g.s.y = 75; g.step(0); walk(g, 39, 33); assert.deepEqual([h.rank, h.stamina, q.stage], [2, 25, 2]);
+  walk(g, 5, 20); assert.equal(g.room, 'maps'); g.buyMaps(); assert.deepEqual([q.maps, h.gold, g.s.over, !!g.host, h.hp], [true, 6500, null, true, h.hp]);
+  walk(g, 3, 29); assert.equal(g.ahead?.kind, 'orb'); g.takeOrb(); assert.ok(Q.holds(q, Q.ORB)); assert.equal(g.cell(3, 29), 88);
+  walk(g, 39, 33); assert.deepEqual([h.rank, h.strength, q.stage], [3, 35, 3]); assert.ok(Q.holds(q, Q.SILVER) && !Q.holds(q, Q.GOLD) && !Q.holds(q, Q.BRASS));
+  g.leave(); g.s.x = 17; g.s.y = 75; g.step(0); assert.notEqual(walk(g, 39, 33), 'no way'); assert.notEqual(walk(g, 4, 33), 'no way');
+});
+test('the Orb waits for a Scout, and every chest and room can be reached', () => {
+  const g = atCastle(); g.s.quest.has = [Q.SILVER]; const m = g.townDef!.map; g.s.town!.people = g.s.town!.people.filter((p) => p.kind === 'keeper');
+  walk(g, 3, 29); g.takeOrb(); assert.ok(!Q.holds(g.s.quest, Q.ORB)); let chests = 0;
+  for (let i = 0; i < m.cells.length; i++) if (m.cells[i] === 74 || m.cells[i] === 76) { chests++; assert.ok([0, 1].some((k) => findPath(m.w, m.h, m.x, m.y, i % m.w + k, (i / m.w) | 0, (x, y) => g.open(x, y))), `chest ${i % m.w},${(i / m.w) | 0}`); }
+  console.log('castle chests:', chests);
+});
+test('older saves keep the rank and scores they won, and start the quest', () => {
+  const s = Game.fresh('Old'); delete (s as any).quest; s.hero.rank = 2; s.hero.strength = 20; const g = new Game(lcg(3), s); assert.equal(g.s.quest.stage, 0);
+  g.s.x = 17; g.s.y = 75; g.step(0); walk(g, 39, 33); assert.deepEqual([g.s.hero.rank, g.s.hero.strength, g.s.quest.stage], [2, 20, 1]);
+});
+test('the guardians of the tomb give up the Wand and the Brass Key', () => {
+  const g = new Game(lcg(8)); g.s.quest.stage = 1; g.s.hero.strength = 60; const at = ENTRANCES.find((e) => e.id === 14)!;
+  for (let n = 0; n < 3; n++) { g.s.x = at.x; g.s.y = at.y + at.h; g.step(0); assert.ok(g.s.fight?.guardian); for (let i = 0; i < 400 && g.s.fight; i++) { g.s.hero.hp = 300; g.attack(); } assert.equal(g.s.quest.guardians, n + 1); }
+  assert.ok(Q.holds(g.s.quest, Q.WAND) && Q.holds(g.s.quest, Q.BRASS)); assert.ok(g.events.some((e) => e.e === 'scene' && e.who === 'moral' && /Brass Key/.test(e.text)));
+  g.s.hero.hp = 50; g.waveWand(); assert.equal(g.s.hero.hp, 250); assert.equal(g.s.quest.wand, 2); g.step(0); assert.equal(g.s.fight, null);
+});

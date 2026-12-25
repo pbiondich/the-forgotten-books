@@ -1,0 +1,18 @@
+{
+  "name": "questron-web",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "test": "node --experimental-strip-types --test test/rules.test.ts",
+    "check": "tsc --noEmit",
+    "build": "esbuild src/ui.ts --bundle --minify --format=esm --charset=utf8 --loader:.png=dataurl --outfile=web/game.js"
+  },
+  "devDependencies": {
+    "esbuild": "*",
+    "typescript": "*",
+    "@types/three": "^0.188.0"
+  },
+  "dependencies": {
+    "three": "^0.188.0"
+  }
+}

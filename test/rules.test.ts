@@ -151,3 +151,13 @@ test('the dungeons: every level can be reached, treasure found, and hero and mon
   for (let i = 0; i < 9000; i++) { h.hp = 2000; if (!g.s.delve) D.enterDungeon(g, 26); const d = g.s.delve!; if (D.inSight(g)) { if (i % 97 === 0) D.cast(g, i % 4); else D.strike(g); } else if (D.treasure(g)) D.open(g); else if (D.climbs(g) && d.level < 7 && g.r() % 3 === 0 && D.cellAt(d, d.x, d.y) !== 9) D.climb(g); else if (g.r() % 4 === 0 || !D.forward(g)) D.turn(g, g.r() & 1 ? 1 : -1); if (g.s.over) { assert.fail('died with 2000 hit points'); } kills = h.wins; g.events.length = 0; }
   assert.ok(kills > 8, `kills ${kills}`); { if (!g.s.delve) D.enterDungeon(g, 26); const d = g.s.delve!; d.level = 2; for (let i = 0; i < 30 && !g.s.quest.has.includes(21); i++) { h.hp = 2000; const at = d.cells[2].indexOf('b'); if (at < 0) { d.cells[2] = 'b' + d.cells[2].slice(1); continue; } d.x = at % 16; d.y = at >> 4; D.open(g); } assert.ok(g.s.quest.has.includes(21), 'the Scroll'); } console.log('dungeon run: level', g.s.delve?.level, 'kills', kills, 'has', g.s.quest.has); JSON.parse(JSON.stringify(g.s));
 });
+test('theft pays only once the merchant is dead, and then for the clumsy more often than the nimble', () => {
+  const rob = (agility: number, seed: number) => { // walk in, kill the grocer of Folman, and take all six tries at the shelves
+    const g = new Game(lcg(seed)); g.begin(); const e = ENTRANCES.find((a) => a.id === 4)!; g.enter(e.x, e.y); const s = g.s, q = g.townDef!.shops.find((a) => a.type === 6)!, i = g.townDef!.shops.indexOf(q);
+    s.hero.agility = agility; s.x = q.x1; s.y = q.y1; g.loot(); assert.equal(s.town!.tries[i], R.LOOT_TRIES, 'the living merchant stops you'); assert.equal(s.town!.hostile, false);
+    s.town!.people = s.town!.people.filter((p) => p.kind !== 'guard' && !(p.x === q.kx && p.y === q.ky)); let wins = 0;
+    for (let n = 0; n < 8; n++) { const had = s.hero.food; g.loot(); if (s.hero.food > had + 15) wins++; } assert.equal(s.town!.tries[i], 0); assert.equal(s.town!.hostile, true); return wins;
+  };
+  const sum = (agility: number) => Array.from({ length: 200 }, (_, k) => rob(agility, k + 1)).reduce((a, b) => a + b, 0) / 1200;
+  const clumsy = sum(15), nimble = sum(60); console.log('theft works', clumsy.toFixed(2), 'of the time at agility 15,', nimble.toFixed(2), 'at 60'); assert.ok(clumsy > 0.36 && clumsy < 0.48); assert.ok(nimble > 0.13 && nimble < 0.27);
+});

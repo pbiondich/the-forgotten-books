@@ -3,13 +3,14 @@
   python3 tools/outfits.py /mnt/project-files/art-guide/returns/ [folder for the next starting picture]
 
 Reads 40-hero-leather, 41-hero-mail, 42-hero-plate and 43-hero-winged (whichever are there) and writes web/art/outfits48.png and
-outfits96.png, one row for each look in that order, its pictures in the order of sheet 01. Given a second folder, it also
+outfits96.png, one row for each look in that order, its pictures in the order of sheet 01. The thirteenth is the hero beaten to his
+knees, from 44-hero-fallen (all four looks on one sheet, each to the right of a standing hero who is not used). Given a second folder, it also
 writes each mended sheet at full size, to start the next outfit from.
 """
 import sys, os
 import numpy as np
 from PIL import Image
-from intake import cut, shrink, settle
+from intake import blobs, clear, cut, shrink, settle
 from adopt import rim, save
 LOOKS = ('40-hero-leather', '41-hero-mail', '42-hero-plate', '43-hero-winged')
 D = 3 # the sheets' own pixels are about 3 dots wide
@@ -44,6 +45,17 @@ def same_man(q, first):
     head = lambda c: c[:int(c.shape[0] * .36)][warm(c[:int(c.shape[0] * .36)])][:, :3].astype(float); at = np.arange(2, 99, 4); a, b = np.percentile(head(q[4]), at, axis=0), np.percentile(head(first), at, axis=0)
     for c in {id(c): c for c in q.values()}.values():
         on = warm(c); v = c[on][:, :3].astype(float); c[..., :3][on] = np.clip(np.stack([v[:, i] + np.interp(v[:, i], a[:, i], b[:, i] - a[:, i]) for i in range(3)], 1), 0, 255).astype('uint8')
+def fallen(src):
+    """The beaten hero in each look, with the hair and skin of the one in his shirt (sheet 02) and, in plate, steel boots."""
+    find = lambda n: Image.open(os.path.join(src, next(f for f in sorted(os.listdir(src)) if f.startswith(n)))); solid, rgb = clear(find('44-hero-fallen')); H, W = solid.shape; found, step = blobs(solid); out = []
+    face = lambda c: (lambda t: t[warm(t) & (t[..., 0].astype(int) - t[..., 2] > 90)][:, :3].astype(float))(c[:int(c.shape[0] * .6), :int(c.shape[1] * .55)]); at = np.arange(2, 99, 4); right = np.percentile(face(cut(find('02-townsfolk'), '02-townsfolk')[4]), at, axis=0)
+    for k in range(4):
+        x0, y0 = W // 2 * (k % 2), H // 2 * (k // 2); lump = max((p for p in found if x0 + W * .2 < p[:, 1].mean() < x0 + W * .5 and y0 < p[:, 0].mean() < y0 + H / 2), key=len); m = np.zeros_like(solid)
+        for y, x in lump: m[max(0, y - step):y + step, max(0, x - step):x + step] = True
+        m &= solid; ys, xs = np.nonzero(m); box = (slice(ys.min(), ys.max() + 1), slice(xs.min(), xs.max() + 1)); c = rim(np.dstack([rgb[box], m[box] * 255]).astype('uint8')); y, x = np.mgrid[:c.shape[0], :c.shape[1]]
+        if k > 1: v = c[..., :3].astype(float); boot = (x > c.shape[1] * .865) & (y > c.shape[0] * .6) & (c[..., 3] > 0) & (v.max(2) > 62) & (v[..., 1] > v[..., 0] * .35); g = v[boot].max(1); c[..., :3][boot] = np.clip(np.stack([g * 1.12, g * 1.13, g * 1.2], 1), 0, 235)
+        mine = np.percentile(face(c), at, axis=0); on = warm(c); v = c[on][:, :3].astype(float); c[..., :3][on] = np.clip(np.stack([v[:, i] + np.interp(v[:, i], mine[:, i], right[:, i] - mine[:, i]) for i in range(3)], 1), 0, 255); out.append(c)
+    return out
 def main(src, out=None):
     root = os.path.dirname(os.path.dirname(os.path.abspath(__file__))); rows = {48: [], 96: []}; first = next(f for f in os.listdir(src) if f.startswith('01-hero')); first = cut(Image.open(os.path.join(src, first)), '01-hero')[4]
     for name in LOOKS:
@@ -55,13 +67,15 @@ def main(src, out=None):
             W = Image.new('RGB', im.size, (255, 0, 255)); w, h = im.size[0] // 4, im.size[1] // 3
             for k, c in q.items(): j = {2: 3, 3: 2}.get(k, k); g = Image.fromarray(c); W.paste(g, (j % 4 * w + (w - g.width) // 2, (j // 4 + 1) * h - 26 - g.height), g)
             W.save(f'{out}/{name}-mended.png')
+    down = fallen(src); long = max(max(c.shape[:2]) for c in down)
     for dot, looks in rows.items():
-        W = Image.new('RGBA', (dot * 12, dot * len(looks)))
+        W = Image.new('RGBA', (dot * 13, dot * len(looks)))
         for j, (r, faces) in enumerate(looks):
             for k, c in r.items():
                 x = (dot - c.shape[1]) // 2
                 if j > 2 and k < 4: face, wide = looks[2][1][k]; x = round((dot - wide) / 2 + face - faces[k][0]) # a cape must not push him forward: his face stays where it is in plate
                 W.paste(Image.fromarray(c), (k * dot + x, (j + 1) * dot - c.shape[0]))
+            c = shrink(down[j], (dot - 1) / long); settle({0: c}, 64); W.paste(Image.fromarray(c), (12 * dot + (dot - c.shape[1]) // 2, (j + 1) * dot - c.shape[0]))
         save(W, f'{root}/web/art/outfits{dot}.png')
     print(len(rows[96]), 'looks')
 if __name__ == '__main__': main(*sys.argv[1:3])

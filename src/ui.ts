@@ -98,7 +98,7 @@ function act(fn: () => void) {
   overhear(first, game, was, !!solid()); for (const e of first) react(e); if (late.length) setTimeout(() => { overhear(late, game, was, false); late.forEach(react); }, 400);
   game.events.length = 0;
   if (game.s.town?.id !== wasTown || game.s.land !== wasLand) { stop(); snap(); asking = null; for (const k of Object.keys(tween)) delete tween[k]; }
-  if (!wasFight && game.s.fight) { stop(); target = 0; asking = null; }
+  if (!wasFight && game.s.fight) { stop(); target = 0; asking = null; unhold(); clearCard(); }
   if (game.s.over === 'dead') { stop(); if (!fading) covered = 'dead'; }
   if (game.shop !== lastShop) { lastShop = game.shop; peek = false; tended = false; asking = null; if (innerWidth <= 820) $('side').scrollTop = 0; }
   if (journey && (game.s.town || game.s.over)) journey = null; draw(); save(); watch();
@@ -305,10 +305,11 @@ const FACE: Record<number, number> = { 1: 4, 2: 1, 3: 1, 4: 0, 5: 5, 6: 3, 7: 3,
 function shopPanel(q: Shop): Kid[] {
   const s = game.s, hero = s.hero, mod = game.townDef!.mod, f = FACE[q.type] ?? 0;
   const head = (line: string) => h('div', { cls: 'keeper' }, game.keeper && bust(q.type === 9 ? 'mystic' : `keeper${f}` as Who, 'The shopkeeper'), h('div', {}, h('h2', {}, q.name), h('p', {}, line)));
-  if (booth.serves(q)) return [head(`${TRADE[q.type]}. The keeper looks up as you come to the counter.`), h('div', { cls: 'row' }, button({ 1: 'Look at the magic', 2: 'Look at the weapons', 3: 'Look at the armour', 4: 'Ask about travel', 5: 'Speak to the banker', 6: 'Buy food', 18: 'See the healer' }[q.type] ?? 'Go in', () => booth.show(q), { cls: 'main', k: 'counter' }))];
-  if (!game.keeper) return [head(`The counter is unattended. ${s.town!.tries[game.townDef!.shops.indexOf(q)]} tries left before someone clears it out.`), button('Loot', loot, { cls: 'warn', k: 'loot2' })];
-  if (s.town!.hostile) return [head('"Get out! Guards!"')];
-  return [head('"Which table will it be?"'), h('div', { cls: 'stack tables' }, ...GAMES.map((n, i) => (q.games! >> i & 1 ? button(h('span', {}, n, h('small', {}, TEASE[i])), () => sitDown(q, i), { k: 'table' + i, cls: q.games! & ((1 << i) - 1) ? '' : 'main' }) : null)))];
+  const away = () => [h('h3', {}, 'Elsewhere in town'), h('div', { cls: 'row' }, ...game.townDef!.shops.filter((o) => o !== q).map((o) => button(TRADE[o.type], () => walkToShop(o), { k: o.name })), button('Leave town', walkOut))]; // so nobody has to step back from a counter to see the way on
+  if (booth.serves(q)) return [head(`${TRADE[q.type]}. The keeper looks up as you come to the counter.`), h('div', { cls: 'row' }, button({ 1: 'Look at the magic', 2: 'Look at the weapons', 3: 'Look at the armour', 4: 'Ask about travel', 5: 'Speak to the banker', 6: 'Buy food', 18: 'See the healer' }[q.type] ?? 'Go in', () => booth.show(q), { cls: 'main', k: 'counter' })), ...away()];
+  if (!game.keeper) return [head(`The counter is unattended. ${s.town!.tries[game.townDef!.shops.indexOf(q)]} tries left before someone clears it out.`), button('Loot', loot, { cls: 'warn', k: 'loot2' }), ...away()];
+  if (s.town!.hostile) return [head('"Get out! Guards!"'), h('div', { cls: 'row' }, button('Run for the gate', walkOut, { cls: 'main' }))];
+  return [head('"Which table will it be?"'), h('div', { cls: 'stack tables' }, ...GAMES.map((n, i) => (q.games! >> i & 1 ? button(h('span', {}, n, h('small', {}, TEASE[i])), () => sitDown(q, i), { k: 'table' + i, cls: q.games! & ((1 << i) - 1) ? '' : 'main' }) : null))), ...away()];
 }
 function blowsOf(w: number): [number, number] { const b = (game.s.hero.strength - (w ? 0 : 5)) * (Math.trunc(w / 3) + 2), k = terms(game.s).force; return [Math.round((Math.trunc(b / 5) + 1) * k), Math.round((Math.trunc(b / 2) + 1) * k)]; }
 const blows = (w: number) => blowsOf(w).join(' to ');

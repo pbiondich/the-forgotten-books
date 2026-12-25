@@ -27,6 +27,7 @@ import { SAVE, SLOTS, connect, keep, onSaves, saved as kept_, setAside, type Key
 import { Casino, GAMES, TEASE } from './casino.ts';
 import { STEPS, handsNow, icon, onHands, prefs, setHands } from './comforts.ts';
 import { Counter } from './counter.ts';
+import './press.ts';
 import { Menu, type Page as Leaf } from './menu.ts'; import { smallChart, type Place } from './atlas.ts'; import { Pad } from './pad.ts'; import { thumb } from './thumb.ts'; import { answer, stopTeaching, teach, teaching, watch, type Coach } from './coach.ts';
 const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
 const image = (src: string) => { const i = new Image(); i.src = src; return i; };

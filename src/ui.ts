@@ -26,7 +26,7 @@ const $ = <T extends HTMLElement>(id: string) => document.getElementById(id) as 
 import { SAVE, SLOTS, connect, keep, onSaves, saved as kept_, setAside, type Key as SaveKey } from './saves.ts';
 import { Casino, GAMES, TEASE } from './casino.ts';
 import { STEPS, calmly, handsNow, icon, onHands, prefs, setHands } from './comforts.ts';
-import { Counter, SPELL } from './counter.ts';
+import { Counter, SPELL, TRADE } from './counter.ts';
 import './press.ts';
 import { Menu, type Page as Leaf } from './menu.ts'; import { smallChart, type Place } from './atlas.ts'; import { Pad } from './pad.ts'; import { thumb } from './thumb.ts'; import { answer, resume, stopTeaching, teach, teaching, watch, type Coach } from './coach.ts';
 const calm = calmly(); // a change of mind in the settings is complete the next time the game is opened
@@ -352,7 +352,6 @@ const MAPS: [string, string][] = [['Landor', 'landor'], ['Realm of Sorcerers', '
 function mapsPanel(): Kid[] {
   return [h('h2', {}, 'The maps'), h('div', { cls: 'tabs' }, ...MAPS.map(([n], i) => button(n, () => { chosen = i; draw(); }, { pressed: chosen === i }))), h('img', { cls: 'oldmap', src: `art/map-${MAPS[chosen][1]}.png`, alt: `Map of ${MAPS[chosen][0]}` }), h('div', { cls: 'row' }, button('Close', () => { tab = 'map'; draw(); }))];
 }
-const TRADE: Record<number, string> = { 1: 'Magic', 2: 'Weapons', 3: 'Armour', 4: 'Travel', 5: 'Bank', 6: 'Food', 7: 'Inn', 8: 'Barber', 9: 'Mystic', 10: 'Tavern', 11: 'Casino', 18: 'Healer' };
 const FACE: Record<number, number> = { 1: 4, 2: 1, 3: 1, 4: 0, 5: 5, 6: 3, 7: 3, 8: 2, 9: 4, 10: 0, 11: 2, 18: 3 };
 
 function shopPanel(q: Shop): Kid[] {

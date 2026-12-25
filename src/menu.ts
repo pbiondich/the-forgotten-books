@@ -3,10 +3,11 @@ import { Atlas, LANDS, aim, placeAt, placesKnown, plan, type Place } from './atl
 import { patch } from './patch.ts';
 import { icon, onHands, prefs, setPrefs, type Prefs } from './comforts.ts';
 import { SLOTS, ago, chapter, cloudState, drop, keep, onSaves, saved, type Key, type Saved } from './saves.ts';
-import { RANKS, count } from './rules.ts';
+import { RANKS, SPELLS, count } from './rules.ts';
+import { TRADE } from './counter.ts';
 import type { State } from './game.ts';
 import { RUMOURS, guideOf, mesronSaid } from './rumours.ts';
-import type { Town } from './world.ts';
+import { TOWNS, type Town } from './world.ts';
 import { VISITS, type Visit } from './visits.ts';
 
 type Kid = Node | string | null | false | undefined;
@@ -62,12 +63,19 @@ export class Menu {
     if (!inside) for (const [n, l, f] of [['+', 'Closer', () => this.atlas.zoom(1.5)], ['−', 'Further away', () => this.atlas.zoom(1 / 1.5)], ['All', 'The whole land', () => this.atlas.whole()]] as const) { const b = button(n, f, { k: 'zoom' + n }); b.setAttribute('aria-label', l); tools.append(b); }
     return h('div', { cls: 'leaf atlas' }, h('div', { cls: 'sea' }, this.atlas.view, tools), h('aside', { id: 'mapcard' }, ...this.cardOf(inside)));
   }
-  private card() { const c = this.el.querySelector('#mapcard'); if (!c) return; const k = (document.activeElement as HTMLElement | null)?.dataset?.k; c.replaceChildren(...(this.cardOf(false).filter(Boolean) as Node[])); if (k) (c.querySelector(`[data-k="${CSS.escape(k)}"]`) as HTMLElement | null)?.focus({ preventScroll: true }); }
+  private card() { const c = this.el.querySelector<HTMLElement>('#mapcard'); if (!c) return; const k = (document.activeElement as HTMLElement | null)?.dataset?.k; c.replaceChildren(...(this.cardOf(false).filter(Boolean) as Node[])); if (this.atlas.picked && c.scrollHeight > c.clientHeight) { c.tabIndex = 0; c.setAttribute('role', 'region'); c.setAttribute('aria-label', this.atlas.picked.name); } else for (const x of ['tabindex', 'role', 'aria-label']) c.removeAttribute(x); /* so that the arrow keys can scroll a long card */ if (k) (c.querySelector(`[data-k="${CSS.escape(k)}"]`) as HTMLElement | null)?.focus({ preventScroll: true }); }
   private cardOf(inside: boolean): Kid[] {
     const { h, button } = this.o, s = this.o.state(), g = this.o.goal(), quest = [h('h2', {}, g.title), h('p', {}, g.text)]; if (inside) return quest;
     const l = LANDS[this.atlas.showing ?? s.land], away = l.id !== s.land, a = aim(l, s), q = a && placeAt(l, a.x, a.y), all = placesKnown(l, s), p = this.atlas.picked, far = (r: Place) => Math.abs(r.x - s.x) + Math.abs(r.y - s.y), out: Kid[] = [];
-    if (p) { const no = away ? 'It is in the other land.' : this.o.canTravel(p), kind = { town: 'A town', cathedral: 'A cathedral', castle: 'A castle', dungeon: 'A way below ground', ruin: 'A town in ruins' }[p.kind]; out.push(h('h2', {}, p.name), h('p', {}, `${kind}${p.id === q?.id ? ', where your quest leads' : ''}.${s.town || s.delve || away ? '' : ` ${count(far(p), 'square')} ${bearing(p.x - s.x, p.y - s.y)}.`}${no ? ` ${no}` : ''}`), h('div', { cls: 'row' }, no ? null : button('Walk there', () => { this.hide(); this.o.travel(p); }, { cls: 'main', k: 'travel' }), button('Back to the list', () => this.atlas.pick(null), { k: 'unpick' }))); return out; }
+    if (p) { const no = away ? 'It is in the other land.' : this.o.canTravel(p), kind = { town: 'A town', cathedral: 'A cathedral', castle: 'A castle', dungeon: 'A way below ground', ruin: 'A town in ruins' }[p.kind]; out.push(h('h2', {}, p.name), h('p', {}, `${kind}${p.id === q?.id ? ', where your quest leads' : ''}.${s.town || s.delve || away ? '' : ` ${count(far(p), 'square')} ${bearing(p.x - s.x, p.y - s.y)}.`}${no ? ` ${no}` : ''}`), h('div', { cls: 'row' }, no ? null : button('Walk there', () => { this.hide(); this.o.travel(p); }, { cls: 'main', k: 'travel' }), button('Back to the list', () => this.atlas.pick(null), { k: 'unpick' })), ...this.shopsOf(p, s)); return out; }
     out.push(...quest, h('h3', {}, all.length ? 'Places you know' : 'No places found here yet'), h('div', { cls: 'gazette' }, ...all.sort((m, n) => Number(n.id === q?.id) - Number(m.id === q?.id) || far(m) - far(n)).map((r) => button(r.name, () => this.atlas.pick(r), { k: 'place' + r.id, note: r.id === q?.id ? 'Your quest' : '' })))); const seen = l.seen(s); let n = 0; for (const c of seen) if (c === '1') n++; out.push(h('p', { cls: 'fine' }, `${Math.max(1, Math.round((100 * n) / (l.w * l.h)))}% of ${l.name} explored.`)); return out;
+  }
+
+  /** The shops of a town the hero has been in, and what its magic shop asked when last looked at. */
+  private shopsOf(p: Place, s: State): Kid[] {
+    const { h } = this.o, shops = p.kind === 'town' && s.quest.been.includes(p.id) ? TOWNS[p.id].shops : [], magic = shops.find((q) => q.type === 1), asked = s.wares?.[p.id]; if (!shops.length) return [];
+    return [h('h3', {}, 'Shops'), h('ul', { cls: 'trades' }, ...shops.map((q) => h('li', {}, h('b', {}, TRADE[q.type] ?? ''), h('span', {}, q.name)))),
+      magic && h('h3', {}, `Spells at ${magic.name}`), magic && (asked ? h('ul', { cls: 'asked' }, ...asked.map((price, i) => (price ? h('li', {}, h('span', {}, SPELLS[i], magic.stock![i] > s.hero.rank ? h('small', {}, `${RANKS[magic.stock![i]]}${magic.stock![i] < 4 ? ' or higher' : ''}`) : null), h('b', {}, `${price.toLocaleString('en')} gold`)) : null))) : h('p', { cls: 'fine' }, 'Stop at its counter, and the prices are noted here.'))];
   }
 
   // ---- the journal -------------------------------------------------------------------------------------

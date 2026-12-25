@@ -12,6 +12,8 @@ export interface Host {
   button(label: Kid, on: () => void, o?: { note?: string; key?: string; cls?: string; off?: boolean; k?: string; pressed?: boolean; chosen?: boolean }): HTMLElement;
   game(): Game; act(fn: () => void): void; keeper(q: Shop): HTMLElement | null; /** a mount or a boat */ ride(i: number): HTMLElement; blows(weapon: number): [number, number]; softer(armour: number): number; closed(): void; tap(): void;
 }
+/** What each kind of shop is called. */
+export const TRADE: Record<number, string> = { 1: 'Magic', 2: 'Weapons', 3: 'Armour', 4: 'Travel', 5: 'Bank', 6: 'Food', 7: 'Inn', 8: 'Barber', 9: 'Mystic', 10: 'Tavern', 11: 'Casino', 18: 'Healer' };
 const LINE: Record<number, string> = { 1: '"Handle with care."', 2: '"Try the balance of this one."', 3: '"Good armour is cheaper than a healer."', 4: '"Where are you bound?"', 8: '"Sit down. People talk in here."', 9: '"Sit. I have been expecting you."', 10: '"Pull up a stool. People talk in here."' };
 export const SPELL = ['Strikes one foe for 30 or more', 'Strikes one foe for 60 or more', 'Dissolves every monster in an outdoor fight', 'Freezes enemies for several turns'];
 const RIDE = ['Lets you cross mountains on foot', 'Eats little, goes anywhere on land', 'Quicker over open field', 'Easy going in rough country', 'Crosses open water', 'Flies over everything, and nothing attacks'];

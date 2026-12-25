@@ -41,6 +41,7 @@ export interface State {
   log: { t: string; tone: Tone; n: number }[]; seen: string; far: string; // the parts of each land you have seen
   charts: Record<string, string>; // and of each tomb
   met?: number[]; // kinds of creature met on the road
+  wares?: Record<number, number[]>; // the prices last seen at each town's magic shop, by spell; 0 for one it never sells
   heard?: Heard[]; idle?: number; guide?: Guide; // rumours heard (src/rumours.ts), whether the last one was no help, and how much the journal says
   deck: number[]; over: 'dead' | null; quest: Q.Quest;
   falls?: number; // times you have gone back to the Conclave's edge, on the Casual setting
@@ -321,10 +322,15 @@ export class Game {
     s.x = at?.x ?? m.x; s.y = at?.y ?? m.y; s.dir = at ? 2 : m.facing & 3; rule?.enter?.(this); if (!at) this.tire(R.stepFatigue(0, R.TOWN));
     this.events.push({ e: 'enter' });
     this.say(def.ruined ? `Nothing moves in ${called(def.name)}.` : `You enter ${called(def.name)}.`, def.ruined ? 'bad' : 'plain');
+    if (!at && (def.kind === 'castle' || def.kind === 'fortress' || def.kind === 'tomb')) this.remind();
     if (siege) { this.say('The bells are ringing. Mantor is here, and the guards do his bidding!', 'bad'); this.events.push({ e: 'scene', who: 'mantor', title: 'Mantor', text: 'The streets of Seacrest are wrong. Every guard turns to look at you at once.\nBeyond them stands a tall man in black, smiling, with one hand raised over the town.' }); }
     else if (hostile) this.say('The guards remember you!', 'bad');
     return 'moved';
   }
+  /** A word at the door of a place where dying is likely and costs dear. Paul's choice, in place of a save the game makes by itself. */
+  remind() { this.say('Now might be a good time to save your game.', 'gold'); }
+  /** Remember what the magic shop asks, so that the map can say it later. */
+  private browse() { const q = this.shop, mod = this.townDef!.mod; if (q?.type === 1 && this.open4business) (this.s.wares ??= {})[this.s.town!.id] = q.stock!.map((rank, i) => (rank > 4 ? 0 : R.spellPrice(i, mod))); }
   /** Down a stair into the place beneath, and back up to where you stood. */
   goBelow(id: number, x: number, y: number) { const s = this.s, up = { id: s.town!.id, x, y }; if (s.town!.hostile) s.wanted = { town: up.id, until: s.hero.day + 40 }; this.enterPlace(id, undefined, up); }
   private person(tile: number, x: number, y: number): Person {
@@ -349,7 +355,7 @@ export class Game {
       const k = this.townDef!.doors![lock].key; if (!Q.fits(s.quest, k)) { this.say(`This door is locked. The lock is ${METAL[k]}.`, 'dim'); return 'turned'; }
       s.town!.open = [...(s.town!.open ?? []), lock]; this.say(`Your ${Q.ITEMS[Q.holds(s.quest, k) ? k : [Q.RUBY, Q.AGATE, Q.SAPPHIRE].includes(k) ? Q.OPAL : Q.SILVER].name} unlocks the door.`, 'good'); this.events.push({ e: 'door' });
     } else if (this.cell(x, y) < m.walk) return 'turned';
-    const was = this.room; s.x = x; s.y = y; this.dared = 0; this.tire(rule?.pace?.(this) ?? 1); if (!s.over) this.townTurn();
+    const was = this.room; s.x = x; s.y = y; this.dared = 0; this.browse(); this.tire(rule?.pace?.(this) ?? 1); if (!s.over) this.townTurn();
     if (!s.over && s.town && rule?.step?.(this)) return 'stopped';
     if (!s.over && this.room === 'visions' && was !== 'visions') { this.vision(); return 'stopped'; }
     return 'moved';

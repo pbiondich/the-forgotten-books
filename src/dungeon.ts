@@ -61,7 +61,7 @@ export function enterDungeon(g: Game, id: number): 'moved' | 'stopped' {
   if (id === 27 && s.hero.rank < 4) { g.say('Only a Knight with the Key may enter.', 'bad'); return 'stopped'; }
   s.back = { x: s.x, y: s.y }; s.delve = { id, level: 0, x: 1, y: 1, dir: 2, cells: maze(id).map((l) => l.cells), seen: Array.from({ length: 8 }, () => '0'.repeat(N * N)), trail: [], mobs: [], next: 2, frozen: 0, count: 0 };
   if (id === 27) g.say('Your black key turns, and the huge door swings open.', 'gold');
-  g.say(`You climb down into ${low(PLACES[id])}.`); chart(g, s.delve); g.events.push({ e: 'enter' }); return 'moved';
+  g.say(`You climb down into ${low(PLACES[id])}.`); g.remind(); chart(g, s.delve); g.events.push({ e: 'enter' }); return 'moved';
 }
 export function leaveDungeon(g: Game) { if (!g.s.delve) return; g.s.delve = null; g.say('You climb out into the open air.', 'good'); g.events.push({ e: 'leave' }); g.look(); }
 

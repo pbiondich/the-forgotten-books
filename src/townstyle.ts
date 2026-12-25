@@ -18,7 +18,7 @@ export const STYLES: Record<number, Style> = {
   4: { wall: 'timber', roof: 'thatch', roofs: [0xd8b25e], trim: 0x6b4529, shutter: 0x7d8b3a, cloth: [0xb5452f, 0xf0e2c0], trees: 'leafy', road: PALE_ROAD, livery: 90, hens: 6, cats: 1 }, // Folman
   5: { wall: 'sand', roof: 'tile', roofs: [0xc9713f, 0xbb6236, 0xd4824c], trim: 0x7a4a2c, shutter: 0x2f8076, cloth: [0xd07a2c, 0xf3e3bd], trees: 'leafy', road: PALE_ROAD, livery: 28, hens: 3, ducks: 2, cats: 1 }, // Ontaga
   6: { wall: 'log', roof: 'shingle', roofs: [0x7f8f5a, 0x6f8450, 0x8a8a58], trim: 0x5a3a22, shutter: 0x9c3f2c, cloth: [0x3f6b3a, 0xe6d9b4], trees: 'pine', road: GREY_ROAD, livery: 120, hens: 3, ducks: 4 }, // Crooked Pine
-  7: { wall: 'brick', roof: 'tile', roofs: [0xb84a34, 0xa84030, 0xc65a3e], trim: 0x4d3426, shutter: 0x2e5a48, cloth: [0xa82c34, 0xf2e4c4], trees: 'leafy', road: RED_ROAD, livery: 350, hens: 1, cats: 2 }, // Santor
+  7: { wall: 'brick', roof: 'tile', roofs: [0xb0604a, 0xa3543f, 0xbc7058], trim: 0x4d3426, shutter: 0x2e5a48, cloth: [0xa82c34, 0xf2e4c4], trees: 'leafy', road: RED_ROAD, livery: 350, hens: 1, cats: 2 }, // Santor
   8: { wall: 'stone', roof: 'slate', roofs: [0x8a7aa8, 0x7a6c98, 0x9688b0], trim: 0x54424c, shutter: 0x6a4a8c, cloth: [0x6a4a9c, 0xeee4d4], trees: 'mixed', road: GREY_ROAD, livery: 272, hens: 3, cats: 1 }, // Long View
   9: { wall: 'stone', roof: 'tile', roofs: [0x3f9a8a], trim: 0x6a4a34, shutter: 0x2f7f76, cloth: [0x1f8f80, 0xf4ecd6], trees: 'leafy', road: PALE_ROAD, livery: 172, hens: 2, cats: 2 }, // Lyton
   10: { wall: 'white', roof: 'tile', roofs: [0x3fa7a0, 0xd9785a, 0x4d92b8, 0xd8a04c], trim: 0x8c7a62, shutter: 0x2f8f94, cloth: [0xe0704c, 0xf8f0dc], trees: 'leafy', road: PALE_ROAD, livery: 188, ducks: 6, cats: 1 }, // Seacrest

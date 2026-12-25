@@ -2,6 +2,7 @@
 import { icon } from './comforts.ts';
 import type { Game } from './game.ts';
 import * as R from './rules.ts';
+import { terms } from './ease.ts';
 import type { Shop } from './world.ts';
 import { heap, scene, ware, type Scene } from './wares.ts';
 
@@ -19,7 +20,7 @@ export class Counter {
   constructor(private o: Host) { this.el = o.h('div', { id: 'counter', hidden: true }); this.el.addEventListener('pointerdown', (e) => { if (e.target === this.el) this.hide(); }); document.body.append(this.el); }
   /** Is there someone here to deal with? */
   serves(q: Shop | null): boolean { const g = this.o.game(); return !!q && q.type !== 11 && !!g.keeper && !g.s.town?.hostile; }
-  show(q: Shop) { this.shop = q; this.open = true; this.selling = false; this.sums = {}; this.said = []; this.been = ''; this.el.hidden = false; this.o.tap(); this.draw(); (this.el.querySelector('.booth-body button:not(:disabled), .booth-foot button') as HTMLElement | null)?.focus({ preventScroll: true }); }
+  show(q: Shop) { this.shop = q; this.open = true; this.selling = false; this.sums = {}; this.said = []; this.been = ''; this.el.hidden = false; this.o.tap(); this.draw(); ((this.el.querySelector('.dial .main') ?? this.el.querySelector('.booth-body button:not(:disabled), .booth-foot button')) as HTMLElement | null)?.focus({ preventScroll: true }); } // where a sum is already chosen, start on the button that names it
   hide() { if (!this.open) return; this.open = false; this.el.hidden = true; this.el.replaceChildren(); this.o.closed(); }
   /** Do something, and keep what was said about it for the foot of the window. */
   private deal(fn: () => void) { this.o.act(() => { const log = this.o.game().s.log, was = new Map(log.map((l) => [l, l.n])); fn(); this.said = log.filter((l) => was.get(l) !== l.n).map((l) => ({ t: l.t, tone: l.tone })); }); }
@@ -48,8 +49,11 @@ export class Counter {
       case 4: return [LINE[4], goods(R.GOODS, R.goodsPrice, (i) => (i ? this.o.ride(R.GOOD_TO_TRANSPORT[i]) : ware('rope', 0)), (i) => [h('p', {}, `${RIDE[i]}.${i ? ' Waits outside town.' : ''}`)], (i) => (i === 0 ? (hero.rope ? 'Owned' : '') : g.s.parked[R.GOOD_TO_TRANSPORT[i]] ? 'You have one' : ''), (i) => i === 0 && hero.rope)];
       case 5: return this.bank();
       case 6: { const per = R.foodPerGold(hero), most = Math.min(hero.gold, Math.floor((65535 - hero.food) / per)); return [`"One gold buys ${per} food."`, this.table('food', [h('p', { cls: 'lead' }, 'You carry ', h('b', {}, String(hero.food)), ' food.'), most < 1 ? h('p', {}, 'You have no gold to spend.') : this.dial('food', most, Math.min(most, 50), [10, 50, 200], (n) => [`${n * per} food for ${n} gold`, `You will have ${hero.food + n * per} food.`], 'Buy', (n) => g.buyFood(n), (n) => String(n * per))])]; }
-      case 18: { const cap = Math.min(65535, R.hpCap(hero.rank)), need = Math.max(0, Math.min(1000, cap - hero.hp)), most = Math.min(need, hero.gold), whole = hero.hp + need, bar = (n: number) => h('div', { cls: 'health', role: 'img', 'aria-label': `${hero.hp} of ${whole} hit points` }, h('i', { style: `width:${(100 * hero.hp) / whole}%` }), h('u', { style: `width:${(100 * n) / whole}%` }));
-        return [need ? '"One gold for each hit point."' : '"You are as healthy as your rank allows."', this.table('heal', [h('p', { cls: 'lead' }, 'You have ', h('b', {}, String(hero.hp)), ' hit points', need ? ` of ${whole}` : '', '.'), most < 1 ? (need ? h('p', {}, 'You have no gold to pay with.') : null) : this.dial('heal', most, most, [25, 100], (n) => [`Heal ${n} for ${n} gold`, bar(n)], 'Heal', (n) => g.buyHealing(n))])]; }
+      case 18: { // a Knight has no limit, and may want a great many for the last road: one purchase does it
+        const cap = R.hpCap(hero.rank), free = hero.rank > 3, toll = terms(g.s).toll, road = free && g.s.quest.stage > 6 ? Math.max(0, toll - hero.hp) : 0, need = Math.max(0, cap - hero.hp), most = Math.min(need, hero.gold), whole = free ? Math.max(road && toll, hero.hp + most) : cap, count = (n: number) => n.toLocaleString('en');
+        const bar = (n: number) => h('div', { cls: 'health', role: 'img', 'aria-label': `${hero.hp} of ${whole} hit points` }, h('i', { style: `width:${(100 * hero.hp) / whole}%` }), h('u', { style: `width:${(100 * n) / whole}%` }));
+        return [need ? '"One gold for each hit point."' : '"You are as healthy as your rank allows."', this.table('heal', [h('p', { cls: 'lead' }, 'You have ', h('b', {}, count(hero.hp)), ' hit points', free ? ', and a Knight has no limit.' : need ? ` of ${cap}.` : '.', road ? ` The last road asks for ${count(toll)}.` : ''), most < 1 ? (need ? h('p', {}, 'You have no gold to pay with.') : null) : this.dial('heal', most, road ? Math.min(most, road) : free ? Math.min(most, 1000) : most, [25, 100, ...(free ? [1000] : []), ...(road ? [road] : [])], (n) => [`Heal ${count(n)} for ${count(n)} gold`, bar(n)], 'Heal', (n) => g.buyHealing(n), (n) => (n === road ? 'Enough for the last road' : count(n)))])];
+      }
       default: {
         const done = g.s.town!.served[g.townDef!.shops.indexOf(q)], price = R.serviceCost(hero), pic = ({ 7: 'inn', 8: 'barber', 9: 'mystic', 10: 'tavern' } as Record<number, Scene>)[q.type] ?? 'tavern', what = { 7: 'Take a room', 8: 'Have a trim', 9: 'Hear your fortune', 10: 'Buy a round' }[q.type] ?? 'Talk', tale = this.said.find((l) => l.t.startsWith('"'));
         const offer = { 7: 'A bed for the night. You may wake with a few more hit points, and travellers talk over supper.', 8: 'A barber hears everything. Sit still and listen.', 9: 'For a little gold the mystic will tell you something worth knowing.', 10: 'Buy a round, and someone will tell you what they have heard.' }[q.type] ?? '';

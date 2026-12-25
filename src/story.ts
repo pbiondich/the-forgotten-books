@@ -82,7 +82,7 @@ export const CASTLE_AT = spot(CASTLE).at, RIVERCREST_AT = spot(RIVERCREST).at;
 const HOME = spot(CASTLE), RIVER = spot(RIVERCREST), DUSK = spot(TWILIGHT), FORT = spot(28, 1, 0), PIT = spot(26, 1, 0), DESPAIR = spot(27, 1, 0), SEA = spot(SEACREST, 1, 0);
 const TELL = 'Return to the Hall of Visions at Redstone Castle.', BACK = ' From the Realm, a boat or an eagle will carry you home over the edge of the map.';
 /** What to do next, and where. `land` is the land you stand in. */
-export function goal(q: Quest, land = 0, toll = 12000): Goal {
+export function goal(q: Quest, land = 0, toll = 14000): Goal {
   const to = (title: string, text: string, w: { at: { x: number; y: number } | null; land: number }): Goal => ({ title, text, ...w });
   const tell = (title: string) => to(title, TELL + (land ? BACK : ''), HOME);
   if (q.won) return { title: 'Count of Questron, Baron of Landor', text: 'Mantor is gone, and both books with him. The land is at peace, and yours to wander for as long as you like.', at: null, land };

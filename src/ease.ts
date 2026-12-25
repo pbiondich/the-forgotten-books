@@ -16,7 +16,7 @@ interface Terms {
   meals: number; // times as long as Seacrest holds out
 }
 const TERMS: Record<Ease, Terms> = {
-  '1988': { force: 1, soft: false, swift: true, press: 8, watch: [13, 9], zap: 1, toll: 12000, pace: 5, meals: 1 },
+  '1988': { force: 1, soft: false, swift: true, press: 8, watch: [13, 9], zap: 1, toll: 14000, pace: 5, meals: 1 },
   story: { force: 2, soft: true, swift: false, press: 2, watch: [6, 4], zap: 3, toll: 4000, pace: 2, meals: 1.5 },
 };
 export const easeOf = (s: State): Ease => s.ease ?? 'story';

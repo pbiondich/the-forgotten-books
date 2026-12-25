@@ -204,6 +204,7 @@ function deeds(): Node[] {
     out.push(button('Wait', () => act(() => game.wait()), { key: 'Space' }));
   } else if (game.horizon) out.push(button(`${s.riding === 2 ? 'Sail' : 'Fly'} on`, sail, { key: 'O', cls: 'main', k: 'sail' }));
   const ride = game.mount ? (game.mount === 2 ? 'Board' : 'Mount') : s.town || !s.riding || s.sea ? '' : s.riding === 2 ? (game.shore < 0 ? '' : 'Step ashore') : 'Dismount'; if (ride) out.push(button(ride, () => act(() => game.alight()), { key: 'E' }));
+  const coat = game.spare; if (coat >= 0) out.push(button(`Put on ${R.ARMORS[coat]}`, () => act(() => game.equip('armor', coat)), { key: 'P', cls: 'main', k: 'dress' }));
   if (journey && !s.town && !path.length) { const p = journey; out.push(button(`On to ${p.name}`, () => travel(p), { key: 'J', cls: out.length ? '' : 'main', k: 'onward' })); }
   out.push(standing());
   return out;
@@ -1023,7 +1024,7 @@ addEventListener('keydown', (e) => {
   if (e.ctrlKey || e.metaKey || e.altKey || finale) return; if (menu.open) { const to = ({ m: 'map', q: 'journal' } as Record<string, Leaf>)[e.key.toLowerCase()], m = !!to; if (e.key === 'Escape' || (m && menu.page === to)) { e.preventDefault(); if (!m || !e.repeat) menu.hide(); } else if (m && !e.repeat && started) { e.preventDefault(); menu.show(to); } return; } if (parlour.open) { if (e.key.startsWith('Arrow')) { pad.nudge(parlour.el, KEYS[e.key]); e.preventDefault(); } else if (parlour.key(e)) e.preventDefault(); return; } if (!started || ((e.target as HTMLElement).tagName === 'INPUT' && !(booth.open && ['Escape', 'ArrowUp', 'ArrowDown'].includes(e.key)))) return; const k = e.key.length === 1 ? e.key.toLowerCase() : e.key, s = game.s;
   if (talk) { if (k === ' ' || k === 'Enter' || k === 'Escape') { e.preventDefault(); if (!e.repeat) hearOn(); } return; }
   if (covered) return; if (voyage) { if (k === ' ' || k === 'Enter' || k === 'Escape') { e.preventDefault(); if (!e.repeat) voyage.hasten(performance.now()); } return; }
-  if (booth.open) { if (k === 'Escape') { e.preventDefault(); booth.hide(); } else if (k.startsWith('Arrow')) { e.preventDefault(); pad.nudge(booth.el, KEYS[k]); } return; }
+  if (booth.open) { if (k === 'Escape') { e.preventDefault(); booth.hide(); } else if (k.startsWith('Arrow')) { e.preventDefault(); pad.nudge(booth.el, KEYS[k]); } else if (e.repeat && (k === 'Enter' || k === ' ')) e.preventDefault(); /* a key held down buys once */ return; }
   if (k === 'Escape') { e.preventDefault(); if (asking) { asking = null; draw(); } else if (tab !== 'map') { tab = 'map'; draw(); } else openMenu('settings'); return; }
   if ((k === 'm' || k === 'q' || k === 'v' || k === '?') && !fading) { e.preventDefault(); if (!e.repeat) openMenu(k === 'm' ? 'map' : k === 'q' ? 'journal' : k === 'v' ? 'settings' : 'help'); return; }
   if (k === 'n') { sound.set({ on: !sound.settings.on }); return; }
@@ -1036,7 +1037,7 @@ addEventListener('keydown', (e) => {
     const f = s.fight; if (f.offer) return;
     if (small() && !f.stranger && (k === 'f' || k === 'g')) { if (!e.repeat) (auto ? pause() : press()); } else if (k === 'f' || (k === 'b' && !f.stranger)) blow(() => game.attack(target)); else if (k === 'g' && !f.stranger) (auto ? pause() : press()); else if (k === 'r') blow(() => game.flee()); else if (k === 'c' && !f.stranger && dreadKnown(s, f.monster) && s.hero.weapons[DATA.monsters.weak[f.monster]]) arm(DATA.monsters.weak[f.monster]); else if (k === 't') blow(() => game.talk()); else if (k === 'w' && !f.stranger) blow(() => game.waveWand()); else if ('1234'.includes(k) && !f.stranger) blow(() => game.cast(+k - 1, target)); else return; e.preventDefault(); return;
   }
-  if (k === 'f' && s.town) strike(); else if (k === 'l' && game.shop) loot(); else if (k === 'o' && game.ahead) reach(); else if (k === 'o' && game.horizon) sail(); else if (k === ' ') act(() => game.wait()); else if (k === 'i') { tab = tab === 'satchel' ? 'map' : 'satchel'; draw(); } else if (k === 'e') act(() => game.alight()); else if (k === 'j' && journey) travel(journey); else if ('1234'.includes(k) && s.town) act(() => game.cast(+k - 1)); else return;
+  if (k === 'f' && s.town) strike(); else if (k === 'l' && game.shop) loot(); else if (k === 'o' && game.ahead) reach(); else if (k === 'o' && game.horizon) sail(); else if (k === ' ') act(() => game.wait()); else if (k === 'i') { tab = tab === 'satchel' ? 'map' : 'satchel'; draw(); } else if (k === 'e') act(() => game.alight()); else if (k === 'p' && game.spare >= 0) act(() => game.equip('armor', game.spare)); else if (k === 'j' && journey) travel(journey); else if ('1234'.includes(k) && s.town) act(() => game.cast(+k - 1)); else return;
   e.preventDefault();
 });
 addEventListener('keyup', (e) => { const k = e.key.length === 1 ? e.key.toLowerCase() : e.key; if (KEYS[k] === held) held = -1; if (k in KEYS) den.lift(KEYS[k]); });

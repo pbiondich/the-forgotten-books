@@ -49,7 +49,7 @@ export function danger(g: Game, id: number): string | null {
   const s = g.s, h = s.hero, toll = terms(s).toll, walk = DEPTH[id] && Math.ceil((DEPTH[id] * 2 * terms(s).pace) / 200) * 10; // there and back; 20 points of travel eat one food
   if (walk && h.food < walk) return `You carry ${h.food} food. The way to the far end of this tomb and back eats about ${walk}, and nobody sells any down there. A coffin may hold some.`;
   if (id === 26 && !h.rope) return 'You have no Rope & Hooks. Most ways back up are holes in the ceiling, so once you had dropped down a level or two you would never climb out.';
-  if (id === 27 && s.quest.has.includes(BLACK) && h.rank > 3 && h.hp < toll) return `Mantor will burn you at every step of the last road. It takes about ${toll.toLocaleString('en')} hit points to reach him, and you have ${h.hp.toLocaleString('en')}. Any healer sells them, and a Knight has no limit.`;
+  if (id === 27 && s.quest.has.includes(BLACK) && h.rank > 3 && h.hp < toll) return `Mantor will burn you at every step of the last road. Carry ${toll.toLocaleString('en')} hit points or more: you have ${h.hp.toLocaleString('en')}. Any healer sells them, and a Knight has no limit.`;
   return null;
 }
 /** Go in by the entrance on the land. The Dungeon of Despair asks for the Black Key and the rank of Knight. */

@@ -210,6 +210,7 @@ test('death as in 1988: 200 of each whatever you had, stripped of magic, weapons
     const keys = [...g.s.quest.has]; g.s.quest.has.push(Q.BREAD); g.s.quest.bread = 4; g.s.quest.chests = Array.from({ length: 40 }, (_, i) => i); g.s.riding = 1; g.checkDeath(); assert.ok(!g.nearby); g.resurrect(true);
     assert.deepEqual([h.hp, h.food, h.gold, h.bank, h.rank, h.rope], [200, 200, 200, 777, 3, false]); assert.deepEqual(h.spells, [0, 0, 0, 0]); assert.deepEqual(h.weapons, [1, ...Array(13).fill(0)]); assert.equal(h.armor, -1); assert.equal(h.armors[0], 1); assert.ok(h.armors.every((n) => n < 2));
     assert.deepEqual(g.s.quest.has, keys); assert.equal(g.s.quest.bread, 0); assert.ok(g.s.quest.chests.length > 5 && g.s.quest.chests.length < 35); assert.equal(g.s.riding, 0); assert.ok(!g.s.parked[1]); assert.equal(isleTerrain(g.s.x, g.s.y), R.FIELD);
+    const best = h.armors.lastIndexOf(1); assert.equal(g.spare, best); assert.match(g.s.log.at(-1)!.t, new RegExp(`${R.ARMORS[best]} to put on`)); g.equip('armor', g.spare); assert.equal(h.armor, best); assert.equal(g.spare, -1); // you wake undressed, and are told what there is to wear
   }
 });
 test('a boat never leaves you standing in the sea, and what you leave can be got on again', () => {

@@ -134,7 +134,7 @@ export class Game {
     Object.assign(h, { hp: 200, food: 200, gold: 200, rope: false, weapon: 0, armor: -1, spells: h.spells.map(() => 0), weapons: h.weapons.map((_, i) => (i ? 0 : 1)), armors: h.armors.map((n, i) => (!i ? 1 : n && even() ? 1 : 0)) });
     q.bread = 0; q.has = q.has.filter((i) => i !== Q.BREAD); q.chests = q.chests.filter(even); if (q.fort) q.fort = q.fort.filter(even); // about half the opened chests are full again
     delete s.brink; delete s.sea; Object.assign(s, { over: null, town: null, fight: null, delve: null, riding: 0, wanted: null, land: 0, x, y, dir: 2 }); setLand(0);
-    this.say('Mesron resurrects you from the winds of time.', 'good'); this.say('You have a dagger, some rawhide to put on, and 200 gold.', 'dim'); this.look();
+    this.say('Mesron resurrects you from the winds of time.', 'good'); this.say(`You have 200 gold, a dagger, and ${this.spare > 0 ? 'your' : 'some'} ${R.ARMORS[this.spare]} to put on.`, 'dim'); this.look();
   }
 
   /** INVENTED, on the Gentler setting: whoever falls in the Conclave may choose to stand at its edge again, just as they were. */
@@ -535,7 +535,7 @@ export class Game {
     this.say(`Sold for ${g} gold.`, 'gold'); return true;
   }
   buyFood(gold: number) { const h = this.s.hero, n = Math.min(gold, h.gold); if (n < 1 || !this.open4business) return; h.gold -= n; const f = n * R.foodPerGold(h); h.food = Math.min(65535, h.food + f); this.say(`You buy ${f} food.`, 'good'); }
-  buyHealing(points: number) { const h = this.s.hero, n = Math.min(points, h.gold, 1000, R.hpCap(h.rank) - h.hp); if (n < 1 || !this.open4business) return; h.gold -= n; this.heal(n); this.say(`You gain ${n} hit points.`, 'good'); }
+  buyHealing(points: number) { const h = this.s.hero, n = Math.min(points, h.gold, R.hpCap(h.rank) - h.hp); if (n < 1 || !this.open4business) return; h.gold -= n; this.heal(n); this.say(`You gain ${n} hit points.`, 'good'); }
   bank(amount: number) { // positive deposits, negative withdraws
     const h = this.s.hero; if (!this.open4business) return;
     const n = amount > 0 ? Math.min(amount, h.gold, 65535 - h.bank) : -Math.min(-amount, h.bank, 65535 - h.gold); if (!n) return;
@@ -558,6 +558,8 @@ export class Game {
   draw(): number { if (this.s.deck.length < 11) this.s.deck = R.shuffled(this.r); return this.s.deck.pop()!; }
 
   /** INVENTED: in the middle of a fight, changing weapons takes your turn. */
+  /** The best armour you own while you wear none, as after a death in 1988, or -1. Blows land twice as hard on bare skin as on Rawhide. */
+  get spare() { const h = this.s.hero; return h.armor < 0 ? h.armors.reduce((b, n, i) => (n ? i : b), -1) : -1; }
   equip(kind: 'weapon' | 'armor', i: number) { const h = this.s.hero, f = this.s.fight; if (f && h[kind] === i) return; if ((kind === 'weapon' ? h.weapons : h.armors)[i]) { h[kind] = i; this.say(`You ${kind === 'weapon' ? 'wield' : 'wear'} the ${kind === 'weapon' ? R.WEAPONS[i] : R.ARMORS[i]}.`, 'dim'); if (f && !f.stranger) { this.foesTurn(); } } }
 
   // ---- fights on the road -------------------------------------------------

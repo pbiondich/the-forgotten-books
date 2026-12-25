@@ -34,7 +34,7 @@ vec3 paint(sampler2D p, vec4 dim, vec3 see, vec2 u, float px) {
   vec2 k = have > want ? vec2(want / have, 1.) : vec2(1., have / want); k /= see.z;
   vec2 mid = vec2(k.x > 1. ? .5 : clamp(see.x, k.x * .5, 1. - k.x * .5), k.y > 1. ? .5 : clamp(see.y, k.y * .5, 1. - k.y * .5)), q = mid + (u - .5) * k; q.y -= dim.w; vec3 c = textureLod(p, clamp(q, 0., 1.), max(0., log2(px * k.y * dim.y / res.y))).rgb; return dim.w > 0. ? mix(vec3(.02, .018, .045), c, smoothstep(0., .14, q.y) * (k.x > 1. ? smoothstep(0., .16, min(q.x, 1. - q.x)) : 1.)) : c; }
 void main() {
-  vec2 f = at * res, c = vec2(max(cell, 1.)), g = floor((f - res * .5) / c), u = cell > 1.01 ? ((g + .5) * c + res * .5) / res : at; float px = max(cell, 1.), n = hash2(g + 3.);
+  vec2 f = at * res, c = vec2(max(cell, 1.)), g = floor((f - res * .5) / c), u = cell > 1.01 ? ((g + .5) * c + res * .5) / res : at; float px = cell > 1.01 ? cell * .7 : 1., n = hash2(g + 3.);
   vec3 a = paint(picA, dimA, seeA, u, px), b = paint(picB, dimB, seeB, u, px); vec2 v = (u - .5) * vec2(res.x / res.y, 1.);
   float edge = noise2(v * 5. + 9.) * .6 + noise2(v * 17.) * .25, m = smoothstep(0., .3, turn * 1.3 - edge * .999); vec3 col = mix(a, b, m);
   col *= 1. - dusk * smoothstep(1.15 - dusk * 1.15, 1.3 - dusk * .75, length(v) + noise2(v * 4. + time * .1) * .3);
@@ -52,7 +52,7 @@ void main() {
 interface Beat { pic: number; lines?: string[]; who?: string; big?: boolean; label?: string; long?: number; on?: () => void; cell?: (t: number) => number }
 
 export class Prologue extends Finale {
-  private fall?: Fall;
+  private declare fall?: Fall;
   constructor(c: PrologueCast) { super(c, true); }
   protected override close(k: 'walk' | 'title') { this.fall?.dispose(); super.close(k); }
   protected override paint() { this.gl.render(this.pass.scene, this.eye); }
@@ -67,15 +67,17 @@ export class Prologue extends Finale {
       const sheet = new T.Mesh(new T.PlaneGeometry(2, 2), new T.ShaderMaterial({ uniforms: u, vertexShader: VERT, fragmentShader: FRAG, transparent: true, blending: T.NoBlending, depthTest: false, toneMapped: false })); sheet.frustumCulled = false; s.add(sheet);
 
       // ---- the story, a page at a time
-      const at = { victory: 0, book: 1, void_: 2, six: 3, rewind: 4, sent: 5, shed: 6, young: 7, sun: 8, land: 9 }, dot = Math.max(3, Math.round(innerHeight / 190));
+      const at = { victory: 0, book: 1, void_: 2, six: 3, rewind: 4, sent: 5, shed: 6, young: 7, sun: 8, land: 9 }, dot = Math.max(3, Math.round(innerHeight / 190)), far = (n: number) => 1 + (cut === 'tall' ? 0.8 : 1) * (n <= 3 ? 1.55 : n <= 5 ? 1.9 : 2.4);
+      // the size of a square when the falling figure is so many squares high (the game's own hero is 96): few enough to be pixels, enough for a face. It goes by where the figure is sinking to, so that the squares do not keep changing
+      const grain = (rows: number) => { const s = fall.stance, r = this.gl.getPixelRatio(); return Math.max(2, Math.round(((s.h * s.deep) / far(at.shed) * innerHeight * r) / rows)) / r; };
       const beats: Beat[] = [
         { pic: 1, on: () => c.cue('legend'), lines: [`${c.name}, on your home world of Questron, you teamed up with the great wizard Mesron to defeat the evil sorcerer Mantor and seize his Book of Evil Magic.`] },
         { pic: 2, on: () => c.cue('undying'), lines: ['Yet the book’s dark power cannot be destroyed, and while it exists, Questron will never be safe.'] },
         { pic: 3, on: () => c.cue('void'), lines: ['As Mesron’s spell carries you across an endless black void, his voice reaches you:'] },
         { pic: 4, on: () => c.cue('six'), who: 'Mesron', lines: ['“The Evil Book was forged long ago on a distant planet by six twisted sorcerers.”'] },
         { pic: 3, on: () => c.cue('rewind'), long: calm ? 0 : 3 },
-        { pic: 3, who: 'Mesron', lines: ['“I am sending you to that world, Landor, and back to the age before the book was ever written.', 'You must stop the Evil Book from ever being created!”'], cell: () => dot },
-        { pic: 3, on: () => { c.cue('shed'); c.wake(); }, who: 'Mesron', lines: ['“Though you are a Baron on Questron, you will arrive on Landor with no title and no allies.', 'Remember the people of Questron, and good luck.”'], cell: (t) => dot * (calm ? 2 : 1 + Math.floor(clamp(t / 6) * 2.99) * 0.5) },
+        { pic: 3, who: 'Mesron', lines: ['“I am sending you to that world, Landor, and back to the age before the book was ever written.', 'You must stop the Evil Book from ever being created!”'], cell: () => grain(120) },
+        { pic: 3, on: () => { c.cue('shed'); c.wake(); }, who: 'Mesron', lines: ['“Though you are a Baron on Questron, you will arrive on Landor with no title and no allies.', 'Remember the people of Questron, and good luck.”'], cell: (t) => grain(calm ? 84 : [108, 96, 84][Math.floor(clamp(t / 6) * 2.99)]) },
         { pic: 3, on: () => c.cue('younger'), long: calm ? 1.6 : 4 },
         { pic: 3, on: () => c.cue('dawn'), lines: ['Blinded by sudden sunlight, you squint at an unfamiliar shore.', 'You feel strangely weaker, almost younger…'] },
         { pic: 3, big: true, label: 'Set out', lines: ['Landor'] },
@@ -102,16 +104,16 @@ export class Prologue extends Finale {
         const ease = (n: number) => (calm ? 0.5 : 1 - Math.exp(-(drift[n] ?? 0) / (n === 1 ? 9 : 14))); if (now >= 0) drift[b.pic] = (drift[b.pic] ?? 0) + dt;
         let a = was, z = b.pic, turn = calm ? clamp(t / 0.5) : span(t, 0, 1), cell = b.cell?.(t) ?? 1; if (now < 0) z = turn = 0; if (a === z) turn = 1; if (now > 0 && now < at.rewind) turn = calm ? turn : now === at.book ? span(t, 0.2, 2.8) : span(t, 0.1, 1.5);
         if (now === at.rewind) { // the legend runs backwards, further away and coarser at each picture
-          const run = [4, 2, 1, 3], k = clamp(t / b.long! || 0) * 3, i = Math.min(2, Math.floor(k)); a = run[i]; z = run[i + 1]; turn = span(k - i, 0.3, 1); cell = Math.max(1, Math.round(1 + k * k * 1.4 * r)); drift[a] = Math.max(0, (drift[a] ?? 0) - dt * 14); cell = Math.min(cell, dot * 2.4 * r); cell = k > 2.5 ? Math.max(dot * r, cell * (1 - (k - 2.5))) : cell; }
+          const run = [4, 2, 1, 3], k = clamp(t / b.long! || 0) * 3, i = Math.min(2, Math.floor(k)); a = run[i]; z = run[i + 1]; turn = span(k - i, 0.3, 1); cell = Math.max(1, Math.round(1 + k * k * 1.4 * r)); drift[a] = Math.max(0, (drift[a] ?? 0) - dt * 14); cell = Math.min(cell, dot * 2.4 * r); cell = k > 2.5 ? Math.max(grain(120) * r, cell * (1 - (k - 2.5))) : cell; }
         else cell *= cell === 1 ? 1 : r;
-        if (a === FALL || z === FALL) { if (now === at.shed || now > at.shed) crown += dt; const low = cut === 'tall' ? 0.8 : 1; if (now < at.sun) fall.draw(this.gl, dt, Math.round(W * r), Math.round(H * r), { deep: 1 + low * (now <= at.six ? 1.55 : now === at.sent || now === at.rewind ? 1.9 : 2.4), lost: now === at.void_ ? 0.45 : now < at.shed ? 0.65 : now === at.shed ? 1 : 0, crown, still: now >= at.young, low: cut === 'wide' && H < 480, calm }); }
+        if (a === FALL || z === FALL) { if (now === at.shed || now > at.shed) crown += dt; if (now < at.sun) fall.draw(this.gl, dt, Math.round(W * r), Math.round(H * r), { deep: far(now), lost: now === at.void_ ? 0.45 : now < at.shed ? 0.65 : now === at.shed ? 1 : 0, crown, steady: now >= at.rewind, still: now >= at.young, low: cut === 'wide' && H < 480, calm }); }
         put('A', a, seeing(a, ease(a))); put('B', z, seeing(z, ease(z))); u.turn.value = turn;
         u.embers.value += ((z === 1 ? 1 : z === 2 ? 0.45 : 0) * (calm ? 0 : 1) * (now === at.rewind ? 0 : 1) - u.embers.value) * Math.min(1, dt * 2); u.green.value += ((z === 4 && !calm ? 1 : 0) - u.green.value) * Math.min(1, dt * 2);
         u.dusk.value = now === at.book ? (calm ? 0.2 : 0.25 * span(t, 3, 12)) : now === at.void_ && was === 2 ? 0.25 * (1 - span(t, 0, 1.5)) : 0;
 
         // ---- the Baron becomes the hero: the squares grow, change hands, and shrink again to the hero's own
         const own = fall.stance, tall = own.h * H, mine = { x: W / 2, y: H * (1 - own.y) - tall * 0.5, h: tall * 1.12 }, fine = (mine.h / 96) * r;
-        if (now === at.young) { if (calm) { cell = fine; u.young.value = clamp(t / 0.8); } else { const most = tall * 0.085 * r, up = span(t, 0, 1.3), down = span(t, 2.1, 3.3); cell = Math.max(1, up < 1 ? dot * 2 * r + (most - dot * 2 * r) * Math.floor(up * 5) / 5 : most + (fine - most) * Math.ceil(down * 5) / 5); u.young.value = span(t, 1.2, 2.1) * 1.001; } } else if (now > at.young) { cell = fine; u.young.value = 1.001; }
+        if (now === at.young) { if (calm) { cell = fine; u.young.value = clamp(t / 0.8); } else { const most = tall * 0.085 * r, up = span(t, 0, 1.3), down = span(t, 2.1, 3.3); cell = Math.max(1, up < 1 ? grain(84) * r + (most - grain(84) * r) * Math.floor(up * 5) / 5 : most + (fine - most) * Math.ceil(down * 5) / 5); u.young.value = span(t, 1.2, 2.1) * 1.001; } } else if (now > at.young) { cell = fine; u.young.value = 1.001; }
         u.cell.value = cell;
 
         // ---- sunrise, and the game behind it

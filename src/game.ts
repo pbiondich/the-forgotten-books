@@ -352,7 +352,7 @@ export class Game {
       const dx = s.x - p.x, dy = s.y - p.y;
       if (Math.abs(dx) + Math.abs(dy) === 1) {
         const dmg = R.guardAttack(this.r, s.hero);
-        if (dmg) { this.hurt(dmg); this.say(`A guard hits you for ${dmg}.`, 'bad'); if (this.checkDeath()) return; } else this.events.push({ e: 'foeMiss' });
+        if (dmg) { this.hurt(dmg, p.id); this.say(`A guard hits you for ${dmg}.`, 'bad'); if (this.checkDeath()) return; } else this.events.push({ e: 'foeMiss', by: p.id });
       } else if (Math.abs(dx) <= 6 && Math.abs(dy) <= 4) {
         const a: [number, number] = [Math.sign(dx), 0], b: [number, number] = [0, Math.sign(dy)];
         for (const [mx, my] of Math.abs(dx) >= Math.abs(dy) ? [a, b] : [b, a]) if ((mx || my) && this.free(p.x + mx, p.y + my)) { p.x += mx; p.y += my; break; }

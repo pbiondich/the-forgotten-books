@@ -24,6 +24,7 @@ const $ = <T extends HTMLElement>(id: string) => document.getElementById(id) as 
 import { SAVE, SLOTS, connect, keep, onSaves, saved as kept_, setAside, type Key as SaveKey } from './saves.ts';
 import { Casino, GAMES, TEASE } from './casino.ts';
 import { STEPS, handsNow, icon, onHands, prefs, setHands } from './comforts.ts';
+import { Counter } from './counter.ts';
 import { Menu, type Page as Leaf } from './menu.ts'; import { smallChart, type Place } from './atlas.ts'; import { Pad } from './pad.ts'; import { thumb } from './thumb.ts'; import { answer, stopTeaching, teach, teaching, watch, type Coach } from './coach.ts';
 const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
 const image = (src: string) => { const i = new Image(); i.src = src; return i; };
@@ -45,7 +46,7 @@ const button = (label: Kid, on: () => void, o: { note?: string; key?: string; cl
 
 // ---- state --------------------------------------------------------------------
 let game = new Game(), started = false, saved: State | null = null;
-let tab: 'map' | 'satchel' | 'maps' = 'map', sellTab = false, asking: null | { text: string; yes: string; go: () => void } = null;
+let tab: 'map' | 'satchel' | 'maps' = 'map', tended = false, asking: null | { text: string; yes: string; go: () => void } = null;
 let path: [number, number][] = [], after: (() => void) | null = null, held = -1, target = 0, lastShop: Shop | null = null, covered: 'title' | 'dead' | 'menu' | 'casino' | null = 'title', naming = false, quiet = false, peek = false, journey: Place | null = null;
 /** Someone is speaking: their words, a page at a time, over the picture. */
 let talk: { who: Who; title: string; pages: string[]; page: number } | null = null, vision = 0, lastFrame = 0, chosen = 0;
@@ -97,7 +98,7 @@ function act(fn: () => void) {
   if (game.s.town?.id !== wasTown || game.s.land !== wasLand) { stop(); snap(); asking = null; for (const k of Object.keys(tween)) delete tween[k]; }
   if (!wasFight && game.s.fight) { stop(); target = 0; asking = null; }
   if (game.s.over === 'dead') { stop(); if (!fading) covered = 'dead'; }
-  if (game.shop !== lastShop) { lastShop = game.shop; peek = false; sellTab = false; asking = null; if (innerWidth <= 820) $('side').scrollTop = 0; }
+  if (game.shop !== lastShop) { lastShop = game.shop; peek = false; tended = false; asking = null; if (innerWidth <= 820) $('side').scrollTop = 0; }
   if (journey && (game.s.town || game.s.over)) journey = null; draw(); save(); watch();
 }
 const met = new Set<number>(); let hushed = 320; // places whose name has been shown, and how long the view stays dark on arrival
@@ -157,7 +158,7 @@ function draw() {
   if (s.delve && !s.fight) { const [n, m] = den.place(); $('place').replaceChildren(n, h('small', {}, m)); }
   if (!s.fight && !s.over) { const p = button(game.goal.title, () => { peek = !peek; draw(); }, { k: 'peek', cls: 'pill' }); p.prepend(icon('quest')); $('place').append(p); }
   if (visiting && !s.fight) { const p = button('Back to my own game', goHome, { k: 'home', cls: 'pill home' }); p.prepend(icon('visit')); $('place').append(p); }
-  cover(); chart(); speech();
+  cover(); chart(); speech(); booth.draw();
   if (key) (document.querySelector(`[data-k="${CSS.escape(key)}"]:not(:disabled)`) as HTMLElement | null)?.focus({ preventScroll: true });
 }
 const ROOM = { visions: 'The Hall of Visions', elfron: 'Elfron the Beguiler', maps: 'The Hall of Maps' };
@@ -280,36 +281,15 @@ const FACE: Record<number, number> = { 1: 4, 2: 1, 3: 1, 4: 0, 5: 5, 6: 3, 7: 3,
 function shopPanel(q: Shop): Kid[] {
   const s = game.s, hero = s.hero, mod = game.townDef!.mod, f = FACE[q.type] ?? 0;
   const head = (line: string) => h('div', { cls: 'keeper' }, game.keeper && bust(q.type === 9 ? 'mystic' : `keeper${f}` as Who, 'The shopkeeper'), h('div', {}, h('h2', {}, q.name), h('p', {}, line)));
+  if (booth.serves(q)) return [head(`${TRADE[q.type]}. The keeper looks up as you come to the counter.`), h('div', { cls: 'row' }, button({ 1: 'Look at the magic', 2: 'Look at the weapons', 3: 'Look at the armour', 4: 'Ask about travel', 5: 'Speak to the banker', 6: 'Buy food', 18: 'See the healer' }[q.type] ?? 'Go in', () => booth.show(q), { cls: 'main', k: 'counter' }))];
   if (!game.keeper) return [head(`The counter is unattended. ${s.town!.tries[game.townDef!.shops.indexOf(q)]} tries left before someone clears it out.`), button('Loot', loot, { cls: 'warn', k: 'loot2' })];
   if (s.town!.hostile) return [head('"Get out! Guards!"')];
-  const wares = (items: Kid[]) => h('ul', { cls: 'wares' }, ...items);
-  const ware = (name: string, note: string, price: number, go: () => void, off = false) => h('li', {}, h('div', {}, name, h('small', {}, note)), button(`${price} gold`, go, { k: 'buy' + name, off: off || hero.gold < price }));
-  const locked = (name: string, rank: number) => h('li', { cls: 'off' }, h('div', {}, name, h('small', {}, `Sold only to a${rank === 1 || rank === 3 ? 'n' : ''} ${R.RANKS[rank]}${rank < 4 ? ' or higher' : ''}`)));
-  const list = (names: readonly string[], price: (i: number, m: number) => number, note: (i: number) => string, off: (i: number) => boolean = () => false) =>
-    wares(q.stock!.map((rank, i) => (rank > 4 || !names[i] ? null : rank > hero.rank ? locked(names[i], rank) : ware(names[i], note(i), price(i, mod), () => act(() => game.buy(i)), off(i)))));
-  const tabs = h('div', { cls: 'tabs' }, button('Buy', () => { sellTab = false; draw(); }, { pressed: !sellTab }), button('Sell', () => { sellTab = true; draw(); }, { pressed: sellTab }));
-  const sells = (kind: 'weapon' | 'armor') => {
-    const own = kind === 'weapon' ? hero.weapons : hero.armors, names: readonly string[] = kind === 'weapon' ? R.WEAPONS : R.ARMORS;
-    return wares(own.map((n, i) => n ? h('li', {}, h('div', {}, names[i], h('small', {}, `You own ${n}${hero[kind] === i ? ', in use' : ''}`)), button(`about ${((kind === 'weapon' ? R.weaponPrice(i, mod) : R.armorPrice(i, mod)) >> 1) + (hero.charisma >> 3) + 3}`, () => act(() => game.sell(kind, i)), { k: 'sell' + i })) : null));
-  };
-  switch (q.type) {
-    case 1: return [head('"Handle with care."'), list(R.SPELLS, R.spellPrice, (i) => `${['Strikes one foe for 30 or more', 'Strikes one foe for 60 or more', 'Dissolves every monster in an outdoor fight', 'Freezes enemies for several turns'][i]}. You have ${hero.spells[i]}.`)];
-    case 2: return [head('"Try the balance of this one."'), tabs, sellTab ? sells('weapon') : list(R.WEAPONS, R.weaponPrice, (i) => `${blows(i)} a blow outdoors${R.weaponRange(i) > 1 ? `, reaches ${R.weaponRange(i)} squares` : ''}${hero.weapons[i] ? '. Owned' : ''}`)];
-    case 3: return [head('"That rawhide will not save you."'), tabs, sellTab ? sells('armor') : list(R.ARMORS, R.armorPrice, (i) => `${armourNote(i)}${hero.armors[i] ? '. Owned' : ''}`)];
-    case 4: return [head('"Where are you bound?"'), list(R.GOODS, R.goodsPrice, (i) => ['Lets you cross mountains on foot', 'Eats little, goes anywhere on land', 'Quicker over open field', 'Easy going in rough country', 'Crosses open water', 'Flies over everything, and nothing attacks'][i] + (i ? '. Waits outside town.' : ''), (i) => i === 0 && hero.rope)];
-    case 5: return [head(`"You have ${hero.bank} gold with us." It earns 5% every 256 days, and is safe if you die.`), h('h3', {}, 'Deposit'), h('div', { cls: 'row' }, ...amounts(hero.gold).map(([n, l]) => button(l, () => act(() => game.bank(n)), { k: 'd' + l, off: !hero.gold }))), h('h3', {}, 'Withdraw'), h('div', { cls: 'row' }, ...amounts(hero.bank).map(([n, l]) => button(l, () => act(() => game.bank(-n)), { k: 'w' + l, off: !hero.bank })))];
-    case 6: { const per = R.foodPerGold(hero); return [head(`"One gold buys ${per} food."`), h('div', { cls: 'row' }, ...amounts(hero.gold).map(([n, l]) => button(l === 'All' ? 'Spend all' : `${n * per} food`, () => act(() => game.buyFood(n)), { note: l === 'All' ? '' : `${n} gold`, k: 'f' + l, off: hero.gold < 1 })))]; }
-    case 18: { const need = Math.max(0, Math.min(1000, R.hpCap(hero.rank) - hero.hp)); return [head(need ? '"One gold for each hit point."' : '"You are as healthy as your rank allows."'), h('div', { cls: 'row' }, ...[25, 100].filter((n) => n < need).map((n) => button(`Heal ${n}`, () => act(() => game.buyHealing(n)), { note: `${n} gold`, off: !hero.gold })), need ? button('Heal fully', () => act(() => game.buyHealing(need)), { note: `${need} gold`, cls: 'main', off: !hero.gold }) : null)]; }
-    case 11: return [head('"Which table will it be?"'), h('div', { cls: 'stack tables' }, ...GAMES.map((n, i) => (q.games! >> i & 1 ? button(h('span', {}, n, h('small', {}, TEASE[i])), () => sitDown(q, i), { k: 'table' + i, cls: q.games! & ((1 << i) - 1) ? '' : 'main' }) : null)))];
-    default: {
-      const done = s.town!.served[game.townDef!.shops.indexOf(q)], what = { 7: 'Take a room', 8: 'Have a trim', 9: 'Hear your fortune', 10: 'Buy a round' }[q.type] ?? 'Talk';
-      return [head(done ? '"Come back another day."' : q.type === 7 && terms(game.s).room ? '"A bed, a bath and a hot supper. You will wake up whole."' : '"Sit down. People talk in here."'), done ? null : button(what, () => act(() => game.service()), { note: `${R.serviceCost(hero)} gold`, cls: 'main', off: hero.gold < R.serviceCost(hero) })];
-    }
-  }
+  return [head('"Which table will it be?"'), h('div', { cls: 'stack tables' }, ...GAMES.map((n, i) => (q.games! >> i & 1 ? button(h('span', {}, n, h('small', {}, TEASE[i])), () => sitDown(q, i), { k: 'table' + i, cls: q.games! & ((1 << i) - 1) ? '' : 'main' }) : null)))];
 }
-const amounts = (have: number): [number, string][] => [[10, '10'], [50, '50'], [200, '200']].filter(([n]) => (n as number) < have).concat([[have, 'All']]) as [number, string][];
-function blows(w: number) { const b = (game.s.hero.strength - (w ? 0 : 5)) * (Math.trunc(w / 3) + 2); const k = terms(game.s).force; return `${Math.round((Math.trunc(b / 5) + 1) * k)} to ${Math.round((Math.trunc(b / 2) + 1) * k)}`; }
-function armourNote(a: number) { const now = game.s.hero.armor; if (a === now) return 'What you are wearing'; const c = Math.round((1 - (now + 2) / (a + 2)) * 100); return c > 0 ? `Blows land ${c}% softer than now` : `Weaker than what you wear`; }
+function blowsOf(w: number): [number, number] { const b = (game.s.hero.strength - (w ? 0 : 5)) * (Math.trunc(w / 3) + 2), k = terms(game.s).force; return [Math.round((Math.trunc(b / 5) + 1) * k), Math.round((Math.trunc(b / 2) + 1) * k)]; }
+const blows = (w: number) => blowsOf(w).join(' to ');
+const softer = (a: number) => Math.round((1 - (game.s.hero.armor + 2) / (a + 2)) * 100);
+
 
 // The original's dice make early fights twenty rounds long, so the hero can press on alone.
 let auto = 0; const LOW = 70;
@@ -473,12 +453,17 @@ function detour() {
   const m = game.townDef!.map, [x, y] = path[path.length - 1], p = findPath(m.w, m.h, game.s.x, game.s.y, x, y, (a, b) => game.open(a, b));
   path = p ?? []; if (!p) { after = null; act(() => game.say('Someone is in the way.', 'dim')); }
 }
+/** The keeper's window opens by itself, once a visit, when you come to rest at the counter. */
+function attend(now: number) {
+  const q = game.shop; if (tended || !q || !started || covered || talk || fading || asking || menu.open || tab !== 'map' || game.s.fight || path.length || held >= 0 || now - stepAt < STEP + 260 || !game.keeper || game.s.town?.hostile) return;
+  tended = true; if (q.type === 11) sitDown(q, [0, 1, 2].find((i) => q.games! >> i & 1) ?? 0); else booth.show(q);
+}
 function tick(now: number) {
   pad.poll(now);
   if (finale) return void requestAnimationFrame(tick);
-  if (now - listened > 200) { listened = now; setScene(game, { covered: covered === 'menu' && !started ? 'title' : covered === 'menu' || covered === 'casino' ? null : covered, talk: fading ? null : talk, time: climate.name.split(',')[0], raining: climate.raining, snowing: climate.sky.weather === 'snow', realm: game.s.land === 1, fight: game.s.fight ?? (stage && !stage.done && (stage.outcome === 'won' || stage.outcome === 'dead') ? stage.fight : null) }); }
+  attend(now); if (now - listened > 200) { listened = now; setScene(game, { covered: covered === 'menu' && !started ? 'title' : covered === 'menu' || covered === 'casino' ? null : covered, talk: fading ? null : talk, time: climate.name.split(',')[0], raining: climate.raining, snowing: climate.sky.weather === 'snow', realm: game.s.land === 1, fight: game.s.fight ?? (stage && !stage.done && (stage.outcome === 'won' || stage.outcome === 'dead') ? stage.fight : null) }); }
   if (game.s.delve) { if (started && !covered && !talk && !game.busy) den.tick(now); }
-  else if (started && !covered && !talk && !game.busy && !fading && now - stepAt >= STEP) {
+  else if (started && !covered && !talk && !game.busy && !fading && !booth.open && now - stepAt >= STEP) {
     STEP = path.length && journey ? Math.min(90, STEPS[prefs.walk]) : STEPS[prefs.walk]; if (held >= 0) { path = []; go(held); }
     else if (path.length) {
       if (blocked()) detour();
@@ -487,7 +472,7 @@ function tick(now: number) {
       if (d < 0) stop(); else { const then = after; go(d); if (!path.length && then && after === then) { after = null; pending = then; } }
     } else if (pending) { const f = pending; pending = null; f(); }
   }
-  if ((covered !== 'title' && !(covered === 'menu' && (!started || menu.page === 'map' || (warm & 7))) && !(covered === 'casino' && (warm & 7))) || warm < 4) render(now); warm++; // behind the title a few pictures are enough to have everything ready
+  if ((covered !== 'title' && !(covered === 'menu' && (!started || menu.page === 'map' || (warm & 7))) && !((covered === 'casino' || booth.open) && (warm & 7))) || warm < 4) render(now); warm++; // behind the title a few pictures are enough to have everything ready
   requestAnimationFrame(tick);
 }
 let pending: (() => void) | null = null, warm = 0, listened = 0, zapped = -9999;
@@ -941,9 +926,10 @@ function tap(e: PointerEvent) {
 }
 const KEYS: Record<string, number> = { ArrowUp: 0, ArrowRight: 1, ArrowDown: 2, ArrowLeft: 3, w: 0, d: 1, s: 2, a: 3 };
 addEventListener('keydown', (e) => {
-  if (e.ctrlKey || e.metaKey || e.altKey || finale) return; if (menu.open) { if (e.key === 'Escape') { e.preventDefault(); menu.hide(); } return; } if (parlour.open) { if (e.key.startsWith('Arrow')) { pad.nudge(parlour.el, KEYS[e.key]); e.preventDefault(); } else if (parlour.key(e)) e.preventDefault(); return; } if (!started || (e.target as HTMLElement).tagName === 'INPUT') return; const k = e.key.length === 1 ? e.key.toLowerCase() : e.key, s = game.s;
+  if (e.ctrlKey || e.metaKey || e.altKey || finale) return; if (menu.open) { if (e.key === 'Escape') { e.preventDefault(); menu.hide(); } return; } if (parlour.open) { if (e.key.startsWith('Arrow')) { pad.nudge(parlour.el, KEYS[e.key]); e.preventDefault(); } else if (parlour.key(e)) e.preventDefault(); return; } if (!started || ((e.target as HTMLElement).tagName === 'INPUT' && !(booth.open && ['Escape', 'ArrowUp', 'ArrowDown'].includes(e.key)))) return; const k = e.key.length === 1 ? e.key.toLowerCase() : e.key, s = game.s;
   if (talk) { if (k === ' ' || k === 'Enter' || k === 'Escape') { e.preventDefault(); if (!e.repeat) hearOn(); } return; }
   if (covered) return;
+  if (booth.open) { if (k === 'Escape') { e.preventDefault(); booth.hide(); } else if (k.startsWith('Arrow')) { e.preventDefault(); pad.nudge(booth.el, KEYS[k]); } return; }
   if (k === 'Escape') { e.preventDefault(); if (asking) { asking = null; draw(); } else if (tab !== 'map') { tab = 'map'; draw(); } else openMenu('settings'); return; }
   if ((k === 'm' || k === 'v' || k === '?') && !fading) { e.preventDefault(); openMenu(k === 'm' ? 'map' : k === 'v' ? 'settings' : 'help'); return; }
   if (k === 'n') { sound.set({ on: !sound.settings.on }); return; }
@@ -978,11 +964,16 @@ const menu: Menu = new Menu({
   pad: () => (pad.blocked ? 'This page is not allowed to see controllers.' : pad.on ? `Connected: ${pad.name.replace(/\s*\(.*$/, '') || 'a controller'}.` : 'Connect one and press any button on it.'),
 });
 $('panel').addEventListener('click', (e) => { if (!menu.open && (e.target as HTMLElement).tagName === 'CANVAS') openMenu('map'); });
+const booth: Counter = new Counter({
+  h, button, game: () => game, act, blows: blowsOf, softer, rested: () => !!terms(game.s).room, tap: () => { sound.fx('open'); $('game').inert = true; }, closed: () => { $('game').inert = false; sound.fx('close'); view.focus({ preventScroll: true }); },
+  keeper: (q) => (game.keeper ? bust(q.type === 9 ? 'mystic' : `keeper${FACE[q.type] ?? 0}` as Who, 'The shopkeeper') : null),
+  ride: (i) => { const c = h('canvas', { width: 96, height: 96 }) as HTMLCanvasElement, t = RIDE[i].side[0]; c.getContext('2d')!.drawImage(sheet(art.isle, 96), (t % 16) * 96, (t >> 4) * 96, 96, 96, 0, 0, 96, 96); return c; },
+});
 const coach: Coach = { state: () => game.s, menu: () => menu.open, button };
 let picking = false;
 /** Where a controller chooses from: the menu, a cover, someone speaking, a fight, or a panel or row of buttons the player has stepped into. */
 function choosing(): HTMLElement | null {
-  if (finale) return document.querySelector<HTMLElement>('#finale, .finale') ?? document.body; if (menu.open) return menu.el; if (parlour.open) return parlour.el; if (covered) return $('cover'); if (talk) return $('talk'); if (game.s.fight || (fading && stage?.fight) || asking || tab !== 'map') return $('panel');
+  if (finale) return document.querySelector<HTMLElement>('#finale, .finale') ?? document.body; if (menu.open) return menu.el; if (parlour.open) return parlour.el; if (covered) return $('cover'); if (talk) return $('talk'); if (booth.open) return booth.el; if (game.s.fight || (fading && stage?.fight) || asking || tab !== 'map') return $('panel');
   if (!picking) return null; const f = document.activeElement; return $('deeds').contains(f) ? $('deeds') : $('panel').contains(f) ? $('panel') : ((picking = false), null);
 }
 const enterPanel = () => { if (!$('panel').querySelector('button:not(:disabled)')) return false; if (quiet) { peek = true; draw(); } picking = true; pad.first($('panel')); return true; };
@@ -991,7 +982,7 @@ const pad: Pad = new Pad({
   scope: choosing, hold: lean, found: (on) => { if (on) setHands('pad'); if (menu.open) menu.draw(); }, used: () => setHands('pad'), steer: (dx, dy, z) => menu.open && menu.steer(dx, dy, z),
   tick: () => { if (handsNow() !== 'pad') return; const now = game.shop ?? null; if (now !== wasShop) { wasShop = now; if (now && !path.length) enterPanel(); else picking = false; } const c = choosing(); if (c && (c !== wasScope || !c.contains(document.activeElement))) pad.first(c); if (!c && wasScope) view.focus({ preventScroll: true }); wasScope = c; hints(c); },
   act: (w) => {
-    if (finale) { if (w === 'main') dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', cancelable: true })); return; } if (menu.open) { if (w === 'back' || w === 'menu' || w === 'map') menu.hide(); else if (w === 'prev') menu.turn(-1); else if (w === 'next') menu.turn(1); return; } if (parlour.open) { if (w === 'back') parlour.leave(); else if (w === 'prev' || w === 'next') parlour.turn(w === 'next' ? 1 : -1); return; } if (covered) { if (w === 'back' && naming) { naming = false; draw(); } else if (w === 'menu' && covered === 'title') openMenu('settings'); return; } if (talk) { if (w === 'back') hearOn(); return; }
+    if (finale) { if (w === 'main') dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', cancelable: true })); return; } if (menu.open) { if (w === 'back' || w === 'menu' || w === 'map') menu.hide(); else if (w === 'prev') menu.turn(-1); else if (w === 'next') menu.turn(1); return; } if (parlour.open) { if (w === 'back') parlour.leave(); else if (w === 'prev' || w === 'next') parlour.turn(w === 'next' ? 1 : -1); return; } if (covered) { if (w === 'back' && naming) { naming = false; draw(); } else if (w === 'menu' && covered === 'title') openMenu('settings'); return; } if (talk) { if (w === 'back') hearOn(); return; } if (booth.open) { if (w === 'back') booth.hide(); return; }
     const s = game.s, foes = s.fight && !s.fight.stranger && !s.fight.offer ? s.fight.foes.map((q, i) => (q.hp > 0 ? i : -1)).filter((i) => i >= 0) : [];
     if (!s.fight && !fading && tab === 'map' && !picking) { const t = teaching(); if ((t === 'ask' && (w === 'main' || w === 'back')) || (t === 'tip' && w === 'more')) { answer(w !== 'back'); view.focus({ preventScroll: true }); return; } }
     if (w === 'menu') openMenu('settings'); else if (w === 'map') openMenu('map'); else if (w === 'more') { if (foes.length) (auto ? pause() : press()); else if (s.delve) den.key('g', undefined, false); else if (s.town && game.targets()[0]) strike(); }

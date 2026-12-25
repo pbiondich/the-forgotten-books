@@ -36,6 +36,10 @@ Run `npm install`, then `npm test`, `npm run check` and `npm run build`. Serve `
 - `test/bot.ts` plays the whole story. `node --experimental-strip-types test/playthrough.ts 8` plays eight games without a screen and reports time and deaths. `node test/page.mjs phone 560 /tmp/shots` plays in the real page (`desktop`, `phone` or `wide`) with pictures, and reports errors and text that runs over.
 - `python3 tools/pack.py` packs the pictures inside `game.js` as lossless WebP. Run it after changing a PNG in `web/art`; until then the build uses the PNG, which is right but larger.
 
+## The shops
+
+- `src/counter.ts` is the window that every shop, bank, healer, inn, barber, mystic and tavern opens when you come to rest at the counter (the casino has its own, `src/casino.ts`). It opens once a visit; the side panel has a button to open it again. Prices, stock, rank limits and what is said for your gold are the original's, all from `game.ts` and `rules.ts`. The pictures of the wares (`src/wares.ts`, drawn in code), the bars that compare a weapon or armour with yours, and the keepers' greetings are invented.
+
 ## The casino
 
 - `src/casino.ts` is the window with the three tables; `src/cardart.ts` draws its cards, chips and ball. The rules, odds and payments are the original's (`src/rules.ts`). The look, the dealer's words and the list of cards already out of the deck are invented, and so is the court: Simon is the jack, King Kelfar the king, and a mystic stands in for the queen.

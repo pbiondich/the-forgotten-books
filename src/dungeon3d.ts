@@ -2,7 +2,7 @@
 // It is told what happened (`react`) and draws what is there (`draw`); the rules are in src/dungeon.ts.
 // One square is 2 units wide and 2 high. North is -z.
 import * as T from 'three';
-import stoneArt from '../web/art/dungeon-stone.png'; import foesArt from '../web/art/dungeon-foes.png';
+import stoneArt from '../web/art/dungeon-stone.png'; import foesArt from '../web/art/dungeon-foes.png'; import castArt from '../web/art/cast96.png'; import { DUNGEON_KEYS, figure } from './cast.ts';
 import { Effects, type RGB } from './fx3d.ts';
 import { finish } from './mason.ts';
 import { hash } from './redraw.ts';
@@ -24,13 +24,13 @@ class Faces {
 }
 interface Look { tint: number; fog: number; torch: number; flame: number; sky: number; foot: number }
 const LOOKS: Record<number, Look> = { 26: { tint: 0xc4d2d6, fog: 0x070b0c, torch: 0xffc48c, flame: 0xff9a40, sky: 0x39443f, foot: 0x1d1510 }, 27: { tint: 0xb4a4e0, fog: 0x0c0613, torch: 0xffbc92, flame: 0x7dff9a, sky: 0x453463, foot: 0x230f22 } };
-interface Beast { mesh: T.Mesh<T.BufferGeometry, T.MeshStandardMaterial>; x: number; z: number; kind: number; lunge: number; hit: number; born: number; dying: number; u: { burn: { value: number }; flash: { value: number } }; seed: number; id: number }
+interface Beast { mesh: T.Mesh<T.BufferGeometry, T.MeshStandardMaterial>; x: number; z: number; kind: number; lunge: number; hit: number; born: number; dying: number; u: { burn: { value: number }; flash: { value: number } }; seed: number; id: number; pose: ((blow: boolean) => void) | null }
 interface Leaf { hinge: T.Group; x: number; y: number; dir: number; open: number }
 
 export class Dungeon3D {
   readonly canvas: HTMLCanvasElement; lost = false; ready = false; readonly fx = new Effects();
   private gl: T.WebGLRenderer; private scene = new T.Scene(); private eye = new T.PerspectiveCamera(74, 1, 0.05, 40); private level = new T.Group(); private hand = new T.Group();
-  private stone!: { wall: T.Texture; door: T.Texture; floor: T.Texture; roof: T.Texture; bump: Record<string, T.Texture> }; private foes!: T.Texture;
+  private stone!: { wall: T.Texture; door: T.Texture; floor: T.Texture; roof: T.Texture; bump: Record<string, T.Texture> }; private foes!: T.Texture; private cast!: T.Texture;
   private torch = new T.SpotLight(0xffb066, 21, 18, 1.15, 0.9, 1.1); private halo = new T.PointLight(0xffb066, 5, 7, 1.6); private sky = new T.HemisphereLight(0x39443f, 0x1d1510, 1.2); private lamps = [0, 1, 2].map(() => new T.PointLight(0xffffff, 0, 8, 1.7)); private flares = [0, 1].map(() => new T.PointLight(0xffffff, 0, 8, 1.6));
   private sconces: { x: number; y: number; z: number }[] = []; private leaves: Leaf[] = []; private lids = new Map<string, { lid: T.Object3D; t: number }>(); private things = new Map<string, { g: T.Object3D; x: number; z: number; ry: number; k: number }>(); private beasts = new Map<number, Beast>(); private beat = { value: 0 };
   private built = ''; private hold = 0; private kept: { d: Delve; level: number } | null = null; private blade = new T.Group(); private swung = -9; private last = 0;
@@ -41,7 +41,7 @@ export class Dungeon3D {
     this.torch.castShadow = true; this.torch.shadow.mapSize.set(1024, 1024); this.torch.shadow.camera.near = 0.3; this.torch.shadow.camera.far = 16; this.torch.shadow.bias = -0.002; this.torch.shadow.normalBias = 0.03; this.eye.rotation.order = 'YXZ';
     this.scene.add(this.level, this.eye, this.sky, ...this.lamps, ...this.flares, this.fx.group); this.eye.add(this.torch, this.torch.target, this.halo, this.hand); this.torch.position.set(-0.28, 0.12, 0.15); this.torch.target.position.set(0.05, -0.12, -4); this.halo.position.set(-0.35, -0.05, -0.3);
     this.arm(); const load = (src: string) => new Promise<HTMLImageElement>((ok) => { const i = new Image(); i.onload = () => ok(i); i.src = src; });
-    void Promise.all([load(stoneArt), load(foesArt)]).then(([a, b]) => { this.cut(a); this.foes = finish(new T.Texture(b), false); this.foes.needsUpdate = true; this.ready = true; });
+    void Promise.all([load(stoneArt), load(foesArt), load(castArt)]).then(([a, b, c]) => { this.cut(a); this.cast = finish(new T.Texture(c), false); this.cast.needsUpdate = true; this.foes = finish(new T.Texture(b), false); this.foes.needsUpdate = true; this.ready = true; });
   }
   static make(calm: boolean): Dungeon3D | null { try { return new Dungeon3D(calm); } catch { return null; } }
 
@@ -117,11 +117,14 @@ export class Dungeon3D {
 
   // ---- creatures ---------------------------------------------------------------------------------------
   private beast(d: Delve, m: Mob, now: number): Beast {
-    let b = this.beasts.get(m.id); if (b) return b; const kind = look(d, m), g = new T.PlaneGeometry(192 / 90, 168 / 90); g.translate(0, 168 / 180, 0); const u0 = (kind % 4) / 4, v0 = 1 - ((kind >> 2) + 1) / 4, uv = g.attributes.uv as T.BufferAttribute; for (let i = 0; i < 4; i++) uv.setXY(i, u0 + uv.getX(i) / 4, v0 + uv.getY(i) / 4);
-    const u = { burn: { value: 0 }, flash: { value: 0 } }, mat = new T.MeshStandardMaterial({ map: this.foes, alphaTest: 0.5, roughness: 0.95, side: T.DoubleSide, emissive: 0xffffff, emissiveMap: this.foes, emissiveIntensity: 0.1 });
-    mat.onBeforeCompile = (p) => { Object.assign(p.uniforms, u); p.fragmentShader = p.fragmentShader.replace('#include <common>', `#include <common>\nuniform float burn, flash; float spot(vec2 p) { return fract(sin(dot(p, vec2(12.9898, 78.233))) * 43758.5453); }`).replace('#include <alphatest_fragment>', `#include <alphatest_fragment>\nvec2 cellp = floor(vMapUv * vec2(768., 672.) / 4.); float ash = spot(cellp) * .55 + spot(floor(cellp / 5.)) * .25 + fract(vMapUv.y * 4.) * .2; if (ash < burn) discard;`).replace('#include <emissivemap_fragment>', `#include <emissivemap_fragment>\ntotalEmissiveRadiance += vec3(1.4, 1.2, .9) * flash + step(ash, burn + .1) * step(.001, burn) * vec3(3.2, 1.1, .2);`); };
-    const mesh = new T.Mesh(g, mat); mesh.castShadow = true; mesh.receiveShadow = false; mesh.customDepthMaterial = new T.MeshDepthMaterial({ depthPacking: T.RGBADepthPacking, map: this.foes, alphaTest: 0.5, side: T.DoubleSide }); this.level.add(mesh);
-    b = { mesh, x: m.x * 2 + 1, z: m.y * 2 + 1, kind, lunge: -9, hit: -9, born: now, dying: 0, u, seed: Math.random() * 9, id: m.id }; this.beasts.set(m.id, b); return b;
+    let b = this.beasts.get(m.id); if (b) return b; const kind = look(d, m), key = DUNGEON_KEYS[kind], calm = figure(key, 'strike')!.t === figure(key)!.t ? null : figure(key);
+    // redrawn creatures come from the cast sheet, with a second pose for a blow; the rest are the 1988 pictures
+    const side = calm ? Math.min(2.05, calm.size * 1.3) : 0, g = calm ? new T.PlaneGeometry(side, side) : new T.PlaneGeometry(192 / 90, 168 / 90), map = calm ? this.cast : this.foes, img = map.image as HTMLImageElement, own = g.attributes.uv.clone() as T.BufferAttribute; g.translate(0, calm ? side / 2 : 168 / 180, 0);
+    const cols = calm ? 16 : 4, rows = calm ? img.height / 96 : 4, show = (t: number) => { const uv = g.attributes.uv as T.BufferAttribute; for (let i = 0; i < 4; i++) uv.setXY(i, ((t % cols) + own.getX(i)) / cols, 1 - (Math.floor(t / cols) + 1 - own.getY(i)) / rows); uv.needsUpdate = true; }; show(calm ? calm.t : kind);
+    const u = { burn: { value: 0 }, flash: { value: 0 }, grid: { value: new T.Vector3(img.width, img.height, rows) }, ember: { value: !calm ? 0 : key === 'drone' || key === 'thunder' ? 1 : key === 'warlock' ? 2 : 0 }, beat: this.beat }, mat = new T.MeshStandardMaterial({ map, alphaTest: 0.5, roughness: 0.95, side: T.DoubleSide, emissive: 0xffffff, emissiveMap: map, emissiveIntensity: 0.1 });
+    mat.onBeforeCompile = (p) => { Object.assign(p.uniforms, u); p.fragmentShader = p.fragmentShader.replace('#include <common>', `#include <common>\nuniform float burn, flash; uniform vec3 grid; uniform float ember, beat; float spot(vec2 p) { return fract(sin(dot(p, vec2(12.9898, 78.233))) * 43758.5453); }`).replace('#include <alphatest_fragment>', `#include <alphatest_fragment>\nvec2 cellp = floor(vMapUv * grid.xy / (grid.z > 4. ? 2. : 4.)); float ash = spot(cellp) * .55 + spot(floor(cellp / 5.)) * .25 + fract(vMapUv.y * grid.z) * .2; if (ash < burn) discard;`).replace('#include <emissivemap_fragment>', `#include <emissivemap_fragment>\nvec3 own = diffuseColor.rgb / max(diffuse, vec3(.01)); float hot = ember > 1.5 ? step(own.r - .02, own.b) * step(.74, own.b) : step(.5, own.r) * step(own.b * 2.6, own.r) * step(.02, own.g); totalEmissiveRadiance += (ember > 1.5 ? own * vec3(.5, .9, 1.8) : own) * hot * step(.5, ember) * (1.5 + .45 * sin(beat * 3.1));\ntotalEmissiveRadiance += vec3(1.4, 1.2, .9) * flash + step(ash, burn + .1) * step(.001, burn) * vec3(3.2, 1.1, .2);`); };
+    const mesh = new T.Mesh(g, mat); mesh.castShadow = true; mesh.receiveShadow = false; mesh.customDepthMaterial = new T.MeshDepthMaterial({ depthPacking: T.RGBADepthPacking, map, alphaTest: 0.5, side: T.DoubleSide }); this.level.add(mesh);
+    let shown = calm?.t; b = { mesh, x: m.x * 2 + 1, z: m.y * 2 + 1, kind, lunge: -9, hit: -9, born: now, dying: 0, u, pose: calm ? (blow) => { const t = figure(key, blow ? 'strike' : '')!.t; if (t !== shown) { shown = t; show(t); } } : null, seed: Math.random() * 9, id: m.id }; this.beasts.set(m.id, b); return b;
   }
 
   // ---- what happened -------------------------------------------------------------------------------------
@@ -170,7 +173,7 @@ export class Dungeon3D {
     for (const [id, b] of this.beasts) {
       if (!live.has(id) && !b.dying) { b.dying = now; } if (b.dying && now - b.dying > 0.95) { this.level.remove(b.mesh); b.mesh.geometry.dispose(); b.mesh.material.dispose(); this.beasts.delete(id); continue; }
       const ex = this.eye.position.x - b.x, ez = this.eye.position.z - b.z, r = Math.hypot(ex, ez) || 1, l = clamp((now - b.lunge) / 0.34), out = this.calm ? 0 : Math.sin(l * Math.PI) * 0.62, still = this.calm || this.frozen, rear = now - b.hit > 0 && now - b.hit < 0.2 ? 0.14 * Math.sin(((now - b.hit) / 0.2) * Math.PI) : 0, s = 1 + (still ? 0 : Math.sin(now * 2.3 + b.seed) * 0.018), flat = Math.min(1, (now - b.born) / 0.4);
-      b.mesh.position.set(b.x + (ex / r) * (out - rear), 0.005 + (still || b.lunge > now - 0.4 ? 0 : Math.abs(Math.sin(now * 1.7 + b.seed)) * 0.015), b.z + (ez / r) * (out - rear)); b.mesh.rotation.y = Math.atan2(ex, ez); b.mesh.rotation.z = still ? 0 : Math.sin(now * 1.3 + b.seed) * 0.018; b.mesh.scale.set((2 - s) * 0.98, s * 0.98, 1); b.u.burn.value = b.dying ? clamp((now - b.dying) / 0.8) * 1.02 : (1 - flat) * 0.9; b.u.flash.value = now - b.hit > 0 && now - b.hit < 0.1 ? 1 : 0; b.mesh.material.color.set(this.frozen ? 0x6f8cd0 : 0xb4aca8);
+      b.pose?.(!b.dying && now - b.lunge < 0.45); b.mesh.position.set(b.x + (ex / r) * (out - rear), 0.005 + (still || b.lunge > now - 0.4 ? 0 : Math.abs(Math.sin(now * 1.7 + b.seed)) * 0.015), b.z + (ez / r) * (out - rear)); b.mesh.rotation.y = Math.atan2(ex, ez); b.mesh.rotation.z = still ? 0 : Math.sin(now * 1.3 + b.seed) * 0.018; b.mesh.scale.set((2 - s) * 0.98, s * 0.98, 1); b.u.burn.value = b.dying ? clamp((now - b.dying) / 0.8) * 1.02 : (1 - flat) * 0.9; b.u.flash.value = now - b.hit > 0 && now - b.hit < 0.1 ? 1 : 0; b.mesh.material.color.set(this.frozen ? 0x6f8cd0 : 0xb4aca8);
     }
     // light: the torch in your hand, the nearest sconces, and any flash
     const fl = this.calm ? 1 : 0.92 + 0.08 * Math.sin(now * 11) * Math.sin(now * 7.3 + 1); this.torch.intensity = 21 * fl; this.halo.intensity = 1.1 * fl; const L = LOOKS[d.id], near = this.sconces.map((o) => ({ o, r: Math.hypot(o.x - at.x, o.z - at.z) })).sort((a, b) => a.r - b.r);

@@ -7,7 +7,7 @@ import * as R from './rules.ts';
 import { CASTLE, CRAMFORD, ENTRANCES, ISLE, LANDS, RUINS, SEACREST, TOWNS, entranceAt, inside, isleTerrain, setLand, tileAt, type Room, type Shop, type Town } from './world.ts';
 import * as Q from './story.ts';
 import { after as delveTurn, enterDungeon, type Deed, type Delve } from './dungeon.ts';
-import { full, part, terms, type Ease } from './ease.ts';
+import { easeOf, full, part, terms, type Ease } from './ease.ts';
 import { RULES, beastName, type Ahead, type Here, type PlaceRules } from './places.ts';
 
 export type Tone = 'plain' | 'good' | 'bad' | 'gold' | 'dim';
@@ -53,6 +53,8 @@ export type Event =
 export const DIRS = [[0, -1], [1, 0], [0, 1], [-1, 0]] as const; // north east south west
 const GUARD = 80, KEEPER = 81, MYSTIC = 82, FOLK = 83;
 
+/** Where the original may wake you, all in Landor. */
+const WAKE = [[24, 7], [29, 23], [45, 17], [55, 47], [34, 59], [11, 49], [19, 43], [39, 38]];
 export class Game {
   s: State; r: R.Rand; events: Event[] = [];
   constructor(r: R.Rand = R.systemRand, saved?: State) { this.r = r; const s = (this.s = saved ?? Game.fresh('Hero')); // an older save lacks whatever was added since
@@ -102,19 +104,27 @@ export class Game {
     const q = this.s.quest; if (q.clock < 1 || q.clock >= Q.LOST) return; if (this.s.hero.day % 3 < 3 - 3 / terms(this.s).meals - 0.01) return; const was = q.clock; q.clock = Math.min(Q.LOST, q.clock + meals);
     if (q.clock === Q.LOST) this.say('A red glow stands over the west of Landor all night. Seacrest is gone.', 'bad'); else for (const n of [20, 30, 35]) if (was < n && q.clock >= n) this.say(`Seacrest cannot hold out much longer. ${Q.LOST - q.clock} more meals on the road, no more.`, 'bad');
   }
-  /** Mesron calls you back. INVENTED: the original sets hit points, food and gold to 200 and takes your magic, weapons and
-   *  much of your armour. Losing a fight is common here, so it only takes the gold you carry. */
   /** INVENTED: in the Story setting you may also wake where you last stood outside a gate, in either land. */
   get nearby() { return this.s.over === 'dead' && !!terms(this.s).meal; }
   resurrect(near = false) {
-    const s = this.s, h = s.hero; if (s.over !== 'dead') return;
-    const lost = Math.ceil(h.gold * terms(s).toll); h.gold -= lost; h.hp = Math.max(200, terms(s).meal ? full(h.rank) : 0); h.food = Math.max(h.food, terms(s).meal ? 150 : 50); // fifty would not reach a shop from every gate
-    if (terms(s).meal && s.riding) s.parked[s.riding] = { x: s.x, y: s.y, land: s.land }; // it waits where you fell
+    const s = this.s, h = s.hero; if (s.over !== 'dead') return; if (easeOf(s) === '1988') { this.reborn(); return; }
+    const lost = Math.ceil(h.gold * terms(s).toll); h.gold -= lost; h.hp = Math.max(200, full(h.rank)); h.food = Math.max(h.food, 150); // enough to reach a shop from any gate
+    if (s.riding) s.parked[s.riding] = { x: s.x, y: s.y, land: s.land }; // it waits where you fell
     const at = near && this.nearby ? { x: s.back.x, y: s.back.y, land: s.land } : { x: LANDS[0].grid.x, y: LANDS[0].grid.y, land: 0 }; delete s.brink;
     Object.assign(s, { over: null, town: null, fight: null, delve: null, riding: 0, wanted: null, ...at, dir: 2 }); setLand(s.land);
     this.say('Mesron resurrects you from the winds of time.', 'good');
     if (lost) this.say(h.gold ? `${lost} of the gold you carried is gone.` : `The ${lost} gold you carried is gone.`, 'bad');
     this.look();
+  }
+
+  /** Death as the original has it (disassembly at e4c and d54). Hit points, food and gold become 200 each, up or down. Magic, weapons,
+   *  bread, rope and whatever you rode are gone, and armour mostly. You keep the bank, your rank, scores, keys and the story. */
+  private reborn() {
+    const s = this.s, h = s.hero, q = s.quest, even = () => !!(this.r() & 1), [x, y] = WAKE[this.r() % WAKE.length];
+    Object.assign(h, { hp: 200, food: 200, gold: 200, rope: false, weapon: 0, armor: -1, spells: h.spells.map(() => 0), weapons: h.weapons.map((_, i) => (i ? 0 : 1)), armors: h.armors.map((n, i) => (!i ? 1 : n && even() ? 1 : 0)) });
+    q.bread = 0; q.has = q.has.filter((i) => i !== Q.BREAD); q.chests = q.chests.filter(even); if (q.fort) q.fort = q.fort.filter(even); // about half the opened chests are full again
+    delete s.brink; Object.assign(s, { over: null, town: null, fight: null, delve: null, riding: 0, wanted: null, land: 0, x, y, dir: 2 }); setLand(0);
+    this.say('Mesron resurrects you from the winds of time.', 'good'); this.say('You have a dagger, some rawhide to put on, and 200 gold.', 'dim'); this.look();
   }
 
   /** INVENTED: whoever falls in the Conclave may choose to stand at its edge again, just as they were. */

@@ -30,7 +30,7 @@ export class Bot {
     for (const i of s.quest.has) if (i !== Q.GOLD) this.mark(`has ${Q.ITEMS[i].name}`); if (s.quest.stage) this.mark(`stage ${s.quest.stage}`); if (s.town) this.mark(`in ${g.townDef!.name}`); if (s.delve) this.mark(`dungeon ${s.delve.id} level ${s.delve.level + 1}`); if (s.hero.rope) this.mark('rope');
     const key = `${s.x},${s.y},${s.town?.id},${s.hero.hp},${s.hero.gold},${s.hero.food},${s.fight?.foes.map((f) => f.hp)},${s.delve?.x},${s.delve?.y},${s.delve?.dir},${s.delve?.level},${s.quest.has.length},${s.quest.bread},${s.town?.people.map((p) => p.hp + p.x)}`;
     if (key === this.lastKey) { if (++this.stuck > 60) { this.done = `stuck: ${this.where()} ${this.errand?.why ?? ''}; last said "${s.log.at(-1)?.t}"`; return false; } } else this.stuck = 0; this.lastKey = key;
-    if (s.over) { this.deaths++; this.note(`died (${s.log.at(-2)?.t})`); this.errand = null; if (g.second) g.retry(); else g.resurrect(!(s.land && Q.goal(s.quest, 1).land === 0)); this.secs += 15; return true; }
+    if (s.over) { this.deaths++; this.note(`died (${s.log.at(-2)?.t})`); this.errand = null; if (g.second) g.retry(); else { g.resurrect(!(s.land && Q.goal(s.quest, 1).land === 0)); if (s.hero.armor < 0) g.equip('armor', s.hero.armors.reduce((b, n, i) => (n ? i : b), 0)); } this.secs += 15; return true; }
     if (s.fight) this.fight(); else if (s.delve) this.delve(); else if (s.town) this.town(); else this.road();
     for (const e of g.events) if (e.e === 'scene') this.spend('scene'); return true;
   }
@@ -49,7 +49,7 @@ export class Bot {
     if (!f.boss && h.spells[2] && takes > 90) { g.cast(2); return; }
     if ((f.boss || takes > h.hp * 0.5) && h.spells[1]) { g.cast(1); return; }
     if ((f.boss || takes > h.hp * 0.5) && h.spells[0]) { g.cast(0); return; }
-    if (low || takes > h.hp * 0.8) g.flee(); else g.attack();
+    if (terms(s).meal ? low || takes > h.hp * 0.8 : takes > h.hp * 0.6 - 5) g.flee(); else g.attack();
   }
   /** Bread or the Wand, when hit points fall under a share of the most you can have. */
   private mend(share: number): boolean {
@@ -64,9 +64,9 @@ export class Bot {
     let best: { id: number; n: number } | null = null; for (const e of this.open(this.g.s.land)) { if (!ok(e.id) || this.shut.has(`${e.id}`)) continue; const p = this.route(e.id); if (p && (!best || p.length < best.n)) best = { id: e.id, n: p.length }; } return best;
   }
   private wants(id: number): { type: number; slot: number; price: number } | null {
-    const h = this.g.s.hero, mod = W.TOWNS[id].mod, spare = h.gold - 60; let best: { type: number; slot: number; price: number } | null = null;
+    const h = this.g.s.hero, mod = W.TOWNS[id].mod, spare = h.gold - (terms(this.g.s).meal ? 60 : 25); let best: { type: number; slot: number; price: number } | null = null;
     for (const q of this.shops(id)) { if (!q.stock) continue;
-      if (q.type === 3) q.stock.forEach((r, i) => { if (r <= h.rank && i > h.armor && R.armorPrice(i, mod) <= spare && (!best || best.type !== 3 || i > best.slot)) best = { type: 3, slot: i, price: R.armorPrice(i, mod) }; });
+      if (q.type === 3 && (terms(this.g.s).meal || h.weapon > 2)) q.stock.forEach((r, i) => { if (r <= h.rank && i > h.armor && R.armorPrice(i, mod) <= spare && (!best || best.type !== 3 || i > best.slot)) best = { type: 3, slot: i, price: R.armorPrice(i, mod) }; });
       if (q.type === 2 && best?.type !== 3) q.stock.forEach((r, i) => { if (r <= h.rank && Math.trunc(i / 3) > Math.trunc(h.weapon / 3) && R.weaponPrice(i, mod) <= spare && (!best || i > best.slot)) best = { type: 2, slot: i, price: R.weaponPrice(i, mod) }; });
       if (q.type === 4 && !h.rope && h.rank >= 3 && q.stock[0] <= h.rank && spare > R.goodsPrice(0, mod)) best = { type: 4, slot: 0, price: 60 }; // the Realm needs it
     }
@@ -74,9 +74,10 @@ export class Bot {
   }
   private plan(): { id: number; why: string } {
     const g = this.g, s = g.s, h = s.hero, q = s.quest, cap = Math.min(900, R.hpCap(h.rank)), has = (t: number) => (id: number) => this.shops(id).some((a) => a.type === t), siege = q.clock > 0 && q.clock < Q.LOST;
-    if (h.food < 70 && h.gold > 10) { const t = this.nearest(has(6)); if (t) return { id: t.id, why: 'food' }; }
-    if (h.gold < 260 && q.stage > 0 && h.armor > 1 && !s.land && q.chests.length < 40 && h.hp > 200 && !siege && !this.shut.has('coins')) return { id: W.CASTLE, why: 'coins' };
-    if (h.hp < cap * (siege ? 0.3 : 0.6) && h.gold > 60) { const t = this.nearest((id) => has(18)(id) || (!!terms(s).room && has(7)(id))); if (t) return { id: t.id, why: 'healer' }; }
+    const hard = !terms(s).meal; if (hard && !siege) { const t = h.food > 45 && h.hp > 60 ? this.nearest((id) => !!this.wants(id)) : null; if (t && t.n < (h.weapon < 3 ? 170 : 90) && t.n * 0.45 < h.food) return { id: t.id, why: 'gear' }; } // as poor as in 1988, a weapon comes before a full belly
+    if (h.food < (hard ? 45 : 70) && h.gold > 10) { const t = this.nearest(has(6)); if (t) return { id: t.id, why: 'food' }; }
+    if (h.gold < 260 && q.stage > 0 && h.armor > 1 && !s.land && q.chests.length < 40 && h.hp > 200 && !siege && !!terms(s).meal && !this.shut.has('coins')) return { id: W.CASTLE, why: 'coins' };
+    if (h.hp < (hard ? Math.max(80, cap * (h.weapon > 2 ? 0.35 : 0.2)) : cap * (siege ? 0.3 : 0.6)) && h.gold > (hard ? 40 : 60)) { const t = this.nearest((id) => has(18)(id) || (!!terms(s).room && has(7)(id))); if (t) return { id: t.id, why: 'healer' }; }
     if (!siege) { const t = this.nearest((id) => !!this.wants(id)); if (t && t.n < 70) return { id: t.id, why: 'gear' }; }
     return { id: this.goal(), why: 'story' };
   }
@@ -100,8 +101,8 @@ export class Bot {
   private path: Spot[] = []; private to = -1;
   private road() {
     const g = this.g, s = g.s; if (!this.errand) { this.errand = this.plan(); this.path = []; } const want = this.errand.id;
-    if (this.mend(0.35)) return; if (s.hero.gold >= this.purse) this.purse = 0; if (q0(s) && s.hero.gold < 260 && (s.hero.armor < 2 || this.shut.has('coins')) && (s.hero.gold < 40 || (s.quest.stage === 2 && !s.quest.alms && !Q.holds(s.quest, Q.BRASS)))) this.purse = Math.max(this.purse, 400);
-    if (this.purse && this.errand.why !== 'food' && this.errand.why !== 'healer') { this.hunt(); return; }
+    if (this.mend(0.35)) return; if (s.hero.gold >= this.purse) this.purse = 0; if (q0(s) && s.hero.gold < 260 && (s.hero.armor < 2 || !terms(s).meal || this.shut.has('coins')) && (s.hero.gold < 40 || (!terms(s).meal && s.hero.weapon < 3) || (s.quest.stage === 2 && !s.quest.alms && !Q.holds(s.quest, Q.BRASS)))) this.purse = Math.max(this.purse, 400);
+    if (this.purse && !['food', 'healer', ...(terms(s).meal ? [] : ['gear'])].includes(this.errand.why)) { this.hunt(); return; }
     const w = W.whereIs(want)!; if (w.land !== s.land) { this.cross(); return; }
     const at = W.ENTRANCES.find((e) => e.id === want)!, near = s.x >= at.x - 1 && s.x <= at.x + at.w && s.y >= at.y - 1 && s.y <= at.y + at.h && (s.x >= at.x && s.x < at.x + at.w || s.y >= at.y && s.y < at.y + at.h);
     if (s.riding === 1 && near && g.dismount()) return;
@@ -114,7 +115,7 @@ export class Bot {
   /** Walk about in the open until something attacks. */
   private hunt() {
     const g = this.g, s = g.s; this.spend('step'); this.errand = null; if (s.riding && g.dismount()) return;
-    for (let i = 0; i < 4; i++) { const d = (((this.ticks / 9) | 0) + i) & 3, x = s.x + DIRS[d][0], y = s.y + DIRS[d][1]; if (W.inside(W.ISLE, x, y) && g.open(x, y)) { g.step(d); return; } } g.wait();
+    for (let i = 0; i < 4; i++) { const d = (((this.ticks / 9) | 0) + i) & 3, x = s.x + DIRS[d][0], y = s.y + DIRS[d][1]; if (W.inside(W.ISLE, x, y) && g.open(x, y) && (terms(s).meal || W.isleTerrain(x, y) === R.FIELD || W.isleTerrain(s.x, s.y) !== R.FIELD)) { g.step(d); return; } } g.wait();
   }
   /** Sail to the nearest shore that has a walk to the gate, and step off. */
   private land(at: { x: number; y: number; w: number; h: number }): boolean {
@@ -171,8 +172,8 @@ export class Bot {
     const mantor = s.town!.people.find((p) => p.cast === 'mantor'); if (mantor) { if (!this.goTo(mantor.x, mantor.y)) { this.stuck += 2; g.wait(); } return; }
     if (s.town!.hostile || !this.shops(id).length) { this.errand = null; return this.leave(); }
     const cap = Math.min(900, R.hpCap(h.rank)), todo: [number, () => void][] = []; // shop type, and what to do at its counter
-    const w = this.wants(id); if (h.food < 200 && h.gold > 10) todo.push([6, () => g.buyFood(Math.ceil(Math.min((250 - h.food) / R.foodPerGold(h), h.gold * 0.6)))]); if (h.hp < cap * 0.95 && h.gold > 40 && this.shops(id).some((q) => q.type === 18)) todo.push([18, () => g.buyHealing(Math.min(cap - h.hp, h.gold - 20))]); const inn = this.shops(id).find((q) => q.type === 7); if (inn && terms(s).room && h.hp < cap * 0.9 && !s.town!.served[this.shops(id).indexOf(inn)] && h.gold >= R.serviceCost(h)) todo.unshift([7, () => { g.service(); }]);
-    if (w) todo.push([w.type, () => { g.buy(w.slot); this.note(`bought ${w.type === 3 ? R.ARMORS[w.slot] : w.type === 2 ? R.WEAPONS[w.slot] : 'rope'}`); }]);
+    const w = this.wants(id); if (h.food < (terms(s).meal ? 200 : h.gold > 150 ? 200 : 60) && h.gold > 10) todo.push([6, () => g.buyFood(Math.ceil(Math.min((250 - h.food) / R.foodPerGold(h), h.gold * (terms(s).meal || h.gold > 90 ? 0.6 : 0.8))))]); if (h.hp < (terms(s).meal ? cap * 0.95 : Math.max(100, cap * (h.gold > 200 ? 0.8 : 0.4))) && h.gold > 40 && this.shops(id).some((q) => q.type === 18)) todo.push([18, () => g.buyHealing(Math.ceil(Math.min(cap * (terms(s).meal || h.gold > 200 ? 1 : 0.6) - h.hp, h.gold - 20)))]); const inn = this.shops(id).find((q) => q.type === 7); if (inn && terms(s).room && h.hp < cap * 0.9 && !s.town!.served[this.shops(id).indexOf(inn)] && h.gold >= R.serviceCost(h)) todo.unshift([7, () => { g.service(); }]);
+    if (w) todo[terms(s).meal ? 'push' : 'unshift']([w.type, () => { g.buy(w.slot); this.note(`bought ${w.type === 3 ? R.ARMORS[w.slot] : w.type === 2 ? R.WEAPONS[w.slot] : 'rope'}`); }]);
     const e = this.errand; if (e && (e.why === 'crossing' || e.why === 'travel') && e.id === id) { const q = this.shops(id).find((a) => a.type === 4); if (q) { const mod = W.TOWNS[id].mod; if (e.why === 'travel' && !h.rope && q.stock![0] <= h.rank) todo.unshift([4, () => g.buy(0)]); else if (q.stock![5] <= h.rank && h.gold >= R.goodsPrice(5, mod)) todo.unshift([4, () => { g.buy(5); this.errand = null; this.note('bought an eagle'); }]); else if (q.stock![4] <= h.rank && h.gold >= R.goodsPrice(4, mod)) todo.unshift([4, () => { g.buy(4); this.errand = null; this.note('bought a boat'); }]); } }
     const key = `${id}:${h.day >> 2}`; if (this.bought > 14) { todo.length = 0; } void key;
     if (!todo.length) { this.bought = 0; if (this.errand?.id === id) this.errand = null; return this.leave(); }
@@ -190,7 +191,7 @@ export class Bot {
   private castle() {
     const g = this.g, s = g.s, q = s.quest, has = (i: number) => Q.holds(q, i), go = (x: number, y: number) => { if (!this.goTo(x, y)) { this.stuck += 2; g.wait(); } };
     if (s.town!.hostile) { this.errand = null; return this.leave(); }
-    const ready = Q.vision(structuredClone(s.hero), structuredClone(q)).rose; const coins = (this.errand?.why === 'coins' || s.hero.gold < 260) && s.hero.armor > 1;
+    const ready = Q.vision(structuredClone(s.hero), structuredClone(q)).rose; const coins = (this.errand?.why === 'coins' || s.hero.gold < 260) && s.hero.armor > 1 && !!terms(s).meal;
     if (ready) { if (g.room === 'visions') { g.vision(); return; } return go(39, 33); }
     const need = (q.stage === 1 && !has(Q.EMERALD) && !has(Q.WAND)) || (q.stage === 2 && !has(Q.COPPER) && has(Q.BRASS) && !has(Q.ORB));
     if (need || (coins && q.stage > 0 && s.hero.hp > 100)) { const m = g.townDef!.map; let best: Spot | null = null, n = 1e9; if (s.hero.hp < 0.5 * Math.min(900, R.hpCap(s.hero.rank)) && s.hero.gold > 100) { this.errand = null; return this.leave(); } for (let i = 0; i < m.cells.length; i++) if ([74, need ? 74 : 76].includes(g.cell(i % m.w, (i / m.w) | 0))) { const x = i % m.w, y = (i / m.w) | 0, p = W.findPath(m.w, m.h, s.x, s.y, x, y, (a, b) => g.open(a, b), 1e6); if (p && p.length < n) { n = p.length; best = [x, y]; } } if (best) { this.openAt(...(best as Spot)); return; } this.stuck += need ? 2 : 0; if (!need) this.shut.add('coins'); }

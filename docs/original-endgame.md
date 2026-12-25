@@ -45,7 +45,7 @@ There are three ways, all in the program:
 Each kind of transport has one place in memory, with its land. Parked ones wait where they were left. Buying another of the same kind replaces it.
 
 ### What death costs [e4c, d54]
-Hit points, food and gold are each **set to 200**, up or down. The bank is untouched. Lost: all magic, all weapons (you wake with one Dagger), Bread of Life, Rope and Hooks, and the transport you were riding. Each kind of armour has an even chance of being lost, or cut to one; nothing is worn or wielded. Keys, relics, rank, scores and story stay. Each opened castle or fortress chest has an even chance of being full again. You wake in Landor at one of (24,7) (29,23) (45,17) (55,47) (34,59) (11,49) (19,43) (39,38).
+Hit points, food and gold are each **set to 200**, up or down. The bank is untouched. Lost: all magic, all weapons (you wake with one Dagger and one Rawhide), Bread of Life, Rope and Hooks, and the transport you were riding. Each better kind of armour has an even chance of being lost, or cut to one; nothing is worn or wielded. Keys, relics, rank, scores and story stay. Each opened castle or fortress chest has an even chance of being full again. You wake in Landor at one of (24,7) (29,23) (45,17) (55,47) (34,59) (11,49) (19,43) (39,38).
 
 ## The Great Fortress, T28 (`fortress.json`)
 60 x 50, entered at (28,48), in the Realm at x=6, y=57. Works like Redstone Castle.

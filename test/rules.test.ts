@@ -196,10 +196,16 @@ test('nobody can stand where they block the only road past the blind priest once
   const g = new Game(lcg(5)); g.s.quest.alms = true; g.enterPlace(29); const priest = g.s.town!.people.find((p) => p.cast === 'blindpriest')!; assert.ok(priest);
   const m = g.townDef!.map, on = (x: number, y: number) => g.townOpen(x, y); assert.ok(findPath(m.w, m.h, g.s.x, g.s.y, 112, 23, on, 1e6)?.length, 'the road to the magician is clear with everyone in place');
 });
-test('death: Story keeps half the gold, feeds you and may wake you nearby; 1988 takes it all', () => {
-  for (const ease of ['story', '1988'] as const) {
-    const g = new Game(lcg(6)); g.begin(); g.s.ease = ease; Object.assign(g.s.hero, { gold: 101, food: 0, hp: 0 }); g.s.back = { x: g.s.x, y: g.s.y }; g.checkDeath(); assert.equal(g.s.over, 'dead');
-    assert.equal(g.nearby, ease === 'story'); g.resurrect(true); assert.equal(g.s.over, null); assert.equal(g.s.hero.gold, ease === 'story' ? 50 : 0); assert.equal(g.s.hero.food, ease === 'story' ? 150 : 50);
+test('death in Story keeps half the gold, feeds you and may wake you nearby', () => {
+  const g = new Game(lcg(6)); g.begin(); Object.assign(g.s.hero, { gold: 101, food: 0, hp: 0 }); g.s.hero.weapons[5] = 1; g.s.back = { x: g.s.x, y: g.s.y }; g.checkDeath(); assert.equal(g.s.over, 'dead');
+  assert.ok(g.nearby); g.resurrect(true); assert.equal(g.s.over, null); assert.equal(g.s.hero.gold, 50); assert.equal(g.s.hero.food, 150); assert.equal(g.s.hero.weapons[5], 1);
+});
+test('death as in 1988: 200 of each whatever you had, stripped of magic, weapons, rope and mount, with keys, bank and rank kept', () => {
+  for (const [gold, food] of [[0, 0], [9000, 900]]) {
+    const g = new Game(lcg(gold + 6)); g.begin(); g.s.ease = '1988'; const h = g.s.hero; Object.assign(h, { gold, food, hp: 0, bank: 777, rank: 3, rope: true, weapon: 5, armor: 4, spells: [3, 3, 3, 3] }); h.weapons[5] = 2; h.armors = [3, 3, 3, 3, 3, 3, 3];
+    const keys = [...g.s.quest.has]; g.s.quest.has.push(Q.BREAD); g.s.quest.bread = 4; g.s.quest.chests = Array.from({ length: 40 }, (_, i) => i); g.s.riding = 1; g.checkDeath(); assert.ok(!g.nearby); g.resurrect(true);
+    assert.deepEqual([h.hp, h.food, h.gold, h.bank, h.rank, h.rope], [200, 200, 200, 777, 3, false]); assert.deepEqual(h.spells, [0, 0, 0, 0]); assert.deepEqual(h.weapons, [1, ...Array(13).fill(0)]); assert.equal(h.armor, -1); assert.equal(h.armors[0], 1); assert.ok(h.armors.every((n) => n < 2));
+    assert.deepEqual(g.s.quest.has, keys); assert.equal(g.s.quest.bread, 0); assert.ok(g.s.quest.chests.length > 5 && g.s.quest.chests.length < 35); assert.equal(g.s.riding, 0); assert.ok(!g.s.parked[1]); assert.equal(isleTerrain(g.s.x, g.s.y), R.FIELD);
   }
 });
 test('an eagle left behind stays in the land where you left it', () => {

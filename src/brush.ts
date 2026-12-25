@@ -6,7 +6,7 @@ export type Meet = 'first' | 'all' | 'none';
 /** Whether this fight stays on the map. `f.known` says the hero has met this creature before. */
 export const settledHere = (f: Fight | null | undefined, meet: Meet = 'first') => !!f && !f.boss && !f.set && !f.cast && (meet === 'none' || (meet === 'first' && !!f.known));
 
-const AROUND: [number, number][] = [[1, 0], [1, -1], [-1, 0], [-1, -1], [1, 1], [-1, 1], [0, -1], [0, 1]]; // beside the hero first, so that nobody hides him
+const AROUND: [number, number][] = [[1, 0], [-1, 0], [1, -1], [-1, -1], [1, 1], [-1, 1], [0, -1], [0, 1]]; // beside the hero first, so that nobody hides him
 export interface Foe { i: number; x: number; y: number; hp: number; max: number; /** 0 standing to 1 gone */ gone: number }
 /** How long the sword takes to land, and a foe to fall. */
 const LANDS = 100, FALLS = 260;

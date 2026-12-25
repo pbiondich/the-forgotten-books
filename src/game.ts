@@ -8,7 +8,8 @@ import * as Q from './story.ts';
 
 export type Tone = 'plain' | 'good' | 'bad' | 'gold' | 'dim';
 export interface Person { id: number; kind: 'guard' | 'keeper' | 'folk'; tile: number; x: number; y: number; hp: number; max: number; under: number; cast?: Who }
-export interface Fight { monster: number; stranger: boolean; foes: { hp: number; max: number }[]; frozen: number; offer: R.Offer | null; terrain: number; guardian?: boolean; boss?: Boss; set?: 'tomb' | 'throne' | 'dungeon' }
+export interface Fight { monster: number; stranger: boolean; foes: { hp: number; max: number }[]; frozen: number; offer: R.Offer | null; terrain: number; guardian?: boolean; boss?: Boss; set?: 'tomb' | 'throne' | 'dungeon';
+  cast?: string; alias?: string } // a figure from src/cast.ts and a name, for foes that are not one of the 32
 /** A fight with ceremony: a name card, a set of its own, a bigger figure and a longer fall. How it is shown is in src/spectacle.ts. */
 export interface Boss {
   key: string; // handed to `bossFell` when it dies
@@ -17,7 +18,7 @@ export interface Boss {
   size?: number; // times the usual size of the figure; 1.7 if left out
   glow?: 'ember' | 'shadow' | 'frost' | 'venom' | 'gold'; // the light it gives off
   set?: 'land' | 'tomb' | 'throne' | 'dungeon'; // where it is fought; the open land if left out
-  figure?: ['isle' | 'town' | 'castle', number, number]; // picture sheet and its two poses, if it should not look like its creature
+  figure?: string | ['isle' | 'town' | 'castle', number, number]; // someone from src/cast.ts, or a picture sheet and its two poses, if it should not look like its creature
 }
 export interface TownVisit { id: number; people: Person[]; bodies: { x: number; y: number }[]; hostile: boolean; frozen: number; tries: number[]; served: boolean[]; open?: number[]; taught?: boolean }
 export interface State {
@@ -494,7 +495,7 @@ const GUARDIANS = [
 const label = (p: Person) => (p.kind === 'folk' ? 'townsperson' : p.kind === 'keeper' ? (p.tile === MYSTIC ? 'mystic' : 'merchant') : 'guard');
 const upper = (t: string) => t[0].toUpperCase() + t.slice(1);
 /** "the Troll", or a boss by name. */
-export const foeName = (f: Fight) => (f.boss ? f.boss.name : `the ${R.monsterName(f.monster)}`);
+export const foeName = (f: Fight) => (f.boss ? f.boss.name : `the ${f.alias ?? R.monsterName(f.monster)}`);
 export const an = (n: string) => (/^[AEIOU]/.test(n) ? 'An ' : 'A ') + n;
 export const plural = (n: string) => n.replace(/y$/, 'ie') + 's';
 export { ENTRANCES };

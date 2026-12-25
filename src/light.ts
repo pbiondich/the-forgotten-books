@@ -5,7 +5,7 @@
 export interface Light { x: number; y: number; r: number; c: readonly [number, number, number]; k: number } // world pixels
 export type Hour = 'auto' | 'dawn' | 'day' | 'dusk' | 'night';
 export type Weather = 'auto' | 'clear' | 'rain';
-export interface Sky { look: 'deep' | 'drawn' | 'new' | 'old'; clock: number; hour: Hour; weather: Weather; detail?: 48 | 96 }
+export interface Sky { look: 'deep' | 'drawn' | 'new' | 'old'; clock: number; hour: Hour; weather: Weather; detail?: 48 | 96; fights?: 'full' | 'quick' | 'plain' }
 export const newSky = (): Sky => ({ look: 'deep', clock: 0.36, hour: 'auto', weather: 'auto' });
 const FIXED: Record<Exclude<Hour, 'auto'>, number> = { dawn: 0.255, day: 0.45, dusk: 0.755, night: 0.98 };
 /** Steps in one full day of light. This is only for show and never touches the rules. */

@@ -3,8 +3,9 @@ import * as R from './rules.ts';
 import { CASTLE, ENTRANCES, ISLE, findPath, inside, isleTerrain, tileAt, type Shop } from './world.ts';
 import { Climate, Lamp, Motes, newSky, readStuff, silhouette, type Hour, type Light, type Sky, type Weather } from './light.ts';
 import { A, Painter, SPAN, model, triple } from './redraw.ts';
-import { World3D, type Figure3D } from './world3d.ts';
+import { World3D, type Figure3D, type Mood } from './world3d.ts';
 import { townLook, creatures, type Plan } from './town3d.ts'; import { styleOf } from './townstyle.ts';
+import { Spectacle, weaponSheet, type Cue, type Layout, type Pace } from './spectacle.ts';
 import isleArt from '../web/art/isle.png'; import townArt from '../web/art/town.png'; import heroArt from '../web/art/hero.png'; import new48 from '../web/art/new48.png'; import new96 from '../web/art/new96.png'; import { NEW_ART, BULK } from './newart.ts';
 import castleArt from '../web/art/castle.png'; import cast48 from '../web/art/cast48.png'; import cast96 from '../web/art/cast96.png'; import { figure, member, portraitOf, type Beast, type Who } from './cast.ts';
 import { Game, DIRS, plural, type Person, type State } from './game.ts';
@@ -67,7 +68,8 @@ function townPlan(): Plan | null {
   const d = game.townDef; if (!d || d.doors || d.id > 12) return null; let p = plans.get(d.id); if (!p) plans.set(d.id, (p = { id: d.id, grid: d.map, shops: d.shops, look: townLook, style: styleOf(d.id) })); return p;
 }
 /** The solid world, when it is chosen, possible, and we are somewhere it knows. */
-const deep = () => { if (climate.sky.look !== 'deep' || (game.s.town && !inCastle() && !townPlan()) || !lit()) return null; if (land3d === undefined) land3d = World3D.make(once('stuffisle', () => readStuff(art.isle, false))); return land3d && !land3d.lost ? land3d : null; };
+const deep = () => (game.s.town && !inCastle() && !townPlan() ? null : solid());
+const solid = () => { if (climate.sky.look !== 'deep' || !lit()) return null; if (land3d === undefined) land3d = World3D.make(once('stuffisle', () => readStuff(art.isle, false))); return land3d && !land3d.lost ? land3d : null; };
 const keepSky = () => { try { localStorage.setItem(SAVE + '-sky', JSON.stringify(climate.sky)); } catch { /* convenience only */ } };
 let fading: { f: NonNullable<State['fight']>; t: number } | null = null, curtain = 0; const auras: { t: number; spell: number }[] = [];
 
@@ -76,17 +78,24 @@ const load = (): State | null => { try { const s = JSON.parse(localStorage.getIt
 
 /** Every action goes through here: act, animate what happened, redraw, save. */
 function act(fn: () => void) {
-  const wasTown = game.s.town?.id, was = game.s.fight, wasFight = !!was; fn();
-  if (was && !game.s.fight && !was.foes.some((q) => q.hp > 0)) { if (lit()) fading = { f: was, t: performance.now() }; }
-  if (wasTown !== game.s.town?.id || (!wasFight && game.s.fight)) { curtain = performance.now(); motes.all = []; sparks.all = []; fading = null; }
+  const wasTown = game.s.town?.id, was = game.s.fight, wasFight = !!was, staged = !!was && !!solid(); if (staged && show().fight !== was) show().begin(was, game.s.hero.weapon, layout(was)); fn();
+  if (staged && (game.events.length || game.s.fight !== was)) { const ended = game.s.fight !== was, how = !ended ? 'on' : !was.foes.some((q) => q.hp > 0) ? 'won' : game.s.over ? 'dead' : was.stranger || was.offer ? 'parted' : 'fled'; show().round(game.events, how); game.events = game.events.filter((e) => !PLAYED.has(e.e)); if (ended) fading = { f: was, t: performance.now() }; }
+  else if (was && !game.s.fight && !was.foes.some((q) => q.hp > 0)) { if (lit()) fading = { f: was, t: performance.now() }; }
+  if (wasTown !== game.s.town?.id || (!wasFight && game.s.fight)) { curtain = performance.now(); motes.all = []; sparks.all = []; if (!staged) fading = null; }
   for (const e of game.events) react(e);
   game.events.length = 0;
   if (game.s.town?.id !== wasTown) { stop(); snap(); asking = null; for (const k of Object.keys(tween)) delete tween[k]; }
   if (!wasFight && game.s.fight) { stop(); target = 0; asking = null; }
-  if (game.s.over === 'dead') { stop(); covered = 'dead'; }
+  if (game.s.over === 'dead') { stop(); if (!fading) covered = 'dead'; }
   if (game.shop !== lastShop) { lastShop = game.shop; sellTab = false; bj = null; hl = { card: null, note: '' }; wiz.note = ''; wiz.ball = -1; if (lastShop?.type === 11) casino = [0, 1, 2].find((i) => lastShop!.games! >> i & 1) ?? 0; asking = null; if (innerWidth <= 820) $('side').scrollTop = 0; }
   draw(); save();
 }
+/** What the 3D fight shows for itself. */
+const PLAYED = new Set(['hitFoe', 'missFoe', 'spellFoe', 'aura', 'hurt', 'foeMiss', 'win', 'mend', 'fizzle', 'backfire']);
+let stage: Spectacle | null = null, stale = false;
+const show = () => { if (!stage) { stage = new Spectacle(solid()!.fx, calm); stage.cue = cue; stage.landed = () => { stale = true; }; } stage.pace = climate.sky.fights ?? 'full'; return stage; };
+const NOTES: Partial<Record<Cue, [number, number][]>> = { meet: [[196, 90], [247, 90], [185, 160]], boss: [[98, 300], [92, 300], [73, 600]], roar: [[70, 160], [58, 260], [49, 300]], swing: [[240, 40]], shoot: [[520, 40]], hit: [[420, 50], [260, 70]], bighit: [[330, 60], [165, 120]], miss: [[200, 60]], hurt: [[150, 90], [90, 120]], fall: [[180, 60], [120, 80], [70, 120]], missile: [[700, 80], [900, 80]], missilehit: [[620, 40]], fireball: [[200, 120], [300, 120]], explosion: [[90, 90], [60, 200]], whine: [[1200, 200], [1500, 200], [1800, 300]], timesap: [[900, 60], [700, 60], [500, 60], [300, 200]], backfire: [[300, 90], [200, 200]], thaw: [[500, 60], [700, 90]], fizzle: [[300, 60], [150, 90]], mend: [[523, 90], [659, 90], [784, 160]], win: [[392, 90], [523, 90], [659, 180]], coins: [[1200, 40], [1500, 60]], dead: [[196, 200], [147, 200], [98, 500]], bossfall: [[110, 200], [82, 300], [55, 600]], zap: [[1000, 40], [400, 60]] };
+function cue(c: Cue, _power: number) { const n = NOTES[c]; if (n) blip(...n); }
 function react(e: Game['events'][number]) {
   const now = performance.now();
   if (e.e === 'hurt') { floats.push({ t: now, text: `-${e.amount}`, color: '#ff8a6b', who: 'hero' }); flash.hero = now; blip([150, 90], [90, 120]); }
@@ -120,7 +129,7 @@ const tween: Record<string, { x: number; y: number }> = {};
 // ---- panels -------------------------------------------------------------------
 function draw() {
   const key = (document.activeElement as HTMLElement | null)?.dataset?.k;
-  const s = game.s, hero = s.hero, cap = R.hpCap(hero.rank);
+  const s = game.s, hero = { ...s.hero, hp: stage?.heroHp(s.hero.hp) ?? s.hero.hp }, cap = R.hpCap(hero.rank); // in a 3D fight the figures wait for the blow to land
   const shownCap = Math.min(cap, Math.max(hero.hp, 600));
   $('status').replaceChildren(
     h('h1', {}, hero.name, h('span', {}, `${R.RANKS[hero.rank]}, day ${hero.day}`)),
@@ -128,7 +137,7 @@ function draw() {
     h('div', { cls: 'purse' }, stat('Hit points', hero.rank >= 4 ? hero.hp : `${hero.hp}/${cap}`, hero.hp < 70 ? 'low' : ''), stat('Food', hero.food, hero.food <= 20 ? 'low' : ''), stat('Gold', hero.gold, 'g'), hero.bank ? stat('In bank', hero.bank, 'g') : null));
   $('panel').replaceChildren(...panel().filter(Boolean) as Node[]);
   $('deeds').replaceChildren(...deeds());
-  $('log').replaceChildren(...s.log.slice(-30).reverse().map((l, i) => h('p', { cls: `${l.tone} ${i > 4 ? 'old' : ''}` }, l.t + (l.n > 1 ? ` (×${l.n})` : ''))));
+  if (!stage?.fight || stale || !stage.busy) $('log').replaceChildren(...s.log.slice(-30).reverse().map((l, i) => h('p', { cls: `${l.tone} ${i > 4 ? 'old' : ''}` }, l.t + (l.n > 1 ? ` (×${l.n})` : ''))));
   const names = ['Open water', 'Field', 'Forest', 'Swamp', 'Mountains', 'Town'];
   $('place').replaceChildren(s.fight ? '' : s.town ? game.townDef!.name : 'Landor', h('small', {}, s.fight ? '' : s.town ? (s.town.hostile ? 'The guards are after you' : game.shop?.name ?? (game.room ? ROOM[game.room] : '')) : names[isleTerrain(s.x, s.y)] + (lit() ? `, ${climate.name}` : '') + (s.riding ? `, ${s.riding === 2 ? 'aboard the' : 'riding the'} ${R.TRANSPORTS[s.riding].toLowerCase()}` : '')));
   cover(); chart(); speech();
@@ -139,7 +148,7 @@ const stat = (n: string, v: number | string, cls = '') => h('span', { cls }, `${
 
 function deeds(): Node[] {
   const s = game.s, out: Node[] = []; if (covered || talk) return out;
-  if (s.fight) return out;
+  if (s.fight || (fading && stage?.fight)) return out;
   if (s.town) {
     const q = game.shop, foe = game.targets()[0];
     if (foe) out.push(button(s.town.hostile ? 'Strike' : 'Attack', strike, { key: 'F', cls: s.town.hostile ? 'main' : '' }));
@@ -172,6 +181,7 @@ function ask(text: string, yes: string, go: () => void) { asking = { text, yes, 
 function panel(): Kid[] {
   const s = game.s;
   if (asking) { const a = asking; return [h('h2', {}, 'Are you sure?'), h('p', {}, a.text), h('div', { cls: 'row' }, button(a.yes, () => { asking = null; a.go(); }, { cls: 'warn' }), button('Never mind', () => { asking = null; draw(); }))]; }
+  if (fading && stage?.fight) return endPanel();
   if (s.fight) return fightPanel();
   if (tab === 'satchel') return satchel();
   if (tab === 'look') return lookPanel();
@@ -189,6 +199,7 @@ function lookPanel(): Kid[] {
     s.look === 'deep' || s.look === 'drawn' ? h('h3', {}, 'Figures up close') : null, s.look === 'deep' || s.look === 'drawn' ? pick<'96' | '48'>(s.detail === 48 ? '48' : '96', [['96', 'Finer (96)'], ['48', 'Chunkier (48)']], (v) => { s.detail = v === '48' ? 48 : 96; }) : null,
     ...(s.look !== 'old' ? [h('h3', {}, 'Time of day'), pick<Hour>(s.hour, [['auto', 'As you walk'], ['dawn', 'Dawn'], ['day', 'Day'], ['dusk', 'Dusk'], ['night', 'Night']], (v) => { s.hour = v; }),
       h('h3', {}, 'Weather'), pick<Weather>(s.weather, [['auto', 'Changeable'], ['clear', 'Clear'], ['rain', 'Rain']], (v) => { s.weather = v; })] : [h('p', {}, 'The Atari ST picture, pixel for pixel.')]),
+    ...(s.look === 'deep' ? [h('h3', {}, 'Fights'), pick<Pace>(s.fights ?? 'full', [['full', 'Full show'], ['quick', 'Quick'], ['plain', 'Plain']], (v) => { s.fights = v; }), h('p', {}, 'Striking again before a blow has finished always hurries it along.')] : []),
     h('div', { cls: 'row', style: 'margin-top:14px' }, button('Close', () => { tab = 'map'; draw(); }))];
 }
 function mapPanel(): Kid[] {
@@ -268,28 +279,33 @@ function armourNote(a: number) { const now = game.s.hero.armor; if (a === now) r
 
 // The original's dice make early fights twenty rounds long, so the hero can press on alone.
 let auto = 0; const LOW = 70;
-const pause = () => { clearInterval(auto); auto = 0; draw(); };
+const pause = () => { clearInterval(auto); auto = 0; if (stage) stage.brisk = false; draw(); };
 function press() {
-  const s = game.s, foes = s.fight; clearInterval(auto);
-  const blow = () => { if (s !== game.s || s.fight !== foes || !foes || covered) { pause(); return; } act(() => game.attack(target)); if (!s.fight || s.hero.hp < LOW) pause(); };
-  auto = window.setInterval(blow, 260); blow();
+  const s = game.s, foes = s.fight; clearInterval(auto); if (solid()) show().brisk = true;
+  const next = () => { if (s !== game.s || s.fight !== foes || !foes || covered) { pause(); return; } if (stage?.fight && !stage.ready) return; act(() => game.attack(target)); if (!s.fight || s.hero.hp < LOW) { const brisk = !s.fight; pause(); if (stage) stage.brisk = brisk; } };
+  auto = window.setInterval(next, solid() ? 40 : 260); next();
 }
+const hpOf = (hp: number, i: number) => stage?.foeHp(i, hp) ?? hp;
+/** While the end of a fight plays out. */
+function endPanel(): Kid[] { const o = stage!.outcome; return [h('h2', {}, o === 'won' ? 'Victory!' : o === 'dead' ? 'You fall' : 'You get away'), h('div', { cls: 'stack' }, button('Go on', () => show().hurry(), { cls: 'main', k: 'goon', key: 'Space' }))]; }
+/** Strike now: if the last blow is still playing, run on to the end of it first. */
+function blow(fn: () => void) { if (fading) { stage?.hurry(); return; } if (stage?.fight && stage.fight === game.s.fight && !stage.ready) stage.hurry(); act(fn); }
 function fightPanel(): Kid[] {
-  const s = game.s, f = s.fight!, hero = s.hero, n = R.monsterName(f.monster), o = f.offer;
+  const s = game.s, f = s.fight!, hero = s.hero, n = f.alias ?? R.monsterName(f.monster), o = f.offer;
   if (o) return [h('h2', {}, n), h('p', {}, { hp: `"I can mend you: ${(o as any).amount} hit points for ${o.cost} gold."`, news: `"I know something worth ${o.cost} gold."`, weapon: `"A fine ${R.WEAPONS[(o as any).item]}, ${o.cost} gold."`, armor: `"Good ${R.ARMORS[(o as any).item]}, ${o.cost} gold."` }[o.kind]),
-    h('div', { cls: 'row' }, button('Accept', () => act(() => game.accept()), { cls: 'main', note: `${o.cost} gold`, off: hero.gold < o.cost }), button('Decline', () => act(() => game.decline())))];
-  if (f.stranger) return [h('h2', {}, n), h('p', {}, 'A stranger on the road. They may have something to sell, or they may not like being refused.'), h('div', { cls: 'stack' }, button('Talk', () => act(() => game.talk()), { cls: 'main', key: 'T' }), button('Walk on', () => act(() => game.flee()), { key: 'R' }), button('Attack', () => act(() => game.attack()), { cls: 'warn', key: 'F' }))];
+    h('div', { cls: 'row' }, button('Accept', () => blow(() => game.accept()), { cls: 'main', note: `${o.cost} gold`, off: hero.gold < o.cost }), button('Decline', () => blow(() => game.decline())))];
+  if (f.stranger) return [h('h2', {}, n), h('p', {}, 'A stranger on the road. They may have something to sell, or they may not like being refused.'), h('div', { cls: 'stack' }, button('Talk', () => blow(() => game.talk()), { cls: 'main', key: 'T' }), button('Walk on', () => blow(() => game.flee()), { key: 'R' }), button('Attack', () => blow(() => game.attack()), { cls: 'warn', key: 'F' }))];
   const alive = f.foes.map((q, i) => ({ q, i })).filter(({ q }) => q.hp > 0); if (!alive.some(({ i }) => i === target)) target = alive[0]?.i ?? 0;
   const pct = Math.min(100, Math.round((R.playerHitChance(f.monster, hero) / 102) * 100)), run = Math.round(100 * (1 - ((101 - Math.min(101, hero.agility)) / 102) * 0.5) ** alive.length);
   return [h('h2', {}, alive.length > 1 ? `${alive.length} ${plural(n)}` : n),
     f.frozen ? h('p', {}, `Frozen in time for ${f.frozen} more turns.`) : null,
-    h('div', { cls: 'foes' }, ...alive.map(({ q, i }) => h('button', { cls: 'btn', type: 'button', 'data-k': 'foe' + i, 'aria-pressed': alive.length > 1 ? String(i === target) : null, on: () => { target = i; draw(); } }, `${q.hp} hit points`, h('div', { cls: 'bar' }, h('i', { style: `width:${(100 * q.hp) / q.max}%` }))))),
+    h('div', { cls: 'foes' }, ...alive.map(({ q, i }) => h('button', { cls: 'btn', type: 'button', 'data-k': 'foe' + i, 'aria-pressed': alive.length > 1 ? String(i === target) : null, on: () => { target = i; draw(); } }, `${hpOf(q.hp, i)} hit points`, h('div', { cls: 'bar' }, h('i', { style: `width:${(100 * hpOf(q.hp, i)) / q.max}%` }))))),
     h('div', { cls: 'stack' },
-      button('Attack', () => act(() => game.attack(target)), { cls: 'main', note: `${R.WEAPONS[hero.weapon]}, ${pct}% to hit`, key: 'F' }),
+      button('Attack', () => blow(() => game.attack(target)), { cls: 'main', note: `${R.WEAPONS[hero.weapon]}, ${pct}% to hit`, key: 'F' }),
       button(auto ? 'Stop' : 'Keep attacking', () => (auto ? pause() : press()), { key: 'G', k: 'auto', note: auto ? '' : `stops at ${LOW} hit points`, pressed: auto ? true : undefined }),
-      ...hero.spells.map((c, i) => (c ? button(R.SPELLS[i], () => act(() => game.cast(i, target)), { note: `${c} left`, key: String(i + 1) }) : null)).filter(Boolean) as Node[],
-      Q.holds(s.quest, Q.WAND) && s.quest.wand ? button('Wave the Wand', () => act(() => game.waveWand()), { note: `+200 hit points, ${s.quest.wand} left`, key: 'W', k: 'wand' }) : null,
-      button('Run', () => act(() => game.flee()), { note: `${f.frozen ? 100 : run}% to escape`, key: 'R' })),
+      ...hero.spells.map((c, i) => (c ? button(R.SPELLS[i], () => blow(() => game.cast(i, target)), { note: `${c} left`, key: String(i + 1) }) : null)).filter(Boolean) as Node[],
+      Q.holds(s.quest, Q.WAND) && s.quest.wand ? button('Wave the Wand', () => blow(() => game.waveWand()), { note: `+200 hit points, ${s.quest.wand} left`, key: 'W', k: 'wand' }) : null,
+      button('Run', () => blow(() => game.flee()), { note: `${f.frozen ? 100 : run}% to escape`, key: 'R' })),
     hero.weapons.filter(Boolean).length > 1 ? h('h3', {}, 'Change weapon') : null,
     h('div', { cls: 'row' }, ...hero.weapons.map((c, i) => (c && hero.weapons.filter(Boolean).length > 1 ? button(R.WEAPONS[i], () => act(() => game.equip('weapon', i)), { pressed: hero.weapon === i }) : null)).filter(Boolean) as Node[])];
 }
@@ -468,11 +484,12 @@ function backdrop(now: number, zoom = 1) {
   px = keep; return { ox, oy };
 }
 function render(now: number) {
-  if (fading && (now - fading.t > 750 || !lit())) { fading = null; curtain = now; }
-  const jolt = lit() && !calm ? now - (flash.hero ?? -999) : 999; view.style.transform = jolt < 170 ? `translate(${Math.round(Math.sin(jolt / 14) * 5 * (1 - jolt / 170))}px, ${Math.round(Math.cos(jolt / 11) * 3 * (1 - jolt / 170))}px)` : '';
+  if (stage?.fight && !solid()) stage.end();
+  if (fading && (stage?.fight ? stage.done : now - fading.t > 750 || !lit())) { fading = null; curtain = now; if (stage?.fight) { stage.end(); stage.brisk = false; } if (game.s.over === 'dead') covered = 'dead'; draw(); }
+  const jolt = lit() && !calm && !stage?.fight ? now - (flash.hero ?? -999) : 999; view.style.transform = jolt < 170 ? `translate(${Math.round(Math.sin(jolt / 14) * 5 * (1 - jolt / 170))}px, ${Math.round(Math.cos(jolt / 11) * 3 * (1 - jolt / 170))}px)` : '';
   const s = game.s; pen.imageSmoothingEnabled = false; pen.fillStyle = '#000'; pen.fillRect(0, 0, vw, vh); if (!art.isle.complete || !art.town.complete || !art.hero.complete || !art.castle.complete || !fresh[48].complete || !fresh[96].complete || !players[48].complete || !players[96].complete) return;
   const k = calm ? 1 : Math.min(1, (now - stepAt) / STEP), hx = from.x + (s.x - from.x) * k, hy = from.y + (s.y - from.y) * k, moving = k < 1; if (!moving) { from.x = s.x; from.y = s.y; } cam.x = hx; cam.y = hy;
-  if (s.fight || fading) { battle(now, s.fight ?? fading!.f); veil(now); return; }
+  if (s.fight || fading) { const f = fading?.f ?? s.fight!; if (solid()) spectacle(now, f); else battle(now, f); veil(now); return; }
   const dt = Math.min(200, now - lastFrame); lastFrame = now; vision = !s.town ? 0 : clamp01(vision + (talk?.who === 'mesron' && !fading ? dt / 1200 : -dt / 500)); if (talk && !fading && $('talk').hidden) speech();
   if (deep()) { if (s.town) indoors(now, hx, hy, moving); else outdoors(now, hx, hy, moving); veil(now); return; }
   const glow = lit(), { ox, oy } = glow ? relight(now, 1, moving) : backdrop(now), at = (x: number, y: number) => [x * px + ox, y * px + oy] as const;
@@ -509,19 +526,20 @@ function words(now: number, where: (f: (typeof floats)[number]) => readonly numb
   for (let i = floats.length - 1; i >= 0; i--) { const f = floats[i], q = (now - f.t) / 850; if (q >= 1) { floats.splice(i, 1); continue; } const id = String(f.who ?? `${f.x},${f.y}`), n = (stack[id] = (stack[id] ?? -1) + 1), [x, y] = where(f); const yy = y - n * px * 0.4 - (calm ? 0 : q * px * 0.5); pen.globalAlpha = Math.min(1, 2.4 * (1 - q)); pen.strokeText(f.text, x, yy); pen.fillStyle = f.color; pen.fillText(f.text, x, yy); pen.globalAlpha = 1; }
 }
 function battle(now: number, f: NonNullable<State['fight']>) {
-  const n = f.foes.length, glow = lit(), unit = fineOf(), w3 = deep(), wide = reach3d() * 0.62; if (w3) line3d(now, f, wide); else if (glow) relight(now, 2, false); else backdrop(now, 2);
-  const g = pen.createLinearGradient(0, 0, 0, vh); g.addColorStop(0, w3 ? '#0e050620' : glow ? '#0e050690' : '#0e0506d0'); g.addColorStop(0.55, w3 ? '#0e050600' : glow ? '#0e050630' : '#0e050680'); g.addColorStop(1, glow ? '#0e0506a0' : '#0e0506d8'); pen.fillStyle = g; pen.fillRect(0, 0, vw, vh);
-  const tiled = vw / wide, fit = Math.min(vw / (n > 2 ? 5 : 3.4), vh / (n > 2 ? 3.4 : 2.3)), room = drawn() ? fit : unit * Math.max(1, Math.floor(fit / unit)), big = w3 ? tiled * foe3d(wide, n, f.monster) : drawn() ? Math.round(room * 0.78 * (BULK[f.monster] ?? 1)) : room, hb = w3 ? tiled * hero3d(wide) : drawn() ? Math.round(room * 0.78) : unit * Math.max(1, Math.floor(big * 0.75 / unit)), ground = Math.round(vh * 0.66), l = calm ? 9 : (now - lunge) / 200, reach = l < 1 ? Math.sin(l * Math.PI) * px * 0.7 : 0;
-  const floor3 = w3 ? stage3d(wide) : [0, 0], foot = (dx: number, dz: number) => { const [u, v] = w3!.spot(floor3[0] + 0.5 + dx, floor3[1] + 0.78 + dz); return [u * vw, v * vh] as const; }, me = w3 && foot(-0.34 * wide, 0), hx = me ? me[0] - hb / 2 : Math.round(vw * (n > 2 ? 0.05 : 0.1)) + reach, hy = me ? me[1] - hb : ground - hb, shade = (x: number, w: number, y: number) => { pen.fillStyle = '#0009'; pen.beginPath(); pen.ellipse(x + w / 2, y, w * 0.4, w * 0.09, 0, 0, 7); pen.fill(); };
-  if (glow && !w3) for (const [x, w] of [[hx, hb], [vw * 0.42, vw * 0.5]]) { const r = pen.createRadialGradient(x + w / 2, ground - hb * 0.3, 0, x + w / 2, ground - hb * 0.3, w * 0.95); r.addColorStop(0, '#ffcf8a3a'); r.addColorStop(1, '#ffcf8a00'); pen.fillStyle = r; pen.fillRect(0, 0, vw, vh); }
-  if (!w3) { shade(hx, hb, ground); if (now - (flash.hero ?? -999) < 140 && !glow) pen.filter = 'brightness(2.6)'; heroSprite(hx, hy, hb, 1, false, now, fineOf()); pen.filter = 'none';
-  if (glow && now - (flash.hero ?? -999) < 90) pen.drawImage(white(art.hero, fineOf()), 3 * fineOf(), 0, fineOf(), fineOf(), hx, hy, hb, hb); }
-  const spot = (i: number) => { if (w3) { const [x, y] = foot(...place3d(i, n, wide)); return [x - big / 2, y - big] as const; } const cols = n > 2 ? 3 : n, row = n > 2 && i >= 3 ? 1 : 0, w = vw * (n > 2 ? 0.7 : 0.56); return [Math.round(vw * (n > 2 ? 0.28 : 0.4) + (w / cols) * ((i % 3) + 0.5 + row * 0.5) - big / 2), ground - big - row * big * 0.62 + (n > 3 ? big * 0.2 : 0)] as const; };
+  const n = f.foes.length, glow = lit(), unit = fineOf(); if (glow) relight(now, 2, false); else backdrop(now, 2);
+  const g = pen.createLinearGradient(0, 0, 0, vh); g.addColorStop(0, glow ? '#0e050690' : '#0e0506d0'); g.addColorStop(0.55, glow ? '#0e050630' : '#0e050680'); g.addColorStop(1, glow ? '#0e0506a0' : '#0e0506d8'); pen.fillStyle = g; pen.fillRect(0, 0, vw, vh);
+  const fit = Math.min(vw / (n > 2 ? 5 : 3.4), vh / (n > 2 ? 3.4 : 2.3)), room = drawn() ? fit : unit * Math.max(1, Math.floor(fit / unit)), big = drawn() ? Math.round(room * 0.78 * (BULK[f.monster] ?? 1)) : room, hb = drawn() ? Math.round(room * 0.78) : unit * Math.max(1, Math.floor(big * 0.75 / unit)), ground = Math.round(vh * 0.66), l = calm ? 9 : (now - lunge) / 200, reach = l < 1 ? Math.sin(l * Math.PI) * px * 0.7 : 0;
+  const hx = Math.round(vw * (n > 2 ? 0.05 : 0.1)) + reach, hy = ground - hb, shade = (x: number, w: number, y: number) => { pen.fillStyle = '#0009'; pen.beginPath(); pen.ellipse(x + w / 2, y, w * 0.4, w * 0.09, 0, 0, 7); pen.fill(); };
+  if (glow) for (const [x, w] of [[hx, hb], [vw * 0.42, vw * 0.5]]) { const r = pen.createRadialGradient(x + w / 2, ground - hb * 0.3, 0, x + w / 2, ground - hb * 0.3, w * 0.95); r.addColorStop(0, '#ffcf8a3a'); r.addColorStop(1, '#ffcf8a00'); pen.fillStyle = r; pen.fillRect(0, 0, vw, vh); }
+  shade(hx, hb, ground); if (now - (flash.hero ?? -999) < 140 && !glow) pen.filter = 'brightness(2.6)'; heroSprite(hx, hy, hb, 1, false, now, fineOf()); pen.filter = 'none';
+  if (glow && now - (flash.hero ?? -999) < 90) pen.drawImage(white(art.hero, fineOf()), 3 * fineOf(), 0, fineOf(), fineOf(), hx, hy, hb, hb);
+  const g2 = guise(f), wide = big * (g2?.over ?? 1), foePic = (hot: boolean, i: number, x: number, y: number) => { const t = f.frozen || calm ? 0 : ((now / 420 + i * 0.4) | 0) % 2; if (g2) tileOf(hot ? castSheet(fineOf() as 48 | 96, true) : g2.img, g2.t[t], x + big / 2 - wide / 2, y + big - wide, wide, fineOf()); else tileOf(hot ? white(art.isle, fineOf()) : sheet(art.isle, fineOf()), f.monster * 2 + 1 + t, x, y, big, fineOf()); };
+  const spot = (i: number) => { const cols = n > 2 ? 3 : n, row = n > 2 && i >= 3 ? 1 : 0, w = vw * (n > 2 ? 0.7 : 0.56); return [Math.round(vw * (n > 2 ? 0.28 : 0.4) + (w / cols) * ((i % 3) + 0.5 + row * 0.5) - big / 2), ground - big - row * big * 0.62 + (n > 3 ? big * 0.2 : 0)] as const; };
   stand = { big, hb, hx, hy, spot, monster: f.monster };
   for (const i of f.foes.map((_, i) => i).reverse()) {
-    const q = f.foes[i]; if (q.hp <= 0) continue; const [x, y] = spot(i), t = f.monster * 2 + 1 + (f.frozen || calm ? 0 : ((now / 420 + i * 0.4) | 0) % 2); if (!w3) shade(x, big, y + big);
-    if (glow && !w3 && now - (flash[i] ?? -999) < 90) { tileOf(white(art.isle, fineOf()), t, x + big * 0.05, y, big, fineOf()); continue; }
-    if (!w3) { if (now - (flash[i] ?? -999) < 130) pen.filter = 'brightness(3)'; else if (f.frozen) pen.filter = 'saturate(.2) brightness(1.3)'; tileOf(sheet(art.isle, fineOf()), t, x, y, big, fineOf()); pen.filter = 'none'; }
+    const q = f.foes[i]; if (q.hp <= 0) continue; const [x, y] = spot(i); shade(x, big, y + big);
+    if (glow && now - (flash[i] ?? -999) < 90) { foePic(true, i, x + big * 0.05, y); continue; }
+    if (now - (flash[i] ?? -999) < 130) pen.filter = 'brightness(3)'; else if (f.frozen) pen.filter = 'saturate(.2) brightness(1.3)'; foePic(false, i, x, y); pen.filter = 'none';
     if (!f.stranger) { const w = big * 0.7, bx = x + big * 0.15, by = y - px * 0.18; pen.fillStyle = '#000b'; pen.fillRect(bx, by, w, px * 0.12); pen.fillStyle = '#ff7a5c'; pen.fillRect(bx, by, (w * q.hp) / q.max, px * 0.12); }
     if (n > 1 && i === target) { pen.fillStyle = '#edb84f'; const cx = x + big / 2, cy = y - px * 0.35; pen.beginPath(); pen.moveTo(cx - px * 0.16, cy - px * 0.2); pen.lineTo(cx + px * 0.16, cy - px * 0.2); pen.lineTo(cx, cy); pen.fill(); }
   }
@@ -598,7 +616,7 @@ function relight(now: number, zoom: number, moving: boolean) {
 const hidden = () => { const a = $('talk').getBoundingClientRect(), b = view.getBoundingClientRect(); return a.height ? Math.max(0, Math.min(0.3, (b.bottom - a.top) / 2 / Math.max(1, b.height))) : 0; };
 const reach3d = () => Math.max(8.5, Math.min(15, (vw / vh) * 10.5));
 /** The solid world, drawn to the page. In a fight the camera drops low and the figures step out of it. */
-function diorama(now: number, fight: boolean, moving: boolean, extra: Figure3D[] = [], [mx, my] = [cam.x, cam.y], hear = 0) {
+function diorama(now: number, fight: boolean, moving: boolean, extra: Figure3D[] = [], [mx, my] = [cam.x, cam.y], hear = 0, mood?: Mood) {
   const s = game.s, w = land3d!, figures: Figure3D[] = [...extra], hot = now - (flash.hero ?? -999) < 90, isle = sheet(art.isle, fineOf()) as HTMLCanvasElement, walk = moving ? (stepNo % 2) * 2 + (((now - stepAt) / (STEP / 2)) | 0) % 2 : 0;
   if (!fight && !s.town) s.parked.forEach((p, i) => { if (p) figures.push({ img: isle, t: RIDE[i].side[0], x: p.x, y: p.y }); });
   if (!fight) {
@@ -606,19 +624,29 @@ function diorama(now: number, fight: boolean, moving: boolean, extra: Figure3D[]
     else figures.push({ img: hot ? white(art.hero, fineOf()) : sheet(art.hero, fineOf()) as HTMLCanvasElement, t: s.dir === 2 ? 8 + (moving ? walk : 1) : s.dir === 0 ? 13 + (moving ? walk : 1) : moving ? walk : 3, x: cam.x, y: cam.y, flip: s.dir === 3 });
   }
   const across = reach3d(); pen.imageSmoothingEnabled = true;
-  pen.drawImage(w.draw({ x: mx, y: my, w: vw, h: vh, across: fight ? across * 0.62 : inCastle() ? across * (0.92 + hear * 0.16) : across, lift: hear && hear * hidden() - (hear * (vw < vh * 1.1 ? 0.07 : 0)), pitch: fight ? 0.42 : s.town ? (inCastle() ? 0.96 : 0.84) : 0.68, town: s.town && !fight && townPlan() ? { plan: townPlan()!, art: () => ({ stuff: once('stufftown', () => readStuff(art.town, true)), big: once('flat', () => triple(art.town)) }) } : null, rooms: s.town && inCastle() && !fight ? { grid: game.townDef!.map, doors: game.townDef!.doors!, open: s.town.open ?? [], chests: s.quest.chests, orb: !Q.holds(s.quest, Q.ORB), vision, mage: actor('mesron', 'arms') ?? { img: sheet(art.town, fineOf()) as HTMLCanvasElement, t: 82 } } : null, clearing: fight ? 3.6 : 0, air: climate.now(calm), time: calm ? 40 : now / 1000, figures, hurry: now - curtain < 60 || !w.ready, moving }), 0, 0, vw, vh); pen.imageSmoothingEnabled = false;
+  pen.drawImage(w.draw({ x: mx, y: my, w: vw, h: vh, across: fight ? across * 0.62 : inCastle() ? across * (0.92 + hear * 0.16) : across, lift: hear && hear * hidden() - (hear * (vw < vh * 1.1 ? 0.07 : 0)), pitch: fight ? 0.42 : s.town ? (inCastle() ? 0.96 : 0.84) : 0.68, town: s.town && !fight && townPlan() ? { plan: townPlan()!, art: () => ({ stuff: once('stufftown', () => readStuff(art.town, true)), big: once('flat', () => triple(art.town)) }) } : null, rooms: s.town && inCastle() && !fight ? { grid: game.townDef!.map, doors: game.townDef!.doors!, open: s.town.open ?? [], chests: s.quest.chests, orb: !Q.holds(s.quest, Q.ORB), vision, mage: actor('mesron', 'arms') ?? { img: sheet(art.town, fineOf()) as HTMLCanvasElement, t: 82 } } : null, clearing: fight ? 3.6 : 0, air: climate.now(calm), time: calm ? 40 : now / 1000, figures, hurry: now - curtain < 60 || !w.ready, moving, mood }), 0, 0, vw, vh); pen.imageSmoothingEnabled = false;
 }
 const hero3d = (wide: number) => Math.min(wide * 0.21, (wide * vh) / vw * 0.25), foe3d = (wide: number, n: number, kind: number) => Math.min(hero3d(wide) * (BULK[kind] ?? 1), wide * (n > 2 ? 0.25 : 0.32));
 /** Where each foe stands, in tiles from the middle of the clearing: a front row of up to three, then a second behind. */
 function place3d(i: number, n: number, wide: number): [number, number] { const row = i >= 3 ? 1 : 0, cols = Math.min(3, n); return [wide * (n === 1 ? 0.2 : n === 2 ? 0.02 + i * 0.3 : -0.09 + (i % 3) * (0.42 / (cols - 1)) + row * 0.1), row ? -1.5 : (i % 2) * 0.35 - 0.1]; }
-/** Hero and foes lined up on the ground for a fight. */
-const stage3d = (wide: number) => land3d!.stage(game.s.x, game.s.y, wide, game.s.riding === 2);
-function line3d(now: number, f: NonNullable<State['fight']>, wide: number) {
-  const [sx, sy] = stage3d(wide), n = f.foes.length, isle = sheet(art.isle, fineOf()) as HTMLCanvasElement, l = calm ? 9 : (now - lunge) / 200, dash = l < 1 ? Math.sin(l * Math.PI) * 0.7 : 0, all: Figure3D[] = [];
-  f.foes.forEach((q, i) => { if (q.hp <= 0) return; const [dx, dz] = place3d(i, n, wide); all.push({ img: glowing(i, now) ? white(art.isle, fineOf()) : isle, t: f.monster * 2 + 1 + (f.frozen || calm ? 0 : ((now / 420 + i * 0.4) | 0) % 2), x: sx + dx, y: sy + dz, size: foe3d(wide, n, f.monster), high: f.monster === 19 || f.monster === 28 ? 0.12 + (calm ? 0 : Math.sin(now / 300 + i * 2) * 0.05) : 0, front: true }); });
-  all.push({ img: now - (flash.hero ?? -999) < 90 ? white(art.hero, fineOf()) : sheet(art.hero, fineOf()) as HTMLCanvasElement, t: 3, x: sx - 0.34 * wide + dash, y: sy, size: hero3d(wide), front: true }); all.sort((a, b) => a.y - b.y); diorama(now, true, false, all, [sx, sy]);
+/** The level ground a 3D fight is staged on. In a town, or where the story says so, it has a place of its own. */
+/** A foe drawn from the cast sheet instead of among the 32: its two poses, its height beside the hero, and how much bigger its square is than the figure in it. */
+function guise(f: NonNullable<State['fight']>) {
+  const own = f.boss?.figure, key = (typeof own === 'string' ? own : f.cast) as Beast | undefined, a = key && actor(key); if (!a) return null; const b = actor(key, 'strike')!, c = fineOf();
+  let k = shares.get(key + c); if (!k) { const d = a.img.getContext('2d')!.getImageData((a.t % 16) * c, (a.t >> 4) * c, c, c).data; let top = 0; while (top < c * c && d[top * 4 + 3] < 128) top++; k = Math.max(0.2, 1 - Math.floor(top / c) / c); shares.set(key + c, k); }
+  return { img: a.img, t: [a.t, b.t === a.t ? actor(key, 'cast')!.t : b.t] as [number, number], over: 1 / k, high: a.size * k };
 }
-const glowing = (i: number, now: number) => now - (flash[i] ?? -999) < 90;
+const shares = new Map<string, number>();
+function layout(f: NonNullable<State['fight']>): Layout {
+  const w = solid()!, wide = reach3d() * 0.62, n = f.foes.length, set = f.set ?? (game.s.town ? (inCastle() ? 'throne' : 'dungeon') : undefined), [sx, sy] = set ? [0, 0] : w.stage(game.s.x, game.s.y, wide, game.s.riding === 2);
+  const g = guise(f), foe = g ? Math.min(hero3d(wide) * g.high, wide * (n > 2 ? 0.25 : 0.32)) : foe3d(wide, n, f.monster); return { sx, sy, wide, set, guise: g, hero: hero3d(wide), foe, place: (i) => place3d(i, n, wide), floor: (x, z) => w.floor(x, z), aim: (x, y, z) => w.aim(x, y, z), heroSheet: sheet(art.hero, fineOf()), sheet: (k) => sheet(art[k], fineOf()), tall: vh / vw };
+}
+let arms: HTMLCanvasElement | null = null;
+/** One picture of a fight in the solid world; src/spectacle.ts decides what everyone is doing. */
+function spectacle(now: number, f: NonNullable<State['fight']>) {
+  const p = show(), lay = layout(f); if (p.fight !== f) p.begin(f, game.s.hero.weapon, lay); p.target = target; const was = p.busy, { figures, mood } = p.frame(now, lay, (arms ??= weaponSheet()), game.s.hero.weapon);
+  diorama(now, true, p.busy, figures, [lay.sx, lay.sy], 0, mood); p.overlay(pen, vw, vh, px, devicePixelRatio || 1); if (stale || (was && !p.busy)) { stale = true; draw(); stale = false; }
+}
 function outdoors(now: number, hx: number, hy: number, moving: boolean) {
   diorama(now, false, moving); const w = land3d!, at = (x: number, y: number, up = 0) => { const [u, v] = w.spot(x, y, up); return [u * vw, v * vh] as const; };
   if (path.length) { const [x, y] = path[path.length - 1]; pen.strokeStyle = '#fffa'; pen.lineWidth = Math.max(2, px / 24); pen.beginPath(); for (const [i, j] of [[0.14, 0.14], [0.86, 0.14], [0.86, 0.86], [0.14, 0.86]]) pen.lineTo(...at(x + i, y + j, 0.03)); pen.closePath(); pen.stroke(); }
@@ -739,9 +767,10 @@ function smoulder(now: number) {
 // ---- input ---------------------------------------------------------------------------------
 view.addEventListener('pointerdown', (e) => {
   view.focus(); if (!started || covered) return; if (talk) { hearOn(); return; } const s = game.s;
-  if (fading) return;
-  if (s.fight) { if (!s.fight.stranger && !s.fight.offer) act(() => game.attack(target)); return; }
-  const r = view.getBoundingClientRect(), k = vw / r.width, solid = deep() && (s.town ? touched : (a: number, b: number) => deep()!.pick(a, b))((e.clientX - r.left) / r.width, (e.clientY - r.top) / r.height), x = Math.floor(solid ? solid[0] : ((e.clientX - r.left) * k - (vw / 2 - px / 2 - cam.x * px)) / px), y = Math.floor(solid ? solid[1] : ((e.clientY - r.top) * k - (vh / 2 - px / 2 - lift - cam.y * px)) / px);
+  if (fading) { stage?.hurry(); return; }
+  const r = view.getBoundingClientRect();
+  if (s.fight) { if (!s.fight.stranger && !s.fight.offer) { const i = stage?.fight === s.fight ? stage.touch((e.clientX - r.left) / r.width, (e.clientY - r.top) / r.height) : -1; if (i >= 0) target = i; blow(() => game.attack(target)); } return; }
+  const k = vw / r.width, solid = deep() && (s.town ? touched : (a: number, b: number) => deep()!.pick(a, b))((e.clientX - r.left) / r.width, (e.clientY - r.top) / r.height), x = Math.floor(solid ? solid[0] : ((e.clientX - r.left) * k - (vw / 2 - px / 2 - cam.x * px)) / px), y = Math.floor(solid ? solid[1] : ((e.clientY - r.top) * k - (vh / 2 - px / 2 - lift - cam.y * px)) / px);
   pending = null; held = -1; if (x === s.x && y === s.y) { stop(); return; }
   if (s.town) {
     const m = game.townDef!.map;
@@ -760,12 +789,13 @@ addEventListener('keydown', (e) => {
   if (e.ctrlKey || e.metaKey || e.altKey || !started) return; const k = e.key.length === 1 ? e.key.toLowerCase() : e.key, s = game.s;
   if (talk) { if (k === ' ' || k === 'Enter' || k === 'Escape') { e.preventDefault(); if (!e.repeat) hearOn(); } return; }
   if (covered) { if (k === 'Escape' && covered === 'notes') { covered = null; draw(); } return; }
+  if (fading) { stage?.hurry(); if (k === ' ') e.preventDefault(); if (stage?.fight) return; }
   const onButton = (document.activeElement as HTMLElement | null)?.tagName === 'BUTTON';
   if (k in KEYS) { e.preventDefault(); if (s.fight) return; held = KEYS[k]; path = []; after = null; pending = null; return; }
   if ((k === ' ' || k === 'Enter') && onButton) return;
   if (s.fight) {
     const f = s.fight; if (f.offer) return;
-    if (k === 'f') act(() => game.attack(target)); else if (k === 'g' && !f.stranger) (auto ? pause() : press()); else if (k === 'r') act(() => game.flee()); else if (k === 't') act(() => game.talk()); else if (k === 'w' && !f.stranger) act(() => game.waveWand()); else if ('1234'.includes(k) && !f.stranger) act(() => game.cast(+k - 1, target)); else return; e.preventDefault(); return;
+    if (k === 'f') blow(() => game.attack(target)); else if (k === 'g' && !f.stranger) (auto ? pause() : press()); else if (k === 'r') blow(() => game.flee()); else if (k === 't') blow(() => game.talk()); else if (k === 'w' && !f.stranger) blow(() => game.waveWand()); else if ('1234'.includes(k) && !f.stranger) blow(() => game.cast(+k - 1, target)); else return; e.preventDefault(); return;
   }
   if (k === 'f' && s.town) strike(); else if (k === 'l' && game.shop) loot(); else if (k === 'o' && game.ahead) reach(); else if (k === ' ') act(() => game.wait()); else if (k === 'i') { tab = tab === 'satchel' ? 'map' : 'satchel'; draw(); } else if (k === 'v') { tab = tab === 'look' ? 'map' : 'look'; draw(); } else if (k === 'e') act(() => game.dismount()); else if (k === '?') { covered = 'notes'; draw(); } else if ('1234'.includes(k) && s.town) act(() => game.cast(+k - 1)); else return;
   e.preventDefault();

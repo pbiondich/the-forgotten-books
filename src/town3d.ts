@@ -5,7 +5,8 @@
 //
 // To reuse it for another set of tiles, pass a `look` that says what each tile is, and a style.
 import * as T from 'three';
-import { A, DIRT, FLOOR, Field, GRASS, ROCK, SAND, SPAN, Slab, clamp, grass, hash, hex, noise, pick, ramp, scatter, type RGB } from './redraw.ts';
+import { A, DIRT, FLOOR, Field, GRASS, ROCK, SAND, SPAN, Slab, clamp, hash, hex, noise, pick, ramp, scatter, turf, type RGB } from './redraw.ts';
+import { Slowly, pieces } from './slowly.ts';
 import { NOISE, brick, finish, loop, step, swatch, type Ink, type V } from './mason.ts';
 import { FLAME_F, FLAME_V, GLOW, Works, type GlowUniforms } from './keep3d.ts';
 import { inside, type Grid, type Shop } from './world.ts';
@@ -79,9 +80,10 @@ function signboards(): T.Texture { const c = document.createElement('canvas'); c
 /** Nothing ever changes height. Where a house or a roof stands between the camera and the hero, a round window opens in it. */
 export const PEEK = `uniform float peek, fade; ${NOISE} void part(vec3 at) { if (fade > 0. && hash2(floor(at.xz * 14.) + floor(at.y * 14.) * 3.) < fade * 1.05) discard; if (peek > 0.) { vec3 h = hero + vec3(0., .55, .1), d = h - cameraPosition; float l = length(d), t = dot(at - cameraPosition, d) / l; float off = length(at - cameraPosition - d / l * t); if (t < l - .3 && off + (hash2(floor(gl_FragCoord.xy / 2.)) - .5) * .5 < peek) discard; } }`;
 
+interface Piece { group: T.Group; skin: T.Texture; free: () => void }
 export class Town3D {
   readonly group = new T.Group(); /** Where the light of its lamps falls. */ private lamp!: T.DataTexture; private lampSize = new T.Vector2();
-  private hero = { value: new T.Vector3() }; private houses: House[] = []; private mats: T.Material[] = []; private chunks = new Map<string, { group: T.Group; free: () => void }>(); private lay!: Int16Array; private water: Field | null = null; private dirt: Field | null = null; private ink!: (t: number, x: number, y: number) => RGB;
+  private hero = { value: new T.Vector3() }; private houses: House[] = []; private mats: T.Material[] = []; private chunks = new Map<string, Piece>(); private digging = new Slowly<Piece>(); private lay!: Int16Array; private water: Field | null = null; private dirt: Field | null = null; private ink!: (t: number, x: number, y: number) => RGB;
   private dusk = { value: 0 }; private indoor = { value: 0 }; private seaU: Record<string, T.IUniform> | null = null; private last = 0; ready = 0; /** How far under a roof the hero is, 0 to 1. */ under = 0; readonly lamps: { x: number; z: number }[] = []; /** Beasts standing in the fenced pens: 0 to 2 for which kind. */ readonly herd: { x: number; z: number; k: number; r: number }[] = []; /** Bones lying about. */ readonly bones: { x: number; z: number }[] = []; private pens: { x: number; z: number; r: number; k: number; wet: boolean }[] = []; private g: Grid;
 
   constructor(readonly plan: Plan, art: TownArt, private glow: GlowUniforms, trees: (fill: (add: (x: number, z: number, y: number, size: number, k: number) => void) => void) => T.Mesh, sea: { vertexShader: string; fragmentShader: string }) {
@@ -346,9 +348,10 @@ export class Town3D {
   private wet(x: number, z: number, f = this.water) { return f ? (f.get(((x + PAD) * 8 - 0.5) * 3 + 1, ((z + PAD) * 8 - 0.5) * 3 + 1) + (noise(x * 7, z * 7, 89) - 0.5) * 0.5) / 8 : -9; }
   private path(x: number, z: number) { const f = this.dirt; return f ? (f.get(((x + PAD) * 8 - 0.5) * 3 + 1, ((z + PAD) * 8 - 0.5) * 3 + 1) + (noise(x * 6, z * 6, 90) - 0.5) * 1.2) / 8 : -9; }
   private under_(x: number, z: number): number { const g = this.g; if (x < 0 || z < 0 || x >= g.w || z >= g.h) { const a = this.lay[clamp(Math.floor(z * 2), 0, g.h * 2 - 1) * g.w * 2 + clamp(Math.floor(x * 2), 0, g.w * 2 - 1)]; return a === 999 ? a : -1; } return this.lay[Math.floor(z * 2) * g.w * 2 + Math.floor(x * 2)]; }
-  private paint(s: Slab) {
+  /** Some rows of dots of the ground. */
+  private rows(s: Slab, from: number, to: number) {
     const g = this.g, side = SPAN * A, ruin = this.plan.style.ruined ?? 0, ROAD = ramp(...this.plan.style.road), WOOD = ramp('4b2f1d', '66422a', '825737', '9c6d47'), far = -99; let last = [far, far, 0, 0] as [number, number, number, number];
-    for (let y = s.y0; y < s.y0 + side; y++) for (let x = s.x0; x < s.x0 + side; x++) {
+    for (let y = from; y < to; y++) for (let x = s.x0; x < s.x0 + side; x++) {
       const X = (x + 0.5) / A, Z = (y + 0.5) / A, cx = Math.floor(X), cz = Math.floor(Z); if (last[0] !== cx || last[1] !== cz) { const on = inside(g, cx, cz), t = on ? g.cells[cz * g.w + cx] : -1; last = [cx, cz, t, on && this.plan.look(t) === 'sign' ? 1 : 0]; }
       if (last[3] && !(ruin && hash(x >> 2, y >> 2, 430) < ruin * 0.4)) { const c = this.ink(last[2], x - cx * A, y - cz * A), gold = c[0] > 200 && c[1] > 120, black = c[0] < 60; s.put(x, y, gold ? (c[1] > 170 ? hex('f6cf63') : hex('d79a2e')) : black ? hex('2e1c12') : pick(WOOD, clamp(0.55 + (noise(x / 19, y / 2.2, 88) - 0.5) * 0.9 + (c[0] > 160 ? 0.12 : -0.12)), x, y, 0.3)); continue; }
       let t = this.under_(X, Z); if (t === 999 || t === -1) { const q = this.under_(X + (noise(x / 5, y / 5, 431) - 0.5) * 0.22, Z + (noise(x / 5, y / 5, 432) - 0.5) * 0.22); if (q === 999 || q === -1) t = q; } if (ruin && t >= 0 && noise(x / 26, y / 22, 433) + (noise(x / 6, y / 6, 434) - 0.5) * 0.4 < ruin * 0.55) t = -1;
@@ -356,36 +359,39 @@ export class Town3D {
       else if (t >= 0) {
         const [r, line] = ruin ? this.ashen(t) : FLOOR[t] ?? FLOOR[90], wood = t === 90, bar = Math.floor(y / 8), fx = x % 24, fy = y % 24, off = x + (bar % 3) * 16, seam = wood ? y % 8 === 0 || off % 48 === 0 : fx === 0 || fy === 0, gem = !wood && Math.abs(fx - 12) + Math.abs(fy - 12) < 5, alt = wood ? hash(Math.floor(off / 48), bar, 83) : ((Math.floor(x / 24) + Math.floor(y / 24)) & 1) * 0.55 + hash(Math.floor(x / 24), Math.floor(y / 24), 84) * 0.3; s.put(x, y, seam ? line : gem ? pick(r, 0.92, x, y, 0.1) : pick(r, clamp(0.08 + alt + (noise(x / 9, y / (wood ? 1.5 : 9), 85) - 0.5) * 0.4), x, y, 0.25));
       } else {
-        const w = this.water ? this.wet(X, Z) * 16 : -99, e = this.dirt ? this.path(X, Z) * 16 : -99; if (w > -0.6) s.put(x, y, pick(SAND, clamp(0.34 - w / 26 + (noise(x / 9, y / 7, 53) - 0.5) * 0.4), x, y)); else if (w > -2.6) s.put(x, y, pick(SAND, clamp(0.55 - w / 9 + (noise(x / 5, y / 4, 53) - 0.5) * 0.4), x, y)); else if (e > 0) { if (hash(x >> 1, y >> 1, 436) > 0.994) s.put(x, y, ROCK[3]); else s.put(x, y, pick(DIRT, clamp(0.5 + (noise(x / 13, y / 11, 91) - 0.5) * 0.8 + (noise(x / 3, y / 3, 92) - 0.5) * 0.35 - (e < 1.2 ? 0.2 : 0)), x, y)); } else grass(s, x, y);
+        const w = this.water ? this.wet(X, Z) * 16 : -99, e = this.dirt ? this.path(X, Z) * 16 : -99; if (w > -0.6) s.put(x, y, pick(SAND, clamp(0.34 - w / 26 + (noise(x / 9, y / 7, 53) - 0.5) * 0.4), x, y)); else if (w > -2.6) s.put(x, y, pick(SAND, clamp(0.55 - w / 9 + (noise(x / 5, y / 4, 53) - 0.5) * 0.4), x, y)); else if (e > 0) { if (hash(x >> 1, y >> 1, 436) > 0.994) s.put(x, y, ROCK[3]); else s.put(x, y, pick(DIRT, clamp(0.5 + (noise(x / 13, y / 11, 91) - 0.5) * 0.8 + (noise(x / 3, y / 3, 92) - 0.5) * 0.35 - (e < 1.2 ? 0.2 : 0)), x, y)); } else s.put(x, y, turf(x, y));
       }
     }
+  }
+  private strew(s: Slab) {
     const lawn = (x: number, y: number) => this.under_(x / A, y / A) === -1 && (!this.water || this.wet(x / A, y / A) < -0.3) && (!this.dirt || this.path(x / A, y / A) < -0.1); scatter(s, (x, y) => lawn(x, y) && lawn(x + 3, y + 3) && lawn(x - 3, y - 3) && this.plan.look(this.at(x / A, y / A)) !== 'sign');
   }
   private ashes = new Map<number, (typeof FLOOR)[number]>();
   /** A floor's colours under soot. */
   private ashen(t: number) { let q = this.ashes.get(t); if (!q) { const dim = (c: RGB): RGB => { const l = c[0] * 0.3 + c[1] * 0.59 + c[2] * 0.11; return c.map((v) => (l + (v - l) * 0.45) * 0.66) as unknown as RGB; }, [r, line] = FLOOR[t] ?? FLOOR[90]; this.ashes.set(t, (q = [r.map(dim), dim(line)] as unknown as (typeof FLOOR)[number])); } return q; }
   /** Turn the painted grass to another colour, keeping its light and shade. */
-  private turf(s: Slab) {
+  private dye(s: Slab) {
     const T1 = this.plan.style.turf; if (!T1) return; const to = ramp(...T1), c = s.col, n = to.length - 1;
     for (let i = 0; i < c.length; i += 4) { const g = c[i + 1]; if (g <= c[i] + 6 || g <= c[i + 2] + 6) continue; const l = clamp((g - 70) / 125) * n, k = Math.min(n - 1, Math.floor(l)), f = l - k, a = to[k], b = to[k + 1]; for (let q = 0; q < 3; q++) c[i + q] = a[q] + (b[q] - a[q]) * f; }
   }
   private at(x: number, z: number) { const g = this.g; return inside(g, Math.floor(x), Math.floor(z)) ? g.cells[Math.floor(z) * g.w + Math.floor(x)] : g.out; }
-  private chunk(i: number, j: number) {
-    const s = new Slab(i, j), side = SPAN * A; this.paint(s); this.turf(s); const c = document.createElement('canvas'); c.width = c.height = side; c.getContext('2d')!.putImageData(new ImageData(s.col as Uint8ClampedArray<ArrayBuffer>, side, side), 0, 0); const tex = finish(new T.CanvasTexture(c), false), mat = new T.MeshLambertMaterial({ map: tex });
+  private *chunk(i: number, j: number): Generator<void, Piece> {
+    const s = new Slab(i, j), side = SPAN * A; for (let y = s.y0; y < s.y0 + side; y += 12) { this.rows(s, y, y + 12); yield; } this.strew(s); this.dye(s); yield; const c = document.createElement('canvas'); c.width = c.height = side; c.getContext('2d')!.putImageData(new ImageData(s.col as Uint8ClampedArray<ArrayBuffer>, side, side), 0, 0); const tex = finish(new T.CanvasTexture(c), false), mat = new T.MeshLambertMaterial({ map: tex });
     mat.onBeforeCompile = (p) => { Object.assign(p.uniforms, this.glow); p.vertexShader = p.vertexShader.replace('#include <common>', '#include <common>\nvarying vec3 vAt;').replace('#include <begin_vertex>', '#include <begin_vertex>\nvAt = position;'); p.fragmentShader = p.fragmentShader.replace('#include <common>', `#include <common>\nvarying vec3 vAt; ${GLOW}`).replace('#include <emissivemap_fragment>', '#include <emissivemap_fragment>\n{ vec4 lamp = glowAt(vAt.xz); diffuseColor.rgb *= lamp.a; totalEmissiveRadiance += diffuseColor.rgb * lamp.rgb * indoors; }'); }; mat.customProgramCacheKey = () => 'townfloor';
     let wet = false; if (this.water) for (let b = 0; b <= SPAN * 2 && !wet; b++) for (let a = 0; a <= SPAN * 2; a++) if (this.wet(i * SPAN + a / 2, j * SPAN + b / 2) > -0.7) { wet = true; break; }
     const n = wet ? SPAN * 6 : 1, geo = new T.PlaneGeometry(SPAN, SPAN, n, n).rotateX(-Math.PI / 2).translate((i + 0.5) * SPAN, 0, (j + 0.5) * SPAN); if (wet) { const p = geo.attributes.position; for (let k = 0; k < p.count; k++) { const d = this.wet(p.getX(k), p.getZ(k)), t = clamp((d + 0.1) / 0.55); p.setY(k, -0.62 * t * t * (3 - 2 * t)); } geo.computeVertexNormals(); }
-    const mesh = new T.Mesh(geo, mat), group = new T.Group(); mesh.receiveShadow = true; group.add(mesh); return { group, free: () => { geo.dispose(); tex.dispose(); mat.dispose(); } };
+    const mesh = new T.Mesh(geo, mat), group = new T.Group(); mesh.receiveShadow = true; group.add(mesh); return { group, skin: tex, free: () => { geo.dispose(); tex.dispose(); mat.dispose(); } };
   }
   /** A plain sheet in the colour of the grass, seen only where the real ground is still to be laid. */
   private sheet: T.Mesh | null = null;
   private plain() { if (this.sheet) return this.sheet; const m = new T.MeshLambertMaterial({ color: parseInt(this.plan.style.turf?.[2] ?? '588936', 16) }); this.mats.push(m); this.sheet = new T.Mesh(new T.PlaneGeometry(this.g.w + 60, this.g.h + 60).rotateX(-Math.PI / 2), m); this.sheet.position.set(this.g.w / 2, -0.4, this.g.h / 2); this.sheet.receiveShadow = true; this.group.add(this.sheet); return this.sheet; }
-  /** Lay the ground that is in view, nearest first, a little in each picture. */
-  stock(x: number, z: number, wide: number, north: number, south: number, cam: { x: number; z: number; near: number }, until: number): boolean {
+  /** Lay the ground that is in view, nearest first, and after that what lies just beyond it: a little in each picture. */
+  stock(x: number, z: number, wide: number, north: number, south: number, cam: { x: number; z: number; near: number }, until: number, load: (t: T.Texture) => void): boolean {
     // when the camera is away from the hero, everything between the two is laid as well, so that it never flies over bare ground
-    const k = Math.max(1, cam.near), x0 = Math.min(x - wide, x + cam.x - wide * k), x1 = Math.max(x + wide, x + cam.x + wide * k), z0 = Math.min(z - north, z + cam.z - north * k), z1 = Math.max(z + south, z + cam.z + south * k); x += cam.x; z += cam.z;
-    const todo: [number, number][] = [], g = this.g; let made = false; for (let j = Math.floor(z0 / SPAN); j * SPAN < z1; j++) for (let i = Math.floor(x0 / SPAN); i * SPAN < x1; i++) if (i * SPAN < g.w + 14 && j * SPAN < g.h + 14 && i >= -3 && j >= -4) todo.push([i, j]); const off = ([i, j]: [number, number]) => Math.hypot((i + 0.5) * SPAN - x, (j + 0.5) * SPAN - z); todo.sort((a, b) => off(a) - off(b)); for (const c of this.chunks.values()) c.group.visible = false; let n = 0;
-    for (const [i, j] of todo) { const k = `${i},${j}`; let c = this.chunks.get(k); if (!c) { if (performance.now() > until) continue; c = this.chunk(i, j); this.chunks.set(k, c); this.group.add(c.group); made = true; } c.group.visible = true; n++; } this.ready = todo.length ? n / todo.length : 1; this.plain().visible = this.ready < 1; return made;
+    const g = this.g, soon = performance.now() + 6, k = Math.max(1, cam.near), x0 = Math.min(x - wide, x + cam.x - wide * k), x1 = Math.max(x + wide, x + cam.x + wide * k), z0 = Math.min(z - north, z + cam.z - north * k), z1 = Math.max(z + south, z + cam.z + south * k), on = (i: number, j: number) => i * SPAN < g.w + 14 && j * SPAN < g.h + 14 && i >= -3 && j >= -4; x += cam.x; z += cam.z; let made = false, n = 0;
+    const lay = (k: string, by: number) => { let c = this.chunks.get(k); if (!c && performance.now() < by) { const [i, j] = k.split(',').map(Number), q = this.digging.make(k, () => this.chunk(i, j), by); if (q) { this.chunks.set(k, (c = q)); this.group.add(q.group); q.group.visible = false; } } return c; };
+    const seen = pieces(SPAN, z0, z1, () => [x0, x1], x, z, on); for (const c of this.chunks.values()) c.group.visible = false; for (const k of seen) { const had = this.chunks.has(k), c = lay(k, until); if (c) { c.group.visible = true; n++; if (!had) made = true; } } this.ready = seen.length ? n / seen.length : 1; this.plain().visible = this.ready < 1;
+    if (this.ready === 1) for (const k of pieces(SPAN, z0 - SPAN, z1 + SPAN, () => [x0 - SPAN, x1 + SPAN], x, z, on)) { if (this.chunks.has(k)) continue; const c = lay(k, soon); if (!c) break; load(c.skin); } return made;
   }
 
   // ---- light and movement --------------------------------------------------------------------------------

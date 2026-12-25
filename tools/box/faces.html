@@ -45,16 +45,16 @@
 <script>
 let r = 7; const rnd = () => (r = (r * 16807) % 2147483647) / 2147483647; let x = 0, s = ''; while (x < 150) { const w = 1.6 + Math.floor(rnd() * 3) * 1.6; s += `<rect x="${x}" width="${w}" height="${x < 6 || x > 142 ? 84 : 74}"/>`; x += w + 1.6 + Math.floor(rnd() * 3) * 1.6; } document.getElementById('code').innerHTML = s;
 const hero = new Image(); hero.onload = () => { document.querySelector('.hero').getContext('2d').drawImage(hero, 3 * 96, 0, 96, 96, 0, 0, 96, 96); }; hero.src = '/web/art/new96.png';
-/** Thirty years on a shelf: faded ink, white edges, scuffed corners and fine scratches. */
+/** Thirty years on a shelf: ink still deep (Paul found faded ink dusty), white edges, scuffed corners and fine scratches. */
 window.wear = (img, w, h, seed, much = 1) => {
   const c = document.createElement('canvas'); c.width = w; c.height = h; const g = c.getContext('2d'); g.drawImage(img, 0, 0, w, h); r = seed; rnd(); rnd();
-  if (much) { g.globalCompositeOperation = 'multiply'; g.fillStyle = '#fff1d8'; g.fillRect(0, 0, w, h); g.globalCompositeOperation = 'screen'; g.fillStyle = '#1b1626'; g.fillRect(0, 0, w, h); g.globalCompositeOperation = 'source-over';
+  if (much) { g.globalCompositeOperation = 'multiply'; g.fillStyle = '#fff1d8'; g.fillRect(0, 0, w, h); g.globalCompositeOperation = 'source-over';
     const card = (a) => `rgba(${224 + rnd() * 20 | 0},${210 + rnd() * 18 | 0},${182 + rnd() * 20 | 0},${a})`;
     for (const [len, at] of [[w, (i, d) => [i, d]], [w, (i, d) => [i, h - 1 - d]], [h, (i, d) => [d, i]], [h, (i, d) => [w - 1 - d, i]]]) { let deep = 2; for (let i = 0; i < len; i++) { const near = Math.min(i, len - i); deep += (rnd() - 0.5) * 1.5; deep = Math.max(0.4, Math.min(near < 60 ? 9 : 5, deep + (near < 40 ? 0.15 : -0.03))); for (let d = 0; d < deep * 1.6; d++) if (rnd() < 1.05 - d / (deep * 1.6)) { const [X, Y] = at(i, d); g.fillStyle = card(0.8 * (1 - d / (deep * 2.2))); g.fillRect(X, Y, 1, 1); } } }
     for (const [cx, cy] of [[0, 0], [w, 0], [0, h], [w, h]]) for (let i = 0; i < 1500; i++) { const a = rnd() * 6.283, d = Math.pow(rnd(), 1.7) * (26 + rnd() * 26) * much; g.fillStyle = card(0.5 * rnd() + 0.2); g.fillRect(cx + Math.cos(a) * d, cy + Math.sin(a) * d, 1 + rnd() * 2, 1 + rnd() * 2); }
-    for (let i = 0; i < (w * h) / 16000; i++) { const x = rnd() * w, y = rnd() * h, a = 1.2 + rnd() * 0.9, l = 20 + rnd() * rnd() * 260; g.strokeStyle = `rgba(255,250,235,${0.04 + rnd() * 0.13})`; g.lineWidth = 0.6 + rnd() * 0.9; g.beginPath(); g.moveTo(x, y); g.quadraticCurveTo(x + Math.cos(a) * l * 0.5 + 3, y + Math.sin(a) * l * 0.5, x + Math.cos(a) * l, y + Math.sin(a) * l); g.stroke(); }
+    for (let i = 0; i < (w * h) / 22000; i++) { const x = rnd() * w, y = rnd() * h, a = 1.2 + rnd() * 0.9, l = 20 + rnd() * rnd() * 260; g.strokeStyle = `rgba(255,250,235,${0.03 + rnd() * 0.09})`; g.lineWidth = 0.6 + rnd() * 0.9; g.beginPath(); g.moveTo(x, y); g.quadraticCurveTo(x + Math.cos(a) * l * 0.5 + 3, y + Math.sin(a) * l * 0.5, x + Math.cos(a) * l, y + Math.sin(a) * l); g.stroke(); }
     if (w * h > 1e6) for (const [x, y, X, Y] of [[0, h * 0.905, w * 0.13, h], [w * 0.9, 0, w, h * 0.06]]) { for (const [o, s] of [[0, 'rgba(255,248,230,.55)'], [2, 'rgba(10,6,20,.45)']]) { g.strokeStyle = s; g.lineWidth = 1.6; g.beginPath(); g.moveTo(x, y + o); for (let k = 1; k <= 9; k++) g.lineTo(x + (X - x) * k / 9 + (rnd() - 0.5) * 5, y + o + (Y - y) * k / 9 + (rnd() - 0.5) * 5); g.stroke(); } }
-    for (let i = 0; i < (w * h) / 5000; i++) { g.fillStyle = card(0.12 + rnd() * 0.3); const z = 0.8 + rnd() * 1.6; g.fillRect(rnd() * w, rnd() * h, z, z); } }
+    for (let i = 0; i < (w * h) / 20000; i++) { g.fillStyle = card(0.12 + rnd() * 0.3); const z = 0.8 + rnd() * 1.6; g.fillRect(rnd() * w, rnd() * h, z, z); } }
   return c.toDataURL('image/webp', 0.86);
 };
 </script>

@@ -223,7 +223,7 @@ function lookParts(): [string, Kid[]][] {
 /** Wherever a place has rules of its own, it says for itself who is here and what can be done. */
 function herePanel(): Kid[] {
   const s = game.s, w = game.here, m = game.townDef!.map, c = h('canvas', { id: 'chart', cls: 'plan', width: m.w * 2, height: m.h * 2, role: 'img', 'aria-label': `Plan of the parts of ${game.townDef!.name} you have seen` });
-  const pick = (q: Choice) => button(q.label, () => { if (q.walk) { tab = 'map'; walkTo(...q.walk); draw(); } else if (q.go) act(() => q.go!(game)); }, { note: q.note, off: q.off, cls: q.main ? 'main' : '' });
+  const pick = (q: Choice) => button(q.label, () => { if (q.walk) { tab = 'map'; walkTo(...q.walk, faceIt); draw(); } else if (q.go) act(() => q.go!(game)); }, { note: q.note, off: q.off, cls: q.main ? 'main' : '' });
   if (s.town!.hostile && !w?.brave) return [h('h2', {}, 'The guards are after you'), h('p', {}, 'They give up once you are out of sight outside, though they will not forget you at once.'), h('div', { cls: 'row' }, button('Run for the door', walkOut, { cls: 'main' }))];
   if (!w) return [h('h2', {}, game.townDef!.name), h('div', { cls: 'row' }, button('Leave', walkOut))];
   return [w.who ? face(w.who, w.text, w.title) : h('h2', {}, w.title), w.who ? null : h('p', {}, w.text), h('div', { cls: 'row' }, ...w.choices.map(pick), button('Leave', walkOut)), w.chart ? c : null];
@@ -461,6 +461,8 @@ function walkTo(x: number, y: number, then: (() => void) | null = null) {
   if (!p) { act(() => game.say('You see no way there.', 'dim')); return; }
   path = p; after = then; if (!p.length && then) { after = null; then(); }
 }
+/** On arriving somewhere, turn to the chest or treasure that stands beside you. */
+function faceIt() { const s = game.s, was = s.dir; if (!s.town || game.ahead) return; for (let d = 0; d < 4; d++) { s.dir = d; if (game.ahead) { act(() => {}); return; } } s.dir = was; }
 function walkToShop(q: Shop) {
   const m = game.townDef!.map, s = game.s; let best: [number, number][] | null = null;
   for (let y = q.y1; y <= q.y2; y++) for (let x = q.x1; x <= q.x2; x++) if (game.townOpen(x, y) || (x === s.x && y === s.y)) {
@@ -879,12 +881,12 @@ const TOLL: Record<FinaleCue, () => void> = {
   night: () => { sound.music('vision'); sound.air({ night: 0.8, owls: 0.6, wind: 0.3 }); }, omen: () => { sound.music(null); sound.fx('curse', { gain: 1.5, pitch: 0.7 }); sound.fx('fire.cast', { delay: 600, pitch: 0.6 }); sound.air({ magic: 0.8, wind: 0.6 }); }, end: () => { sound.music('title'); sound.air({ wind: 0.3 }); },
 };
 /** A character's figure cut out on its own, tinted if there is no picture of them yet. */
-function cutout(who: Who, tile: number, img = art.town, tint = '') { const c = document.createElement('canvas'); c.width = c.height = 96; const g = c.getContext('2d')!, f = figure(who); g.imageSmoothingEnabled = false; if (f && img !== art.hero) { g.drawImage(castSheet(96), (f.t % 16) * 96, (f.t >> 4) * 96, 96, 96, 0, 0, 96, 96); return c; } const s = sheet(img, 96), n = img.naturalWidth / 16; g.drawImage(s, (tile % n) * 96, ((tile / n) | 0) * 96, 96, 96, 0, 0, 96, 96); if (tint) { g.globalCompositeOperation = 'source-atop'; g.fillStyle = tint; g.fillRect(0, 0, 96, 96); } return c; }
+function cutout(who: Who | null, tile: number, img = art.town, tint = '') { const c = document.createElement('canvas'); c.width = c.height = 96; const g = c.getContext('2d')!, f = who && figure(who); g.imageSmoothingEnabled = false; if (f && img !== art.hero) { g.drawImage(castSheet(96), (f.t % 16) * 96, (f.t >> 4) * 96, 96, 96, 0, 0, 96, 96); return c; } const s = sheet(img, 96), n = img.naturalWidth / 16; g.drawImage(s, (tile % n) * 96, ((tile / n) | 0) * 96, 96, 96, 0, 0, 96, 96); if (tint) { g.globalCompositeOperation = 'source-atop'; g.fillStyle = tint; g.fillRect(0, 0, 96, 96); } return c; }
 function ending() {
   stop(); held = -1; if (finale) return; menu.hide(); stopTeaching(); const s = game.s, q = s.quest;
   const over = (k: 'walk' | 'title') => { finale = null; if (k === 'title') { saved = structuredClone(s); started = false; covered = 'title'; } draw(); if (k === 'walk') $('view').focus(); };
   try { finale = new Finale({ name: s.hero.name, calm, cue: (c) => TOLL[c](), done: over, record: [['Days on the road', String(s.hero.day)], ['Victories', String(s.hero.wins)], ['Gold', String(s.hero.gold + s.hero.bank)], ['Castle chests opened', String(q.chests.length)]],
-    pics: { hero: cutout('mesron', 9, art.hero), back: cutout('mesron', 14, art.hero), mantor: cutout('mantor', 82, art.town, '#c0101866'), sorcerer: cutout('sorcerer', 82, art.town, '#08101c99'), morle: cutout('morle', 82), child: cutout('simon', 83) } }); } catch { act(() => { game.say('Mantor flickers and vanishes. Mesron appoints you Count of Questron and Baron of Landor!', 'gold'); }); }
+    pics: { hero: cutout('mesron', 9, art.hero), back: cutout('mesron', 14, art.hero), mantor: cutout('mantor', 82, art.town, '#c0101866'), sorcerer: cutout('sorcerer', 82, art.town, '#08101c99'), morle: cutout('morle', 82), child: cutout(null, 83) } }); } catch { act(() => { game.say('Mantor flickers and vanishes. Mesron appoints you Count of Questron and Baron of Landor!', 'gold'); }); }
 }
 
 // ---- below ground ----------------------------------------------------------------------------

@@ -214,3 +214,17 @@ test('an eagle left behind stays in the land where you left it', () => {
   setLand(1); const g = new Game(lcg(7)); g.s.ease = 'story'; g.begin(); g.s.land = 1; setLand(1); g.s.riding = 1; g.s.back = { x: g.s.x, y: g.s.y }; g.s.hero.hp = 0; g.checkDeath(); g.resurrect(false);
   assert.equal(g.s.parked[1]?.land, 1); assert.equal(g.s.land, 0); assert.equal(g.s.riding, 0); setLand(0);
 });
+
+test('several rounds told as one follow the same dice as single blows, and leave one line', () => {
+  const dice = (seed: number) => () => (seed = (seed * 1103515245 + 12345) & 0x7fffffff) >> 16; const make = (hp: number, seed: number) => { const g = new Game(dice(seed)); g.s.ease = '1988'; g.s.hero.hp = hp; g.s.hero.weapon = 2; g.s.fight = { monster: 9, stranger: false, terrain: 1, frozen: 0, offer: null, foes: [{ hp: 40, max: 40 }, { hp: 30, max: 30 }] }; return g; };
+  for (let seed = 1; seed < 40; seed++) {
+    const a = make(900, seed), b = make(900, seed); while (a.s.fight && !a.s.over) a.attack(0); const lines = b.s.log.length; for (let k = 0; k < 400 && b.s.fight && !b.s.over; k++) b.brawl(0, 6, 1);
+    assert.equal(a.s.hero.hp, b.s.hero.hp); assert.equal(a.s.hero.gold, b.s.hero.gold); assert.equal(a.s.hero.wins, b.s.hero.wins); const told = b.s.log.slice(lines).filter((l) => /You (trade|beat)|too much/.test(l.t)); assert.equal(told.length, 1); assert.ok(!b.s.log.some((l) => /You (hit|miss)|hits you/.test(l.t)));
+  }
+  const g = make(200, 3); g.brawl(0, 500, 150); assert.ok(!g.s.fight || g.s.hero.hp < 150 || g.s.fight.foes.some((q) => q.hp <= 0), 'it stops in time');
+});
+test('a dreaded weapon stays a secret until it is heard of or found out, and changing weapons takes a turn', () => {
+  const g = new Game(() => 0), h = g.s.hero; g.s.ease = '1988'; h.hp = 900; h.agility = 20; h.weapons[1] = h.weapons[4] = 1; h.weapon = 1; const meet = () => { g.s.fight = { monster: 29, stranger: false, terrain: 1, frozen: 0, offer: null, foes: [{ hp: 9000, max: 9000 }] }; }; meet();
+  const day = h.day, food = h.food, tired = JSON.stringify(h); g.equip('weapon', 1); assert.equal(JSON.stringify(h), tired, 'the weapon in hand costs nothing'); g.events.length = 0; g.equip('weapon', 4); assert.ok(g.events.some((e) => e.e === 'hurt' || e.e === 'foeMiss'), 'the foe answers'); void day; void food;
+  assert.ok(g.aim(29) > g.odds(29), 'the odds shown give nothing away'); g.attack(0); assert.equal(g.aim(29), g.odds(29)); assert.ok(g.s.heard!.some((q) => q.id === 'dread29')); assert.equal(g.s.heard!.filter((q) => q.id === 'dread29').length, 1);
+});

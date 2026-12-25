@@ -8,13 +8,15 @@ import { CASTLE, CRAMFORD, ENTRANCES, ISLE, LANDS, RUINS, SEACREST, TOWNS, entra
 import * as Q from './story.ts';
 import { after as delveTurn, enterDungeon, type Deed, type Delve } from './dungeon.ts';
 import { easeOf, full, part, terms, type Ease } from './ease.ts';
-import { journal, tell, type Guide, type Heard } from './rumours.ts';
+import { dreadKnown, journal, tell, type Guide, type Heard } from './rumours.ts';
 import { RULES, beastName, type Ahead, type Here, type PlaceRules } from './places.ts';
 
 export type Tone = 'plain' | 'good' | 'bad' | 'gold' | 'dim';
 export interface Person { id: number; kind: 'guard' | 'keeper' | 'folk' | 'beast'; tile: number; x: number; y: number; hp: number; max: number; under: number; cast?: Who;
   safe?: boolean /* cannot be struck */; still?: boolean /* does not wander or hunt */; beast?: number /* which tomb creature */ }
 export interface Fight { monster: number; stranger: boolean; foes: { hp: number; max: number }[]; frozen: number; offer: R.Offer | null; terrain: number; boss?: Boss; set?: 'tomb' | 'throne' | 'dungeon';
+  known?: boolean; // the hero has met this kind of creature before, so the fight may be settled on the map (src/brush.ts)
+  tale?: { rounds: number; dealt: number; taken: number }; // several rounds told as one
   cast?: string; alias?: string } // a figure from src/cast.ts and a name, for foes that are not one of the 32
 /** A fight with ceremony: a name card, a set of its own, a bigger figure and a longer fall. How it is shown is in src/spectacle.ts. */
 export interface Boss {
@@ -36,6 +38,7 @@ export interface State {
   wanted: { town: number; until: number } | null;
   log: { t: string; tone: Tone; n: number }[]; seen: string; far: string; // the parts of each land you have seen
   charts: Record<string, string>; // and of each tomb
+  met?: number[]; // kinds of creature met on the road
   heard?: Heard[]; idle?: number; guide?: Guide; // rumours heard (src/rumours.ts), whether the last one was no help, and how much the journal says
   deck: number[]; over: 'dead' | null; quest: Q.Quest;
   falls?: number; // times you have gone back to the Conclave's edge: the Story setting grows kinder with each
@@ -222,8 +225,9 @@ export class Game {
     if (s.riding !== 1 && t <= R.MOUNTAIN) {
       const m = R.rollEncounter(this.r, h, t, s.land);
       if (m) {
+        const known = !!s.met?.includes(m.monster); if (!known) (s.met ??= []).push(m.monster);
         s.fight = {
-          monster: m.monster, stranger: m.stranger, terrain: t, frozen: 0, offer: null,
+          known, monster: m.monster, stranger: m.stranger, terrain: t, frozen: 0, offer: null,
           foes: Array.from({ length: m.count }, () => { const hp = R.rollMonsterHp(this.r, m.monster); return { hp, max: hp }; }),
         };
         this.events.push({ e: 'meet' });
@@ -520,22 +524,38 @@ export class Game {
   }
   draw(): number { if (this.s.deck.length < 11) this.s.deck = R.shuffled(this.r); return this.s.deck.pop()!; }
 
-  equip(kind: 'weapon' | 'armor', i: number) { const h = this.s.hero; if ((kind === 'weapon' ? h.weapons : h.armors)[i]) { h[kind] = i; this.say(`You ${kind === 'weapon' ? 'wield' : 'wear'} the ${kind === 'weapon' ? R.WEAPONS[i] : R.ARMORS[i]}.`, 'dim'); } }
+  /** INVENTED: in the middle of a fight, changing weapons takes your turn. */
+  equip(kind: 'weapon' | 'armor', i: number) { const h = this.s.hero, f = this.s.fight; if (f && h[kind] === i) return; if ((kind === 'weapon' ? h.weapons : h.armors)[i]) { h[kind] = i; this.say(`You ${kind === 'weapon' ? 'wield' : 'wear'} the ${kind === 'weapon' ? R.WEAPONS[i] : R.ARMORS[i]}.`, 'dim'); if (f && !f.stranger) { this.foesTurn(); } } }
 
   // ---- fights on the road -------------------------------------------------
   /** The chance, in 100, that your own blow lands. */
   aim(monster: number) { return Math.max(terms(this.s).aim, Math.min(100, Math.round((R.playerHitChance(monster, this.s.hero) / 102) * 100))); }
+  /** The same as far as the hero can tell: a weapon the creature dreads looks like any other until someone has said so, or a blow has shown it. */
+  odds(monster: number) { return dreadKnown(this.s, monster) ? this.aim(monster) : Math.max(terms(this.s).aim, Math.min(100, Math.round((R.usualHitChance(monster, this.s.hero) / 102) * 100))); }
   private blowAt(monster: number) {
     const k = terms(this.s), h = this.s.hero; let n = R.playerAttack(this.r, monster, h, k.far * this.s.land); // a second chance makes up the difference, so the harm done is still the original's roll
     if (!n && k.aim) { const p = Math.min(1, R.playerHitChance(monster, h) / 102), want = k.aim / 100; if (p < want && this.r() % 1000 < (1000 * (want - p)) / (1 - p)) while (!n) n = R.playerAttack(this.r, monster, h, k.far * this.s.land); } return part(n, k.force);
   }
   attack(i = 0) {
     const f = this.s.fight, h = this.s.hero; if (!f) return; if (!f.foes[i] || f.foes[i].hp <= 0) i = f.foes.findIndex((q) => q.hp > 0);
-    const n = foeName(f), dmg = this.blowAt(f.monster); f.stranger = false; f.offer = null;
-    if (!dmg) { this.events.push({ e: 'missFoe', i }); this.say(`You miss ${n}.`, 'dim'); }
-    else { f.foes[i].hp -= dmg; this.events.push({ e: 'hitFoe', i, amount: dmg }); this.say(`You hit ${n} for ${dmg}${DATA.monsters.weak[f.monster] === h.weapon ? '. It dreads that weapon!' : '.'}`); }
+    if (f.tale) f.tale.rounds++; const n = foeName(f), dmg = this.blowAt(f.monster); f.stranger = false; f.offer = null;
+    if (!dmg) { this.events.push({ e: 'missFoe', i }); this.tell(`You miss ${n}.`, 'dim'); }
+    else { f.foes[i].hp -= dmg; this.events.push({ e: 'hitFoe', i, amount: dmg }); if (f.tale) f.tale.dealt += dmg; const dread = DATA.monsters.weak[f.monster] === h.weapon; this.tell(`You hit ${n} for ${dmg}${dread ? '. It dreads that weapon!' : '.'}`);
+      if (dread && !dreadKnown(this.s, f.monster)) { (this.s.heard ??= []).push({ id: `dread${f.monster}`, day: h.day, from: 'your own blow' }); this.say(`${upper(n)} shrinks from the ${R.WEAPONS[h.weapon]}. There is nothing it dreads more!`, 'gold'); } }
     this.foesTurn();
   }
+  /** Lines of a single blow, left out while several rounds are told as one. */
+  private tell(t: string, tone: Tone = 'plain') { if (!this.brisk) this.say(t, tone); }
+  private brisk = false;
+  /** Up to `rounds` rounds against the same foe, told in one line, which grows as the fight goes on. It stops early when one falls or the hero is down to `floor`. */
+  brawl(i: number, rounds: number, floor: number) {
+    const s = this.s, f = s.fight; if (!f || f.stranger || f.offer) return; const n = f.foes.length, who = n > 1 ? `${n} ${plural(foeName(f).slice(4))}` : foeName(f), up = () => f.foes.filter((q) => q.hp > 0).length, standing = up(), was = f.tale && this.telling(f, who);
+    f.tale ??= { rounds: 0, dealt: 0, taken: 0 }; const last = s.log.at(-1); if (last && last.t === was) s.log.pop();
+    for (let k = 0; k < rounds && s.fight === f; k++) { this.brisk = true; this.attack(i); this.brisk = false; if (s.hero.hp < floor || up() < standing) break; }
+    const t = f.tale, lost = t.taken ? `, for ${t.taken} of your hit points` : ' without a scratch';
+    if (s.over) this.say(`${upper(who)} ${n > 1 ? 'were' : 'was'} too much for you.`, 'bad'); else if (!s.fight) { const e = this.events.find((q) => q.e === 'win'); this.say(`You beat ${who} in ${t.rounds === 1 ? 'one round' : `${t.rounds} rounds`}${lost}. You find ${e?.e === 'win' ? e.gold : 0} gold.`, 'gold'); } else this.say(this.telling(f, who));
+  }
+  private telling(f: Fight, who: string) { const t = f.tale!; return `You trade ${t.rounds === 1 ? 'a blow' : 'blows'} with ${who}: ${t.dealt} dealt, ${t.taken} taken.`; }
   cast(spell: number, i = 0) {
     const s = this.s, h = s.hero; if (!h.spells[spell] || s.over) return;
     const f = s.fight;
@@ -561,7 +581,7 @@ export class Game {
     const s = this.s, f = s.fight!, h = s.hero, alive = f.foes.filter((q) => q.hp > 0).length;
     if (!alive) {
       const g = R.killGold(this.r, f.monster, f.foes.length) * terms(s).kills; this.earn(g); h.wins += f.foes.length; s.fight = null; this.events.push({ e: 'win', gold: g });
-      this.say(`Victory! You find ${g} gold.`, 'gold');
+      if (!this.brisk) this.say(`Victory! You find ${g} gold.`, 'gold');
       if (f.boss) this.bossFell(f.boss.key);
       return;
     }
@@ -569,7 +589,7 @@ export class Game {
     this.tire(1); if (s.over) return;
     for (const [i, q] of f.foes.entries()) {
       if (q.hp <= 0) continue; const d = part(R.monsterAttack(this.r, f.monster, h), terms(s).blow);
-      if (d) { this.hurt(d, i); this.say(`${upper(foeName(f))} hits you for ${d}.`, 'bad'); if (this.checkDeath()) return; } else this.events.push({ e: 'foeMiss', by: i });
+      if (d) { this.hurt(d, i); if (f.tale) f.tale.taken += d; this.tell(`${upper(foeName(f))} hits you for ${d}.`, 'bad'); if (this.checkDeath()) return; } else this.events.push({ e: 'foeMiss', by: i });
     }
   }
   flee() {

@@ -112,7 +112,10 @@ export function monsterAttack(r: Rand, m: number, h: Hero): number {
   return Math.max(1, div(d, (h.armor + 2) * h.stamina));
 }
 export function playerHitChance(m: number, h: Hero): number {
-  if (M.weak[m] === h.weapon) return 100;
+  return M.weak[m] === h.weapon ? 100 : usualHitChance(m, h);
+}
+/** The same for a creature with no weapon to dread. */
+export function usualHitChance(m: number, h: Hero): number {
   const d = div(M.dex[m], h.agility);
   return d > 110 ? 25 : Math.max(25, div((110 - d) * (100 + 5 * h.weapon), 125));
 }

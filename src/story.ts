@@ -12,7 +12,7 @@ export const ITEMS: Record<number, { name: string; note: string }> = {
   [HORN]: { name: 'Unicorn Horn', note: 'A holy thing. Someone will want it back' }, [WAND]: { name: 'Wand of Power', note: 'Restores 200 hit points' },
   [ORB]: { name: 'Orb of Enchantment', note: 'Light turns slowly inside it' },
 };
-export interface Quest { stage: number; has: number[]; wand: number; chests: number[]; lessons: number; maps: boolean; guardians: number }
+export interface Quest { stage: number; has: number[]; wand: number; chests: number[]; lessons: number; maps: boolean; guardians: number; coffins?: number /* opened in the dungeons */ }
 export const newQuest = (): Quest => ({ stage: 0, has: [GOLD], wand: 0, chests: [], lessons: 0, maps: false, guardians: 0 });
 export const holds = (q: Quest, item: number) => q.has.includes(item);
 export const fits = (q: Quest, key: number) => holds(q, key) || holds(q, SILVER);

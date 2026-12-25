@@ -5,6 +5,7 @@ import { DATA } from './data.ts';
 import * as R from './rules.ts';
 import { CASTLE, ENTRANCES, ISLE, TOWNS, entranceAt, inside, isleTerrain, tileAt, type Room, type Shop, type Town } from './world.ts';
 import * as Q from './story.ts';
+import { after as delveTurn, enterDungeon, type Deed, type Delve } from './dungeon.ts';
 
 export type Tone = 'plain' | 'good' | 'bad' | 'gold' | 'dim';
 export interface Person { id: number; kind: 'guard' | 'keeper' | 'folk'; tile: number; x: number; y: number; hp: number; max: number; under: number; cast?: Who }
@@ -27,6 +28,7 @@ export interface State {
   back: { x: number; y: number }; town: TownVisit | null; fight: Fight | null;
   wanted: { town: number; until: number } | null;
   log: { t: string; tone: Tone; n: number }[]; seen: string; deck: number[]; over: 'dead' | null; quest: Q.Quest;
+  delve?: Delve | null; // inside one of the two dungeons (src/dungeon.ts)
 }
 /** Things that just happened, for the screen to animate. */
 export type Event =
@@ -34,6 +36,7 @@ export type Event =
   | { e: 'hitPerson'; id: number; amount: number; x: number; y: number } | { e: 'bolt'; tx: number; ty: number; spell: number } | { e: 'spellFoe'; i: number; spell: number }
   | { e: 'aura'; spell: number } | { e: 'enter' } | { e: 'leave' } | { e: 'meet' } | { e: 'rank' }
   | { e: 'win'; gold: number } | { e: 'mend'; amount: number } | { e: 'fizzle' } | { e: 'backfire' }
+  | { e: 'delve'; what: Deed; id?: number; amount?: number; x?: number; y?: number; kind?: number }
   | { e: 'door' } | { e: 'chest' } | { e: 'prize' } | { e: 'scene'; who: Who | 'moral'; title: string; text: string };
 
 export const DIRS = [[0, -1], [1, 0], [0, 1], [-1, 0]] as const; // north east south west
@@ -58,15 +61,15 @@ export class Game {
     if (last && last.t === t) last.n++; else log.push({ t, tone, n: 1 });
     if (log.length > 60) log.splice(0, log.length - 60);
   }
-  private hurt(amount: number, by?: number) { this.s.hero.hp = Math.max(0, this.s.hero.hp - amount); this.events.push({ e: 'hurt', amount, by }); }
-  private heal(amount: number) { const h = this.s.hero, was = h.hp; h.hp = Math.min(Math.max(R.hpCap(h.rank), h.hp), h.hp + amount); return h.hp - was; }
-  private earn(g: number) { this.s.hero.gold = Math.min(65535, this.s.hero.gold + g); }
+  hurt(amount: number, by?: number) { this.s.hero.hp = Math.max(0, this.s.hero.hp - amount); this.events.push({ e: 'hurt', amount, by }); }
+  heal(amount: number) { const h = this.s.hero, was = h.hp; h.hp = Math.min(Math.max(R.hpCap(h.rank), h.hp), h.hp + amount); return h.hp - was; }
+  earn(g: number) { this.s.hero.gold = Math.min(65535, this.s.hero.gold + g); }
 
   get townDef(): Town | null { return this.s.town ? TOWNS[this.s.town.id] : null; }
   get busy() { return !!this.s.fight || !!this.s.over; }
 
   // ---- time ---------------------------------------------------------------
-  private tire(points: number) {
+  tire(points: number) {
     const t = R.tire(this.s.hero, points);
     if (t.starved) { this.say(`Starving! HP -${t.starved}`, 'bad'); this.events.push({ e: 'hurt', amount: t.starved }); }
     if (t.ate && this.s.hero.food === 20) this.say('Only 20 food left. Buy more in a town.', 'bad');
@@ -74,7 +77,7 @@ export class Game {
     const w = this.s.wanted; if (w && this.s.hero.day >= w.until && !this.s.town) this.s.wanted = null;
     this.checkDeath();
   }
-  private checkDeath() {
+  checkDeath() {
     if (this.s.hero.hp > 0 || this.s.over) return false;
     this.s.over = 'dead'; this.s.fight = null; this.say('You have died...', 'bad'); return true;
   }
@@ -83,7 +86,7 @@ export class Game {
   resurrect() {
     const s = this.s, h = s.hero; if (s.over !== 'dead') return;
     const lost = h.gold; h.gold = 0; h.hp = 200; h.food = Math.max(h.food, 50);
-    Object.assign(s, { over: null, town: null, fight: null, riding: 0, wanted: null, x: ISLE.x, y: ISLE.y, dir: 2 });
+    Object.assign(s, { over: null, town: null, fight: null, delve: null, riding: 0, wanted: null, x: ISLE.x, y: ISLE.y, dir: 2 });
     this.say('Mesron resurrects you from the winds of time.', 'good');
     if (lost) this.say(`The ${lost} gold you carried is gone.`, 'bad');
     this.look();
@@ -187,6 +190,9 @@ export class Game {
     s.riding = 0; return true;
   }
 
+  /** Walk into a place by its original number, without stepping onto its entrance. */
+  enterPlace(id: number): 'moved' | 'stopped' { if (id === 26 || id === 27) return enterDungeon(this, id); this.say('That place is not built yet.', 'dim'); return 'stopped'; }
+
   // ---- towns --------------------------------------------------------------
   private enter(x: number, y: number): 'moved' | 'stopped' {
     const e = entranceAt(x, y); const s = this.s;
@@ -274,7 +280,7 @@ export class Game {
   /** The Wand mends you, three times in all. */
   waveWand() {
     const s = this.s, q = s.quest; if (s.over || !Q.holds(q, Q.WAND) || q.wand <= 0) return; const n = this.heal(200); if (!n) { this.say('You are already in full health.', 'dim'); return; }
-    q.wand--; this.events.push({ e: 'mend', amount: n }); this.say(`You wave the Wand of Power. Hit points +${n}.`, 'good'); if (s.fight) this.foesTurn(); else if (s.town) this.townTurn();
+    q.wand--; this.events.push({ e: 'mend', amount: n }); this.say(`You wave the Wand of Power. Hit points +${n}.`, 'good'); if (s.fight) this.foesTurn(); else if (s.delve) delveTurn(this); else if (s.town) this.townTurn();
   }
   /** STAND-IN: the original hides the Wand and the Brass Key in the tomb under Rivercrest Cathedral.
    *  Until that is built, three sets of guardians come out to meet you at its gates. */
@@ -297,7 +303,7 @@ export class Game {
     this.say('You have the Wand of Power!', 'gold'); this.say('Moral the Magician gives you the Brass Key.', 'gold');
     this.events.push({ e: 'prize' }, { e: 'scene', who: 'moral', title: 'Moral the Magician', text: `${who.split('\n').pop()}\n${says}\nAmong the dust of the last guardian lies the Wand of Power.` });
   }
-  wait() { const s = this.s; if (this.busy) return; this.tire(s.town ? 1 : 3); if (s.town && !s.over) this.townTurn(); }
+  wait() { const s = this.s; if (this.busy) return; if (s.delve) { delveTurn(this); return; } this.tire(s.town ? 1 : 3); if (s.town && !s.over) this.townTurn(); }
   private greet(p: Person) {
     if (p.kind === 'guard') this.say('The guard watches you pass.', 'dim');
     else if (p.kind === 'folk') this.say(`"Good day to you, ${R.RANKS[this.s.hero.rank]}."`, 'dim');

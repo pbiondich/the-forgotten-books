@@ -11,6 +11,8 @@ import castleArt from '../web/art/castle.png'; import cast48 from '../web/art/ca
 import { Game, DIRS, plural, type Person, type State } from './game.ts';
 import * as Q from './story.ts';
 import { DATA } from './data.ts';
+import { DungeonPage } from './dungeon-ui.ts';
+import { DUNGEON } from './dungeon-data.ts';
 
 const $ = <T extends HTMLElement>(id: string) => document.getElementById(id) as T;
 const SAVE = 'questron2-landor';
@@ -78,10 +80,11 @@ const load = (): State | null => { try { const s = JSON.parse(localStorage.getIt
 
 /** Every action goes through here: act, animate what happened, redraw, save. */
 function act(fn: () => void) {
-  const wasTown = game.s.town?.id, was = game.s.fight, wasFight = !!was, staged = !!was && !!solid(); if (staged && show().fight !== was) show().begin(was, game.s.hero.weapon, layout(was)); fn();
+  const wasTown = game.s.town?.id, was = game.s.fight, wasFight = !!was, staged = !!was && !!solid(), below = !!game.s.delve; if (staged && show().fight !== was) show().begin(was, game.s.hero.weapon, layout(was)); fn();
   if (staged && (game.events.length || game.s.fight !== was)) { const ended = game.s.fight !== was, how = !ended ? 'on' : !was.foes.some((q) => q.hp > 0) ? 'won' : game.s.over ? 'dead' : was.stranger || was.offer ? 'parted' : 'fled'; show().round(game.events, how); game.events = game.events.filter((e) => !PLAYED.has(e.e)); if (ended) fading = { f: was, t: performance.now() }; }
   else if (was && !game.s.fight && !was.foes.some((q) => q.hp > 0)) { if (lit()) fading = { f: was, t: performance.now() }; }
   if (wasTown !== game.s.town?.id || (!wasFight && game.s.fight)) { curtain = performance.now(); motes.all = []; sparks.all = []; if (!staged) fading = null; }
+  if (below !== !!game.s.delve) { curtain = performance.now(); stop(); snap(); tab = 'map'; asking = null; den.settle(); }
   for (const e of game.events) react(e);
   game.events.length = 0;
   if (game.s.town?.id !== wasTown) { stop(); snap(); asking = null; for (const k of Object.keys(tween)) delete tween[k]; }
@@ -97,7 +100,7 @@ const show = () => { if (!stage) { stage = new Spectacle(solid()!.fx, calm); sta
 const NOTES: Partial<Record<Cue, [number, number][]>> = { meet: [[196, 90], [247, 90], [185, 160]], boss: [[98, 300], [92, 300], [73, 600]], roar: [[70, 160], [58, 260], [49, 300]], swing: [[240, 40]], shoot: [[520, 40]], hit: [[420, 50], [260, 70]], bighit: [[330, 60], [165, 120]], miss: [[200, 60]], hurt: [[150, 90], [90, 120]], fall: [[180, 60], [120, 80], [70, 120]], missile: [[700, 80], [900, 80]], missilehit: [[620, 40]], fireball: [[200, 120], [300, 120]], explosion: [[90, 90], [60, 200]], whine: [[1200, 200], [1500, 200], [1800, 300]], timesap: [[900, 60], [700, 60], [500, 60], [300, 200]], backfire: [[300, 90], [200, 200]], thaw: [[500, 60], [700, 90]], fizzle: [[300, 60], [150, 90]], mend: [[523, 90], [659, 90], [784, 160]], win: [[392, 90], [523, 90], [659, 180]], coins: [[1200, 40], [1500, 60]], dead: [[196, 200], [147, 200], [98, 500]], bossfall: [[110, 200], [82, 300], [55, 600]], zap: [[1000, 40], [400, 60]] };
 function cue(c: Cue, _power: number) { const n = NOTES[c]; if (n) blip(...n); }
 function react(e: Game['events'][number]) {
-  const now = performance.now();
+  const now = performance.now(); if (game.s.delve) { den.react(e); if (e.e === 'hurt' || e.e === 'foeMiss' || e.e === 'door' || e.e === 'bolt' || e.e === 'delve' || e.e === 'aura') return; }
   if (e.e === 'hurt') { floats.push({ t: now, text: `-${e.amount}`, color: '#ff8a6b', who: 'hero' }); flash.hero = now; blip([150, 90], [90, 120]); }
   if (e.e === 'foeMiss') floats.push({ t: now, text: 'miss', color: '#f7e9da', who: 'hero' });
   if (e.e === 'hitFoe') { floats.push({ t: now, text: `-${e.amount}`, color: '#ffd257', who: e.i }); flash[e.i] = now; lunge = now; blip([420, 50], [260, 70]); }
@@ -140,6 +143,7 @@ function draw() {
   if (!stage?.fight || stale || !stage.busy) $('log').replaceChildren(...s.log.slice(-30).reverse().map((l, i) => h('p', { cls: `${l.tone} ${i > 4 ? 'old' : ''}` }, l.t + (l.n > 1 ? ` (×${l.n})` : ''))));
   const names = ['Open water', 'Field', 'Forest', 'Swamp', 'Mountains', 'Town'];
   $('place').replaceChildren(s.fight ? '' : s.town ? game.townDef!.name : 'Landor', h('small', {}, s.fight ? '' : s.town ? (s.town.hostile ? 'The guards are after you' : game.shop?.name ?? (game.room ? ROOM[game.room] : '')) : names[isleTerrain(s.x, s.y)] + (lit() ? `, ${climate.name}` : '') + (s.riding ? `, ${s.riding === 2 ? 'aboard the' : 'riding the'} ${R.TRANSPORTS[s.riding].toLowerCase()}` : '')));
+  if (s.delve && !s.fight) { const [n, m] = den.place(); $('place').replaceChildren(n, h('small', {}, m)); }
   cover(); chart(); speech();
   if (key) (document.querySelector(`[data-k="${CSS.escape(key)}"]:not(:disabled)`) as HTMLElement | null)?.focus({ preventScroll: true });
 }
@@ -148,7 +152,7 @@ const stat = (n: string, v: number | string, cls = '') => h('span', { cls }, `${
 
 function deeds(): Node[] {
   const s = game.s, out: Node[] = []; if (covered || talk) return out;
-  if (s.fight || (fading && stage?.fight)) return out;
+  if (s.fight || (fading && stage?.fight)) return out; if (s.delve) return den.deeds();
   if (s.town) {
     const q = game.shop, foe = game.targets()[0];
     if (foe) out.push(button(s.town.hostile ? 'Strike' : 'Attack', strike, { key: 'F', cls: s.town.hostile ? 'main' : '' }));
@@ -186,6 +190,7 @@ function panel(): Kid[] {
   if (tab === 'satchel') return satchel();
   if (tab === 'look') return lookPanel();
   if (tab === 'maps') return mapsPanel();
+  if (s.delve) return den.panel();
   if (inCastle()) return castlePanel();
   if (game.shop) return shopPanel(game.shop);
   return mapPanel();
@@ -359,7 +364,7 @@ function roll() {
 const painting = $('cover').querySelector('picture')!;
 function cover() {
   const c = $('cover'); c.hidden = !covered; if (!covered) { c.dataset.on = ''; return; } if (c.dataset.on === covered) return; c.dataset.on = covered; c.className = covered;
-  const begin = (s: State | null) => { if (!s) climate.sky.clock = newSky().clock; game = new Game(R.systemRand, s ?? undefined); started = true; covered = game.s.over ? 'dead' : null; if (!s) game.begin(); lastShop = null; snap(); act(() => {}); $('view').focus(); };
+  const begin = (s: State | null) => { if (!s) climate.sky.clock = newSky().clock; game = new Game(R.systemRand, s ?? undefined); started = true; covered = game.s.over ? 'dead' : null; if (!s) game.begin(); lastShop = null; snap(); den.settle(); act(() => {}); $('view').focus(); };
   if (covered === 'title') c.replaceChildren(painting, h('div', { cls: 'sheet' },
     h('div', { cls: 'row' }, saved ? button('Continue', () => begin(saved), { cls: 'main', note: `day ${saved.hero.day}` }) : null, button('New game', () => begin(null), { cls: saved ? '' : 'main' }))));
   if (covered === 'dead') c.replaceChildren(h('div', { cls: 'sheet' }, bust('mesron'), h('h2', {}, 'You have died'), h('p', {}, 'Mesron can call you back from the winds of time. The gold you carried will not come with you. Gold in the bank is safe.'), button('Return to Landor', () => { covered = null; act(() => game.resurrect()); snap(); $('view').focus(); }, { cls: 'main' })));
@@ -379,7 +384,7 @@ function cover() {
 // ---- the chart -----------------------------------------------------------------------
 const INK = ['#35618f', '#7da343', '#3f7030', '#6b7a4c', '#9a7f74', '#ffd98a'];
 function chart() {
-  const c = document.getElementById('chart') as HTMLCanvasElement | null; if (!c) return; const g = c.getContext('2d')!, s = game.s; if (inCastle()) { plan(g); return; }
+  const c = document.getElementById('chart') as HTMLCanvasElement | null; if (!c) return; if (game.s.delve) { den.chart(c); return; } const g = c.getContext('2d')!, s = game.s; if (inCastle()) { plan(g); return; }
   g.fillStyle = '#1b0c0d'; g.fillRect(0, 0, c.width, c.height);
   for (let y = 0; y < ISLE.h; y++) for (let x = 0; x < ISLE.w; x++) if (s.seen[y * ISLE.w + x] === '1') { const t = isleTerrain(x, y); g.fillStyle = INK[t]; g.fillRect(x * 3, y * 3, 3, 3); }
   g.fillStyle = '#9cc3ff'; for (const p of s.parked) if (p) g.fillRect(p.x * 3 - 1, p.y * 3 - 1, 5, 5);
@@ -436,7 +441,8 @@ function detour() {
   path = p ?? []; if (!p) { after = null; act(() => game.say('Someone is in the way.', 'dim')); }
 }
 function tick(now: number) {
-  if (started && !covered && !talk && !game.busy && !fading && now - stepAt >= STEP) {
+  if (game.s.delve) { if (started && !covered && !talk && !game.busy) den.tick(now); }
+  else if (started && !covered && !talk && !game.busy && !fading && now - stepAt >= STEP) {
     if (held >= 0) { path = []; go(held); }
     else if (path.length) {
       if (blocked()) detour();
@@ -491,6 +497,7 @@ function render(now: number) {
   const k = calm ? 1 : Math.min(1, (now - stepAt) / STEP), hx = from.x + (s.x - from.x) * k, hy = from.y + (s.y - from.y) * k, moving = k < 1; if (!moving) { from.x = s.x; from.y = s.y; } cam.x = hx; cam.y = hy;
   if (s.fight || fading) { const f = fading?.f ?? s.fight!; if (solid()) spectacle(now, f); else battle(now, f); veil(now); return; }
   const dt = Math.min(200, now - lastFrame); lastFrame = now; vision = !s.town ? 0 : clamp01(vision + (talk?.who === 'mesron' && !fading ? dt / 1200 : -dt / 500)); if (talk && !fading && $('talk').hidden) speech();
+  if (s.delve) { den.render(now); veil(now); return; }
   if (deep()) { if (s.town) indoors(now, hx, hy, moving); else outdoors(now, hx, hy, moving); veil(now); return; }
   const glow = lit(), { ox, oy } = glow ? relight(now, 1, moving) : backdrop(now), at = (x: number, y: number) => [x * px + ox, y * px + oy] as const;
   if (s.town) {
@@ -764,12 +771,16 @@ function smoulder(now: number) {
   for (const e of ENTRANCES) if (e.id <= 12 && Math.abs(e.x - cam.x) < 14 && Math.abs(e.y - cam.y) < 11) motes.add(1, () => ({ x: e.x * 16 + (Math.random() < 0.5 ? 9 : 22), y: e.y * 16 + 1, vx: 2.5 + Math.random() * 2, vy: -6 - Math.random() * 3, life: 2300, drag: 0.2, size: Math.random() < 0.5 ? 1 : 2, color: any(['#c9c3c8aa', '#a9a2aaaa', '#e2dcdc88']) }));
 }
 
+// ---- below ground ----------------------------------------------------------------------------
+const den: DungeonPage = new DungeonPage({ game: () => game, act, draw, blip, calm, pen, size: () => [vw, vh], h, button, satchel: () => button('Satchel', () => { tab = tab === 'satchel' ? 'map' : 'satchel'; draw(); }, { key: 'I', pressed: tab === 'satchel' }), notes: () => button('Help', () => { covered = 'notes'; draw(); }, { key: '?' }) });
+
 // ---- input ---------------------------------------------------------------------------------
 view.addEventListener('pointerdown', (e) => {
   view.focus(); if (!started || covered) return; if (talk) { hearOn(); return; } const s = game.s;
   if (fading) { stage?.hurry(); return; }
   const r = view.getBoundingClientRect();
   if (s.fight) { if (!s.fight.stranger && !s.fight.offer) { const i = stage?.fight === s.fight ? stage.touch((e.clientX - r.left) / r.width, (e.clientY - r.top) / r.height) : -1; if (i >= 0) target = i; blow(() => game.attack(target)); } return; }
+  if (s.delve) { den.tap((e.clientX - r.left) / r.width, (e.clientY - r.top) / r.height); return; }
   const k = vw / r.width, solid = deep() && (s.town ? touched : (a: number, b: number) => deep()!.pick(a, b))((e.clientX - r.left) / r.width, (e.clientY - r.top) / r.height), x = Math.floor(solid ? solid[0] : ((e.clientX - r.left) * k - (vw / 2 - px / 2 - cam.x * px)) / px), y = Math.floor(solid ? solid[1] : ((e.clientY - r.top) * k - (vh / 2 - px / 2 - lift - cam.y * px)) / px);
   pending = null; held = -1; if (x === s.x && y === s.y) { stop(); return; }
   if (s.town) {
@@ -791,7 +802,8 @@ addEventListener('keydown', (e) => {
   if (covered) { if (k === 'Escape' && covered === 'notes') { covered = null; draw(); } return; }
   if (fading) { stage?.hurry(); if (k === ' ') e.preventDefault(); if (stage?.fight) return; }
   const onButton = (document.activeElement as HTMLElement | null)?.tagName === 'BUTTON';
-  if (k in KEYS) { e.preventDefault(); if (s.fight) return; held = KEYS[k]; path = []; after = null; pending = null; return; }
+  if (s.delve && !s.fight && !((k === ' ' || k === 'Enter') && onButton) && den.key(k, k.startsWith('Arrow') || k === 'a' || k === 'd' || k === 's' ? KEYS[k] : undefined, e.repeat)) { e.preventDefault(); return; }
+  if (k in KEYS) { e.preventDefault(); if (s.fight || s.delve) return; held = KEYS[k]; path = []; after = null; pending = null; return; }
   if ((k === ' ' || k === 'Enter') && onButton) return;
   if (s.fight) {
     const f = s.fight; if (f.offer) return;
@@ -800,9 +812,10 @@ addEventListener('keydown', (e) => {
   if (k === 'f' && s.town) strike(); else if (k === 'l' && game.shop) loot(); else if (k === 'o' && game.ahead) reach(); else if (k === ' ') act(() => game.wait()); else if (k === 'i') { tab = tab === 'satchel' ? 'map' : 'satchel'; draw(); } else if (k === 'v') { tab = tab === 'look' ? 'map' : 'look'; draw(); } else if (k === 'e') act(() => game.dismount()); else if (k === '?') { covered = 'notes'; draw(); } else if ('1234'.includes(k) && s.town) act(() => game.cast(+k - 1)); else return;
   e.preventDefault();
 });
-addEventListener('keyup', (e) => { const k = e.key.length === 1 ? e.key.toLowerCase() : e.key; if (KEYS[k] === held) held = -1; });
-addEventListener('blur', () => { held = -1; });
+addEventListener('keyup', (e) => { const k = e.key.length === 1 ? e.key.toLowerCase() : e.key; if (KEYS[k] === held) held = -1; if (k in KEYS) den.lift(KEYS[k]); });
+addEventListener('blur', () => { held = -1; den.lift(undefined); });
 
+const mazeWalls = (id: number, l: number) => (DUNGEON.mazes as any)[id][l].walls;
 // ---- start ----------------------------------------------------------------------------------
 function start(hot: any) {
   saved = load();
@@ -812,5 +825,5 @@ function start(hot: any) {
 const hot = (window as any).claude?.hot;
 hot?.snapshot?.(() => ({ state: game.s, started }));
 if (hot?.ready) hot.ready(start); else start(hot?.data ?? {});
-(window as any).questron = { get game() { return game; }, act, walkToShop, walkOut }; // for play-testing
+(window as any).questron = { get game() { return game; }, den, walls: (id: number, l: number) => mazeWalls(id, l), act, walkToShop, walkOut }; // for play-testing
 (window as any).questron3d = () => land3d; (window as any).questronSky = climate

@@ -138,3 +138,16 @@ test('the guardians of the tomb give up the Wand and the Brass Key', () => {
   assert.ok(Q.holds(g.s.quest, Q.WAND) && Q.holds(g.s.quest, Q.BRASS)); assert.ok(g.events.some((e) => e.e === 'scene' && e.who === 'moral' && /Brass Key/.test(e.text)));
   g.s.hero.hp = 50; g.waveWand(); assert.equal(g.s.hero.hp, 250); assert.equal(g.s.quest.wand, 2); g.step(0); assert.equal(g.s.fight, null);
 });
+test('the dungeons: every level can be reached, treasure found, and hero and monsters fight', async () => {
+  const D = await import('../src/dungeon.ts'); const { DUNGEON } = await import('../src/dungeon-data.ts'); const W = [[0, -1], [1, 0], [0, 1], [-1, 0]];
+  for (const id of [26, 27]) {
+    const g = new Game(lcg(id)); g.s.quest.has.push(11); g.s.hero.rank = 4; g.s.hero.rope = true; assert.equal(D.enterDungeon(g, id), 'moved'); const d = g.s.delve!;
+    const start = new Set(['0,1,1']), todo: [number, number, number][] = [[0, 1, 1]]; // every step, ladder, pit and hole
+    while (todo.length) { const [l, x, y] = todo.pop()!, k = D.cellAt(d, x, y, l), go = (a: number, b: number, c: number) => { const q = `${a},${b},${c}`; if (a >= 0 && a < 8 && !start.has(q)) { start.add(q); todo.push([a, b, c]); } }; for (let w = 0; w < 4; w++) { const nx = x + W[w][0], ny = y + W[w][1]; if (D.wallAt(d, x, y, w, l) !== 1 && D.cellAt(d, nx, ny, l) !== D.ROCK) go(l, nx, ny); } if (k === 9 || k === 7) go(l - 1, x, y); if (k === 10 || k === 8 || k === 4) go(l + 1, x, y); }
+    for (let l = 0; l < 8; l++) { let chests = 0, n = 0; for (const q of start) { const [a, x, y] = q.split(',').map(Number); if (a === l) { n++; if (D.cellAt(d, x, y, l) === D.CHEST) chests++; } } assert.ok(n > 60 && chests > 0, `dungeon ${id} level ${l}: ${n} squares, ${chests} chests`); }
+    if (id === 27) assert.ok([...start].some((q) => { const [l, x, y] = q.split(',').map(Number); return l === 7 && D.cellAt(d, x, y, 7) === D.PIT; }), 'the pit to the Conclave');
+  }
+  const g = new Game(lcg(5)), h = g.s.hero; h.rope = true; h.rank = 4; h.food = 60000; h.strength = 60; h.agility = 60; h.stamina = 50; h.weapon = 9; h.weapons[9] = 1; h.spells = [9, 9, 9, 9]; let kills = 0; D.enterDungeon(g, 26);
+  for (let i = 0; i < 9000; i++) { h.hp = 2000; if (!g.s.delve) D.enterDungeon(g, 26); const d = g.s.delve!; if (D.inSight(g)) { if (i % 97 === 0) D.cast(g, i % 4); else D.strike(g); } else if (D.treasure(g)) D.open(g); else if (D.climbs(g) && d.level < 7 && g.r() % 3 === 0 && D.cellAt(d, d.x, d.y) !== 9) D.climb(g); else if (g.r() % 4 === 0 || !D.forward(g)) D.turn(g, g.r() & 1 ? 1 : -1); if (g.s.over) { assert.fail('died with 2000 hit points'); } kills = h.wins; g.events.length = 0; }
+  assert.ok(kills > 8, `kills ${kills}`); { if (!g.s.delve) D.enterDungeon(g, 26); const d = g.s.delve!; d.level = 2; for (let i = 0; i < 30 && !g.s.quest.has.includes(21); i++) { h.hp = 2000; const at = d.cells[2].indexOf('b'); if (at < 0) { d.cells[2] = 'b' + d.cells[2].slice(1); continue; } d.x = at % 16; d.y = at >> 4; D.open(g); } assert.ok(g.s.quest.has.includes(21), 'the Scroll'); } console.log('dungeon run: level', g.s.delve?.level, 'kills', kills, 'has', g.s.quest.has); JSON.parse(JSON.stringify(g.s));
+});

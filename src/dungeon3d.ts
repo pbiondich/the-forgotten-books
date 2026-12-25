@@ -39,7 +39,7 @@ export class Dungeon3D {
   private at = { x: 0, z: 0, y: EYE, yaw: 0 }; private from = { x: 0, z: 0, yaw: 0 }; private to = { x: 0, z: 0, yaw: 0 }; private moved = -9; private long = 0.2; private bumped = -9; private jolt = -9; private frozen = false; private drop: { t: number; way: number; how: 'fall' | 'climb'; turned: boolean } | null = null;
   constructor(private calm: boolean) {
     this.gl = new T.WebGLRenderer({ antialias: true, powerPreference: 'high-performance' }); this.canvas = this.gl.domElement; this.gl.shadowMap.enabled = true; this.gl.shadowMap.type = T.PCFShadowMap; this.gl.toneMapping = T.ACESFilmicToneMapping; this.gl.toneMappingExposure = 1.25;
-    this.canvas.addEventListener('webglcontextlost', () => { this.lost = true; });
+    this.canvas.addEventListener('webglcontextlost', () => { this.lost = true; }); this.canvas.addEventListener('webglcontextrestored', () => { this.lost = false; this.gl.shadowMap.needsUpdate = true; });
     this.torch.castShadow = true; this.torch.shadow.mapSize.set(1024, 1024); this.torch.shadow.camera.near = 0.3; this.torch.shadow.camera.far = 16; this.torch.shadow.bias = -0.002; this.torch.shadow.normalBias = 0.03; this.eye.rotation.order = 'YXZ';
     this.scene.add(this.level, this.eye, this.sky, ...this.lamps, ...this.flares, this.fx.group); this.eye.add(this.torch, this.torch.target, this.halo, this.hand); this.torch.position.set(-0.28, 0.12, 0.15); this.torch.target.position.set(0.05, -0.12, -4); this.halo.position.set(-0.35, -0.05, -0.3);
     this.arm(); const load = (src: string) => new Promise<HTMLImageElement>((ok) => { const i = new Image(); i.onload = () => ok(i); i.src = src; });

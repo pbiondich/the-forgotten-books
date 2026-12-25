@@ -52,6 +52,10 @@ Run `npm install`, then `npm test`, `npm run check` and `npm run build`. Serve `
 - `test/bot.ts` plays the whole story. `node --experimental-strip-types test/playthrough.ts 8` plays eight games without a screen and reports time and deaths. `node test/page.mjs phone 560 /tmp/shots` plays in the real page (`desktop`, `phone` or `wide`) with pictures, and reports errors and text that runs over.
 - `python3 tools/pack.py` packs the pictures inside `game.js` as lossless WebP. Run it after changing a PNG in `web/art`; until then the build uses the PNG, which is right but larger.
 
+## Ways into buildings
+
+- `src/town3d.ts` finds every way into a roofed building (`ways`) and gives it a striped porch, a pale doorstep, a light, and a gold arrow that shows through roofs within about 11 squares of the hero and goes once the hero is inside. All of it is invented; the openings are where the original maps have them, and nothing new blocks a step.
+
 ## The shops
 
 - `src/counter.ts` is the window that every shop, bank, healer, inn, barber, mystic and tavern opens when you come to rest at the counter (the casino has its own, `src/casino.ts`). It opens once a visit; the side panel has a button to open it again. Prices, stock, rank limits and what is said for your gold are the original's, all from `game.ts` and `rules.ts`. The pictures of the wares (`src/wares.ts`, drawn in code), the bars that compare a weapon or armour with yours, and the keepers' greetings are invented.

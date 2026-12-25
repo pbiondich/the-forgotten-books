@@ -170,11 +170,18 @@ export class Town3D {
 
     // ---- roofs that lift, and houses that stay shut
 
+    // every way in, as runs of squares along one side of a building: [first square, how many, which way is out, whose]
+    const ways: { x: number; z: number; n: number; i: number; j: number; home: number }[] = [];
+    roofs.forEach((q, home) => { for (const [i, j] of WAYS) { const open = (x: number, z: number) => q.floor.has(key(x, z)) && kind(x, z) !== 'counter' && !q.set.has(key(x + i, z + j)) && ['land', 'road', 'sign', 'person', 'floor', 'bridgeH', 'bridgeV'].includes(kind(x + i, z + j)), a = Math.abs(j), b = Math.abs(i); for (const k of q.floor) { const x = k % 1000, z = Math.floor(k / 1000); if (!open(x, z) || open(x - a, z - b)) continue; let n = 1; while (open(x + a * n, z + b * n)) n++; ways.push({ x, z, n, i, j, home }); } } });
+    for (const d of ways.filter((d) => d.n === 1 && ways.some((e) => e.home === d.home && e.n > 1 && Math.hypot(e.x - d.x, e.z - d.z) < 3.5))) ways.splice(ways.indexOf(d), 1); // a stepped corner is one way in
+    for (const d of ways) lights.push({ x: d.x + 0.5 + d.i * 0.9 + (d.j ? (d.n - 1) / 2 : 0), z: d.z + 0.5 + d.j * 0.9 + (d.i ? (d.n - 1) / 2 : 0), r: 3.4, c: WARM });
+    this.pointers(ways);
     roofs.forEach((q, i) => {
       const h = new Works<Stuff>(), tint = st.roofs[(i + (plan.id % 3)) % st.roofs.length], top = this.roofer(h, q.cells, q.set, H + 0.05, 0.6, tint, st.trim);
       for (const k of q.floor) { const x = k % 1000, z = Math.floor(k / 1000); if (kind(x, z) === 'counter') continue; for (const [a, b] of WAYS) { if (q.set.has(key(x + a, z + b)) || isWall(x + a, z + b)) continue; if (a) h.box('wood', x + (a > 0 ? 0.86 : 0), H - 0.1, z, 0.14, 0.15, 1, st.trim); else h.box('wood', x, H - 0.1, z + (b > 0 ? 0.72 : 0.14), 1, 0.15, 0.14, st.trim); } }
       const spots = q.cells.filter(([x, z]) => top(x + 0.5, z + 0.5) > 0.35).sort((a, b) => a[1] - b[1] || r(a[0], a[1], 50) - r(b[0], b[1], 50)); if (spots.length) { const [x, z] = spots[Math.floor(spots.length * 0.3)]; this.chimney(h, x + 0.5, z + 0.35, H + top(x + 0.5, z + 0.5) - 0.3, smoke); }
       const south = q.cells.filter(([x, z]) => q.set.has(key(x, z + 1)) && !q.set.has(key(x, z + 2)) && [-1, 1].every((s) => q.set.has(key(x + s, z + 1)) && !q.set.has(key(x + s, z + 2)) && q.set.has(key(x + s, z)) && q.set.has(key(x + s, z - 1)))); for (const [x, z] of south) if ((x + z + i) % 3 === 0) this.dormer(h, x + 0.5, z + 1.45, H + 0.5, tint);
+      for (const d of ways) if (d.home === i) this.porch(h, w, d);
       this.house(h, q.floor, false);
     });
     { const seen = new Set<number>(), h = new Works<Stuff>(); eachCell((x, z) => {
@@ -233,6 +240,22 @@ export class Town3D {
   private dormer(h: Works<Stuff>, x: number, z: number, y: number, tint: number) {
     const a = 0.24, d = 0.5; h.box('paint', x - a, y - 0.2, z - d, a * 2, 0.34, d, 0xeadfc8); h.face('paint', [[x - a, y + 0.14, z], [x + a, y + 0.14, z], [x, y + 0.36, z]], [0, 0, 1], [[0, 0], [1, 0], [0.5, 1]], 0xeadfc8); h.box('paint', x - 0.12, y - 0.1, z, 0.24, 0.22, 0.02, 0x5b4030); h.face('glass', [[x - 0.09, y - 0.07, z + 0.024], [x + 0.09, y - 0.07, z + 0.024], [x + 0.09, y + 0.09, z + 0.024], [x - 0.09, y + 0.09, z + 0.024]], [0, 0, 1], [[0, 0], [1, 0], [1, 1], [0, 1]]);
     for (const s of [-1, 1]) h.face('roof', [[x + s * (a + 0.06), y + 0.09, z + 0.07], [x, y + 0.4, z + 0.07], [x, y + 0.4, z - d - 0.2], [x + s * (a + 0.06), y + 0.09, z - d - 0.2]], [s * 0.72, 0.69, 0], [[z, 0], [z, 0.4], [z + 0.7, 0.4], [z + 0.7, 0]], tint);
+  }
+  /** A striped porch over a way in, standing out from the eaves, with a pale doorstep in front of it. */
+  private porch(h: Works<Stuff>, w: Works<Stuff>, d: { x: number; z: number; n: number; i: number; j: number }) {
+    const st = this.plan.style, { i, j } = d, along = j ? 1 : 0, half = Math.min(d.n, 4) / 2 + 0.16, mx = d.x + 0.5 + (along ? (d.n - 1) / 2 : 0), mz = d.z + 0.5 + (along ? 0 : (d.n - 1) / 2), P = (u: number, o: number, y: number): V => [mx + (along ? u : 0) + i * o, y, mz + (along ? 0 : u) + j * o];
+    const box = (put: Works<Stuff>, m: Stuff, u0: number, u1: number, o0: number, o1: number, y: number, tall: number, c: number) => { const a = P(u0, o0, 0), b = P(u1, o1, 0); put.box(m, Math.min(a[0], b[0]), y, Math.min(a[2], b[2]), Math.abs(a[0] - b[0]), tall, Math.abs(a[2] - b[2]), c); };
+    const eave = H + 0.1, ridge = eave + 0.34 + half * 0.36, back = -0.75, front = 1.28, n = 6, l = Math.hypot(half, ridge - eave);
+    for (const s of [-1, 1]) { for (let k = 0; k < n; k++) { const o0 = back + ((front - back) * k) / n, o1 = back + ((front - back) * (k + 1)) / n, nx = (s * (ridge - eave)) / l; h.face('cloth', [P(s * half, o0, eave), P(s * half, o1, eave), P(0, o1, ridge), P(0, o0, ridge)], [along ? nx : 0, half / l, along ? 0 : nx], [[o0, 0], [o1, 0], [o1, l], [o0, l]], st.cloth[k & 1]); } box(h, 'paint', s * half - 0.035, s * half + 0.035, front - 0.1, front - 0.03, 0, eave, st.trim); box(h, 'paint', s * half - 0.03, s * half + 0.03, back, front, eave - 0.05, 0.07, st.trim); }
+    h.face('paint', [P(-half, front, eave), P(half, front, eave), P(0, front, ridge)], [i, 0, j], [[0, 0], [1, 0], [0.5, 1]], 0xf6ead0); h.face('paint', [P(-0.15, front + 0.01, eave + 0.16), P(0, front + 0.01, eave + 0.02), P(0.15, front + 0.01, eave + 0.16), P(0, front + 0.01, eave + 0.3)], [i, 0, j], [[0, 0], [1, 0], [1, 1], [0, 1]], 0xe0a63a);
+    box(h, 'paint', -half, half, front - 0.06, front, eave - 0.05, 0.07, 0xe0a63a); box(w, 'stone', -d.n / 2, d.n / 2, 0.5, 1.32, 0, 0.03, 0xf4e2b8);
+  }
+  /** A gold arrow over every way in. It shows through roofs, fades in as the hero comes near, and goes once the hero is inside. */
+  private pointers(ways: { x: number; z: number; n: number; i: number; j: number }[]) {
+    if (!ways.length) return; const p: number[] = [], u: number[] = [], c: number[] = [], s: number[] = [], ix: number[] = [];
+    for (const { x, z, n, i, j } of ways) { const X = x + 0.5 + i * 0.95 + (j ? (n - 1) / 2 : 0), Z = z + 0.5 + j * 0.95 + (i ? (n - 1) / 2 : 0), b = p.length / 3, r = 0.46; for (const [a, q] of [[-1, -1], [1, -1], [1, 1], [-1, 1]]) { p.push(X + (j ? a : 0) * r - i * q * r, H + 0.95, Z + (i ? a : 0) * r - j * q * r); u.push((a + 1) / 2, (q + 1) / 2); c.push(X, Z); s.push(-i, -j); } ix.push(b, b + 1, b + 2, b, b + 2, b + 3); }
+    this.quads(p, u, ix, [['spot', c, 2], ['into', s, 2]], new T.ShaderMaterial({ uniforms: { beat: this.glow.beat, hero: this.hero, indoor: this.indoor }, transparent: true, depthWrite: false, depthTest: false, side: T.DoubleSide, vertexShader: `attribute vec2 spot, into; varying vec2 uv0; varying float k; uniform float beat, indoor; uniform vec3 hero; void main() { uv0 = uv; k = (1. - smoothstep(11., 14., distance(spot, hero.xz))) * (1. - smoothstep(.1, .6, indoor)); vec3 q = position; q.xz += into * (.07 * sin(beat * 4.)); gl_Position = projectionMatrix * modelViewMatrix * vec4(q, 1.); }`,
+      fragmentShader: `varying vec2 uv0; varying float k; float arrow(vec2 p, float g) { float head = step(abs(p.x), (.94 - p.y) * .9 + g) * step(.46 - g, p.y) * step(p.y, .94 + g), stem = step(abs(p.x), .15 + g) * step(.08 - g, p.y) * step(p.y, .5); return max(head, stem); } void main() { vec2 p = (floor(uv0 * 16.) + .5) / 16.; p.x -= .5; float body = arrow(p, 0.), rim = arrow(p, .0626); if (rim < .5 || k < .02) discard; gl_FragColor = vec4(mix(vec3(.13, .05, .02), mix(vec3(1., .5, .04), vec3(1., .8, .2), p.y), body), k); }` }), 9);
   }
   /** A roof over any shape made of squares, sloping up from every edge. Returns how high it stands above the eaves at a spot. */
   private roofer(h: Works<Stuff>, cells: [number, number][], set: Set<number>, y: number, slope: number, tint: number, trim: number): (x: number, z: number) => number {

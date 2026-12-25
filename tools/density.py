@@ -5,13 +5,13 @@
 
 The image models draw "pixels" of any size and no true grid, so this measures the gaps between colour
 edges, and divides the height of a figure by it. Sheet 02 stands about 70 pixels tall. A sheet far above that
-has more detail than the rest of the game and should be asked for again. cast.py runs this by itself.
+has more detail than the rest of the game and usually a different style too. Look at it beside the townsfolk before using it. cast.py runs this by itself.
 """
 import sys
 import numpy as np
 from PIL import Image
 
-MOST = 105  # sheet 02 measures 71, sheet 09 92; sheet 07 (137) and the first sheet 16 (182) are too fine
+MOST = 125  # sheet 02 measures 71, the approved sheet 16 116; sheet 07 (137) and the first sheet 16 (182) are too fine
 
 
 def density(im):
@@ -51,7 +51,7 @@ def warn(im, name, rows=2):
     block = density(im)[0]
     n = tall(im, rows, block)
     dense = n > MOST
-    print(f'{name}: pixels about {block:.1f} wide, about {n:.0f} to a figure' + ('   TOO DENSE, ask again' if dense else ''))
+    print(f'{name}: pixels about {block:.1f} wide, about {n:.0f} to a figure' + ('   TOO DENSE, look at it beside sheet 02' if dense else ''))
     return dense
 
 

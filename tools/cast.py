@@ -23,7 +23,7 @@ PORTRAITS = {
 }
 # Pixel figures: (name, height beside the hero, who is 1). Two entries for one person are two poses.
 FIGURES = {
- '16-figures-main': (3, 2, [('mesron', 1.28), ('mesron.arms', 1.28), ('morle', 1.02), ('elfron', .97), ('kelfar', 1.12), ('mantor', 1.25)]),
+ '16-figures-main': (3, 2, [('mesron', 1.13), ('mesron.arms', 1.13), ('morle', 1.01), ('elfron', 1.05), ('kelfar', 1.09), ('mantor', 1.1)]),
  '18-figures-others': (3, 2, [('guard', 1.08), ('fortguard', 1.12), ('simon', .98), ('maps', .95), ('holyone', 1.05), ('priest', 1.0)]),
  # Creatures: the calm row, then the same four attacking.
  **{name: (4, 2, [(k, tall) for k, tall in four] + [(k + '.strike', tall) for k, tall in four]) for name, four in {
@@ -33,8 +33,20 @@ FIGURES = {
  }.items()},
  '21-figures-conclave': (3, 2, [('sorcerer', 1.08), ('sorcerer.cast', 1.08), ('demon', 1.25), ('demon.strike', 1.25), ('ghost', 1.0), ('blindpriest', 1.0)]),
 }
-# Drawn, but not used: these two do not look like their portraits. Take a name out once a better sheet 16 is in.
-NOT_YET = {'morle', 'kelfar'}
+# Drawn, but not used, because they do not look like their portraits.
+NOT_YET = set()
+def plain_staff(p):
+    """Morle was drawn from the town mage and kept the mage's green gem: a plain wooden knob tells them apart."""
+    p = p.copy(); p[:138, :66] = 0; shaft = p[142:170, 18:46].copy(); y, x = np.mgrid[:len(p), :p.shape[1]]
+    for j in range(48, 142): p[j, 18:46] = shaft[(j - 48) % len(shaft)]
+    d = np.hypot(x - 31, (y - 36) * .9); lit = np.hypot(x - 25, y - 29)
+    for near, colour in ((19, (44, 24, 12)), (15, (116, 66, 30))): p[d < near] = (*colour, 255)
+    p[(d < 15) & (lit < 9)] = (168, 104, 52, 255); return p
+RETOUCH = {'morle': plain_staff} # changes made here to a returned figure, before it is shrunk
+def unpink(p):
+    """The backdrop tints the outline of a figure purple here and there: those dots become plain outline."""
+    c = p[..., :3].astype(int); on = np.pad(p[..., 3] > 0, 1); rim = on[1:-1, 1:-1] & ~(on[:-2, 1:-1] & on[2:, 1:-1] & on[1:-1, :-2] & on[1:-1, 2:])
+    p[rim & (np.minimum(c[..., 0], c[..., 2]) - c[..., 1] > 14), :3] = (24, 14, 26); return p
 def load(src, name):
     for e in ('.png', '.jpg', '.jpeg', '.webp'):
         p = os.path.join(src, name + e)
@@ -97,7 +109,7 @@ def main(src):
     for name, (cols, rows, who) in FIGURES.items():
         im = load(src, name)
         if im is None: continue
-        density.warn(im, name, rows); sheets.SHEETS[name] = (cols, rows, who); got = cut(im, name); one = {}
+        density.warn(im, name, rows); sheets.SHEETS[name] = (cols, rows, who); got = cut(im, name); got = {i: RETOUCH.get(who[i][0], lambda p: p)(p) for i, p in got.items()}; one = {}
         for i, (k, _) in enumerate(who): # a person's poses share one scale, set by the tallest standing height of the first
             if i in got: one.setdefault(k.split('.')[0], []).append(i)
         for poses in one.values():
@@ -105,7 +117,7 @@ def main(src):
             for d in q: settle(q[d], 40)
             for i in poses:
                 k, tall = who[i]
-                if k not in NOT_YET: figs.append((k, round(tall * room / got[poses[0]].shape[0], 2), q[48][i], q[96][i]))
+                if k not in NOT_YET: figs.append((k, round(tall * room / got[poses[0]].shape[0], 2), unpink(q[48][i]), unpink(q[96][i])))
     # The dungeon creatures as the original drew them (tools/sheet-parts/dungeon.png, from MON0.OUT and MON1.OUT, in the tombs' colours), until they are redrawn.
     done = {f[0] for f in figs}; old = Image.open(root + '/tools/sheet-parts/dungeon.png').convert('RGBA'); beasts = [b for n in sorted(FIGURES) if 'dungeon' in n for b in FIGURES[n][2][:4]]
     for i, (k, tall) in enumerate(beasts):

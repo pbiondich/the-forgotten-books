@@ -6,7 +6,7 @@ import { A, Painter, SPAN, model, triple } from './redraw.ts';
 import { World3D, type Figure3D } from './world3d.ts';
 import { townLook, creatures, type Plan } from './town3d.ts'; import { styleOf } from './townstyle.ts';
 import isleArt from '../web/art/isle.png'; import townArt from '../web/art/town.png'; import heroArt from '../web/art/hero.png'; import new48 from '../web/art/new48.png'; import new96 from '../web/art/new96.png'; import { NEW_ART, BULK } from './newart.ts';
-import castleArt from '../web/art/castle.png'; import cast48 from '../web/art/cast48.png'; import cast96 from '../web/art/cast96.png'; import { figure, member, portraitOf, type Who } from './cast.ts';
+import castleArt from '../web/art/castle.png'; import cast48 from '../web/art/cast48.png'; import cast96 from '../web/art/cast96.png'; import { figure, member, portraitOf, type Beast, type Who } from './cast.ts';
 import { Game, DIRS, plural, type Person, type State } from './game.ts';
 import * as Q from './story.ts';
 import { DATA } from './data.ts';
@@ -234,7 +234,7 @@ const FACE: Record<number, number> = { 1: 4, 2: 1, 3: 1, 4: 0, 5: 5, 6: 3, 7: 3,
 
 function shopPanel(q: Shop): Kid[] {
   const s = game.s, hero = s.hero, mod = game.townDef!.mod, f = FACE[q.type] ?? 0;
-  const head = (line: string) => h('div', { cls: 'keeper' }, game.keeper && bust(`keeper${f}` as Who, 'The shopkeeper'), h('div', {}, h('h2', {}, q.name), h('p', {}, line)));
+  const head = (line: string) => h('div', { cls: 'keeper' }, game.keeper && bust(q.type === 9 ? 'mystic' : `keeper${f}` as Who, 'The shopkeeper'), h('div', {}, h('h2', {}, q.name), h('p', {}, line)));
   if (!game.keeper) return [head(`The counter is unattended. ${s.town!.tries[game.townDef!.shops.indexOf(q)]} tries left before someone clears it out.`), button('Loot', loot, { cls: 'warn', k: 'loot2' })];
   if (s.town!.hostile) return [head('"Get out! Guards!"')];
   const wares = (items: Kid[]) => h('ul', { cls: 'wares' }, ...items);
@@ -628,7 +628,7 @@ function outdoors(now: number, hx: number, hy: number, moving: boolean) {
 const ELFRON = 255;
 const folk = () => (inCastle() && !drawn() ? art.castle : art.town);
 /** A named person's own figure on the cast sheet, or null while it has not been drawn (or in the original look). */
-function actor(who: Who, pose = '', c = fineOf()) { const f = drawn() && c > 16 ? figure(who, pose) : null; return f && { img: castSheet(c as 48 | 96), t: f.t, size: 1.08 * f.size }; }
+function actor(who: Who | Beast, pose = '', c = fineOf()) { const f = drawn() && c > 16 ? figure(who, pose) : null; return f && { img: castSheet(c as 48 | 96), t: f.t, size: 1.08 * f.size }; }
 const castSheet = (c: 48 | 96, lit_ = false) => once(`cast${c}${lit_}`, () => { const o = document.createElement('canvas'); o.width = o.height = c * 16; const g = o.getContext('2d')!; g.drawImage(players[c], 0, 0); if (lit_) { g.globalCompositeOperation = 'source-in'; g.fillStyle = '#fff6e0'; g.fillRect(0, 0, o.width, o.height); } return o; });
 /** Who a person on the map is, if they are somebody. */
 const whoIs = (p: Person): Who | null => p.cast ?? (!inCastle() ? null : p.kind === 'guard' ? 'guard' : p.tile === 82 ? (p.y === 33 ? 'elfron' : 'maps') : null);

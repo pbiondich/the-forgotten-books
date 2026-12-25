@@ -18,7 +18,7 @@ export const CAST = {
   priest: { name: 'Priest', about: 'a priest', tile: 82 },
   blindpriest: { name: 'The blind priest', about: 'a blind priest in robes', tile: 82 },
   ghost: { name: 'The gnarled old man', about: 'an old man, almost translucent', tile: 82 },
-  mystic: { name: 'Mystic', about: 'a mystic', tile: 82 },
+  mystic: { name: 'Mystic', about: 'a mystic', tile: 82, face: 4 },
   sorcerer: { name: 'Sorcerer', about: 'a sorcerer of the Conclave', tile: 82 },
   demon: { name: 'Demon', about: 'a guard of the Conclave', tile: 80 },
 
@@ -27,10 +27,12 @@ export const CAST = {
   keeper4: { name: 'Shopkeeper', about: 'a shopkeeper', tile: 81, face: 4 }, keeper5: { name: 'Shopkeeper', about: 'a shopkeeper', tile: 81, face: 5 },
 } satisfies Record<string, Member>;
 export type Who = keyof typeof CAST;
+/** Tomb and dungeon creatures that get a figure here, each with a 'strike' pose. */
+export type Beast = 'dustfiend' | 'ratlord' | 'asp' | 'vermin' | 'toad' | 'vine' | 'weird' | 'pluck' | 'shifter' | 'hulk' | 'seeker' | 'warlock' | 'winsel' | 'thunder' | 'drone' | 'zabor' | 'rotan' | 'mindzap' | 'disembowler' | 'wraith' | 'serpent' | 'vision' | 'squealer' | 'ogre';
 export const member = (who: Who): Member => CAST[who];
 /** The address of someone's painted portrait, or null while there is none. */
 export const portraitOf = (who: Who): string | null => (PAINTED.includes(who) ? `art/cast/${who}.webp` : null);
 /** Which square of the cast sheet shows someone, in a pose such as 'arms' if that was drawn, and how big to draw it. Null while there is none. */
-export function figure(who: Who, pose = ''): { t: number; size: number } | null {
+export function figure(who: Who | Beast, pose = ''): { t: number; size: number } | null {
   const at = (k: string) => FIGURES.findIndex(([n]) => n === k), t = pose && at(`${who}.${pose}`) >= 0 ? at(`${who}.${pose}`) : at(who); return t < 0 ? null : { t, size: FIGURES[t][1] };
 }

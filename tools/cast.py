@@ -23,6 +23,12 @@ PORTRAITS = {
 FIGURES = {
  '16-figures-main': (3, 2, [('mesron', 1.28), ('mesron.arms', 1.28), ('morle', 1.02), ('elfron', .97), ('kelfar', 1.12), ('mantor', 1.25)]),
  '18-figures-others': (3, 2, [('guard', 1.08), ('fortguard', 1.12), ('simon', .98), ('maps', .95), ('holyone', 1.05), ('priest', 1.0)]),
+ # Creatures: the calm row, then the same four attacking.
+ **{name: (4, 2, [(k, tall) for k, tall in four] + [(k + '.strike', tall) for k, tall in four]) for name, four in {
+  '22-creatures-tomb-a': (('dustfiend', 1.05), ('ratlord', .85), ('asp', .8), ('vermin', 1.0)), '23-creatures-tomb-b': (('toad', .75), ('vine', .95), ('weird', 1.05), ('pluck', 1.0)),
+  '24-creatures-dungeon-a': (('shifter', 1.0), ('hulk', 1.35), ('seeker', 1.3), ('warlock', 1.1)), '25-creatures-dungeon-b': (('winsel', .8), ('thunder', 1.05), ('drone', 1.4), ('zabor', .9)),
+  '26-creatures-dungeon-c': (('rotan', 1.2), ('mindzap', .9), ('disembowler', 1.05), ('wraith', 1.15)), '27-creatures-dungeon-d': (('serpent', 1.15), ('vision', 1.05), ('squealer', .95), ('ogre', 1.35)),
+ }.items()},
  '21-figures-conclave': (3, 2, [('sorcerer', 1.08), ('sorcerer.cast', 1.08), ('demon', 1.25), ('demon.strike', 1.25), ('ghost', 1.0), ('blindpriest', 1.0)]),
 }
 def load(src, name):

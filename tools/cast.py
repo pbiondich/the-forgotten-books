@@ -59,11 +59,27 @@ def squat(p):
     body = im.crop((0, 330, im.width, im.height)); body = body.resize((round(im.width * 1.04), round(body.height * .74)), Image.NEAREST)
     neck = round(330 * HEAD); W = Image.new('RGBA', (body.width + 40, neck + body.height)); W.alpha_composite(body, (20, neck)); W.alpha_composite(big, (round(20 + 307 * 1.04 - 227 * HEAD), 0)); return np.asarray(W).copy()
 HEAD = 1.2
-RETOUCH = {'morle': plain_staff, 'maps': squat} # changes made here to a returned figure, before it is shrunk
+RETOUCH = {'morle': plain_staff, 'maps': squat, 'vine': lambda p: p, 'vine.strike': lambda p: p} # daylight shows between vines # changes made here to a returned figure, before it is shrunk
 def unpink(p):
     """The backdrop tints the outline of a figure purple here and there: those dots become plain outline."""
     c = p[..., :3].astype(int); on = np.pad(p[..., 3] > 0, 1); rim = on[1:-1, 1:-1] & ~(on[:-2, 1:-1] & on[2:, 1:-1] & on[1:-1, :-2] & on[1:-1, 2:])
     p[rim & (np.minimum(c[..., 0], c[..., 2]) - c[..., 1] > 14), :3] = (24, 14, 26); return p
+def plug(p):
+    """Backdrop that shows through a mouth, between teeth: small holes with no way out are filled with a dark red."""
+    p = p.copy(); c = p[..., :3].astype(int); on = p[..., 3] > 0; gone = ~on; seen = on.copy(); H, W = on.shape
+    for y, x in zip(*np.nonzero(gone)):
+        if seen[y, x]: continue
+        todo, hole, out = [(y, x)], [], False; seen[y, x] = True
+        while todo:
+            j, i = todo.pop(); hole.append((j, i)); out |= j in (0, H - 1) or i in (0, W - 1)
+            for J, I in ((j - 1, i), (j + 1, i), (j, i - 1), (j, i + 1)):
+                if 0 <= J < H and 0 <= I < W and not seen[J, I]: seen[J, I] = True; todo.append((J, I))
+        if not out and len(hole) < 500:
+            for j, i in hole: p[max(0, j - 2):j + 3, max(0, i - 2):i + 3][np.minimum(c[max(0, j - 2):j + 3, max(0, i - 2):i + 3, 0], c[max(0, j - 2):j + 3, max(0, i - 2):i + 3, 2]) - c[max(0, j - 2):j + 3, max(0, i - 2):i + 3, 1] > 40] = (58, 12, 14, 255)
+    return p
+def dust(p):
+    """Drops lone dots, such as the ends of whiskers too thin to survive the shrinking."""
+    on = np.pad(p[..., 3] > 0, 2); near = sum(np.roll(on, (j, i), (0, 1)).astype(int) for j in (-1, 0, 1) for i in (-1, 0, 1))[2:-2, 2:-2]; p[near <= 2] = 0; return p
 def load(src, name):
     for e in ('.png', '.jpg', '.jpeg', '.webp'):
         p = os.path.join(src, name + e)
@@ -120,13 +136,14 @@ def main(src):
             if len(who) == 1: alone(im).save(f'{art}cast/{who[0]}.webp', lossless=True, method=6); faces.append(who[0]); print('pixel portrait', who[0]); continue
             density.warn(im, name, rows); got = busts(im, cols, rows); room = max(max(q.shape[:2]) for q in got)
             for k, q in zip(who, got):
+                if (name, k) in NOT_YET: continue
                 q = Image.fromarray(q); q = q.resize((round(q.width * SIDE / room), round(q.height * SIDE / room)), Image.NEAREST); W = Image.new('RGBA', (SIDE, SIDE)); W.paste(q, ((SIDE - q.width) // 2, SIDE - q.height)); W.save(f'{art}cast/{k}.webp', quality=92, method=6); faces.append(k); print('pixel portrait', k, q.size)
             continue
         for k, p in zip(who, panels(im, cols, rows)): square(p).save(f'{art}cast/{k}.webp', quality=86, method=6); faces.append(k); print('portrait', k, p.size)
     for name, (cols, rows, who) in FIGURES.items():
         im = load(src, name)
         if im is None: continue
-        density.warn(im, name, rows); sheets.SHEETS[name] = (cols, rows, who); got = cut(im, name); got = {i: RETOUCH.get(who[i][0], lambda p: p)(p) for i, p in got.items()}; one = {}
+        density.warn(im, name, rows); sheets.SHEETS[name] = (cols, rows, who); got = cut(im, name); got = {i: RETOUCH.get(who[i][0], plug if 'creatures' in name else lambda p: p)(p) for i, p in got.items()}; one = {}
         for i, (k, _) in enumerate(who): # a person's poses share one scale, set by the tallest standing height of the first
             if i in got: one.setdefault(k.split('.')[0], []).append(i)
         for poses in one.values():
@@ -134,7 +151,7 @@ def main(src):
             for d in q: settle(q[d], 40)
             for i in poses:
                 k, tall = who[i]
-                if (name, k) not in NOT_YET: figs.append((k, round(tall * room / got[poses[0]].shape[0], 2), unpink(q[48][i]), unpink(q[96][i])))
+                if (name, k) not in NOT_YET: figs.append((k, round(tall * room / got[poses[0]].shape[0], 2), dust(unpink(q[48][i])), dust(unpink(q[96][i]))))
     # The dungeon creatures as the original drew them (tools/sheet-parts/dungeon.png, from MON0.OUT and MON1.OUT, in the tombs' colours), until they are redrawn.
     done = {f[0] for f in figs}; old = Image.open(root + '/tools/sheet-parts/dungeon.png').convert('RGBA'); beasts = [b for n in sorted(FIGURES) if 'dungeon' in n for b in FIGURES[n][2][:4]]
     for i, (k, tall) in enumerate(beasts):

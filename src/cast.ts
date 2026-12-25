@@ -29,6 +29,8 @@ export const CAST = {
 export type Who = keyof typeof CAST;
 /** Tomb and dungeon creatures that get a figure here, each with a 'strike' pose. */
 export type Beast = 'dustfiend' | 'ratlord' | 'asp' | 'vermin' | 'toad' | 'vine' | 'weird' | 'pluck' | 'shifter' | 'hulk' | 'seeker' | 'warlock' | 'winsel' | 'thunder' | 'drone' | 'zabor' | 'rotan' | 'mindzap' | 'disembowler' | 'wraith' | 'serpent' | 'vision' | 'squealer' | 'ogre';
+/** The creatures of the tombs, in the order of TOMB_CREATURES in words.ts. */
+export const TOMB_KEYS: readonly Beast[] = ['dustfiend', 'ratlord', 'asp', 'vermin', 'toad', 'vine', 'weird', 'pluck'];
 export const member = (who: Who): Member => CAST[who];
 /** The address of someone's painted portrait, or null while there is none. */
 export const portraitOf = (who: Who): string | null => (PAINTED.includes(who) ? `art/cast/${who}.webp` : null);

@@ -7,7 +7,7 @@ import { World3D, roomed, type Figure3D, type Mood } from './world3d.ts';
 import { townLook, creatures, type Plan } from './town3d.ts'; import { STYLES, styleOf } from './townstyle.ts';
 import { Skirmish } from './skirmish.ts'; import { Spectacle, weaponSheet, type Cue, type Layout, type Pace } from './spectacle.ts';
 import isleArt from '../web/art/isle.png'; import townArt from '../web/art/town.png'; import heroArt from '../web/art/hero.png'; import new48 from '../web/art/new48.png'; import new96 from '../web/art/new96.png'; import { NEW_ART, BULK } from './newart.ts';
-import castleArt from '../web/art/castle.png'; import cast48 from '../web/art/cast48.png'; import cast96 from '../web/art/cast96.png'; import { figure, member, portraitOf, type Beast, type Who } from './cast.ts';
+import castleArt from '../web/art/castle.png'; import cast48 from '../web/art/cast48.png'; import cast96 from '../web/art/cast96.png'; import { figure, member, TOMB_KEYS, portraitOf, type Beast, type Who } from './cast.ts';
 import { Game, DIRS, plural, type Person, type State } from './game.ts';
 import * as Q from './story.ts'; import { easeOf, terms, type Ease } from './ease.ts';
 import { DATA } from './data.ts';
@@ -619,7 +619,7 @@ const dark = (img: HTMLImageElement) => once('dark' + nameOf(img) + cellOf(), ()
 const white = (img: HTMLImageElement, n = cellOf()) => once('white' + nameOf(img) + n, () => { const c = silhouette(sheet(img, n)), g = c.getContext('2d')!; g.globalCompositeOperation = 'source-in'; g.fillStyle = '#fff6e0'; g.fillRect(0, 0, c.width, c.height); return c; });
 let stand: { big: number; hb: number; hx: number; hy: number; spot: (i: number) => readonly [number, number]; monster: number } | null = null;
 
-interface Figure { img: HTMLImageElement; t: number; x: number; y: number; flip?: boolean; hot?: boolean; high?: number; flat?: boolean }
+interface Figure { img: HTMLImageElement; cast?: { t: number; size: number }; t: number; x: number; y: number; flip?: boolean; hot?: boolean; high?: number; flat?: boolean }
 const WARM = [1.0, 0.66, 0.34] as const, FIRE = [1.0, 0.5, 0.18] as const, COOL = [0.45, 0.7, 1.0] as const;
 /** Draw the world small, note what each pixel is made of, and let the shader light it. */
 function relight(now: number, zoom: number, moving: boolean) {
@@ -642,7 +642,7 @@ function relight(now: number, zoom: number, moving: boolean) {
     const all: Figure[] = [];
     if (s.town) {
       for (const b of s.town.bodies) all.push({ img: folk(), t: 91, x: b.x, y: b.y, flat: true });
-      for (const p of s.town.people) { if (murk(p.x, p.y) > 0) continue; const w = tween[p.id] ?? p, angry = s.town.hostile && p.kind === 'guard'; if (p.kind === 'guard') add(w.x, w.y, 40, WARM, angry ? 0.9 : 0.55); all.push({ img: folkOf(p), t: looks(p) + stir(p, now), x: w.x, y: w.y, hot: now - (flash['p' + p.id] ?? -999) < 90, high: angry && !calm ? Math.abs(Math.sin(now / 130 + p.id)) * 1.6 : 0 }); }
+      for (const p of s.town.people) { if (murk(p.x, p.y) > 0) continue; const w = tween[p.id] ?? p, angry = s.town.hostile && p.kind === 'guard'; if (p.kind === 'guard') add(w.x, w.y, 40, WARM, angry ? 0.9 : 0.55); all.push({ img: folkOf(p), cast: own(p, cellOf()) ?? undefined, t: looks(p) + stir(p, now), x: w.x, y: w.y, hot: now - (flash['p' + p.id] ?? -999) < 90, high: angry && !calm ? Math.abs(Math.sin(now / 130 + p.id)) * 1.6 : 0 }); }
     } else s.parked.forEach((p, i) => { if (p && (p.land ?? 0) === s.land) all.push({ img: art.isle, t: RIDE[i].side[0], x: p.x, y: p.y }); });
     const hot = now - (flash.hero ?? -999) < 90;
     if (s.riding && !s.town) { const r = RIDE[s.riding], set = s.dir === 0 ? r.up : s.dir === 2 ? r.down : r.side; all.push({ img: art.isle, t: set[moving || (s.riding < 3 && !calm) ? ((now / 180) | 0) % set.length : 0], x: cx, y: cy, flip: s.dir === 3, hot, high: s.riding === 1 ? 9 + (calm ? 0 : Math.sin(now / 400) * 2) : s.riding === 2 && !calm ? Math.round(Math.sin(now / 520)) * 0.6 : 0 }); }
@@ -651,11 +651,13 @@ function relight(now: number, zoom: number, moving: boolean) {
     const wide = (f: Figure) => (f.img === art.hero ? 32 : 16), at = (f: Figure) => [Math.round((f.x - x0) * D), Math.round((f.y - y0) * D)] as const, day = (1 - air.night) * (1 - air.rain * 0.7);
     for (const f of all) { if (f.flat) continue; // long shadows that swing round with the sun
       const [X, Y] = at(f), n = wide(f), lean = air.sun * 0.95, len = 0.42; l.pen.save(); l.pen.globalAlpha = 0.16 + 0.26 * day;
+      if (f.cast) { const k = Math.round(D * f.cast.size), t_ = f.cast.t; l.pen.transform(1, 0, -lean, len, X + D / 2 - k / 2 + k * 0.97 * lean, Y + 15 * Z - k * 0.97 * len); l.pen.drawImage(castDark(D as 48 | 96), (t_ % 16) * D, (t_ >> 4) * D, D, D, 0, 0, k, k); l.pen.restore(); continue; }
       if (f.high && f.high > 5) { l.pen.drawImage(dark(f.img), (f.t % n) * D, ((f.t / n) | 0) * D, D, D, X + 3 * Z, Y + 10 * Z, 13 * Z, 6 * Z); l.pen.restore(); continue; }
       l.pen.transform(f.flip ? -1 : 1, 0, -lean, len, X + (f.flip ? D : 0) + 15 * Z * lean, Y + 15 * Z - 15 * Z * len); l.pen.drawImage(dark(f.img), (f.t % n) * D, ((f.t / n) | 0) * D, D, D, 0, 0, D, D); l.pen.restore();
     }
     for (const f of all.sort((a, b) => Number(!!b.flat) - Number(!!a.flat) || a.y - b.y)) {
       const [X, Y0] = at(f), n = wide(f), Y = Y0 - Math.round((f.high ?? 0) * Z), src = [(f.t % n) * D, ((f.t / n) | 0) * D, D, D] as const;
+      if (f.cast) { const k = Math.round(D * f.cast.size), c = D as 48 | 96, t_ = f.cast.t; for (const [g, from] of [[l.pen, castSheet(c, !!f.hot)], [l.mark, castDark(c)]] as const) g.drawImage(from, (t_ % 16) * D, (t_ >> 4) * D, D, D, Math.round(X + D / 2 - k / 2), Y + D - k, k, k); continue; }
       for (const [g, from] of [[l.pen, f.hot ? white(f.img) : sheet(f.img)], [l.mark, dark(f.img)]] as const) { g.save(); g.translate(X + (f.flip ? D : 0), Y); if (f.flip) g.scale(-1, 1); g.drawImage(from, ...src, 0, 0, D, D); g.restore(); }
     }
     for (const b of bolts) { const q = Math.min(1, (now - b.t) / 220); if (b.spell >= 0) lights.push({ x: (b.x0 + (b.x1 - b.x0) * q) * 16 + 8, y: (b.y0 + (b.y1 - b.y0) * q) * 16 + 8, r: 90, c: b.spell ? FIRE : COOL, k: 2.6 }); }
@@ -726,15 +728,21 @@ function understudy(who: Who): { img: HTMLCanvasElement; t: number; size: number
 }
 /** Who a person on the map is, if they are somebody. */
 const whoIs = (p: Person): Who | null => p.cast ?? (!inCastle() ? null : p.kind === 'guard' ? 'guard' : p.tile === 82 ? (p.y === 33 ? 'elfron' : 'maps') : null);
-/** The sheet a person's figure is on: tomb creatures have only the original's. */
+const castDark = (c: 48 | 96) => once('castdark' + c, () => silhouette(castSheet(c)));
+/** The figure drawn for a person or a tomb creature, if there is one. A creature shows its other pose while it is close enough to bite. */
+function own(p: Person, c = fineOf()) {
+  if (p.beast === undefined) { const who = whoIs(p); return who && actor(who, '', c); }
+  const s = game.s, near = Math.max(Math.abs(p.x - s.x), Math.abs(p.y - s.y)) < 2 && !s.town!.frozen; return actor(TOMB_KEYS[p.beast], near && (calm || ((performance.now() / 460 + p.id * 0.37) | 0) % 2) ? 'strike' : '', c);
+}
+/** The sheet a person's figure is on, where they have none of their own: tomb creatures have only the original's. */
 const folkOf = (p: Person) => (p.beast !== undefined ? art.tomb : folk());
 const looks = (p: { tile: number; y: number; beast?: number }) => (drawn() && inCastle() && p.tile === 82 && p.y === 33 ? ELFRON : p.tile);
 /** The cathedrals, whose guards wear violet, as the original's do. */
 const sworn = (id: number) => TOWNS[id].kind === 'cathedral';
 /** Tomb creatures in the solid world: their own figures where there are any, and until then the wild ones most like them. They lunge when a blow lands. */
-const PROWLERS = ['dustfiend', 'ratlord', 'asp', 'vermin', 'toad', 'vine', 'weird', 'pluck'], LIKE = [28, 13, 14, 24, 17, 18, 23, 21];
+const LIKE = [28, 13, 14, 24, 17, 18, 23, 21];
 function prowler(p: Person, x: number, y: number, now: number, hit: boolean): Figure3D {
-  const s = game.s, c = fineOf(), dx = s.x - p.x, dy = s.y - p.y, near = Math.abs(dx) + Math.abs(dy) === 1, bite = near && now - (flash.hero ?? -999) < 240, name = PROWLERS[p.beast!] as Beast, own = (bite ? actor(name, 'strike') : null) ?? actor(name), k = LIKE[p.beast!], up = calm || s.town!.frozen ? 0 : 1;
+  const s = game.s, c = fineOf(), dx = s.x - p.x, dy = s.y - p.y, near = Math.abs(dx) + Math.abs(dy) === 1, bite = near && now - (flash.hero ?? -999) < 240, name = TOMB_KEYS[p.beast!], own = (bite ? actor(name, 'strike') : null) ?? actor(name), k = LIKE[p.beast!], up = calm || s.town!.frozen ? 0 : 1;
   return { img: own ? (hit ? castSheet(c as 48 | 96, true) : own.img) : hit ? white(art.isle, c) : (sheet(art.isle, c) as HTMLCanvasElement), t: own ? own.t : k * 2 + (bite ? 2 : 1), size: own ? own.size * 0.8 : 1.08 * (drawn() ? BULK[k] : 1), x: x + (bite ? dx * 0.3 : 0), y: y + (bite ? dy * 0.3 : 0), flip: dx < 0, high: up * Math.abs(Math.sin(now / 260 + p.id)) * 0.05 };
 }
 /** Townsfolk in clothes of their own: the same figures with the cloth, hair and skin dyed. Guards wear their town's colours. */

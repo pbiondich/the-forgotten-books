@@ -802,12 +802,12 @@ function arriving(now: number, x = 0, z = 0, across = 9): Mood | undefined {
   const l = (now - landfall) / 3200; if (!calm && l >= 0 && l < 1) { const k = 1 - l * l * (3 - 2 * l); return { cam: { x: -k * 3, y: 0, z: k * 2.5, near: 1 + k * 1.1, pitch: -k * 0.2, yaw: 0, roll: 0 } }; } // in from the sea
   const q = (now - curtain) / 1100; if (calm || q >= 1 || q < 0) return; const k = (1 - q) ** 3; return { cam: { x: 0, y: 0, z: 0, near: 1 - k * 0.3, pitch: -k * 0.1, yaw: 0, roll: 0 } };
 }
-/** Nothing should lie over the hero: not the name and the task above, nor the last message, the buttons, a tip or a talk below. Where one of them would, the picture moves up or down. The answer is a part of its height. */
+/** Nothing should lie over the hero: not the name and the task above, nor the last message, the buttons, a tip or a talk below. Where one of them would, the picture moves up or down, and well clear of the shade under the name. The answer is a part of its height. */
 let nudge = 0, wish = 0, felt = 0, eased = 0, idle = 0, lifted = 0;
 function clearOf(now: number): number {
   if (now - felt > 150 && !glance && now - curtain > 60) {
     felt = now; const v = view.getBoundingClientRect(), w = land3d!, [u, foot] = w.spot(cam.x + 0.5, cam.y + 0.9), [, head] = w.spot(cam.x + 0.5, cam.y + 0.6, 1.2), x = v.left + u * v.width, half = v.width / reach3d() * 0.45, y1 = head + lifted, y2 = foot + lifted, gap = 7 / v.height; let top = 0, low = 1;
-    for (const e of document.querySelectorAll('#place > *, #last, #deeds > *, #talk, #coach')) { const b = e.getBoundingClientRect(); if (b.height < 5 || b.right < x - half || b.left > x + half || b.bottom <= v.top || b.top >= v.bottom) continue; const a = (b.top - v.top) / v.height, z = (b.bottom - v.top) / v.height; if ((a + z) / 2 < 0.42) top = Math.max(top, z + gap); else low = Math.min(low, a - gap); }
+    for (const e of document.querySelectorAll('#place > *, #last, #deeds > *, #talk, #coach')) { const b = e.getBoundingClientRect(); if (b.height < 5 || b.right < x - half || b.left > x + half || b.bottom <= v.top || b.top >= v.bottom) continue; const a = (b.top - v.top) / v.height, z = (b.bottom - v.top) / v.height; if ((a + z) / 2 < 0.42) top = Math.max(top, z + (e.parentElement?.id === 'place' ? gap * 6 : gap)); else low = Math.min(low, a - gap); }
     const up = Math.max(0, y2 - low), down = Math.max(0, top - y1), to = Math.max(-0.25, Math.min(0.3, up && down ? (y1 + y2 - top - low) / 2 : up ? Math.min(up, Math.max(0, y1 - top)) || up / 2 : -Math.min(down, Math.max(0, low - y2)))); if (to) idle = now; if (to || now - idle > 1500) wish = to;
   }
   const k = calm ? 1 : Math.min(1, (now - eased) / 260); eased = now; nudge += (wish - nudge) * k; if (Math.abs(wish - nudge) < 0.001) nudge = wish; return nudge;

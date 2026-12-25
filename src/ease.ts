@@ -8,6 +8,7 @@ interface Terms {
   blow: number; // share of a creature's blow that lands
   tomb: number; // and of a tomb creature's
   guard: number; // and of a guard's, who come in crowds
+  press: number; // how many guards can get a blow in at once
   aim: number; // the least chance, in 100, that your own blow lands out of doors
   force: number; // times the harm you do in the open, where fights are longest
   kills: number; chests: number; // times the gold found
@@ -17,8 +18,8 @@ interface Terms {
   meals: number; // times as long as Seacrest holds out
 }
 const TERMS: Record<Ease, Terms> = {
-  '1988': { blow: 1, guard: 1, tomb: 0.6, aim: 0, force: 1, kills: 1, chests: 1, meal: 0, room: 0, toll: 1, meals: 1 },
-  story: { blow: 0.5, guard: 0.35, tomb: 0.35, aim: 60, force: 1.5, kills: 4, chests: 3, meal: 0.02, room: 1, toll: 0.5, meals: 1.5 },
+  '1988': { blow: 1, guard: 1, tomb: 0.6, press: 4, aim: 0, force: 1, kills: 1, chests: 1, meal: 0, room: 0, toll: 1, meals: 1 },
+  story: { blow: 0.5, guard: 0.35, tomb: 0.35, press: 2, aim: 60, force: 1.5, kills: 4, chests: 3, meal: 0.02, room: 1, toll: 0.5, meals: 1.5 },
 };
 export const easeOf = (s: State): Ease => s.ease ?? 'story';
 export const terms = (s: State): Terms => TERMS[easeOf(s)];

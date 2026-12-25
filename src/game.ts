@@ -106,7 +106,7 @@ export class Game {
   get nearby() { return this.s.over === 'dead' && !!terms(this.s).meal; }
   resurrect(near = false) {
     const s = this.s, h = s.hero; if (s.over !== 'dead') return;
-    const lost = Math.ceil(h.gold * terms(s).toll); h.gold -= lost; h.hp = Math.max(200, terms(s).meal ? full(h.rank) : 0); h.food = Math.max(h.food, 50);
+    const lost = Math.ceil(h.gold * terms(s).toll); h.gold -= lost; h.hp = Math.max(200, terms(s).meal ? full(h.rank) : 0); h.food = Math.max(h.food, terms(s).meal ? 150 : 50); // fifty would not reach a shop from every gate
     if (terms(s).meal && s.riding) s.parked[s.riding] = { x: s.x, y: s.y, land: s.land }; // it waits where you fell
     const at = near && this.nearby ? { x: s.back.x, y: s.back.y, land: s.land } : { x: LANDS[0].grid.x, y: LANDS[0].grid.y, land: 0 }; delete s.brink;
     Object.assign(s, { over: null, town: null, fight: null, delve: null, riding: 0, wanted: null, ...at, dir: 2 }); setLand(s.land);
@@ -420,11 +420,13 @@ export class Game {
   townTurn() {
     const s = this.s, t = s.town!; if (!t || this.rules?.turn?.(this)) return;
     if (t.frozen > 0) { t.frozen--; if (!t.frozen) this.say('The guards can move again.', 'dim'); return; }
+    let press = terms(s).press;
     for (const p of [...t.people]) {
       if (p.still) continue; if (p.kind === 'folk') { if (this.r() % 4 === 0) { const [dx, dy] = DIRS[this.r() & 3]; if (this.free(p.x + dx, p.y + dy)) { p.x += dx; p.y += dy; } } continue; }
       if (p.kind !== 'guard' || !t.hostile) continue;
       const dx = s.x - p.x, dy = s.y - p.y;
       if (Math.abs(dx) + Math.abs(dy) === 1) {
+        if (press-- <= 0) continue;
         const dmg = part(R.guardAttack(this.r, s.hero, this.rules?.guards?.extra ?? (s.land ? 211 : 0)), terms(s).guard);
         if (dmg) { this.hurt(dmg, p.id); this.say(`A guard hits you for ${dmg}.`, 'bad'); if (this.checkDeath()) return; } else this.events.push({ e: 'foeMiss', by: p.id });
       } else if (Math.abs(dx) <= 6 && Math.abs(dy) <= 4) {

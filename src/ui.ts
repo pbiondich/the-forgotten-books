@@ -11,7 +11,7 @@ import { World3D, roomed, type Figure3D, type Mood } from './world3d.ts';
 import { townLook, creatures, type Plan } from './town3d.ts'; import { STYLES, styleOf } from './townstyle.ts';
 import { Siege } from './siege.ts'; import { Voyage } from './voyage.ts'; import { Skirmish } from './skirmish.ts'; import { Brush, settledHere, type Foe, type Meet } from './brush.ts'; import { Spectacle, condense, weaponSheet, type Cue, type Layout, type Pace } from './spectacle.ts'; import { carrying, lookOf, wearing, fists, grasp } from './outfit.ts'; import outfits48 from '../web/art/outfits48.png'; import outfits96 from '../web/art/outfits96.png';
 import isleArt from '../web/art/isle.png'; import townArt from '../web/art/town.png'; import heroArt from '../web/art/hero.png'; import new48 from '../web/art/new48.png'; import new96 from '../web/art/new96.png'; import { NEW_ART, BULK } from './newart.ts';
-import castleArt from '../web/art/castle.png'; import cast48 from '../web/art/cast48.png'; import cast96 from '../web/art/cast96.png'; import { figure, member, TOMB_KEYS, FAR_KEYS, portraitOf, type Beast, type Who } from './cast.ts';
+import castleArt from '../web/art/castle.png'; import cast48 from '../web/art/cast48.png'; import cast96 from '../web/art/cast96.png'; import { figure, member, TOMB_KEYS, FAR_KEYS, portraitOf, keeperOf, type Beast, type Who } from './cast.ts';
 import { Game, DIRS, plural, type Fight, type Person, type State } from './game.ts';
 import * as Q from './story.ts'; import { easeOf, terms, type Ease } from './ease.ts'; import { DREADS, dreadKnown, guideOf, type Guide } from './rumours.ts';
 import { DATA } from './data.ts';
@@ -352,11 +352,10 @@ const MAPS: [string, string][] = [['Landor', 'landor'], ['Realm of Sorcerers', '
 function mapsPanel(): Kid[] {
   return [h('h2', {}, 'The maps'), h('div', { cls: 'tabs' }, ...MAPS.map(([n], i) => button(n, () => { chosen = i; draw(); }, { pressed: chosen === i }))), h('img', { cls: 'oldmap', src: `art/map-${MAPS[chosen][1]}.png`, alt: `Map of ${MAPS[chosen][0]}` }), h('div', { cls: 'row' }, button('Close', () => { tab = 'map'; draw(); }))];
 }
-const FACE: Record<number, number> = { 1: 4, 2: 1, 3: 1, 4: 0, 5: 5, 6: 3, 7: 3, 8: 2, 9: 4, 10: 0, 11: 2, 18: 3 };
 
 function shopPanel(q: Shop): Kid[] {
-  const s = game.s, hero = s.hero, mod = game.townDef!.mod, f = FACE[q.type] ?? 0;
-  const head = (line: string) => h('div', { cls: 'keeper' }, game.keeper && bust(q.type === 9 ? 'mystic' : `keeper${f}` as Who, 'The shopkeeper'), h('div', {}, h('h2', {}, q.name), h('p', {}, line)));
+  const s = game.s, hero = s.hero, mod = game.townDef!.mod;
+  const head = (line: string) => h('div', { cls: 'keeper' }, game.keeper && bust(keeperOf(q), 'The shopkeeper'), h('div', {}, h('h2', {}, q.name), h('p', {}, line)));
   const more = button('Elsewhere in town', () => { yonder = !yonder; draw(); }, { k: 'yonder', cls: 'quiet fold' }); more.setAttribute('aria-expanded', String(yonder)); more.append(icon('more'));
   const away = () => [h('div', { cls: 'head yon' }, more, button('Leave town', walkOut, { k: 'leave3', cls: 'away' })), h('div', { cls: `folds yon${yonder ? '' : ' folded'}${game.townDef!.shops.length > 7 ? ' many' : ''}` }, h('h3', {}, 'Elsewhere in town'), ...shopRows(q))]; // so nobody has to step back from a counter to see the way on
   if (booth.serves(q)) return [head(`${TRADE[q.type]}. The shopkeeper looks up as you approach the counter.`), h('div', { cls: 'row' }, button({ 1: 'Look at the magic', 2: 'Look at the weapons', 3: 'Look at the armour', 4: 'Ask about travel', 5: 'Speak to the banker', 6: 'Buy food', 18: 'See the healer' }[q.type] ?? 'Go in', () => booth.show(q), { cls: 'main', k: 'counter', key: 'Space' })), ...away()];
@@ -468,7 +467,7 @@ function satchel(): Kid[] {
 
 // ---- casino: a window of its own, in src/casino.ts -----------------------------
 const parlour: Casino = new Casino({
-  h, calm, icon, gold: () => game.s.hero.gold, draw: () => game.draw(), left: () => game.s.deck.length, rand: () => game.r(), settle: (bet, times) => act(() => game.settle(bet, times)), dealer: () => bust('keeper2', 'The dealer'), fx: (n, o) => sound.fx(n, o), buzz: (n, ms) => { if (prefs.buzz) pad.buzz(n, ms); },
+  h, calm, icon, gold: () => game.s.hero.gold, draw: () => game.draw(), left: () => game.s.deck.length, rand: () => game.r(), settle: (bet, times) => act(() => game.settle(bet, times)), dealer: () => bust('dealer', 'The dealer'), fx: (n, o) => sound.fx(n, o), buzz: (n, ms) => { if (prefs.buzz) pad.buzz(n, ms); },
   turned: (open) => { if (open) { stop(); pause(); path = []; covered = 'casino'; } else if (covered === 'casino') covered = game.s.over ? 'dead' : null; $('game').inert = open; draw(); if (!open) { view.focus({ preventScroll: true }); watch(); } },
 });
 function sitDown(q: Shop, i: number) { sound.fx('open'); parlour.show(q.name, q.games!, i); }
@@ -1098,12 +1097,12 @@ function opening() {
   stop(); if (finale) return; try { finale = new Prologue({ name: game.s.hero.name, calm, cue: (c) => TOLL[c](), done: over, record: [], pics: { hero: cutout('mesron', 9, art.hero, '', true) }, wake: () => { waking = true; curtain = -1e9; document.body.dataset.opening = 'true'; size(); }, ready: () => waking && !unbuilt && (!solid() || land3d!.ready > 0.98), spot: () => (waking ? heroAt() : null) }); draw(); } catch { finale = null; over(); }
 }
 /** A character's figure cut out on its own, tinted if there is no picture of them yet. */
-function cutout(who: Who | null, tile: number, img = art.town, tint = '', plain = false) { const c = document.createElement('canvas'); c.width = c.height = 96; const g = c.getContext('2d')!, f = who && figure(who); g.imageSmoothingEnabled = false; if (f && img !== art.hero) { g.drawImage(castSheet(96), (f.t % 16) * 96, (f.t >> 4) * 96, 96, 96, 0, 0, 96, 96); return c; } const s = img === art.hero && !plain ? clad(96) : sheet(img, 96), n = img.naturalWidth / 16; g.drawImage(s, (tile % n) * 96, ((tile / n) | 0) * 96, 96, 96, 0, 0, 96, 96); if (tint) { g.globalCompositeOperation = 'source-atop'; g.fillStyle = tint; g.fillRect(0, 0, 96, 96); } return c; }
+function cutout(who: Who | null, tile: number, img = art.town, tint = '', plain = false, pose = '') { const c = document.createElement('canvas'); c.width = c.height = 96; const g = c.getContext('2d')!, f = who && figure(who, pose); g.imageSmoothingEnabled = false; if (f && img !== art.hero) { g.drawImage(castSheet(96), (f.t % 16) * 96, (f.t >> 4) * 96, 96, 96, 0, 0, 96, 96); return c; } const s = img === art.hero && !plain ? clad(96) : sheet(img, 96), n = img.naturalWidth / 16; g.drawImage(s, (tile % n) * 96, ((tile / n) | 0) * 96, 96, 96, 0, 0, 96, 96); if (tint) { g.globalCompositeOperation = 'source-atop'; g.fillStyle = tint; g.fillRect(0, 0, 96, 96); } return c; }
 function ending() {
   stop(); held = -1; if (finale) return; menu.hide(); stopTeaching(); const s = game.s, q = s.quest;
   const over = (k: 'walk' | 'title') => { finale = null; if (k === 'title') { saved = visiting ? load() : structuredClone(s); visiting = null; started = false; covered = 'title'; } draw(); if (k === 'walk') $('view').focus(); };
   try { finale = new Finale({ name: s.hero.name, calm, cue: (c) => TOLL[c](), done: over, record: [['Days on the road', String(s.hero.day)], ['Victories', String(s.hero.wins)], ['Gold', String(s.hero.gold + s.hero.bank)], ['Castle chests opened', String(q.chests.length)]],
-    pics: { hero: cutout('mesron', 9, art.hero), back: cutout('mesron', 14, art.hero), mantor: cutout('mantor', 82, art.town, '#c0101866'), sorcerer: cutout('sorcerer', 82, art.town, '#08101c99'), morle: cutout('morle', 82), child: cutout(null, 83) } }); draw(); } catch { act(() => { game.say('Mantor flickers and vanishes. Mesron names you Count of Questron and Baron of Landor!', 'gold'); }); }
+    pics: { hero: cutout('mesron', 9, art.hero), back: cutout('mesron', 14, art.hero), mantor: cutout('mantor', 82, art.town, '#c0101866'), sorcerer: cutout('sorcerer', 82, art.town, '#08101c99'), morle: cutout('morle', 82), child: cutout('child', 83), ...Object.fromEntries((['step', 'pass', 'other', 'kneel'] as const).map((p) => [`child.${p}`, cutout('child', 83, art.town, '', false, p)])) } }); draw(); } catch { act(() => { game.say('Mantor flickers and vanishes. Mesron names you Count of Questron and Baron of Landor!', 'gold'); }); }
 }
 
 // ---- below ground ----------------------------------------------------------------------------
@@ -1189,7 +1188,7 @@ const menu: Menu = new Menu({
 $('panel').addEventListener('click', (e) => { if (!menu.open && (e.target as HTMLElement).tagName === 'CANVAS') openMenu('map'); });
 const booth: Counter = new Counter({
   h, button, game: () => game, act, blows: blowsOf, softer, tap: () => { sound.fx('open'); $('game').inert = true; }, closed: () => { $('game').inert = false; sound.fx('close'); view.focus({ preventScroll: true }); },
-  keeper: (q) => (game.keeper ? bust(q.type === 9 ? 'mystic' : `keeper${FACE[q.type] ?? 0}` as Who, 'The shopkeeper') : null),
+  keeper: (q) => (game.keeper ? bust(keeperOf(q), 'The shopkeeper') : null),
   ride: (i) => { const c = h('canvas', { width: 96, height: 96 }) as HTMLCanvasElement, t = RIDE[i].side[0]; c.getContext('2d')!.drawImage(sheet(art.isle, 96), (t % 16) * 96, (t >> 4) * 96, 96, 96, 0, 0, 96, 96); return c; },
 });
 const coach: Coach = { state: () => game.s, menu: () => menu.mapped, page: () => menu.page, busy: () => !!covered || menu.open || booth.open || parlour.open || !!talk || !!voyage || !!finale || !!asking || (innerWidth <= 820 && !!game.shop), button };

@@ -5,7 +5,7 @@ Source: Paul's disk image `questr2e.zip` (an MSA image of a FAT12 disk). `QUESTR
 ## File formats
 - `.ICN` and `.CMP`: 32-byte palette (16 words, 3 bits a channel at shifts 8, 4, 0), 2-byte payload length, 1-byte method, then a byte stream. Code 0 is a run (word count, byte), 1 to 127 copies literals, 128 to 255 repeats the next byte 256-c times. Always 32,000 bytes out. Method 1 is 250 tiles of 16x16 in four planes. Method 2 is a 320x200 screen.
 - `PLEBIAN.ICN` is unpacked: palette, then 32 hero sprites in ordinary ST interleaved order.
-- `.MAP`: 12-byte header (0 width, 2 height, 4 outside tile, 5 facing in the high four bits, 9 and 10 start x and y), then width x height tiles. In towns, tile 86 and up can be walked on. In the castle it is tile 90 and up. T29 and T30 (tombs): 12-byte header, then a bitmap of 26 bytes a row (208 across, 160 down, 1 is wall), then at 0x1474 a list of x, y, tile to 0xFF. T26 and T27 (dungeons) are not decoded.
+- `.MAP`: 12-byte header (0 width, 2 height, 4 outside tile, 5 facing in the high four bits, 9 and 10 start x and y), then width x height tiles. In towns, tile 86 and up can be walked on. In the castle it is tile 90 and up. T29 and T30 (tombs): 12-byte header, then a bitmap of 26 bytes a row (208 across, 160 down, high bit first; a set bit is open floor, a clear one is wall), then at 0x1474 a list of x, y, tile to 0xFF. T26 and T27 (dungeons): see original-endgame.md.
 - `T*.DAT`: price modifier, floor tile, then 10-byte shop records to 0xFF: x1 y1 x2 y2 (counter area), keeper x y, type, stock offset, name offset, greeting. Stock is the minimum rank for each item, ended by 0xFA or more. Travel shops follow it with boat x y and mount x y. For a casino the stock byte is a mask of games: 1 Blackjack, 2 Wizard's Squares, 4 High-Low.
 - `T*.DAT` for castles, cathedrals and fortresses: price, floor tile, then pairs of (kind, offset) to 0xFF.
   - Kind 0, things to take: 26 is a gold chest (tiles 76 and 77), 27 a key chest (tiles 74 and 75) with a list of item and gain bytes to 0xFF, 28 a single treasure (tile, rank needed, item, position).
@@ -24,7 +24,7 @@ Mesron in the Hall of Visions at Redstone Castle (code at 0x15d34, text in C4.TX
 1. First meeting: Adventurer, Agility +5, Strength +5.
 2. With the Wand of Power: Scout, Stamina +10.
 3. With the Orb of Enchantment: Apprentice, Strength +10. He takes the Gold, Iron, Brass and Copper Keys and gives the Silver Key, which opens every castle door.
-4. Next he needs the Opal or Agate Key, from the second land. Then Mantor attacks Cramford and Seacrest, and the Black Key leads to Knight with Strength, Agility and Intelligence +5.
+4. From here on, see original-endgame.md.
 
 Items are flags at `[-7815+n]`; the DAT files call them 47+n. 0 Gold Key, 1 Opal, 2 Iron, 3 Brass, 4 Copper, 5 Silver, 6 Emerald, 7 Onyx, 8 Ruby, 9 Agate, 10 Sapphire, 11 Black, 12 Diamond, 13 Unicorn Horn, 14 Wand of Power, 15 Eternal Flame, 16 Book of Magic, 17 Crystal Goblet, 18 Chalice of Arvyl, 19 Moonstone Amulet, 20 Orb of Enchantment, 21 Scroll of Scalna, 22 Rope & Hooks, 23 Bread of Life. A new hero starts with the Gold Key.
 
@@ -51,5 +51,4 @@ Items are flags at `[-7815+n]`; the DAT files call them 47+n. 0 Gold Key, 1 Opal
 - The "defence" and "hit" bytes are plain Stamina and Agility. There is no hidden conversion.
 - Theft only works once the merchant is dead. It succeeds when the roll beats Agility, so a low score helps.
 
-## Unknown
-- What death costs beyond being brought back by Mesron, and how parked mounts behave over time.
+The rest of the story, the fortress, the Conclave, the dungeons and tomb interiors are in [original-endgame.md](original-endgame.md), with their maps and text in `data/places/`.

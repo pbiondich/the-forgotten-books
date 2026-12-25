@@ -100,7 +100,7 @@ export class Bot {
   private path: Spot[] = []; private to = -1;
   private road() {
     const g = this.g, s = g.s; if (!this.errand) { this.errand = this.plan(); this.path = []; } const want = this.errand.id;
-    if (this.mend(0.35)) return; if (s.hero.gold >= this.purse) this.purse = 0; if (q0(s) && s.hero.gold < 260 && s.hero.armor > 1 && this.shut.has('coins')) this.purse = Math.max(this.purse, 400);
+    if (this.mend(0.35)) return; if (s.hero.gold >= this.purse) this.purse = 0; if (q0(s) && s.hero.gold < 260 && (s.hero.armor < 2 || this.shut.has('coins')) && (s.hero.gold < 40 || (s.quest.stage === 2 && !s.quest.alms && !Q.holds(s.quest, Q.BRASS)))) this.purse = Math.max(this.purse, 400);
     if (this.purse && this.errand.why !== 'food' && this.errand.why !== 'healer') { this.hunt(); return; }
     const w = W.whereIs(want)!; if (w.land !== s.land) { this.cross(); return; }
     const at = W.ENTRANCES.find((e) => e.id === want)!, near = s.x >= at.x - 1 && s.x <= at.x + at.w && s.y >= at.y - 1 && s.y <= at.y + at.h && (s.x >= at.x && s.x < at.x + at.w || s.y >= at.y && s.y < at.y + at.h);

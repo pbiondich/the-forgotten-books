@@ -90,7 +90,7 @@ export function goal(q: Quest, land = 0): Goal {
   }
   if (q.stage === 2) {
     if (holds(q, ORB)) return tell('Show Mesron the Orb');
-    if (!holds(q, BRASS)) return to('Visit Moral the Magician', 'The Orb of Enchantment is kept in Redstone Castle, behind a brass lock and then a copper one. Moral lives in the tomb under Rivercrest Cathedral, and has the Brass Key.', RIVER);
+    if (!holds(q, BRASS)) return to('Visit Moral the Magician', 'The Orb of Enchantment is kept in Redstone Castle, behind a brass lock and then a copper one. Moral lives in the tomb under Rivercrest Cathedral, and has the Brass Key.' + (q.alms ? '' : ' Carry 200 gold: a blind priest on the way down asks for it.'), RIVER);
     return to('Take the Orb of Enchantment', `It is kept in Redstone Castle, behind a brass lock and then a copper one. ${holds(q, COPPER) ? 'You have both keys.' : 'You have the Brass Key. The Copper Key is in one of the five finest chests in the castle, and opening any chest brings the guards.'}`, HOME);
   }
   if (q.stage === 3) {

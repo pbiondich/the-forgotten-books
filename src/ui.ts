@@ -44,6 +44,8 @@ function h(tag: string, props: Record<string, any> = {}, ...kids: Kid[]): HTMLEl
   for (const k of kids) if (k) el.append(k);
   return el;
 }
+/** Every sum on the screen is written alike: 1,000. */
+const num = (n: number) => n.toLocaleString('en');
 const button = (label: Kid, on: () => void, o: { note?: string; key?: string; cls?: string; off?: boolean; k?: string; pressed?: boolean; /** one of several, of which one is on */ chosen?: boolean } = {}) =>
   h('button', { cls: `btn ${o.cls ?? ''}`, type: 'button', on, disabled: o.off, 'data-k': o.k ?? (typeof label === 'string' ? label : undefined), 'aria-pressed': o.pressed === undefined ? null : String(o.pressed), role: o.chosen === undefined ? null : 'radio', 'aria-checked': o.chosen === undefined ? null : String(o.chosen) },
     label, o.note ? h('small', {}, ' ' + o.note) : null, o.key ? h('kbd', { 'aria-hidden': 'true' }, o.key) : null);
@@ -179,7 +181,7 @@ function draw() {
   patch($('status'), [
     h('h1', {}, hero.name, h('span', {}, `${R.RANKS[hero.rank]}, day ${hero.day}`)),
     h('div', { cls: `bar ${hero.hp < 70 ? 'low' : ''}`, role: 'img', 'aria-label': `${hero.hp} hit points` }, h('i', { style: `width:${Math.min(100, (100 * hero.hp) / (hero.rank >= 4 ? shownCap : cap))}%` })),
-    h('div', { cls: 'purse' }, stat('Hit points', hero.rank >= 4 ? hero.hp : `${hero.hp}/${cap}`, hero.hp < 70 ? 'low' : ''), stat('Food', hero.food, hero.food <= 20 ? 'low' : ''), stat('Gold', hero.gold, 'g'), hero.bank ? stat('In bank', hero.bank, 'g') : null)]);
+    h('div', { cls: 'purse' }, stat('Hit points', hero.rank >= 4 ? num(hero.hp) : `${hero.hp}/${cap}`, hero.hp < 70 ? 'low' : ''), stat('Food', num(hero.food), hero.food <= 20 ? 'low' : ''), stat('Gold', num(hero.gold), 'g'), hero.bank ? stat('In bank', hero.bank, 'g') : null)]);
   quiet = false; const here = panel().filter(Boolean).map((n) => (typeof n === 'string' ? document.createTextNode(n) : n as Node)); if (quiet && peek) here.unshift(h('div', { cls: 'row shutter' }, button('Hide', () => { peek = false; draw(); }, { k: 'unpeek' }))); patch($('panel'), here);
   document.body.dataset.panel = quiet && !peek ? 'quiet' : 'busy'; document.body.dataset.fight = String(!!s.fight || !!(fading && stage?.fight)); patch($('deeds'), deeds()); $('bar').hidden = !started || covered === 'title' || covered === 'dead' || !!talk || !!voyage; patch($('bar'), standing());
   if (!stage?.fight || stale || !stage.busy) chronicle(s.log), patch($('last'), [h('span', {}, ...s.log.slice(-2).reverse().map((l) => h('span', { cls: l.tone }, l.t + (l.n > 1 ? ` (×${l.n})` : '')))), icon('more')]); freshen(); $('last').hidden = !!covered || !!talk || !s.log.length;
@@ -218,7 +220,7 @@ function deeds(): Node[] {
     const war = s.town.hostile || foe?.p.kind === 'beast'; if (foe) out.push(button(war ? 'Strike' : 'Attack', strike, { key: 'F', cls: war ? 'main' : 'risk' }));
     if (q) out.push(button('Loot', loot, { key: 'L', cls: 'risk' }));
     if (game.ahead) out.push(button(game.ahead.label, reach, { key: 'O', cls: 'main', k: 'reach' }));
-    out.push(...[0, 1, 3].filter((i) => s.hero.spells[i] && (s.town!.hostile || i === 3 || (hall() && game.targets(6).length))).map((i) => button(R.SPELLS[i], () => act(() => game.cast(i)), { note: String(s.hero.spells[i]) })));
+    out.push(...[0, 1, 3].filter((i) => s.hero.spells[i] && (s.town!.hostile || i === 3 || (hall() && game.targets(6).length))).map((i) => button(R.SPELLS[i], () => act(() => game.cast(i)), { note: `${s.hero.spells[i]} left`, key: s.town!.hostile ? String(i + 1) : '' })));
     if (!s.town.hostile && !hall() && !inCastle() && !game.townDef!.ruined && !usurper()) out.push(button('Leave town', walkOut, { key: 'E', k: 'leave', cls: 'aside' })); // seen only on a phone on its side, where the list is too long for it
     out.push(button('Wait', () => act(() => game.wait()), { key: out.some((b) => (b as HTMLElement).classList.contains('main')) || (q && booth.serves(q)) ? '' : 'Space' }));
   } else if (game.horizon) out.push(button(`${s.riding === 2 ? 'Sail' : 'Fly'} on`, sail, { key: 'O', cls: 'main', k: 'sail' }));
@@ -293,7 +295,7 @@ function herePanel(): Kid[] {
   return [w.who ? face(w.who, w.text, w.title) : heading(w.title), w.who ? null : h('p', {}, w.text), h('div', { cls: 'row' }, ...w.choices.map(pick), button('Leave', walkOut, { key: 'E' })), w.chart ? c : null];
 }
 /** The shops of a town by what one wants of them: trade, care, talk and play. The number of each chooses it from the keyboard. */
-const KINDS = [2, 3, 1, 4, 6, 18, 5, 7, 10, 8, 9, 11]; let folded = false;
+const KINDS = [2, 3, 1, 4, 6, 18, 5, 7, 10, 8, 9, 11]; let folded = false, yonder = false;
 const directory = () => [...game.townDef!.shops].sort((a, b) => KINDS.indexOf(a.type) - KINDS.indexOf(b.type));
 function shopRows(but?: Shop): Kid[] {
   const s = game.s, hero = s.hero, cap = R.hpCap(hero.rank), hurt = hero.rank < 4 && hero.hp < cap / 2, hungry = hero.food <= 40;
@@ -309,7 +311,7 @@ function mapPanel(): Kid[] {
     if (s.town.hostile) return [h('h2', {}, 'The guards are after you'), h('p', {}, 'Nobody here will trade with you now. The guards give up once you are out of the town, but it will be a while before they forget you.'), h('div', { cls: 'row' }, button('Run for the gate', walkOut, { key: 'E', cls: 'main' }))];
     const def = game.townDef!, word = def.mod === 0 ? 'Prices here are ordinary.' : def.mod & 128 ? 'Things are cheaper here than elsewhere.' : 'Things cost more here than elsewhere.';
     const fold = button(`${def.name}, ${def.shops.length} shops`, () => { folded = !folded; draw(); }, { k: 'fold', cls: 'quiet fold' }); fold.setAttribute('aria-expanded', String(!folded)); fold.append(icon('more'));
-    return [fold, h('div', { cls: 'task' }, h('h2', {}, def.name), h('p', {}, word)), h('div', { cls: `folds${folded ? ' folded' : ''}${def.shops.length > 6 ? ' many' : ''}` }, ...shopRows())];
+    return [h('div', { cls: 'head' }, fold, button('Leave town', walkOut, { k: 'leave3', cls: 'away' })), h('div', { cls: 'task here' }, h('h2', {}, def.name), h('p', {}, word)), h('div', { cls: `folds${folded ? ' folded' : ''}${def.shops.length > 6 ? ' many' : ''}` }, ...shopRows())];
   }
   return [...journal(), c, h('p', { style: 'margin-top:8px' }, s.hero.wins === 0 ? `${{ keys: 'Walk with the arrow keys, or click the ground.', touch: 'Tap the ground to walk.', pad: 'Walk with the left stick.' }[handsNow()]} Step onto a town to enter it.` : 'Open the map to see the whole land, or to walk to a place you know.')];
 }
@@ -336,7 +338,7 @@ function castlePanel(): Kid[] {
   }
   if (r === 'maps') {
     if (!game.host) return [h('h2', {}, 'The Hall of Maps'), h('p', {}, 'Nobody is here.'), bye];
-    return [face('maps', q.maps ? '"You know the way of the world now. Look as long as you like."' : '"Every land there is, drawn true. One look costs 1000 gold, and the maps are yours to remember."', 'The Hall of Maps'), h('div', { cls: 'row' }, q.maps ? button('Look at the maps', () => { tab = 'maps'; draw(); }, { cls: 'main' }) : button('Buy the maps', () => { act(() => game.buyMaps()); if (q.maps) { tab = 'maps'; draw(); } }, { cls: 'main', note: '1000 gold', off: hero.gold < 1000 }), bye)];
+    return [face('maps', q.maps ? '"You know the way of the world now. Look as long as you like."' : '"Every land there is, drawn true. One look costs 1,000 gold, and the maps are yours to remember."', 'The Hall of Maps'), h('div', { cls: 'row' }, q.maps ? button('Look at the maps', () => { tab = 'maps'; draw(); }, { cls: 'main' }) : button('Buy the maps', () => { act(() => game.buyMaps()); if (q.maps) { tab = 'maps'; draw(); } }, { cls: 'main', note: '1000 gold', off: hero.gold < 1000 }), bye)];
   }
   return [...journal(), h('div', { cls: 'row' }, r === 'visions' ? button('Call on Mesron', () => act(() => game.vision()), { cls: Q.ready(q) ? 'main' : '' }) : Q.fits(q, Q.GOLD) ? button('Hall of Visions', () => { tab = 'map'; walkTo(39, 34); draw(); }, { cls: Q.ready(q) ? 'main' : '' }) : null, bye), plan,
     h('p', { cls: 'task', style: 'margin-top:8px' }, `${q.chests.length ? `${q.chests.length} of 45 chests opened. ` : ''}Doors on the plan are coloured like the keys that open them.`)];
@@ -351,7 +353,8 @@ const FACE: Record<number, number> = { 1: 4, 2: 1, 3: 1, 4: 0, 5: 5, 6: 3, 7: 3,
 function shopPanel(q: Shop): Kid[] {
   const s = game.s, hero = s.hero, mod = game.townDef!.mod, f = FACE[q.type] ?? 0;
   const head = (line: string) => h('div', { cls: 'keeper' }, game.keeper && bust(q.type === 9 ? 'mystic' : `keeper${f}` as Who, 'The shopkeeper'), h('div', {}, h('h2', {}, q.name), h('p', {}, line)));
-  const away = () => [h('h3', {}, 'Elsewhere in town'), ...shopRows(q)]; // so nobody has to step back from a counter to see the way on
+  const more = button('Elsewhere in town', () => { yonder = !yonder; draw(); }, { k: 'yonder', cls: 'quiet fold' }); more.setAttribute('aria-expanded', String(yonder)); more.append(icon('more'));
+  const away = () => [h('div', { cls: 'head' }, more, button('Leave town', walkOut, { k: 'leave3', cls: 'away' })), h('div', { cls: `folds${yonder ? '' : ' folded'}${game.townDef!.shops.length > 7 ? ' many' : ''}` }, h('h3', {}, 'Elsewhere in town'), ...shopRows(q))]; // so nobody has to step back from a counter to see the way on
   if (booth.serves(q)) return [head(`${TRADE[q.type]}. The keeper looks up as you come to the counter.`), h('div', { cls: 'row' }, button({ 1: 'Look at the magic', 2: 'Look at the weapons', 3: 'Look at the armour', 4: 'Ask about travel', 5: 'Speak to the banker', 6: 'Buy food', 18: 'See the healer' }[q.type] ?? 'Go in', () => booth.show(q), { cls: 'main', k: 'counter', key: 'Space' })), ...away()];
   if (!game.keeper) return [head(`The counter is unattended. ${s.town!.tries[game.townDef!.shops.indexOf(q)]} tries left before someone clears it out.`), button('Loot', loot, { cls: 'warn', k: 'loot2' }), ...away()];
   if (s.town!.hostile) return [head('"Get out! Guards!"'), h('div', { cls: 'row' }, button('Run for the gate', walkOut, { key: 'E', cls: 'main' }))];

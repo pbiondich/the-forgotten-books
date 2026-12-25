@@ -52,7 +52,7 @@ export class DungeonPage {
     if (t) out.push(button('Attack', () => this.do(D.strike), { key: 'F', cls: 'main', k: 'strike' }), button(this.auto ? 'Stop' : 'Fight it out', () => (this.auto ? (this.pause(), this.p.draw()) : this.press()), { key: 'G', k: 'auto', note: this.auto ? '' : `stops at ${this.floor()} hit points`, pressed: this.auto ? true : undefined }));
     if (up) out.push(button(up === 'jump' ? 'Jump down the pit' : up === 'down' ? 'Climb down' : !d.level && D.cellAt(d, d.x, d.y) === D.UP ? 'Climb out' : 'Climb up', () => this.do(D.climb), { key: 'E', k: 'climb', cls: t || loot ? '' : 'main' }));
     if (!t) out.push(button('Look for traps', () => this.do(D.examine), { key: 'X', k: 'examine' }));
-    s.hero.spells.forEach((n, i) => { if (n && (i > 1 ? D.mobsHere(d).length : D.inSight(g, 4))) out.push(button(R.SPELLS[i], () => this.do((q) => D.cast(q, i)), { note: String(n), key: String(i + 1) })); });
+    s.hero.spells.forEach((n, i) => { if (n && (i > 1 ? D.mobsHere(d).length : D.inSight(g, 4))) out.push(button(R.SPELLS[i], () => this.do((q) => D.cast(q, i)), { note: `${n} left`, key: String(i + 1) })); });
     if (Q.holds(s.quest, Q.WAND) && s.quest.wand && s.hero.hp < 150) out.push(button('Wave the Wand', () => this.do((q) => q.waveWand()), { key: 'Z', note: String(s.quest.wand), k: 'wand' }));
     return out;
   }

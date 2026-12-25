@@ -60,16 +60,20 @@ function bare(): HTMLCanvasElement {
   for (let i = 0; i < 129600; i++) { const x = i % 360, y = (i / 360) | 0, n = (wrap(x, y, 60) - 0.5) * 30 + (wrap(x, y, 9) - 0.5) * 10 + (hash(x, y) - 0.5) * 7; a[i * 4] = 214 + n; a[i * 4 + 1] = 188 + n; a[i * 4 + 2] = 138 + n * 0.9; a[i * 4 + 3] = 255; }
   g.putImageData(d, 0, 0); return c;
 }
-/** The parchment as far as it is filled in. Kept until something new is seen. */
-let sheet: { key: string; c: HTMLCanvasElement } | null = null;
+/** The parchment as far as it is filled in, one for each land. Every step into unknown land adds to it, so only the part around what is new is drawn again. */
+interface Sheet { seen: string; c: HTMLCanvasElement; veil: HTMLCanvasElement; d: ImageData }
+const sheets = new Map<number, Sheet>();
 export function parchment(l: Land, s: State): HTMLCanvasElement {
-  const seen = l.seen(s), key = l.id + seen; if (sheet?.key === key) return sheet.c; const full = ink(l), c = sheet?.c.width === full.width && sheet.c.height === full.height ? sheet.c : canvas(full.width, full.height), g = c.getContext('2d')!;
-  const small = canvas(l.w * 3, l.h * 3), q = small.getContext('2d')!, d = q.createImageData(l.w * 3, l.h * 3); // a soft, ragged edge between the drawn and the undrawn
-  const on = (x: number, y: number) => x < 0 || y < 0 || x >= l.w || y >= l.h || seen[y * l.w + x] === '1';
-  for (let y = 0; y < l.h * 3; y++) for (let x = 0; x < l.w * 3; x++) { const X = (x / 3) | 0, Y = (y / 3) | 0; let v = 0; if (seen[Y * l.w + X] === '1') { v = 1; for (const [i, j] of [[0, 1], [1, 0], [0, -1], [-1, 0], [1, 1], [-1, 1], [1, -1], [-1, -1]]) if (!on(X + i, Y + j)) v = Math.min(v, 0.25 + 0.9 * hash(x, y)); } d.data[(y * l.w * 3 + x) * 4 + 3] = v * 255; }
-  q.putImageData(d, 0, 0); g.globalCompositeOperation = 'source-over'; g.clearRect(0, 0, c.width, c.height); g.imageSmoothingEnabled = true; g.imageSmoothingQuality = 'high'; g.drawImage(small, 0, 0, c.width, c.height); g.globalCompositeOperation = 'source-in'; g.drawImage(full, 0, 0); g.globalCompositeOperation = 'destination-over';
-  g.fillStyle = g.createPattern(bare(), 'repeat')!; g.fillRect(0, 0, c.width, c.height); g.globalCompositeOperation = 'source-over'; sheet = { key, c }; return c;
+  const seen = l.seen(s), old = sheets.get(l.id); if (old?.seen === seen) return old.c; const full = ink(l), { w, h } = l;
+  let x0 = 0, y0 = 0, x1 = w, y1 = h; if (old) { x0 = w; y0 = h; x1 = y1 = 0; for (let i = 0; i < w * h; i++) if (seen[i] !== old.seen[i]) { const x = i % w, y = (i / w) | 0; x0 = Math.min(x0, x - 1); x1 = Math.max(x1, x + 2); y0 = Math.min(y0, y - 1); y1 = Math.max(y1, y + 2); } x0 = Math.max(0, x0); y0 = Math.max(0, y0); x1 = Math.min(w, x1); y1 = Math.min(h, y1); }
+  const c = old?.c ?? canvas(full.width, full.height), veil = old?.veil ?? canvas(w * 3, h * 3), q = veil.getContext('2d')!, d = old?.d ?? q.createImageData(w * 3, h * 3), g = c.getContext('2d')!; sheets.set(l.id, { seen, c, veil, d });
+  const on = (x: number, y: number) => x < 0 || y < 0 || x >= w || y >= h || seen[y * w + x] === '1'; // a soft, ragged edge between the drawn and the undrawn
+  for (let y = y0 * 3; y < y1 * 3; y++) for (let x = x0 * 3; x < x1 * 3; x++) { const X = (x / 3) | 0, Y = (y / 3) | 0; let v = 0; if (seen[Y * w + X] === '1') { v = 1; for (const [i, j] of ROUND) if (!on(X + i, Y + j)) v = Math.min(v, 0.25 + 0.9 * hash(x, y)); } d.data[(y * w * 3 + x) * 4 + 3] = v * 255; }
+  q.putImageData(d, 0, 0, x0 * 3, y0 * 3, (x1 - x0) * 3, (y1 - y0) * 3); g.save(); g.beginPath(); g.rect((x0 - 1) * T, (y0 - 1) * T, (x1 - x0 + 2) * T, (y1 - y0 + 2) * T); g.clip(); // the soft edge reaches a little further than the squares themselves
+  g.clearRect(0, 0, c.width, c.height); g.imageSmoothingEnabled = true; g.imageSmoothingQuality = 'high'; g.drawImage(veil, 0, 0, c.width, c.height); g.globalCompositeOperation = 'source-in'; g.drawImage(full, 0, 0); g.globalCompositeOperation = 'destination-over';
+  g.fillStyle = g.createPattern(bare(), 'repeat')!; g.fillRect(0, 0, c.width, c.height); g.restore(); return c;
 }
+const ROUND = [[0, 1], [1, 0], [0, -1], [-1, 0], [1, 1], [-1, 1], [1, -1], [-1, -1]];
 /** The small chart beside the journal. */
 export function smallChart(g: CanvasRenderingContext2D, s: State) {
   const l = landOf(s), c = g.canvas, k = c.width / l.w, near = Math.min(l.w, 46), x0 = Math.max(0, Math.min(l.w - near, s.x - near / 2)), y0 = Math.max(0, Math.min(l.h - near, s.y - near / 2)), z = l.w / near; g.imageSmoothingEnabled = true; g.drawImage(parchment(l, s), x0 * T, y0 * T, near * T, near * T, 0, 0, c.width, c.height); const at = (x: number, y: number) => [(x - x0) * k * z, (y - y0) * k * z] as const;

@@ -454,8 +454,9 @@ function helpPage(): Kid[] {
 }
 
 // ---- the chart -----------------------------------------------------------------------
+const narrow = matchMedia('(max-width: 820px)'); narrow.addEventListener('change', () => draw());
 function chart() {
-  const c = document.getElementById('chart') as HTMLCanvasElement | null; if (!c) return; if (game.s.delve) { den.chart(c); return; } const g = c.getContext('2d')!, s = game.s; if (inCastle()) { plan(g); return; } if (hall()) { cave(g); return; }
+  const c = document.getElementById('chart') as HTMLCanvasElement | null; if (!c || (narrow.matches && document.body.dataset.panel === 'quiet')) return; /* on an upright phone the panel is put away until asked for */ if (game.s.delve) { den.chart(c); return; } const g = c.getContext('2d')!, s = game.s; if (inCastle()) { plan(g); return; } if (hall()) { cave(g); return; }
   smallChart(g, s);
 }
 

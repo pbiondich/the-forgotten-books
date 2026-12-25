@@ -14,14 +14,15 @@ await page.goto(`http://localhost:${server.address().port}/`); await page.waitFo
 await page.getByRole('button', { name: /New game/ }).click(); await page.locator('#heroname').fill('Tester'); await page.getByRole('button', { name: 'Begin' }).click(); await page.waitForTimeout(1500);
 await page.evaluate(bot); await page.evaluate(() => { window.questronSky.sky.look = 'old'; window.bot = new window.Bot(window.questron.game); });
 await page.getByRole('button', { name: 'I know my way' }).click({ timeout: 3000 }).catch(() => {});
-const t0 = Date.now(), seen = new Set(); let n = 0, last = '';
+const t0 = Date.now(), seen = new Set(); let n = 0, last = '', told = Date.now(), mark = { mins: -1, t: Date.now() };
 while (Date.now() - t0 < secs * 1000) {
   const at = await page.evaluate(async () => { const q = window.questron, b = window.bot; let go = true; const where = b.where().replace(/ [-\d,]+$/, '') + (q.game.s.fight ? ' fight' : '') + (q.game.s.over ?? ''); for (let i = 0; i < 60 && go; i++) { window.botLand(q.game.s.land); q.act(() => { go = b.tick(); }); const w = b.where().replace(/ [-\d,]+$/, '') + (q.game.s.fight ? ' fight' : '') + (q.game.s.over ?? ''); if (w !== where) break; } await new Promise((r) => setTimeout(r, 30));
     const s = q.game.s, spill = [...document.querySelectorAll('button,p,h1,h2,h3,li,label')].filter((e) => e.offsetParent && (e.getBoundingClientRect().right > innerWidth + 2 || e.scrollWidth > e.clientWidth + 3) && getComputedStyle(e).overflowX !== 'auto').slice(0, 4).map((e) => e.tagName + ':' + e.textContent.slice(0, 50)); return { where: b.where().replace(/ [-\d,]+$/, '') + (s.fight ? ' fight' : ''), stage: s.quest.stage, mins: b.secs / 60, done: b.done, go, over: s.over, won: s.quest.won, raw: b.where() + ' ' + b.ticks + ' ' + s.log.at(-1)?.t, spill }; });
   for (const x of at.spill) if (!seen.has(x)) { seen.add(x); console.log(`  runs over in ${at.where}: ${x}`); }
   for (let i = 0; i < 6; i++) { const on = page.getByRole('button', { name: /^(Go on|Continue)$/ }); if (!(await on.count()) || !(await on.first().isVisible())) break; if (i === 0) await page.screenshot({ path: `${out}/${size}-scene-${String(n).padStart(2, '0')}-${Math.round(at.mins)}.png` }); await on.first().click({ timeout: 3000 }).catch(() => {}); }
   if (at.where !== last && !seen.has(at.where)) { seen.add(at.where); last = at.where; await page.evaluate(() => { window.questronSky.sky.look = 'deep'; }); await page.waitForTimeout(2200); await page.screenshot({ path: `${out}/${size}-${String(++n).padStart(2, '0')}-${at.where.replace(/\W+/g, '_')}.png` }); await page.evaluate(() => { window.questronSky.sky.look = 'old'; }); console.log(`  ${at.mins.toFixed(0)}m stage ${at.stage} ${at.where}`); }
-  if (process.env.LOUD) console.log(at.raw);
+  if (at.mins !== mark.mins) mark = { mins: at.mins, t: Date.now() }; else if (Date.now() - mark.t > 15000) { console.log('stalled:', at.raw); await page.screenshot({ path: `${out}/${size}-stalled.png` }); break; }
+  if (process.env.LOUD || Date.now() - told > 20000) { told = Date.now(); console.log('   ', at.mins.toFixed(1), at.raw); }
   if (!at.go) { console.log('ended:', at.done, 'won', at.won); await page.waitForTimeout(3000); await page.screenshot({ path: `${out}/${size}-99-end.png` }); break; }
 }
 console.log(size, 'faults:', [...new Set(faults)].slice(0, 12)); await browser.close(); server.close();

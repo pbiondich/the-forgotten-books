@@ -190,3 +190,17 @@ test('the Conclave: the road is long, Mantor cannot be beaten, and Destruct ends
   g.s.x = 20; g.s.y = 9; const read = () => g.here!.choices.find((c) => c.label === 'Read Destruct')?.go!(g); read(); assert.ok(!g.s.quest.won); g.s.hero.hp = 1; g.s.hero.agility = 1; for (let i = 0; i < 60 && !g.s.over; i++) g.wait(); assert.equal(g.s.over, 'dead'); assert.ok(g.second); g.retry(); assert.deepEqual([g.s.over, g.s.town!.id, g.s.hero.hp, g.s.x], [null, 31, 5000, 1]);
   g.s.x = 36; g.s.y = 13; g.here!.choices[0].go!(g); assert.ok(g.s.quest.won && !g.s.town && g.s.land === 0); assert.deepEqual(g.events.map((e) => e.e), ['finale']); assert.ok(!Q.holds(g.s.quest, Q.BOOK)); assert.equal(g.goal.title, 'Count of Questron, Baron of Landor'); assert.equal(g.step(2), 'moved');
 });
+test('nobody can stand where they block the only road past the blind priest once he is paid', () => {
+  const g = new Game(lcg(5)); g.s.quest.alms = true; g.enterPlace(29); const priest = g.s.town!.people.find((p) => p.cast === 'blindpriest')!; assert.ok(priest);
+  const m = g.townDef!.map, on = (x: number, y: number) => g.townOpen(x, y); assert.ok(findPath(m.w, m.h, g.s.x, g.s.y, 112, 23, on, 1e6)?.length, 'the road to the magician is clear with everyone in place');
+});
+test('death: Story keeps half the gold, feeds you and may wake you nearby; 1988 takes it all', () => {
+  for (const ease of ['story', '1988'] as const) {
+    const g = new Game(lcg(6)); g.begin(); g.s.ease = ease; Object.assign(g.s.hero, { gold: 101, food: 0, hp: 0 }); g.s.back = { x: g.s.x, y: g.s.y }; g.checkDeath(); assert.equal(g.s.over, 'dead');
+    assert.equal(g.nearby, ease === 'story'); g.resurrect(true); assert.equal(g.s.over, null); assert.equal(g.s.hero.gold, ease === 'story' ? 50 : 0); assert.equal(g.s.hero.food, ease === 'story' ? 150 : 50);
+  }
+});
+test('an eagle left behind stays in the land where you left it', () => {
+  setLand(1); const g = new Game(lcg(7)); g.begin(); g.s.land = 1; setLand(1); g.s.riding = 1; g.s.back = { x: g.s.x, y: g.s.y }; g.s.hero.hp = 0; g.checkDeath(); g.resurrect(false);
+  assert.equal(g.s.parked[1]?.land, 1); assert.equal(g.s.land, 0); assert.equal(g.s.riding, 0); setLand(0);
+});

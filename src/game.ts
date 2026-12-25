@@ -7,7 +7,7 @@ import * as Q from './story.ts';
 
 export type Tone = 'plain' | 'good' | 'bad' | 'gold' | 'dim';
 export interface Person { id: number; kind: 'guard' | 'keeper' | 'folk'; tile: number; x: number; y: number; hp: number; max: number; under: number }
-export interface Fight { monster: number; stranger: boolean; foes: { hp: number; max: number }[]; frozen: number; offer: R.Offer | null; terrain: number; guardian?: boolean; boss?: Boss }
+export interface Fight { monster: number; stranger: boolean; foes: { hp: number; max: number }[]; frozen: number; offer: R.Offer | null; terrain: number; guardian?: boolean; boss?: Boss; set?: 'tomb' | 'throne' | 'dungeon' }
 /** A fight with ceremony: a name card, a set of its own, a bigger figure and a longer fall. How it is shown is in src/spectacle.ts. */
 export interface Boss {
   key: string; // handed to `bossFell` when it dies
@@ -31,6 +31,7 @@ export type Event =
   | { e: 'hurt'; amount: number; by?: number } | { e: 'hitFoe'; i: number; amount: number } | { e: 'missFoe'; i: number } | { e: 'foeMiss'; by?: number }
   | { e: 'hitPerson'; id: number; amount: number; x: number; y: number } | { e: 'bolt'; tx: number; ty: number; spell: number } | { e: 'spellFoe'; i: number; spell: number }
   | { e: 'aura'; spell: number } | { e: 'enter' } | { e: 'leave' } | { e: 'meet' } | { e: 'rank' }
+  | { e: 'win'; gold: number } | { e: 'mend'; amount: number } | { e: 'fizzle' } | { e: 'backfire' }
   | { e: 'door' } | { e: 'chest' } | { e: 'prize' } | { e: 'scene'; who: 'mesron' | 'moral'; title: string; text: string };
 
 export const DIRS = [[0, -1], [1, 0], [0, 1], [-1, 0]] as const; // north east south west
@@ -271,7 +272,7 @@ export class Game {
   /** The Wand mends you, three times in all. */
   waveWand() {
     const s = this.s, q = s.quest; if (s.over || !Q.holds(q, Q.WAND) || q.wand <= 0) return; const n = this.heal(200); if (!n) { this.say('You are already in full health.', 'dim'); return; }
-    q.wand--; this.say(`You wave the Wand of Power. Hit points +${n}.`, 'good'); if (s.fight) this.foesTurn(); else if (s.town) this.townTurn();
+    q.wand--; this.events.push({ e: 'mend', amount: n }); this.say(`You wave the Wand of Power. Hit points +${n}.`, 'good'); if (s.fight) this.foesTurn(); else if (s.town) this.townTurn();
   }
   /** STAND-IN: the original hides the Wand and the Brass Key in the tomb under Rivercrest Cathedral.
    *  Until that is built, three sets of guardians come out to meet you at its gates. */
@@ -282,7 +283,7 @@ export class Game {
   }
   /** Start a boss fight. Its blows and defence are those of `monster`; `hp` replaces the rolled hit points. */
   challenge(boss: Boss, monster: number, count = 1, hp = 0) {
-    this.s.fight = { monster, stranger: false, terrain: R.FIELD, frozen: 0, offer: null, boss, foes: Array.from({ length: count }, () => { const n = hp || R.rollMonsterHp(this.r, monster); return { hp: n, max: n }; }) };
+    this.s.fight = { monster, stranger: false, terrain: R.FIELD, frozen: 0, offer: null, boss, set: boss.set === 'land' ? undefined : boss.set, foes: Array.from({ length: count }, () => { const n = hp || R.rollMonsterHp(this.r, monster); return { hp: n, max: n }; }) };
     this.events.push({ e: 'meet' }); this.say(boss.says ?? `${boss.name} stands before you!`, 'bad');
   }
   /** What the story does when a boss dies; `s.fight` is already over. Story code adds its keys here. */
@@ -433,9 +434,9 @@ export class Game {
     if (f) {
       if (f.boss && spell === 2) { this.say(`${f.boss.name} is too strong for Sonic Whine.`, 'dim'); return; } // the original only allows it on creatures of the open land
       h.spells[spell]--; f.stranger = false; f.offer = null; if (!f.foes[i] || f.foes[i].hp <= 0) i = f.foes.findIndex((q) => q.hp > 0);
-      if (spell < 2) { const d = R.boltDamage(this.r, h, spell as 0 | 1, 1); this.events.push({ e: 'spellFoe', i, spell }); if (d) { f.foes[i].hp -= d; this.events.push({ e: 'hitFoe', i, amount: d }); this.say(`Your ${R.SPELLS[spell]} strikes for ${d}!`, 'good'); } else this.say('The spell fizzles.', 'dim'); }
+      if (spell < 2) { const d = R.boltDamage(this.r, h, spell as 0 | 1, 1); this.events.push({ e: 'spellFoe', i, spell }); if (d) { f.foes[i].hp -= d; this.events.push({ e: 'hitFoe', i, amount: d }); this.say(`Your ${R.SPELLS[spell]} strikes for ${d}!`, 'good'); } else { this.events.push({ e: 'fizzle' }); this.say('The spell fizzles.', 'dim'); } }
       else if (spell === 2) { this.events.push({ e: 'aura', spell }); f.foes.forEach((q, k) => { if (q.hp > 0) this.events.push({ e: 'hitFoe', i: k, amount: q.hp }); q.hp = 0; }); this.say('The monsters dissolve.', 'good'); }
-      else { const t = R.timeSap(this.r); if (t.backfire) { this.say('The Time Sap backfires! You are frozen.', 'bad'); for (let k = 0; k < t.turns && s.fight; k++) this.foesTurn(); return; } f.frozen = t.turns; this.events.push({ e: 'aura', spell }); this.say('Your Time Sap freezes the monsters!', 'good'); }
+      else { const t = R.timeSap(this.r); if (t.backfire) { this.events.push({ e: 'backfire' }); this.say('The Time Sap backfires! You are frozen.', 'bad'); for (let k = 0; k < t.turns && s.fight; k++) this.foesTurn(); return; } f.frozen = t.turns; this.events.push({ e: 'aura', spell }); this.say('Your Time Sap freezes the monsters!', 'good'); }
       this.foesTurn(); return;
     }
     const t = s.town!;
@@ -450,7 +451,7 @@ export class Game {
   private foesTurn() {
     const s = this.s, f = s.fight!, h = s.hero, alive = f.foes.filter((q) => q.hp > 0).length;
     if (!alive) {
-      const g = R.killGold(this.r, f.monster, f.foes.length); this.earn(g); h.wins += f.foes.length; s.fight = null;
+      const g = R.killGold(this.r, f.monster, f.foes.length); this.earn(g); h.wins += f.foes.length; s.fight = null; this.events.push({ e: 'win', gold: g });
       this.say(`Victory! You find ${g} gold.`, 'gold');
       if (f.guardian) this.guardianFell();
       if (f.boss) this.bossFell(f.boss.key);

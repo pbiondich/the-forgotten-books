@@ -94,12 +94,12 @@ export function goal(q: Quest, land = 0, toll = 14000): Goal {
   }
   if (q.stage === 2) {
     if (holds(q, ORB)) return tell('Show Mesron the Orb');
-    if (!holds(q, BRASS)) return to('Visit Moral the Magician', 'The Orb of Enchantment is kept in Redstone Castle, behind a brass lock and then a copper one. Moral lives in the tomb under Rivercrest Cathedral, and has the Brass Key.' + (q.alms ? '' : ' Carry 200 gold: a blind priest on the way down asks for it.'), RIVER);
+    if (!holds(q, BRASS)) return to('Visit Morle the Magician', 'The Orb of Enchantment is kept in Redstone Castle, behind a brass lock and then a copper one. Morle lives in the tomb under Rivercrest Cathedral, and has the Brass Key.' + (q.alms ? '' : ' Carry 200 gold: a blind priest on the way down asks for it.'), RIVER);
     return to('Take the Orb of Enchantment', `It is kept in Redstone Castle, behind a brass lock and then a copper one. ${holds(q, COPPER) ? 'You have both keys.' : 'You have the Brass Key. The Copper Key is in one of the five finest chests in the castle, and opening any chest brings the guards.'}`, HOME);
   }
   if (q.stage === 3) {
     if (holds(q, OPAL) || holds(q, AGATE)) return tell('Bring Mesron word from the Realm');
-    if (!land) return to('Cross to the Realm of Sorcerers', 'Show the Orb to Moral the Magician, in the tomb under Rivercrest Cathedral, and he can send you there. A boat or a trained eagle can also carry you over the edge of the map.', RIVER);
+    if (!land) return to('Cross to the Realm of Sorcerers', 'Show the Orb to Morle the Magician, in the tomb under Rivercrest Cathedral, and he can send you there. A boat or a trained eagle can also carry you over the edge of the map.', RIVER);
     return to('Find the Agate Key', 'It is on the sixth level of a dungeon in the east of the Realm. It opens the way to King Kelfar in the Great Fortress. Take Rope & Hooks, or you will not climb out again.', PIT);
   }
   if (q.stage === 4) {

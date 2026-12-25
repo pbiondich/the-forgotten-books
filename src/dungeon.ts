@@ -43,7 +43,7 @@ const known = (k: number) => k >= 1 && k <= 4;
 /** Steps from the stairs of a tomb to the farthest thing the story wants of it, measured on its map. */
 const DEPTH: Record<number, number> = { [RIVER_TOMB]: 246, [TWILIGHT_TOMB]: 881 };
 /** INVENTED: what somebody ought to say at the way down into a dungeon or a tomb, or null. The original says nothing. Without a rope most of the
- *  dungeon in the east has no way out, and Moral sends you there on foot; the last road asks for more hit points than anything before it; and the
+ *  dungeon in the east has no way out, and Morle sends you there on foot; the last road asks for more hit points than anything before it; and the
  *  far end of Twilight Tomb is a walk of 881 steps, with nothing on sale. */
 export function danger(g: Game, id: number): string | null {
   const s = g.s, h = s.hero, toll = terms(s).toll, walk = DEPTH[id] && Math.ceil((DEPTH[id] * 2 * terms(s).pace) / 200) * 10; // there and back; 20 points of travel eat one food

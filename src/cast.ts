@@ -22,11 +22,25 @@ export const CAST = {
   sorcerer: { name: 'Sorcerer', about: 'a sorcerer of the Conclave', tile: 82 },
   demon: { name: 'Demon', about: 'a guard of the Conclave', tile: 80 },
 
-  keeper0: { name: 'Shopkeeper', about: 'a shopkeeper', tile: 81, face: 0 }, keeper1: { name: 'Shopkeeper', about: 'a shopkeeper', tile: 81, face: 1 },
-  keeper2: { name: 'Shopkeeper', about: 'a shopkeeper', tile: 81, face: 2 }, keeper3: { name: 'Shopkeeper', about: 'a shopkeeper', tile: 81, face: 3 },
-  keeper4: { name: 'Shopkeeper', about: 'a shopkeeper', tile: 81, face: 4 }, keeper5: { name: 'Shopkeeper', about: 'a shopkeeper', tile: 81, face: 5 },
+  child: { name: 'The child', about: 'a child in a blanket for a cape, hundreds of years later', tile: 83 },
+  // Behind the counters. `face` is the older portrait that stands in.
+  magic: { name: 'Shopkeeper', about: 'a dealer in magic', tile: 81, face: 4 },
+  weapons: { name: 'Shopkeeper', about: 'a weapon seller with a scar', tile: 81, face: 1 },
+  armour: { name: 'Shopkeeper', about: 'a huge armourer in ring mail', tile: 81, face: 1 },
+  travel: { name: 'Shopkeeper', about: 'a freckled man in a red cap, who sells mounts', tile: 81, face: 0 },
+  bank: { name: 'Shopkeeper', about: 'a thin banker with a chain of gold coins', tile: 81, face: 5 },
+  dealer: { name: 'Shopkeeper', about: 'a card dealer with a thin moustache', tile: 81, face: 2 },
+  food: { name: 'Shopkeeper', about: 'a round, smiling grocer', tile: 81, face: 3 },
+  inn: { name: 'Shopkeeper', about: 'a motherly innkeeper', tile: 81, face: 3 },
+  barber: { name: 'Shopkeeper', about: 'a barber with a waxed moustache', tile: 81, face: 2 },
+  tavern: { name: 'Shopkeeper', about: 'a laughing tavern keeper', tile: 81, face: 0 },
+  healer: { name: 'Shopkeeper', about: 'a healer in a white hood', tile: 81, face: 3 },
+  smith: { name: 'Shopkeeper', about: 'a smith with soot on one cheek', tile: 81, face: 1 },
 } satisfies Record<string, Member>;
 export type Who = keyof typeof CAST;
+/** Who stands behind the counter of a shop, by its kind (see TRADE in counter.ts). Shops named after a woman have the smith. */
+const TRADERS: Record<number, Who> = { 1: 'magic', 2: 'weapons', 3: 'armour', 4: 'travel', 5: 'bank', 6: 'food', 7: 'inn', 8: 'barber', 9: 'mystic', 10: 'tavern', 11: 'dealer', 18: 'healer' };
+export const keeperOf = (q: { type: number; name: string }): Who => ((q.type === 2 || q.type === 3) && /^(Belinda|Enid|Sissy)/.test(q.name) ? 'smith' : TRADERS[q.type] ?? 'travel');
 /** Tomb and dungeon creatures that get a figure here, each with a 'strike' pose. */
 export type Beast = 'dustfiend' | 'ratlord' | 'asp' | 'vermin' | 'toad' | 'vine' | 'weird' | 'pluck' | 'shifter' | 'hulk' | 'seeker' | 'warlock' | 'winsel' | 'thunder' | 'drone' | 'zabor' | 'rotan' | 'mindzap' | 'disembowler' | 'wraith' | 'serpent' | 'vision' | 'squealer' | 'ogre'
   | (typeof FAR_KEYS)[number];

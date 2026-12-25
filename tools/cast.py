@@ -19,7 +19,8 @@ PORTRAITS = {
  '19-portraits-others': (3, 2, ['holyone', 'priest', 'blindpriest', 'ghost', 'guard', 'mystic']),
  '28-faces-main': (3, 2, ['mesron', 'morle', 'elfron', 'maps', 'kelfar', 'mantor']),
  '29-faces-others': (3, 2, ['simon', 'holyone', 'priest', 'blindpriest', 'ghost', 'guard']),
- '20-portraits-keepers': (3, 2, ['keeper0', 'keeper1', 'keeper2', 'keeper3', 'keeper4', 'keeper5']),
+ '20-portraits-keepers': (3, 2, ['magic', 'weapons', 'armour', 'travel', 'bank', 'dealer']),
+ '34-portraits-keepers-b': (3, 2, ['food', 'inn', 'barber', 'tavern', 'healer', 'smith']),
 }
 # Pixel figures: (name, height beside the hero, who is 1). Two entries for one person are two poses.
 FIGURES = {
@@ -37,6 +38,7 @@ FIGURES = {
   '31-creatures-realm-a': (('mantray', 1.0), ('ghoul', 1.15), ('pincer', 1.15), ('jovine', .8)), '32-creatures-realm-b': (('slake', .95), ('cannibal', 1.25), ('grabber', 1.15), ('slither', .95)),
   '33-creatures-realm-c': (('flicker', .9), ('gilgore', 1.15), ('mindscream', .95)),
  }.items()},
+ '35-child': (2, 2, [('child', .72), ('child.step', .72), ('child.other', .72), ('child.kneel', .72), ('child.pass', .72)]), # the last two walking pictures are made by strides()
  '26b-death-wraith': (1, 2, [('wraith', 1.15), ('wraith.strike', 1.15)]),
  '21-figures-conclave': (3, 2, [('sorcerer', 1.08), ('sorcerer.cast', 1.08), ('demon', 1.25), ('demon.strike', 1.25), ('ghost', 1.0), ('blindpriest', 1.0)]),
 }
@@ -45,6 +47,7 @@ FIGURES = {
 NOT_YET = {('18-figures-others', 'maps'), ('26-creatures-dungeon-c', 'wraith'), ('26-creatures-dungeon-c', 'wraith.strike')}
 # Sheets drawn with finer pixels than the approved figures: how many of the sheet's own dots make one pixel here. They are redrawn with
 # pixels that size (coarsen) and then taken over one for one, so nothing is resampled twice.
+ROOM = {'34-portraits-keepers-b': .9}  # one broad pair of elbows would make everyone on the sheet small: the frame cuts them instead
 COARSE = {'24-creatures-dungeon-a': 5.8, '26-creatures-dungeon-c': 5.8, '26b-death-wraith': 5.8}
 BLOCK = 6
 def coarsen(im, b):
@@ -84,6 +87,22 @@ def yellow_eyes(p):
     for _ in range(4): n = np.pad(e, 1); e = n[1:-1, 1:-1] | n[:-2, 1:-1] | n[2:, 1:-1] | n[1:-1, :-2] | n[1:-1, 2:]
     p[e, :3] = (255, 208, 0); return p
 RETOUCH = {'demon': yellow_eyes, 'demon.strike': yellow_eyes, 'morle': plain_staff, 'maps': squat, 'vine': lambda p: p, 'vine.strike': lambda p: p, **{k: lambda p: p for k in ('mindzap', 'mindzap.strike', 'serpent', 'serpent.strike', 'vision', 'vision.strike', 'wraith', 'wraith.strike', 'rotan', 'rotan.strike')}} # daylight shows between vines # changes made here to a returned figure, before it is shrunk
+def strides(got):
+    """Both steps of the child came back the same. The second is made from the first by swapping which bare leg is in the shade, on the far side,
+    and a third with the legs passing. Places are measured on this very sheet, in its own dots."""
+    p = got[1]; Y, X = np.mgrid[:p.shape[0], :p.shape[1]]; on = p[..., 3] > 0; rim = p[..., :3].max(2) < 70
+    fore = on & (X < 112) & (Y > 374 + (X - 60) * .4); hind = on & (X > 154) & (X < 252) & (Y > 390 - np.clip(X - 203, 0, 9)) & ~((X > 180) & (X < 205) & (Y < 399)) & ~((X > 212) & (Y < 412))
+    body = p.copy(); body[fore | hind] = 0
+    def leg(m, shade, hip=(0, 0), turn=0, by=(0, 0)):
+        q = np.where(m[..., None], p, 0).astype('uint8'); c = q[..., :3].astype(float); c[m & ~rim] *= (.66, .6, .62) if shade else 1; q[..., :3] = c; im = Image.fromarray(q)
+        return im.rotate(turn, Image.NEAREST, center=hip, translate=by) if turn or by != (0, 0) else im
+    def join(*parts):
+        W = Image.new('RGBA', (p.shape[1], p.shape[0]))
+        for q in parts: W.alpha_composite(q)
+        return np.asarray(W).copy()
+    whole = Image.fromarray(body)
+    got[1] = join(leg(hind, True), leg(fore, False), whole); got[2] = join(leg(fore, True), leg(hind, False), whole)
+    got[4] = join(leg(hind, True, (185, 392), -14, (-44, -22)), leg(fore, False, (85, 385), 14, (36, -3)), whole); return got
 def unpink(p):
     """The backdrop tints the outline of a figure purple here and there: those dots become plain outline."""
     c = p[..., :3].astype(int); on = np.pad(p[..., 3] > 0, 1); rim = on[1:-1, 1:-1] & ~(on[:-2, 1:-1] & on[2:, 1:-1] & on[1:-1, :-2] & on[1:-1, 2:])
@@ -136,12 +155,18 @@ def backdrop(im):
     a = np.asarray(im.convert('RGB').resize((192, 128), Image.NEAREST)).astype(int); return ((np.minimum(a[..., 0], a[..., 2]) - a[..., 1] > 90) & (np.abs(a[..., 0] - a[..., 2]) < 80)).mean()
 def keyed(im):
     a = np.asarray(im.convert('RGB')).astype(int); r, g, b = a[..., 0], a[..., 1], a[..., 2]; solid = ~((np.minimum(r, b) - g > 60) & (np.abs(r - b) < 90)); return np.dstack([a, solid * 255]).astype('uint8')
-def busts(im, cols, rows):
+def busts(im, cols, rows, reach=False):
     """Pixel busts from a sheet, cell by cell. The rim of each cell is left out, since models like to rule thin lines between cells and to run the shoulders up to them."""
-    W, H = im.size; m = W // 115; out = []
+    W, H = im.size; m = W // 115; out = []; rows_ = [keyed(im.crop((0, H * j // rows + m, W, H * (j + 1) // rows - m))) for j in range(rows)]
     for j in range(rows):
         for i in range(cols):
-            p = keyed(im.crop((W * i // cols + m, H * j // rows + m, W * (i + 1) // cols - m, H * (j + 1) // rows - m))); ys, xs = np.nonzero(p[..., 3]); out.append(p[ys.min():ys.max() + 1, xs.min():xs.max() + 1])
+            a, b = W * i // cols + m, W * (i + 1) // cols - m; row = rows_[j]; share = (row[..., 3] > 0).sum(0)
+            # an elbow that reaches into the next cell goes to the one it belongs to: where a clear gap lies near the line, cut there
+            def gap(x):
+                near = [g for g in range(max(0, x - W // cols // 8), min(W, x + W // cols // 8)) if share[g] == 0]; return min(near, key=lambda g: abs(g - x)) if reach and near and share[x - m:x + m].any() else None
+            if i and gap(W * i // cols) is not None: a = gap(W * i // cols)
+            if i < cols - 1 and gap(W * (i + 1) // cols) is not None: b = gap(W * (i + 1) // cols)
+            p = row[:, a:b]; ys, xs = np.nonzero(p[..., 3]); out.append(p[ys.min():ys.max() + 1, xs.min():xs.max() + 1])
             deep = np.nonzero((p[..., 3] > 0).mean(1) > .3)[0]; out[-1] = out[-1][:deep.max() + 1 - ys.min()] # nothing hangs below the chest
     return out
 def alone(im, dots=72, up=7):
@@ -158,7 +183,7 @@ def main(src):
         if im is None: continue
         if backdrop(im) > .3: # pixel art on magenta, like sheet 14: cut out, one scale for the whole sheet, no smoothing
             if len(who) == 1: alone(im).save(f'{art}cast/{who[0]}.webp', lossless=True, method=6); faces.append(who[0]); print('pixel portrait', who[0]); continue
-            density.warn(im, name, rows); got = busts(im, cols, rows); room = max(max(q.shape[:2]) for q in got)
+            density.warn(im, name, rows); got = busts(im, cols, rows, name in ROOM); room = max(max(q.shape[:2]) for q in got) * ROOM.get(name, 1)
             for k, q in zip(who, got):
                 if (name, k) in NOT_YET: continue
                 q = Image.fromarray(q); q = q.resize((round(q.width * SIDE / room), round(q.height * SIDE / room)), Image.NEAREST); W = Image.new('RGBA', (SIDE, SIDE)); W.paste(q, ((SIDE - q.width) // 2, SIDE - q.height)); W.save(f'{art}cast/{k}.webp', quality=92, method=6); faces.append(k); print('pixel portrait', k, q.size)
@@ -168,7 +193,7 @@ def main(src):
         im = load(src, name)
         if im is None: continue
         if name in COARSE: im = coarsen(im, COARSE[name])
-        density.warn(im, name, rows); sheets.SHEETS[name] = (cols, rows, who); got = cut(im, name); got = {i: RETOUCH.get(who[i][0], plug if 'creatures' in name else lambda p: p)(p) for i, p in got.items()}; one = {}
+        density.warn(im, name, rows); sheets.SHEETS[name] = (cols, rows, who[:cols * rows]); got = cut(im, name); got = strides(got) if name == '35-child' else got; got = {i: RETOUCH.get(who[i][0], plug if 'creatures' in name else lambda p: p)(p) for i, p in got.items()}; one = {}
         for i, (k, _) in enumerate(who): # a person's poses share one scale, set by the tallest standing height of the first
             if i in got: one.setdefault(k.split('.')[0], []).append(i)
         for poses in one.values():

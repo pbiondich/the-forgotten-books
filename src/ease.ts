@@ -1,6 +1,7 @@
-// How hard the game is. "1988" is the original's own numbers, read from its program, and what a new game uses. "story", called
-// Gentler in the game, is INVENTED. It keeps the original's prices, gold and healing, so a hit point still costs a gold piece, and
-// takes out the waiting: fights are over in half the blows for the same harm. It is kinder about death, guards and the last road.
+// How hard the game is. "1988", called Normal in the game, is the original's own numbers, read from its program, and what a new
+// game uses. "story", called Casual, is INVENTED. It keeps the original's prices, gold and healing, so a hit point still costs a
+// gold piece, and takes out the waiting: fights are over in half the blows for the same harm. It is kinder about death, guards
+// and the last road.
 import type { State } from './game.ts';
 
 export type Ease = 'story' | '1988';

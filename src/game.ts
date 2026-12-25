@@ -43,7 +43,7 @@ export interface State {
   met?: number[]; // kinds of creature met on the road
   heard?: Heard[]; idle?: number; guide?: Guide; // rumours heard (src/rumours.ts), whether the last one was no help, and how much the journal says
   deck: number[]; over: 'dead' | null; quest: Q.Quest;
-  falls?: number; // times you have gone back to the Conclave's edge, on the Gentler setting
+  falls?: number; // times you have gone back to the Conclave's edge, on the Casual setting
   sea?: number; // squares of the open sea between the lands already behind you, if something has stopped you there
   brink?: string; // the hero and the quest as they were on coming into the Conclave, to go back to
   ease?: Ease; // how hard the game is (src/ease.ts); the gentler 'story' if not said
@@ -117,11 +117,11 @@ export class Game {
     const q = this.s.quest; if (q.clock < 1 || q.clock >= Q.LOST) return; if (this.s.hero.day % 3 < 3 - 3 / terms(this.s).meals - 0.01) return; const was = q.clock; q.clock = Math.min(Q.LOST, q.clock + meals);
     if (q.clock === Q.LOST) this.say('A red glow stands over the west of Landor all night. Seacrest is gone.', 'bad'); else for (const n of [20, 30, 35]) if (was < n && q.clock >= n) this.say(`Seacrest cannot hold out much longer. ${R.count(Q.LOST - q.clock, 'more meal')} on the road, no more.`, 'bad');
   }
-  /** INVENTED, on the Gentler setting: you may also wake where you last stood outside a gate, in either land. */
+  /** INVENTED, on the Casual setting: you may also wake where you last stood outside a gate, in either land. */
   get nearby() { return this.s.over === 'dead' && terms(this.s).soft; }
   resurrect(near = false) {
     const s = this.s, h = s.hero; if (s.over !== 'dead') return; if (!terms(s).soft) { this.reborn(); return; }
-    // INVENTED: the Gentler death leaves you what you carry, and half your gold where that is more than the original's 200
+    // INVENTED: the Casual death leaves you what you carry, and half your gold where that is more than the original's 200
     const had = h.gold; h.gold = Math.max(200, had >> 1); const lost = had - h.gold; h.hp = 200; h.food = Math.max(200, h.food);
     if (s.riding) s.parked[s.riding] = { x: s.x, y: s.y, land: s.land }; // it waits where you fell
     const at = near && this.nearby ? { x: s.back.x, y: s.back.y, land: s.land } : { x: LANDS[0].grid.x, y: LANDS[0].grid.y, land: 0 }; delete s.brink; delete s.sea;
@@ -141,7 +141,7 @@ export class Game {
     this.say('Mesron resurrects you from the winds of time.', 'good'); this.say(`You have 200 gold, a dagger, and ${this.spare > 0 ? 'your' : 'some'} ${R.ARMORS[this.spare]} to put on.`, 'dim'); this.look();
   }
 
-  /** INVENTED, on the Gentler setting: whoever falls in the Conclave may choose to stand at its edge again, just as they were. */
+  /** INVENTED, on the Casual setting: whoever falls in the Conclave may choose to stand at its edge again, just as they were. */
   get second() { return this.s.over === 'dead' && !!this.s.brink && terms(this.s).soft; }
   retry() {
     const s = this.s; if (!this.second) return; const was = JSON.parse(s.brink!) as { hero: R.Hero; quest: Q.Quest; back: { x: number; y: number } };
@@ -269,7 +269,7 @@ export class Game {
   get horizon(): boolean { const s = this.s; return !s.town && !s.delve && !s.fight && (s.riding === 1 || s.riding === 2) && !inside(ISLE, s.x + DIRS[s.dir][0], s.y + DIRS[s.dir][1]); }
   /** Sail or fly to the other land. Sixty squares of open sea lie between the two maps, half of them off either coast. In the original you steer
    *  every one, and whatever lives in the water finds a boat there as it does inshore. Here the squares go by unasked, and only what you
-   *  meet stops you. INVENTED: on the Gentler setting nothing does. */
+   *  meet stops you. INVENTED: on the Casual setting nothing does. */
   crossSea() {
     const s = this.s; if (!this.horizon) return; const [dx, dy] = DIRS[s.dir], to = 1 - s.land, g = LANDS[to].grid;
     if (this.afloat(s.sea ?? 0, 60, (n) => (n < 30 ? s.land : to))) return; delete s.sea;
@@ -628,7 +628,7 @@ export class Game {
     const s = this.s, h = s.hero, cost = R.BLOOD[spell]; if (s.over || spell > 3 || !Q.holds(s.quest, Q.BOOK)) return; const no = this.unread(spell); if (no) { this.say(no, 'dim'); return; }
     this.hurt(cost); this.say(`The Book of Magic takes ${cost} of your hit points.`, 'bad'); const had = h.spells[spell]++; if (s.delve) delveCast(this, spell); else this.cast(spell, i); h.spells[spell] = Math.min(h.spells[spell], had);
   }
-  /** The foes' go. `traded`: you have just struck at them. On the Gentler setting blows count double, yours and theirs, so that a fight is over in half
+  /** The foes' go. `traded`: you have just struck at them. On the Casual setting blows count double, yours and theirs, so that a fight is over in half
    *  the time for the same harm. That is fair only while both sides give them, so one you take while running, mending or changing weapon counts once. */
   private foesTurn(traded = false) {
     const s = this.s, f = s.fight!, h = s.hero, alive = f.foes.filter((q) => q.hp > 0).length;

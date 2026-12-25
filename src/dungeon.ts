@@ -72,7 +72,7 @@ function chart(g: Game, d: Delve) {
 export const charted = (d: Delve, x: number, y: number) => d.seen[d.level][y * N + x] === '1' || d.trail.includes(y * N + x + d.level * 256);
 
 // ---- the hero's actions ----------------------------------------------------------------------------
-/** Turn by quarter turns, or right round. In the original it takes a turn, like a step; INVENTED: not on the Gentler setting. */
+/** Turn by quarter turns, or right round. In the original it takes a turn, like a step; INVENTED: not on the Casual setting. */
 export function turn(g: Game, by: number) { const d = g.s.delve; if (!d || g.s.over) return; d.dir = (d.dir + by + 4) & 3; tell(g, 'turn', { amount: by }); if (!terms(g.s).soft) after(g); }
 export function forward(g: Game): boolean {
   const s = g.s, d = s.delve; if (!d || s.over) return false; const [dx, dy] = WAYS[d.dir], x = d.x + dx, y = d.y + dy;
@@ -92,7 +92,7 @@ function spring(g: Game, d: Delve, k: number) {
   const h = g.s.hero; let harm = (100 - h.agility + (g.r() & 31)) * (h.hp >> 8 < 5 ? (h.hp >> 8) + 1 : h.hp >> 8); if (h.armor >= 0) harm = Math.trunc(harm / (h.armor + 2));
   if (k < 5) put(d, d.x, d.y, k === ROCKS ? 0 : k + 4); g.say(`${SPRUNG[k]} Hit points -${harm}.`, 'bad'); tell(g, 'trap', { kind: k }); g.hurt(harm);
   if (g.checkDeath()) return;
-  // INVENTED: the Gentler setting never takes your only suit of a kind.
+  // INVENTED: the Casual setting never takes your only suit of a kind.
   if (k === BEAR && h.armor >= 0 && (!terms(g.s).soft || h.armors[h.armor] > 1)) { const a = h.armor; h.armors[a]--; if (!h.armors[a]) h.armor = h.armors.reduce((best, n, i) => (n ? i : best), -1); g.say(`Your ${R.ARMORS[a]} is ruined.${h.armor < 0 ? ' You have no armour left!' : h.armor !== a ? ` You put on your ${R.ARMORS[h.armor]}.` : ''}`, 'bad'); }
   if (k >= 4) sink(g, d, 'fall');
 }

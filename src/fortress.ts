@@ -13,7 +13,7 @@ const flags = (g: Game) => (g.s.town!.flags ??= {});
 const tidy = (t: string) => t.trim();
 const at = (x: number, y: number) => y * 100 + x;
 
-/** What King Kelfar gives for a yes. INVENTED, on the Gentler setting: he also calls off his guards, whom you have probably roused by now. */
+/** What King Kelfar gives for a yes. INVENTED, on the Casual setting: he also calls off his guards, whom you have probably roused by now. */
 function swear(g: Game) {
   const s = g.s, q = s.quest, h = s.hero; if (Q.holds(q, Q.OPAL)) return;
   Q.loses(q, Q.SAPPHIRE, Q.RUBY, Q.AGATE); Q.gives(q, Q.OPAL); g.earn(5000); Q.gain(h, { stamina: 5 }); g.events.push({ e: 'prize' }, { e: 'scene', who: 'kelfar', title: 'King Kelfar', text: tidy(W[7]) });

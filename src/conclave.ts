@@ -12,7 +12,7 @@ const flags = (g: Game) => (g.s.town!.flags ??= {});
 export const inCircle = (g: Game) => g.s.x >= CIRCLE[0] && g.s.x <= CIRCLE[2] && g.s.y >= CIRCLE[1] && g.s.y <= CIRCLE[3];
 const DESTRUCT = R.BLOOD[4];
 // His demons hit no harder than the Realm's guards. The toll is his Mind Zap, which falls on every turn: about 5,700 hit points between the
-// gate and the circle. INVENTED: on the Gentler setting it falls on every third (`zap` in ease.ts), so the road costs less but is still a toll.
+// gate and the circle. INVENTED: on the Casual setting it falls on every third (`zap` in ease.ts), so the road costs less but is still a toll.
 const strong = (hp: number) => ({ hp, max: hp });
 function wake(g: Game) {
   const f = flags(g); if (f.awake) return; f.awake = 1; for (const p of g.s.town!.people) p.still = false;

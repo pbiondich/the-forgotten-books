@@ -146,7 +146,7 @@ function tomb(id: number): PlaceRules {
       const s = g.s, q = s.quest, t = s.town!, f = flags(g);
       t.people = t.people.filter((p) => !(p.tile === 82 && (q.stage > 6 || Q.holds(q, Q.BLACK)))).map((p) => ({ ...p, safe: true, still: true, cast: (p.tile === 82 ? 'morle' : p.tile === 83 ? 'blindpriest' : 'ghost') as Who }));
       for (const [x, y, what] of hoard) if (what === 'never' || (what === 'first' ? first(q) === undefined : spent(q, what))) (t.taken ??= []).push(-key(x, y)); // minus: not there at all
-      if (!dusk && q.alms && terms(s).soft) { f.paid = f.blind = 1; const old = t.people.find((p) => p.cast === 'blindpriest'); if (old) old.y = 4; } // INVENTED, on the Gentler setting: he asks only once
+      if (!dusk && q.alms && terms(s).soft) { f.paid = f.blind = 1; const old = t.people.find((p) => p.cast === 'blindpriest'); if (old) old.y = 4; } // INVENTED, on the Casual setting: he asks only once
       f.born = 0; const lairs = LAIRS[id]; let n = 0; for (const [x, y] of shuffle(g, lairs.still)) if (n < 11 && spawn(g, x, y, true)) n++; n = 0; for (const [x, y] of shuffle(g, lairs.hunt)) if (n < 21 && spawn(g, x, y, false)) n++;
       see(g);
     },

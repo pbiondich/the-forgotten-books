@@ -1,4 +1,4 @@
-// Plays the whole story in the real page with the automatic player. node test/page.mjs <desktop|phone|wide> [seconds] [shot folder] [-gentle]
+// Plays the whole story in the real page with the automatic player. node test/page.mjs <desktop|phone|wide> [seconds] [shot folder] [-casual]
 import { createServer } from 'node:http'; import { readFile, mkdir } from 'node:fs/promises'; import { extname, join } from 'node:path'; import { createRequire } from 'node:module'; import { build } from 'esbuild';
 const { chromium } = createRequire(import.meta.url)('playwright'), root = new URL('..', import.meta.url).pathname;
 const SIZES = { desktop: [1280, 800], phone: [390, 844], wide: [844, 390] }, size = process.argv[2] ?? 'desktop', secs = +(process.argv[3] ?? 50), out = process.argv[4] ?? '/tmp/shots';
@@ -11,7 +11,7 @@ const browser = await chromium.launch({ args: ['--use-gl=swiftshader', '--enable
 const page = await (await browser.newContext({ viewport: { width, height }, hasTouch: touch, isMobile: touch })).newPage(), faults = [];
 page.on('pageerror', (e) => faults.push('error: ' + e.message)); page.on('console', (m) => m.type() === 'error' && faults.push('console: ' + m.text())); page.on('response', (r) => r.status() >= 400 && faults.push(r.status() + ' ' + r.url()));
 await page.goto(`http://localhost:${server.address().port}/`); await page.waitForTimeout(2500); console.log(`${size}: ${(bytes / 1e6).toFixed(1)} MB before the title is ready`); await page.screenshot({ path: `${out}/${size}-00-title.png` });
-await page.getByRole('button', { name: /New game/ }).click(); await page.locator('#heroname').fill('Tester'); if (process.argv.includes('-gentle')) await page.getByRole('button', { name: 'Gentler' }).click(); await page.getByRole('button', { name: 'Begin' }).click(); await page.waitForTimeout(600); await page.getByRole('button', { name: 'Skip' }).click(); await page.getByRole('button', { name: 'Step ashore' }).click(); await page.waitForTimeout(1500);
+await page.getByRole('button', { name: /New game/ }).click(); await page.locator('#heroname').fill('Tester'); if (process.argv.includes('-casual')) await page.getByRole('button', { name: 'Casual' }).click(); await page.getByRole('button', { name: 'Begin' }).click(); await page.waitForTimeout(600); await page.getByRole('button', { name: 'Skip' }).click(); await page.getByRole('button', { name: 'Step ashore' }).click(); await page.waitForTimeout(1500);
 await page.evaluate(bot); await page.evaluate(() => { window.questronSky.sky.look = 'old'; window.bot = new window.Bot(window.questron.game); });
 await page.getByRole('button', { name: 'I know my way' }).click({ timeout: 3000 }).catch(() => {});
 const t0 = Date.now(), seen = new Set(); let n = 0, deaths = 0, last = '', told = Date.now(), mark = { mins: -1, t: Date.now() };

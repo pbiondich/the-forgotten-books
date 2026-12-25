@@ -198,7 +198,7 @@ test('nobody can stand where they block the only road past the blind priest once
   const g = new Game(lcg(5)); g.s.quest.alms = true; g.enterPlace(29); const priest = g.s.town!.people.find((p) => p.cast === 'blindpriest')!; assert.ok(priest);
   const m = g.townDef!.map, on = (x: number, y: number) => g.townOpen(x, y); assert.ok(findPath(m.w, m.h, g.s.x, g.s.y, 112, 23, on, 1e6)?.length, 'the road to the magician is clear with everyone in place');
 });
-test('death on Gentler leaves what you carry and half your gold, but never less than the original gives, and may wake you nearby', () => {
+test('death on Casual leaves what you carry and half your gold, but never less than the original gives, and may wake you nearby', () => {
   for (const [gold, food, left, fed] of [[101, 0, 200, 200], [900, 350, 450, 350]]) {
   const g = new Game(lcg(6)); g.s.ease = 'story'; g.begin(); Object.assign(g.s.hero, { gold, food, hp: 0 }); g.s.hero.weapons[5] = 1; g.s.back = { x: g.s.x, y: g.s.y }; g.checkDeath(); assert.equal(g.s.over, 'dead');
   assert.ok(g.nearby); g.resurrect(true); assert.equal(g.s.over, null); assert.deepEqual([g.s.hero.hp, g.s.hero.gold, g.s.hero.food, g.s.hero.weapons[5]], [200, left, fed, 1]);
@@ -233,7 +233,7 @@ test('the trapdoor of a tomb warns once when the food will not last there and ba
     g.step(2); assert.equal(g.events.some((e) => e.e === 'dare'), warned); assert.equal(s.town?.id, warned ? 25 : 30); if (warned) { g.events.length = 0; g.step(2); assert.equal(s.town?.id, 30); assert.ok(!g.events.some((e) => e.e === 'dare')); }
   } setLand(0);
 });
-test('on Gentler a foe\'s blow counts double only when you have just struck too', () => {
+test('on Casual a foe\'s blow counts double only when you have just struck too', () => {
   const worst = (ease: 'story' | '1988', act: (g: Game) => void) => { let most = 0; for (let k = 1; k <= 80; k++) { setLand(0); const g = new Game(lcg(k)); g.s.ease = ease; g.begin(); Object.assign(g.s.hero, { hp: 900, rank: 4 }); g.challenge({ key: 'test', name: 'A test', set: 'land' } as never, 4, 1, 900); g.events.length = 0; act(g); for (const e of g.events) if (e.e === 'hurt') most = Math.max(most, e.amount); } return most; };
   const strike = (g: Game) => g.attack(), other = (g: Game) => { g.s.hero.weapons[1] = 1; g.equip('weapon', 1); }; assert.ok(worst('1988', other) > 0); assert.ok(worst('story', strike) > worst('1988', strike) * 1.6, 'an exchange'); assert.equal(worst('story', other), worst('1988', other), 'a turn without a blow of yours');
 });

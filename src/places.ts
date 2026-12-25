@@ -160,7 +160,7 @@ function tomb(id: number): PlaceRules {
       const s = g.s, q = s.quest;
       if (dusk && DARK(x, y) && !flags(g).flame) {
         if (!Q.holds(q, Q.FLAME)) { scene(g, null, 'The dark hall', `${WORDS.twilightTomb[10].replace('\n\n you', '\nYou')}`); return true; }
-        flags(g).flame = 1; g.say(WORDS.twilightTomb[11], 'gold'); g.events.push({ e: 'prize' }); see(g); return true;
+        flags(g).flame = 1; g.say(WORDS.twilightTomb[11], 'gold'); g.events.push({ e: 'wonder', what: 'kindle', x: s.x, y: s.y }); see(g); return true;
       }
       if (!dusk && x === GATE[0] && y === GATE[1] && !flags(g).gate) {
         if (!Q.holds(q, Q.EMERALD)) { g.say('A gate of green stone. The lock is emerald, and you have nothing to fit it.', 'dim'); return true; }
@@ -226,7 +226,7 @@ function tomb(id: number): PlaceRules {
         return { who: 'morle', title: 'Moral the Magician', text: `"${W[16]}" It is kept in Redstone Castle, behind a brass lock and then a copper one.`, choices: [up] };
       }
       if (!dusk && within(g, BLIND)) return f.paid ? { who: 'blindpriest', title: 'The blind priest', text: `"${W[12]}"`, choices: [up] } : { who: 'blindpriest', title: 'The blind priest', text: '"There are many rewards for those who help the poor. Please give 200 gold."', choices: [{ label: 'Give 200 gold', main: true, off: h.gold < 200, go: (x) => { if (!x.pay(200)) return; flags(x).paid = 1; x.s.quest.alms = true; const old = x.s.town!.people.find((p) => p.cast === 'blindpriest'); if (old && old.x === 90 && old.y === 3) old.y = 4; /* the passage is one square wide, so he has to stand aside */ x.say(`"${W[12]}"`, 'gold'); x.events.push({ e: 'door' }); see(x); } }, { label: 'Refuse', go: (x) => x.say(`"${W[11]}"`, 'dim') }] };
-      if (!dusk && within(g, GHOST) && s.town!.people.some((p) => p.cast === 'ghost')) return { who: 'ghost', title: 'The gnarled old man', text: '"Give me 500 gold and I will help you."', choices: [{ label: 'Give 500 gold', off: h.gold < 500, go: (x) => { if (!x.pay(500)) return; x.s.town!.people = x.s.town!.people.filter((p) => p.cast !== 'ghost'); x.say(W[25], 'bad'); x.events.push({ e: 'fizzle' }); } }, { label: 'Keep your gold', go: (x) => x.say('He looks through you, and says nothing.', 'dim') }] };
+      if (!dusk && within(g, GHOST) && s.town!.people.some((p) => p.cast === 'ghost')) return { who: 'ghost', title: 'The gnarled old man', text: '"Give me 500 gold and I will help you."', choices: [{ label: 'Give 500 gold', off: h.gold < 500, go: (x) => { if (!x.pay(500)) return; const old = x.s.town!.people.find((p) => p.cast === 'ghost')!; x.s.town!.people = x.s.town!.people.filter((p) => p !== old); x.say(W[25], 'bad'); x.events.push({ e: 'wonder', what: 'smoke', x: old.x, y: old.y }); } }, { label: 'Keep your gold', go: (x) => x.say('He looks through you, and says nothing.', 'dim') }] };
       const goal = Q.goal(q, s.land); return { title: g.townDef!.name, text: goal.at && (dusk ? [4, 6].includes(q.stage) : [1, 2, 3].includes(q.stage)) ? `${goal.title}. ${hint(g, dusk)}` : 'Chests, urns and coffins are full again on every visit, and so are the shadows.', choices: [up], chart: true };
     },
   };

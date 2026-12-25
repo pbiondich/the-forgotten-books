@@ -44,7 +44,7 @@ export function behold(i: number, note: string, still: boolean, long = 4200) {
 export function unhold() { clearTimeout(timer); if (card) card.className = ''; }
 /** The light it throws on whoever holds it, in the 3D world. */
 export function acclaim(fx: Effects, y: number, x: number, z: number, i: number, calm: boolean) {
-  const color = SHINE[i] ?? [1, 0.8, 0.4], [r, g, b] = color; fx.flare({ x, y: y + 1.6, z: z + 0.5, color, power: 5, reach: 7, life: 2600 }); fx.shape({ kind: 'circle', x, y: y + 0.03, z, size: 1.3, life: 2600, color, lie: 'ground' }); if (calm) return;
-  fx.shape({ kind: 'column', x, y: y + 1.6, z: z - 0.3, size: 1.8, wide: 0.55, life: 1900, color, lie: 'stand', under: true }); for (let k = 0; k < 2; k++) fx.shape({ kind: 'ring', x, y: y + 0.03, z, size: 2.2 + k * 1.4, life: 900 + k * 300, delay: k * 180, color, lie: 'ground' });
+  const color = SHINE[i] ?? [1, 0.8, 0.4], [r, g, b] = color; fx.flare({ x, y: y + 1.6, z: z + 0.5, color, power: 5, reach: 7, life: 2600 }); fx.shape({ kind: 'circle', x, y: y + 0.03, z, size: 1.3, life: 2600, color: [r * 0.6, g * 0.6, b * 0.6], lie: 'ground' }); if (calm) return;
+  fx.shape({ kind: 'column', x, y: y + 1.6, z: z - 0.3, size: 1.8, wide: 0.55, life: 1900, color: [r * 0.3, g * 0.3, b * 0.3], lie: 'stand' }); for (let k = 0; k < 2; k++) fx.shape({ kind: 'ring', x, y: y + 0.03, z, size: 2.2 + k * 1.4, life: 900 + k * 300, delay: k * 180, color, lie: 'ground' });
   fx.sparks(44, () => { const a = Math.random() * 6.28, d = 0.3 + Math.random() * 0.7; return { x: x + Math.cos(a) * d, y: y + Math.random() * 0.3, z: z + Math.sin(a) * d * 0.6, vx: -Math.sin(a) * 0.5, vy: 0.8 + Math.random() * 1.5, vz: Math.cos(a) * 0.3, drag: 0.5, life: 1.1 + Math.random() * 1.1, c0: [r * 1.3, g * 1.3, b * 1.3], c1: [1, 0.75, 0.35], s0: 0.075, s1: 0.015 }; });
 }

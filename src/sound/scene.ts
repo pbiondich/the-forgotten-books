@@ -87,6 +87,7 @@ export function overhear(events: Event[], g: Game, was: Fight | null, acted = fa
     case 'rank': if (!e.to) sound.sting('promotion'); break; // a new rank has a scene of its own, with the fanfare in it
     case 'win': sound.sting('victory'); sound.fx('coins', { delay: 900, gain: 0.7 }); break; case 'mend': sound.fx('heal'); break;
     case 'door': sound.fx('door'); break; case 'chest': sound.fx('chest'); break; case 'prize': sound.fx('prize', { delay: 180 }); break;
+    case 'wonder': if (e.what === 'smoke') sound.fx('fizzle'); else if (e.what === 'kindle') { sound.fx('fire.cast'); sound.fx('prize', { delay: 700 }); } else sound.fx('ward'); break;
     case 'delve': delved(e.what, e.id, g, arm); break;
     case 'scene': sound.fx(e.who === 'mesron' ? 'ward' : 'page'); break;
   }

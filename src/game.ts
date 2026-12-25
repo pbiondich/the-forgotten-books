@@ -1,5 +1,6 @@
 // The running game: one plain, saveable state object and the actions that change it.
 // No drawing here, so the whole game can be driven from a test.
+import type { Wonder } from './wonders.ts';
 import type { Who } from './cast.ts';
 import { DATA } from './data.ts';
 import * as R from './rules.ts';
@@ -47,7 +48,7 @@ export type Event =
   | { e: 'aura'; spell: number } | { e: 'cross'; land: number } | { e: 'enter' } | { e: 'leave' } | { e: 'meet' } | { e: 'rank'; /** the rank just won, if one was */ to?: number; gains?: string }
   | { e: 'win'; gold: number } | { e: 'mend'; amount: number } | { e: 'fizzle' } | { e: 'backfire' }
   | { e: 'finale' } | { e: 'zap' } | { e: 'delve'; what: Deed; id?: number; amount?: number; x?: number; y?: number; kind?: number }
-  | { e: 'door' } | { e: 'chest' } | { e: 'prize' } | { e: 'banish'; x: number; y: number } | { e: 'scene'; who: Who | 'moral' | null; title: string; text: string }; // who is null when a place speaks for itself
+  | { e: 'door' } | { e: 'chest' } | { e: 'prize' } | { e: 'banish'; x: number; y: number } | { e: 'wonder'; what: Wonder; x: number; y: number } | { e: 'scene'; who: Who | 'moral' | null; title: string; text: string }; // who is null when a place speaks for itself
 
 export const DIRS = [[0, -1], [1, 0], [0, 1], [-1, 0]] as const; // north east south west
 const GUARD = 80, KEEPER = 81, MYSTIC = 82, FOLK = 83;
@@ -239,7 +240,7 @@ export class Game {
   }
   /** Moral the Magician sends you, on foot, with the power of the Orb. */
   transport() {
-    const s = this.s; if (!Q.holds(s.quest, Q.ORB)) return; s.town = null; s.riding = 0; this.arrive(1, 50, 50); s.dir = 2;
+    const s = this.s; if (!Q.holds(s.quest, Q.ORB)) return; s.town = null; s.riding = 0; this.arrive(1, 50, 50); s.dir = 2; this.events.push({ e: 'wonder', what: 'passage', x: s.x, y: s.y });
     this.say('Light pours out of the Orb. When it fades, you are standing under a different sky.', 'gold'); this.say('This is the Realm of Sorcerers.', 'gold');
   }
   arrive(land: number, x: number, y: number) { const s = this.s; s.land = land; setLand(land); s.x = x; s.y = y; s.back = { x, y }; s.wanted = null; this.events.push({ e: 'cross', land }); this.look(); }

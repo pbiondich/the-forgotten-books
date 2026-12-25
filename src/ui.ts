@@ -1,6 +1,7 @@
 // The browser side: draws the world on a canvas and the panels in HTML.
 import * as R from './rules.ts';
 import { clearCard, placard } from './placard.ts';
+import { wonder } from './wonders.ts';
 import { acclaim, behold, relic, unhold } from './relics.ts';
 import { guest, type Visit } from './visits.ts';
 import { CASTLE, ENTRANCES, ISLE, LANDS, RUINS, SEACREST, findPath, inside, isleTerrain, tileAt, type Shop, TOWNS } from './world.ts';
@@ -108,10 +109,10 @@ function marvel(now: number) {
   if (!finds.length || now < shown || !started || covered || talk || risen || fading || asking || voyage || menu.open || booth.open || game.s.fight || stage?.busy) return; const i = finds.shift()!, w = game.s.delve ? null : solid(), { x, y } = game.s; if (!game.s.quest.has.includes(i)) return;
   shown = now + 2600; clearCard(); behold(i, noteOf(i), calm); if (w) acclaim(w.fx, w.floor(x + 0.5, y + 0.72), x + 0.5, y + 0.72, i, calm);
 }
-const met = new Set<number>(); let hushed = 320; // places whose name has been shown, and how long the view stays dark on arrival
+const met = new Set<number>(); let hushed = 320, pale = false; // places whose name has been shown, and how long the view stays dark on arrival
 /** Say where you have come to: always for a land or a place in the story, once for a town. */
 function herald(from: number | undefined, crossed: boolean) {
-  const { town, land, over } = game.s, id = town?.id; hushed = crossed ? 1500 : 320; clearCard(); unhold(); if (over || game.events.some((e) => e.e === 'finale')) return;
+  const { town, land, over } = game.s, id = town?.id; hushed = crossed ? 1500 : 320; pale = false; clearCard(); unhold(); if (over || game.events.some((e) => e.e === 'finale')) return;
   if (crossed) placard(LANDS[land].name, land ? 'Where the evil sorcerers rule' : 'You are home', 4600, calm); else if (id !== undefined && id !== from && (TOWNS[id].kind || !met.has(id))) { met.add(id); placard(TOWNS[id].name, LANDS[land].name, 2600, calm); }
 }
 /** What the 3D fight shows for itself. */
@@ -133,6 +134,7 @@ function react(e: Game['events'][number]) {
   if (e.e === 'spellFoe') { bolts.push({ t: now, x0: -1, y0: 0, x1: e.i, y1: 0, spell: e.spell }); }
   if (lit()) dazzle(e, now);
   if (e.e === 'banish' && solid()) { const w = solid()!; siege.vanish(w.fx, (x, z) => w.floor(x, z), e, calm); }
+  if (e.e === 'wonder') { pale = e.what === 'passage'; if (solid()) { const w = solid()!; wonder(w.fx, (x, z) => w.floor(x, z), e.what, e, calm); } }
   if (e.e === 'finale') ending();
   if (e.e === 'rank' && e.to) risen = { to: e.to, gains: e.gains ?? '' };
   if (e.e === 'zap') { zapped = performance.now(); sound.fx('spark'); }
@@ -846,7 +848,7 @@ function paint(l: Lamp, x0: number, y0: number, cols: number, rows: number, id: 
   }
 }
 /** A short fade when the scene changes. */
-function veil(now: number) { if (voyage) { const k = voyage.dark(now); if (k > 0) { pen.fillStyle = `rgba(5,6,16,${k})`; pen.fillRect(0, 0, vw, vh); } return; } const q = (now - curtain) / hushed; if (lit() && !calm && q < 1) { pen.fillStyle = `rgba(14,5,6,${1 - q})`; pen.fillRect(0, 0, vw, vh); } }
+function veil(now: number) { if (voyage) { const k = voyage.dark(now); if (k > 0) { pen.fillStyle = `rgba(5,6,16,${k})`; pen.fillRect(0, 0, vw, vh); } return; } const q = (now - curtain) / hushed; if (lit() && !calm && q < 1) { pen.fillStyle = `rgba(${pale ? '232,240,255' : '14,5,6'},${1 - q})`; pen.fillRect(0, 0, vw, vh); } }
 function rings(now: number, x: number, y: number, unit: number) {
   for (let i = auras.length - 1; i >= 0; i--) {
     const a = auras[i], q = (now - a.t) / 800; if (q >= 1) { auras.splice(i, 1); continue; } pen.save(); pen.globalCompositeOperation = 'lighter';

@@ -204,3 +204,8 @@ button { font: inherit; color: inherit; }
 #card i { display: block; width: min(320px, 56%); height: 2px; margin: 12px auto 9px; background: linear-gradient(90deg, #f2c14e00, var(--gilt), #f2c14e00); }
 @keyframes card { 0% { opacity: 0; transform: translateY(8px); } 14%, 72% { opacity: 1; transform: none; } 100% { opacity: 0; } }
 .pill.home { display: inline-flex; }
+/* A phone on its side: foes side by side and Run beside Keep attacking, so nothing in a fight needs scrolling to. */
+@media (max-height: 480px) and (min-width: 560px) {
+  .foes { grid-template-columns: repeat(auto-fit, minmax(70px, 1fr)); margin: 4px 0 8px; } .foes button { font-size: 13px; line-height: 1.15; padding: 5px 6px; min-height: 44px; }
+  .stack:has([data-k="auto"]) { grid-template-columns: 1fr 1fr; gap: 6px; } .stack:has([data-k="auto"]) .btn { flex-direction: column; justify-content: center; gap: 0; text-align: center; line-height: 1.15; min-height: 44px; } .stack:has([data-k="auto"]) .btn.main { grid-column: 1 / -1; } .stack:has([data-k="auto"]) kbd { display: none; }
+}

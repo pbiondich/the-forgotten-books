@@ -12,19 +12,24 @@ from PIL import Image
 from sheets import SHEETS
 from intake import cut, kin, shrink, settle
 def mend_hero(p):
-    """The model turned one front step sideways and let the feather change sides. Build the missing
-    second step by mirroring the first, always under the head of the standing pose."""
-    def join(body, head):  # head from one pose, body from another, lined up on the middle of the neck
-        def neck(q): # the narrowest row between head and shoulders
-            w = [(q[y, :, 3] > 0).sum() for y in range(q.shape[0])]; a, b = int(q.shape[0] * .28), int(q.shape[0] * .42); return a + int(np.argmin(w[a:b]))
-        def mid(q, y): xs = np.nonzero(q[y, :, 3])[0]; return (xs.min() + xs.max()) // 2
-        nb, nh = neck(body), neck(head); mb, mh = mid(body, nb), mid(head, nh); L = max(mb, mh); R = max(body.shape[1] - mb, head.shape[1] - mh)
-        out = np.zeros((nh + body.shape[0] - nb, L + R, 4), 'uint8'); out[:nh, L - mh:L - mh + head.shape[1]] = head[:nh]; out[nh:, L - mb:L - mb + body.shape[1]] = body[nb:]; return out
-    flip = lambda q: q[:, ::-1].copy(); q = dict(p)
-    q[1], q[2], q[3] = p[1], p[3], p[2]                                  # side: stride, pass, stride, stand
-    q[5], q[4], q[6], q[7] = join(p[5], p[4]), p[4], join(flip(p[5]), p[4]), p[4] # front: step, stand, other step, stand
-    q[9], q[8], q[10], q[11] = join(p[9], p[8]), p[8], join(flip(p[9]), p[8]), p[8] # back, the same
-    return q
+    """Both long steps to the side came back with the same leg in front. The second is rebuilt: the near leg goes
+    behind and the far one in front, under the body and hanging arm of the short step."""
+    q = {k: rim(c) for k, c in p.items()}; q[1], q[2], q[3] = q[1], q[3], other_step(q[2], q[3]); return q # the game walks stride, pass, stride, stand
+def rim(c):
+    """The backdrop leaves a purple edge round the dark outline: make it part of the outline."""
+    c = c.copy(); v = c[..., :3].astype(int); c[..., :3][(c[..., 3] > 0) & (np.minimum(v[..., 0], v[..., 2]) - v[..., 1] > 22)] = (38, 16, 8); return c
+def other_step(legs, body):
+    crotch, waist, split, hip = (87, 227), (124, 180), (57, 190), 179 # places on this very sheet, in its own dots
+    legs = legs.copy(); legs[hip:208, :40] = 0; legs[hip:200, 126:] = 0 # what is left of the swinging arms
+    out = legs.astype(float); Y, X = np.mgrid[:legs.shape[0], :legs.shape[1]]; low = Y >= hip
+    X3, Y3 = X // 3 * 3 + 1, Y // 3 * 3 + 1 # the sheet's own pixels are 3 dots wide
+    side = lambda a, b: (b[0] - a[0]) * (Y3 - a[1]) - (b[1] - a[1]) * (X3 - a[0]) # below 0 to the left of a line that runs down
+    was_near = low & ((Y >= crotch[1]) & (X > crotch[0]) | (Y < crotch[1]) & (side(split, crotch) < 0)); far = low & ((Y >= crotch[1]) & (X > crotch[0]) | (Y < crotch[1]) & (side(crotch, waist) > 0))
+    ink = legs[..., :3].max(2) < 62; out[..., :3][was_near & far & ~ink] *= .66; back = low & ~was_near & ~far & ~ink; out[..., :3][back & (Y < 243)] *= 1.3; out[..., :3][back & (Y >= 243)] *= (1.16, 1.24, 1.3)
+    seam = low & (np.abs(side(split, crotch)) < 7 * np.hypot(crotch[0] - split[0], crotch[1] - split[1])) & (Y < crotch[1] - 6) & (X > split[0] + 3); out[..., :3][seam] = (139, 68, 16) # the old fold between the legs goes
+    fold = low & (np.abs(side(crotch, waist)) < 1.6 * np.hypot(waist[0] - crotch[0], waist[1] - crotch[1])) & (Y < crotch[1]) & (X < waist[0]); out[..., :3][fold] = (46, 20, 8)
+    out = np.clip(out, 0, 255).astype('uint8'); dx = 4 # the body sits this much further left over these legs
+    out = np.pad(out, ((0, 0), (dx, dx), (0, 0))); top = np.zeros_like(out); top[:body.shape[0], :body.shape[1]] = body; Y, U = np.mgrid[:out.shape[0], :out.shape[1]]; arm = (Y >= hip) & (Y < 209) & (U > 33) & (U < 72) & (top[..., 3] > 0) & (U + (Y - hip) * .3 < 76); out[:hip] = top[:hip]; out[arm] = top[arm]; return out
 # Original tiles that show the same view a second time: each gets a copy of the first, mirrored for walking animals.
 AGAIN = {('isle', b): (('isle', a), m) for a, b, m in ((222, 223, 1), (224, 225, 1), (206, 207, 1), (208, 209, 1), (239, 240, 1), (241, 242, 1), (213, 214, 0), (216, 217, 0), (229, 230, 0), (232, 233, 0), (226, 228, 0))}
 TURN = {('07-creatures-e', 5), ('09-creatures-g', 4), ('09-creatures-g', 5)} # drawn turned away from the hero
@@ -65,7 +70,7 @@ def main(src):
             for k in range(4): m = (int(name[:2]) - 3) * 4 + k; h, w = raw[k].shape[:2]; bulk[m] = round(float(STAND[m][1:]) * room[k] / (h if STAND[m][0] == 'h' else w), 2)
         for dot in small:
             q = {k: shrink(p, (dot - 1) / room[kin(name, k)]) for k, p in raw.items()}
-            for g in {kin(name, k) for k in q}: settle({k: c for k, c in q.items() if kin(name, k) == g}, 40) # each creature has its own palette
+            for g in {kin(name, k) for k in q}: settle({k: c for k, c in q.items() if kin(name, k) == g}, 64 if name == '01-hero' else 40) # each creature has its own palette
             small[dot] += [q[k] for k in sorted(q)]
         cells += [SHEETS[name][2][k] for k in sorted(raw)]
     for tile, (first, flip) in AGAIN.items():

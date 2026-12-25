@@ -23,7 +23,7 @@ interface Actor {
   hx: number; hz: number; size: number; seed: number; hp: number; max: number; dead: boolean; gone: boolean; hot: number; bar: number;
 }
 interface Track { a: number; b: number; fn: (q: number, t: number) => void }
-interface Word { text: string; born: number; x: number; y: number; z: number; color: string; big: number; side: number }
+interface Word { text: string; born: number; x: number; y: number; z: number; color: string; big: number; side: number; sub?: string }
 
 // ---- the character of each creature ------------------------------------------------------------------
 type Gait = 'stomp' | 'march' | 'slither' | 'hop' | 'scuttle' | 'ooze' | 'float' | 'swarm' | 'sway' | 'surge' | 'flop' | 'whirl' | 'prowl';
@@ -55,7 +55,7 @@ export class Spectacle {
   cue: (c: Cue, power: number) => void = () => {};
   /** Set by the page: something landed, so the figures in the panel may change. */
   landed: () => void = () => {};
-  pace: Pace = 'full'; brisk = false; private haste = 0; /* a long fight fought alone goes by faster and faster */ fight: Fight | null = null; outcome: Outcome = 'on'; target = 0;
+  pace: Pace = 'full'; brisk = false; /** Fighting on alone: one blow at a time, from a camera that keeps still. */ private steady = 0; hp = 0; private most = 1; private heroBar = 0; fight: Fight | null = null; outcome: Outcome = 'on'; target = 0;
   private t = 0; private last = 0; private stop = 0; private slow = 1; private slowTo = 0; private tail = 0; private free = 0; private tracks: Track[] = []; private beats: { at: number; fn: () => void }[] = []; private words: Word[] = [];
   private hero!: Actor; private foes: Actor[] = []; private lay!: Layout; private cam: Cam = { x: 0, y: 0, z: 0, near: 1, pitch: 0, yaw: 0, roll: 0 }; private shake = 0; private flash: [number, number, number] = [0, 0, 0]; private gloom = 0; private red = 0; private owed = 0; private mood: Mood = {}; private warp: { x: number; y: number; z: number; born: number; life: number; k: number } | null = null; private banner: { text: string; sub: string; born: number; life: number; gold?: boolean } | null = null;
   private weapon = 0; private arm = { angle: 0.5, reach: 0, hide: false }; private frozen = false; private chill = 0; private puff = 0; private cheer = false; private enraged = false; private bossWas = 1; private over = 0; private skipTo = 0;
@@ -75,7 +75,7 @@ export class Spectacle {
   end() { this.fight = null; this.fx.clear(); this.tracks = []; this.beats = []; this.words = []; this.owed = 0; this.outcome = 'on'; }
 
   begin(f: Fight, weapon: number, lay: Layout) {
-    this.end(); this.fight = f; this.weapon = weapon; this.lay = lay; this.t = 0; this.last = 0; this.tail = this.free = 0; this.stop = 0; this.slow = 1; this.shake = this.gloom = this.red = 0; this.flash = [0, 0, 0]; this.banner = null; this.warp = null; this.frozen = f.frozen > 0; this.chill = this.frozen ? 1 : 0; this.cheer = this.enraged = false; this.skipTo = 0; this.bossWas = 1; this.over = 0; this.foes = []; this.hero = this.actor(0, 0, 1, 0, 1, 1); this.arm = { angle: 0.5, reach: 0, hide: false };
+    this.end(); this.fight = f; this.weapon = weapon; this.lay = lay; this.t = 0; this.last = 0; this.tail = this.free = 0; this.stop = 0; this.slow = 1; this.shake = this.gloom = this.red = 0; this.flash = [0, 0, 0]; this.banner = null; this.warp = null; this.steady = 0; this.most = 0; this.frozen = f.frozen > 0; this.chill = this.frozen ? 1 : 0; this.cheer = this.enraged = false; this.skipTo = 0; this.bossWas = 1; this.over = 0; this.foes = []; this.hero = this.actor(0, 0, 1, 0, 1, 1); this.arm = { angle: 0.5, reach: 0, hide: false };
     this.foes = f.foes.map((q, i) => { const a = this.actor(0, 0, 1, i + 1, q.hp, q.max); a.dead = a.gone = q.hp <= 0; return a; }); this.place(lay);
     if (this.calm || this.pace === 'plain') return;
     const boss = f.boss; this.at(0, () => this.cue(boss ? 'boss' : 'meet', boss ? 1 : 0.4));
@@ -100,14 +100,14 @@ export class Spectacle {
       } else if (e.e === 'backfire') { at = this.timesap(at, true); live = true; }
       else if (e.e === 'fizzle') { const T = at - 60; this.at(T, () => { this.cue('fizzle', 0.4); const p = this.hand(); this.fx.sparks(16, () => ({ x: p.x + wide(0.1), y: p.y, z: p.z, vx: wide(0.5), vy: 0.4 + Math.random() * 0.5, drag: 1.5, life: 0.7, c0: [0.3, 0.3, 0.34], c1: [0.16, 0.16, 0.18], s0: 0.07, s1: 0.22, solid: 0.8, round: 1 })); }); }
       else if (e.e === 'mend') { at = this.mend(at, e.amount); live = true; }
-      else if (e.e === 'hitFoe') { at = this.strike(at, e.i, e.amount); last = at; live = true; if (this.fells(e.i)) killed++; }
+      else if (e.e === 'hitFoe') { at = this.strike(at, e.i, e.amount, e.blows); last = at; live = true; if (this.fells(e.i)) killed++; }
       else if (e.e === 'missFoe') { at = this.strike(at, e.i, 0); last = at; live = true; }
       else if (e.e === 'hurt' || e.e === 'foeMiss') { // the foes answer, one after another
         const k = e.by, amount = e.e === 'hurt' ? e.amount : 0; if (k === undefined) { this.at(at, () => { this.owed -= amount; this.landed(); if (amount) this.word(`-${amount}`, this.hero, '#ff8a6b', 0.4); }); continue; }
-        const answer = list.filter((q) => (q.e === 'hurt' || q.e === 'foeMiss') && q.by !== undefined).length; at += live ? (plain ? 90 : rage ? 760 : 150) : 0; live = false; last = this.answer(at, k, amount); at += answer > 2 ? 150 : 210;
+        const answer = list.filter((q) => (q.e === 'hurt' || q.e === 'foeMiss') && q.by !== undefined).length; const alone = this.brisk && !plain; at += live ? (plain ? 90 : rage ? 860 : alone ? (killed ? 640 : 430) : 230) : 0; live = false; last = this.answer(at, k, amount, e.e === 'hurt' ? e.blows : undefined); at += answer > 2 ? 300 : 340;
       }
     }
-    this.free = Math.max(start, last) + (plain ? 20 : 60); this.tail = Math.max(this.tail, last + 260); if (result === 'on') return;
+    this.free = Math.max(start, last) + (plain ? 20 : this.brisk ? 360 : 60); this.tail = Math.max(this.tail, last + 260); if (result === 'on') return;
     this.outcome = result; const T = Math.max(last, start);
     if (result === 'won') this.victory(T, gold?.e === 'win' ? gold.gold : 0); else if (result === 'fled') this.flight(T); else if (result === 'dead') this.death(T); else { this.over = this.tail = T + 40; } void killed;
   }
@@ -119,10 +119,10 @@ export class Spectacle {
   private fells(i: number) { const q = this.fight!.foes[i]; return q.hp <= 0; }
   /** Hold everything still for an instant, the oldest trick there is for making a blow feel heavy. */
   private hitch(ms: number) { if (!this.calm && this.pace !== 'plain') this.stop = Math.max(this.stop, ms * (this.pace === 'quick' || this.brisk ? 0.5 : 1)); }
-  private jolt(k: number) { if (!this.calm) this.shake = Math.max(this.shake, k); }
+  private jolt(k: number) { if (this.brisk && this.outcome === 'on') k *= 0.3; if (!this.calm) this.shake = Math.max(this.shake, k); }
   private light(c: RGB, k: number) { if (this.calm) k *= 0.25; this.flash = [this.flash[0] + c[0] * k, this.flash[1] + c[1] * k, this.flash[2] + c[2] * k]; }
   private stride(q: number) { return [0, 1, 2, 1][Math.floor(q * 4) % 4]; }
-  private word(text: string, a: Actor, color: string, big: number) { const p = this.spot(a, 0, 0.95); this.words.push({ text, born: this.t, x: p.x + wide(0.12), y: p.y, z: p.z, color, big, side: wide(1) }); }
+  private word(text: string, a: Actor, color: string, big: number, blows = 1) { const p = this.spot(a, 0, 0.95), one = this.brisk; if (one) this.words = []; this.words.push({ text, sub: blows > 1 ? `${blows} hits` : undefined, born: this.t, x: p.x + (one ? 0 : wide(0.12)), y: p.y, z: p.z, color, big: one ? Math.max(0.5, big * 0.8) : big, side: one ? 0 : wide(1) }); }
   /** A point on an actor: u across from its middle and v up from its foot, as parts of its size. */
   private spot(a: Actor, u: number, v: number) { const l = this.lay, x = l.sx + 0.5 + a.hx + a.x + u * a.size, z = l.sy + 0.78 + a.hz + a.z, V = v * a.size; return { x, y: l.floor(x, z) + a.up + V * 0.93, z: z - V * 0.4 + 0.02 }; }
   private hand() { return this.spot(this.hero, 0.3, 0.45); }
@@ -137,12 +137,12 @@ export class Spectacle {
   }
 
   // ---- the hero strikes --------------------------------------------------------------------------------
-  private strike(t0: number, i: number, amount: number): number {
-    const foe = this.foes[i], h = this.hero, [way] = ARMS[this.weapon], plain = this.calm || this.pace === 'plain', dead = this.fells(i), big = amount >= foe.max * 0.28 || dead, hot = this.fight!.foes.every((q) => q.hp <= 0) && dead; if (!foe) return t0;
-    if (plain) { this.at(t0 + 60, () => this.land(i, amount, dead, big, 0)); return t0 + 60; }
+  private strike(t0: number, i: number, amount: number, blows = 1): number {
+    const foe = this.foes[i], h = this.hero, [way] = ARMS[this.weapon], plain = this.calm || this.pace === 'plain', dead = this.fells(i), big = (amount >= foe.max * 0.28 && !this.brisk) || dead, hot = this.fight!.foes.every((q) => q.hp <= 0) && dead; if (!foe) return t0;
+    if (plain) { this.at(t0 + 60, () => this.land(i, amount, dead, big, 0, false, blows)); return t0 + 60; }
     if (way === 'shot') {
       const hit = t0 + 300; this.track(t0, 420, (q) => { h.t = q < 0.8 ? 2 : 3; h.lean -= hold(q, 0, 0.35, 0.5, 0.8) * 0.08; h.x -= hold(q, 0.5, 0.55, 0.6, 1) * 0.08; this.arm.angle = Math.PI / 2 * 0; this.arm.reach = 0.14; });
-      this.at(t0 + 180, () => { this.cue('shoot', 0.5); const from = this.hand(), to = this.spot(foe, 0, 0.5); to.y += amount ? 0 : 0.35; const dx = to.x - from.x, dy = to.y - from.y, spin = Math.atan2(dy, dx); this.fx.shape({ kind: 'streak', ...from, size: 0.34, wide: 1.6, life: 135, color: [2.4, 2, 1.3], spin, move: (q, s) => { const k = amount ? q : q * 1.5; s.x = from.x + dx * k; s.y = from.y + dy * k + arc(q) * 0.05; s.z = from.z + (to.z - from.z) * k; } }); }); this.at(hit, () => this.land(i, amount, dead, big, 1)); if (hot) this.close(hit, foe); return hit;
+      this.at(t0 + 180, () => { this.cue('shoot', 0.5); const from = this.hand(), to = this.spot(foe, 0, 0.5); to.y += amount ? 0 : 0.35; const dx = to.x - from.x, dy = to.y - from.y, spin = Math.atan2(dy, dx); this.fx.shape({ kind: 'streak', ...from, size: 0.34, wide: 1.6, life: 135, color: [2.4, 2, 1.3], spin, move: (q, s) => { const k = amount ? q : q * 1.5; s.x = from.x + dx * k; s.y = from.y + dy * k + arc(q) * 0.05; s.z = from.z + (to.z - from.z) * k; } }); }); this.at(hit, () => this.land(i, amount, dead, big, 1, false, blows)); if (hot) this.close(hit, foe); return hit;
     }
     const hit = t0 + 205, reach = ARMS[this.weapon][1] * h.size * 0.55, gap = (foe.size + h.size) * 0.3 + reach * 0.6, dx = foe.hx - h.hx - gap, dz = foe.hz - h.hz + 0.1;
     this.track(t0, 470, (q, t) => { // back on the heels, across in a bound, and home again
@@ -151,16 +151,16 @@ export class Spectacle {
       const A = this.arm; if (way === 'thrust') { A.angle = -1.45 + (1 - k) * 0.5 + wind * 0.4; A.reach = -wind * 0.16 + (s > 150 && s < 280 ? arc((s - 150) / 130) * 0.34 : 0); } else { const up = way === 'smash' ? 1.1 : 1.35; A.angle = s < 150 ? 0.5 * (1 - ease(clamp(s / 90))) + up * ease(clamp(s / 90)) - 0.5 : up - 0.5 - (up + 1.75) * out(blow) + (up + 1.75 - up) * 0 + back * 1.75 * ease(back); A.reach = 0.08 * arc(blow); }
     });
     this.at(t0 + 90, () => this.dust(h, 5, -0.6)); this.at(t0 + 150, () => { this.cue('swing', big ? 0.8 : 0.5); const p = this.spot(h, 0.42, 0.52), c: RGB = big && amount ? [2.6, 1.9, 0.9] : [1.5, 1.6, 1.8], s = h.size * (0.55 + ARMS[this.weapon][1] * 0.45); if (way === 'thrust') this.fx.shape({ kind: 'streak', x: p.x + 0.3, y: p.y, z: p.z, size: 0.2, wide: 4.2 * s, life: 190, color: c }); else this.fx.shape({ kind: 'slash', ...p, size: s, life: 260, color: c, spin: way === 'smash' ? -0.35 : 0.15, move: (_q, o) => { const w = this.spot(h, 0.42, 0.52); o.x = w.x; o.y = w.y; o.z = w.z; } }); });
-    this.at(hit, () => this.land(i, amount, dead, big, 1)); if (hot || big) this.close(hit, foe, hot ? 1 : 0.5); return hit;
+    this.at(hit, () => this.land(i, amount, dead, big, 1, false, blows)); if (hot || big) this.close(hit, foe, hot ? 1 : 0.5); return hit;
   }
   /** Push the camera in on something as a blow lands. */
   private close(t: number, a: Actor, k = 1) { if (this.calm || this.pace === 'plain') return; const mid = () => a.hx * 0.55 + a.x * 0.3; this.track(t - 90, k > 0.7 ? 760 : 380, (q) => { const e = hold(q, 0, 0.16, k > 0.7 ? 0.55 : 0.4, 1) * k; this.cam.near -= e * 0.3; this.cam.x += (mid() + (this.fight!.foes.length > 1 ? 0 : -0.1)) * e; this.cam.yaw -= e * 0.13; this.cam.pitch -= e * 0.09; this.cam.y += e * 0.12; }); }
   /** The blow arrives. */
-  private land(i: number, amount: number, dead: boolean, big: boolean, force: number, spell = false) {
+  private land(i: number, amount: number, dead: boolean, big: boolean, force: number, spell = false, blows = 1) {
     const a = this.foes[i], T = this.t, nature = NATURE[this.fight!.monster] ?? NATURE[1], p = this.spot(a, -0.12, 0.5);
     if (!amount) { this.cue('miss', 0.3); this.word('miss', a, '#f7e9da', 0.15); if (force) { this.track(T, 300, (q) => { a.x += arc(q) * 0.3; a.lean += arc(q) * 0.16; a.up += arc(q) * 0.08; }); this.dust(a, 3, 0.4); } return; }
     const lit = !!this.lay.set, share = clamp(amount / a.max * 1.6 + 0.15), boss = !!this.fight!.boss, heavy = nature.heavy || boss ? 0.55 : 1; a.hp = Math.max(dead ? 0 : 1, a.hp - amount); a.hot = T; this.cue(big ? 'bighit' : 'hit', share); this.landed();
-    this.word(String(amount), a, big ? '#ffb52e' : '#ffe08a', big ? 1 : share * 0.6); this.hitch(big ? 85 : 38); this.jolt((big ? 0.8 : 0.32) * (0.5 + force * 0.5));
+    this.word(String(amount), a, big ? '#ffb52e' : '#ffe08a', big ? 1 : share * 0.6, blows); this.hitch(big ? 85 : 38); this.jolt((big ? 0.8 : 0.32) * (0.5 + force * 0.5));
     if (!spell) { this.fx.shape({ kind: 'star', ...p, size: a.size * (big ? 0.62 : 0.4), life: big ? 240 : 170, color: big ? [1.5, 0.95, 0.3] : [1.1, 0.85, 0.5] }); this.fx.flare({ ...p, z: p.z + 0.6, color: [1, 0.75, 0.4], power: big ? 3 : 1.5, life: 240 }); this.burst(p, big ? 26 : 12, [1, 0.7, 0.3], big ? 3.4 : 2.3, { dir: 1.2 }); }
     this.burst(p, big ? 18 : 7, nature.gore, big ? 2.4 : 1.7, { solid: 1, size: 0.075, life: 0.6, g: 7, dir: 0.8, up: 1.1 });
     this.track(T, 340, (q) => { const k = (q < 0.18 ? q / 0.18 : 1 - out((q - 0.18) / 0.82)) * heavy * (0.5 + share * 0.6); a.x += k * 0.42; a.spin -= k * 0.2; a.sx *= 1 - k * 0.12; a.sy *= 1 + k * 0.06; a.lean += k * 0.12; if (q < 0.3) a.t = 1; });
@@ -186,8 +186,8 @@ export class Spectacle {
   }
 
   // ---- they strike back --------------------------------------------------------------------------------
-  private answer(t0: number, i: number, amount: number): number {
-    const a = this.foes[i], h = this.hero, f = this.fight!, nature = NATURE[f.monster] ?? NATURE[1], hurt = () => this.wound(amount, a, nature); if (this.calm || this.pace === 'plain') { this.at(t0 + 40, hurt); return t0 + 40; }
+  private answer(t0: number, i: number, amount: number, blows = 1): number {
+    const a = this.foes[i], h = this.hero, f = this.fight!, nature = NATURE[f.monster] ?? NATURE[1], hurt = () => this.wound(amount, a, nature, blows); if (this.calm || this.pace === 'plain') { this.at(t0 + 40, hurt); return t0 + 40; }
     const dx = h.hx - a.hx + (a.size + h.size) * 0.33, dz = h.hz - a.hz + 0.06, mad = !!f.boss, B = mad && ((this.bossWas = -this.bossWas) > 0 || this.enraged) ? 'slam' : nature.blow, aura = f.boss?.glow ? GLOW[f.boss.glow] : null;
     /** Rush across and back: `hit` is when it lands. */
     const rush = (long: number, high: number, back: number, more: (q: number, k: number) => void = () => {}) => { this.track(t0, long, (q) => { const w = hold(q, 0, 0.18, 0.24, 0.34), k = q < 0.26 ? 0 : q < 0.48 ? ((q - 0.26) / 0.22) ** 1.6 : q < 0.58 ? 1 : 1 - ease((q - 0.58) / 0.42); a.x += dx * k + w * back; a.z += dz * k; a.up += (q < 0.48 ? arc((q - 0.26) / 0.22) : arc((q - 0.58) / 0.42) * 0.5) * high * (q > 0.26 && (q < 0.48 || q > 0.58) ? 1 : 0); a.sx *= 1 + w * 0.1; a.sy *= 1 - w * 0.14; a.t = q > 0.14 && q < 0.66 ? 1 : 0; more(q, k); }); return t0 + long * 0.48; };
@@ -212,9 +212,9 @@ export class Spectacle {
     }
     this.at(hit, hurt); this.tail = Math.max(this.tail, hit + 280); return hit;
   }
-  private wound(amount: number, from: Actor, nature: Nature) {
+  private wound(amount: number, from: Actor, nature: Nature, blows = 1) {
     const h = this.hero, T = this.t, real = this.owed; if (!amount) { this.cue('dodge', 0.4); this.word('miss', h, '#f7e9da', 0.1); if (!this.calm) { this.track(T - 40, 280, (q) => { h.x -= arc(q) * 0.34; h.up += arc(q) * 0.2; h.lean -= arc(q) * 0.12; h.t = 1; }); this.dust(h, 4, -0.5); } return; }
-    this.owed = Math.max(0, real - amount); const k = clamp(amount / 30 + 0.15); this.cue('hurt', k); this.landed(); this.word(`-${amount}`, h, '#ff7d5e', k * 0.7); this.red = Math.max(this.red, 0.35 + k * 0.65); this.hitch(30 + k * 50); this.jolt(0.25 + k * 0.7);
+    this.owed = Math.max(0, real - amount); const k = clamp(amount / 30 + 0.15, 0, this.brisk ? 0.4 : 1); this.cue('hurt', k); this.landed(); this.word(`-${amount}`, h, '#ff7d5e', k * 0.7, blows); this.red = Math.max(this.red, 0.35 + k * 0.65); this.hitch(30 + k * 50); this.jolt(0.25 + k * 0.7);
     const p = this.spot(h, 0.12, 0.5); this.burst(p, 8 + k * 14, RED, 2, { solid: 1, size: 0.06, g: 7, dir: -0.9 }); this.fx.shape({ kind: 'star', ...p, size: 0.32 + k * 0.4, life: 170, color: [1.3, 0.45, 0.2] }); void from; void nature;
     if (this.calm) this.track(T, 200, (q) => { h.tint = [1, 0.3, 0.2]; h.wash = Math.max(h.wash, (1 - q) * 0.5); }); else { this.track(T, 110, () => { h.tint = [0.75, 0.16, 0.1]; h.wash = 0.7; }); this.track(T, 320, (q) => { const e = (q < 0.15 ? q / 0.15 : 1 - out((q - 0.15) / 0.85)) * (0.5 + k * 0.6); h.x -= e * 0.34; h.spin += e * 0.2; h.lean -= e * 0.1; }); }
   }
@@ -276,7 +276,7 @@ export class Spectacle {
 
   // ---- endings -----------------------------------------------------------------------------------------
   private victory(T: number, gold: number) {
-    const boss = this.fight!.boss, plain = this.calm || this.pace === 'plain', quick = this.pace === 'quick' || this.brisk, wait = boss ? (plain ? 700 : 2900) : plain ? 250 : quick ? 200 : 380, h = this.hero, long = boss ? 1700 : plain ? 700 : quick ? 620 : 1150; this.over = this.tail = T + wait + long;
+    const boss = this.fight!.boss, plain = this.calm || this.pace === 'plain', quick = this.pace === 'quick', wait = boss ? (plain ? 700 : 2900) : plain ? 250 : quick ? 200 : 380, h = this.hero, long = boss ? 1700 : plain ? 700 : quick ? 620 : 1150; this.over = this.tail = T + wait + long;
     this.at(T + wait, () => { this.cheer = true; this.words = []; this.cue('win', boss ? 1 : 0.5); this.banner = { text: boss ? `${boss.name} has fallen` : 'Victory!', sub: gold ? `${gold} gold` : '', born: this.t, life: long, gold: true }; });
     if (plain) return; const from = this.foes.map((a) => a); this.at(T + wait - 140, () => { if (!gold) return; this.cue('coins', 0.6); const N = Math.min(40, 8 + gold / 4), home = this.spot(h, 0, 0.5); this.fx.sparks(N, () => { const a = any(from), p = this.spot(a, 0.2, 0.2), l = 0.85 + Math.random() * 0.35; return { x: p.x + wide(0.25), y: p.y, z: p.z + wide(0.2), vx: wide(1.3), vy: 2 + Math.random() * 1.6, vz: wide(0.6), g: 7, bounce: 0.5, floor: this.lay.floor(p.x, p.z) + 0.04, life: l, c0: [1.6, 1.1, 0.25], c1: [2, 1.5, 0.5], s0: 0.09, s1: 0.07, solid: 0.6, to: home, pull: 0.5 }; }); });
     this.track(T + wait, long, (q, t) => { const s = t - T - wait; h.t = 9; h.up += Math.abs(Math.sin(s / 95)) * 0.2 * (s < 600 ? 1 : 0); h.sy *= 1 + Math.sin(s / 47) * 0.02; const k = ease(clamp(q * 2.5)); this.cam.near -= k * 0.14; this.cam.x -= k * 0.5; });
@@ -337,7 +337,7 @@ export class Spectacle {
   /** Work out one picture: the figures and the mood to draw them in. */
   frame(now: number, lay: Layout, weapons: Sheet, weapon: number): { figures: Figure3D[]; mood: Mood } {
     this.lay = lay; if (!this.busy) this.weapon = weapon; const f = this.fight!, h = this.hero, dt = this.last ? Math.min(60, now - this.last) : 16; this.last = now;
-    const behind = this.tail - this.t, hasty = this.brisk ? 1.75 + Math.min(f.boss ? 0.4 : 1.75, (this.haste += dt) / 3500) : this.pace === 'quick' ? 1.5 : 1; if (!this.brisk) this.haste = 0; let rate = hasty * (behind > 900 && !f.boss ? 1.35 : 1); if (this.t < this.slowTo) rate *= this.slow; const skip = this.t < this.skipTo; if (skip) rate = 9; let go = dt; if (this.stop > 0 && !skip) { const s = Math.min(this.stop, dt); this.stop -= s; go = dt - s; } else if (skip) this.stop = 0; const move = skip ? Math.min(go * rate, this.skipTo - this.t + dt) : go * rate; this.t += move;
+    const behind = this.tail - this.t, hasty = this.brisk && this.pace !== 'quick' ? 1.15 : this.pace === 'quick' ? 1.5 : 1; let rate = hasty * (behind > 900 && !f.boss && !this.brisk ? 1.35 : 1); if (this.t < this.slowTo) rate *= this.slow; const skip = this.t < this.skipTo; if (skip) rate = 9; let go = dt; if (this.stop > 0 && !skip) { const s = Math.min(this.stop, dt); this.stop -= s; go = dt - s; } else if (skip) this.stop = 0; const move = skip ? Math.min(go * rate, this.skipTo - this.t + dt) : go * rate; this.t += move;
     this.place(lay);
     // beats in order, each seen from the pose of the picture before
     for (let k = 0; k < 200; k++) { let best = -1; this.beats.forEach((b, i) => { if (b.at <= this.t && (best < 0 || b.at < this.beats[best].at)) best = i; }); if (best < 0) break; const [b] = this.beats.splice(best, 1); b.fn(); }
@@ -345,10 +345,12 @@ export class Spectacle {
     this.cam = { x: 0, y: 0, z: 0, near: 1, pitch: 0, yaw: 0, roll: 0 }; this.gloom = Math.max(0, this.gloom - dt / 500); this.arm = { angle: -0.35 + Math.sin(this.t / 420) * 0.03, reach: 0, hide: false };
     for (const a of [h, ...this.foes]) { a.x = a.z = a.up = a.spin = a.lean = a.wash = a.shine = a.melt = 0; a.sx = a.sy = 1; a.flip = a.hide = false; a.rim = null; a.t = a === h ? 3 : 0; } if (!this.calm) { h.sy = 1 + Math.sin(this.t / 420) * 0.012; }
     const froze = f.frozen > 0 && this.frozen; if (this.frozen && !f.frozen && !this.busy) { this.frozen = false; this.cue('thaw', 0.6); this.foes.forEach((a) => { if (!a.gone) this.burst(this.spot(a, 0, 0.5), 22, [0.6, 0.85, 1], 2.2, { size: 0.09, g: 6 }); }); } this.chill += ((froze ? 1 : 0) - this.chill) * Math.min(1, dt / 160);
-    const c = this.aura(); this.foes.forEach((a, i) => { if (a.gone) return; if (this.frozen && !a.dead) { a.tint = [0.28, 0.5, 0.78]; a.wash = 0.62; a.rim = [0.2, 0.45, 0.8]; } else if (!this.calm && !a.dead) this.idle(a, i); if (c && !this.frozen) a.rim = mixed(c, 0.8 + (this.calm ? 0 : Math.sin(this.t / 330) * 0.25)); if (c && this.enraged && !this.frozen) { a.tint = [0.55, 0.08, 0.04]; a.wash = 0.1 + (this.calm ? 0 : Math.sin(this.t / 120) * 0.05); } a.bar += (a.hp - a.bar) * Math.min(1, dt / 130); });
+    const c = this.aura(); this.foes.forEach((a, i) => { if (a.gone) return; if (this.frozen && !a.dead) { a.tint = [0.28, 0.5, 0.78]; a.wash = 0.62; a.rim = [0.2, 0.45, 0.8]; } else if (!this.calm && !a.dead) { this.idle(a, i); if (this.brisk) a.t = 0; } if (c && !this.frozen) a.rim = mixed(c, 0.8 + (this.calm ? 0 : Math.sin(this.t / 330) * 0.25)); if (c && this.enraged && !this.frozen) { a.tint = [0.55, 0.08, 0.04]; a.wash = 0.1 + (this.calm ? 0 : Math.sin(this.t / 120) * 0.05); } a.bar += (a.hp - a.bar) * Math.min(1, dt / 220); });
     this.tracks = this.tracks.filter((k) => this.t < k.b); for (const k of this.tracks) if (this.t >= k.a) k.fn((this.t - k.a) / (k.b - k.a), this.t);
     if (!this.calm && this.pace !== 'plain' && now - this.puff > 90 && !this.frozen) { this.puff = now; for (const a of this.foes) if (!a.gone && !a.dead) this.ambient(a); }
     // the camera: always drifting a little, thrown about by blows
+    this.steady += ((this.brisk && this.outcome === 'on' && !(f.boss && this.t < 2700) ? 1 : 0) - this.steady) * Math.min(1, dt / 220); { const c = this.cam, k = 1 - this.steady; c.x *= k; c.y *= k; c.z *= k; c.near = 1 + (c.near - 1) * k; c.pitch *= k; c.yaw *= k; c.roll *= k; }
+    { const hp = this.heroHp(this.hp); if (hp > this.most) this.most = hp; this.heroBar = this.heroBar < hp || !this.most ? hp : this.heroBar + (hp - this.heroBar) * Math.min(1, dt / 260); }
     const m = this.cam; if (f.boss) { m.near += 0.07; m.y += 0.2; } if (lay.set) { m.pitch -= 0.13; m.y += 0.12; } if (!this.calm && this.pace !== 'plain') { const s = now / 1000, E = this.shake * this.shake * 0.5 + this.shake * 0.35; m.yaw += Math.sin(s * 0.31) * 0.022; m.near += Math.sin(s * 0.23) * 0.012 - 0.01; m.x += Math.sin(now / 13.7) * 0.075 * E; m.y += Math.sin(now / 10.9 + 2) * 0.065 * E; m.roll += Math.sin(now / 16.3 + 4) * 0.012 * E; } this.shake = Math.max(0, this.shake - dt / 300); const E = Math.exp(-dt / 70); this.flash = [this.flash[0] * E, this.flash[1] * E, this.flash[2] * E]; this.red = Math.max(0, this.red - dt / 420);
     // hand it over
     const figures: Figure3D[] = [], put = (a: Actor, img: Sheet, t: number) => figures.push({ img, t, x: lay.sx + a.hx + a.x, y: lay.sy + a.hz + a.z, high: Math.max(0, a.up), size: a.size * (a !== h && lay.guise ? lay.guise.over : 1), front: true, flip: a.flip, sx: a.sx, sy: a.sy, spin: a.spin, lean: a.lean, tint: a.tint as [number, number, number], wash: a.wash, shine: a.shine, melt: a.melt, rim: a.rim ? [...a.rim] : undefined });
@@ -369,8 +371,9 @@ export class Spectacle {
     const intro = f.boss && this.t < this.free && this.outcome === 'on' && !this.enraged && this.bossWas > 0 && this.t < 2700;
     if (!f.stranger && !this.cheer && this.outcome !== 'dead') this.foes.forEach((a, i) => { if (a.gone || (a.dead && a.bar < 0.5)) return; if (f.boss && this.foes.length === 1) return; const [x, y] = see(this.spot(a, 0, 1.04)), w = Math.max(px * 0.9, Math.min(px * 1.7, vw * 0.2)), t = Math.max(3 * dpr, px * 0.1); pen.fillStyle = '#0d0506cc'; pen.fillRect(x - w / 2 - dpr, y - dpr, w + 2 * dpr, t + 2 * dpr); pen.fillStyle = '#ffe9c4'; pen.fillRect(x - w / 2, y, (w * a.bar) / a.max, t); pen.fillStyle = this.frozen ? '#7fc0ff' : '#ff6a4c'; pen.fillRect(x - w / 2, y, (w * a.hp) / a.max, t); if (count > 1 && i === this.target && !a.dead && !this.busy) { const Y = y - t * 1.4 - (this.calm ? 0 : Math.abs(Math.sin(this.t / 260)) * t * 0.7), s = px * 0.15; pen.fillStyle = '#edb84f'; pen.strokeStyle = '#1b0709'; pen.lineWidth = dpr * 2; pen.beginPath(); pen.moveTo(x - s, Y - s * 1.2); pen.lineTo(x + s, Y - s * 1.2); pen.lineTo(x, Y); pen.closePath(); pen.stroke(); pen.fill(); } });
     if (f.boss && this.foes.length === 1 && !this.cheer && !intro && this.outcome !== 'dead' && !this.foes[0].dead) { const a = this.foes[0], w = Math.min(vw * 0.72, 560 * dpr), x = vw / 2, y = 44 * dpr, t = 10 * dpr; pen.font = `400 ${Math.round(26 * dpr)}px "Pirata One", serif`; pen.lineWidth = 5 * dpr; pen.strokeStyle = '#120507'; pen.strokeText(f.boss.name, x, y - 9 * dpr); pen.fillStyle = '#f7e9da'; pen.fillText(f.boss.name, x, y - 9 * dpr); pen.fillStyle = '#0d0506dd'; pen.fillRect(x - w / 2 - 2 * dpr, y - 2 * dpr, w + 4 * dpr, t + 4 * dpr); pen.fillStyle = '#ffe9c4'; pen.fillRect(x - w / 2, y, (w * a.bar) / a.max, t); pen.fillStyle = this.frozen ? '#7fc0ff' : this.enraged ? '#ff3f22' : '#d8432e'; pen.fillRect(x - w / 2, y, (w * a.hp) / a.max, t); pen.fillStyle = '#edb84f'; pen.fillRect(x - 1 * dpr, y - 2 * dpr, 2 * dpr, t + 4 * dpr); }
+    if (!f.stranger && !this.cheer && this.outcome === 'on' && !intro && this.most > 0) { const [x, y] = see(this.spot(this.hero, 0, 0)), [hx] = see({ ...this.spot(this.hero, 0, 0), x: this.lay.sx + 0.5 + this.hero.hx }), hp = this.heroHp(this.hp), w = Math.max(px * 1.1, Math.min(px * 1.9, vw * 0.2)), t = Math.max(4 * dpr, px * 0.12), Y = Math.min(vh - 26 * dpr, y + px * 0.16), z = Math.max(13 * dpr, px * 0.26); void x; pen.fillStyle = '#0d0506cc'; pen.fillRect(hx - w / 2 - dpr, Y - dpr, w + 2 * dpr, t + 2 * dpr); pen.fillStyle = '#ffe9c4'; pen.fillRect(hx - w / 2, Y, (w * this.heroBar) / this.most, t); pen.fillStyle = hp < 70 ? '#ff6a4c' : '#7fc46a'; pen.fillRect(hx - w / 2, Y, (w * hp) / this.most, t); pen.font = `700 ${Math.round(z)}px "Alegreya Sans", sans-serif`; pen.lineWidth = z * 0.22; pen.strokeStyle = '#1b0709'; pen.strokeText(String(hp), hx, Y + t + z); pen.fillStyle = '#f7e9da'; pen.fillText(String(hp), hx, Y + t + z); }
     // numbers leap up, hang, and fade
-    this.words = this.words.filter((w) => this.t - w.born < 900); for (const w of this.words) { const q = (this.t - w.born) / 900, [x, y] = see(w), pop = this.calm ? 1 : q < 0.1 ? 0.95 + (q / 0.1) * 0.4 : q < 0.2 ? 1.35 - ((q - 0.1) / 0.1) * 0.35 : 1, s = px * (0.36 + w.big * 0.42) * pop, up = this.calm ? 0 : px * (Math.sin(Math.min(1, q * 1.5) * 1.57) * 0.72), X = clamp(x + (this.calm ? 0 : w.side * px * 0.3 * q), s, vw - s), Y = Math.max(s * 1.1, y - up); pen.globalAlpha = Math.min(1, 3 * (1 - q)); pen.font = `700 ${Math.round(s)}px "Alegreya Sans", sans-serif`; pen.lineWidth = Math.max(3 * dpr, s * 0.2); pen.strokeStyle = '#1b0709'; pen.strokeText(w.text, X, Y); pen.fillStyle = w.color; pen.fillText(w.text, X, Y); } pen.globalAlpha = 1;
+    this.words = this.words.filter((w) => this.t - w.born < 900); for (const w of this.words) { const q = (this.t - w.born) / 900, [x, y] = see(w), pop = this.calm ? 1 : q < 0.1 ? 0.95 + (q / 0.1) * 0.4 : q < 0.2 ? 1.35 - ((q - 0.1) / 0.1) * 0.35 : 1, s = px * (0.36 + w.big * 0.42) * pop, up = this.calm ? 0 : px * (Math.sin(Math.min(1, q * 1.5) * 1.57) * 0.72), X = clamp(x + (this.calm ? 0 : w.side * px * 0.3 * q), s, vw - s), Y = Math.max(s * 1.1, y - up); pen.globalAlpha = Math.min(1, 3 * (1 - q)); pen.font = `700 ${Math.round(s)}px "Alegreya Sans", sans-serif`; pen.lineWidth = Math.max(3 * dpr, s * 0.2); pen.strokeStyle = '#1b0709'; pen.strokeText(w.text, X, Y); pen.fillStyle = w.color; pen.fillText(w.text, X, Y); if (w.sub) { const z = Math.max(12 * dpr, s * 0.42); pen.font = `700 ${Math.round(z)}px "Alegreya Sans", sans-serif`; pen.lineWidth = Math.max(3 * dpr, z * 0.2); pen.strokeText(w.sub, X, Y + z); pen.fillText(w.sub, X, Y + z); } } pen.globalAlpha = 1;
     const b = this.banner; if (b) { const q = (this.t - b.born) / b.life; if (q >= 1) this.banner = null; else { const boss = !!f.boss, k = this.calm ? 1 : Math.min(1, q * 7), o = Math.min(1, (1 - q) * 6), size = Math.min(vw * (boss ? 0.13 : 0.12), (boss ? 84 : 64) * dpr), y = boss && !b.gold ? vh * 0.8 : vh * 0.24, s = size * (1 + (1 - ease(k)) * 0.5); pen.globalAlpha = k * o; if (boss) { const g = pen.createLinearGradient(0, y - size * 1.4, 0, y + size * 1.2); g.addColorStop(0, '#0a040500'); g.addColorStop(0.5, '#0a0405c0'); g.addColorStop(1, '#0a040500'); pen.fillStyle = g; pen.fillRect(0, y - size * 1.4, vw, size * 2.6); } pen.font = `400 ${Math.round(s)}px "Pirata One", serif`; const fit = Math.min(1, (vw * 0.9) / pen.measureText(b.text).width); if (fit < 1) pen.font = `400 ${Math.round(s * fit)}px "Pirata One", serif`; pen.strokeStyle = '#1b0709'; pen.lineWidth = s * 0.14; pen.strokeText(b.text, vw / 2, y, vw * 0.94); pen.fillStyle = b.gold ? '#ffd257' : '#fbeedd'; pen.fillText(b.text, vw / 2, y, vw * 0.94); if (b.sub) { pen.font = `500 ${Math.round(size * 0.4)}px "Alegreya Sans", sans-serif`; pen.lineWidth = size * 0.08; pen.strokeText(b.sub, vw / 2, y + size * 0.56, vw * 0.9); pen.fillStyle = '#edc98f'; pen.fillText(b.sub, vw / 2, y + size * 0.56, vw * 0.9); } pen.globalAlpha = 1; } }
     if (f.boss && !this.calm) { const T = this.t, k = this.outcome === 'on' ? 1 - clamp((T - 2300) / 400) : this.outcome === 'won' && !this.cheer && this.foes.every((a) => a.dead) ? 1 : 0; if (k > 0) { pen.fillStyle = '#000'; const H = Math.round(vh * 0.075 * ease(k)); pen.fillRect(0, 0, vw, H); pen.fillRect(0, vh - H, vw, H); } }
     pen.restore();
@@ -391,4 +394,16 @@ export function weaponSheet(): HTMLCanvasElement {
   });
   // a dark edge, as the figures have
   const d = g.getImageData(0, 0, c.width, SMALL), a = d.data, was = new Uint8Array(c.width * SMALL); for (let i = 0; i < was.length; i++) was[i] = a[i * 4 + 3] ? 1 : 0; for (let y = 0; y < SMALL; y++) for (let x = 0; x < c.width; x++) { const i = y * c.width + x; if (was[i]) { a[i * 4 + 3] = 255; continue; } if ((x && was[i - 1]) || (x < c.width - 1 && was[i + 1]) || (y && was[i - c.width]) || (y < SMALL - 1 && was[i + c.width])) { a[i * 4] = 22; a[i * 4 + 1] = 12; a[i * 4 + 2] = 14; a[i * 4 + 3] = 255; } } g.putImageData(d, 0, 0); return c;
+}
+
+/** Several rounds told as one exchange: what the hero did to each foe, then what the foes did, by the one who did most of it. */
+export function condense(events: readonly Event[]): Event[] {
+  const rest: Event[] = [], hits = new Map<number, [number, number]>(), harm = new Map<number, number>(); let hurt = 0, blows = 0, missed = -1, dodged = -1;
+  for (const e of events) {
+    if (e.e === 'hitFoe') { const h = hits.get(e.i) ?? [0, 0]; hits.set(e.i, [h[0] + e.amount, h[1] + 1]); } else if (e.e === 'missFoe') missed = e.i;
+    else if (e.e === 'hurt') { hurt += e.amount; blows++; if (e.by !== undefined) harm.set(e.by, (harm.get(e.by) ?? 0) + e.amount); } else if (e.e === 'foeMiss') dodged = e.by ?? dodged; else rest.push(e);
+  }
+  const out: Event[] = [...hits].map(([i, [amount, blows]]) => ({ e: 'hitFoe' as const, i, amount, blows })); if (!out.length && missed >= 0) out.push({ e: 'missFoe', i: missed });
+  if (hurt) out.push({ e: 'hurt', amount: hurt, by: [...harm].sort((a, b) => b[1] - a[1])[0]?.[0], blows }); else if (dodged >= 0) out.push({ e: 'foeMiss', by: dodged });
+  return [...out, ...rest];
 }

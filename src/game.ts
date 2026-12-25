@@ -41,7 +41,7 @@ export interface State {
 }
 /** Things that just happened, for the screen to animate. */
 export type Event =
-  | { e: 'hurt'; amount: number; by?: number } | { e: 'hitFoe'; i: number; amount: number } | { e: 'missFoe'; i: number } | { e: 'foeMiss'; by?: number }
+  | { e: 'hurt'; amount: number; by?: number; blows?: number } | { e: 'hitFoe'; i: number; amount: number; blows?: number } | { e: 'missFoe'; i: number } | { e: 'foeMiss'; by?: number }
   | { e: 'hitPerson'; id: number; amount: number; x: number; y: number } | { e: 'bolt'; tx: number; ty: number; spell: number } | { e: 'spellFoe'; i: number; spell: number }
   | { e: 'aura'; spell: number } | { e: 'cross'; land: number } | { e: 'enter' } | { e: 'leave' } | { e: 'meet' } | { e: 'rank' }
   | { e: 'win'; gold: number } | { e: 'mend'; amount: number } | { e: 'fizzle' } | { e: 'backfire' }

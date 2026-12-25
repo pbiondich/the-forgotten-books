@@ -5,7 +5,7 @@ import { Climate, Lamp, Motes, newSky, readStuff, silhouette, type Hour, type Li
 import { A, Painter, SPAN, model, triple } from './redraw.ts';
 import { World3D, roomed, type Figure3D, type Mood } from './world3d.ts';
 import { townLook, creatures, type Plan } from './town3d.ts'; import { STYLES, styleOf } from './townstyle.ts';
-import { Skirmish } from './skirmish.ts'; import { Spectacle, weaponSheet, type Cue, type Layout, type Pace } from './spectacle.ts';
+import { Skirmish } from './skirmish.ts'; import { Spectacle, condense, weaponSheet, type Cue, type Layout, type Pace } from './spectacle.ts';
 import isleArt from '../web/art/isle.png'; import townArt from '../web/art/town.png'; import heroArt from '../web/art/hero.png'; import new48 from '../web/art/new48.png'; import new96 from '../web/art/new96.png'; import { NEW_ART, BULK } from './newart.ts';
 import castleArt from '../web/art/castle.png'; import cast48 from '../web/art/cast48.png'; import cast96 from '../web/art/cast96.png'; import { figure, member, TOMB_KEYS, portraitOf, type Beast, type Who } from './cast.ts';
 import { Game, DIRS, plural, type Person, type State } from './game.ts';
@@ -87,7 +87,8 @@ function act(fn: () => void) {
   if (wasTown !== game.s.town?.id || (!wasFight && game.s.fight) || game.events.some((e) => e.e === 'cross')) { curtain = performance.now(); motes.all = []; sparks.all = []; if (!staged) fading = null; }
   if (below !== !!game.s.delve) { curtain = performance.now(); stop(); snap(); tab = 'map'; peek = false; asking = null; den.settle(); }
   if (!was && !game.s.fight && !below && !game.s.delve && game.events.length && deep()) scrap().show(game.events, game.s, (id) => game.s.town?.people.find((p) => p.id === id), performance.now());
-  overhear(game.events, game, was, !!solid()); for (const e of game.events) react(e);
+  const late: typeof game.events = auto && was && !solid() ? game.events.filter((e) => e.e === 'hurt' || e.e === 'foeMiss') : [], first = late.length ? game.events.filter((e) => !late.includes(e)) : game.events; // in the flat looks too, the foes answer after the hero's blow
+  overhear(first, game, was, !!solid()); for (const e of first) react(e); if (late.length) setTimeout(() => { overhear(late, game, was, false); late.forEach(react); }, 400);
   game.events.length = 0;
   if (game.s.town?.id !== wasTown || game.s.land !== wasLand) { stop(); snap(); asking = null; for (const k of Object.keys(tween)) delete tween[k]; }
   if (!wasFight && game.s.fight) { stop(); target = 0; asking = null; }
@@ -300,8 +301,15 @@ let auto = 0; const LOW = 70;
 const pause = () => { clearInterval(auto); auto = 0; if (stage) stage.brisk = false; draw(); };
 function press() {
   const s = game.s, foes = s.fight; clearInterval(auto); if (solid()) show().brisk = true;
-  const next = () => { if (s !== game.s || s.fight !== foes || !foes || covered) { pause(); return; } if (stage?.fight && !stage.ready) return; act(() => game.attack(target)); if (!s.fight || s.hero.hp < LOW) { const brisk = !s.fight; pause(); if (stage) stage.brisk = brisk; } };
-  auto = window.setInterval(next, solid() ? 40 : 260); next();
+  let turn = 0;
+  // A few rounds are told as one exchange, more as the fight wears on, but a fall is always shown by itself.
+  const next = () => {
+    if (s !== game.s || s.fight !== foes || !foes || covered) { pause(); return; } if (stage?.fight && !stage.ready) return;
+    const rounds = Math.min(foes.boss ? 3 : 6, [1, 1, 2, 3, 4][turn++] ?? turn), standing = foes.foes.filter((q) => q.hp > 0).length;
+    act(() => { for (let k = 0; k < rounds; k++) { game.attack(target); if (s.fight !== foes || s.hero.hp < LOW || foes.foes.filter((q) => q.hp > 0).length < standing) break; } game.events = condense(game.events); });
+    if (!s.fight || s.hero.hp < LOW) { const alone = !s.fight; pause(); if (stage) stage.brisk = alone; }
+  };
+  auto = window.setInterval(next, solid() ? 40 : 800); next();
 }
 const hpOf = (hp: number, i: number) => stage?.foeHp(i, hp) ?? hp;
 /** While the end of a fight plays out. */
@@ -700,7 +708,7 @@ function layout(f: NonNullable<State['fight']>): Layout {
 let arms: HTMLCanvasElement | null = null;
 /** One picture of a fight in the solid world; src/spectacle.ts decides what everyone is doing. */
 function spectacle(now: number, f: NonNullable<State['fight']>) {
-  const p = show(), lay = layout(f); if (p.fight !== f) p.begin(f, game.s.hero.weapon, lay); p.target = target; const was = p.busy, { figures, mood } = p.frame(now, lay, (arms ??= weaponSheet()), game.s.hero.weapon);
+  const p = show(), lay = layout(f); if (p.fight !== f) p.begin(f, game.s.hero.weapon, lay); p.target = target; p.hp = game.s.hero.hp; const was = p.busy, { figures, mood } = p.frame(now, lay, (arms ??= weaponSheet()), game.s.hero.weapon);
   diorama(now, true, p.busy, figures, [lay.sx, lay.sy], 0, mood); p.overlay(pen, vw, vh, px, devicePixelRatio || 1); if (stale || (was && !p.busy)) { stale = true; draw(); stale = false; }
 }
 function outdoors(now: number, hx: number, hy: number, moving: boolean) {

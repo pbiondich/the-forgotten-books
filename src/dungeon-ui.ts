@@ -9,7 +9,7 @@ import type { Event, Game } from './game.ts';
 
 type Kid = Node | string | null | false | undefined;
 export interface Page {
-  game(): Game; act(fn: () => void): void; draw(): void; calm: boolean; pen: CanvasRenderingContext2D; size(): [number, number];
+  game(): Game; act(fn: () => void): void; draw(): void; /** open the Book of Magic */ book(): void; calm: boolean; pen: CanvasRenderingContext2D; size(): [number, number];
   h(tag: string, props?: Record<string, any>, ...kids: Kid[]): HTMLElement;
   button(label: Kid, on: () => void, o?: { note?: string; key?: string; cls?: string; off?: boolean; k?: string; pressed?: boolean }): HTMLElement;
 }
@@ -53,6 +53,7 @@ export class DungeonPage {
     if (up) out.push(button(up === 'jump' ? 'Jump down the pit' : up === 'down' ? 'Climb down' : !d.level && D.cellAt(d, d.x, d.y) === D.UP ? 'Climb out' : 'Climb up', () => this.do(D.climb), { key: 'E', k: 'climb', cls: t || loot ? '' : 'main' }));
     if (!t) out.push(button('Look for traps', () => this.do(D.examine), { key: 'X', k: 'examine' }));
     s.hero.spells.forEach((n, i) => { if (n && (i > 1 ? D.mobsHere(d).length : D.inSight(g, 4))) out.push(button(R.SPELLS[i], () => this.do((q) => D.cast(q, i)), { note: `${n} left`, key: String(i + 1) })); });
+    if (Q.holds(s.quest, Q.BOOK) && !s.hero.spells.some(Boolean) && [0, 2].some((i) => !g.unread(i))) out.push(button('Book of Magic', () => this.p.book(), { key: 'B', k: 'tome' }));
     if (Q.holds(s.quest, Q.WAND) && s.quest.wand && s.hero.hp < 150) out.push(button('Wave the Wand', () => this.do((q) => q.waveWand()), { key: 'Z', note: String(s.quest.wand), k: 'wand' }));
     return out;
   }

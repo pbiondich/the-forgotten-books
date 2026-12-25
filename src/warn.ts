@@ -1,6 +1,7 @@
 // INVENTED: what somebody ought to say on the spot before the two great risks of Landor, the castle's chests and Rivercrest Tomb. The original leaves it
 // to its townsfolk: "Put money in the bank, in case of death." and "Time Sap the guards." They are right, and magic is its answer to both places. On
-// its numbers, with 400 hit points and no magic, the first chest killed 96 automatic heroes of 96 and the tomb 24 of 48; with ten Fireballs, 6 of 32 and none.
+// its numbers, with 400 hit points and no spells, the first chest killed 96 automatic heroes of 96 and the tomb 24 of 48; with ten Fireballs, 6 of 32 and none.
+// Reading the Book of Magic does not save anyone at the chest, but in the tomb it brings 24 down to 7, and to none with three Fireballs to begin with.
 import * as R from './rules.ts';
 import * as Q from './story.ts';
 import { terms } from './ease.ts';
@@ -26,5 +27,5 @@ export function chestAsk(s: State, where: string): { text: string; yes: string }
 export function tombRisk(s: State): string | null {
   const h = s.hero, most = Math.min(900, R.hpCap(h.rank)), low = h.hp < most * 0.75, bare = magic(h) < 5; if (Q.holds(s.quest, Q.WAND) || (!low && !bare)) return null;
   const blow = R.beastMost(h, Math.max(...TOMB_CREATURES.map((c) => c[1])));
-  return `One blow down there can take ${blow} hit points. You have ${h.hp}${low ? ` of ${most}` : ''}${bare ? `${low ? ',' : ''} and ${magic(h) ? 'little' : 'no'} magic` : ''}. ${bare ? 'Five Fireballs or Time Saps would see most heroes through.' : 'A healer can mend that, for a gold piece each.'}`;
+  return `One blow down there can take ${blow} hit points. You have ${h.hp}${low ? ` of ${most}` : ''}${bare ? `${low ? ',' : ''} and ${magic(h) ? 'few' : 'no'} spells` : ''}. ${bare ? 'Take five Fireballs, and read the Book of Magic when they are gone.' : 'A healer can mend that, for a gold piece each.'}`;
 }

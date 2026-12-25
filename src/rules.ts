@@ -11,6 +11,8 @@ const div = (a: number, b: number) => Math.trunc(a / b);
 
 export const RANKS = ['Plebe', 'Adventurer', 'Scout', 'Apprentice', 'Knight'] as const;
 export const SPELLS = ['Magic Missile', 'Fireball', 'Sonic Whine', 'Time Sap'] as const;
+/** What the Book of Magic takes for each spell, and for Destruct, in hit points. */
+export const BLOOD = [35, 70, 120, 120, 120] as const;
 export const WEAPONS = ['Dagger', 'Hammer', 'Hatchet', 'Staff', 'Cudgel', 'Rapier', 'Axe', 'Fauchard', 'Sabre', 'Weighted Spear', 'Pike', 'Shortbow', 'Broadsword', 'Crossbow'] as const;
 export const ARMORS = ['Rawhide', 'Studded Leather', 'Ring Mail', 'Bar Mail', 'Chain Mail', 'Plate Mail', 'Ribbed Plate'] as const;
 export const GOODS = ['Rope & Hooks', 'Mule', 'Pony', 'Camalon', 'Boat', 'Trained Eagle'] as const;

@@ -32,7 +32,7 @@ export interface PlaceRules {
   open?(g: Game, a: Ahead): void;
   here?(g: Game): Here | null;
   struck?(g: Game, p: Person): boolean; // you have struck at someone; true if the blow comes to nothing, having said why
-  hush?(g: Game, spell: number): boolean; // true if a spell cannot work here, having said why
+  hush?(g: Game, spell: number): string; // why a spell cannot work here, or nothing if it can
   pace?: (g: Game) => number; // travel points to a step; 1 if left out
   guards?: { hp: (r: R.Rand) => number; extra: number };
   alarm?: string;

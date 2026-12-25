@@ -52,8 +52,13 @@ export class Bot {
     if (!f.boss && h.spells[2] && takes > 90) { g.cast(2); return; }
     if ((f.boss || takes > h.hp * 0.5) && h.spells[1]) { g.cast(1); return; }
     if ((f.boss || takes > h.hp * 0.5) && h.spells[0]) { g.cast(0); return; }
+    if (f.boss ? takes > this.pages(1) && this.bleed(1, 60) : takes > 150 && this.bleed(2, 100)) return;
     if (takes > Math.min(150, h.hp * 0.6 - 5)) g.flee(); else g.attack();
   }
+  /** The Book of Magic, for want of a spell of one's own: what reading a bolt for as long as this fight lasts would cost, and reading one if that leaves `keep` hit points. */
+  book = true;
+  private pages(spell: number) { const f = this.g.s.fight!; return Math.ceil(f.foes.reduce((n, q) => n + Math.max(0, q.hp), 0) / (91 * terms(this.g.s).force)) * R.BLOOD[spell]; }
+  private bleed(spell: number, keep: number): boolean { const g = this.g; if (!this.book || g.s.hero.hp < R.BLOOD[spell] + keep || g.unread(spell)) return false; g.read(spell, g.s.fight?.foes.findIndex((q) => q.hp > 0) ?? 0); return true; }
   /** Bread or the Wand, when hit points fall under a share of the most you can have. */
   private mend(share: number): boolean {
     const g = this.g, h = g.s.hero, q = g.s.quest, cap = Math.min(900, R.hpCap(h.rank)); if (h.hp >= cap * share) return false;
@@ -188,6 +193,7 @@ export class Bot {
     if (this.mend(0.4)) return;
     if (kind === 'conclave' && g.here?.title === 'Inside the circle') return this.conclave(); // nothing else matters now
     if (kind === 'tomb' && h.spells[1] && g.targets(4).some((t) => t.p.kind === 'beast')) { this.spend('blow'); g.cast(1); return; }
+    if (kind === 'tomb' && !h.spells[1] && h.hp < 900 && g.targets(4).some((t) => t.p.kind === 'beast') && this.bleed(0, 60)) { this.spend('blow'); return; }
     if (s.town!.hostile || kind === 'tomb') { const t = g.targets()[0]; if (t && (t.p.kind === 'guard' || t.p.kind === 'beast' || (t.p.cast === 'mantor' && kind !== 'conclave')) && !(kind === 'conclave' && t.p.cast === 'mantor')) { this.spend('blow'); const far = g.targets(6)[0]; if (h.spells[1]) g.cast(1); else g.townStrike(t.p); void far; return; } }
     if (kind === 'castle') return this.castle(); if (kind === 'cathedral') return this.church(id); if (kind === 'tomb') return this.tomb(id); if (kind === 'fortress') return this.fortress(); if (kind === 'conclave') return this.conclave();
     const mantor = s.town!.people.find((p) => p.cast === 'mantor'); if (mantor) { if (!this.goTo(mantor.x, mantor.y)) { this.stuck += 2; g.wait(); } return; }

@@ -6,7 +6,7 @@ import { DATA } from './data.ts';
 import * as R from './rules.ts';
 import { CASTLE, CRAMFORD, ENTRANCES, ISLE, LANDS, RUINS, SEACREST, TOWNS, entranceAt, inside, isleTerrain, setLand, tileAt, type Room, type Shop, type Town } from './world.ts';
 import * as Q from './story.ts';
-import { after as delveTurn, danger, enterDungeon, type Deed, type Delve } from './dungeon.ts';
+import { after as delveTurn, cast as delveCast, danger, enterDungeon, inSight, mobsHere, type Deed, type Delve } from './dungeon.ts';
 import { terms, type Ease } from './ease.ts';
 import { dreadKnown, journal, tell, type Guide, type Heard } from './rumours.ts';
 import { chestAsk } from './warn.ts';
@@ -602,13 +602,28 @@ export class Game {
       this.foesTurn(spell < 2); return;
     }
     const t = s.town!;
-    if (this.rules?.hush?.(this, spell)) return; const tomb = this.townDef!.kind === 'tomb'; if (spell === 2) { this.say('Sonic Whine does nothing here.', 'dim'); return; }
+    const no = this.rules?.hush?.(this, spell); if (no) { this.say(no, 'dim'); return; } const tomb = this.townDef!.kind === 'tomb'; if (spell === 2) { this.say('Sonic Whine does nothing here.', 'dim'); return; }
     if (spell === 3) { h.spells[3]--; t.frozen = tomb ? 7 + (this.r() & 7) : 3; this.events.push({ e: 'aura', spell }); this.say(tomb ? 'Everything in the dark stands frozen in time.' : 'The town stands frozen in time.', 'good'); return; }
     const aim = this.targets(6).sort((a, b) => Number(b.p.kind === 'guard') - Number(a.p.kind === 'guard') || a.d - b.d)[0];
     if (!aim) { this.say('No one is in line with your spell.', 'dim'); return; }
     h.spells[spell]--; this.face(aim.p); if (aim.p.kind !== 'beast') this.alarm(); this.events.push({ e: 'bolt', tx: aim.p.x, ty: aim.p.y, spell }); if (this.rules?.struck?.(this, aim.p)) { this.townTurn(); return; } if (aim.p.cast === 'mantor') { this.banish(aim.p); return; }
     const d = R.boltDamage(this.r, h, spell as 0 | 1, aim.d) * terms(s).force; if (d) this.wound(aim.p, d); else this.say('The spell fizzles.', 'dim');
     this.townTurn();
+  }
+  /** Why a spell from the Book of Magic would be wasted here and now, or '' if it would not. The original takes its price for a spell that does nothing too, and your last hit point. */
+  unread(spell: number): string {
+    const s = this.s, f = s.fight, d = s.delve, t = s.town, kind = this.townDef?.kind, bolt = spell < 2, calm = 'Nobody here means you harm.', held = 'They stand frozen already.';
+    const why = spell > 3 ? 'Nothing here deserves this. Not yet.'
+      : f ? (f.stranger || f.offer ? calm : f.boss && spell === 2 ? `${f.boss.name} is too strong for it.` : f.frozen && spell === 3 ? held : '')
+      : d ? (bolt ? (inSight(this, 4) ? '' : 'There is nothing in sight.') : spell === 2 ? (mobsHere(d).some((m) => Math.abs(m.x - d.x) + Math.abs(m.y - d.y) === 1) ? '' : 'There is nothing beside you.') : d.frozen ? held : mobsHere(d).length ? '' : 'There is nothing near.')
+      : t ? this.rules?.hush?.(this, spell) || (spell === 2 ? 'It only works on the open land.' : spell === 3 ? (t.frozen ? held : '') : !t.hostile && (!kind || kind === 'castle') ? calm : this.targets(6).length ? '' : 'Nobody is in line with it.')
+      : 'There is nothing here to cast a spell on.';
+    return why || (s.hero.hp > R.BLOOD[spell] ? '' : 'You have too few hit points for it.');
+  }
+  /** Read a spell from the Book of Magic: the same spell the towns sell, paid for in hit points. Every hero has the Book from the first day. */
+  read(spell: number, i = 0) {
+    const s = this.s, h = s.hero, cost = R.BLOOD[spell]; if (s.over || spell > 3 || !Q.holds(s.quest, Q.BOOK)) return; const no = this.unread(spell); if (no) { this.say(no, 'dim'); return; }
+    this.hurt(cost); this.say(`The Book of Magic takes ${cost} of your hit points.`, 'bad'); const had = h.spells[spell]++; if (s.delve) delveCast(this, spell); else this.cast(spell, i); h.spells[spell] = Math.min(h.spells[spell], had);
   }
   /** The foes' go. `traded`: you have just struck at them. On the Gentler setting blows count double, yours and theirs, so that a fight is over in half
    *  the time for the same harm. That is fair only while both sides give them, so one you take while running, mending or changing weapon counts once. */

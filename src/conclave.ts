@@ -18,6 +18,8 @@ const ZAP = { asleep: 6, awake: 2 };
 /** INVENTED: his demons strike like the worst things in the Dungeon of Despair; the original's hit no harder than a town guard. */
 const FURY = 3200;
 
+/** INVENTED: the share of a blow that lands. In the Story setting each fall takes a third off, down to a fifth. */
+const fury = (g: Game) => terms(g.s).blow * (terms(g.s).meal ? Math.max(0.2, 0.65 ** (g.s.falls ?? 0)) : 1);
 const strong = (hp: number) => ({ hp, max: hp });
 function wake(g: Game) {
   const f = flags(g); if (f.awake) return; f.awake = 1; for (const p of g.s.town!.people) p.still = false;
@@ -43,7 +45,7 @@ export const conclave: PlaceRules = {
     const s = g.s, t = s.town!; s.brink = JSON.stringify({ hero: s.hero, quest: s.quest, back: s.back }); t.hostile = true;
     t.people = t.people.map((p): Person => (p.tile === 80 ? { ...p, cast: 'demon' } : { ...p, kind: 'guard', cast: 'sorcerer', still: true, ...strong(90 + (g.r() & 15)) }));
     t.people.push({ id: 642, kind: 'guard', tile: 82, x: 42, y: 6, hp: 999, max: 999, under: 0, cast: 'mantor', still: true });
-    g.events.push({ e: 'scene', who: 'mantor', title: 'The Conclave of Sorcerers', text: 'The pit lets you out onto a road of black stone, hung over nothing at all.\nSomething leans on the inside of your skull. Mantor knows that you are here.' });
+    if (!s.falls) g.events.push({ e: 'scene', who: 'mantor', title: 'The Conclave of Sorcerers', text: 'The pit lets you out onto a road of black stone, hung over nothing at all.\nSomething leans on the inside of your skull. Mantor knows that you are here.' });
   },
   cell: (_g, _x, _y, t) => (t === 69 ? 94 : t),
   hush(g, spell) { if (spell !== 3) return false; g.say('Time keeps to Mantor\'s pace here. The spell does nothing.', 'dim'); return true; },
@@ -53,18 +55,18 @@ export const conclave: PlaceRules = {
   },
   step(g) {
     const s = g.s, f = flags(g); if (s.x === WOKEN.x && s.y >= WOKEN.y1 && s.y <= WOKEN.y2 && !f.awake) { wake(g); return true; }
-    if (s.x === CALL[0] && s.y === CALL[1] && !f.morle) { f.morle = 1; g.events.push({ e: 'scene', who: 'morle', title: 'Morle the Magician', text: 'Behind the bars of light an old man in blue struggles to his feet.\nQuickly! In moments the evil book will be born!' }); return true; }
+    if (s.x === CALL[0] && s.y === CALL[1] && !f.morle) { f.morle = 1; if (s.falls) return false; g.events.push({ e: 'scene', who: 'morle', title: 'Morle the Magician', text: 'Behind the bars of light an old man in blue struggles to his feet.\nQuickly! In moments the evil book will be born!' }); return true; }
     if (inCircle(g) && !f.inside) { f.inside = 1; g.say('You are inside the circle. Read Destruct from the Book of Magic!', 'gold'); return true; }
     return s.town!.people.some((p) => p.cast === 'demon' && Math.abs(p.x - s.x) + Math.abs(p.y - s.y) === 1);
   },
   turn(g) {
     const s = g.s, t = s.town!, f = flags(g), h = s.hero; f.turns = (f.turns ?? 0) + 1; if (t.people.filter((p) => p.cast === 'sorcerer').length < 6) wake(g);
-    if (f.turns % (f.awake ? ZAP.awake : ZAP.asleep) === 0) { const d = part(20 + (g.r() % 32), terms(s).blow); g.events.push({ e: 'zap' }); g.hurt(d); g.say(`Mantor's Mind Zap burns you for ${d}.`, 'bad'); if (g.checkDeath()) return true; }
+    if (f.turns % (f.awake ? ZAP.awake : ZAP.asleep) === 0) { const d = part(20 + (g.r() % 32), fury(g)); g.events.push({ e: 'zap' }); g.hurt(d); g.say(`Mantor's Mind Zap burns you for ${d}.`, 'bad'); if (g.checkDeath()) return true; }
     const trail = scent(g, 22), far = (x: number, y: number) => trail.get(y * 256 + x) ?? 99;
     for (const p of [...t.people]) {
       if (p.still) continue; const dx = s.x - p.x, dy = s.y - p.y;
       if (Math.abs(dx) + Math.abs(dy) === 1) {
-        const d = part(R.beastAttack(g.r, h, p.cast === 'demon' ? FURY : FURY * 1.4), terms(s).blow); if (d) { g.hurt(d, p.id); g.say(`${p.cast === 'mantor' ? 'Mantor' : p.cast === 'demon' ? 'A demon' : 'A sorcerer'} hits you for ${d}.`, 'bad'); if (g.checkDeath()) return true; } else g.events.push({ e: 'foeMiss', by: p.id });
+        const d = part(R.beastAttack(g.r, h, p.cast === 'demon' ? FURY : FURY * 1.4), fury(g)); if (d) { g.hurt(d, p.id); g.say(`${p.cast === 'mantor' ? 'Mantor' : p.cast === 'demon' ? 'A demon' : 'A sorcerer'} hits you for ${d}.`, 'bad'); if (g.checkDeath()) return true; } else g.events.push({ e: 'foeMiss', by: p.id });
       } else if (Math.abs(dx) <= 13 && Math.abs(dy) <= 9 && !(p.cast !== 'demon' && f.turns % 2)) {
         const here = far(p.x, p.y), ways = DIRS.map(([i, j]) => [p.x + i, p.y + j]).filter(([x, y]) => far(x, y) < here && g.free(x, y)); if (ways.length) [p.x, p.y] = ways[g.r() % ways.length];
       }

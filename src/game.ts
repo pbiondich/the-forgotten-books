@@ -35,6 +35,7 @@ export interface State {
   log: { t: string; tone: Tone; n: number }[]; seen: string; far: string; // the parts of each land you have seen
   charts: Record<string, string>; // and of each tomb
   deck: number[]; over: 'dead' | null; quest: Q.Quest;
+  falls?: number; // times you have gone back to the Conclave's edge: the Story setting grows kinder with each
   brink?: string; // the hero and the quest as they were on coming into the Conclave, to go back to
   ease?: Ease; // how hard the game is (src/ease.ts); the gentler 'story' if not said
   delve?: Delve | null; // inside one of the two dungeons (src/dungeon.ts)
@@ -120,7 +121,7 @@ export class Game {
   retry() {
     const s = this.s; if (!this.second) return; const was = JSON.parse(s.brink!) as { hero: R.Hero; quest: Q.Quest; back: { x: number; y: number } };
     Object.assign(s, { over: null, town: null, fight: null, delve: null, hero: was.hero, quest: was.quest, x: was.back.x, y: was.back.y });
-    if (terms(s).meal) s.hero.hp = Math.max(s.hero.hp, full(s.hero.rank)); // the Story setting sends you back in rested
+    s.falls = (s.falls ?? 0) + 1; if (terms(s).meal) s.hero.hp = Math.max(s.hero.hp, full(s.hero.rank)); // the Story setting sends you back in rested
     this.enterPlace(31);
   }
 

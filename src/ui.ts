@@ -242,10 +242,13 @@ function mapPanel(): Kid[] {
 function journal(): Node[] { const g = game.goal; return [h('h2', {}, g.title), h('p', {}, g.text)]; }
 const portrait = (f: number, name: string) => h('div', { cls: drawn() ? 'face drawn' : 'face', style: drawn() ? `background-position:-${f * 108}px 0` : `background-position:-${(f % 5) * 85.5}px -${f >= 5 ? 73 : 0}px`, role: 'img', 'aria-label': name });
 /** The old wizard in blue and Elfron have no portraits of their own, so show their figures close up. */
-function sage(name: string, t = 82) { if (!drawn()) return portrait(t === 82 ? 4 : 2, name); const c = h('canvas', { cls: 'face sage', width: 54, height: 54, role: 'img', 'aria-label': name }) as HTMLCanvasElement; c.getContext('2d')!.drawImage(sheet(art.town, 96), (t % 16) * 96 + (t === 82 ? 26 : 21), (t >> 4) * 96 + 2, 54, 54, 0, 0, 54, 54); return c; }
+function sage(name: string, t = 82, who?: Who) {
+  if (!drawn() && (who === undefined || who === 'morle' || t === 255)) return portrait(t === 82 ? 4 : 2, name);
+  if (!drawn()) { const c = h('canvas', { cls: 'face sage', width: 16, height: 16, role: 'img', 'aria-label': name }) as HTMLCanvasElement; c.getContext('2d')!.drawImage(art.town, (t % 16) * 16, (t >> 4) * 16, 16, 16, 0, 0, 16, 16); return c; } // their own figure, not someone else's face
+  const c = h('canvas', { cls: 'face sage', width: 54, height: 54, role: 'img', 'aria-label': name }) as HTMLCanvasElement; c.getContext('2d')!.drawImage(sheet(art.town, 96), (t % 16) * 96 + (t === 82 ? 26 : 21), (t >> 4) * 96 + 2, 54, 54, 0, 0, 54, 54); return c; }
 /** Someone's face, large: their painted portrait, or until there is one the best older picture. The original look keeps the original's. */
 function bust(who: Who, name = member(who).name): HTMLElement {
-  const src = drawn() ? portraitOf(who) : null, m = member(who), old = () => (who === 'mesron' ? h('div', { cls: 'mug mesron', role: 'img', 'aria-label': 'Mesron the wizard' }) : m.face !== undefined ? portrait(m.face, name) : sage(name, m.tile));
+  const src = drawn() ? portraitOf(who) : null, m = member(who), old = () => (who === 'mesron' ? h('div', { cls: 'mug mesron', role: 'img', 'aria-label': 'Mesron the wizard' }) : m.face !== undefined ? portrait(m.face, name) : sage(name, m.tile, who));
   if (!src) return old(); const i = h('img', { cls: `bust of-${who}`, src, width: 512, height: 512, alt: `${name}, ${m.about}`, draggable: 'false' }); i.addEventListener('error', () => i.replaceWith(old()), { once: true }); return i;
 }
 const face = (who: Who, line: string, name = member(who).name) => h('div', { cls: 'keeper' }, bust(who, name), h('div', {}, h('h2', {}, name), h('p', {}, line)));

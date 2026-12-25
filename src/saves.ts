@@ -23,7 +23,7 @@ export function drop(k: Key) { write(where(k), null); write(note(k), { at: Date.
 export function setAside() { const s = saved('auto'); if (s && !s.state.over) keep('before', s.state, { at: s.at || Date.now(), place: s.place, pic: s.pic }); }
 
 /** One line on how far a game has come. */
-export const chapter = (s: State) => goal(s.quest).title;
+export const chapter = (s: State) => { try { return goal(s.quest, s.land ?? 0).title; } catch { return 'On the road'; } };
 export function ago(at: number) {
   if (!at) return 'Earlier'; const m = Math.round((Date.now() - at) / 60000); if (m < 1) return 'Just now'; if (m < 60) return `${m} minute${m > 1 ? 's' : ''} ago`; const d = new Date(at), t = d.toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' });
   return d.toDateString() === new Date().toDateString() ? `Today, ${t}` : `${d.toLocaleDateString([], { day: 'numeric', month: 'short' })}, ${t}`;

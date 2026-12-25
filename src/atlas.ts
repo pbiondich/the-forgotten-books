@@ -1,22 +1,27 @@
 // The map: a parchment that fills itself in as the hero explores. It draws from a list of lands, so a new one needs only
 // an entry in LANDS. Coasts, woods and peaks are worked out from the original map; the parchment and the lettering are invented.
-import { ENTRANCES, ISLE, isleTerrain, type Grid, type Town } from './world.ts';
-import { FIELD, FOREST, MOUNTAIN, SWAMP, TRANSPORTS, WATER } from './rules.ts';
+import { CRAMFORD, LANDS as WORLD, SEACREST, inside, tileAt, type Grid, type Town } from './world.ts';
+import { FIELD, FOREST, MOUNTAIN, SWAMP, TOWN, TRANSPORTS, WATER, terrainOf } from './rules.ts';
 import type { State } from './game.ts';
-import { goal } from './story.ts';
+import { LOST, goal } from './story.ts';
 
 export interface Place { x: number; y: number; w: number; h: number; id: number; name: string; kind: 'town' | 'cathedral' | 'castle' | 'dungeon' | 'ruin' }
 export interface Land { id: number; name: string; w: number; h: number; terrain(x: number, y: number): number; seen(s: State): string; places: Place[] }
 const kindOf = (id: number): Place['kind'] => (id === 16 || id === 28 ? 'castle' : id === 26 || id === 27 || id >= 29 ? 'dungeon' : (id >= 13 && id <= 15) || id === 25 ? 'cathedral' : 'town');
-export const LANDS: Land[] = [{ id: 0, name: 'Landor', w: ISLE.w, h: ISLE.h, terrain: isleTerrain, seen: (s) => s.seen, places: ENTRANCES.map((e) => ({ ...e, kind: kindOf(e.id) })) }];
+export const LANDS: Land[] = WORLD.map((l, id) => {
+  const at = (x: number, y: number) => l.gates.find((e) => x >= e.x && x < e.x + e.w && y >= e.y && y < e.y + e.h);
+  return { id, name: l.name, w: l.grid.w, h: l.grid.h, terrain: (x, y) => (!inside(l.grid, x, y) ? WATER : at(x, y) ? TOWN : terrainOf(tileAt(l.grid, x, y))), seen: (s) => (id ? s.far : s.seen), places: l.gates.map((e) => ({ ...e, kind: kindOf(e.id) })) };
+});
 /** The land the hero is in. */
-export const landOf = (s: State): Land => LANDS[(s as { land?: number }).land ?? 0] ?? LANDS[0];
+export const landOf = (s: State): Land => LANDS[s.land ?? 0] ?? LANDS[0];
+/** Mantor's work shows on the map too. */
+const ruinedNow = (p: Place, s: State) => (p.id === CRAMFORD && s.quest.stage > 3) || (p.id === SEACREST && s.quest.clock === LOST);
 export const known = (l: Land, s: State, x: number, y: number) => l.seen(s)[y * l.w + x] === '1';
 /** Where the quest leads, if that is in this land. */
-export function aim(l: Land, s: State) { const at = goal(s.quest).at as { x: number; y: number; land?: number } | null; return at && (at.land ?? 0) === l.id ? at : null; }
+export function aim(l: Land, s: State) { const g = goal(s.quest, s.land); return g.land === l.id ? g.at : null; }
 export const placeAt = (l: Land, x: number, y: number) => l.places.find((p) => x >= p.x - 0.5 && x < p.x + p.w + 0.5 && y >= p.y - 0.5 && y < p.y + p.h + 0.5);
 /** The places the hero has set eyes on, and the one the quest names. */
-export const placesKnown = (l: Land, s: State) => { const a = aim(l, s), q = a && placeAt(l, a.x, a.y); return l.places.filter((p) => p === q || known(l, s, p.x, p.y) || known(l, s, p.x + p.w - 1, p.y)); };
+export const placesKnown = (l: Land, s: State) => { const a = aim(l, s), q = a && placeAt(l, a.x, a.y); return l.places.filter((p) => p.id === q?.id || known(l, s, p.x, p.y) || known(l, s, p.x + p.w - 1, p.y)).map((p) => (ruinedNow(p, s) ? { ...p, kind: 'ruin' as const } : p)); };
 
 const T = 12; // dots of parchment to a square
 const hash = (x: number, y: number) => { let n = Math.imul(x, 374761393) + Math.imul(y, 668265263); n = Math.imul(n ^ (n >>> 13), 1274126177); return ((n ^ (n >>> 16)) >>> 0) / 4294967296; };
@@ -99,11 +104,13 @@ export class Atlas {
     v.addEventListener('keydown', (e) => { const d = { ArrowUp: [0, -1], ArrowDown: [0, 1], ArrowLeft: [-1, 0], ArrowRight: [1, 0] }[e.key]; if (d) this.push(d[0] * 60, d[1] * 60); else if (e.key === '+' || e.key === '=') this.zoom(1.3); else if (e.key === '-') this.zoom(1 / 1.3); else return; e.preventDefault(); });
     new ResizeObserver(() => { if (this.shown) this.lay(false); }).observe(v);
   }
-  private get land() { return landOf(this.s()); }
+  /** Which land is on the table; the hero's own unless another was asked for. */ showing: number | null = null;
+  private get land() { return LANDS[this.showing ?? this.s().land ?? 0]; }
+  private get here() { return this.land.id === (this.s().land ?? 0); }
   /** Begin, with the hero in the middle. */
   open() { this.shown = true; this.picked = null; this.to = null; this.lay(true); void document.fonts?.load('400 30px "Pirata One"'); cancelAnimationFrame(this.frame); const tick = (t: number) => { if (!this.shown || !this.view.isConnected) { this.shown = false; return; } this.draw(t); this.frame = requestAnimationFrame(tick); }; this.frame = requestAnimationFrame(tick); }
   shut() { this.shown = false; this.hands.clear(); }
-  private lay(fresh: boolean) { const v = this.view, r = v.getBoundingClientRect(), k = devicePixelRatio || 1; v.width = Math.max(1, r.width * k); v.height = Math.max(1, r.height * k); const l = this.land; this.fit = Math.min(r.width / l.w, r.height / l.h) * 0.98; if (fresh) { const s = this.s(), at = s.town ? s.back : s; this.z = Math.max(this.fit, Math.min(r.width, r.height) / 46); this.x = at.x + 0.5; this.y = at.y + 0.5; } this.hold(); }
+  private lay(fresh: boolean) { const v = this.view, r = v.getBoundingClientRect(), k = devicePixelRatio || 1; v.width = Math.max(1, r.width * k); v.height = Math.max(1, r.height * k); const l = this.land; this.fit = Math.min(r.width / l.w, r.height / l.h) * 0.98; if (fresh) { const s = this.s(), at = s.town ? s.back : s; this.z = this.here ? Math.max(this.fit, Math.min(r.width, r.height) / 46) : this.fit; this.x = at.x + 0.5; this.y = at.y + 0.5; } this.hold(); }
   private hold() { const l = this.land, r = this.view, k = devicePixelRatio || 1; this.z = Math.max(this.fit, Math.min(64, this.z)); const hw = r.width / k / this.z / 2, hh = r.height / k / this.z / 2, m = 1; this.x = hw * 2 > l.w + m * 2 ? l.w / 2 : Math.max(hw - m, Math.min(l.w + m - hw, this.x)); this.y = hh * 2 > l.h + m * 2 ? l.h / 2 : Math.max(hh - m, Math.min(l.h + m - hh, this.y)); }
   zoom(by: number, cx?: number, cy?: number) { const k = devicePixelRatio || 1, w = this.view.width / k, h = this.view.height / k, a = (cx ?? w / 2) - w / 2, b = (cy ?? h / 2) - h / 2, was = this.z; this.z = Math.max(this.fit, Math.min(64, was * by)); this.x += a / was - a / this.z; this.y += b / was - b / this.z; this.hold(); }
   push(dx: number, dy: number) { this.to = null; this.x += dx / this.z; this.y += dy / this.z; this.hold(); }
@@ -116,19 +123,21 @@ export class Atlas {
     if (this.to) { const q = this.calm ? 1 : 0.16, t = this.to; this.x += (t.x - this.x) * q; this.y += (t.y - this.y) * q; this.z += (t.z - this.z) * q; if (Math.abs(t.x - this.x) + Math.abs(t.y - this.y) < 0.03 && Math.abs(t.z - this.z) < 0.02) this.to = null; this.hold(); }
     const l = this.land, s = this.s(), z = this.z, X = (x: number) => (x - this.x) * z + W / 2, Y = (y: number) => (y - this.y) * z + H / 2, at = s.town ? s.back : s; g.save(); g.shadowColor = '#000'; g.shadowBlur = 30; g.fillStyle = '#d6bc8a'; g.fillRect(X(-1), Y(-1), (l.w + 2) * z, (l.h + 2) * z); g.restore(); g.save(); g.beginPath(); g.rect(X(-1), Y(-1), (l.w + 2) * z, (l.h + 2) * z); g.clip(); const pat = g.createPattern(bare(), 'repeat')!; pat.setTransform(new DOMMatrix([z / T, 0, 0, z / T, X(0), Y(0)])); g.fillStyle = pat; g.fillRect(X(-1), Y(-1), (l.w + 2) * z, (l.h + 2) * z); g.restore();
     g.imageSmoothingEnabled = true; g.imageSmoothingQuality = 'high'; g.drawImage(parchment(l, s), X(0), Y(0), l.w * z, l.h * z); g.strokeStyle = '#6d3f20'; g.lineWidth = Math.max(1.5, z * 0.16); g.strokeRect(X(-0.55), Y(-0.55), (l.w + 1.1) * z, (l.h + 1.1) * z);
-    const way = this.route(); if (way.length && !s.town) { g.setLineDash([z * 0.5, z * 0.55]); g.lineCap = 'round'; g.lineWidth = Math.max(2, z * 0.26); g.strokeStyle = '#a3231c'; g.beginPath(); g.moveTo(X(s.x + 0.5), Y(s.y + 0.5)); for (const [x, y] of way) g.lineTo(X(x + 0.5), Y(y + 0.5)); g.stroke(); g.setLineDash([]); }
-    s.parked.forEach((p, i) => { if (!p) return; const x = X(p.x + 0.5), y = Y(p.y + 0.5), r = Math.max(4, z * 0.42); g.fillStyle = '#2c4f7c'; g.strokeStyle = '#f5e6c3'; g.lineWidth = r * 0.35; g.beginPath(); g.moveTo(x, y - r); g.lineTo(x + r, y); g.lineTo(x, y + r); g.lineTo(x - r, y); g.closePath(); g.fill(); g.stroke(); if (z > 13) letter(g, TRANSPORTS[i] ?? '', x, y + r + 10, 15, '#1f3d63'); });
-    const a = aim(l, s), all = placesKnown(l, s), size = Math.max(15, Math.min(30, z * 1.3)), used: number[][] = [], sorted = [...all].sort((p, q) => rank(q) - rank(p)); function rank(p: Place) { return (a && placeAt(l, a.x, a.y) === p ? 8 : 0) + (p.kind === 'castle' ? 2 : p.kind === 'town' ? 1 : 0); }
-    for (const p of all) glyph(g, p, X(p.x + p.w / 2), Y(p.y + p.h / 2), Math.max(4.4, z * 0.52) * (p === this.picked ? 1.25 : 1));
+    const way = this.route(); if (way.length && !s.town && this.here) { g.setLineDash([z * 0.5, z * 0.55]); g.lineCap = 'round'; g.lineWidth = Math.max(2, z * 0.26); g.strokeStyle = '#a3231c'; g.beginPath(); g.moveTo(X(s.x + 0.5), Y(s.y + 0.5)); for (const [x, y] of way) g.lineTo(X(x + 0.5), Y(y + 0.5)); g.stroke(); g.setLineDash([]); }
+    s.parked.forEach((p, i) => { if (!p || (p.land ?? 0) !== l.id) return; const x = X(p.x + 0.5), y = Y(p.y + 0.5), r = Math.max(4, z * 0.42); g.fillStyle = '#2c4f7c'; g.strokeStyle = '#f5e6c3'; g.lineWidth = r * 0.35; g.beginPath(); g.moveTo(x, y - r); g.lineTo(x + r, y); g.lineTo(x, y + r); g.lineTo(x - r, y); g.closePath(); g.fill(); g.stroke(); if (z > 13) letter(g, TRANSPORTS[i] ?? '', x, y + r + 10, 15, '#1f3d63'); });
+    const a = aim(l, s), all = placesKnown(l, s), size = Math.max(15, Math.min(30, z * 1.3)), used: number[][] = [], sorted = [...all].sort((p, q) => rank(q) - rank(p)); function rank(p: Place) { return (a && placeAt(l, a.x, a.y)?.id === p.id ? 8 : 0) + (p.kind === 'castle' ? 2 : p.kind === 'town' ? 1 : 0); }
+    for (const p of all) glyph(g, p, X(p.x + p.w / 2), Y(p.y + p.h / 2), Math.max(4.4, z * 0.52) * (p.id === this.picked?.id ? 1.25 : 1));
     if (a) ring(g, X(a.x + 1), Y(a.y + 0.6), Math.max(13, z * 1.35), this.calm ? 0 : (now / 1600) % 1);
-    for (const p of sorted) { const big = p === this.picked ? size * 1.15 : size; g.font = `400 ${big}px "Pirata One", Georgia, serif`; const w = g.measureText(p.name).width, x = X(p.x + p.w / 2), up = Math.max(16, z * 1.7), spots = [Y(p.y + p.h / 2) + up, Y(p.y + p.h / 2) - up - big * 0.4]; const y = spots.find((y) => !used.some(([a, b, c, d]) => x - w / 2 < c && x + w / 2 > a && y - big / 2 < d && y + big / 2 > b)); if (y === undefined && p !== this.picked) continue; used.push([x - w / 2, (y ?? spots[0]) - big / 2, x + w / 2, (y ?? spots[0]) + big / 2]); letter(g, p.name, x, y ?? spots[0], big, a && placeAt(l, a.x, a.y) === p ? '#8c1712' : undefined); }
-    pin(g, X(at.x + 0.5), Y(at.y + 0.5), Math.max(5, z * 0.4) * (this.calm ? 1 : 1 + Math.sin(now / 300) * 0.09));
+    for (const p of sorted) { const big = p.id === this.picked?.id ? size * 1.15 : size; g.font = `400 ${big}px "Pirata One", Georgia, serif`; const w = g.measureText(p.name).width, x = X(p.x + p.w / 2), up = Math.max(16, z * 1.7), spots = [Y(p.y + p.h / 2) + up, Y(p.y + p.h / 2) - up - big * 0.4]; const y = spots.find((y) => !used.some(([a, b, c, d]) => x - w / 2 < c && x + w / 2 > a && y - big / 2 < d && y + big / 2 > b)); if (y === undefined && p.id !== this.picked?.id) continue; used.push([x - w / 2, (y ?? spots[0]) - big / 2, x + w / 2, (y ?? spots[0]) + big / 2]); letter(g, p.name, x, y ?? spots[0], big, a && placeAt(l, a.x, a.y)?.id === p.id ? '#8c1712' : undefined); }
+    if (this.here) pin(g, X(at.x + 0.5), Y(at.y + 0.5), Math.max(5, z * 0.4) * (this.calm ? 1 : 1 + Math.sin(now / 300) * 0.09));
   }
 }
 /** The plan of a town or castle from its own tiles, with names over the counters and rooms. */
 export function plan(g: CanvasRenderingContext2D, W: number, H: number, def: Town, s: State, tile: (g: CanvasRenderingContext2D, x: number, y: number, X: number, Y: number, z: number) => void, names: { x: number; y: number; name: string; main?: boolean }[]) {
-  const m: Grid = def.map, z = Math.min(W / (m.w + 1.4), H / (m.h + 1.4)), ox = (W - m.w * z) / 2, oy = (H - m.h * z) / 2; g.save(); g.shadowColor = '#000'; g.shadowBlur = 30; g.fillStyle = '#d6bc8a'; g.fillRect(ox - z * 0.5, oy - z * 0.5, (m.w + 1) * z, (m.h + 1) * z); g.restore(); g.imageSmoothingEnabled = true;
-  for (let y = 0; y < m.h; y++) for (let x = 0; x < m.w; x++) tile(g, x, y, ox + x * z, oy + y * z, z); g.save(); g.globalCompositeOperation = 'soft-light'; g.fillStyle = '#e0ae5a90'; g.fillRect(ox, oy, m.w * z, m.h * z); g.globalCompositeOperation = 'source-over'; g.fillStyle = '#e6cd9830'; g.fillRect(ox, oy, m.w * z, m.h * z); g.restore(); g.strokeStyle = '#6d3f20'; g.lineWidth = 2; g.strokeRect(ox, oy, m.w * z, m.h * z);
+  const m: Grid = def.map, big = m.w > 64, room = big ? Math.min(m.w, W > H ? 84 : 52) : m.w, tall = big ? Math.min(m.h, Math.round((room * H) / W)) : m.h, z = Math.min(W / (room + 1.4), H / (tall + 1.4)), x0 = big ? Math.max(0, Math.min(m.w - room, Math.round(s.x - room / 2))) : 0, y0 = big ? Math.max(0, Math.min(m.h - tall, Math.round(s.y - tall / 2))) : 0, ox = (W - room * z) / 2 - x0 * z, oy = (H - tall * z) / 2 - y0 * z, L = ox + x0 * z, T_ = oy + y0 * z;
+  g.save(); g.shadowColor = '#000'; g.shadowBlur = 30; g.fillStyle = '#d6bc8a'; g.fillRect(L - z * 0.5, T_ - z * 0.5, (room + 1) * z, (tall + 1) * z); g.restore(); g.imageSmoothingEnabled = true;
+  for (let y = y0; y < y0 + tall; y++) for (let x = x0; x < x0 + room; x++) tile(g, x, y, ox + x * z, oy + y * z, z);
+  if (!big) { g.save(); g.globalCompositeOperation = 'soft-light'; g.fillStyle = '#e0ae5a90'; g.fillRect(L, T_, room * z, tall * z); g.restore(); } g.strokeStyle = '#6d3f20'; g.lineWidth = 2; g.strokeRect(L, T_, room * z, tall * z);
   const size = Math.max(14, Math.min(24, z * 1.25)), used: number[][] = []; for (const n of names) { g.font = `400 ${size}px "Pirata One", Georgia, serif`; const w = g.measureText(n.name).width, x = Math.max(w / 2 + 4, Math.min(W - w / 2 - 4, ox + (n.x + 0.5) * z)); let y = oy + (n.y + 0.5) * z; for (let k = 0; k < 6 && used.some(([a, b, c, d]) => x - w / 2 < c && x + w / 2 > a && y - size / 2 < d && y + size / 2 > b); k++) y += size * 0.55; used.push([x - w / 2, y - size / 2, x + w / 2, y + size / 2]); letter(g, n.name, x, y, size, n.main ? '#8c1712' : undefined); }
   pin(g, ox + (s.x + 0.5) * z, oy + (s.y + 0.5) * z, Math.max(5, z * 0.42));
 }

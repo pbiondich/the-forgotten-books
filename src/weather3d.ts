@@ -4,8 +4,8 @@ import * as T from 'three';
 
 export type Drift = 'snow' | 'petals' | 'leaves' | 'ash' | 'motes';
 /** For the last pass over the picture. It works out from the depth where in the world each dot lies. */
-export const SKY_U = () => ({ back: { value: new T.Matrix4() }, open: { value: 0 }, fog: { value: 0 }, snow: { value: 0 }, gold: { value: 0 }, wind: { value: 0 } });
-export const SKY_HEAD = `uniform mat4 back; uniform float open, fog, snow, gold, wind;
+export const SKY_U = () => ({ back: { value: new T.Matrix4() }, open: { value: 0 }, fog: { value: 0 }, snow: { value: 0 }, gold: { value: 0 }, wind: { value: 0 }, clear: { value: new T.Vector3(0, 0, 3) } });
+export const SKY_HEAD = `uniform mat4 back; uniform float open, fog, snow, gold, wind; uniform vec3 clear;
 vec3 placeAt(vec2 p) { vec4 w = back * vec4(p * 2. - 1., texture2D(deep, p).r * 2. - 1., 1.); return w.xyz / w.w; }
 /** Which way a surface faces: up is y. The nearer neighbour on each side is used, so edges stay clean. */
 vec3 faceAt(vec2 p, vec3 at) { vec2 e = 1. / size; vec3 a = placeAt(p + vec2(e.x, 0.)) - at, b = at - placeAt(p - vec2(e.x, 0.)), c = placeAt(p + vec2(0., e.y)) - at, d = at - placeAt(p - vec2(0., e.y)); return normalize(cross(dot(a, a) < dot(b, b) ? a : b, dot(c, c) < dot(d, d) ? c : d)); }`;
@@ -20,7 +20,8 @@ export const SKY_BODY = `if (open > .01) {
         col = mix(col, haze * (.5 + .55 * noise2(at.xz * 2. + time * .3)), pool * .46); col += haze * ring * (pool * .8 + .16 * flat_) * rain * open; }
       if (snow > .02 && at.y > -.05) { float lie = smoothstep(.62, .86, face.y + (noise2(at.xz * 5.) - .5) * .3) * smoothstep(1. - snow, 1.25 - snow, noise2(at.xz * .9 + 5.) * .55 + .45); vec3 white = (haze * 1.25 + .06) * vec3(1.02, 1.04, 1.1); col = mix(col, white * (.55 + dot(col, vec3(.35, .5, .15)) * 1.5), lie * .88 * open); }
     }
-    if (fog > .01) { float low = exp(-max(at.y, 0.) * 1.5), roll = noise2(at.xz * .32 + vec2(time * .05, time * .02)) * .6 + noise2(at.xz * .9 - vec2(time * .07, 0.)) * .4; col = mix(col, haze * 1.12 + .012, clamp(fog * open * (low * smoothstep(.2, .85, roll) * .72 + .1), 0., .7)); }
+    if (fog > .01) { // mist lies low and rolls, but parts around the hero, who must always be easy to find
+      float low = exp(-max(at.y, 0.) * 1.5), roll = noise2(at.xz * .32 + vec2(time * .05, time * .02)) * .6 + noise2(at.xz * .9 - vec2(time * .07, 0.)) * .4; col = mix(col, haze * 1.12 + .012, clamp(fog * open * (low * smoothstep(.2, .85, roll) * .72 + .1), 0., .7) * mix(.25, 1., smoothstep(clear.z * .25, clear.z, length(at.xz - clear.xy)))); }
     if (gold > .02) { vec2 q = uv0 * vec2(size.x / size.y, 1.); float ray = noise2(vec2((q.x + q.y * .55) * 7., time * .06)) * .6 + noise2(vec2((q.x + q.y * .55) * 17., time * .09 + 5.)) * .4; col += vec3(1., .62, .3) * smoothstep(.48, .85, ray) * gold * open * (.05 + .1 * uv0.y); }
   }
   if (snow > .02) for (int i = 0; i < 3; i++) { float s = 9. + float(i) * 6.; vec2 p = uv0 * size / size.y * s; p += vec2(sin(time * .7 + p.y * .6 + float(i)) * .4 - time * (.35 + wind) , time * (1.5 + float(i) * .3)); vec2 id = floor(p), f = fract(p) - .5; float h = hash2(id + float(i) * 31.); if (h > .72 && length(f - (vec2(hash2(id + 5.), h * 3. - 2.4) - .5) * .5) < .05 + .05 * hash2(id + 2.)) col = mix(col, haze * 1.5 + .12, .85 * open * min(1., snow * 1.4)); }`;

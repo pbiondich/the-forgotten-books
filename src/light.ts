@@ -4,7 +4,7 @@
 
 export interface Light { x: number; y: number; r: number; c: readonly [number, number, number]; k: number } // world pixels
 export type Hour = 'auto' | 'dawn' | 'day' | 'dusk' | 'night';
-export type Weather = 'auto' | 'clear' | 'rain';
+export type Weather = 'auto' | 'clear' | 'rain' | 'storm' | 'mist' | 'snow';
 export interface Sky { look: 'deep' | 'drawn' | 'new' | 'old'; clock: number; hour: Hour; weather: Weather; detail?: 48 | 96; fights?: 'full' | 'quick' | 'plain' }
 export const newSky = (): Sky => ({ look: 'deep', clock: 0.36, hour: 'auto', weather: 'auto' });
 const FIXED: Record<Exclude<Hour, 'auto'>, number> = { dawn: 0.255, day: 0.45, dusk: 0.755, night: 0.98 };
@@ -15,22 +15,29 @@ const KEYS: [t: number, r: number, g: number, b: number][] = [
   [0, 0.27, 0.33, 0.62], [0.2, 0.3, 0.34, 0.62], [0.255, 0.95, 0.72, 0.68], [0.33, 1.04, 0.98, 0.9], [0.5, 1.06, 1.05, 1.0],
   [0.68, 1.05, 0.97, 0.86], [0.755, 0.98, 0.56, 0.44], [0.82, 0.42, 0.38, 0.64], [1, 0.27, 0.33, 0.62],
 ];
-export interface Air { t: number; amb: [number, number, number]; night: number; rain: number; sun: number }
+export interface Air { t: number; amb: [number, number, number]; night: number; rain: number; sun: number; /** Mist lying low, snow falling and lying, and the light of a lightning flash: 0 to 1. */ fog: number; snow: number; flash: number }
 export class Climate {
-  sky: Sky; private t: number; private wet = 0; private last = 0;
+  sky: Sky; private t: number; private wet = 0; private last = 0; private mist = 0; private white = 0; private bolt = 0; private struck = 0; /** Called when lightning strikes, with the wait in seconds before its thunder. */ onflash: ((wait: number) => void) | null = null;
   constructor(sky: Sky) { this.sky = sky; this.t = this.aim(); }
   private aim() { return this.sky.hour === 'auto' ? this.sky.clock % 1 : FIXED[this.sky.hour]; }
-  get raining() { const s = this.sky; return s.weather === 'rain' || (s.weather === 'auto' && Math.sin(s.clock * 5.1 + 2.2) + Math.sin(s.clock * 2.3) > 1.15); }
+  get raining() { const s = this.sky; return s.weather === 'rain' || s.weather === 'storm' || (s.weather === 'auto' && Math.sin(s.clock * 5.1 + 2.2) + Math.sin(s.clock * 2.3) > 1.15); }
+  /** The heart of a long shower turns to thunder. */
+  get storming() { const s = this.sky; return s.weather === 'storm' || (s.weather === 'auto' && Math.sin(s.clock * 5.1 + 2.2) + Math.sin(s.clock * 2.3) > 1.62); }
+  /** Mist rises before dawn on about half of all days, and lingers after rain. */
+  private get misty() { const s = this.sky; if (s.weather !== 'auto') return s.weather === 'mist' ? 1 : s.weather === 'clear' ? 0 : s.weather === 'snow' ? 0.15 : 0.22; const near = Math.max(0, 1 - Math.abs(this.t - 0.25) / 0.09); return Math.max(near * (Math.sin(Math.floor(s.clock - 0.1) * 2.4 + 1.2) > -0.1 ? 0.85 : 0.2), this.raining ? 0.22 : 0); }
   step() { this.sky.clock += 1 / DAY_STEPS; }
-  get name() { const t = this.aim(); return (t < 0.21 || t > 0.8 ? 'night' : t < 0.3 ? 'dawn' : t < 0.7 ? 'day' : 'dusk') + (this.raining ? ', rain' : ''); }
+  get name() { const t = this.aim(); return (t < 0.21 || t > 0.8 ? 'night' : t < 0.3 ? 'dawn' : t < 0.7 ? 'day' : 'dusk') + (this.storming ? ', storm' : this.raining ? ', rain' : this.sky.look === 'deep' && (this.sky.weather === 'mist' || this.sky.weather === 'snow') ? `, ${this.sky.weather}` : ''); }
   now(jump: boolean): Air {
     const at = performance.now(), dt = Math.min(0.25, (at - this.last) / 1000), ease = (rate: number) => (jump ? 1 : 1 - Math.exp(-rate * dt)); this.last = at;
     let d = this.aim() - this.t; if (d > 0.5) d -= 1; if (d < -0.5) d += 1; // ease the short way round the clock
     this.t = (this.t + d * ease(3) + 1) % 1; this.wet += ((this.raining ? 1 : 0) - this.wet) * ease(1.6);
+    this.mist += (this.misty - this.mist) * ease(0.7); this.white += ((this.sky.weather === 'snow' ? 1 : 0) - this.white) * ease(0.5);
+    if (this.storming && !jump) { if (!this.bolt) this.bolt = at + 2500; if (at > this.bolt) { this.struck = at; this.bolt = at + 7000 + Math.random() * 14000; this.onflash?.(0.4 + Math.random() * 2.2); } } else this.bolt = 0;
+    const since = (at - this.struck) / 1000, flash = this.struck && since < 0.9 ? Math.exp(-since * 5) : 0; // one soft flash that fades, never a flicker
     const i = KEYS.findIndex((k) => k[0] > this.t), a = KEYS[i - 1], b = KEYS[i], q = (this.t - a[0]) / (b[0] - a[0]);
     const amb = [1, 2, 3].map((n) => (a[n] + (b[n] - a[n]) * q) * (1 - 0.26 * this.wet)) as Air['amb'];
     const night = Math.min(1, Math.max(0, (0.92 - (amb[0] + amb[1]) / 2) / 0.55));
-    return { t: this.t, amb, night, rain: this.wet, sun: Math.max(-1, Math.min(1, (this.t - 0.5) * 3.6)) };
+    return { t: this.t, amb, night, rain: this.wet, sun: Math.max(-1, Math.min(1, (this.t - 0.5) * 3.6)), fog: this.mist, snow: this.white, flash };
   }
 }
 

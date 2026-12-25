@@ -53,6 +53,7 @@ const hall = () => { const k = game.townDef?.kind; return k && k !== 'castle' ? 
 // ---- the look: original, or the same pixels with light and weather ------------------
 const climate = new Climate((() => { try { return { ...newSky(), ...JSON.parse(localStorage.getItem(SAVE + '-sky') ?? '{}') } as Sky; } catch { return newSky(); } })());
 const lamp = Lamp.make(), motes = new Motes(), sparks = new Motes();
+climate.onflash = (wait) => { if (!started || covered || game.s.delve || inCastle()) return; sound.fx(wait < 1.1 ? 'thunder' : 'thunder.far', { delay: wait * 1000, gain: 1.15 - wait * 0.25 }); };
 const lit = () => climate.sky.look !== 'old' && !!lamp && !lamp.lost;
 const drawn = () => (climate.sky.look === 'drawn' || climate.sky.look === 'deep') && lit();
 let land3d: World3D | null | undefined;
@@ -192,7 +193,7 @@ function lookPanel(): Kid[] {
     s.look === 'drawn' ? h('p', { style: 'margin-top:8px' }, 'The land and towns are painted new, with the redrawn figures.') : null,
     s.look === 'deep' || s.look === 'drawn' ? h('h3', {}, 'Figures up close') : null, s.look === 'deep' || s.look === 'drawn' ? pick<'96' | '48'>(s.detail === 48 ? '48' : '96', [['96', 'Finer (96)'], ['48', 'Chunkier (48)']], (v) => { s.detail = v === '48' ? 48 : 96; }) : null,
     ...(s.look !== 'old' ? [h('h3', {}, 'Time of day'), pick<Hour>(s.hour, [['auto', 'As you walk'], ['dawn', 'Dawn'], ['day', 'Day'], ['dusk', 'Dusk'], ['night', 'Night']], (v) => { s.hour = v; }),
-      h('h3', {}, 'Weather'), pick<Weather>(s.weather, [['auto', 'Changeable'], ['clear', 'Clear'], ['rain', 'Rain']], (v) => { s.weather = v; })] : [h('p', {}, 'The Atari ST picture, pixel for pixel.')]),
+      h('h3', {}, 'Weather'), pick<Weather>(s.weather, [['auto', 'Changeable'], ['clear', 'Clear'], ['rain', 'Rain'], ['storm', 'Storm'], ...((s.look === 'deep' ? [['mist', 'Mist'], ['snow', 'Snow']] : []) as [Weather, string][])], (v) => { s.weather = v; })] : [h('p', {}, 'The Atari ST picture, pixel for pixel.')]),
     ...(s.look === 'deep' ? [h('h3', {}, 'Fights'), pick<Pace>(s.fights ?? 'full', [['full', 'Full show'], ['quick', 'Quick'], ['plain', 'Plain']], (v) => { s.fights = v; }), h('p', {}, 'Striking again before a blow has finished always hurries it along.')] : []),
     h('div', { cls: 'row', style: 'margin-top:14px' }, button('Close', () => { tab = 'map'; draw(); }))];
 }
@@ -646,6 +647,8 @@ const hidden = () => { const a = $('talk').getBoundingClientRect(), b = view.get
 const shoved = (id: number | 'hero', x: number, y: number, now: number) => { const n = brawl?.nudge(id, now); return n ? { x: x + n.dx, y: y + n.dy, sx: n.sx, sy: n.sy, lean: n.lean } : null; };
 const reach3d = () => Math.max(8.5, Math.min(15, (vw / vh) * 10.5));
 /** The solid world, drawn to the page. In a fight the camera drops low and the figures step out of it. */
+/** Coming to a new place, the camera starts close to the hero and draws back. */
+function arriving(now: number): Mood | undefined { const q = (now - curtain) / 1100; if (calm || q >= 1 || q < 0) return; const k = (1 - q) ** 3; return { cam: { x: 0, y: 0, z: 0, near: 1 - k * 0.3, pitch: -k * 0.1, yaw: 0, roll: 0 } }; }
 function diorama(now: number, fight: boolean, moving: boolean, extra: Figure3D[] = [], [mx, my] = [cam.x, cam.y], hear = 0, mood?: Mood) {
   const s = game.s, w = land3d!, figures: Figure3D[] = [...extra], hot = calm || !brawl ? now - (flash.hero ?? -999) < 90 : brawl.hot('hero', now), isle = sheet(art.isle, fineOf()) as HTMLCanvasElement, walk = moving ? (stepNo % 2) * 2 + (((now - stepAt) / (STEP / 2)) | 0) % 2 : 0;
   if (!fight && !s.town) s.parked.forEach((p, i) => { if (p && (p.land ?? 0) === s.land) figures.push({ img: isle, t: RIDE[i].side[0], x: p.x, y: p.y }); });
@@ -654,7 +657,7 @@ function diorama(now: number, fight: boolean, moving: boolean, extra: Figure3D[]
     else figures.push({ img: hot ? white(art.hero, fineOf()) : sheet(art.hero, fineOf()) as HTMLCanvasElement, t: s.dir === 2 ? 8 + (moving ? walk : 1) : s.dir === 0 ? 13 + (moving ? walk : 1) : moving ? walk : 3, x: cam.x, y: cam.y, flip: s.dir === 3, ...shoved('hero', cam.x, cam.y, now) });
   }
   const across = reach3d(); pen.imageSmoothingEnabled = true;
-  pen.drawImage(w.draw({ x: mx, y: my, w: vw, h: vh, across: fight ? across * 0.62 : inCastle() ? across * (0.92 + hear * 0.16) : across, lift: hear && hear * hidden() - (hear * (vw < vh * 1.1 ? 0.07 : 0)), pitch: fight ? 0.42 : s.town ? (inCastle() ? 0.96 : 0.84) : 0.68, town: s.town && !fight && townPlan() ? { plan: townPlan()!, art: () => ({ stuff: once('stufftown', () => readStuff(art.town, true)), big: once('flat', () => triple(art.town)) }) } : null, rooms: s.town && inCastle() && !fight ? { grid: game.townDef!.map, doors: game.townDef!.doors!, open: s.town.open ?? [], chests: s.quest.chests, orb: !Q.holds(s.quest, Q.ORB), vision, mage: actor('mesron', 'arms') ?? { img: inRed(), t: 82 } } : null, clearing: fight ? 3.6 : 0, air: climate.now(calm), time: calm ? 40 : now / 1000, figures, hurry: now - curtain < 60 || !w.ready, moving, mood }), 0, 0, vw, vh); pen.imageSmoothingEnabled = false;
+  pen.drawImage(w.draw({ x: mx, y: my, w: vw, h: vh, across: fight ? across * 0.62 : inCastle() ? across * (0.92 + hear * 0.16) : across, lift: hear && hear * hidden() - (hear * (vw < vh * 1.1 ? 0.07 : 0)), pitch: fight ? 0.42 : s.town ? (inCastle() ? 0.96 : 0.84) : 0.68, town: s.town && !fight && townPlan() ? { plan: townPlan()!, art: () => ({ stuff: once('stufftown', () => readStuff(art.town, true)), big: once('flat', () => triple(art.town)) }) } : null, rooms: s.town && inCastle() && !fight ? { grid: game.townDef!.map, doors: game.townDef!.doors!, open: s.town.open ?? [], chests: s.quest.chests, orb: !Q.holds(s.quest, Q.ORB), vision, mage: actor('mesron', 'arms') ?? { img: inRed(), t: 82 } } : null, clearing: fight ? 3.6 : 0, air: climate.now(calm), time: calm ? 40 : now / 1000, figures, hurry: now - curtain < 60 || !w.ready, moving, mood: mood ?? arriving(now) }), 0, 0, vw, vh); pen.imageSmoothingEnabled = false;
 }
 const hero3d = (wide: number) => Math.min(wide * 0.21, (wide * vh) / vw * 0.25), foe3d = (wide: number, n: number, kind: number) => Math.min(hero3d(wide) * (BULK[kind] ?? 1), wide * (n > 2 ? 0.25 : 0.32));
 /** Where each foe stands, in tiles from the middle of the clearing: a front row of up to three, then a second behind. */

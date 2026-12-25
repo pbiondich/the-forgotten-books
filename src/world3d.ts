@@ -10,7 +10,7 @@ import { Mason, NOISE, brick, finish, loop, step, swatch, tiles, type Ink, type 
 import { Keep, glowUniforms, warmed, type Rooms } from './keep3d.ts';
 import { Effects } from './fx3d.ts';
 import { Arena, type SetKind } from './arena.ts';
-import { Town3D, type Plan, type TownArt } from './town3d.ts';
+import { Flurry, SKY_BODY, SKY_HEAD, SKY_U } from './weather3d.ts'; import { Town3D, type Plan, type TownArt } from './town3d.ts';
 
 export interface Figure3D { img: CanvasImageSource & { width: number; height: number }; t: number; x: number; y: number; flip?: boolean; high?: number; size?: number; front?: boolean; /** Not seen through walls. */ shy?: boolean;
   // for fights and spells: stretch, lean (as a part of the height), turn in radians about a pivot (across from the middle, up from the foot), lift along the picture
@@ -79,11 +79,13 @@ void main() {
   vec3 lit = c * (amb * 1.15);
   float g = hash2(floor(p * vec2(12., 24.)) + floor(time * 3.)); vec3 eye = normalize(cameraPosition - at), r = reflect(-sunward, normalize(vec3((swell - .5) * .5, 1., (chop - .5) * .55))); float spec = pow(max(0., dot(r, eye)), 26.);
   lit += glow * (spec * .9 * step(.45, chop) + step(.9975, g) * step(.3, d)) * (1. - rain);
+  lit += vec3(.3, .4, .62) * night * (1. - rain) * pow(max(0., dot(r, eye)), 7.) * step(.52, chop) * .34; // the moon's path over the water
   if (rain > .05) { vec2 q = floor(p * 5.); float h = hash2(q + floor(time * 2. + hash2(q) * 9.)); if (h > .93) lit += amb * .12 * rain; }
   if (d < -.45) { gl_FragColor = vec4(vec3(.1, .2, .05) * amb, 1.); return; } // land still being built
   gl_FragColor = vec4(lit, clamp(.42 + d * 1.5 + foam * .6, .0, 1.)); }`;
 const POST_V = `varying vec2 uv0; void main() { uv0 = uv; gl_Position = vec4(position.xy, 0., 1.); }`;
 const POST_F = `varying vec2 uv0; uniform sampler2D pic, deep; uniform vec2 size; uniform float near, far, focus, time, rain, night, blur; uniform vec3 haze, burst; uniform vec4 warp, wash; ${NOISE}
+${SKY_HEAD}
 float zAt(vec2 p) { float d = texture2D(deep, p).r; return near * far / (far - d * (far - near)); }
 float coc(float z) { float q = (z - focus) / focus; return q > 0. ? smoothstep(.14, .85, q) : smoothstep(.2, .5, -q) * .8; }
 void main() {
@@ -91,6 +93,7 @@ void main() {
   float z = zAt(uv0), c = coc(z); vec3 sum = texture2D(pic, uv0).rgb; float n = 1.;
   for (int i = 1; i < 22; i++) { float a = float(i) * 2.39996, r = sqrt(float(i) / 21.); vec2 q = uv0 + vec2(cos(a), sin(a)) * r * blur / size; float zq = zAt(q), k = zq < z - .6 ? coc(zq) : c; k = smoothstep(r - .25, r + .05, k * 1.05); sum += texture2D(pic, q).rgb * k; n += k; }
   vec3 col = sum / n; vec3 b = vec3(0); for (int i = 0; i < 4; i++) b += textureLod(pic, uv0 + (vec2(i & 1, i >> 1) - .5) * 20. / size, 4.).rgb; b /= 4.; col += max(vec3(0), b - .55) * (.35 + night * .6);
+  ${SKY_BODY}
   col = mix(col, haze, clamp((z - focus * 1.25) / (focus * 1.9), 0., .75));
   if (rain > .02) for (int i = 0; i < 2; i++) { float s = 1. + float(i) * .6; vec2 p = uv0 * size / size.y * 26. * s; p.x += p.y * .16; vec2 cell = vec2(floor(p.x * 2.2), 0.); float h = hash2(cell + float(i) * 17.), y = p.y * .16 + time * (2.1 + h) + h * 40.; if (hash2(vec2(cell.x, floor(y))) > .72 && fract(y) < .32 && fract(p.x * 2.2) < .16) col += (haze * .5 + .05) * rain * .5; }
   vec2 v = uv0 - .5; col *= 1. - dot(v, v) * .55; float l = dot(col, vec3(.3, .6, .1)); col = mix(vec3(l), col, 1.1); col = mix(col, wash.rgb * (l * 1.5 + .04), wash.a) + burst;
@@ -115,7 +118,7 @@ export class World3D {
   readonly canvas: HTMLCanvasElement; private outside = new T.Group(); private keep: Keep | null = null; /** The town being walked through. */ town: Town3D | null = null; private towns: Town3D[] = []; private keepLamp: [T.Texture, T.Vector2] | null = null; private indoors = false; private glow = glowUniforms(); ready = 0; fine = 1; slow = 16; private last = 0; private was = [-99, -99]; private beat = 0; private set = { key: '', at: [0, 0] as [number, number] }; lost = false;
   private gl: T.WebGLRenderer; private scene = new T.Scene(); private eye = new T.PerspectiveCamera(28, 1, 1, 90); private sun = new T.DirectionalLight(0xffffff, 3); private sky = new T.HemisphereLight(0xffffff, 0x806a50, 1); private lamps: T.PointLight[] = [];
   private chunks = new Map<string, Chunk>(); private soil: { rock: T.Texture; clay: T.Texture }; private leaves: T.MeshLambertMaterial; private wind = { value: 0 }; private gap = { value: new T.Vector3() }; private leafShade: T.MeshDepthMaterial; private arena = { value: new T.Vector4() }; private landShade: T.MeshDepthMaterial; private sea: T.Mesh; private seaU: Record<string, T.IUniform>; private glass!: T.MeshLambertMaterial;
-  private target: T.WebGLRenderTarget; private post: T.Mesh; private postU: Record<string, T.IUniform>; private flat = new T.OrthographicCamera(-1, 1, 1, -1, 0, 1); private people: { mesh: T.Mesh; ghost: T.Mesh }[] = []; private fronts = new Map<unknown, object>(); private skins = new Map<unknown, { lit: T.MeshLambertMaterial; ghost: T.MeshBasicMaterial }>(); private atlas: Stamp[] = []; private shade = 0; readonly fx = new Effects(); private sets = new Map<string, Arena>();
+  private target: T.WebGLRenderTarget; private post: T.Mesh; private postU: Record<string, T.IUniform>; private flat = new T.OrthographicCamera(-1, 1, 1, -1, 0, 1); private people: { mesh: T.Mesh; ghost: T.Mesh }[] = []; private fronts = new Map<unknown, object>(); private skins = new Map<unknown, { lit: T.MeshLambertMaterial; ghost: T.MeshBasicMaterial }>(); private atlas: Stamp[] = []; private shade = 0; readonly fx = new Effects(); private flurry = new Flurry(); private sets = new Map<string, Arena>();
 
   static make(stuff: HTMLCanvasElement): World3D | null { try { return new World3D(stuff); } catch (e) { console.warn('No 3D here:', e); return null; } }
   private constructor(stuff: HTMLCanvasElement) {
@@ -137,8 +140,9 @@ export class World3D {
     this.seaU = { shoreMap: { value: map }, land: { value: new T.Vector2(W, H) }, time: { value: 0 }, night: { value: 0 }, rain: { value: 0 }, amb: { value: new T.Vector3() }, glow: { value: new T.Vector3() }, sunward: { value: new T.Vector3() } };
     this.sea = new T.Mesh(new T.PlaneGeometry(130, 130).rotateX(-Math.PI / 2), new T.ShaderMaterial({ uniforms: this.seaU, vertexShader: SEA_V, fragmentShader: SEA_F, transparent: true, depthWrite: true })); this.sea.renderOrder = 2; this.outside.add(this.sea);
     const bed = new T.Mesh(new T.PlaneGeometry(130, 130).rotateX(-Math.PI / 2), new T.MeshBasicMaterial({ color: 0x03101c })); bed.position.y = -0.95; this.sea.add(bed);
+    this.scene.add(this.flurry.mesh);
     this.target = new T.WebGLRenderTarget(4, 4, { type: T.HalfFloatType, samples: 4, depthTexture: new T.DepthTexture(4, 4, T.UnsignedIntType), generateMipmaps: true, minFilter: T.LinearMipmapLinearFilter, magFilter: T.LinearFilter });
-    this.postU = { pic: { value: this.target.texture }, deep: { value: this.target.depthTexture }, size: { value: new T.Vector2() }, near: { value: 1 }, far: { value: 90 }, focus: { value: 20 }, time: { value: 0 }, rain: { value: 0 }, night: { value: 0 }, blur: { value: 7 }, haze: { value: new T.Vector3() }, burst: { value: new T.Vector3() }, warp: { value: new T.Vector4() }, wash: { value: new T.Vector4() } };
+    this.postU = { ...SKY_U(), pic: { value: this.target.texture }, deep: { value: this.target.depthTexture }, size: { value: new T.Vector2() }, near: { value: 1 }, far: { value: 90 }, focus: { value: 20 }, time: { value: 0 }, rain: { value: 0 }, night: { value: 0 }, blur: { value: 7 }, haze: { value: new T.Vector3() }, burst: { value: new T.Vector3() }, warp: { value: new T.Vector4() }, wash: { value: new T.Vector4() } };
     this.post = new T.Mesh(new T.PlaneGeometry(2, 2), new T.ShaderMaterial({ uniforms: this.postU, vertexShader: POST_V, fragmentShader: POST_F, depthTest: false, depthWrite: false })); this.post.frustumCulled = false;
   }
   private build() {
@@ -224,8 +228,9 @@ export class World3D {
     if (set) { this.ready = 1; set.light(L, this.sky, this.lamps, dir, time, cx, cz, mood.aura); }
     this.fx.plenty = Math.min(1, Math.max(0.35, this.fine * 1.15)); this.fx.update(Math.min(0.1, took / 1000) * (mood.pace ?? 1), e, h, this.lamps.slice(rooms ? 2 : 1));
     this.wind.value = time; this.gap.value.set(shot.x + 0.5, shot.y + 0.5, shot.clearing); this.sea.position.set(Math.round(cx), 0, Math.round(cz)); const U = this.seaU; U.time.value = time; U.night.value = n; U.rain.value = air.rain; U.amb.value.set(lin(r), lin(g), lin(b)).multiplyScalar(1 + n * 0.25); U.glow.value.set(lin(r) * 1.4, lin(g) * 1.3, lin(b) * 1.1); U.sunward.value.copy(dir);
+    this.flurry.update(rooms || set || (town && town.under > 0.5) ? null : air.snow > 0.3 ? 'snow' : town?.plan.style.drift, cx, cz, time, new T.Vector3(lin(r), lin(g), lin(b)).multiplyScalar(0.9 + n * 0.3));
     if (made || shot.moving || ++this.shade % 8 === 0) this.gl.shadowMap.needsUpdate = true;
-    this.gl.setRenderTarget(this.target); this.gl.setClearColor(rooms || set ? new T.Color(0.01, 0.02, 0.02) : new T.Color(lin(r) * 0.3, lin(g) * 0.4, lin(b) * 0.42)); this.gl.render(this.scene, e); const P = this.postU; P.size.value.set(w, h); P.focus.value = far * cam.near; P.warp.value.set(...(mood.warp ?? [0, 0, 0, 0])); P.wash.value.set(...(mood.wash ?? [0, 0, 0, 0])); P.burst.value.set(...(mood.burst ?? [0, 0, 0])); P.time.value = time; P.rain.value = air.rain; P.night.value = n; P.blur.value = h / 105; P.haze.value.set(lin(r) * 0.62, lin(g) * 0.72, lin(b) * 0.86).multiplyScalar(1 - air.rain * 0.3); if (town) P.rain.value = air.rain * (1 - town.under * 0.92); if (rooms) { P.haze.value.set(0.05, 0.045, 0.09); P.rain.value = 0; P.night.value = 0.35; P.blur.value = h / 170; } if (set) { P.haze.value.set(...set.haze); P.rain.value = 0; P.night.value = 0.5; P.blur.value = h / 130; } this.gl.setRenderTarget(null); this.gl.render(this.post, this.flat); return this.canvas;
+    this.gl.setRenderTarget(this.target); this.gl.setClearColor(rooms || set ? new T.Color(0.01, 0.02, 0.02) : new T.Color(lin(r) * 0.3, lin(g) * 0.4, lin(b) * 0.42)); this.gl.render(this.scene, e); const P = this.postU; P.size.value.set(w, h); P.focus.value = far * cam.near; P.warp.value.set(...(mood.warp ?? [0, 0, 0, 0])); P.wash.value.set(...(mood.wash ?? [0, 0, 0, 0])); P.burst.value.set(...(mood.burst ?? [0, 0, 0])); P.time.value = time; P.rain.value = air.rain; P.night.value = n; P.blur.value = h / 105; P.haze.value.set(lin(r) * 0.62, lin(g) * 0.72, lin(b) * 0.86).multiplyScalar(1 - air.rain * 0.3); { const out = rooms || set ? 0 : 1 - (town?.under ?? 0) * 0.92, st = town?.plan.style; P.open.value = out; P.fog.value = Math.max(air.fog, st?.haze ?? 0); P.snow.value = Math.max(air.snow, st?.drift === 'snow' ? 0.75 : 0); P.gold.value = clamp((r - b) * 2.4) * (1 - air.rain) * (1 - n) * (1 - air.fog * 0.5); if (air.flash > 0.01) { const f = air.flash * 0.24 * out; P.burst.value.add(new T.Vector3(f * 0.8, f * 0.88, f)); } (P.back.value as T.Matrix4).multiplyMatrices(e.matrixWorld, e.projectionMatrixInverse); if (town) P.rain.value = air.rain * out; } if (rooms) { P.haze.value.set(0.05, 0.045, 0.09); P.rain.value = 0; P.night.value = 0.35; P.blur.value = h / 170; } if (set) { P.haze.value.set(...set.haze); P.rain.value = 0; P.night.value = 0.5; P.blur.value = h / 130; } this.gl.setRenderTarget(null); this.gl.render(this.post, this.flat); return this.canvas;
   }
   /** Level ground near a spot where a fight can be staged, so nobody floats beside a cliff. Only the view moves there. */
   stage(x: number, y: number, wide: number, afloat: boolean): [number, number] {

@@ -26,7 +26,7 @@ const FX = {
   tap: 0.2, open: 0.24, close: 0.24, page: 0.22, coin: 0.26, coins: 0.34, deny: 0.16, equip: 0.4, eat: 0.4, card: 0.36, roll: 0.36, drink: 0.34,
   door: 0.55, gate: 0.6, locked: 0.4, chest: 0.5, trap: 0.6, stairs: 0.5, prize: 0.4, heal: 0.4,
   swing: 0.42, 'swing.heavy': 0.42, 'swing.thrust': 0.42, bow: 0.6, 'hit.blade': 0.85, 'hit.blunt': 0.68, 'hit.arrow': 0.74, 'hit.armor': 0.74, crit: 0.8, miss: 0.3, block: 0.44, hurt: 0.7, fall: 0.6, dust: 0.34, meet: 0.7, alarm: 0.5,
-  'missile.cast': 0.32, 'missile.hit': 0.55, 'fire.cast': 0.5, 'fire.hit': 0.8, sonic: 0.48, 'time.stop': 0.55, 'time.go': 0.4, fizzle: 0.36, ward: 0.44, curse: 0.56, vanish: 0.32, creak: 0.3, 'cry.growl': 0.4, 'cry.roar': 0.45, 'cry.hiss': 0.34, 'cry.buzz': 0.3, 'cry.shriek': 0.34, 'cry.moan': 0.4, 'cry.squelch': 0.4, 'cry.click': 0.6, 'cry.shout': 0.4, 'cry.splash': 0.5,
+  'missile.cast': 0.32, 'missile.hit': 0.55, 'fire.cast': 0.5, 'fire.hit': 0.8, sonic: 0.48, 'time.stop': 0.55, 'time.go': 0.4, fizzle: 0.36, ward: 0.44, curse: 0.56, vanish: 0.32, thunder: 0.6, 'thunder.far': 0.55, creak: 0.3, 'cry.growl': 0.4, 'cry.roar': 0.45, 'cry.hiss': 0.34, 'cry.buzz': 0.3, 'cry.shriek': 0.34, 'cry.moan': 0.4, 'cry.squelch': 0.4, 'cry.click': 0.6, 'cry.shout': 0.4, 'cry.splash': 0.5,
 } as const;
 export type Fx = keyof typeof FX;
 const STEP: Record<Ground, number> = { grass: 0.36, forest: 0.38, sand: 0.32, stone: 0.4, wood: 0.38, mud: 0.24, rock: 0.4, carpet: 0.32, water: 0.18, hoof: 0.42, wing: 0.3 };

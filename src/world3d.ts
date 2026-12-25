@@ -34,28 +34,33 @@ export interface Shot { x: number; y: number; w: number; h: number; across: numb
 const ease = (a: number, b: number, v: number) => { const t = clamp((v - a) / (b - a)); return t * t * (3 - 2 * t); };
 const FINE = 8; // ground points per tile
 
-interface Peak { x: number; z: number; r: number; h: number; c: number; s: number }
+interface Peak { x: number; z: number; r: number; h: number; /** how sharp: under 1 bulges */ k: number; c: number; s: number }
 const RANGES = new Map<number, Peak[]>() /* for the land the hero is in */, hill = (i: number, j: number) => amount(MOUNTAIN, (i + 0.5) * A, (j + 0.5) * A) > 0.99;
+/** Rock that stands before a gate is held down, so that the gate can be seen over it: how much of its height it keeps. */
+function held(a: number, b: number) { if (crowded(a, b - 1, ENTRANCES) || crowded(a, b - 2, ENTRANCES)) return 0.42; for (const e of ENTRANCES) if (a >= e.x && a < e.x + e.w && b >= e.y + e.h && b < e.y + e.h + 3) return [0.42, 0.56, 0.78][b - e.y - e.h]; return 1; }
 /** The peaks that can reach a tile. Each mountain tile has one, taller the deeper it is in the range. */
 function peaks(i: number, j: number): Peak[] {
   const key = (j + 9) * 999 + i, had = RANGES.get(key); if (had) return had; const out: Peak[] = [];
-  for (let b = j - 2; b <= j + 2; b++) for (let a = i - 2; a <= i + 2; a++) if (hill(a, b)) { let n = 0; for (let q = -2; q <= 2; q++) for (let p = -2; p <= 2; p++) if (hill(a + p, b + q)) n++; const big = clamp((n - 2) / 17), t = hash(a, b, 252) * 1.57; out.push({ x: a + 0.5 + (hash(a, b, 250) - 0.5) * 0.5, z: b + 0.5 + (hash(a, b, 251) - 0.5) * 0.5, r: 0.62 + big * 0.62 + hash(a, b, 253) * 0.22, h: (0.42 + big * 1.35) * (0.72 + hash(a, b, 254) * 0.55) * DRESS[LAND].high * (crowded(a, b - 1, ENTRANCES) || crowded(a, b - 2, ENTRANCES) ? 0.28 : 1), c: Math.cos(t), s: Math.sin(t) }); }
+  for (let b = j - 2; b <= j + 2; b++) for (let a = i - 2; a <= i + 2; a++) if (hill(a, b)) { let n = 0; for (let q = -2; q <= 2; q++) for (let p = -2; p <= 2; p++) if (hill(a + p, b + q)) n++; const big = clamp((n - 2) / 17), t = hash(a, b, 252) * 1.57; out.push({ x: a + 0.5 + (hash(a, b, 250) - 0.5) * 0.5, z: b + 0.5 + (hash(a, b, 251) - 0.5) * 0.5, r: 0.62 + big * 0.62 + hash(a, b, 253) * 0.22, h: (0.8 + big * 0.97) * (0.8 + hash(a, b, 254) * 0.47) * DRESS[LAND].high * held(a, b), k: 0.92 + big * 0.3, c: Math.cos(t), s: Math.sin(t) }); }
   RANGES.set(key, out); return out;
 }
-/** Height of the land at a spot, in tiles. */
+/** How far a mountain lifts the spot last asked about or, where none does, how near its foot is: 0 at the foot, -1 well away. The ground is painted by it. */
+let lifted = -1, summit = 0; // and how near it is to the top of its peak, 0 to 1
+/** Height of the land at a spot, in tiles. Squares you cannot walk on rise in a wall of rock that keeps to their outline, however small they are, so that they never pass for a grassy swell. */
 export function height(x: number, z: number): number {
   const f = coast(), X = x * A, Z = z * A, d = (f.get(X, Z) + (noise(X / 7, Z / 7, 50) - 0.5) * 1.1) / 16;
-  if (d <= 0) return Math.max(-0.9, d * 0.55 - 0.02);
+  lifted = -1; summit = 0; if (d <= 0) return Math.max(-0.9, d * 0.55 - 0.02);
   const south = f.get(X, Z - 6) - f.get(X, Z + 6), cliff = ease(0.7, 2.4, south); let h = PLAIN * ((1 - cliff) * ease(-0.05, 0.95, d) + cliff * ease(-0.02, 0.17, d));
   const inland = ease(0.5, 2.2, d); h += inland * (noise(x / 3.4, z / 3.4, 201) - 0.35) * 0.3;
   const near = peaks(Math.floor(x), Math.floor(z));
   if (near.length) {
-    const bend = (noise(x / 0.45, z / 0.45, 203) - 0.5) * 0.34 + (noise(x / 0.19, z / 0.19, 204) - 0.5) * 0.12; let top = 0, next = 0;
-    for (const q of near) { const dx = x - q.x, dz = z - q.z, u = Math.abs(dx * q.c + dz * q.s), v = Math.abs(dz * q.c - dx * q.s), away = Math.max(u, v, (u + v) * 0.72) / q.r + bend, up = q.h * (away < 1 ? Math.pow(1 - Math.max(0, away), 1.12) : 0); if (up > top) { next = top; top = up; } else if (up > next) next = up; }
-    h += top + next * 0.16;
+    const here = amount(MOUNTAIN, X, Z) + (noise(x / 0.3, z / 0.3, 205) - 0.5) * 0.14, on = ease(0.2, 0.5, here); lifted = Math.min(0, here / 0.2 - 1); // half is the edge of the square
+    const bend = (noise(x / 0.45, z / 0.45, 203) - 0.5) * 0.34 + (noise(x / 0.19, z / 0.19, 204) - 0.5) * 0.12; let top = 0, next = 0, tall = 1;
+    for (const q of near) { const dx = x - q.x, dz = z - q.z, u = Math.abs(dx * q.c + dz * q.s), v = Math.abs(dz * q.c - dx * q.s), away = Math.max(u, v, (u + v) * 0.72) / q.r + bend, up = q.h * (away < 1 ? Math.pow(1 - Math.max(0, away), q.k) : 0); if (up > top) { next = top; top = up; tall = q.h; } else if (up > next) next = up; }
+    if (on > 0) { const rough = 1 + (0.5 - Math.abs(noise(x / 0.34, z / 0.5, 206) - 0.5) * 2) * 0.34; lifted = on * ((held(Math.floor(x), Math.floor(z)) < 0.5 ? 0.14 : 0.2) + (top + next * 0.16) * rough); summit = on * top / tall; h += lifted; }
   }
   const bog = amount(SWAMP, X, Z); if (bog) h -= bog * 0.1;
-  for (const e of ENTRANCES) { const dx = Math.max(e.x - 0.1 - x, 0, x - e.x - e.w - 0.1), dz = Math.max(e.y - 0.1 - z, 0, z - e.y - e.h - 0.1); if (dx > 1 || dz > 1) continue; const k = 1 - ease(0, 0.8, Math.hypot(dx, dz)); h += (PLAIN + 0.02 - h) * k * (d > 0.05 ? 1 : 0); }
+  for (const e of ENTRANCES) { const dx = Math.max(e.x - 0.1 - x, 0, x - e.x - e.w - 0.1), dz = Math.max(e.y - 0.1 - z, 0, z - e.y - e.h - 0.1); if (dx > 1 || dz > 1) continue; const k = 1 - ease(0, lifted > 0 ? 0.22 : 0.8, Math.hypot(dx, dz)); h += (PLAIN + 0.02 - h) * k * (d > 0.05 ? 1 : 0); if (lifted > 0) lifted *= 1 - k; summit *= 1 - k; }
   return h;
 }
 
@@ -147,19 +152,21 @@ export class World3D {
     this.lands.forEach((q, i) => { q.built.group.visible = i === land; }); this.seaU.shoreMap.value = this.lands[land].shore; this.seaU.land.value.set(ISLE.w, ISLE.h); this.seaU.tide.value = DRESS[land].tide; this.gl.shadowMap.needsUpdate = true;
   }
   private chunk(cx: number, cy: number): Chunk {
-    const n = SPAN * FINE + 1, p = new Float32Array(n * n * 3), nor = new Float32Array(n * n * 3), uv = new Float32Array(n * n * 2), crag = new Float32Array(n * n), H = new Float32Array((n + 2) * (n + 2)), x0 = cx * SPAN, z0 = cy * SPAN; let any = false;
-    for (let j = 0; j < n + 2; j++) for (let i = 0; i < n + 2; i++) { const h = height(x0 + (i - 1) / FINE, z0 + (j - 1) / FINE); H[j * (n + 2) + i] = h; if (h > -0.5) any = true; }
+    const n = SPAN * FINE + 1, p = new Float32Array(n * n * 3), nor = new Float32Array(n * n * 3), uv = new Float32Array(n * n * 2), crag = new Float32Array(n * n * 2), H = new Float32Array((n + 2) * (n + 2)), L = new Float32Array((n + 2) * (n + 2)), M = new Float32Array((n + 2) * (n + 2)), x0 = cx * SPAN, z0 = cy * SPAN; let any = false;
+    for (let j = 0; j < n + 2; j++) for (let i = 0; i < n + 2; i++) { const h = height(x0 + (i - 1) / FINE, z0 + (j - 1) / FINE); H[j * (n + 2) + i] = h; L[j * (n + 2) + i] = lifted; M[j * (n + 2) + i] = summit; if (h > -0.5) any = true; }
     const group = new T.Group(); if (!any) return { group, used: 0, free: () => {} };
-    for (let j = 0; j < n; j++) for (let i = 0; i < n; i++) { const k = j * n + i, q = (j + 1) * (n + 2) + i + 1, x = x0 + i / FINE, z = z0 + j / FINE, nx = (H[q - 1] - H[q + 1]) * FINE * 0.5, nz = (H[q - n - 2] - H[q + n + 2]) * FINE * 0.5, l = Math.hypot(nx, 1, nz); p.set([x, H[q], z], k * 3); nor.set([nx / l, 1 / l, nz / l], k * 3); uv.set([i / (n - 1), 1 - j / (n - 1)], k * 2); crag[k] = ease(0.1, 0.6, amount(MOUNTAIN, x * A, z * A)); }
+    for (let j = 0; j < n; j++) for (let i = 0; i < n; i++) { const k = j * n + i, q = (j + 1) * (n + 2) + i + 1, x = x0 + i / FINE, z = z0 + j / FINE, nx = (H[q - 1] - H[q + 1]) * FINE * 0.5, nz = (H[q - n - 2] - H[q + n + 2]) * FINE * 0.5, l = Math.hypot(nx, 1, nz); p.set([x, H[q], z], k * 3); nor.set([nx / l, 1 / l, nz / l], k * 3); uv.set([i / (n - 1), 1 - j / (n - 1)], k * 2); crag[k * 2] = L[q]; crag[k * 2 + 1] = M[q]; }
     const idx: number[] = []; for (let j = 0; j < n - 1; j++) for (let i = 0; i < n - 1; i++) { const a = j * n + i, b = a + 1, c = a + n, d = c + 1; if (Math.abs(p[a * 3 + 1] - p[d * 3 + 1]) < Math.abs(p[b * 3 + 1] - p[c * 3 + 1])) idx.push(a, c, d, a, d, b); else idx.push(a, c, b, b, c, d); }
-    const g = new T.BufferGeometry(); g.setAttribute('position', new T.BufferAttribute(p, 3)); g.setAttribute('normal', new T.BufferAttribute(nor, 3)); g.setAttribute('uv', new T.BufferAttribute(uv, 2)); g.setAttribute('crag', new T.BufferAttribute(crag, 1)); g.setIndex(idx);
+    const g = new T.BufferGeometry(); g.setAttribute('position', new T.BufferAttribute(p, 3)); g.setAttribute('normal', new T.BufferAttribute(nor, 3)); g.setAttribute('uv', new T.BufferAttribute(uv, 2)); g.setAttribute('crag', new T.BufferAttribute(crag, 2)); g.setIndex(idx);
     const c = document.createElement('canvas'); c.width = c.height = SPAN * A; c.getContext('2d')!.putImageData(new ImageData(ground(cx, cy) as Uint8ClampedArray<ArrayBuffer>, SPAN * A, SPAN * A), 0, 0); const tex = finish(new T.CanvasTexture(c), false), mat = new T.MeshLambertMaterial({ map: tex }), { soil, woods } = this.lands[this.land];
     mat.onBeforeCompile = (q) => {
-      q.uniforms.arena = this.arena; q.uniforms.rock = { value: soil.rock }; q.uniforms.clay = { value: soil.clay }; q.uniforms.frost = { value: DRESS[this.land].frost.map((v) => new T.Vector3(...v)) }; q.uniforms.snowline = { value: DRESS[this.land].snow }; q.vertexShader = q.vertexShader.replace('#include <common>', `#include <common>\nattribute float crag; varying float vCrag; varying vec3 vAt, vUp; ${ARENA}`).replace('#include <beginnormal_vertex>', '#include <beginnormal_vertex>\nfloat level, laid = carved(position, level); objectNormal = normalize(mix(objectNormal, vec3(0., 1., 0.), level));').replace('#include <begin_vertex>', '#include <begin_vertex>\ntransformed.y = laid; vCrag = crag * (1. - level); vAt = transformed; vUp = objectNormal;');
-      q.fragmentShader = q.fragmentShader.replace('#include <common>', `#include <common>\nvarying float vCrag; varying vec3 vAt, vUp; uniform sampler2D rock, clay; uniform vec3 frost[2]; uniform float snowline; ${NOISE}`).replace('#include <map_fragment>', `#include <map_fragment>
-        { vec3 n = normalize(vUp); vec2 side = abs(n.x) > abs(n.z) ? vAt.zy : vAt.xy; vec2 w = floor(vAt.xz * 48.) / 48.; float steep = 1. - n.y + (noise2(w * 9.) - .5) * .22, wall = step(.34 - .1 * vCrag, steep) * step(.02, vAt.y);
-        vec3 r = texture2D(rock, side * .5).rgb, k = texture2D(clay, side * .5).rgb; r *= .82 + .3 * n.y; vec3 stone = mix(k, r, step(.62, min(vCrag, vAt.y * .9) + (noise2(w * 5.) - .5) * .3)); if (vCrag > .3 && vAt.y > .8 + noise2(w * 6.) * .35) wall = 1.;
-        diffuseColor.rgb = mix(diffuseColor.rgb, stone, wall); float cold = vAt.y - snowline + (n.y - .5) * .7 + (noise2(w * 7.) - .5) * .5; if (cold > 0.) diffuseColor.rgb = mix(frost[0], frost[1], step(.5, n.y + noise2(w * 14.) * .3)); }`);
+      q.uniforms.arena = this.arena; q.uniforms.rock = { value: soil.rock }; q.uniforms.clay = { value: soil.clay }; q.uniforms.frost = { value: DRESS[this.land].frost.map((v) => new T.Vector3(...v)) }; q.uniforms.snowline = { value: DRESS[this.land].snow }; q.vertexShader = q.vertexShader.replace('#include <common>', `#include <common>\nattribute vec2 crag; varying float vCrag, vTip; varying vec3 vAt, vUp; ${ARENA}`).replace('#include <beginnormal_vertex>', '#include <beginnormal_vertex>\nfloat level, laid = carved(position, level); objectNormal = normalize(mix(objectNormal, vec3(0., 1., 0.), level));').replace('#include <begin_vertex>', '#include <begin_vertex>\ntransformed.y = laid; vCrag = mix(crag.x, -1., level); vTip = crag.y * (1. - level); vAt = transformed; vUp = objectNormal;');
+      q.fragmentShader = q.fragmentShader.replace('#include <common>', `#include <common>\nvarying float vCrag, vTip; varying vec3 vAt, vUp; uniform sampler2D rock, clay; uniform vec3 frost[2]; uniform float snowline; ${NOISE}`).replace('#include <map_fragment>', `#include <map_fragment>
+        { vec3 n = normalize(vUp); vec2 side = abs(n.x) > abs(n.z) ? vAt.zy : vAt.xy; vec2 w = floor(vAt.xz * 48.) / 48.; float steep = 1. - n.y + (noise2(w * 9.) - .5) * .22, wall = max(step(.34, steep) * step(.02, vAt.y), step(.045 + (noise2(w * 7.) - .5) * .09, vCrag)), foot = smoothstep(-.9, .04, vCrag);
+        vec3 r = texture2D(rock, side * .5).rgb, k = texture2D(clay, side * .5).rgb; r *= .82 + .3 * n.y; vec3 stone = mix(k, r, step(.3, vCrag + (noise2(w * 5.) - .5) * .36)) * mix(1., .6 + .5 * smoothstep(0., .7, vCrag), step(0., vCrag));
+        vec2 face = floor(side * 40.) / 40.; float split = abs(noise2(vec2(face.x * 4.2 + noise2(face * 3.) * 1.2, face.y * 1.1)) - .5); stone *= mix(1., .5 + .5 * smoothstep(.0, .09, split) + .16 * step(.36, split), step(.1, vCrag)); // clefts running down the rock
+        diffuseColor.rgb = hash2(floor(vAt.xz * 22.)) > 1. - .1 * foot ? r * .85 : diffuseColor.rgb * (1. - .4 * foot * foot); // fallen stones and shade at the foot of the rock
+        diffuseColor.rgb = mix(diffuseColor.rgb, stone, wall); float cold = max(vAt.y - snowline + (n.y - .5) * .7, (vTip - .84) * 3.) + (noise2(w * 7.) - .5) * .5; if (cold > 0.) diffuseColor.rgb = mix(frost[0], frost[1], step(.5, n.y + noise2(w * 14.) * .3)); }`);
     }; mat.customProgramCacheKey = () => 'ground';
     const mesh = new T.Mesh(g, mat); mesh.receiveShadow = mesh.castShadow = true; mesh.customDepthMaterial = this.landShade; group.add(mesh);
     // the trees

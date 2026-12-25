@@ -13,9 +13,9 @@ interface Inks { stone: string[]; plaster: string[]; roof: string[]; lead: strin
 /** How a land looks: its rock and clay, the snow on its peaks (in shade and in light) and how high it starts, how strange its sea is, what its daylight is multiplied by, and what drifts in its air. */
 interface Dress { rock: string[]; clay: string[]; frost: [Mix, Mix]; snow: number; tide: number; light: Mix; high: number; drift?: Drift; inks: Inks }
 export const DRESS: Dress[] = [
-  { rock: ['4a4652', '5d5964', '75707a', '908a90', 'aaa4a6'], clay: ['4a3226', '5c3e2c', '73503a', '8a6446', 'a37b58'], frost: [[0.42, 0.5, 0.64], [0.7, 0.74, 0.82]], snow: 1.98, tide: 0, light: [1, 1, 1], high: 1,
+  { rock: ['4a4652', '5d5964', '75707a', '908a90', 'aaa4a6'], clay: ['4a3226', '5c3e2c', '73503a', '8a6446', 'a37b58'], frost: [[0.42, 0.5, 0.64], [0.7, 0.74, 0.82]], snow: 2.3, tide: 0, light: [1, 1, 1], high: 1,
     inks: { stone: ['6b6570', '7f7883', '969099', 'aea7ae', 'c0b9bd'], plaster: ['b39b78', 'cbb48e', 'dcc8a4', 'ead9b8'], roof: ['7a2a22', '96382b', 'b54c36', 'cc6748'], lead: ['2f4552', '3e5a69', '527686', '6b92a0'], wood: ['3e2616', '57371f', '714a2c', '87603a'], glass: [0x2b2634, 0xffa642], cloth: 0xc8322a } },
-  { rock: ['2c283c', '3f3a52', '57516a', '716a84', '8d859e'], clay: ['241f30', '342c42', '483f56', '60556c', '786b82'], frost: [[0.3, 0.27, 0.56], [0.66, 0.62, 0.88]], snow: 2.62, tide: 1, light: [0.98, 0.93, 1.07], high: 1.16, drift: 'motes',
+  { rock: ['2c283c', '3f3a52', '57516a', '716a84', '8d859e'], clay: ['241f30', '342c42', '483f56', '60556c', '786b82'], frost: [[0.3, 0.27, 0.56], [0.66, 0.62, 0.88]], snow: 2.9, tide: 1, light: [0.98, 0.93, 1.07], high: 1.16, drift: 'motes',
     inks: { stone: ['4a4660', '5d5874', '746e8a', '8d86a0', 'a49cb2'], plaster: ['8a8496', 'a49daf', 'beb7c6', 'd6d0da'], roof: ['1c3e48', '295662', '3b727c', '579298'], lead: ['362a50', '4a3a66', '624f80', '80699c'], wood: ['231a24', '35272f', '4a383c', '62504e'], glass: [0x2b2634, 0xffb45a], cloth: 0x7a4ac8 } },
 ];
 const strata = (r: string[], k: number, sx: number, sy: number): Ink => (x, y) => step(r, clamp(0.5 + (loop(x, y, 96, sx, sy, k) - 0.5) * 1.15 + (loop(x, y, 96, 5, 3, k + 1) - 0.5) * 0.7), x, y);

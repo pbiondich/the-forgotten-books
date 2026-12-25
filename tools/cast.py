@@ -77,6 +77,11 @@ def main(src):
             room = max(max(got[i].shape[:2]) for i in poses); q = {d: {i: shrink(got[i], (d - 1) / room) for i in poses} for d in (48, 96)}
             for d in q: settle(q[d], 40)
             for i in poses: k, tall = who[i]; figs.append((k, round(tall * room / got[poses[0]].shape[0], 2), q[48][i], q[96][i]))
+    # The dungeon creatures as the original drew them (tools/sheet-parts/dungeon.png, from MON0.OUT and MON1.OUT, in the tombs' colours), until they are redrawn.
+    done = {f[0] for f in figs}; old = Image.open(root + '/tools/sheet-parts/dungeon.png').convert('RGBA'); beasts = [b for n in sorted(FIGURES) if 'dungeon' in n for b in FIGURES[n][2][:4]]
+    for i, (k, tall) in enumerate(beasts):
+        if k in done: continue
+        p = old.crop((i % 8 * 64, i // 8 * 64, i % 8 * 64 + 64, i // 8 * 64 + 64)); p = p.crop(p.getbbox()); figs.append((k, round(tall * 96 / p.height, 2), np.asarray(p.resize((p.width // 2, p.height // 2), Image.NEAREST)), np.asarray(p)))
     for d, at in ((48, 2), (96, 3)):
         W = Image.new('RGBA', (d * 16, d * 16))
         for i, f in enumerate(figs): c = f[at]; W.paste(Image.fromarray(c), (i % 16 * d + (d - c.shape[1]) // 2, i // 16 * d + d - c.shape[0]))

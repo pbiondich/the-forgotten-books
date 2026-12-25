@@ -9,6 +9,7 @@ import * as Q from './story.ts';
 import { after as delveTurn, danger, enterDungeon, type Deed, type Delve } from './dungeon.ts';
 import { terms, type Ease } from './ease.ts';
 import { dreadKnown, journal, tell, type Guide, type Heard } from './rumours.ts';
+import { chestAsk } from './warn.ts';
 import { RULES, beastName, type Ahead, type Here, type PlaceRules } from './places.ts';
 
 export type Tone = 'plain' | 'good' | 'bad' | 'gold' | 'dim';
@@ -186,7 +187,7 @@ export class Game {
   get ahead(): Ahead | null {
     const s = this.s; if (!s.town || !(this.townDef?.doors || this.rules?.ahead)) return null; const x = s.x + DIRS[s.dir][0], y = s.y + DIRS[s.dir][1], t = this.cell(x, y);
     if (this.rules?.ahead) return this.rules.ahead(this, x, y, t);
-    return t >= 74 && t <= 77 ? { kind: 'chest', x: x - (t & 1), y, label: 'Open the chest', ask: { text: 'Open the chest? What is inside is yours, but every guard in the castle will come for you until you leave.', yes: 'Open it' } } : t === 89 ? { kind: 'orb', x, y, label: 'Take the Orb' } : null;
+    return t >= 74 && t <= 77 ? { kind: 'chest', x: x - (t & 1), y, label: 'Open the chest', ask: chestAsk(s, 'castle') } : t === 89 ? { kind: 'orb', x, y, label: 'Take the Orb' } : null;
   }
   /** Open or take what stands in front of you. */
   take() { const a = this.ahead; if (!a || this.busy) return; if (this.rules?.open) this.rules.open(this, a); else if (a.kind === 'orb') this.takeOrb(); else this.openChest(); }
@@ -574,7 +575,7 @@ export class Game {
     if (!dmg) { this.events.push({ e: 'missFoe', i }); this.tell(`You miss ${n}.`, 'dim'); }
     else { f.foes[i].hp -= dmg; this.events.push({ e: 'hitFoe', i, amount: dmg }); if (f.tale) f.tale.dealt += dmg; const dread = DATA.monsters.weak[f.monster] === h.weapon; this.tell(`You hit ${n} for ${dmg}${dread ? '. It dreads that weapon!' : '.'}`);
       if (dread && !dreadKnown(this.s, f.monster)) { (this.s.heard ??= []).push({ id: `dread${f.monster}`, day: h.day, from: 'A blow of your own' }); this.say(`${upper(n)} shrinks from the ${R.WEAPONS[h.weapon]}. There is nothing it dreads more!`, 'gold'); } }
-    this.foesTurn();
+    this.foesTurn(true);
   }
   /** Lines of a single blow, left out while several rounds are told as one. */
   private tell(t: string, tone: Tone = 'plain') { if (!this.brisk) this.say(t, tone); }
@@ -598,7 +599,7 @@ export class Game {
       if (spell < 2) { const d = R.boltDamage(this.r, h, spell as 0 | 1, 1) * terms(s).force; this.events.push({ e: 'spellFoe', i, spell }); if (d) { f.foes[i].hp -= d; this.events.push({ e: 'hitFoe', i, amount: d }); this.say(`Your ${R.SPELLS[spell]} strikes for ${d}!`, 'good'); } else { this.events.push({ e: 'fizzle' }); this.say('The spell fizzles.', 'dim'); } }
       else if (spell === 2) { this.events.push({ e: 'aura', spell }); f.foes.forEach((q, k) => { if (q.hp > 0) this.events.push({ e: 'hitFoe', i: k, amount: q.hp }); q.hp = 0; }); this.say('The monsters dissolve.', 'good'); }
       else { const t = R.timeSap(this.r); if (t.backfire) { this.events.push({ e: 'backfire' }); this.say('The Time Sap backfires! You are frozen.', 'bad'); for (let k = 0; k < t.turns && s.fight; k++) this.foesTurn(); return; } f.frozen = t.turns; this.events.push({ e: 'aura', spell }); this.say('Your Time Sap freezes the monsters!', 'good'); }
-      this.foesTurn(); return;
+      this.foesTurn(spell < 2); return;
     }
     const t = s.town!;
     if (this.rules?.hush?.(this, spell)) return; const tomb = this.townDef!.kind === 'tomb'; if (spell === 2) { this.say('Sonic Whine does nothing here.', 'dim'); return; }
@@ -609,7 +610,9 @@ export class Game {
     const d = R.boltDamage(this.r, h, spell as 0 | 1, aim.d) * terms(s).force; if (d) this.wound(aim.p, d); else this.say('The spell fizzles.', 'dim');
     this.townTurn();
   }
-  private foesTurn() {
+  /** The foes' go. `traded`: you have just struck at them. On the Gentler setting blows count double, yours and theirs, so that a fight is over in half
+   *  the time for the same harm. That is fair only while both sides give them, so one you take while running, mending or changing weapon counts once. */
+  private foesTurn(traded = false) {
     const s = this.s, f = s.fight!, h = s.hero, alive = f.foes.filter((q) => q.hp > 0).length;
     if (!alive) {
       const g = R.killGold(this.r, f.monster, f.foes.length); this.earn(g); h.wins += f.foes.length; s.fight = null; this.events.push({ e: 'win', gold: g });
@@ -620,7 +623,7 @@ export class Game {
     if (f.frozen > 0) { f.frozen--; if (!f.frozen) this.say('The monsters can move again.', 'dim'); return; }
     this.tire(1); if (s.over) return;
     for (const [i, q] of f.foes.entries()) {
-      if (q.hp <= 0) continue; const d = (f.boss?.might ? R.beastAttack(this.r, h, f.boss.might) : R.monsterAttack(this.r, f.monster, h)) * terms(s).force;
+      if (q.hp <= 0) continue; const d = (f.boss?.might ? R.beastAttack(this.r, h, f.boss.might) : R.monsterAttack(this.r, f.monster, h)) * (traded ? terms(s).force : 1);
       if (d) { this.hurt(d, i); if (f.tale) f.tale.taken += d; this.tell(`${upper(foeName(f))} hits you for ${d}.`, 'bad'); if (this.checkDeath()) return; } else this.events.push({ e: 'foeMiss', by: i });
     }
   }

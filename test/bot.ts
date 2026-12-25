@@ -11,13 +11,13 @@ import { terms } from '../src/ease.ts';
 const DIRS = [[0, -1], [1, 0], [0, 1], [-1, 0]];
 type Spot = [number, number];
 /** Rough seconds a person takes over each kind of action, for judging pace. */
-export const COST = { step: 0.14, blow: 0.6, shop: 3, scene: 8, delve: 0.35, think: 5, dice: 7 };
+export const COST = { step: 0.14, blow: 0.6, shop: 3, scene: 8, delve: 0.35, think: 5, dice: 3 }; // dice: a roll once the bet stands, timed on the page
 export interface Mark { what: string; secs: number; day: number; hp: number; gold: number; rank: number; deaths: number }
 
 const q0 = (s: Game['s']) => s.quest.stage > 0;
 export class Bot {
   secs = 0; ticks = 0; deaths = 0; marks: Mark[] = []; notes: string[] = []; stuck = 0; done = ''; errand: { id: number; why: string } | null = null; tally: Record<string, number> = {}; by: Record<string, number> = {};
-  private lastKey = ''; private seen = new Set<string>(); private shut = new Set<string>(); private bought = 0; private prayed: unknown = null;
+  private lastKey = ''; private seen = new Set<string>(); private shut = new Set<string>(); private bought = 0; private prayed: unknown = null; private rolling: unknown = null;
   g: Game; until: (g: Game) => boolean;
   constructor(g: Game, until: (g: Game) => boolean = () => false) { this.g = g; this.until = until; }
   private spend(kind: keyof typeof COST) { this.secs += COST[kind]; this.tally[kind] = (this.tally[kind] ?? 0) + 1; const s = this.g.s, at = s.fight ? 'fights' : s.delve ? 'dungeon' : s.town ? (this.g.townDef?.kind ?? 'town') : 'road'; this.by[at] = (this.by[at] ?? 0) + COST[kind]; }
@@ -71,9 +71,16 @@ export class Bot {
     for (const q of this.shops(id)) { if (!q.stock) continue;
       if (q.type === 3 && h.weapon > 2) q.stock.forEach((r, i) => { if (r <= h.rank && i > h.armor && R.armorPrice(i, mod) <= spare && (!best || best.type !== 3 || i > best.slot)) best = { type: 3, slot: i, price: R.armorPrice(i, mod) }; });
       if (q.type === 2 && best?.type !== 3) q.stock.forEach((r, i) => { if (r <= h.rank && Math.trunc(i / 3) > Math.trunc(h.weapon / 3) && R.weaponPrice(i, mod) <= spare && (!best || i > best.slot)) best = { type: 2, slot: i, price: R.weaponPrice(i, mod) }; });
+      if (q.type === 1 && !best) for (const i of [1, 2]) if (q.stock[i] <= h.rank && h.spells[i] < this.magic(i) && R.spellPrice(i, mod) + 75 <= spare) best = { type: 1, slot: i, price: R.spellPrice(i, mod) };
       if (q.type === 4 && !h.rope && h.rank >= 3 && q.stock[0] <= h.rank && spare > R.goodsPrice(0, mod)) best = { type: 4, slot: 0, price: 60 }; // the Realm needs it
     }
     return best;
+  }
+  /** How many of a spell to carry. Magic is the original's answer to the castle's chests and the tombs ("Time Sap the guards."), and the game says so at both:
+   *  with 400 hit points and ten Fireballs the first chest kills one hero in five instead of all of them, and the tomb hardly any instead of half. */
+  private magic(spell: number): number {
+    const s = this.g.s, q = s.quest, has = (i: number) => Q.holds(q, i); if (spell === 2) return q.stage >= 3 && q.stage < 7 && s.hero.gold > 700 ? 3 : 0; // Sonic Whines, for the packs of four in the Realm
+    return s.land || q.stage < 1 || q.stage > 2 || has(Q.ORB) ? 0 : q.stage === 1 && !has(Q.EMERALD) ? 12 : 8;
   }
   /** The last road costs some 5,700 hit points on the original's numbers, and the demons in the way as much again, so go to it with 14,000. */
   private last() { const s = this.g.s; return s.hero.rank >= 4 && s.quest.stage >= 7; }
@@ -82,7 +89,7 @@ export class Bot {
   private deep() { const q = this.g.s.quest; return this.goal() === W.TWILIGHT && this.g.s.land === 1 && Q.holds(q, Q.ONYX) && Q.holds(q, Q.FLAME) && !Q.holds(q, Q.BLACK); }
   private plan(): { id: number; why: string } {
     const g = this.g, s = g.s, h = s.hero, q = s.quest, cap = this.cap(), has = (t: number) => (id: number) => this.shops(id).some((a) => a.type === t), siege = q.clock > 0 && q.clock < Q.LOST;
-    if (!siege) { const t = h.food > 45 && h.hp > 60 ? this.nearest((id) => !!this.wants(id)) : null; const far = h.weapon < 3 ? 170 : [26, 27].includes(this.goal()) && (!h.rope || h.gold > 1200) ? 400 : 90; if (t && t.n < far && t.n * 0.45 < h.food) return { id: t.id, why: 'gear' }; } // as poor as in 1988, a weapon comes before a full belly
+    if (!siege) { const t = h.food > 45 && h.hp > 60 ? this.nearest((id) => !!this.wants(id)) : null; const far = h.weapon < 3 || h.spells[1] < this.magic(1) ? 170 : [26, 27].includes(this.goal()) && (!h.rope || h.gold > 1200) ? 400 : 90; if (t && t.n < far && t.n * 0.45 < h.food) return { id: t.id, why: 'gear' }; } // as poor as in 1988, a weapon comes before a full belly
     if (!siege && h.gold >= 15 && h.gold < (h.weapon < 3 ? 250 : this.last() && h.hp < cap * 0.9 ? cap * 0.97 - h.hp : 600)) { const t = this.nearest(wheel); if (t && t.n * 0.45 < h.food + h.hp / 20) return { id: t.id, why: 'casino' }; } // Wizard's Squares pays the player: how money was made in 1988
     if (h.food < (this.deep() ? 450 : 45) && h.gold > (this.deep() ? 150 : 10)) { const t = this.nearest(has(6)); if (t) return { id: t.id, why: 'food' }; }
     if (!siege && [26, 27, 28, W.RIVERCREST, W.TWILIGHT].includes(this.goal()) && h.hp < cap * (this.last() ? 0.85 : 0.7) && h.gold > 60) { const t = this.nearest(has(18)); if (t) return { id: t.id, why: 'healer' }; } // go below in good health
@@ -180,19 +187,20 @@ export class Bot {
     const g = this.g, s = g.s, h = s.hero, id = s.town!.id, kind = g.townDef!.kind;
     if (this.mend(0.4)) return;
     if (kind === 'conclave' && g.here?.title === 'Inside the circle') return this.conclave(); // nothing else matters now
-    if (s.town!.hostile || kind === 'tomb') { const t = g.targets()[0]; if (t && (t.p.kind === 'guard' || t.p.kind === 'beast' || (t.p.cast === 'mantor' && kind !== 'conclave')) && !(kind === 'conclave' && t.p.cast === 'mantor')) { this.spend('blow'); const far = g.targets(6)[0]; if (h.spells[1] && h.hp < 150) g.cast(1); else g.townStrike(t.p); void far; return; } }
+    if (kind === 'tomb' && h.spells[1] && g.targets(4).some((t) => t.p.kind === 'beast')) { this.spend('blow'); g.cast(1); return; }
+    if (s.town!.hostile || kind === 'tomb') { const t = g.targets()[0]; if (t && (t.p.kind === 'guard' || t.p.kind === 'beast' || (t.p.cast === 'mantor' && kind !== 'conclave')) && !(kind === 'conclave' && t.p.cast === 'mantor')) { this.spend('blow'); const far = g.targets(6)[0]; if (h.spells[1]) g.cast(1); else g.townStrike(t.p); void far; return; } }
     if (kind === 'castle') return this.castle(); if (kind === 'cathedral') return this.church(id); if (kind === 'tomb') return this.tomb(id); if (kind === 'fortress') return this.fortress(); if (kind === 'conclave') return this.conclave();
     const mantor = s.town!.people.find((p) => p.cast === 'mantor'); if (mantor) { if (!this.goTo(mantor.x, mantor.y)) { this.stuck += 2; g.wait(); } return; }
     if (s.town!.hostile || !this.shops(id).length) { this.errand = null; return this.leave(); }
     const cap = this.cap(), todo: [number, () => void][] = []; // shop type, and what to do at its counter
     const w = this.wants(id); if (h.food < (this.deep() ? 450 : h.gold > 150 ? 200 : 60) && h.gold > 10) todo.push([6, () => g.buyFood(Math.ceil(Math.min(((this.deep() ? 500 : 250) - h.food) / R.foodPerGold(h), h.gold * (h.gold > 90 ? 0.6 : 0.8))))]); if (h.hp < (this.last() ? cap * 0.97 : Math.max(100, cap * (h.gold > 200 ? 0.8 : 0.4))) && h.gold > 40 && this.shops(id).some((q) => q.type === 18)) todo.push([18, () => g.buyHealing(Math.ceil(Math.min(cap * (h.gold > 200 ? 1 : 0.6) - h.hp, h.gold - 20)))]);
-    if (w) todo.unshift([w.type, () => { g.buy(w.slot); this.note(`bought ${w.type === 3 ? R.ARMORS[w.slot] : w.type === 2 ? R.WEAPONS[w.slot] : 'rope'}`); }]);
+    if (w) todo.unshift([w.type, () => { g.buy(w.slot); if (w.type !== 1) this.note(`bought ${w.type === 3 ? R.ARMORS[w.slot] : w.type === 2 ? R.WEAPONS[w.slot] : 'rope'}`); else if (h.spells[w.slot] === this.magic(w.slot)) this.note(`has ${h.spells[w.slot]} ${R.SPELLS[w.slot]}s`); }]);
     if (this.errand?.why === 'casino' && this.errand.id === id && h.gold >= 10 && h.gold < (this.last() ? cap + 2000 : 2500)) { todo.length = 0; this.bought = 0; todo.push([11, () => { this.spend('dice'); const bet = Math.min(R.MAX_BET, Math.max(5, Math.trunc(h.gold / 6))); g.settle(bet, R.squaresPay(3, R.rollBall(g.r).at(-1)!)); }]); }
     const e = this.errand; if (e && (e.why === 'crossing' || e.why === 'travel') && e.id === id) { const q = this.shops(id).find((a) => a.type === 4); if (q) { const mod = W.TOWNS[id].mod; if (e.why === 'travel' && !h.rope && q.stock![0] <= h.rank) todo.unshift([4, () => g.buy(0)]); else if (q.stock![5] <= h.rank && h.gold >= R.goodsPrice(5, mod)) todo.unshift([4, () => { g.buy(5); this.errand = null; this.note('bought an eagle'); }]); else if (q.stock![4] <= h.rank && h.gold >= R.goodsPrice(4, mod)) todo.unshift([4, () => { g.buy(4); this.errand = null; this.note('bought a boat'); }]); } }
     const key = `${id}:${h.day >> 2}`; if (this.bought > 20) { todo.length = 0; } void key;
     if (!todo.length) { this.bought = 0; if (this.errand?.id === id) this.errand = null; return this.leave(); }
     const [type, act] = todo[0], q = this.shops(id).find((a) => a.type === type)!;
-    if (g.shop && g.townDef!.shops.indexOf(g.shop) === W.TOWNS[id].shops.indexOf(q)) { this.spend('shop'); this.bought++; const had = JSON.stringify(h); act(); if (JSON.stringify(h) === had) { this.bought = 99; this.errand = null; } return; }
+    if (g.shop && g.townDef!.shops.indexOf(g.shop) === W.TOWNS[id].shops.indexOf(q)) { if (type !== 11 || this.rolling !== s.town) this.spend('shop'); this.rolling = type === 11 ? s.town : null; /* the bet stays for the next roll, so only the first is a visit to a counter */ this.bought++; const had = JSON.stringify(h); act(); if (JSON.stringify(h) === had) { this.bought = 99; this.errand = null; } return; }
     let best: Spot | null = null, n = 1e9; const m = g.townDef!.map; for (let y = q.y1; y <= q.y2; y++) for (let x = q.x1; x <= q.x2; x++) if (g.townOpen(x, y)) { const p = W.findPath(m.w, m.h, s.x, s.y, x, y, (a, b) => g.open(a, b)); if (p && p.length < n) { n = p.length; best = [x, y]; } }
     if (!best || !this.goTo(...best)) { this.stuck += 2; g.wait(); }
   }
@@ -208,6 +216,7 @@ export class Bot {
     const ready = Q.vision(structuredClone(s.hero), structuredClone(q)).rose;
     if (ready) { if (g.room === 'visions') { g.vision(); return; } return go(39, 33); }
     const need = (q.stage === 1 && !has(Q.EMERALD) && !has(Q.WAND)) || (q.stage === 2 && !has(Q.COPPER) && has(Q.BRASS) && !has(Q.ORB));
+    if (need && s.hero.spells[1] < this.magic(1) * 0.6 && s.hero.gold > 900 && this.nearest((id) => this.wants(id)?.type === 1)) { this.errand = null; return this.leave(); } // the chest asks for Fireballs: fetch some first
     if (need) { const m = g.townDef!.map; let best: Spot | null = null, n = 1e9; if (s.hero.hp < 0.5 * Math.min(900, R.hpCap(s.hero.rank)) && s.hero.gold > 100) { this.errand = null; return this.leave(); } for (let i = 0; i < m.cells.length; i++) if (g.cell(i % m.w, (i / m.w) | 0) === 74) { const x = i % m.w, y = (i / m.w) | 0, p = W.findPath(m.w, m.h, s.x, s.y, x, y, (a, b) => g.open(a, b), 1e6); if (p && p.length < n) { n = p.length; best = [x, y]; } } if (best) { this.openAt(...(best as Spot)); return; } this.stuck += 2; }
     if (q.stage === 2 && has(Q.BRASS) && has(Q.COPPER) && !has(Q.ORB)) { if (g.ahead?.kind === 'orb') { g.take(); return; } return go(3, 29); }
     this.errand = null; this.leave();
@@ -217,6 +226,7 @@ export class Bot {
     const holy = ({ 13: [10, 18], 14: [5, 5], 15: [17, 5], 25: [14, 19] } as Record<number, Spot>)[id], relic = ({ 14: Q.CHALICE, 15: Q.HORN, 25: Q.GOBLET } as Record<number, number>)[id];
     if (has(Q.AMULET) && this.prayed !== s.town) { const w = g.here, buy = w?.who === 'holyone' ? w.choices.filter((c) => c.go && !c.off).at(-1) : null; if ((relic !== undefined && has(relic)) || (h.gold > 350 && q.bread < 6 && !(w?.who === 'holyone' && !buy))) { if (buy) { this.spend('shop'); buy.go!(g); return; } if (w?.who !== 'holyone' && this.goTo(...holy)) return; } if (w?.who === 'holyone' || h.gold > 350) this.prayed = s.town; }
     const down = id === W.RIVERCREST ? this.river() !== null : id === W.TWILIGHT ? (q.stage === 4 && !q.been.includes(30) && has(Q.ONYX)) || (has(Q.ONYX) && has(Q.FLAME) && !has(Q.BLACK) && q.stage < 7) : false;
+    if (down && h.hp < 0.4 * Math.min(900, R.hpCap(h.rank)) && h.gold > 60) { this.errand = null; return this.leave(); } // up from the tomb wounded: out to a healer, not up and down the stairs until the food is gone
     if (down) { /* `plan` has been to a healer first, if there was the money */ const [x, y] = id === W.RIVERCREST ? [18, 3] : [8, 20]; if (!this.goTo(x, y)) { this.stuck += 2; g.wait(); } return; }
     this.errand = null; this.leave();
   }

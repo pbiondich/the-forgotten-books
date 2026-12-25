@@ -2,6 +2,7 @@
 import * as Q from './story.ts';
 import { terms } from './ease.ts';
 import { WORDS } from './words.ts';
+import { chestAsk } from './warn.ts';
 import { tileAt } from './world.ts';
 import type { Game } from './game.ts';
 import type { Here, PlaceRules } from './places.ts';
@@ -26,7 +27,7 @@ export const fortress: PlaceRules = {
   },
   ahead(g, x, y, t) {
     if (t === 60) return { kind: 'flame', x, y, label: 'Take the Eternal Flame' };
-    return t >= 74 && t <= 77 ? { kind: 'chest', x: x - (t & 1), y, label: 'Open the chest', ask: { text: 'Open the chest? What is inside is yours, but every guard in the fortress will come for you.', yes: 'Open it' } } : null;
+    return t >= 74 && t <= 77 ? { kind: 'chest', x: x - (t & 1), y, label: 'Open the chest', ask: chestAsk(g.s, 'fortress') } : null;
   },
   open(g, a) {
     const q = g.s.quest; if (a.kind === 'flame') { Q.gives(q, Q.FLAME); g.events.push({ e: 'prize' }); g.say('You take the Eternal Flame. It does not burn you.', 'gold'); g.townTurn(); return; }

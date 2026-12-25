@@ -6,6 +6,7 @@ import * as R from './rules.ts';
 import { DUNGEON } from './dungeon-data.ts';
 import type { Game } from './game.ts';
 import { terms } from './ease.ts';
+import { tombRisk } from './warn.ts';
 import { RIVER_TOMB, TWILIGHT_TOMB } from './world.ts';
 
 export const SPIKES = 1, BEAR = 2, ROCKS = 3, HOLE = 7, PIT = 8, UP = 9, DOWN = 10, CHEST = 11, COFFIN = 12, URN = 13, GAP = 14, ROCK = 15;
@@ -47,7 +48,8 @@ const DEPTH: Record<number, number> = { [RIVER_TOMB]: 246, [TWILIGHT_TOMB]: 881 
  *  far end of Twilight Tomb is a walk of 881 steps, with nothing on sale. */
 export function danger(g: Game, id: number): string | null {
   const s = g.s, h = s.hero, toll = terms(s).toll, walk = DEPTH[id] && Math.ceil((DEPTH[id] * 2 * terms(s).pace) / 200) * 10; // there and back; 20 points of travel eat one food
-  if (walk && h.food < walk) return `You carry ${h.food} food. The way to the far end of this tomb and back eats about ${walk}, and nobody sells any down there. A coffin may hold some.`;
+  const hunger = walk && h.food < walk ? `You carry ${h.food} food. The way to the far end of this tomb and back eats about ${walk}, and nobody sells any down there. A coffin may hold some.` : '', risk = id === RIVER_TOMB ? tombRisk(s) : null;
+  if (hunger || risk) return [hunger, risk].filter(Boolean).join(' ');
   if (id === 26 && !h.rope) return 'You have no Rope & Hooks. Most ways back up are holes in the ceiling, so once you had dropped down a level or two you would never climb out.';
   if (id === 27 && s.quest.has.includes(BLACK) && h.rank > 3 && h.hp < toll) return `Mantor will burn you at every step of the last road. Carry ${toll.toLocaleString('en')} hit points or more: you have ${h.hp.toLocaleString('en')}. Any healer sells them, and a Knight has no limit.`;
   return null;
@@ -182,7 +184,7 @@ function monsters(g: Game) {
   const s = g.s, d = s.delve!, h = s.hero; if (d.frozen > 0) { d.frozen--; if (!d.frozen) g.say('The monsters can move again.', 'dim'); return; }
   for (let i = 3; i >= 0; i--) { // the one you face strikes last
     const w = (d.dir + 4 - i) & 3, m = mobAt(d, d.x + WAYS[w][0], d.y + WAYS[w][1]); if (!m || (terms(s).soft && wallAt(d, d.x, d.y, w) === 1)) continue; /* the original lets them hit you through solid walls */ const n = look(d, m), side = (w - d.dir + 4) & 3, from = ['', ' from the right', ' from behind', ' from the left'][side];
-    if (R.rnd(g.r) < Math.trunc(DUNGEON.skill[n] / h.agility)) { let dmg = Math.trunc(DUNGEON.strength[n] / (2 + (g.r() & 1))); if (g.r() & 1) dmg *= 2; dmg = Math.max(1, Math.trunc(dmg / ((h.armor + 2) * h.stamina))) * terms(s).force; tell(g, 'lunge', { id: m.id }); g.say(`${the(DUNGEON.names[n])} hits you${from} for ${dmg}.`, 'bad'); g.hurt(dmg); if (g.checkDeath()) return; }
+    if (R.rnd(g.r) < Math.trunc(DUNGEON.skill[n] / h.agility)) { let dmg = Math.trunc(DUNGEON.strength[n] / (2 + (g.r() & 1))); if (g.r() & 1) dmg *= 2; dmg = Math.max(1, Math.trunc(dmg / ((h.armor + 2) * h.stamina))); tell(g, 'lunge', { id: m.id }); g.say(`${the(DUNGEON.names[n])} hits you${from} for ${dmg}.`, 'bad'); g.hurt(dmg); if (g.checkDeath()) return; }
     else { tell(g, 'lunge', { id: m.id }); if (side) g.say(`${the(DUNGEON.names[n])} attacks${from} and misses.`, 'dim'); g.events.push({ e: 'foeMiss' }); }
   }
   const can = (x: number, y: number) => cellAt(d, x, y) !== ROCK && !mobAt(d, x, y) && !(x === d.x && y === d.y);

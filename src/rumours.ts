@@ -13,15 +13,15 @@ export type Guide = 'mesron' | 'journal' | 'guide';
 /** A game saved before there was a choice keeps the full guidance it had. */
 export const guideOf = (s: State): Guide => s.guide ?? 'guide';
 
-export interface Rumour { text: string; /** the original's own words */ old?: true; /** a place it puts on the map */ place?: number; /** the creature whose dread it gives away */ dread?: number }
+export interface Rumour { text: string; /** the original's own words */ old?: true; /** rumours told in the same breath */ also?: string[]; /** a place it puts on the map */ place?: number; /** the creature whose dread it gives away */ dread?: number }
 export interface Heard { id: string; day: number; from: string }
 /** What the story needs someone to tell you. */
 export type Topic = 'wand' | 'emerald' | 'moral' | 'copper' | 'realm' | 'agate' | 'twilight' | 'onyx' | 'flame' | 'black' | 'despair';
 const TOLD: Record<Topic, Rumour> = {
   wand: { text: 'The Wand of Power lies in the tomb under Rivercrest Cathedral, in the northwest of Landor. Look in the south of the tomb.', place: RIVERCREST },
-  emerald: { text: 'An emerald key opens the gate before the Wand. It is in one of the five finest chests in Redstone Castle.', place: CASTLE },
+  emerald: { text: 'An emerald key opens the gate before the Wand. It is in one of the five finest chests in Redstone Castle.', place: CASTLE, also: ['old6', 'old20'] },
   moral: { text: 'Morle the Magician knows what Mesron needs next. He lives in the tomb under Rivercrest Cathedral. Carry 200 gold for the blind priest on the way.', place: RIVERCREST },
-  copper: { text: 'A copper key opens the room of the Orb. It is in one of the five finest chests in Redstone Castle.', place: CASTLE },
+  copper: { text: 'A copper key opens the room of the Orb. It is in one of the five finest chests in Redstone Castle.', place: CASTLE, also: ['old6', 'old20'] },
   realm: { text: 'Show the Orb to Morle, under Rivercrest Cathedral, and he can send you to the Realm. A boat or an eagle will also carry you over the edge of the map.', place: RIVERCREST },
   agate: { text: 'There is a dungeon in the east of the Realm. The Agate Key is on its sixth level, and it opens the way to King Kelfar.', place: 26 },
   twilight: { text: 'Mantor\'s secret is in the tomb under Twilight Cathedral, in the northwest of the Realm. Only the Onyx Key opens the way down.', place: TWILIGHT },
@@ -59,11 +59,22 @@ export function wanting(s: State): Topic[] {
     : q.stage === 3 && !has(Q.OPAL) && !has(Q.AGATE) ? ['realm', 'agate'] : q.stage === 4 && !q.been.includes(TWILIGHT_TOMB) ? ['twilight', 'onyx', 'flame'] : q.stage === 6 && !has(Q.BLACK) ? ['black', 'twilight', 'onyx', 'flame'] : q.stage >= 7 ? ['despair'] : [];
   return all.filter((t) => !knows(s, t));
 }
+/** The original's rumours that would help the hero now, and that nobody has told yet. INVENTED: these are told before the rest. The original draws any of its
+ *  24 at random, so its best advice, "Learn what to fight and what to flee." or "Put money in the bank, in case of death.", may come when it is too late. */
+export function timely(s: State): string[] {
+  const q = s.quest, h = s.hero, has = (i: number) => Q.holds(q, i), out: number[] = []; if (!s.heard?.length) return ['old5'];
+  if (h.gold > 400) out.push(6); if (q.stage >= 2 && !h.rope) out.push(8); // the bank; more than one way over the mountains
+  if ((q.stage === 1 && !has(Q.WAND) && !has(Q.EMERALD)) || (q.stage === 2 && has(Q.BRASS) && !has(Q.COPPER) && !has(Q.ORB))) out.push(15, 20); // keys in the castle's chests; Time Sap the guards
+  if ((q.stage === 1 && has(Q.EMERALD)) || (q.stage === 2 && !has(Q.BRASS) && !has(Q.ORB)) || (q.stage === 6 && !has(Q.BLACK))) out.push(14, 17); // tombs, and their coffins
+  if (q.stage >= 7) out.push(18); // the Bread of Life
+  return out.map((i) => `old${i}`).filter((id) => !heard(s, id));
+}
 /** Someone tells the hero something. It is one of the things the story needs at least every other time, so nobody can be left without. Barkeepers know their monsters. */
 export function tell(s: State, r: R.Rand, from: string): Rumour & { fresh: boolean } {
   const want = wanting(s)[0], fresh = Object.keys(RUMOURS).filter((id) => !(id in TOLD) && !heard(s, id)); let id: string;
-  if (want && (s.idle || r() & 1 || !fresh.length)) { id = want; s.idle = 0; } else { if (want) s.idle = 1; const dreads = from.startsWith('The tavern') && r() & 1 ? fresh.filter((f) => f.startsWith('dread')) : [], from_ = dreads.length ? dreads : fresh.length ? fresh : DATA.hints.map((_, i) => `old${i}`); id = from_[r() % from_.length]; }
-  const isNew = !heard(s, id); if (isNew) (s.heard ??= []).push({ id, day: s.hero.day, from }); return { ...RUMOURS[id], fresh: isNew };
+  if (want && (s.idle || r() & 1 || !fresh.length)) { id = want; s.idle = 0; } else { if (want) s.idle = 1; const now = timely(s), dreads = from.startsWith('The tavern') && r() & 1 ? fresh.filter((f) => f.startsWith('dread')) : [], from_ = dreads.length ? dreads : now.length ? now : fresh.length ? fresh : DATA.hints.map((_, i) => `old${i}`); id = from_[r() % from_.length]; }
+  const isNew = !heard(s, id), more = (RUMOURS[id].also ?? []).filter((a) => !heard(s, a)); for (const a of isNew ? [id, ...more] : more) (s.heard ??= []).push({ id: a, day: s.hero.day, from });
+  return { ...RUMOURS[id], text: [RUMOURS[id].text, ...more.map((a) => RUMOURS[a].text)].join(' '), fresh: isNew };
 }
 
 // ---- the journal ---------------------------------------------------------------------------------------------
@@ -80,7 +91,7 @@ export function journal(s: State, toll?: number): Q.Goal {
   const k = (t: Topic) => knows(s, t), has = (i: number) => Q.holds(q, i), ask = (title: string, text: string): Q.Goal => ({ title, text: `${text} ${ASK}`, at: null, land }), go = (id: number, title: string, text: string): Q.Goal => ({ title, text, ...Q.spot(id) });
   if (q.stage === 1 && !has(Q.WAND)) {
     if (k('wand')) return k('emerald') ? full : go(RIVERCREST, 'Find the Wand of Power', q.been.includes(RIVER_TOMB) ? 'It lies in the tomb under Rivercrest Cathedral, behind a gate of green stone. Someone must know what became of the key.' : 'It lies in the tomb under Rivercrest Cathedral, in the northwest of Landor.');
-    if (k('emerald') && !has(Q.EMERALD)) return go(CASTLE, 'Find the Emerald Key', 'It opens the gate before the Wand of Power, and it is in one of the five finest chests in Redstone Castle. Opening any chest there brings the guards.');
+    if (k('emerald') && !has(Q.EMERALD)) return go(CASTLE, 'Find the Emerald Key', 'It opens the gate before the Wand of Power, and it is in one of the five finest chests in Redstone Castle. Opening any chest there brings the guards: bank your gold first, and take Fireballs.');
     return ask('Find the Wand of Power', `Mesron needs it soon, or the Hall of Visions will fall silent. ${has(Q.EMERALD) ? 'You have an Emerald Key, but nobody' : 'Nobody'} has told you where the Wand is.`);
   }
   if (q.stage === 2 && !has(Q.ORB)) {

@@ -186,7 +186,7 @@ function tomb(id: number): PlaceRules {
       for (const p of [...t.people]) {
         if (p.beast === undefined) continue; const dx = s.x - p.x, dy = s.y - p.y;
         if (Math.max(Math.abs(dx), Math.abs(dy)) === 1 && trail.has(key(p.x, p.y)) && trail.get(key(p.x, p.y))! <= 3) {
-          p.still = false; const d = R.beastAttack(g.r, h, TOMB_CREATURES[p.beast][1]) * terms(s).force;
+          p.still = false; const d = R.beastAttack(g.r, h, TOMB_CREATURES[p.beast][1]);
           if (d) { g.hurt(d); g.say(`The ${beastName(p)} hits you for ${d}.`, 'bad'); if (g.checkDeath()) return true; } else g.events.push({ e: 'foeMiss' });
         } else if (!p.still && (g.r() & 7) !== 0) {
           const at = trail.get(key(p.x, p.y)); if (at === undefined) continue;

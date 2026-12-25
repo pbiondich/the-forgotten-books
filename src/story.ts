@@ -89,8 +89,8 @@ export function goal(q: Quest, land = 0, toll = 14000): Goal {
   if (q.stage === 0) return to('Speak with Mesron', 'From Questron the wizard can reach you only in the Hall of Visions at Redstone Castle, in the far southwest of Landor. You carry the Gold Key to its door.', HOME);
   if (q.stage === 1) {
     if (holds(q, WAND)) return tell('Take the Wand to Mesron');
-    if (holds(q, EMERALD)) return to('Find the Wand of Power', 'It lies in the Inner Sanctum of the tomb under Rivercrest Cathedral, in the northwest. The Emerald Key opens the sanctum\'s gate.', RIVER);
-    return to('Find the Emerald Key', 'The Wand of Power lies in the tomb under Rivercrest Cathedral, behind a gate that only the Emerald Key opens. The key is in one of the five finest chests in Redstone Castle, and opening any chest there brings the guards.', HOME);
+    if (holds(q, EMERALD)) return to('Find the Wand of Power', 'It lies in the Inner Sanctum of the tomb under Rivercrest Cathedral, in the northwest. The Emerald Key opens the sanctum\'s gate. What lives there hits hard, so take magic with you.', RIVER);
+    return to('Find the Emerald Key', 'The Wand of Power lies in the tomb under Rivercrest Cathedral, behind a gate that only the Emerald Key opens. The key is in one of the five finest chests in Redstone Castle, and opening any chest there brings the guards. Bank your gold first, and take Fireballs.', HOME);
   }
   if (q.stage === 2) {
     if (holds(q, ORB)) return tell('Show Mesron the Orb');

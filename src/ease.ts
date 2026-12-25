@@ -5,7 +5,8 @@ import type { State } from './game.ts';
 
 export type Ease = 'story' | '1988';
 interface Terms {
-  force: number; // times the harm of every blow in a fight, yours and your foe's alike: twice the harm is half the blows, for the same bill
+  force: number; // times the harm of every blow in an exchange, yours and your foe's alike: twice the harm is half the blows, for the same bill. A blow
+                 // you take without striking, and any from a creature of the tombs and dungeons, counts once: you often cannot answer those
   soft: boolean; // whether the fallen keep what they carry, may wake outside the last gate, and may take the last road again
   swift: boolean; // whether a guard who reaches you strikes in the same turn, and from any of the eight squares around you
   press: number; // how many guards can get a blow in at once

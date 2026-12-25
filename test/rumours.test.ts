@@ -24,6 +24,13 @@ test('every rumour can be heard, each is written down once, and all the original
   const s = at(1), r = lcg(9); for (let i = 0; i < 400; i++) tell(s, r, 'someone'); const ids = s.heard!.map((h) => h.id); assert.equal(new Set(ids).size, ids.length); for (let i = 0; i < DATA.hints.length; i++) assert.ok(heard(s, `old${i}`) && RUMOURS[`old${i}`].text === DATA.hints[i]);
   assert.equal(DREADS.length, 5); for (const d of DREADS) assert.ok(dreadKnown(s, d.monster)); assert.ok(!dreadKnown(at(1), DREADS[0].monster));
 });
+test('the original\'s advice comes when it helps: what to flee first, and the bank and Time Sap with the castle\'s chest', () => {
+  for (let seed = 1; seed <= 30; seed++) {
+    const s = at(0), r = lcg(seed); assert.equal(tell(s, r, 'someone').text, 'Learn what to fight and what to flee.');
+    const c = at(1, [Q.WAND].slice(1)); let t = tell(c, r, 'someone'); for (let i = 0; i < 9 && !heard(c, 'emerald'); i++) t = tell(c, r, 'someone'); assert.ok(heard(c, 'emerald')); assert.ok(heard(c, 'old6') && heard(c, 'old20')); assert.equal(new Set(c.heard!.map((h) => h.id)).size, c.heard!.length); void t;
+  }
+  const s = at(1); s.heard = [{ id: 'old5', day: 1, from: 'x' }, { id: 'wand', day: 1, from: 'x' }, { id: 'old15', day: 1, from: 'x' }]; s.idle = 1; const t = tell(s, lcg(3), 'x'); assert.match(t.text, /finest chests in Redstone Castle\. Put money in the bank, in case of death\. Time Sap the guards\.$/); assert.ok(t.fresh);
+});
 test('older saves keep their full guidance, and a new game writes a journal', () => {
   const s = at(2, [Q.WAND]); delete s.guide; delete s.heard; const g = new Game(lcg(1), JSON.parse(JSON.stringify(s))); assert.equal(guideOf(g.s), 'guide'); assert.deepEqual(g.goal, Q.goal(g.s.quest, 0)); assert.ok(!knows(g.s, 'moral'));
   const n = new Game(lcg(1)); n.begin(); assert.equal(guideOf(n.s), 'journal'); assert.equal(n.goal.title, 'Speak with Mesron'); assert.ok(n.goal.at);

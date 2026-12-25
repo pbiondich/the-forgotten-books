@@ -170,6 +170,9 @@ export function beastAttack(r: Rand, h: Hero, s: number): number {
   return div(div(s + (r() % s), h.armor + 2) + 2, h.stamina - div(h.stamina, 3));
 }
 
+/** The worst it can do. */
+export const beastMost = (h: Hero, s: number) => div(div(2 * s - 1, h.armor + 2) + 2, h.stamina - div(h.stamina, 3));
+
 // ---- trade ----------------------------------------------------------------
 export const BASE = DATA.prices as readonly number[];
 /** Town price modifier: 0 none, otherwise 1/n off when bit 7 is set, or 1/n extra. */

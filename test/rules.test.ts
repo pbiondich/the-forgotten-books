@@ -1,7 +1,7 @@
 import test from 'node:test'; import assert from 'node:assert/strict';
 import * as R from '../src/rules.ts'; import { DATA } from '../src/data.ts';
 import { ISLE, TOWNS, ENTRANCES, isleTerrain, findPath, tileAt, setLand } from '../src/world.ts';
-import { Game } from '../src/game.ts'; import * as Q from '../src/story.ts';
+import { Game } from '../src/game.ts'; import * as Q from '../src/story.ts'; import { chestAsk, tombRisk } from '../src/warn.ts';
 
 const seq = (...n: number[]) => { let i = 0; return () => n[i++ % n.length]; };
 export const lcg = (seed: number) => () => (seed = (Math.imul(seed, 1664525) + 1013904223) >>> 0) >>> 5;
@@ -232,6 +232,17 @@ test('the trapdoor of a tomb warns once when the food will not last there and ba
     const g = new Game(lcg(8)); g.begin(); const s = g.s; s.ease = ease; s.land = 1; setLand(1); s.quest.has.push(Q.ONYX); g.enterPlace(25); Object.assign(s, { x: 8, y: 19, dir: 2 }); s.hero.food = food; g.events.length = 0;
     g.step(2); assert.equal(g.events.some((e) => e.e === 'dare'), warned); assert.equal(s.town?.id, warned ? 25 : 30); if (warned) { g.events.length = 0; g.step(2); assert.equal(s.town?.id, 30); assert.ok(!g.events.some((e) => e.e === 'dare')); }
   } setLand(0);
+});
+test('on Gentler a foe\'s blow counts double only when you have just struck too', () => {
+  const worst = (ease: 'story' | '1988', act: (g: Game) => void) => { let most = 0; for (let k = 1; k <= 80; k++) { setLand(0); const g = new Game(lcg(k)); g.s.ease = ease; g.begin(); Object.assign(g.s.hero, { hp: 900, rank: 4 }); g.challenge({ key: 'test', name: 'A test', set: 'land' } as never, 4, 1, 900); g.events.length = 0; act(g); for (const e of g.events) if (e.e === 'hurt') most = Math.max(most, e.amount); } return most; };
+  const strike = (g: Game) => g.attack(), other = (g: Game) => { g.s.hero.weapons[1] = 1; g.equip('weapon', 1); }; assert.ok(worst('1988', other) > 0); assert.ok(worst('story', strike) > worst('1988', strike) * 1.6, 'an exchange'); assert.equal(worst('story', other), worst('1988', other), 'a turn without a blow of yours');
+});
+test('a chest in the castle says what it may cost, and Rivercrest Tomb what lives there, for as long as you are not ready', () => {
+  setLand(0); const g = new Game(lcg(8)), s = g.s, h = s.hero; g.begin(); Object.assign(h, { gold: 2402, rank: 1, hp: 221 });
+  assert.match(chestAsk(s, 'castle').text, /every guard in the castle .* Fireballs stop them: ten would give you a fair chance, and you have none\. Death takes all but 200 of your 2,402 gold\. Gold in a bank is safe\.$/);
+  h.weapons[3] = 1; h.spells[1] = 4; assert.match(chestAsk(s, 'castle').text, /you have 4\. Death takes your weapons, your magic and all but 200 of your 2,402 gold\./); h.spells[1] = 10; assert.doesNotMatch(chestAsk(s, 'castle').text, /Fireballs/);
+  s.ease = 'story'; assert.match(chestAsk(s, 'castle').text, /you lose 1,201 of your 2,402 gold/); h.gold = 150; assert.doesNotMatch(chestAsk(s, 'castle').text, /gold/);
+  s.ease = '1988'; h.spells = [0, 0, 0, 0]; assert.match(tombRisk(s)!, /at a blow\. You have 221 of the 400 you could hold, and no magic\. Five Fireballs or Time Saps/); h.hp = 400; assert.match(tombRisk(s)!, /You have 400 and no magic\./); h.spells[3] = 5; assert.equal(tombRisk(s), null); h.hp = 100; assert.match(tombRisk(s)!, /A healer/); s.quest.has.push(Q.WAND); assert.equal(tombRisk(s), null);
 });
 test('an eagle left behind stays in the land where you left it', () => {
   setLand(1); const g = new Game(lcg(7)); g.s.ease = 'story'; g.begin(); g.s.land = 1; setLand(1); g.s.riding = 1; g.s.back = { x: g.s.x, y: g.s.y }; g.s.hero.hp = 0; g.checkDeath(); g.resurrect(false);

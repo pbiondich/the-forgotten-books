@@ -805,8 +805,8 @@ function dressed(kind: Person['kind'], id: number): HTMLCanvasElement {
       if (!a[i + 3]) continue; const y = Math.floor(i / 4 / (16 * c)) / c, r = a[i] / 255, gr = a[i + 1] / 255, b = a[i + 2] / 255, hi = Math.max(r, gr, b), lo = Math.min(r, gr, b), s = hi ? (hi - lo) / hi : 0; if (s < 0.2 || hi < 0.13) continue;
       let h = hi === r ? ((gr - b) / (hi - lo)) * 60 : hi === gr ? 120 + ((b - r) / (hi - lo)) * 60 : 240 + ((r - gr) / (hi - lo)) * 60; if (h < 0) h += 360; const off = Math.abs(((h - base + 540) % 360) - 180);
       if (off < (kind === 'keeper' ? 9 : 40) && s > (kind === 'keeper' ? 0.62 : 0.3) && (kind !== 'keeper' || y > 0.3)) { const H = (((want + (h - base) * 0.6) % 360) + 360) % 360, S = s * dull, f = (k: number) => { const q = (k + H / 60) % 6; return hi - hi * S * Math.max(0, Math.min(q, 4 - q, 1)); }; a[i] = f(5) * 255; a[i + 1] = f(3) * 255; a[i + 2] = f(1) * 255; }
-      else if (kind !== 'guard' && h > 14 && h < 52 && y < 0.45) { if (h > 33 && s > 0.62 || y < 0.17) { if (hair) { a[i] *= hair[0]; a[i + 1] *= hair[1]; a[i + 2] = Math.min(255, a[i + 2] * hair[2]); } } else if (s < 0.68) { a[i] *= skin; a[i + 1] *= skin * 0.97; a[i + 2] *= skin * 0.95; } }
-      else if (kind !== 'guard' && h > 14 && h < 40 && s < 0.68 && hi > 0.7) { a[i] *= skin; a[i + 1] *= skin * 0.97; a[i + 2] *= skin * 0.95; }
+      else if (kind !== 'guard' && h > 14 && h < 52 && y < 0.45) { if (s > 0.74 || y < 0.14) { if (hair) { a[i] *= hair[0]; a[i + 1] *= hair[1]; a[i + 2] = Math.min(255, a[i + 2] * hair[2]); } } else { a[i] *= skin; a[i + 1] *= skin * 0.97; a[i + 2] *= skin * 0.95; } }
+      else if (kind !== 'guard' && h > 14 && h < 40 && s < 0.74 && hi > 0.6) { a[i] *= skin; a[i + 1] *= skin * 0.97; a[i + 2] *= skin * 0.95; }
     }
     g.putImageData(d, 0, 5 * c); return out;
   });

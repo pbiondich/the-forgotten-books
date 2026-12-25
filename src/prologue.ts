@@ -1,31 +1,29 @@
-// The start of the game, played out: the hero crosses the sea by night, Mesron calls, and Landor rises out of the dawn.
-// The original opens on its title and then the map, with no story. INVENTED: the voyage, the boat, the dawn and most of the words.
-// "Your senses blur...you see Mesron floating before you...", "Be not afraid" and "Time is short" are his own lines from the Hall of Visions.
+// The start of the game, played out: Mesron sends the hero across a black void and back in time, and Landor rises out of the dawn.
+// The story and its words are the original's own four screens (docs/original-rules.md, "The opening"), shortened. INVENTED: the pictures, the boat, and Mesron being seen as well as heard.
 import * as T from 'three';
 import { Finale, UV_V, clamp, span, type Key, type P3 } from './finale.ts';
 import { NOISE } from './mason.ts';
 
 /** When each part begins, in seconds. The last is where a press jumps to. */
-const AT = { sail: 1.4, vision: 9, voice: 14.6, call: 18.4, dawn: 25, land: 29.6 } as const;
+const AT = { sail: 1.4, vision: 10, voice: 18, call: 25.4, dawn: 31.4, wake: 32.6, land: 38 } as const;
 const SKY_F = `varying vec3 dir; uniform float dawn, time; ${NOISE}
 void main() { vec3 d = normalize(dir); d.xy = floor(d.xy * 150.) / 150.; float h = clamp(d.y, 0., 1.);
-  vec3 night = mix(vec3(.05,.08,.2), vec3(.008,.012,.05), pow(h, .5)), day = mix(vec3(.95,.42,.2), mix(vec3(.42,.27,.42), vec3(.06,.15,.42), smoothstep(.1, .5, h)), smoothstep(0., .2, h));
-  vec2 u = d.xz / (h + .16); float c = noise2(u * 1.3 + vec2(time * .02, 0.)) * .6 + noise2(u * 3.1 - vec2(time * .03, 0.)) * .4, k = smoothstep(.45, .8, c) * smoothstep(.0, .14, h);
-  vec3 col = mix(night + vec3(.05,.06,.13) * k, day + mix(vec3(.5,.2,.12), vec3(.2,.14,.14), h) * k, dawn);
-  vec2 g = floor(normalize(dir).xy * 260.); float s = step(.9982, hash2(g + 7.)) * (1. - k) * (1. - dawn) * step(.03, h); col += s * vec3(.75,.85,1.1) * (.6 + .4 * sin(time * 2. + g.x));
-  vec3 moon = normalize(vec3(-.42, .36, -1.)), sun = normalize(vec3(.2, .02 + dawn * .05, -1.)); float m = distance(normalize(dir), moon);
-  col += (1. - dawn) * (smoothstep(.052, .048, m) * vec3(1.5,1.5,1.3) + vec3(.12,.16,.3) * exp(-m * 5.)); float q = distance(normalize(dir), sun); col += dawn * (smoothstep(.06, .054, q) * vec3(2.6,1.9,1.) + vec3(.8,.36,.1) * exp(-q * 6.));
+  vec3 night = mix(vec3(.02,.016,.06), vec3(.003,.003,.014), pow(h, .5)), day = mix(vec3(.95,.42,.2), mix(vec3(.42,.27,.42), vec3(.06,.15,.42), smoothstep(.1, .5, h)), smoothstep(0., .2, h));
+  vec2 u = d.xz / (h + .16); float c = .55 * noise2(u * 1.3 + vec2(time * .02, 0.)) * .6 + noise2(u * 3.1 - vec2(time * .03, 0.)) * .4, k = smoothstep(.45, .8, c) * smoothstep(.0, .14, h);
+  vec3 col = mix(night + vec3(.07,.03,.14) * k, day + mix(vec3(.5,.2,.12), vec3(.2,.14,.14), h) * k, dawn);
+  vec2 g = floor(normalize(dir).xy * 230.); float s = step(.9945, hash2(g + 7.)) * (.25 + .75 * hash2(g + 3.)) * (1. - k * .6) * (1. - dawn) * step(.03, h); col += s * vec3(.75,.85,1.1) * (.6 + .4 * sin(time * 2. + g.x));
+  vec3 sun = normalize(vec3(.2, .02 + dawn * .05, -1.)); float q = distance(normalize(dir), sun); col += dawn * (smoothstep(.06, .054, q) * vec3(2.6,1.9,1.) + vec3(.8,.36,.1) * exp(-q * 6.));
   gl_FragColor = vec4(col, 1.); }`;
 const SKY_V = `varying vec3 dir; void main() { dir = position; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.); }`;
 const SEA_V = `varying vec3 w; uniform float time, swell; void main() { vec4 p = modelMatrix * vec4(position, 1.); p.y += swell * (.16 * sin(p.x * .7 + time * 1.1) + .13 * sin(p.z * .9 - time * 1.4 + p.x * .3)); w = p.xyz; gl_Position = projectionMatrix * viewMatrix * p; }`;
 const SEA_F = `varying vec3 w; uniform float time, dawn, swell, call; uniform vec3 eye, ghost; ${NOISE}
 void main() { float far = distance(w, eye), px = mix(9., 3., smoothstep(8., 34., far)); vec2 u = floor(w.xz * px) / px; float t = floor(time * 8.) / 8.;
   float n = noise2(u * vec2(.8, 1.7) + vec2(t * .35, t * .5) * (.25 + swell)) * .6 + noise2(u * vec2(2.2, 4.3) - vec2(t * .6, t * .3)) * .4;
-  vec3 deep = mix(vec3(.012,.035,.1), vec3(.05,.17,.27), dawn), light = mix(vec3(.05,.12,.24), vec3(.34,.38,.42), dawn), col = mix(deep, light, floor(smoothstep(.28, .85, n) * 4.) / 4.);
-  vec2 v = normalize(u - eye.xz); float moon = pow(max(0., dot(v, normalize(vec2(-.42, -1.)))), 90.), sun = pow(max(0., dot(v, normalize(vec2(.2, -1.)))), 60.); float spark = step(.58, n);
-  col += spark * ((1. - dawn) * moon * vec3(.8,.95,1.2) + dawn * sun * vec3(1.8,.85,.3));
+  vec3 deep = mix(vec3(.004,.006,.024), vec3(.05,.17,.27), dawn), light = mix(vec3(.03,.045,.12), vec3(.34,.38,.42), dawn), col = mix(deep, light, floor(smoothstep(.28, .85, n) * 4.) / 4.);
+  vec2 v = normalize(u - eye.xz); float star = step(.985, hash2(floor(w.xz * 2.) + floor(time * .7))), sun = pow(max(0., dot(v, normalize(vec2(.2, -1.)))), 60.); float spark = step(.58, n);
+  col += (1. - dawn) * star * spark * smoothstep(7., 16., far) * vec3(.5,.6,.95) + spark * (dawn * sun * vec3(1.8,.85,.3));
   float r = distance(u, ghost.xz), ring = smoothstep(.86, 1., sin(r * 2.2 - time * 3.)) * exp(-r * .16); col += call * (vec3(.12,.4,1.) * ring * .9 + vec3(.1,.3,.8) * exp(-r * .28) * (.4 + n * .8));
-  col = mix(col, mix(vec3(.05,.08,.2), vec3(.72,.33,.18), dawn), smoothstep(24., 90., far) * .92); gl_FragColor = vec4(col, 1.); }`;
+  col = mix(col, mix(vec3(.02,.016,.06), vec3(.72,.33,.18), dawn), smoothstep(24., 90., far) * .92); gl_FragColor = vec4(col, 1.); }`;
 const wave = (x: number, z: number, t: number) => 0.16 * Math.sin(x * 0.7 + t * 1.1) + 0.13 * Math.sin(z * 0.9 - t * 1.4 + x * 0.3);
 
 export class Prologue extends Finale {
@@ -35,25 +33,26 @@ export class Prologue extends Finale {
     this.set((s) => {
       const tall = innerHeight > innerWidth, sky = { dawn: { value: 0 }, time: { value: 0 } }, dome = new T.Mesh(new T.SphereGeometry(110, 32, 20), new T.ShaderMaterial({ uniforms: sky, vertexShader: SKY_V, fragmentShader: SKY_F, side: T.BackSide, depthWrite: false })); dome.frustumCulled = false; s.add(dome);
       const G: P3 = tall ? [0.7, 3.9, -9] : [3.4, 1.5, -8], sea = { time: { value: 0 }, dawn: sky.dawn, swell: { value: 1 }, call: { value: 0 }, eye: { value: this.eye.position }, ghost: { value: new T.Vector3(...G) } }, water = new T.Mesh(new T.PlaneGeometry(200, 200, 160, 160), new T.ShaderMaterial({ uniforms: sea, vertexShader: SEA_V, fragmentShader: SEA_F })); water.rotation.x = -Math.PI / 2; s.add(water);
-      const fog = new T.FogExp2(0x0b1330, 0.03); s.fog = fog; const hemi = new T.HemisphereLight(0x6f8fe0, 0x141a30, 1), beam = new T.DirectionalLight(0xbfd0ff, 1.3); beam.position.set(-5, 6, -6); s.add(hemi, beam);
+      const fog = new T.FogExp2(0x05040f, 0.03); s.fog = fog; const hemi = new T.HemisphereLight(0x6f8fe0, 0x141a30, 1), beam = new T.DirectionalLight(0xbfd0ff, 1.3); beam.position.set(-5, 6, -6); s.add(hemi, beam);
       const boat = this.boat(), hero = this.actor(s, 'back', 0, 0, 1.45, 0.42); s.add(boat.g); const land = this.shore(); s.add(land);
       const mage = this.actor(s, 'mesron', G[0], G[2], tall ? 5.6 : 6.2, 0.8), blue = new T.PointLight(0x5f9dff, 0, 40, 1.1); mage.mesh.material.depthWrite = false; mage.mesh.material.fog = false; mage.u.ghost.value = 0; blue.position.set(G[0], G[1] + 2.5, G[2] + 1); s.add(blue); let next = 0;
       const keys: Key[] = tall ? [[0, [4.6, 1.2, 7], [-0.6, 1.5, 0], 38], [AT.vision, [2.2, 1.5, 7.8], [-0.3, 2, -2], 40], [AT.dawn, [0.9, 1.7, 8.4], [-0.1, 3.1, -8], 42], [AT.land + 1, [0.4, 5, 11], [-0.6, 2.6, -24], 38], [60, [0.3, 5.6, 9.4], [-0.6, 2.6, -24], 37]]
         : [[0, [7, 1, 4.6], [-0.4, 1.4, -0.6], 40], [AT.vision, [4.4, 1.5, 6.4], [0.9, 1.9, -4], 42], [AT.dawn, [3, 1.8, 7], [1.5, 2.8, -8], 42], [AT.land + 1, [3.1, 4.6, 9.4], [2, 3, -24], 40], [60, [2.8, 5.2, 7.6], [2, 3, -24], 39]];
       const rest = (t: number) => (t < AT.vision ? AT.vision : t < AT.dawn ? AT.dawn : AT.land + 1), to = () => { this.began = performance.now() / 1000 - AT.land; this.words.classList.remove('on'); }; const tell = (lines: string[], who?: string, big?: boolean) => { this.say(lines, null, { who, big }); this.skip = to; }; this.skip = to; const past = document.createElement('button'); past.type = 'button'; past.className = 'btn past'; past.textContent = 'Skip'; past.onclick = () => { if (this.skip === to) to(); }; this.box.append(past);
-      const cold = new T.Color(0x0b1330), gold = new T.Color(0.68, 0.36, 0.26), moonlit = new T.Color(0xbfd0ff), sunlit = new T.Color(1, 0.72, 0.42);
+      const cold = new T.Color(0x05040f), gold = new T.Color(0.68, 0.36, 0.26), moonlit = new T.Color(0xbfd0ff), sunlit = new T.Color(1, 0.72, 0.42);
       return (t, dt) => {
         const T_ = calm ? 3 : t, d = span(t, AT.dawn - 0.4, AT.land), hush = span(t, AT.vision - 1.2, AT.vision + 1.4) * (1 - span(t, AT.dawn - 0.5, AT.dawn + 2)), call = span(t, AT.vision + 0.4, AT.vision + 3) * (1 - span(t, AT.dawn - 0.6, AT.dawn + 1.6)), swell = 1 - hush * 0.86, gone = span(t, AT.dawn - 0.6, AT.dawn + 1.6);
         this.fly(keys, calm ? rest(t) : t); dome.position.copy(this.eye.position); sky.time.value = sea.time.value = T_; sky.dawn.value = d; sea.swell.value = swell; sea.call.value = call; fog.color.copy(cold).lerp(gold, d); fog.density = 0.042 - 0.031 * d; hemi.intensity = 0.9 + d * 0.25; hemi.color.setHex(0x6f8fe0).lerp(new T.Color(1, 0.8, 0.72), d); hemi.groundColor.setHex(0x141a30).lerp(new T.Color(0.3, 0.3, 0.36), d); beam.color.copy(moonlit).lerp(sunlit, d); beam.position.set(-5 + 8 * d, 6, -6 + d * 8); beam.intensity = 1.3 + d * 1.1;
         const x = -0.6, z = 0.6, y = wave(x, z, T_) * swell, pitch = (wave(x, z - 1.4, T_) - wave(x, z + 1.4, T_)) * swell * 0.36, roll = (wave(x + 0.8, z, T_) - wave(x - 0.8, z, T_)) * swell * 0.3; boat.g.position.set(x, y, z); boat.g.rotation.set(pitch, 0, roll); boat.sail.scale.z = 0.35 + swell * 0.65 + (calm ? 0 : Math.sin(t * 2.3) * 0.05); boat.lamp.intensity = (9 - d * 6.5) * (calm ? 1 : 0.9 + Math.sin(t * 11) * 0.06 + Math.sin(t * 17) * 0.04); hero.mesh.position.set(x + 0.02, y + 0.2, z + 0.75); this.face(hero); hero.u.lift.value = 0.5 + d * 0.35; hero.u.glow.value.set(0.05 + 0.25 * d, 0.12 * call + 0.1 * d, 0.35 * call);
         const bob = calm ? 0 : Math.sin(t * 1.1) * 0.14; mage.mesh.position.y = G[1] + bob + gone * 1.6; mage.u.ghost.value = call * (calm ? 0.86 : 0.8 + 0.09 * Math.sin(t * 7) * Math.sin(t * 2.3)); mage.u.glow.value.set(0.12, 0.3, 0.85).multiplyScalar(0.55 + (1 - call) * 1.6); mage.u.burn.value = 0; mage.mesh.visible = call > 0.01; this.face(mage); blue.intensity = call * 70; blue.position.y = G[1] + 2.5 + bob; land.visible = d > 0;
         if (!calm && call > 0.15 && (next -= dt) < 0) { next = 0.045; this.fx.sparks(2, () => { const a = Math.random() * 6.28, r = 0.6 + Math.random() * 2.2; return { x: G[0] + Math.cos(a) * r, y: 0.2 + Math.random() * 1.2, z: G[2] + Math.sin(a) * r * 0.6, vx: -Math.sin(a) * 0.5, vy: 1 + Math.random() * 1.6, vz: 0, life: 2.6, c0: [0.5, 1.2, 3], c1: [0.05, 0.1, 0.8], s0: 0.07, round: 1 }; }); }
-        this.once(t, 0.05, 'a', () => this.c.cue('sail')); if (t < AT.vision) this.once(t, AT.sail, 'b', () => tell(['You have crossed the sea by night, with a gold key at your belt and the Book of Magic in your pack.']));
-        if (t < AT.dawn) { this.once(t, AT.vision - 1.2, 'c', () => this.say([], null)); if (t >= AT.vision - 1.2 && t < AT.vision) this.skip = to; this.once(t, AT.vision, 'd', () => { this.c.cue('vision'); tell(['Your senses blur...', 'You see Mesron floating before you...']); if (!calm) for (let i = 0; i < 3; i++) this.fx.shape({ kind: 'ring', x: G[0], y: 0.35, z: G[2], size: 7, life: 2200, delay: i * 420, color: [0.2, 0.5, 1.6], lie: 'ground' }); });
-          this.once(t, AT.voice, 'e', () => tell(['“Be not afraid.”'], 'Mesron')); this.once(t, AT.call, 'f', () => tell([`“Time is short, ${this.c.name}. Come to me in the Hall of Visions, at Redstone Castle.”`], 'Mesron')); }
+        this.once(t, 0.05, 'a', () => this.c.cue('sail')); if (t < AT.vision) this.once(t, AT.sail, 'b', () => tell([`${this.c.name}, with the aid of the great and kind wizard Mesron, you sought and destroyed the evil wizard Mantor and retrieved the immensely evil book of magic.`, 'But this was only the first part of your quest.']));
+        if (t < AT.dawn) { this.once(t, AT.vision - 1.2, 'c', () => this.say([], null)); if (t >= AT.vision - 1.2 && t < AT.vision) this.skip = to; this.once(t, AT.vision, 'd', () => { this.c.cue('vision'); tell(['Through what seems to be an endless black void you hear Mesron\'s voice:', '“The evil book was created long ago on a distant planet. It is the creation of six twisted sorcerers.”']); if (!calm) for (let i = 0; i < 3; i++) this.fx.shape({ kind: 'ring', x: G[0], y: 0.35, z: G[2], size: 7, life: 2200, delay: i * 420, color: [0.2, 0.5, 1.6], lie: 'ground' }); });
+          this.once(t, AT.voice, 'e', () => tell(['“You are traveling to the planet Landor, the book\'s origin, and back to the time before the book was made.', 'You must prevent the book from ever being created!”'], 'Mesron')); this.once(t, AT.call, 'f', () => tell(['“Although you are now a baron on Questron, you will have no title on Landor.', 'Remember your people and good luck.”'], 'Mesron')); }
+        if (t < AT.land) this.once(t, AT.wake, 'i', () => tell(['Blinded by the sun, you begin to take in your surroundings.', 'You feel somewhat weaker, almost younger...']));
         this.once(t, AT.dawn, 'g', () => { this.say([], null); this.skip = to; this.c.cue('dawn'); if (!calm && t < AT.land) this.fx.sparks(220, () => ({ x: G[0] + (Math.random() - 0.5) * 2.6, y: G[1] + Math.random() * 5.4, z: G[2] + (Math.random() - 0.5), vx: (Math.random() - 0.3) * 1.6, vy: 0.5 + Math.random() * 1.4, vz: 0.6, life: 2.8, drag: 0.4, c0: [0.8, 1.5, 3], c1: [2.4, 1, 0.3], s0: 0.08, round: 1 })); });
         this.once(t, AT.land, 'h', () => { past.remove(); this.say(['Landor'], () => { left = performance.now() / 1000; this.c.cue('ashore'); this.say([], null); }, { big: true, label: 'Step ashore' }); });
-        const go = left ? performance.now() / 1000 - left : 0; this.flash(left ? span(go, 0, calm ? 0.3 : 0.8) : 1 - span(t, 0.2, 2.4), left ? '#ffeccb' : '#02030a'); if (left && go > (calm ? 0.35 : 0.85)) this.close('walk');
+        const go = left ? performance.now() / 1000 - left : 0; const sun = calm || t > AT.land - 1 ? 0 : 0.92 * span(t, AT.dawn - 0.5, AT.dawn + 0.5) * (1 - span(t, AT.dawn + 0.8, AT.dawn + 3.4)); this.flash(left ? span(go, 0, calm ? 0.3 : 0.8) : Math.max(sun, 1 - span(t, 0.2, 2.4)), left || sun ? '#ffeccb' : '#02030a'); if (left && go > (calm ? 0.35 : 0.85)) this.close('walk');
       };
     });
   }

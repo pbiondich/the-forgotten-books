@@ -84,7 +84,7 @@ export function goal(q: Quest, land = 0, hard = false): Goal {
   const to = (title: string, text: string, w: { at: { x: number; y: number } | null; land: number }): Goal => ({ title, text, ...w });
   const tell = (title: string) => to(title, TELL + (land ? BACK : ''), HOME);
   if (q.won) return { title: 'Count of Questron, Baron of Landor', text: 'Mantor is gone, and both books with him. The land is at peace, and yours to wander for as long as you like.', at: null, land };
-  if (q.stage === 0) return to('Speak with Mesron', 'The wizard waits in the Hall of Visions at Redstone Castle, in the far southwest of Landor. You carry the Gold Key to its door.', HOME);
+  if (q.stage === 0) return to('Speak with Mesron', 'From Questron the wizard can reach you only in the Hall of Visions at Redstone Castle, in the far southwest of Landor. You carry the Gold Key to its door.', HOME);
   if (q.stage === 1) {
     if (holds(q, WAND)) return tell('Take the Wand to Mesron');
     if (holds(q, EMERALD)) return to('Find the Wand of Power', 'It lies in the Inner Sanctum of the tomb under Rivercrest Cathedral, in the northwest. The Emerald Key opens the sanctum\'s gate.', RIVER);

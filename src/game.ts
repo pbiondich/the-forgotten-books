@@ -69,7 +69,7 @@ export class Game {
     return s;
   }
   /** A new game is played on the original's numbers unless `ease` says otherwise; one saved before there was a choice stays on the gentler ones. */
-  begin() { this.s.ease ??= '1988'; this.look(); this.say('You stand on the shore road of Landor. The town of Folman lies just to the north.', 'dim'); this.say('Mesron the wizard has sent for you. He waits in the Hall of Visions at Redstone Castle, far to the southwest.', 'gold'); }
+  begin() { this.s.ease ??= '1988'; this.look(); this.say('You stand on the shore road of Landor. The town of Folman lies just to the north.', 'dim'); this.say('Here Mesron can reach you only in the Hall of Visions at Redstone Castle, far to the southwest.', 'gold'); }
 
   say(t: string, tone: Tone = 'plain') {
     const log = this.s.log, last = log[log.length - 1];

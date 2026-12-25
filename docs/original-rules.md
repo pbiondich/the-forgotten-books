@@ -19,6 +19,16 @@ Source: Paul's disk image `questr2e.zip` (an MSA image of a FAT12 disk). `QUESTR
 17 Slippery Rock, 18 Lookout Point, 19 Big Oak, 20 Demph, 21 Grissold, 22 Orchard Lake, 23 Brantown, 24 Burnside, 25 Twilight Cathedral, 26 a dungeon, 27 Dungeon of Despair, 28 a Great Fortress, 29 Rivercrest Tomb, 30 Twilight Tomb, 31 Conclave of Sorcerers.
 Encounter odds, in 102, by water, field, forest, swamp and mountain: 4, 4, 7, 15, 15 in Landor and 8, 8, 7, 15, 15 in the Realm [ee7e]. Creatures come from table -2198. The divisor of your damage outdoors is 2 higher there (4 to 7, not 2 to 5) [ed74], and town hit chance by 39 rather than 38. Guards add 211 to their blow. A weapon a creature is weak to hits 100 times in 102 [ecae].
 
+## The opening
+Read from the program (disassembly lines 10696 to 10738; also seen running in an emulator). Four screens of text, shown once a new character is named. Spelling is the original's. `src/prologue.ts` uses it, shortened.
+
+1. NAME, in Questron 1 with the aid of the great and kind wizard Mesron, you sought and destroyed the evil wizard Mantor and retrieved the immensely evil book of magic.  But this was only the first part of your quest.
+2. Along the way through what seems to be an endless black void you hear Mesron's voice: "Legends say the evil book was created long ago on a distant planet.  It is the creation of six twisted sorcerers who labored years to write it.  By its own diabolical design the magic book resists all efforts to destroy it.
+3. "You are traveling to the planet Landor, the book's origin, and back to the time before the book was made.  You must prevent the book from ever being created! / "I can do little for you while you are away.  Although you are now a baron on Questron, you will have no title on Landor.  Gather your strength.  Marshal your allies.  Learn where the Sorcerers are and how to attack them.  Remember your people and good luck."
+4. Suddenly you find youself blinded by the sun and after recovering your vision you begin to take in your surroundings.  You note that some of your possesions are gone and you feel somewhat weaker, almost younger...
+
+It explains two later lines: Mesron's Hall of Visions "lets us talk past the bounds of time and space", and the ending makes the baron a Count of Questron and Baron of Landor.
+
 ## Rank and story (built up to Apprentice)
 Mesron in the Hall of Visions at Redstone Castle (code at 0x15d34, text in C4.TXT) drives rank. `[-7701]` is the story stage and `[-7786]` the rank. Scores stop at 80.
 1. First meeting: Adventurer, Agility +5, Strength +5.

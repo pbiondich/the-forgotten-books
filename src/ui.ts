@@ -190,11 +190,16 @@ function draw() {
   if (visiting && !s.fight) { const p = button('Back to my own game', goHome, { k: 'home', cls: 'pill home' }); p.prepend(icon('visit')); place.push(p); }
   patch($('place'), place.map((n) => (typeof n === 'string' ? document.createTextNode(n) : n)));
   cover(); chart(); speech(); booth.draw();
-  for (const id of ['view', 'side', 'deeds', 'bar', 'place']) $(id).inert = covered === 'title' || covered === 'dead' || !!finale; // a cover holds the keyboard, as every window does
+  hush();
   $('game').inert = !!finale || menu.open || booth.open || parlour.open;
   if (key) (document.querySelector(`[data-k="${CSS.escape(key)}"]:not(:disabled)`) as HTMLElement | null)?.focus({ preventScroll: true });
   if (booth.open && !booth.el.contains(document.activeElement)) booth.el.querySelector<HTMLElement>('[data-k="b-leave"]')?.focus({ preventScroll: true }); // what was pressed can't be pressed again
   else if (at?.tagName === 'BUTTON' && (!at.isConnected || (at as HTMLButtonElement).disabled) && !covered && (document.activeElement === document.body || document.activeElement === at)) view.focus({ preventScroll: true }); // the button has gone with what it did
+}
+/** Whatever stands in front holds the keyboard: a cover, the opening and the ending, and someone who is speaking. The picture stays open to a tap while they speak, but Tab passes it by. */
+function hush() {
+  const said = !!talk && !$('talk').hidden, shut = covered === 'title' || covered === 'dead' || !!finale; view.inert = shut; view.tabIndex = said ? -1 : 0;
+  for (const id of ['side', 'deeds', 'bar', 'place', 'last']) $(id).inert = shut || said;
 }
 /** What has happened, the newest first. A line once written stays, so that a screen reader hears only what is new. */
 const lines = new WeakMap<State['log'][number], HTMLElement>();
@@ -277,13 +282,15 @@ function lookParts(): [string, Kid[]][] {
     ['Difficulty', [pick<Ease>(easeOf(game.s), HARD, (v) => { game.s.ease = v; }), h('p', {}, EASE[easeOf(game.s)])]],
     ['Guidance', [pick<Guide>(guideOf(game.s), [['mesron', 'Mesron\'s words'], ['journal', 'What you are told'], ['guide', 'Full guide']], (v) => { game.s.guide = v; }), h('p', {}, GUIDES[guideOf(game.s)])]]];
 }
+/** The heading of a panel. On a phone it is left out where it only repeats the name that stands on the picture. */
+const heading = (title: string) => { const bare = (q: string) => q.replace(/^(The|A) /, ''); return h('h2', { cls: bare(title) === bare(game.townDef?.name ?? '') ? 'echo' : '' }, title); };
 /** Wherever a place has rules of its own, it says for itself who is here and what can be done. */
 function herePanel(): Kid[] {
   const s = game.s, w = game.here, m = game.townDef!.map, c = h('canvas', { id: 'chart', cls: 'plan', width: m.w * 2, height: m.h * 2, role: 'img', 'aria-label': `Plan of the parts of ${game.townDef!.name} you have seen` });
   const pick = (q: Choice) => button(q.label, () => { talk = null; if (q.walk) { tab = 'map'; walkTo(...q.walk, faceIt); draw(); } else if (q.go) act(() => q.go!(game)); }, { note: q.note, off: q.off, cls: q.main ? 'main' : '' });
   if (s.town!.hostile && !w?.brave) return [h('h2', {}, 'The guards are after you'), h('p', {}, 'They give up once you are out of sight outside, though they will not forget you at once.'), h('div', { cls: 'row' }, button('Run for the door', walkOut, { key: 'E', cls: 'main' }))];
-  if (!w) return [h('h2', {}, game.townDef!.name), h('div', { cls: 'row' }, button('Leave', walkOut, { key: 'E' }))];
-  return [w.who ? face(w.who, w.text, w.title) : h('h2', {}, w.title), w.who ? null : h('p', {}, w.text), h('div', { cls: 'row' }, ...w.choices.map(pick), button('Leave', walkOut, { key: 'E' })), w.chart ? c : null];
+  if (!w) return [heading(game.townDef!.name), h('div', { cls: 'row' }, button('Leave', walkOut, { key: 'E' }))];
+  return [w.who ? face(w.who, w.text, w.title) : heading(w.title), w.who ? null : h('p', {}, w.text), h('div', { cls: 'row' }, ...w.choices.map(pick), button('Leave', walkOut, { key: 'E' })), w.chart ? c : null];
 }
 /** The shops of a town by what one wants of them: trade, care, talk and play. The number of each chooses it from the keyboard. */
 const KINDS = [2, 3, 1, 4, 6, 18, 5, 7, 10, 8, 9, 11]; let folded = false;
@@ -295,14 +302,14 @@ function shopRows(but?: Shop): Kid[] {
 }
 function mapPanel(): Kid[] {
   const s = game.s, c = h('canvas', { id: 'chart', width: 600, height: 600, title: 'Open the map', on: () => openMenu('map'), role: 'img', 'aria-label': `Chart of the parts of ${LANDS[s.land].name.replace('The', 'the')} you have seen` });
-  if (s.town && game.townDef!.ruined) return [h('h2', {}, game.townDef!.name), h('p', {}, 'Mantor has been here. The shops are open to the sky, and nobody is left to bury the dead.'), h('div', { cls: 'row' }, button('Leave', walkOut, { key: 'E', cls: 'main' }))];
+  if (s.town && game.townDef!.ruined) return [heading(game.townDef!.name), h('p', {}, 'Mantor has been here. The shops are open to the sky, and nobody is left to bury the dead.'), h('div', { cls: 'row' }, button('Leave', walkOut, { key: 'E', cls: 'main' }))];
   if (s.town) {
     const foe = usurper();
     if (foe) return [face('mantor', 'Every guard in Seacrest does his bidding. One blow that reaches him, of any kind, will break the spell.', 'Mantor is here'), h('div', { cls: 'row' }, button('Go to Mantor', () => { walkTo(foe.x, foe.y + 1, () => { game.s.dir = 0; draw(); }); draw(); }, { cls: 'main' }), button('Leave town', walkOut, { key: 'E' }))];
     if (s.town.hostile) return [h('h2', {}, 'The guards are after you'), h('p', {}, 'Nobody here will trade with you now. The guards give up once you are out of the town, but it will be a while before they forget you.'), h('div', { cls: 'row' }, button('Run for the gate', walkOut, { key: 'E', cls: 'main' }))];
     const def = game.townDef!, word = def.mod === 0 ? 'Prices here are ordinary.' : def.mod & 128 ? 'Things are cheaper here than elsewhere.' : 'Things cost more here than elsewhere.';
     const fold = button(`${def.name}, ${def.shops.length} shops`, () => { folded = !folded; draw(); }, { k: 'fold', cls: 'quiet fold' }); fold.setAttribute('aria-expanded', String(!folded)); fold.append(icon('more'));
-    return [fold, h('div', { cls: 'task' }, h('h2', {}, def.name), h('p', {}, word)), h('div', { cls: folded ? 'folds folded' : 'folds' }, ...shopRows())];
+    return [fold, h('div', { cls: 'task' }, h('h2', {}, def.name), h('p', {}, word)), h('div', { cls: `folds${folded ? ' folded' : ''}${def.shops.length > 6 ? ' many' : ''}` }, ...shopRows())];
   }
   return [...journal(), c, h('p', { style: 'margin-top:8px' }, s.hero.wins === 0 ? `${{ keys: 'Walk with the arrow keys, or click the ground.', touch: 'Tap the ground to walk.', pad: 'Walk with the left stick.' }[handsNow()]} Step onto a town to enter it.` : 'Open the map to see the whole land, or to walk to a place you know.')];
 }
@@ -634,7 +641,7 @@ function render(now: number) {
   if (brush && (brush.done(now) || (s.fight && s.fight !== brush.f) || s.town || s.delve)) brush = null; if (small()) brushed(s.fight!);
   if (curtain !== dimmed) { dimmed = curtain; if (now - curtain < 300 && solid() && (!calm || land3d!.strange(s.town?.id))) { dimmed = curtain = shut = now; unbuilt = true; pen.fillStyle = `rgb(${darkness()})`; pen.fillRect(0, 0, vw, vh); return; } } // the step is answered at once, and what has to be built is built in the dark
   if ((s.fight && !small()) || fading) { const f = fading?.f ?? s.fight!; if (solid()) spectacle(now, f); else battle(now, f); veil(now); return; }
-  const dt = Math.min(200, now - lastFrame); lastFrame = now; vision = !s.town ? 0 : clamp01(vision + (talk?.who === 'mesron' && !fading ? dt / 1200 : -dt / 500)); if (talk && !fading && $('talk').hidden) speech();
+  const dt = Math.min(200, now - lastFrame); lastFrame = now; vision = !s.town ? 0 : clamp01(vision + (talk?.who === 'mesron' && !fading ? dt / 1200 : -dt / 500)); if (talk && !fading && $('talk').hidden) { speech(); hush(); }
   if (s.delve) { den.render(now); veil(now); return; }
   if (deep()) { if (s.town) indoors(now, hx, hy, moving); else outdoors(now, hx, hy, moving); veil(now); return; }
   const glow = lit(), { ox, oy } = glow ? relight(now, 1, moving) : backdrop(now), at = (x: number, y: number) => [x * px + ox, y * px + oy] as const;

@@ -102,7 +102,7 @@ button { font: inherit; color: inherit; }
 #cover .notes { text-align: left; justify-items: start; } #cover .notes ul { margin: 0; padding-left: 20px; } #cover .notes li { margin: 4px 0; } #cover .notes h3 { margin: 8px 0 0; font-size: 19px; }
 #cover .mesron { width: 200px; height: 270px; background: url(art/mesron.png) -10px -14px / 640px 400px; image-rendering: pixelated; }
 
-#talk { position: absolute; left: 50%; bottom: calc(18px + env(safe-area-inset-bottom)); transform: translateX(-50%); width: min(660px, calc(100% - 24px)); display: flex; gap: 16px; align-items: flex-end; padding: 14px 18px 14px 14px; background: linear-gradient(#241d4af5, #120e27f5); border-radius: 10px; box-shadow: inset 0 0 0 1px #0b0919, inset 0 0 0 3px #a87c2c, inset 0 0 0 4px #0b0919, 0 14px 36px #000c; z-index: 2; }
+#talk { position: absolute; left: 50%; bottom: calc(18px + env(safe-area-inset-bottom)); transform: translateX(-50%); width: min(660px, calc(100% - 24px)); display: flex; gap: 16px; align-items: flex-end; padding: 14px 18px 14px 14px; background: linear-gradient(#241d4a, #120e27); border-radius: 10px; box-shadow: inset 0 0 0 1px #0b0919, inset 0 0 0 3px #a87c2c, inset 0 0 0 4px #0b0919, 0 14px 36px #000c; z-index: 2; }
 #talk .mug { flex: none; width: 128px; height: 160px; border-radius: 6px; image-rendering: pixelated; }
 #talk .mesron { background: url(art/mesron.png) -28px -12px / 480px 300px; }
 #talk .face { flex: none; width: 108px; height: 108px; border-radius: 6px; image-rendering: pixelated; } #talk .face:not(.sage):not(.drawn) { height: 92px; background: url(art/portraits.png); background-size: 508.93% 202.08%; }
@@ -405,3 +405,9 @@ button { font: inherit; color: inherit; }
 .fallen { opacity: .5; background: none; box-shadow: inset 0 0 0 1px #6a5caa80; cursor: default; } .fallen:hover { filter: none; } .fallen:active { transform: none; }
 /* Larger words need the room more than the small map does. */
 @media (min-width: 821px) { [data-text="large"] #chart:not(.plan), [data-text="largest"] #chart:not(.plan) { width: clamp(120px, calc((100dvh - 640px) / var(--words)), 100%); margin-inline: auto; } }
+/* On a phone every line counts: no name twice, smaller portraits, and long lists of shops three abreast. */
+@media (max-width: 820px), (max-height: 480px) and (min-width: 560px) { #panel .echo { display: none; } #place .pill + .pill { margin-top: 12px; } #place .pill { display: flex; width: fit-content; } }
+@media (max-height: 480px) and (min-width: 560px) { #panel .keeper { align-items: flex-start; } #panel .keeper .bust { width: 72px; height: 72px; margin: 4px; } #place .pill:not(.home) { display: none; } }
+@media (max-width: 820px) { .folds.many:not(.folded) { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; } .folds.many .shops, .folds.many .apart { display: contents; } .folds.many .btn { padding-inline: 10px; margin: 0; width: 100%; min-height: 50px; } [data-text="largest"] .folds.many:not(.folded) { grid-template-columns: 1fr 1fr; } }
+.leaf.atlas .sea .btn { min-width: 44px; min-height: 44px; }
+@media (max-height: 480px) and (min-width: 560px) { .folds.many .shops { grid-template-columns: repeat(3, minmax(0, 1fr)); } .folds.many .btn { padding-inline: 7px; font-size: 15px; } .folds.many small { display: none; } }

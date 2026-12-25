@@ -15,7 +15,7 @@ import { Player, needs, type Mood } from './sound/orchestra.ts';
 import { score, type Cue } from './sound/score.ts';
 export type { Cue } from './sound/score.ts';
 
-export type Ground = 'grass' | 'forest' | 'sand' | 'stone' | 'wood' | 'mud' | 'rock' | 'carpet' | 'water' | 'hoof' | 'wing';
+export type Ground = 'grass' | 'snow' | 'forest' | 'sand' | 'stone' | 'wood' | 'mud' | 'rock' | 'carpet' | 'water' | 'hoof' | 'wing';
 export type Cry = 'growl' | 'roar' | 'hiss' | 'buzz' | 'shriek' | 'moan' | 'squelch' | 'click' | 'shout' | 'splash';
 export type Bed = 'sea' | 'rain' | 'wind' | 'leaves' | 'night' | 'fire' | 'cave' | 'crowd' | 'marsh' | 'magic';
 /** Things heard only now and then. The number is how lively they are, 0 to 1. */
@@ -24,19 +24,20 @@ export type Air = Partial<Record<Bed | Stray, number>>;
 /** Every one-off sound, with how loud it sits. */
 const FX = {
   tap: 0.2, open: 0.24, close: 0.24, page: 0.22, coin: 0.26, coins: 0.34, deny: 0.16, equip: 0.4, eat: 0.4, card: 0.36, roll: 0.36, drink: 0.34,
-  door: 0.55, gate: 0.6, locked: 0.4, chest: 0.5, trap: 0.6, stairs: 0.5, prize: 0.4, heal: 0.4,
-  swing: 0.42, 'swing.heavy': 0.42, 'swing.thrust': 0.42, bow: 0.6, 'hit.blade': 0.85, 'hit.blunt': 0.68, 'hit.arrow': 0.74, 'hit.armor': 0.74, crit: 0.8, miss: 0.3, block: 0.44, hurt: 0.7, fall: 0.6, dust: 0.34, meet: 0.7, alarm: 0.5,
+  bump: 0.4, arrive: 0.3, slab: 0.5, rumble: 0.7, spark: 0.8, door: 0.55, gate: 0.6, locked: 0.4, chest: 0.5, trap: 0.6, stairs: 0.5, prize: 0.4, heal: 0.4,
+  swing: 0.42, 'swing.heavy': 0.42, 'swing.thrust': 0.42, bow: 0.6, 'hit.blade': 0.85, 'hit.blunt': 0.68, 'hit.arrow': 0.74, 'hit.armor': 0.74, crit: 0.8, miss: 0.22, block: 0.44, hurt: 0.7, fall: 0.6, dust: 0.34, meet: 0.7, alarm: 0.5,
   'missile.cast': 0.32, 'missile.hit': 0.55, 'fire.cast': 0.5, 'fire.hit': 0.8, sonic: 0.48, 'time.stop': 0.55, 'time.go': 0.4, fizzle: 0.36, ward: 0.44, curse: 0.56, vanish: 0.32, thunder: 0.6, 'thunder.far': 0.55, creak: 0.3, 'cry.growl': 0.4, 'cry.roar': 0.45, 'cry.hiss': 0.34, 'cry.buzz': 0.3, 'cry.shriek': 0.34, 'cry.moan': 0.4, 'cry.squelch': 0.4, 'cry.click': 0.6, 'cry.shout': 0.4, 'cry.splash': 0.5,
 } as const;
 export type Fx = keyof typeof FX;
-const STEP: Record<Ground, number> = { grass: 0.36, forest: 0.38, sand: 0.32, stone: 0.4, wood: 0.38, mud: 0.24, rock: 0.4, carpet: 0.32, water: 0.18, hoof: 0.42, wing: 0.3 };
+/** Every footfall is made equally loud, so these say how firm each ground is. */
+const STEP: Record<Ground, number> = { grass: 0.16, snow: 0.2, forest: 0.17, sand: 0.14, stone: 0.24, wood: 0.31, mud: 0.21, rock: 0.18, carpet: 0.22, water: 0.16, hoof: 0.26, wing: 0.2 };
 const BEDS: Record<Bed, number> = { sea: 0.6, rain: 0.5, wind: 0.6, leaves: 0.36, night: 0.42, fire: 0.5, cave: 0.7, crowd: 0.42, marsh: 0.5, magic: 0.36 };
 /** [sounds, seconds between them when at their liveliest, loudness, echo] */
 const STRAYS: Record<Stray, [string[], number, number, number]> = {
   birds: [['bird.a', 'bird.b', 'bird.c', 'bird.d'], 3, 0.085, 0.25], gulls: [['gull'], 11, 0.09, 0.25], owls: [['owl'], 17, 0.1, 0.5], wolves: [['wolf'], 45, 0.09, 0.8], crows: [['crow'], 14, 0.16, 0.3], drips: [['drip'], 2.4, 0.2, 1.1],
   thunder: [['thunder', 'thunder.far', 'thunder.far'], 20, 0.62, 0.3], bells: [['toll'], 24, 0.16, 0.8], anvil: [['anvil'], 9, 0.13, 0.5], creaks: [['creak'], 19, 0.14, 0.7],
 };
-const MANY: Record<string, number> = {}; const versions = (n: string) => (MANY[n] ??= /^step/.test(n) ? 4 : /^(hit|swing|bird|cry|miss|hurt|coin|drip|crow|gull|chatter|block|thunder|creak|card|tap)/.test(n) ? 3 : 1);
+const MANY: Record<string, number> = {}; const versions = (n: string) => (MANY[n] ??= /^step/.test(n) ? 8 : /^(hit|swing|bird|cry|miss|hurt|coin|drip|crow|gull|chatter|block|thunder|creak|card|tap)/.test(n) ? 3 : 1);
 /** What each of the game's 43 creatures sounds like, by its number. */
 const CRIES: Cry[] = ['moan', 'shriek', 'shout', 'growl', 'shout', 'splash', 'splash', 'splash', 'click', 'shriek', 'hiss', 'growl', 'roar', 'growl', 'hiss', 'growl', 'growl', 'squelch', 'squelch', 'buzz', 'shriek', 'squelch', 'click', 'moan', 'click', 'squelch', 'roar', 'click', 'moan', 'click', 'click', 'hiss', 'splash', 'moan', 'click', 'growl', 'squelch', 'shout', 'squelch', 'hiss', 'splash', 'roar', 'shriek'];
 
@@ -100,14 +101,21 @@ class Sound {
 
   // ---- single sounds ------------------------------------------------------------------------------
   fx(name: Fx, o: { pan?: number; gain?: number; delay?: number; pitch?: number; echo?: number } = {}) { this.shot(name, FX[name] * (o.gain ?? 1), o.pan ?? 0, (o.delay ?? 0) / 1000, o.pitch ?? 1, o.echo ?? 0.16); }
-  step(on: Ground, gain = 1) { const c = this.ctx; if (!c) return; if (on === 'water' || on === 'wing') { const t = this.last.get('ride') ?? 0; if (c.currentTime - t < 0.62) return; this.last.set('ride', c.currentTime); } this.shot(`step.${on}`, STEP[on] * gain * (0.8 + Math.random() * 0.3), (Math.random() - 0.5) * 0.16, 0, 1, this.room); }
+  step(on: Ground, gain = 1) {
+    const c = this.ctx; if (!c) return; if (on === 'water' || on === 'wing') { const t = this.last.get('ride') ?? 0; if (c.currentTime - t < 0.62) return; this.last.set('ride', c.currentTime); }
+    this.foot = -this.foot; this.shot(`step.${on}`, STEP[on] * gain * (0.72 + Math.random() * 0.4), this.foot * 0.07, Math.random() * 0.012, (1 + this.foot * 0.025) * (0.94 + Math.random() * 0.12), this.room);
+  }
+  private foot = 1;
   /** A creature speaks: on meeting, or `dying` for the deeper last cry. */
   foe(monster: number, o: { pan?: number; delay?: number; dying?: boolean; gain?: number } = {}) { this.shot(`cry.${CRIES[monster] ?? 'growl'}`, 0.4 * (o.gain ?? 1), o.pan ?? 0.2, (o.delay ?? 0) / 1000, (o.dying ? 0.76 : 1) * (0.9 + ((monster * 37) % 23) / 100), 0.2); }
   /** How much the place rings: 0.1 out of doors, 0.6 in a hall, 1 in a cave. */
   room = 0.1;
+  /** One of a sound's versions, never the same twice running. */
+  private another(name: string, n: number) { if (n < 2) return 0; const was = this.turn.get(name) ?? -1; let v = (Math.random() * (n - 1)) | 0; if (v >= was && was >= 0) v++; this.turn.set(name, v); return v; }
+  private turn = new Map<string, number>();
   private shot(name: string, gain: number, pan: number, wait: number, pitch: number, echo: number) {
     const c = this.ctx; if (!c || c.state !== 'running' || !this.settings.on || !this.settings.fx) return; const was = this.last.get(name) ?? -9, at = c.currentTime + wait; if (at - was >= 0 && at - was < 0.028) return; if (this.voices > 28 && gain < 0.35) return; this.last.set(name, at);
-    const n = versions(name), key: Key = `x:${name}:${(Math.random() * n) | 0}`, b = this.bank.has(key);
+    const n = versions(name), pick = this.another(name, n), key: Key = `x:${name}:${pick}`, b = this.bank.has(key);
     const play = (b: AudioBuffer) => { const late = c.currentTime - at; if (late > 0.16) return; const src = c.createBufferSource(), g = c.createGain(), p = c.createStereoPanner(), e = c.createGain(); src.buffer = b; src.playbackRate.value = pitch * (n > 1 ? 0.95 + Math.random() * 0.1 : 1); g.gain.value = gain; p.pan.value = Math.max(-1, Math.min(1, pan)); e.gain.value = Math.max(echo, this.room * 0.7); src.connect(g); g.connect(p).connect(this.fxBus); g.connect(e).connect(this.fxHall); this.voices++; this.heard++; src.onended = () => { this.voices--; p.disconnect(); e.disconnect(); }; src.start(Math.max(at, c.currentTime)); };
     if (b) play(b); else { if (n > 1) for (let i = 0; i < n; i++) { const other = this.bank.has(`x:${name}:${i}`); if (other) { play(other); this.bank.want([key]); return; } } void this.bank.get(key).then(play); }
   }

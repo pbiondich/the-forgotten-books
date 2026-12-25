@@ -155,7 +155,8 @@ export function makeSynth() {
   // ---- things that happen ------------------------------------------------------------------------------
   const r = (a: number, b: number) => a + (b - a) * rnd();
   const thump = (f: number, sec: number, fall: number) => glide(sec, f * 1.7, f, { fall, bend: 0.22, attack: 0.0015 });
-  const whoosh = (sec: number, lo: number, hi: number, q = 1.6) => mix(sec, [noise(sec * 0.55, 'band', lo, hi, q, sec * 0.5, 40), 1], [noise(sec * 0.5, 'band', hi, lo * 0.8, q, 0.004, 9 / sec), 0.9, sec * 0.5]);
+  /** Air parted by a weapon. It is loudest 70 ms in, so call it that long before the blow. */
+  const whoosh = (sec: number, lo: number, hi: number, q = 1.1) => mix(sec, [noise(0.1, 'band', lo, hi, q, 0.07, 45), 1], [noise(sec - 0.07, 'band', hi, lo * 0.8, q, 0.012, 3.2 / (sec - 0.07)), 0.75, 0.065]);
   const clang = (f: number, sec: number, n = 9) => { const p: [number, number, number][] = []; for (let i = 0; i < n; i++) p.push([f * (1 + i * 0.83 + rnd() * 0.5), 1 / (1 + i * 0.35), sec * r(0.4, 1) / (1 + i * 0.16)]); return ring(p, sec); };
   const crackle = (sec: number, count: number, f0: number, f1: number, fall = 0) => { const out = new Float32Array(Math.ceil(sec * SR)); for (let i = 0; i < count; i++) { const at = fall ? sec * rnd() ** fall : sec * rnd(), n = noise(r(0.004, 0.018), 'band', r(f0, f1), r(f0, f1), 1.4, 0.0004, r(200, 500)), o = (at * SR) | 0, g = r(0.25, 1) ** 2; for (let j = 0; j < n.length && j + o < out.length; j++) out[j + o] += n[j] * g; } return out; };
   const tune = (notes: [m: number, at: number, t60: number, g?: number][], sec: number, over: [number, number, number][] = [[1, 1, 1], [2.002, 0.22, 0.6], [4.02, 0.2, 0.3]]) => { const parts: [Float32Array, number, number][] = notes.map(([m, at, t, g = 1]) => [ring(over.map(([k, a, d]) => [hz(m) * k, a, t * d]), Math.min(sec - at, t * 1.1), 0.0015), g, at]); return mix(sec, ...parts); };
@@ -163,7 +164,10 @@ export function makeSynth() {
     const src = glide(sec, f0, f1, { edge: 0.98, rough: o.rough, vib: o.vib, vibRate: o.vibRate, fall: o.fall, bend: o.bend, attack: o.attack ?? 0.03 }); const out = new Float32Array(src.length);
     for (const [f, g] of form) { const y = noise(sec, 'band', f, f * r(0.86, 1), 5, 0.001, 0.0001, (i) => src[i] + bi() * (o.air ?? 0.1) * Math.abs(src[i])); for (let i = 0; i < out.length; i++) out[i] += y[i] * g; } return out;
   };
-  const ground = (bits: number, lo: number, hi: number, weight: number, soft: number) => mix(0.22, [thump(r(62, 78), 0.12, 42), weight], [noise(0.09, 'low', 900, 260, 0.7, 0.002, 48), weight * 0.8], [crackle(0.13, bits, lo, hi, 1.4), 1 - weight * 0.4], [noise(0.12, 'band', (lo + hi) / 2, lo, 0.8, 0.012, 34), soft]);
+  // feet: a soft, low weight, then whatever the sole disturbs, then a lighter push from the toe. Nothing here starts with a click
+  const sole = (f: number) => noise(0.15, 'low', f, f * 0.5, 0.7, 0.007, 30), puff = (sec: number, lo: number, hi: number, attack: number, fall: number) => noise(sec, 'band', lo, hi, 0.7, attack, fall);
+  const grit = (sec: number, count: number, f0: number, f1: number) => { const out = new Float32Array(Math.ceil(sec * SR)); for (let i = 0; i < count; i++) { const f = r(f0, f1), n = noise(r(0.008, 0.022), 'band', f, f * 0.8, 1, 0.003, r(90, 220)), u = rnd() * rnd() * 0.9, o = (u * sec * SR) | 0, g = r(0.3, 1) ** 1.6; for (let j = 0; j < n.length && j + o < out.length; j++) out[j + o] += n[j] * g; } return out; };
+  const dull = (x: Float32Array, f: number) => { const k = 1 - Math.exp((-TAU * f) / SR); let a = 0, b = 0; for (let i = 0; i < x.length; i++) { a += (x[i] - a) * k; b += (a - b) * k; x[i] = b; } return x; };
   const fx: Record<string, () => Float32Array> = {
     // the page itself
     tap: () => mix(0.07, [ring([[1150, 1, 0.05], [2400, 0.3, 0.03]], 0.07), 0.6], [noise(0.02, 'band', 2600, 1800, 1, 0.0005, 160), 0.5]),
@@ -179,32 +183,42 @@ export function makeSynth() {
     roll: () => mix(1.5, ...Array.from({ length: 17 }, (_, i): [Float32Array, number, number] => [ring([[r(900, 1300), 1, 0.05], [r(2300, 2900), 0.5, 0.03]], 0.07), 1 - i * 0.045, 0.045 * i + 0.0019 * i * i])),
     drink: () => mix(0.6, ...[0, 0.16, 0.33].map((t): [Float32Array, number, number] => [glide(0.09, r(230, 280), r(400, 480), { attack: 0.02, fall: 9 }), 0.9, t])),
     // feet
-    'step.grass': () => ground(9, 2200, 6000, 0.55, 0.5), 'step.forest': () => ground(20, 1300, 5200, 0.6, 0.45), 'step.sand': () => ground(4, 1800, 3500, 0.45, 0.9), 'step.stone': () => mix(0.2, [noise(0.035, 'band', r(1500, 1900), 900, 1.2, 0.0006, 95), 1], [ring([[r(420, 480), 1, 0.05], [r(1120, 1260), 0.5, 0.03]], 0.07), 0.55], [thump(88, 0.08, 55), 0.55], [noise(0.03, 'band', 2300, 1600, 1.1, 0.001, 110), 0.4, r(0.045, 0.06)]),
-    'step.wood': () => mix(0.22, [ring([[r(168, 188), 1, 0.12], [r(330, 370), 0.7, 0.08], [r(690, 760), 0.35, 0.05]], 0.16), 1], [noise(0.03, 'band', 1300, 700, 1, 0.0006, 100), 0.6]), 'step.mud': () => mix(0.3, [noise(0.14, 'band', 380, 900, 2.2, 0.03, 22), 1], [glide(0.07, 190, 420, { fall: 20, attack: 0.015 }), 0.5, 0.09], [noise(0.1, 'low', 700, 250, 0.8, 0.002, 34), 0.8]),
-    'step.rock': () => ground(24, 1100, 3600, 0.75, 0.2), 'step.carpet': () => mix(0.16, [thump(74, 0.12, 42), 0.8], [noise(0.1, 'low', 700, 260, 0.7, 0.008, 40), 0.9]),
+    'step.grass': () => dull(mix(0.28, [sole(r(230, 280)), 0.9], [puff(0.2, 1000, r(2200, 2900), 0.045, 20), 0.42], [puff(0.16, 1400, 2800, 0.03, 26), 0.28, r(0.07, 0.1)], [grit(0.22, 9, 1600, 3800), 0.22]), 2300),
+    'step.forest': () => dull(mix(0.32, [sole(r(220, 270)), 0.8], [puff(0.2, 900, 2300, 0.04, 20), 0.3], [grit(0.28, (r(18, 30)) | 0, 1300, 4400), 0.6], ...(rnd() < 0.3 ? [[ring([[r(900, 1200), 1, 0.022], [2150, 0.5, 0.012]], 0.04, 0.001), 0.22, r(0.03, 0.08)] as [Float32Array, number, number]] : [])), 3000),
+    'step.sand': () => dull(mix(0.32, [sole(190), 0.45], [grit(0.28, 130, 800, 2900), 0.62], [puff(0.26, 800, 1600, 0.04, 15), 0.5]), 2100),
+    'step.snow': () => dull(mix(0.34, [sole(210), 0.55], [grit(0.3, 150, 500, 1700), 0.6], [noise(0.2, 'band', 620, 900, 2, 0.05, 14), 0.5, 0.03]), 1700), // packs down under the boot
+    'step.stone': () => mix(0.24, [noise(0.07, 'low', r(950, 1200), 380, 0.9, 0.0025, 58), 1], [ring([[r(190, 220), 1, 0.045], [r(395, 440), 0.5, 0.03], [880, 0.14, 0.018]], 0.08, 0.002), 0.42], [noise(0.08, 'band', 950, 600, 0.7, 0.009, 46), 0.42, r(0.075, 0.1)]),
+    'step.wood': () => mix(0.3, [ring([[r(140, 158), 1, 0.11], [r(252, 276), 0.9, 0.08], [r(420, 460), 0.5, 0.05], [760, 0.2, 0.025]], 0.18, 0.003), 0.8], [noise(0.06, 'low', 700, 300, 0.8, 0.003, 55), 0.7], [ring([[r(138, 156), 1, 0.08], [262, 0.5, 0.06]], 0.12, 0.004), 0.3, r(0.08, 0.1)]),
+    'step.mud': () => mix(0.32, [noise(0.2, 'band', 300, 640, 1.2, 0.045, 18), 1], [sole(180), 0.6], [noise(0.1, 'band', 700, 380, 1.5, 0.02, 30), 0.35, 0.11]),
+    'step.rock': () => dull(mix(0.28, [sole(r(240, 290)), 0.8], [grit(0.2, 32, 500, 1900), 0.8], [puff(0.14, 700, 1300, 0.02, 30), 0.25]), 2600), 'step.carpet': () => mix(0.2, [sole(190), 1], [puff(0.13, 520, 350, 0.02, 28), 0.3]),
     'step.water': () => mix(0.7, [noise(0.6, 'band', 520, 1500, 0.9, 0.16, 7), 0.9], [noise(0.3, 'high', 2600, 3600, 0.7, 0.07, 14), 0.24, 0.05], ...[0.1, 0.22, 0.34, 0.41].map((t): [Float32Array, number, number] => [glide(0.05, r(420, 800), r(900, 1500), { attack: 0.008, fall: 26 }), 0.2, t])),
-    'step.hoof': () => mix(0.3, ...[0, r(0.085, 0.1)].map((t, i): [Float32Array, number, number] => [mix(0.12, [ring([[r(540, 620), 1, 0.045], [r(1250, 1400), 0.5, 0.03]], 0.08), 0.7], [thump(104, 0.09, 48), 0.9], [noise(0.05, 'low', 1300, 500, 0.8, 0.001, 70), 0.6]), i ? 0.75 : 1, t])),
+    'step.hoof': () => mix(0.34, ...[0, r(0.1, 0.12)].map((t, i): [Float32Array, number, number] => [mix(0.16, [ring([[r(300, 350), 1, 0.04], [r(690, 780), 0.4, 0.022]], 0.08, 0.002), 0.5], [sole(r(280, 340)), 1.1]), i ? 0.7 : 1, t])),
     'step.wing': () => mix(0.6, [noise(0.42, 'band', 260, 620, 0.8, 0.13, 10), 1], [noise(0.3, 'band', 1300, 2400, 0.8, 0.1, 14), 0.22]),
     // doors and finds
     door: () => mix(1.3, [clang(1900, 0.12, 4), 0.35], [clang(1500, 0.14, 4), 0.35, 0.11], [vox(0.75, 88, 124, [[620, 1], [1240, 0.7], [2100, 0.35]], { rough: 0.05, air: 0.05 }), 0.34, 0.2], [thump(68, 0.4, 13), 1, 0.9], [noise(0.2, 'low', 700, 180, 0.7, 0.001, 22), 0.9, 0.9]),
     gate: () => mix(2, [noise(1.4, 'low', 240, 330, 1.6, 0.2, 0), 1.2], [crackle(1.4, 60, 300, 1500), 0.5], [thump(48, 0.8, 7), 1.5, 1.35], [noise(0.4, 'low', 500, 120, 0.7, 0.001, 12), 1.2, 1.35]),
+    bump: () => mix(0.3, [sole(300), 1.1], [thump(92, 0.16, 26), 0.6], [puff(0.12, 700, 420, 0.004, 34), 0.3]), // a shoulder against a wall
+    arrive: () => tune([[62, 0, 2.2], [69, 0.02, 1.6, 0.4], [74, 0.34, 2.2, 0.7]], 2.6, [[1, 1, 1], [2.4, 0.25, 0.5], [3.01, 0.12, 0.3]]), // a town's small bell
+    slab: () => mix(1.5, [noise(1, 'low', 300, 420, 0.9, 0.25, 0), 0.9], [grit(1, 90, 250, 900), 0.6], [thump(52, 0.5, 9), 1.1, 0.95], [noise(0.3, 'low', 480, 140, 0.7, 0.003, 14), 0.9, 0.95]), // stone dragged over stone
+    rumble: () => mix(2.4, [noise(2.3, 'low', 130, 70, 0.8, 0.35, 2), 1.4], [glide(2.2, 47, 34, { rough: 0.05, attack: 0.3 }), 0.8], [grit(2, 40, 200, 700), 0.25]), // the ground before something very large
+    spark: () => { const n = noise(0.7, 'band', 2600, 1500, 0.8, 0.002, 6), b = glide(0.7, 118, 92, { edge: 0.9, rough: 0.3, attack: 0.002, fall: 5 }); let g = 1; for (let i = 0; i < n.length; i++) { if (i % 330 === 0) g = rnd() < 0.55 ? r(0.5, 1) : 0.1; n[i] = (n[i] * 0.9 + (b[i] ?? 0) * 0.5) * g; } return mix(0.8, [n, 1], [thump(84, 0.2, 18), 0.6]); }, // lightning, close by
     locked: () => mix(0.4, [clang(1300, 0.09, 4), 0.7], [clang(1200, 0.09, 4), 0.7, 0.1], [thump(120, 0.12, 34), 0.8, 0.1]),
     chest: () => mix(1.1, [clang(2300, 0.1, 4), 0.4], [vox(0.4, 150, 230, [[800, 1], [1700, 0.6]], { rough: 0.05 }), 0.22, 0.09], [thump(100, 0.2, 24), 0.8, 0.46], [tune([[79, 0, 0.9, 0.7], [83, 0.07, 0.9, 0.7], [86, 0.14, 1, 0.8]], 0.75), 0.34, 0.34]),
-    trap: () => mix(0.8, [clang(2600, 0.3, 7), 0.8], [whoosh(0.2, 1200, 5200, 2), 0.6, 0.05], [thump(70, 0.3, 16), 1, 0.2]),
-    stairs: () => mix(1.2, ...[0, 0.2, 0.4, 0.6, 0.8].map((t, i): [Float32Array, number, number] => [mix(0.2, [noise(0.04, 'band', 1500, 800, 1.2, 0.0006, 80), 1], [thump(86, 0.1, 44), 0.8]), 1 - i * 0.16, t])),
+    trap: () => mix(0.8, [clang(2600, 0.3, 7), 0.8], [noise(0.2, 'band', 1200, 4200, 2, 0.08, 20), 0.6, 0.05], [thump(70, 0.3, 16), 1, 0.2]),
+    stairs: () => mix(1.6, ...[0, 0.27, 0.54, 0.81, 1.08].map((t, i): [Float32Array, number, number] => [fx['step.stone'](), 1 - i * 0.17, t])),
     prize: () => tune([[74, 0, 1.2], [78, 0.09, 1.2], [81, 0.18, 1.2], [86, 0.27, 1.9, 1.2], [90, 0.36, 1.6, 0.5], [93, 0.41, 1.6, 0.4]], 2.1),
     heal: () => mix(1.7, [tune([[69, 0, 1], [73, 0.08, 1], [76, 0.16, 1], [81, 0.24, 1.3], [85, 0.32, 1.2, 0.6]], 1.7), 0.8], [noise(1.3, 'band', 2600, 6500, 1.6, 0.6, 5), 0.16]),
     // arms. `swing` is the air, the rest is what the air ends in
-    swing: () => whoosh(r(0.22, 0.26), 480, r(1900, 2300)), 'swing.heavy': () => whoosh(0.36, 190, 900, 1.3), 'swing.thrust': () => whoosh(0.17, 1100, 4200, 2),
-    bow: () => mix(0.4, [ring([[r(172, 190), 1, 0.16], [402, 0.5, 0.1], [655, 0.3, 0.06]], 0.25), 0.9], [noise(0.02, 'band', 2300, 1400, 1, 0.0004, 160), 0.7], [whoosh(0.3, 1700, 4400, 3), 0.5, 0.02]),
+    swing: () => whoosh(r(0.22, 0.26), 420, r(1300, 1700)), 'swing.heavy': () => whoosh(0.34, 180, r(700, 850), 1), 'swing.thrust': () => whoosh(0.18, 800, r(2300, 2700), 1.3),
+    bow: () => mix(0.4, [ring([[r(172, 190), 1, 0.16], [402, 0.5, 0.1], [655, 0.3, 0.06]], 0.25), 0.9], [noise(0.02, 'band', 2300, 1400, 1, 0.0004, 160), 0.7], [noise(0.22, 'band', 3400, 1500, 1.4, 0.01, 14), 0.35, 0.015]),
     'hit.blade': () => mix(0.45, [noise(0.09, 'band', 5200, 1500, 0.9, 0.0008, 32), 0.8], [noise(0.13, 'low', 1300, 260, 0.8, 0.002, 26), 1.1], [thump(92, 0.2, 21), 1], [clang(r(2500, 2900), 0.36, 6), 0.13]),
     'hit.blunt': () => mix(0.5, [thump(66, 0.34, 13), 1.3], [noise(0.12, 'low', 900, 170, 0.8, 0.001, 28), 1.4], [crackle(0.08, 9, 500, 1700), 0.6, 0.006]),
     'hit.arrow': () => mix(0.35, [noise(0.05, 'band', 1500, 600, 1, 0.0005, 70), 1], [thump(112, 0.13, 32), 1], [glide(0.24, 74, 70, { edge: 0.5, vib: 0.05, vibRate: 34, fall: 13 }), 0.35]),
     'hit.armor': () => mix(0.8, [clang(r(900, 1100), 0.7, 11), 0.55], [noise(0.05, 'high', 2600, 2600, 0.8, 0.0004, 70), 0.6], [thump(105, 0.16, 28), 0.8]),
     crit: () => mix(1, [thump(50, 0.7, 7), 1.6], [noise(0.3, 'low', 2400, 200, 0.7, 0.0008, 14), 1.4], [clang(1700, 0.8, 10), 0.3], [crackle(0.2, 18, 700, 3000, 1.6), 0.7]),
-    miss: () => whoosh(0.3, 700, 1700, 1.2),
+    miss: () => noise(0.26, 'band', 1300, 480, 0.9, 0.03, 15), // the end of the swing, going past
     block: () => mix(0.8, [clang(r(1250, 1500), 0.75, 10), 0.7], [noise(0.03, 'high', 3000, 3000, 0.8, 0.0004, 110), 0.7]),
-    hurt: () => mix(0.5, [thump(76, 0.26, 17), 1.2], [noise(0.12, 'low', 1500, 240, 0.8, 0.001, 24), 1], [vox(0.26, 178, 116, [[640, 1], [1150, 0.6], [2500, 0.2]], { rough: 0.03, air: 0.35, fall: 8 }), 0.5, 0.02]),
+    hurt: () => mix(0.5, [thump(76, 0.26, 17), 1.2], [noise(0.12, 'low', 1500, 240, 0.8, 0.001, 24), 1], [vox(0.26, 178, 116, [[640, 1], [1150, 0.6], [2500, 0.2]], { rough: 0.02, air: 0.5, fall: 10 }), 0.2, 0.02]),
     fall: () => mix(1, [thump(58, 0.5, 10), 1.2], [noise(0.25, 'low', 700, 150, 0.7, 0.002, 15), 1], [thump(70, 0.2, 18), 0.6, 0.19], [crackle(0.5, 26, 900, 3800, 1.7), 0.35, 0.05]),
     dust: () => mix(1.2, [crackle(1.1, 90, 1600, 6500, 1.8), 0.6], [noise(1.1, 'band', 3400, 1300, 0.8, 0.04, 4), 0.7]), // a foe crumbles away
     meet: () => mix(1.8, [thump(54, 1.1, 5), 1.5], [noise(0.3, 'low', 900, 120, 0.7, 0.001, 13), 1], [clang(410, 1.4, 14), 0.2], [thump(54, 0.8, 6), 1, 0.2]),
@@ -252,8 +266,10 @@ export function makeSynth() {
   };
   const CHOICE = /^(step|hit|swing|bird|cry|miss|hurt|coin|drip|crow|gull|chatter|block|thunder|creak|card|tap)/;
   /** How many versions there are of a sound that is heard again and again. */
-  const versions = (name: string) => (CHOICE.test(name) ? (name.startsWith('step') ? 4 : 3) : 1);
-  function effect(name: string, version: number): Clip { reseed(name + '#' + version); return shotOf(fx[name] ? fx[name]() : new Float32Array(64), 0.8); }
+  const versions = (name: string) => (CHOICE.test(name) ? (name.startsWith('step') ? 8 : 3) : 1);
+  const peak1 = (x: Float32Array) => { let m = 0; for (const v of x) m = Math.max(m, Math.abs(v)); return m > 0.95 ? peak(x, 0.95) : x; };
+  function effect(name: string, version: number): Clip { reseed(name + '#' + version); const x = fx[name] ? fx[name]() : new Float32Array(64); if (!name.startsWith('step')) return shotOf(x, 0.8);
+    let m = 0, e = 0; const w = 2646; for (let i = 0; i < x.length; i++) { e += x[i] * x[i] - (i >= w ? x[i - w] * x[i - w] : 0); m = Math.max(m, e); } const k = 0.16 / Math.sqrt(m / w || 1); for (let i = 0; i < x.length; i++) x[i] *= k; return { rate: SR, ch: [peak1(x)], loop: null, note: 0 }; } // footfalls match in loudness, not in height
 
   // ---- weather and places: long beds of sound that join end to start ------------------------------------
   const BR = 22050, BN = 262144; // 11.9 seconds

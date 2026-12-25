@@ -140,6 +140,8 @@ button { font: inherit; color: inherit; }
 /* sound */
 .sound { display: grid; gap: 8px; justify-items: start; }
 .volume { display: grid; grid-template-columns: 5em 1fr; align-items: center; gap: 10px; width: 100%; min-height: 44px; }
+.tryout { width: 100%; } .tryout summary { min-height: 44px; display: flex; align-items: center; cursor: pointer; text-decoration: underline; text-underline-offset: 3px; } .tryout label { display: flex; align-items: center; gap: 8px; min-height: 44px; }
+.tryout h4 { margin: 14px 0 6px; } .tryout div { display: flex; flex-wrap: wrap; gap: 6px; } .tryout .btn { width: auto; flex: 0 1 auto; } .tryout .wrong { outline: 2px solid var(--gilt); outline-offset: 1px; text-decoration: line-through; } .tryout p { margin: 4px 0; }
 .volume input { width: 100%; min-height: 32px; accent-color: var(--gilt); }
 .speaker { position: absolute; top: max(12px, env(safe-area-inset-top)); right: max(12px, env(safe-area-inset-right)); z-index: 2; background: #140f2cc0; font-size: 16px; }
 /* The end of the game: src/finale.ts */

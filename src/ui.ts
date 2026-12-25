@@ -113,7 +113,7 @@ function react(e: Game['events'][number]) {
   if (e.e === 'spellFoe') { bolts.push({ t: now, x0: -1, y0: 0, x1: e.i, y1: 0, spell: e.spell }); }
   if (lit()) dazzle(e, now);
   if (e.e === 'finale') ending();
-  if (e.e === 'zap') { zapped = performance.now(); sound.fx('missile.cast', { pitch: 0.55, gain: 0.9 }); }
+  if (e.e === 'zap') { zapped = performance.now(); sound.fx('spark'); }
   if (e.e === 'cross') { sound.sting('victory'); painter = null; }
   if (e.e === 'scene') { stop(); held = -1; talk = { who: e.who === 'moral' ? 'morle' : e.who, title: e.title, pages: pages(e.text), page: 0 }; }
 }
@@ -441,7 +441,7 @@ function go(dir: number) {
   const s = game.s, ox = s.x, oy = s.y; let res = ''; const place = s.town;
   act(() => { res = game.step(dir); });
   if (game.s.town === place && (s.x !== ox || s.y !== oy)) { from.x = ox; from.y = oy; stepAt = performance.now(); stepNo++; }
-  if (res === 'moved') { climate.step(); tread(game); if (lit() && !calm) footfall(ox, oy); }
+  if (res === 'moved') { climate.step(); tread(game, STEP); if (lit() && !calm) footfall(ox, oy); }
   if (res !== 'moved') { path = []; after = null; if (res === 'turned' && game.ahead) { held = -1; reach(); } else if (res === 'stopped' && game.horizon) { held = -1; sail(); } }
 }
 /** Walk to a place on the map by the way the hero has seen, and offer to go on if something interrupts. */
@@ -483,7 +483,7 @@ function detour() {
 function tick(now: number) {
   pad.poll(now);
   if (finale) return void requestAnimationFrame(tick);
-  if (now - listened > 200) { listened = now; setScene(game, { covered: covered === 'menu' && !started ? 'title' : covered === 'menu' ? null : covered, talk: fading ? null : talk, time: climate.name.split(',')[0], raining: climate.raining, realm: game.s.land === 1, fight: game.s.fight ?? (stage && !stage.done && (stage.outcome === 'won' || stage.outcome === 'dead') ? stage.fight : null) }); }
+  if (now - listened > 200) { listened = now; setScene(game, { covered: covered === 'menu' && !started ? 'title' : covered === 'menu' ? null : covered, talk: fading ? null : talk, time: climate.name.split(',')[0], raining: climate.raining, snowing: climate.sky.weather === 'snow', realm: game.s.land === 1, fight: game.s.fight ?? (stage && !stage.done && (stage.outcome === 'won' || stage.outcome === 'dead') ? stage.fight : null) }); }
   if (game.s.delve) { if (started && !covered && !talk && !game.busy) den.tick(now); }
   else if (started && !covered && !talk && !game.busy && !fading && now - stepAt >= STEP) {
     STEP = path.length && journey ? Math.min(90, STEPS[prefs.walk]) : STEPS[prefs.walk]; if (held >= 0) { path = []; go(held); }

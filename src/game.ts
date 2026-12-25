@@ -47,7 +47,7 @@ export type Event =
   | { e: 'aura'; spell: number } | { e: 'cross'; land: number } | { e: 'enter' } | { e: 'leave' } | { e: 'meet' } | { e: 'rank'; /** the rank just won, if one was */ to?: number; gains?: string }
   | { e: 'win'; gold: number } | { e: 'mend'; amount: number } | { e: 'fizzle' } | { e: 'backfire' }
   | { e: 'finale' } | { e: 'zap' } | { e: 'delve'; what: Deed; id?: number; amount?: number; x?: number; y?: number; kind?: number }
-  | { e: 'door' } | { e: 'chest' } | { e: 'prize' } | { e: 'scene'; who: Who | 'moral'; title: string; text: string };
+  | { e: 'door' } | { e: 'chest' } | { e: 'prize' } | { e: 'scene'; who: Who | 'moral' | null; title: string; text: string }; // who is null when a place speaks for itself
 
 export const DIRS = [[0, -1], [1, 0], [0, 1], [-1, 0]] as const; // north east south west
 const GUARD = 80, KEEPER = 81, MYSTIC = 82, FOLK = 83;
@@ -363,6 +363,7 @@ export class Game {
   }
   /** What the story does when a boss dies; `s.fight` is already over. Story code adds its keys here. */
   bossFell(key: string) {
+    if (this.s.town && (key === 'warden' || key === 'gloom')) (this.s.town.flags ??= {}).boss = 1;
     if (key === 'warden') this.say('The coils go slack. The Wand of Power is there for the taking.', 'good');
     if (key === 'gloom') this.say('The dark comes apart like smoke. Something small and black is left lying in the chest.', 'good');
   }
@@ -578,7 +579,7 @@ const METAL: Record<number, string> = { [Q.GOLD]: 'gold', [Q.IRON]: 'iron', [Q.B
 const label = (p: Person): string => (p.kind === 'beast' ? beastName(p) : p.kind === 'folk' ? 'townsperson' : p.kind === 'keeper' ? (p.tile === MYSTIC ? 'mystic' : 'merchant') : p.cast === 'demon' ? 'demon' : p.cast === 'sorcerer' ? 'sorcerer' : p.cast === 'mantor' ? 'sorcerer' : 'guard');
 const upper = (t: string) => t[0].toUpperCase() + t.slice(1);
 /** "the Troll", or a boss by name. */
-export const foeName = (f: Fight) => (f.boss ? f.boss.name : `the ${f.alias ?? R.monsterName(f.monster)}`);
+export const foeName = (f: Fight) => (f.boss ? f.boss.name.replace(/^The /, 'the ') : `the ${f.alias ?? R.monsterName(f.monster)}`);
 export const an = (n: string) => (/^[AEIOU]/.test(n) ? 'An ' : 'A ') + n;
 export const plural = (n: string) => n.replace(/y$/, 'ie') + 's';
 export { ENTRANCES };

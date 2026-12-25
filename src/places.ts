@@ -39,26 +39,25 @@ export interface PlaceRules {
 const within = (g: Game, z: Zone) => g.s.x >= z[0] && g.s.x <= z[2] && g.s.y >= z[1] && g.s.y <= z[3];
 const key = (x: number, y: number) => y * 256 + x;
 const flags = (g: Game) => (g.s.town!.flags ??= {});
-const scene = (g: Game, who: Who | 'moral', title: string, text: string) => g.events.push({ e: 'scene', who, title, text });
+const scene = (g: Game, who: Who | 'moral' | null, title: string, text: string) => g.events.push({ e: 'scene', who, title, text });
 
 // ---- the cathedrals -----------------------------------------------------------------------------------------
-interface Church { gift: Zone; field: readonly [number, number]; holy: Zone; stand: readonly [number, number]; priest: readonly [number, number]; relic: number | null; price: number; bonus: number; purse: number; crypt?: { at: Zone; to: number; key?: number } }
+interface Church { gift: Zone; field: readonly [number, number]; holy: Zone; stand: readonly [number, number]; front: readonly [number, number]; relic: number | null; price: number; bonus: number; purse: number; crypt?: { at: Zone; to: number; key?: number } }
 const CHURCH: Record<number, Church> = {
-  13: { gift: [11, 8, 14, 13], field: [12, 21], holy: [8, 17, 11, 18], stand: [10, 18], priest: [14, 10], relic: null, price: 100, bonus: 0, purse: 1200 },
-  14: { gift: [9, 3, 15, 5], field: [8, 6], holy: [2, 4, 7, 5], stand: [5, 5], priest: [12, 3], relic: Q.CHALICE, price: 90, bonus: 2, purse: 1400, crypt: { at: [18, 3, 19, 4], to: RIVER_TOMB } },
-  15: { gift: [7, 4, 13, 7], field: [18, 8], holy: [15, 4, 20, 5], stand: [17, 5], priest: [10, 5], relic: Q.HORN, price: 80, bonus: 4, purse: 1500 },
-  25: { gift: [7, 8, 10, 13], field: [11, 20], holy: [12, 18, 17, 19], stand: [14, 19], priest: [10, 10], relic: Q.GOBLET, price: 70, bonus: 8, purse: 2000, crypt: { at: [8, 20, 9, 21], to: TWILIGHT_TOMB, key: Q.ONYX } },
+  13: { gift: [11, 8, 14, 13], field: [12, 21], holy: [8, 17, 11, 18], stand: [10, 18], front: [13, 10], relic: null, price: 100, bonus: 0, purse: 1200 },
+  14: { gift: [9, 3, 15, 5], field: [8, 6], holy: [2, 4, 7, 5], stand: [5, 5], front: [12, 5], relic: Q.CHALICE, price: 90, bonus: 2, purse: 1400, crypt: { at: [18, 3, 19, 4], to: RIVER_TOMB } },
+  15: { gift: [7, 4, 13, 7], field: [18, 8], holy: [15, 4, 20, 5], stand: [17, 5], front: [11, 5], relic: Q.HORN, price: 80, bonus: 4, purse: 1500 },
+  25: { gift: [7, 8, 10, 13], field: [11, 20], holy: [12, 18, 17, 19], stand: [14, 19], front: [9, 10], relic: Q.GOBLET, price: 70, bonus: 8, purse: 2000, crypt: { at: [8, 20, 9, 21], to: TWILIGHT_TOMB, key: Q.ONYX } },
 };
-const isPew = (t: number) => t >= 50 && t <= 54;
+const guardDoor = (t: number) => t >= 50 && t <= 54;
 /** How many loaves the Holy One will sell you now. */
 export function loaves(g: Game): number { const c = CHURCH[g.s.town!.id], h = g.s.hero, w = g.s.quest.worthy.includes(g.s.town!.id); return Math.max(0, Math.min(99 - g.s.quest.bread, Math.trunc((R.hpCap(h.rank) - h.hp) / 100) + (w ? c.bonus : 0) - (flags(g).sold ?? 0))); }
-const LOOT = [900, 1050, 1125, 1500];
 function church(id: number): PlaceRules {
   const c = CHURCH[id], inn = (z: Zone, x: number, y: number) => x >= z[0] && x <= z[2] && y >= z[1] && y <= z[3];
   return {
     alarm: 'The doors of the guard rooms burst open!', guards: { hp: R.guardHp, extra: id === TWILIGHT ? 211 : 0 },
     enter(g) { const s = g.s; s.town!.people = s.town!.people.map((p) => (p.kind === 'guard' ? p : { ...p, cast: 'priest' as Who, safe: true, still: true })); if (s.town!.hostile) flags(g).robbed = 1; },
-    cell(g, x, y, t) { if (isPew(t) && g.s.town!.flags?.robbed) return 90; if (t >= 74 && t <= 77 && g.s.town!.taken?.includes(key(x - (t & 1), y))) return 78 + (t & 1); return t; },
+    cell(g, x, y, t) { if (guardDoor(t) && g.s.town!.flags?.robbed) return 90; if (t >= 74 && t <= 77 && g.s.town!.taken?.includes(key(x - (t & 1), y))) return 78 + (t & 1); return t; },
     bar(g, x, y) {
       if (x === c.field[0] && y === c.field[1] && !Q.holds(g.s.quest, Q.AMULET)) { g.say('A strange force repels you.', 'bad'); g.events.push({ e: 'fizzle' }); return true; }
       if (c.crypt?.key !== undefined && inn(c.crypt.at, x, y)) { if (!Q.holds(g.s.quest, c.crypt.key)) { g.say(WORDS.cathedral[0], 'dim'); return true; } if (!flags(g).unlocked) { flags(g).unlocked = 1; g.say(WORDS.cathedral[1], 'good'); g.events.push({ e: 'door' }); } }
@@ -90,10 +89,10 @@ function church(id: number): PlaceRules {
           choices: n ? [...new Set([1, Math.min(5, n), n])].filter((k) => k > 0).map(buy) : [{ label: 'No more bread today', off: true }] };
       }
       if (within(g, c.gift)) {
-        const given = f.gift ?? 0, give = (n: number): Choice => ({ label: `${n} gold`, off: h.gold < n, main: n === 10, go: (x) => { if (!x.pay(n)) return; flags(x).gift = given + n; x.say(given + n >= 10 ? '"Visit the Holy One."' : '"Can you spare no more than that?"', 'gold'); } });
-        return { who: 'priest', title: 'The priest', text: given >= 10 ? `"Bless you. Visit the Holy One."${amulet ? '' : ' He glances at your bare neck. "If the way will let you."'}` : given ? '"Can you spare no more than that?"' : '"Please give a donation. How much will you give?"', choices: [give(1), give(10), give(100), { label: 'Nothing', go: (x) => x.say('"The choice is yours."', 'dim') }] };
+        const given = f.gift ?? 0, give = (n: number): Choice => ({ label: `${n} gold`, off: h.gold < n, main: n === 10 && given < 10, go: (x) => { if (!x.pay(n)) return; flags(x).gift = given + n; x.say(given + n >= 10 ? '"Visit the Holy One."' : '"Can you spare no more than that?"', 'gold'); } });
+        return { who: 'priest', title: 'The priest', text: given >= 10 ? `"Bless you. Visit the Holy One."${amulet ? '' : ' He glances at your bare neck. "If the way will let you."'}` : given ? '"Can you spare no more than that?"' : '"Please give a donation. How much will you give?"', choices: [...(given >= 10 ? [{ label: 'To the Holy One', main: true, walk: amulet ? c.stand : c.field } as Choice] : []), give(1), give(10), give(100), { label: 'Nothing', go: (x) => x.say('"The choice is yours."', 'dim') }] };
       }
-      return { title: g.townDef!.name, text: `A priest keeps the altar, and the Holy One waits in a chamber behind it.${amulet ? '' : ' Something unseen fills the chamber\'s doorway, and will not let you by.'}${c.crypt ? ' A trapdoor leads down to the tomb.' : ''}`, choices: [{ label: 'The priest', walk: [c.priest[0] + (id === 25 ? -1 : id === 13 ? -1 : 0), c.priest[1] + (id === 14 || id === 15 ? 1 : 0)] }, { label: 'The Holy One', walk: amulet ? c.stand : c.field }, ...(c.crypt ? [{ label: 'The tomb', walk: [c.crypt.at[0], c.crypt.at[1]] as const, main: true }] : [])] };
+      return { title: g.townDef!.name, text: `A priest keeps the altar, and the Holy One waits in a chamber behind it.${amulet ? '' : ' Something unseen fills the chamber\'s doorway, and will not let you by.'}${c.crypt ? ' A trapdoor leads down to the tomb.' : ''}`, choices: [{ label: 'The priest', walk: c.front }, { label: 'The Holy One', walk: amulet ? c.stand : c.field }, ...(c.crypt ? [{ label: 'The tomb', walk: [c.crypt.at[0], c.crypt.at[1]] as const, main: true }] : [])] };
     },
   };
 }
@@ -160,7 +159,7 @@ function tomb(id: number): PlaceRules {
     bar(g, x, y) {
       const s = g.s, q = s.quest;
       if (dusk && DARK(x, y) && !flags(g).flame) {
-        if (!Q.holds(q, Q.FLAME)) { scene(g, 'mesron', 'The dark hall', `${WORDS.twilightTomb[10].replace('\n\n you', '\nYou')}`); return true; }
+        if (!Q.holds(q, Q.FLAME)) { scene(g, null, 'The dark hall', `${WORDS.twilightTomb[10].replace('\n\n you', '\nYou')}`); return true; }
         flags(g).flame = 1; g.say(WORDS.twilightTomb[11], 'gold'); g.events.push({ e: 'prize' }); see(g); return true;
       }
       if (!dusk && x === GATE[0] && y === GATE[1] && !flags(g).gate) {
@@ -205,7 +204,7 @@ function tomb(id: number): PlaceRules {
       const s = g.s, h = s.hero, q = s.quest, t = s.town!, r = g.r, W = WORDS.rivercrestTomb, special = hoard.find(([x, y]) => x === a.x && y === a.y);
       if (special && special[2] !== 'never') {
         const item = special[2] === 'first' ? first(q)! : special[2]; const boss = item === Q.WAND ? WARDEN : item === Q.BLACK ? GLOOM : null;
-        if (boss && !flags(g).boss) { flags(g).boss = 1; g.challenge(...boss); return; }
+        if (boss && !flags(g).boss) { g.challenge(...boss); return; } // `bossFell` sets the flag, so running away does not win the prize
         t.taken = [...(t.taken ?? []), key(a.x, a.y)]; g.events.push({ e: 'chest' }, { e: 'prize' }); Q.gives(q, item); g.say(`${W[20]} ${Q.ITEMS[item].name}!`, 'gold'); g.townTurn(); return;
       }
       t.taken = [...(t.taken ?? []), key(a.x, a.y)]; g.events.push({ e: 'chest' });

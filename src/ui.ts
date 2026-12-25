@@ -49,7 +49,7 @@ let game = new Game(), started = false, saved: State | null = null;
 let tab: 'map' | 'satchel' | 'maps' = 'map', tended = false, asking: null | { text: string; yes: string; go: () => void } = null;
 let path: [number, number][] = [], after: (() => void) | null = null, held = -1, target = 0, lastShop: Shop | null = null, covered: 'title' | 'dead' | 'menu' | 'casino' | null = 'title', naming = false, quiet = false, peek = false, journey: Place | null = null;
 /** Someone is speaking: their words, a page at a time, over the picture. */
-let talk: { who: Who; title: string; pages: string[]; page: number } | null = null, vision = 0, lastFrame = 0, chosen = 0;
+let talk: { who: Who | null; title: string; pages: string[]; page: number } | null = null, vision = 0, lastFrame = 0, chosen = 0;
 const inCastle = () => game.s.town?.id === CASTLE;
 /** A place with rooms and rules of its own: a cathedral, a tomb, the fortress or the Conclave. */
 const hall = () => { const k = game.townDef?.kind; return k && k !== 'castle' ? k : null; };
@@ -134,7 +134,7 @@ const pages = (text: string) => text.split('\n').filter(Boolean).reduce<string[]
 function hearOn() { if (!talk) return; if (++talk.page >= talk.pages.length) talk = null; if (!talk && risen) return raising(); draw(); (talk ? $('talk').querySelector('button') as HTMLElement : $('view')).focus({ preventScroll: true }); }
 function speech() {
   const c = $('talk'), t = talk; c.hidden = !t || !!fading; if (!t) { c.dataset.on = ''; return; } const key = t.title + t.page; if (c.dataset.on === key || c.hidden) return; c.dataset.on = key;
-  const last = t.page === t.pages.length - 1; c.replaceChildren(bust(t.who, t.title), h('div', { cls: 'says' }, h('h2', {}, t.who === 'mesron' ? 'Mesron' : t.title), ...t.pages[t.page].split('\n').map((q, i) => h('p', { cls: i ? 'gain' : '' }, q)), button(last ? 'Continue' : 'Go on', hearOn, { cls: 'main', k: 'hear' }))); (c.querySelector('button') as HTMLElement).focus({ preventScroll: true });
+  const last = t.page === t.pages.length - 1; c.replaceChildren(...(t.who ? [bust(t.who, t.title)] : []), h('div', { cls: 'says' }, h('h2', {}, t.who === 'mesron' ? 'Mesron' : t.title), ...t.pages[t.page].split('\n').map((q, i) => h('p', { cls: i ? 'gain' : '' }, q)), button(last ? 'Continue' : 'Go on', hearOn, { cls: 'main', k: 'hear' }))); (c.querySelector('button') as HTMLElement).focus({ preventScroll: true });
 }
 const floats: { t: number; text: string; color: string; who?: 'hero' | number; x?: number; y?: number }[] = [];
 const bolts: { t: number; x0: number; y0: number; x1: number; y1: number; spell: number }[] = [];
@@ -228,7 +228,7 @@ function lookParts(): [string, Kid[]][] {
 /** Wherever a place has rules of its own, it says for itself who is here and what can be done. */
 function herePanel(): Kid[] {
   const s = game.s, w = game.here, m = game.townDef!.map, c = h('canvas', { id: 'chart', cls: 'plan', width: m.w * 2, height: m.h * 2, role: 'img', 'aria-label': `Plan of the parts of ${game.townDef!.name} you have seen` });
-  const pick = (q: Choice) => button(q.label, () => { if (q.walk) { tab = 'map'; walkTo(...q.walk, faceIt); draw(); } else if (q.go) act(() => q.go!(game)); }, { note: q.note, off: q.off, cls: q.main ? 'main' : '' });
+  const pick = (q: Choice) => button(q.label, () => { talk = null; if (q.walk) { tab = 'map'; walkTo(...q.walk, faceIt); draw(); } else if (q.go) act(() => q.go!(game)); }, { note: q.note, off: q.off, cls: q.main ? 'main' : '' });
   if (s.town!.hostile && !w?.brave) return [h('h2', {}, 'The guards are after you'), h('p', {}, 'They give up once you are out of sight outside, though they will not forget you at once.'), h('div', { cls: 'row' }, button('Run for the door', walkOut, { cls: 'main' }))];
   if (!w) return [h('h2', {}, game.townDef!.name), h('div', { cls: 'row' }, button('Leave', walkOut))];
   return [w.who ? face(w.who, w.text, w.title) : h('h2', {}, w.title), w.who ? null : h('p', {}, w.text), h('div', { cls: 'row' }, ...w.choices.map(pick), button('Leave', walkOut)), w.chart ? c : null];
@@ -312,7 +312,7 @@ function endPanel(): Kid[] { const o = stage!.outcome; return [h('h2', {}, o ===
 /** Strike now: if the last blow is still playing, run on to the end of it first. */
 function blow(fn: () => void) { if (fading) { stage?.hurry(); return; } if (stage?.fight && stage.fight === game.s.fight && !stage.ready) stage.hurry(); act(fn); }
 function fightPanel(): Kid[] {
-  const s = game.s, f = s.fight!, hero = s.hero, n = f.alias ?? R.monsterName(f.monster), o = f.offer;
+  const s = game.s, f = s.fight!, hero = s.hero, n = f.boss?.name ?? f.alias ?? R.monsterName(f.monster), o = f.offer;
   if (o) return [h('h2', {}, n), h('p', {}, { hp: `"I can mend you: ${(o as any).amount} hit points for ${o.cost} gold."`, news: `"I know something worth ${o.cost} gold."`, weapon: `"A fine ${R.WEAPONS[(o as any).item]}, ${o.cost} gold."`, armor: `"Good ${R.ARMORS[(o as any).item]}, ${o.cost} gold."` }[o.kind]),
     h('div', { cls: 'row' }, button('Accept', () => blow(() => game.accept()), { cls: 'main', note: `${o.cost} gold`, off: hero.gold < o.cost }), button('Decline', () => blow(() => game.decline())))];
   if (f.stranger) return [h('h2', {}, n), h('p', {}, 'A stranger on the road. They may have something to sell, or they may not like being refused.'), h('div', { cls: 'stack' }, button('Talk', () => blow(() => game.talk()), { cls: 'main', key: 'T' }), button('Walk on', () => blow(() => game.flee()), { key: 'R' }), button('Attack', () => blow(() => game.attack()), { cls: 'warn', key: 'F' }))];

@@ -99,7 +99,6 @@ function stamp(s: Slab, t: Stamp, x: number, y: number, kind = LEAF, small = 1) 
 type Mask = (tile: number, x: number, y: number) => number; // red channel of the original's material sheet
 let wet: Mask | null = null, shore: Field | null = null, shoreOf: Grid | null = null; const shores = new Map<Grid, Field>();
 /** Which land is being painted or stood upon. */
-export const landNow = () => LAND;
 const cellKind = (x: number, y: number) => (inside(ISLE, x, y) && !ENTRANCES.some((e) => x >= e.x && x < e.x + e.w && y >= e.y && y < e.y + e.h) ? terrainOf(tileAt(ISLE, x, y)) : 0);
 /** How much of a terrain is around a dot, 0 to 1, blended between tiles so edges come out ragged and natural. */
 export function amount(kind: number, x: number, y: number) { const u = x / A - 0.5, v = y / A - 0.5, i = Math.floor(u), j = Math.floor(v), f = u - i, g = v - j, q = (a: number, b: number) => (cellKind(a, b) === kind ? 1 : 0); return (q(i, j) * (1 - f) + q(i + 1, j) * f) * (1 - g) + (q(i, j + 1) * (1 - f) + q(i + 1, j + 1) * f) * g; }

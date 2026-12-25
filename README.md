@@ -42,5 +42,5 @@ Run `npm install`, then `npm test`, `npm run check` and `npm run build`. Serve `
 
 ## The casino
 
-- `src/casino.ts` is the window with the three tables; `src/cardart.ts` draws its cards, chips and ball. The rules, odds and payments are the original's (`src/rules.ts`). The look, the dealer's words and the list of cards already out of the deck are invented, and so is the court: Simon is the jack, King Kelfar the king, and a mystic stands in for the queen.
+- `src/casino.ts` is the window with the three tables; `src/cardart.ts` draws its cards, chips and ball. The rules, odds and payments are the original's (`src/rules.ts`). The look, the dealer's words and the list of cards already out of the deck are invented, and so is the court: Simon is the jack, King Kelfar the king, and the queen comes from her own picture (`tools/queen.py`).
 - `node test/casino.mjs desktop /tmp/shots` (or `phone`, `browser`, `small`, `wide`, `tablet`) plays all three with pictures and checks the gold and the layout; `node test/hands.mjs` plays them by keys and by a stand-in controller.

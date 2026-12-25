@@ -97,3 +97,7 @@ Run `npm install`, then `npm test`, `npm run check` and `npm run build`. Serve `
   - With perfect play the player gains about 3.7% of the first bet a hand, worked out for an endless deck. The 1988 rules gave 8.3%.
 -  The look, the dealer's words and the list of cards already out of the deck are invented, and so is the court: Simon is the jack, King Kelfar the king, and the queen comes from her own picture (`tools/queen.py`).
 - `node test/casino.mjs desktop /tmp/shots` (or `phone`, `browser`, `small`, `wide`, `tablet`) plays all three with pictures and checks the gold and the layout; `node test/hands.mjs` plays them by keys and by a stand-in controller.
+
+## On a home server
+
+`npm run home` builds the game and packs it into `home-build/landor-home.sh`, one file that installs or updates it on a Proxmox box: `bash landor-home.sh`, as root. The first run makes a small Debian 12 container (1 core, 256 MB, tag `landor-game`) with nginx; later runs find it by its tag and swap the game's files, never the saves. The parts are in `tools/home/`. The page is the same as on claude.ai, except that a `landor-saves` line in its head makes `src/saves.ts` keep the games on the server, in `/srv/landor/saves`, through nginx's own file writing. There is no sign-in, so it is for a home network only. `node tools/home.mjs <out> <folder of saves>` packs games to start with; one is copied only where the server has none of that name.

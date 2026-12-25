@@ -1,7 +1,7 @@
 // Small pictures of what the shops sell, drawn by these few lines at 32 by 32 dots: all invented, as the original sold by name alone.
-type P = [number, number]; type C = string;
+export type P = [number, number]; export type C = string;
 const N = 32, EDGE = '#150d1c';
-class Pic {
+export class Pic {
   readonly c = document.createElement('canvas'); private g: CanvasRenderingContext2D;
   constructor() { this.c.width = this.c.height = N; this.g = this.c.getContext('2d', { willReadFrequently: true })!; }
   dot(x: number, y: number, c: C) { this.g.fillStyle = c; this.g.fillRect(Math.round(x), Math.round(y), 1, 1); return this; }
@@ -20,7 +20,7 @@ class Pic {
   /** A bar with a lit upper side and a dark lower one; it comes to a point if `tip` is given. */
   rod(a: number, b: number, w: number, [lit, dark]: [C, C], tip = 0) { this.slant([[a, -w], [b, -w], [b + tip, 0], [a, 0]], lit); return this.slant([[a, 0], [b + tip, 0], [b, w], [a, w]], dark); }
 }
-const STEEL: [C, C] = ['#e6eef6', '#8b9bb4'], WOOD: [C, C] = ['#a9713f', '#6d4022'], GOLD: [C, C] = ['#ffdc7a', '#b9822a'], GRIP: [C, C] = ['#8a3a34', '#561f24'], IRON: [C, C] = ['#7f8aa0', '#4b5468'];
+export const STEEL: [C, C] = ['#e6eef6', '#8b9bb4'], WOOD: [C, C] = ['#a9713f', '#6d4022'], GOLD: [C, C] = ['#ffdc7a', '#b9822a'], GRIP: [C, C] = ['#8a3a34', '#561f24'], IRON: [C, C] = ['#7f8aa0', '#4b5468'];
 const hilt = (p: Pic, w: number) => p.rod(2, 9, 1.5, GRIP).rod(0, 2.5, 2, GOLD).rod(8.500, 11, w, GOLD);
 const ARM: ((p: Pic) => void)[] = [
   (p) => hilt(p, 5).rod(11, 21, 2.4, STEEL, 5),
@@ -70,7 +70,7 @@ const SCENE = {
 export type Scene = keyof typeof SCENE;
 export type Kind = 'spell' | 'weapon' | 'armor' | 'rope';
 const made = new Map<string, HTMLCanvasElement>();
-function keep(key: string, draw: (p: Pic) => void) { let c = made.get(key); if (!c) { const p = new Pic(); draw(p); made.set(key, (c = p.done())); } const o = document.createElement('canvas'); o.width = o.height = N; o.getContext('2d')!.drawImage(c, 0, 0); return o; }
+export function keep(key: string, draw: (p: Pic) => void) { let c = made.get(key); if (!c) { const p = new Pic(); draw(p); made.set(key, (c = p.done())); } const o = document.createElement('canvas'); o.width = o.height = N; o.getContext('2d')!.drawImage(c, 0, 0); return o; }
 export const ware = (k: Kind, i: number) => keep(k + i, (p) => (k === 'spell' ? SPELL[i]?.(p) : k === 'weapon' ? ARM[i]?.(p) : k === 'armor' ? p.poly(COAT, MAIL[i] ?? MAIL[0]) : ROPE(p)));
 export const scene = (k: Scene) => keep(k, SCENE[k]);
 /** A heap of coins that grows with the sum. */

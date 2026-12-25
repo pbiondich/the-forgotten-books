@@ -19,7 +19,7 @@ const SHAPE_F = `varying vec2 p; uniform float kind, q, seed, time, solid, res; 
 float line(vec2 u, vec2 a, vec2 b) { vec2 d = b - a, e = u - a; return length(e - d * clamp(dot(e, d) / dot(d, d), 0., 1.)); }
 void main() {
   vec2 u = (floor(p * res) + .5) / res; float r = length(u), a = atan(u.y, u.x), k = 0., hot = 0., end = 1. - q;
-  if (kind < .5) { float R = .95 * (1. - pow(end, 2.6)), w = .2 * end + .025; k = smoothstep(w, 0., abs(r - R)) * end + step(r, R) * step(R - .34, r) * .2 * end; }
+  if (kind < .5) { float R = .95 * (1. - pow(end, 2.6)), w = .2 * end + .025; k = smoothstep(w, 0., abs(r - R)) * end + step(r, R) * pow(smoothstep(R - .34, R, r), 2.) * .28 * end; }
   else if (kind < 1.5) { float h = mix(2.5, -1.15, clamp(q * 2.1, 0., 1.)), b = a - h; if (b < 0.) b += 6.2832; b /= 2.5; if (b < 1.) { float in0 = mix(.52, .95, b); k = step(in0, r) * step(r, .97) * (1. - b) * (1. - clamp(q * 2.1 - 1., 0., 1.)) * 1.5; hot = smoothstep(.6, 1., (r - in0) / (.97 - in0)) * k; } }
   else if (kind < 2.5) { k = pow(max(0., 1. - r), 2.) * end; }
   else if (kind < 3.5) { float on = step(fract(a / 6.2832 + .5), q * 5.), A = a + time * .7, B = a - time * 1.1; k = smoothstep(.035, 0., abs(r - .93)) + smoothstep(.025, 0., abs(r - .72));

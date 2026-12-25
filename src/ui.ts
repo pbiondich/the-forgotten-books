@@ -1,6 +1,7 @@
 // The browser side: draws the world on a canvas and the panels in HTML.
 import * as R from './rules.ts';
 import { clearCard, placard } from './placard.ts';
+import { acclaim, behold, relic, unhold } from './relics.ts';
 import { guest, type Visit } from './visits.ts';
 import { CASTLE, ENTRANCES, ISLE, LANDS, RUINS, SEACREST, findPath, inside, isleTerrain, tileAt, type Shop, TOWNS } from './world.ts';
 import { Climate, Lamp, Motes, newSky, readStuff, silhouette, type Hour, type Light, type Sky, type Weather } from './light.ts';
@@ -84,7 +85,7 @@ const load = (): State | null => kept_('auto')?.state ?? null;
 
 /** Every action goes through here: act, animate what happened, redraw, save. */
 function act(fn: () => void) {
-  const wasTown = game.s.town?.id, wasLand = game.s.land, was = game.s.fight, wasFight = !!was, staged = !!was && !!solid(), below = !!game.s.delve; if (staged && show().fight !== was) show().begin(was, game.s.hero.weapon, layout(was)); fn();
+  const wasTown = game.s.town?.id, wasLand = game.s.land, was = game.s.fight, wasFight = !!was, staged = !!was && !!solid(), below = !!game.s.delve; if (staged && show().fight !== was) show().begin(was, game.s.hero.weapon, layout(was)); const had = new Set(game.s.quest.has); fn(); finds.push(...game.s.quest.has.filter((i) => !had.has(i)));
   if (staged && (game.events.length || game.s.fight !== was)) { const ended = game.s.fight !== was, how = !ended ? 'on' : !was.foes.some((q) => q.hp > 0) ? 'won' : game.s.over ? 'dead' : was.stranger || was.offer ? 'parted' : 'fled'; show().round(game.events, how); game.events = game.events.filter((e) => !PLAYED.has(e.e)); if (ended) fading = { f: was, t: performance.now() }; }
   else if (was && !game.s.fight && !was.foes.some((q) => q.hp > 0)) { if (lit()) fading = { f: was, t: performance.now() }; }
   const crossed = game.events.some((e) => e.e === 'cross'); if (crossed || wasTown !== game.s.town?.id) herald(wasTown, crossed);
@@ -101,10 +102,16 @@ function act(fn: () => void) {
   if (game.shop !== lastShop) { lastShop = game.shop; peek = false; tended = false; asking = null; if (innerWidth <= 820) $('side').scrollTop = 0; }
   if (journey && (game.s.town || game.s.over)) journey = null; draw(); save(); watch();
 }
+/** Things of the story just found, held up one at a time as soon as nothing else is being shown. */
+let finds: number[] = [], shown = 0;
+function marvel(now: number) {
+  if (!finds.length || now < shown || !started || covered || talk || risen || fading || asking || voyage || menu.open || booth.open || game.s.fight || stage?.busy) return; const i = finds.shift()!, w = game.s.delve ? null : solid(), { x, y } = game.s; if (!game.s.quest.has.includes(i)) return;
+  shown = now + 2600; clearCard(); behold(i, noteOf(i), calm); if (w) acclaim(w.fx, w.floor(x + 0.5, y + 0.72), x + 0.5, y + 0.72, i, calm);
+}
 const met = new Set<number>(); let hushed = 320; // places whose name has been shown, and how long the view stays dark on arrival
 /** Say where you have come to: always for a land or a place in the story, once for a town. */
 function herald(from: number | undefined, crossed: boolean) {
-  const { town, land, over } = game.s, id = town?.id; hushed = crossed ? 1500 : 320; clearCard(); if (over || game.events.some((e) => e.e === 'finale')) return;
+  const { town, land, over } = game.s, id = town?.id; hushed = crossed ? 1500 : 320; clearCard(); unhold(); if (over || game.events.some((e) => e.e === 'finale')) return;
   if (crossed) placard(LANDS[land].name, land ? 'Where the evil sorcerers rule' : 'You are home', 4600, calm); else if (id !== undefined && id !== from && (TOWNS[id].kind || !met.has(id))) { met.add(id); placard(TOWNS[id].name, LANDS[land].name, 2600, calm); }
 }
 /** What the 3D fight shows for itself. */
@@ -352,7 +359,7 @@ function satchel(): Kid[] {
   const spells = x.spells.map((c, i) => (c ? `${R.SPELLS[i]} ×${c}` : '')).filter(Boolean);
   const herds = game.s.parked.map((p, i) => (p ? R.TRANSPORTS[i] : '')).filter(Boolean);
   return [h('h2', {}, 'Satchel'), h('dl', { cls: 'stats' }, ...(['strength', 'agility', 'stamina', 'charisma', 'intelligence'] as const).map((k) => h('div', {}, h('dt', {}, k[0].toUpperCase() + k.slice(1)), h('dd', {}, String(x[k])))), h('div', {}, h('dt', {}, 'Victories'), h('dd', {}, String(x.wins)))),
-    h('h3', {}, 'Weapon'), own('weapon'), h('h3', {}, 'Armour'), own('armor'), h('h3', {}, 'Quest'), h('ul', { cls: 'wares' }, ...game.s.quest.has.map((i) => h('li', {}, h('div', {}, Q.ITEMS[i]?.name ?? 'Something', h('small', {}, noteOf(i))), Q.USES[i] && !(i === Q.WAND && !game.s.quest.wand) && !(i === Q.AMULET && !game.s.quest.amulet) ? button(Q.USES[i], () => act(() => game.use(i)), { k: 'use' + i }) : null)), game.s.quest.maps ? h('li', {}, h('div', {}, 'Maps', h('small', {}, 'Landor, the Realm and the Twilight Tomb')), button('Look', () => { tab = 'maps'; draw(); }, { k: 'seemaps' })) : null),
+    h('h3', {}, 'Weapon'), own('weapon'), h('h3', {}, 'Armour'), own('armor'), h('h3', {}, 'Quest'), h('ul', { cls: 'wares' }, ...game.s.quest.has.map((i) => h('li', { cls: 'thing' }, relic(i), h('div', {}, Q.ITEMS[i]?.name ?? 'Something', h('small', {}, noteOf(i))), Q.USES[i] && !(i === Q.WAND && !game.s.quest.wand) && !(i === Q.AMULET && !game.s.quest.amulet) ? button(Q.USES[i], () => act(() => game.use(i)), { k: 'use' + i }) : null)), game.s.quest.maps ? h('li', {}, h('div', {}, 'Maps', h('small', {}, 'Landor, the Realm and the Twilight Tomb')), button('Look', () => { tab = 'maps'; draw(); }, { k: 'seemaps' })) : null),
     h('h3', {}, 'Carried'), h('p', {}, [...spells, x.rope ? 'Rope & Hooks' : '', ...herds.map((n) => `${n} (waiting)`)].filter(Boolean).join(', ') || 'No magic or gear yet.'),
     h('div', { cls: 'row' }, button('Close', () => { tab = 'map'; draw(); }))];
 }
@@ -394,7 +401,7 @@ function helpPage(): Kid[] {
     h('p', {}, 'On a phone, put your thumb anywhere on the picture and lean it the way you want to go. A tap walks to that spot.'),
     h('div', { cls: 'scroll' }, h('table', {}, h('thead', {}, h('tr', {}, h('th', {}, ''), h('th', {}, 'Keyboard'), h('th', {}, 'Controller'))), h('tbody', {}, ...HANDS.map((q) => h('tr', {}, h('th', { scope: 'row' }, q[0]), h('td', {}, q[1]), h('td', {}, q[2])))))),
     h('p', {}, 'The Book of Landor is a remake of Questron II, made by Westwood Associates for Strategic Simulations, Inc., 1988.'), h('h3', {}, 'From the original program'), h('ul', {}, ...['Maps, art, shops, prices and stock', 'Combat, encounter, spell, theft and healing rules', 'Travel, hunger and mountain rules', 'Casino odds and payouts, except at Blackjack', 'The castle, fortress, cathedrals, tombs and dungeons: their plans, locks, keys and chests', 'The whole story, and nearly every word that Mesron and the others say'].map((t) => h('li', {}, t))),
-      h('h3', {}, 'New in this version'), h('ul', {}, ...['The name, The Book of Landor, and the name of the sequel the ending promises. The original promises Questron III.', 'The Story difficulty. Choose As in 1988 in Settings for the original numbers.', 'The two guardians in the tombs, the directions given there, and fewer meals to cross them.', 'The shape of the hills, the colours of the Realm, and the dark sky over Seacrest.', 'Crossing the sea in one step. The original makes you sail every mile.', 'The Visit page, the map, and the task under the name of each place.', 'The torches, carpet, banners and laid tables in the castle.', 'The light and the fanfare when Mesron raises your rank.', 'The voyage that opens a new game.', 'What dying costs. The original also takes your magic and weapons.', 'What townsfolk and shopkeepers say, and the look of the casino tables and cards.', 'Blackjack: doubling, splitting, and double pay for a true blackjack only. In 1988 any 21 paid double.', 'Mantor\'s Mind Zap strikes less often than the original\'s, his demons strike harder, and dying in the Conclave lets you try again.'].map((t) => h('li', {}, t)))];
+      h('h3', {}, 'New in this version'), h('ul', {}, ...['The name, The Book of Landor, and the name of the sequel the ending promises. The original promises Questron III.', 'The Story difficulty. Choose As in 1988 in Settings for the original numbers.', 'The two guardians in the tombs, the directions given there, and fewer meals to cross them.', 'The shape of the hills, the colours of the Realm, and the dark sky over Seacrest.', 'Crossing the sea in one step. The original makes you sail every mile.', 'The pictures of the keys and treasures, which were only names.', 'The Visit page, the map, and the task under the name of each place.', 'The torches, carpet, banners and laid tables in the castle.', 'The light and the fanfare when Mesron raises your rank.', 'The voyage that opens a new game.', 'What dying costs. The original also takes your magic and weapons.', 'What townsfolk and shopkeepers say, and the look of the casino tables and cards.', 'Blackjack: doubling, splitting, and double pay for a true blackjack only. In 1988 any 21 paid double.', 'Mantor\'s Mind Zap strikes less often than the original\'s, his demons strike harder, and dying in the Conclave lets you try again.'].map((t) => h('li', {}, t)))];
 }
 
 // ---- the chart -----------------------------------------------------------------------
@@ -476,7 +483,7 @@ function attend(now: number) {
 function tick(now: number) {
   pad.poll(now);
   if (finale) return void requestAnimationFrame(tick);
-  attend(now); if (now - listened > 200) { listened = now; setScene(game, { covered: covered === 'menu' && !started ? 'title' : covered === 'menu' || covered === 'casino' ? null : covered, talk: fading ? null : talk, time: climate.name.split(',')[0], raining: climate.raining, snowing: climate.sky.weather === 'snow', realm: game.s.land === 1, fight: game.s.fight ?? (stage && !stage.done && (stage.outcome === 'won' || stage.outcome === 'dead') ? stage.fight : null) }); }
+  attend(now); marvel(now); if (now - listened > 200) { listened = now; setScene(game, { covered: covered === 'menu' && !started ? 'title' : covered === 'menu' || covered === 'casino' ? null : covered, talk: fading ? null : talk, time: climate.name.split(',')[0], raining: climate.raining, snowing: climate.sky.weather === 'snow', realm: game.s.land === 1, fight: game.s.fight ?? (stage && !stage.done && (stage.outcome === 'won' || stage.outcome === 'dead') ? stage.fight : null) }); }
   if (game.s.delve) { if (started && !covered && !talk && !game.busy) den.tick(now); }
   else if (started && !covered && !talk && !game.busy && !fading && !voyage && !booth.open && now - stepAt >= STEP) {
     STEP = path.length && journey ? Math.min(90, STEPS[prefs.walk]) : STEPS[prefs.walk]; if (held >= 0 || tapped >= 0) { const d = held >= 0 ? held : tapped; tapped = -1; path = []; go(d); }

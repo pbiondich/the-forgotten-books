@@ -48,7 +48,7 @@ const DEPTH: Record<number, number> = { [RIVER_TOMB]: 246, [TWILIGHT_TOMB]: 881 
  *  far end of Twilight Tomb is a walk of 881 steps, with nothing on sale. */
 export function danger(g: Game, id: number): string | null {
   const s = g.s, h = s.hero, toll = terms(s).toll, walk = DEPTH[id] && Math.ceil((DEPTH[id] * 2 * terms(s).pace) / 200) * 10; // there and back; 20 points of travel eat one food
-  const hunger = walk && h.food < walk ? `You carry ${h.food} food. The way to the far end of this tomb and back eats about ${walk}, and nobody sells any down there. A coffin may hold some.` : '', risk = id === RIVER_TOMB ? tombRisk(s) : null;
+  const hunger = walk && h.food < walk ? `The far end of this tomb and back is about ${walk} food. You carry ${h.food}, and nobody sells any down there.` : '', risk = id === RIVER_TOMB ? tombRisk(s) : null;
   if (hunger || risk) return [hunger, risk].filter(Boolean).join(' ');
   if (id === 26 && !h.rope) return 'You have no Rope & Hooks. Most ways back up are holes in the ceiling, so once you had dropped down a level or two you would never climb out.';
   if (id === 27 && s.quest.has.includes(BLACK) && h.rank > 3 && h.hp < toll) return `Mantor will burn you at every step of the last road. Carry ${toll.toLocaleString('en')} hit points or more: you have ${h.hp.toLocaleString('en')}. Any healer sells them, and a Knight has no limit.`;

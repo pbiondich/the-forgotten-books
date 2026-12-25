@@ -20,11 +20,11 @@ export function stake(s: State): string {
 /** Asked before you open a chest whose lid raises the alarm. */
 export function chestAsk(s: State, where: string): { text: string; yes: string } {
   const h = s.hero, n = h.spells[1], help = magic(h) >= 10 ? '' : Q.holds(s.quest, Q.WAND) && s.quest.wand > 0 ? 'Keep the Wand ready.' : terms(s).soft ? 'Fireballs stop them.' : `Fireballs stop them: ten would give you a fair chance, and you have ${n || 'none'}.`;
-  return { text: [`Open the chest? What is inside is yours, but every guard in the ${where} will come for you until you leave.`, help, stake(s)].filter(Boolean).join(' '), yes: 'Open it' };
+  return { text: [`What is inside is yours, but every guard in the ${where} will come for you until you leave.`, help, stake(s)].filter(Boolean).join(' '), yes: 'Open it' };
 }
 /** Said at the stairs of Rivercrest Tomb until the Wand is yours, or null when you are ready for it. */
 export function tombRisk(s: State): string | null {
   const h = s.hero, most = Math.min(900, R.hpCap(h.rank)), low = h.hp < most * 0.75, bare = magic(h) < 5; if (Q.holds(s.quest, Q.WAND) || (!low && !bare)) return null;
   const blow = R.beastMost(h, Math.max(...TOMB_CREATURES.map((c) => c[1])));
-  return `What lives down there can take ${blow} hit points at a blow. You have ${h.hp}${low ? ` of the ${most} you could hold` : ''}${bare ? `${low ? ',' : ''} and ${magic(h) ? 'little' : 'no'} magic` : ''}. ${bare ? 'Five Fireballs or Time Saps would see most heroes through.' : 'A healer can mend that, for a gold piece each.'}`;
+  return `One blow down there can take ${blow} hit points. You have ${h.hp}${low ? ` of ${most}` : ''}${bare ? `${low ? ',' : ''} and ${magic(h) ? 'little' : 'no'} magic` : ''}. ${bare ? 'Five Fireballs or Time Saps would see most heroes through.' : 'A healer can mend that, for a gold piece each.'}`;
 }

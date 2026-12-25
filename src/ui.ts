@@ -154,7 +154,7 @@ function react(e: Game['events'][number]) {
   if (lit()) dazzle(e, now);
   if (e.e === 'banish' && solid()) { const w = solid()!; siege.vanish(w.fx, (x, z) => w.floor(x, z), e, calm); }
   if (e.e === 'wonder') { pale = e.what === 'passage'; if (solid()) { const w = solid()!; wonder(w.fx, (x, z) => w.floor(x, z), e.what, e, calm); } }
-  if (e.e === 'dare') { stop(); ask(e.text, 'Go down all the same', () => act(() => { game.step(game.s.dir); })); }
+  if (e.e === 'dare') { stop(); ask(e.text, 'Go down anyway', () => act(() => { game.step(game.s.dir); })); }
   if (e.e === 'finale') ending();
   if (e.e === 'rank' && e.to) risen = { to: e.to, gains: e.gains ?? '' };
   if (e.e === 'zap') { zapped = performance.now(); sound.fx('spark'); }
@@ -183,7 +183,7 @@ function draw() {
     h('div', { cls: `bar ${hero.hp < 70 ? 'low' : ''}`, role: 'img', 'aria-label': `${hero.hp} hit points` }, h('i', { style: `width:${Math.min(100, (100 * hero.hp) / (hero.rank >= 4 ? shownCap : cap))}%` })),
     h('div', { cls: 'purse' }, stat('Hit points', hero.rank >= 4 ? num(hero.hp) : `${hero.hp}/${cap}`, hero.hp < 70 ? 'low' : ''), stat('Food', num(hero.food), hero.food <= 20 ? 'low' : ''), stat('Gold', num(hero.gold), 'g'), hero.bank ? stat('In bank', hero.bank, 'g') : null)]);
   quiet = false; const here = panel().filter(Boolean).map((n) => (typeof n === 'string' ? document.createTextNode(n) : n as Node)); if (quiet && peek) here.unshift(h('div', { cls: 'row shutter' }, button('Hide', () => { peek = false; draw(); }, { k: 'unpeek' }))); patch($('panel'), here);
-  document.body.dataset.panel = quiet && !peek ? 'quiet' : 'busy'; document.body.dataset.fight = String(!!s.fight || !!(fading && stage?.fight)); patch($('deeds'), deeds()); $('bar').hidden = !started || covered === 'title' || covered === 'dead' || !!talk || !!voyage; patch($('bar'), standing());
+  document.body.dataset.panel = quiet && !peek ? 'quiet' : 'busy'; document.body.dataset.ask = String(!!asking); document.body.dataset.fight = String(!!s.fight || !!(fading && stage?.fight)); patch($('deeds'), deeds()); $('bar').hidden = !started || covered === 'title' || covered === 'dead' || !!talk || !!voyage; patch($('bar'), standing());
   if (!stage?.fight || stale || !stage.busy) chronicle(s.log), patch($('last'), [h('span', {}, ...s.log.slice(-2).reverse().map((l) => h('span', { cls: l.tone }, l.t + (l.n > 1 ? ` (×${l.n})` : '')))), icon('more')]); freshen(); $('last').hidden = !!covered || !!talk || !s.log.length;
   const names = ['Open water', 'Field', 'Forest', 'Swamp', 'Mountains', 'Town'];
   const place: (Node | string)[] = [s.fight ? '' : voyage || s.sea ? 'Open sea' : s.town ? game.townDef!.name : LANDS[s.land].name, h('small', {}, s.fight || voyage || s.sea ? '' : s.town ? (s.town.hostile ? (s.town.id === 31 ? 'Mantor knows you are here' : 'The guards are after you') : game.shop?.name ?? (game.room ? ROOM[game.room] : '')) : names[isleTerrain(s.x, s.y)] + (lit() ? `, ${climate.name}` : '') + (s.riding ? `, ${s.riding === 2 ? 'aboard the' : 'riding the'} ${R.TRANSPORTS[s.riding].toLowerCase()}` : ''))];

@@ -541,7 +541,7 @@ export class Game {
     if (f.tale) f.tale.rounds++; const n = foeName(f), dmg = this.blowAt(f.monster); f.stranger = false; f.offer = null;
     if (!dmg) { this.events.push({ e: 'missFoe', i }); this.tell(`You miss ${n}.`, 'dim'); }
     else { f.foes[i].hp -= dmg; this.events.push({ e: 'hitFoe', i, amount: dmg }); if (f.tale) f.tale.dealt += dmg; const dread = DATA.monsters.weak[f.monster] === h.weapon; this.tell(`You hit ${n} for ${dmg}${dread ? '. It dreads that weapon!' : '.'}`);
-      if (dread && !dreadKnown(this.s, f.monster)) { (this.s.heard ??= []).push({ id: `dread${f.monster}`, day: h.day, from: 'your own blow' }); this.say(`${upper(n)} shrinks from the ${R.WEAPONS[h.weapon]}. There is nothing it dreads more!`, 'gold'); } }
+      if (dread && !dreadKnown(this.s, f.monster)) { (this.s.heard ??= []).push({ id: `dread${f.monster}`, day: h.day, from: 'A blow of your own' }); this.say(`${upper(n)} shrinks from the ${R.WEAPONS[h.weapon]}. There is nothing it dreads more!`, 'gold'); } }
     this.foesTurn();
   }
   /** Lines of a single blow, left out while several rounds are told as one. */

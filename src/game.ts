@@ -65,6 +65,8 @@ export const reach = (a: { x: number; y: number }, b: { x: number; y: number }, 
 
 /** Where the original may wake you, all in Landor. */
 const WAKE = [[24, 7], [29, 23], [45, 17], [55, 47], [34, 59], [11, 49], [19, 43], [39, 38]];
+/** Sums of a thousand or more are written with a comma, wherever they stand. */
+const commas = (t: string) => t.replace(/\b\d{4,}\b/g, (n) => (+n).toLocaleString('en'));
 export class Game {
   s: State; r: R.Rand; events: Event[] = [];
   constructor(r: R.Rand = R.systemRand, saved?: State) { this.r = r; const s = (this.s = saved ?? Game.fresh('Hero')); // an older save lacks whatever was added since
@@ -82,6 +84,7 @@ export class Game {
   begin() { this.s.ease ??= '1988'; this.s.guide ??= 'journal'; this.look(); this.say('You stand on the shore road of Landor. The town of Folman lies just to the north.', 'dim'); this.say('Here Mesron can reach you only in the Hall of Visions at Redstone Castle, far to the southwest.', 'gold'); }
 
   say(t: string, tone: Tone = 'plain') {
+    t = commas(t);
     const log = this.s.log, last = log[log.length - 1];
     if (last && last.t === t) last.n++; else log.push({ t, tone, n: 1 });
     if (log.length > 60) log.splice(0, log.length - 60);
@@ -588,7 +591,7 @@ export class Game {
     const t = f.tale, lost = t.taken ? `, for ${t.taken} of your hit points` : ' without a scratch';
     if (s.over) this.say(`${upper(who)} ${n > 1 ? 'were' : 'was'} too much for you.`, 'bad'); else if (!s.fight) { const e = this.events.find((q) => q.e === 'win'); this.say(`You beat ${who} in ${t.rounds === 1 ? 'one round' : `${t.rounds} rounds`}${lost}. You find ${e?.e === 'win' ? e.gold : 0} gold.`, 'gold'); } else this.say(this.telling(f, who));
   }
-  private telling(f: Fight, who: string) { const t = f.tale!; return `You trade ${t.rounds === 1 ? 'a blow' : 'blows'} with ${who}: ${t.dealt} dealt, ${t.taken} taken.`; }
+  private telling(f: Fight, who: string) { const t = f.tale!; return commas(`You trade ${t.rounds === 1 ? 'a blow' : 'blows'} with ${who}: ${t.dealt} dealt, ${t.taken} taken.`); }
   cast(spell: number, i = 0) {
     const s = this.s, h = s.hero; if (!h.spells[spell] || s.over) return;
     const f = s.fight;

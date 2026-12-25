@@ -1,5 +1,6 @@
 // A short, optional introduction: one line at a time, each when it first applies, beside what it is about and gone once it has been done.
 import { handsNow, onHands, prefs, setPrefs, type Hands } from './comforts.ts';
+import { hpCap } from './rules.ts';
 import type { State } from './game.ts';
 export interface Coach { state(): State; /** something else has the picture, or the hero is at a counter on a small screen */ busy(): boolean; /** the map has been looked at */ menu(): boolean; /** the page of the menu last opened */ page(): string; button(label: Node | string, on: () => void, o?: { cls?: string; k?: string }): HTMLElement }
 interface From { x: number; y: number; hp: number }
@@ -7,10 +8,14 @@ interface From { x: number; y: number; hp: number }
 interface Tip { id: string; low?: boolean; say: Record<Hands, string>; when(s: State): boolean; done(s: State, c: Coach, from: From): boolean }
 const things = (s: State) => s.hero.weapons.filter(Boolean).length + s.hero.armors.filter(Boolean).length + s.hero.spells.filter(Boolean).length;
 const free = (s: State) => !s.fight && !s.over;
+const same = (t: string): Record<Hands, string> => ({ keys: t, touch: t, pad: t }), far = (s: State, _c: Coach, f: From) => Math.abs(s.x - f.x) + Math.abs(s.y - f.y) >= 10;
+const ROUGH = 'Forests, swamps and mountains hide worse than open field. With no spell left, your Book of Magic still casts one, paid for in hit points.';
 const TIPS: Tip[] = [
   { id: 'fight', low: true, say: { keys: 'F strikes once. G fights on by itself, and stops before you are in danger.', touch: 'Attack strikes once. Fight it out carries on by itself, and stops before you are in danger.', pad: 'Choose with the stick and A. X fights on by itself, and stops before you are in danger.' }, when: (s) => !!s.fight && !s.fight.stranger && !s.fight.offer, done: (s) => !s.fight },
   { id: 'walk', say: { keys: 'Walk with the arrow keys, or click where you want to go.', touch: 'Put your thumb on the picture and lean it to walk. Or tap where you want to go.', pad: 'Walk with the left stick or the cross.' }, when: (s) => free(s) && !s.town && !s.delve, done: (s, _c, f) => Math.abs(s.x - f.x) + Math.abs(s.y - f.y) >= 3 || !!s.town },
   { id: 'town', say: { keys: 'The town\'s shops are listed beside the picture. Press a number, or click one, to walk to its counter.', touch: 'The town\'s shops are listed here. Tap one to walk to its counter.', pad: 'Press A to step into the list of shops, choose one, and press A again to walk to its counter.' }, when: (s) => free(s) && !!s.town && s.town.id < 13 && !s.town.hostile, done: (s, _c, f) => !s.town || Math.abs(s.x - f.x) + Math.abs(s.y - f.y) >= 6 },
+  { id: 'hurt', low: true, say: same('Hit points do not come back by themselves. A healer sells them, and a night at an inn gives a few.'), when: (s) => free(s) && s.hero.wins > 0 && s.hero.rank < 4 && s.hero.hp < hpCap(s.hero.rank), done: far },
+  { id: 'rough', low: true, say: { keys: `${ROUGH} B opens it.`, touch: `${ROUGH} It is in your Satchel, and beside the other buttons in a fight.`, pad: `${ROUGH} It is in your satchel, and beside the other buttons in a fight.` }, when: (s) => free(s) && s.hero.rank < 4 && s.hero.hp < hpCap(s.hero.rank) / 2, done: far },
   { id: 'map', low: true, say: { keys: 'M opens the map and closes it again. It fills in as you explore.', touch: 'Map shows where you are. It fills in as you explore.', pad: 'Y opens the map. It fills in as you explore.' }, when: (s) => free(s), done: (_s, c) => c.menu() },
   { id: 'heard', low: true, say: { keys: 'What people tell you is kept in your journal. Q opens it.', touch: 'What people tell you is kept in your Journal.', pad: 'What people tell you is kept in your journal, one page along from the map.' }, when: (s) => free(s) && !!s.heard?.length, done: (_s, c) => c.page() === 'journal' },
   { id: 'satchel', low: true, say: { keys: 'What you own is in your satchel. I opens it, and you can change weapon and armour there.', touch: 'What you own is in your Satchel. You can change weapon and armour there.', pad: 'The left shoulder opens your satchel. You can change weapon and armour there.' }, when: (s) => free(s) && things(s) > 3, done: (_s, c) => c.page() === 'satchel' },

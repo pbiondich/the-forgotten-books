@@ -37,5 +37,25 @@ Serve `web/` with any static server to play. `node test/page.mjs desktop 50 /tmp
 
 Merging changes neither copy that Paul plays.
 
-- At home: `npm run home` makes `home-build/landor-home.sh`. Run it as root on the Proxmox box that already has the game: it swaps the game and keeps the saves. See "On a home server" in the README.
+- At home: see the next section.
 - The page on claude.ai is updated only by Claude, from a build of `main`.
+
+## Updating the home server from `main`
+
+The game runs in a small container on one of Paul's Proxmox boxes, found by its tag `landor-game`. `/srv/landor/web` is the game and is replaced by every update. `/srv/landor/saves` holds Paul's saved games: never delete, overwrite or move it, and never point a sync or a `git clean` at `/srv/landor`.
+
+1. Get the new version, in a clone on any machine with git and Node 22: `git switch main && git pull --ff-only`.
+2. Pack it: `node tools/home.mjs`. It uses the committed `web/game.js`, so it needs no `npm install`, and writes `home-build/landor-home.sh`. Give it no folder of saves.
+3. Put it on the server, one of two ways:
+   - from the Proxmox box that has the container, as root: `bash landor-home.sh`. On another box of Paul's it would make a second, empty server.
+   - from inside the container, as root:
+
+         d=$(mktemp -d)
+         sed '1,/^__GAME__$/d' landor-home.sh | base64 -d | tar -xz -C "$d"
+         sh "$d/inside.sh" && rm -r "$d"
+
+4. Check it: `curl -s http://ADDRESS/game.js | sha256sum` must give the same as `sha256sum web/game.js` in the clone. Reload the page to see it.
+
+Do not copy or `git pull` the bare `web/` folder onto the server. The packed page differs by one line in its head, `landor-saves`, and without it the game stops keeping its saves on the server.
+
+To go back to an earlier version, check out that commit and do steps 2 to 4 again. The saves stay.

@@ -6,8 +6,8 @@ import { A, Painter, SPAN, model, triple } from './redraw.ts';
 import { World3D, type Figure3D } from './world3d.ts';
 import { townLook, creatures, type Plan } from './town3d.ts'; import { styleOf } from './townstyle.ts';
 import isleArt from '../web/art/isle.png'; import townArt from '../web/art/town.png'; import heroArt from '../web/art/hero.png'; import new48 from '../web/art/new48.png'; import new96 from '../web/art/new96.png'; import { NEW_ART, BULK } from './newart.ts';
-import castleArt from '../web/art/castle.png';
-import { Game, DIRS, plural, type State } from './game.ts';
+import castleArt from '../web/art/castle.png'; import cast48 from '../web/art/cast48.png'; import cast96 from '../web/art/cast96.png'; import { figure, member, portraitOf, type Who } from './cast.ts';
+import { Game, DIRS, plural, type Person, type State } from './game.ts';
 import * as Q from './story.ts';
 import { DATA } from './data.ts';
 
@@ -15,7 +15,7 @@ const $ = <T extends HTMLElement>(id: string) => document.getElementById(id) as 
 const SAVE = 'questron2-landor';
 const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
 const image = (src: string) => { const i = new Image(); i.src = src; return i; };
-const art = { isle: image(isleArt), town: image(townArt), hero: image(heroArt), castle: image(castleArt) }, fresh = { 48: image(new48), 96: image(new96) };
+const art = { isle: image(isleArt), town: image(townArt), hero: image(heroArt), castle: image(castleArt) }, fresh = { 48: image(new48), 96: image(new96) }, players = { 48: image(cast48), 96: image(cast96) };
 
 type Kid = Node | string | null | false | undefined;
 function h(tag: string, props: Record<string, any> = {}, ...kids: Kid[]): HTMLElement {
@@ -52,7 +52,7 @@ let bj: { me: number[]; dealer: number[]; done: string } | null = null, hl: { ca
 let wiz: { pick: number; ball: number; rolling: boolean; note: string } = { pick: 9, ball: -1, rolling: false, note: '' };
 let path: [number, number][] = [], after: (() => void) | null = null, held = -1, target = 0, lastShop: Shop | null = null, covered: 'title' | 'dead' | 'notes' | null = 'title';
 /** Someone is speaking: their words, a page at a time, over the picture. */
-let talk: { who: 'mesron' | 'moral'; title: string; pages: string[]; page: number } | null = null, vision = 0, lastFrame = 0, chosen = 0;
+let talk: { who: Who; title: string; pages: string[]; page: number } | null = null, vision = 0, lastFrame = 0, chosen = 0;
 const inCastle = () => game.s.town?.id === CASTLE;
 
 // ---- the look: original, or the same pixels with light and weather ------------------
@@ -103,14 +103,14 @@ function react(e: Game['events'][number]) {
   if (e.e === 'door') blip([98, 110], [82, 90], [110, 140]);
   if (e.e === 'chest') blip([196, 50], [262, 60], [330, 90]);
   if (e.e === 'prize') blip([523, 90], [659, 90], [784, 90], [1046, 220]);
-  if (e.e === 'scene') { stop(); held = -1; talk = { who: e.who, title: e.title, pages: pages(e.text), page: 0 }; if (e.who === 'mesron') blip([262, 200], [311, 200], [392, 260], [523, 420]); }
+  if (e.e === 'scene') { stop(); held = -1; talk = { who: e.who === 'moral' ? 'morle' : e.who, title: e.title, pages: pages(e.text), page: 0 }; if (e.who === 'mesron') blip([262, 200], [311, 200], [392, 260], [523, 420]); }
 }
 /** One page to a paragraph; a short line, such as a gain, stays with the one before it. */
 const pages = (text: string) => text.split('\n').filter(Boolean).reduce<string[]>((all, t) => { if (all.length && t.length < 32) all[all.length - 1] += '\n' + t; else all.push(t); return all; }, []);
 function hearOn() { if (!talk) return; if (++talk.page >= talk.pages.length) talk = null; draw(); (talk ? $('talk').querySelector('button') as HTMLElement : $('view')).focus({ preventScroll: true }); }
 function speech() {
   const c = $('talk'), t = talk; c.hidden = !t || !!fading; if (!t) { c.dataset.on = ''; return; } const key = t.title + t.page; if (c.dataset.on === key || c.hidden) return; c.dataset.on = key;
-  const last = t.page === t.pages.length - 1; c.replaceChildren(t.who === 'mesron' ? h('div', { cls: 'mug mesron', role: 'img', 'aria-label': 'Mesron the wizard' }) : sage(t.title), h('div', { cls: 'says' }, h('h2', {}, t.who === 'mesron' ? 'Mesron' : t.title), ...t.pages[t.page].split('\n').map((q, i) => h('p', { cls: i ? 'gain' : '' }, q)), button(last ? 'Continue' : 'Go on', hearOn, { cls: 'main', k: 'hear' }))); (c.querySelector('button') as HTMLElement).focus({ preventScroll: true });
+  const last = t.page === t.pages.length - 1; c.replaceChildren(bust(t.who, t.title), h('div', { cls: 'says' }, h('h2', {}, t.who === 'mesron' ? 'Mesron' : t.title), ...t.pages[t.page].split('\n').map((q, i) => h('p', { cls: i ? 'gain' : '' }, q)), button(last ? 'Continue' : 'Go on', hearOn, { cls: 'main', k: 'hear' }))); (c.querySelector('button') as HTMLElement).focus({ preventScroll: true });
 }
 const floats: { t: number; text: string; color: string; who?: 'hero' | number; x?: number; y?: number }[] = [];
 const bolts: { t: number; x0: number; y0: number; x1: number; y1: number; spell: number }[] = [];
@@ -205,17 +205,22 @@ function journal(): Node[] { const g = Q.goal(game.s.quest); return [h('h2', {},
 const portrait = (f: number, name: string) => h('div', { cls: drawn() ? 'face drawn' : 'face', style: drawn() ? `background-position:-${f * 108}px 0` : `background-position:-${(f % 5) * 85.5}px -${f >= 5 ? 73 : 0}px`, role: 'img', 'aria-label': name });
 /** The old wizard in blue and Elfron have no portraits of their own, so show their figures close up. */
 function sage(name: string, t = 82) { if (!drawn()) return portrait(t === 82 ? 4 : 2, name); const c = h('canvas', { cls: 'face sage', width: 54, height: 54, role: 'img', 'aria-label': name }) as HTMLCanvasElement; c.getContext('2d')!.drawImage(sheet(art.town, 96), (t % 16) * 96 + (t === 82 ? 26 : 21), (t >> 4) * 96 + 2, 54, 54, 0, 0, 54, 54); return c; }
-const face = (f: number, line: string, name: string) => h('div', { cls: 'keeper' }, f === 4 ? sage(name) : sage(name, ELFRON), h('div', {}, h('h2', {}, name), h('p', {}, line)));
+/** Someone's face, large: their painted portrait, or until there is one the best older picture. The original look keeps the original's. */
+function bust(who: Who, name = member(who).name): HTMLElement {
+  const src = drawn() ? portraitOf(who) : null, m = member(who), old = () => (who === 'mesron' ? h('div', { cls: 'mug mesron', role: 'img', 'aria-label': 'Mesron the wizard' }) : m.face !== undefined ? portrait(m.face, name) : sage(name, m.tile));
+  if (!src) return old(); const i = h('img', { cls: 'bust', src, width: 512, height: 512, alt: `${name}, ${m.about}`, draggable: 'false' }); i.addEventListener('error', () => i.replaceWith(old()), { once: true }); return i;
+}
+const face = (who: Who, line: string, name = member(who).name) => h('div', { cls: 'keeper' }, bust(who, name), h('div', {}, h('h2', {}, name), h('p', {}, line)));
 function castlePanel(): Kid[] {
   const s = game.s, q = s.quest, hero = s.hero, r = game.room, plan = h('canvas', { id: 'chart', cls: 'plan', width: 240, height: 200, role: 'img', 'aria-label': 'Plan of Redstone Castle' }), bye = button('Leave castle', walkOut);
   if (s.town!.hostile) return [h('h2', {}, 'The guards are after you'), h('p', {}, 'They give up once you leave the castle, and will not know you when you come back.'), h('div', { cls: 'row' }, button('Run for the gate', walkOut, { cls: 'main' })), plan];
   if (r === 'elfron') {
     if (!game.host) return [h('h2', {}, 'An empty room'), bye]; const l = game.lesson, says = (Q.LESSONS[q.lessons] && !s.town!.taught ? DATA.castle.elfron[Q.LESSONS[q.lessons].says] : DATA.castle.elfron[1]).split('\n')[0];
-    return [face(2, `"${says}"`, 'Elfron the Beguiler'), h('div', { cls: 'row' }, l ? button('Learn to charm', () => act(() => game.learnCharm()), { cls: 'main', note: `${l.cost} gold, Charisma +${l.charisma}`, off: hero.gold < l.cost }) : null, bye), l && hero.gold < l.cost ? h('p', {}, `You have ${hero.gold} gold with you.`) : null];
+    return [face('elfron', `"${says}"`, 'Elfron the Beguiler'), h('div', { cls: 'row' }, l ? button('Learn to charm', () => act(() => game.learnCharm()), { cls: 'main', note: `${l.cost} gold, Charisma +${l.charisma}`, off: hero.gold < l.cost }) : null, bye), l && hero.gold < l.cost ? h('p', {}, `You have ${hero.gold} gold with you.`) : null];
   }
   if (r === 'maps') {
     if (!game.host) return [h('h2', {}, 'The Hall of Maps'), h('p', {}, 'Nobody is here.'), bye];
-    return [face(4, q.maps ? '"You know the way of the world now. Look as long as you like."' : '"Every land there is, drawn true. One look costs 1000 gold, and the maps are yours to remember."', 'The Hall of Maps'), h('div', { cls: 'row' }, q.maps ? button('Look at the maps', () => { tab = 'maps'; draw(); }, { cls: 'main' }) : button('Buy the maps', () => { act(() => game.buyMaps()); if (q.maps) { tab = 'maps'; draw(); } }, { cls: 'main', note: '1000 gold', off: hero.gold < 1000 }), bye)];
+    return [face('maps', q.maps ? '"You know the way of the world now. Look as long as you like."' : '"Every land there is, drawn true. One look costs 1000 gold, and the maps are yours to remember."', 'The Hall of Maps'), h('div', { cls: 'row' }, q.maps ? button('Look at the maps', () => { tab = 'maps'; draw(); }, { cls: 'main' }) : button('Buy the maps', () => { act(() => game.buyMaps()); if (q.maps) { tab = 'maps'; draw(); } }, { cls: 'main', note: '1000 gold', off: hero.gold < 1000 }), bye)];
   }
   return [...journal(), h('div', { cls: 'row' }, r === 'visions' ? button('Call on Mesron', () => act(() => game.vision()), { cls: 'main' }) : Q.fits(q, Q.GOLD) ? button('Hall of Visions', () => { tab = 'map'; walkTo(39, 34); draw(); }, { cls: q.stage === 0 || (q.stage === 1 && Q.holds(q, Q.WAND)) || (q.stage === 2 && Q.holds(q, Q.ORB)) ? 'main' : '' }) : null, bye), plan,
     h('p', { style: 'margin-top:8px' }, `${q.chests.length ? `${q.chests.length} of 45 chests opened. ` : ''}Doors on the plan are coloured like the keys that open them.`)];
@@ -229,7 +234,7 @@ const FACE: Record<number, number> = { 1: 4, 2: 1, 3: 1, 4: 0, 5: 5, 6: 3, 7: 3,
 
 function shopPanel(q: Shop): Kid[] {
   const s = game.s, hero = s.hero, mod = game.townDef!.mod, f = FACE[q.type] ?? 0;
-  const head = (line: string) => h('div', { cls: 'keeper' }, game.keeper && h('div', { cls: drawn() ? 'face drawn' : 'face', style: drawn() ? `background-position:-${f * 108}px 0` : `background-position:-${(f % 5) * 85.5}px -${f >= 5 ? 73 : 0}px`, role: 'img', 'aria-label': 'The shopkeeper' }), h('div', {}, h('h2', {}, q.name), h('p', {}, line)));
+  const head = (line: string) => h('div', { cls: 'keeper' }, game.keeper && bust(`keeper${f}` as Who, 'The shopkeeper'), h('div', {}, h('h2', {}, q.name), h('p', {}, line)));
   if (!game.keeper) return [head(`The counter is unattended. ${s.town!.tries[game.townDef!.shops.indexOf(q)]} tries left before someone clears it out.`), button('Loot', loot, { cls: 'warn', k: 'loot2' })];
   if (s.town!.hostile) return [head('"Get out! Guards!"')];
   const wares = (items: Kid[]) => h('ul', { cls: 'wares' }, ...items);
@@ -341,7 +346,7 @@ function cover() {
   const begin = (s: State | null) => { if (!s) climate.sky.clock = newSky().clock; game = new Game(R.systemRand, s ?? undefined); started = true; covered = game.s.over ? 'dead' : null; if (!s) game.begin(); lastShop = null; snap(); act(() => {}); $('view').focus(); };
   if (covered === 'title') c.replaceChildren(painting, h('div', { cls: 'sheet' },
     h('div', { cls: 'row' }, saved ? button('Continue', () => begin(saved), { cls: 'main', note: `day ${saved.hero.day}` }) : null, button('New game', () => begin(null), { cls: saved ? '' : 'main' }))));
-  if (covered === 'dead') c.replaceChildren(h('div', { cls: 'sheet' }, h('div', { cls: 'mesron', role: 'img', 'aria-label': 'Mesron the wizard' }), h('h2', {}, 'You have died'), h('p', {}, 'Mesron can call you back from the winds of time. The gold you carried will not come with you. Gold in the bank is safe.'), button('Return to Landor', () => { covered = null; act(() => game.resurrect()); snap(); $('view').focus(); }, { cls: 'main' })));
+  if (covered === 'dead') c.replaceChildren(h('div', { cls: 'sheet' }, bust('mesron'), h('h2', {}, 'You have died'), h('p', {}, 'Mesron can call you back from the winds of time. The gold you carried will not come with you. Gold in the bank is safe.'), button('Return to Landor', () => { covered = null; act(() => game.resurrect()); snap(); $('view').focus(); }, { cls: 'main' })));
   if (covered === 'notes') {
     const back = () => { covered = started ? null : 'title'; draw(); $('view').focus(); };
     c.replaceChildren(h('div', { cls: 'sheet notes' }, h('h2', {}, 'How to play'),
@@ -465,7 +470,7 @@ function backdrop(now: number, zoom = 1) {
 function render(now: number) {
   if (fading && (now - fading.t > 750 || !lit())) { fading = null; curtain = now; }
   const jolt = lit() && !calm ? now - (flash.hero ?? -999) : 999; view.style.transform = jolt < 170 ? `translate(${Math.round(Math.sin(jolt / 14) * 5 * (1 - jolt / 170))}px, ${Math.round(Math.cos(jolt / 11) * 3 * (1 - jolt / 170))}px)` : '';
-  const s = game.s; pen.imageSmoothingEnabled = false; pen.fillStyle = '#000'; pen.fillRect(0, 0, vw, vh); if (!art.isle.complete || !art.town.complete || !art.hero.complete || !art.castle.complete || !fresh[48].complete || !fresh[96].complete) return;
+  const s = game.s; pen.imageSmoothingEnabled = false; pen.fillStyle = '#000'; pen.fillRect(0, 0, vw, vh); if (!art.isle.complete || !art.town.complete || !art.hero.complete || !art.castle.complete || !fresh[48].complete || !fresh[96].complete || !players[48].complete || !players[96].complete) return;
   const k = calm ? 1 : Math.min(1, (now - stepAt) / STEP), hx = from.x + (s.x - from.x) * k, hy = from.y + (s.y - from.y) * k, moving = k < 1; if (!moving) { from.x = s.x; from.y = s.y; } cam.x = hx; cam.y = hy;
   if (s.fight || fading) { battle(now, s.fight ?? fading!.f); veil(now); return; }
   const dt = Math.min(200, now - lastFrame); lastFrame = now; vision = !s.town ? 0 : clamp01(vision + (talk?.who === 'mesron' && !fading ? dt / 1200 : -dt / 500)); if (talk && !fading && $('talk').hidden) speech();
@@ -601,7 +606,7 @@ function diorama(now: number, fight: boolean, moving: boolean, extra: Figure3D[]
     else figures.push({ img: hot ? white(art.hero, fineOf()) : sheet(art.hero, fineOf()) as HTMLCanvasElement, t: s.dir === 2 ? 8 + (moving ? walk : 1) : s.dir === 0 ? 13 + (moving ? walk : 1) : moving ? walk : 3, x: cam.x, y: cam.y, flip: s.dir === 3 });
   }
   const across = reach3d(); pen.imageSmoothingEnabled = true;
-  pen.drawImage(w.draw({ x: mx, y: my, w: vw, h: vh, across: fight ? across * 0.62 : inCastle() ? across * (0.92 + hear * 0.16) : across, lift: hear && hear * hidden() - (hear * (vw < vh * 1.1 ? 0.07 : 0)), pitch: fight ? 0.42 : s.town ? (inCastle() ? 0.96 : 0.84) : 0.68, town: s.town && !fight && townPlan() ? { plan: townPlan()!, art: () => ({ stuff: once('stufftown', () => readStuff(art.town, true)), big: once('flat', () => triple(art.town)) }) } : null, rooms: s.town && inCastle() && !fight ? { grid: game.townDef!.map, doors: game.townDef!.doors!, open: s.town.open ?? [], chests: s.quest.chests, orb: !Q.holds(s.quest, Q.ORB), vision, mage: { img: sheet(art.town, fineOf()) as HTMLCanvasElement, t: 82 } } : null, clearing: fight ? 3.6 : 0, air: climate.now(calm), time: calm ? 40 : now / 1000, figures, hurry: now - curtain < 60 || !w.ready, moving }), 0, 0, vw, vh); pen.imageSmoothingEnabled = false;
+  pen.drawImage(w.draw({ x: mx, y: my, w: vw, h: vh, across: fight ? across * 0.62 : inCastle() ? across * (0.92 + hear * 0.16) : across, lift: hear && hear * hidden() - (hear * (vw < vh * 1.1 ? 0.07 : 0)), pitch: fight ? 0.42 : s.town ? (inCastle() ? 0.96 : 0.84) : 0.68, town: s.town && !fight && townPlan() ? { plan: townPlan()!, art: () => ({ stuff: once('stufftown', () => readStuff(art.town, true)), big: once('flat', () => triple(art.town)) }) } : null, rooms: s.town && inCastle() && !fight ? { grid: game.townDef!.map, doors: game.townDef!.doors!, open: s.town.open ?? [], chests: s.quest.chests, orb: !Q.holds(s.quest, Q.ORB), vision, mage: actor('mesron', 'arms') ?? { img: sheet(art.town, fineOf()) as HTMLCanvasElement, t: 82 } } : null, clearing: fight ? 3.6 : 0, air: climate.now(calm), time: calm ? 40 : now / 1000, figures, hurry: now - curtain < 60 || !w.ready, moving }), 0, 0, vw, vh); pen.imageSmoothingEnabled = false;
 }
 const hero3d = (wide: number) => Math.min(wide * 0.21, (wide * vh) / vw * 0.25), foe3d = (wide: number, n: number, kind: number) => Math.min(hero3d(wide) * (BULK[kind] ?? 1), wide * (n > 2 ? 0.25 : 0.32));
 /** Where each foe stands, in tiles from the middle of the clearing: a front row of up to three, then a second behind. */
@@ -622,6 +627,11 @@ function outdoors(now: number, hx: number, hy: number, moving: boolean) {
 /** Elfron shares a picture with the mystics in the original, but he is "a stout man": the new art gives him the townsman's figure, in crimson. */
 const ELFRON = 255;
 const folk = () => (inCastle() && !drawn() ? art.castle : art.town);
+/** A named person's own figure on the cast sheet, or null while it has not been drawn (or in the original look). */
+function actor(who: Who, pose = '', c = fineOf()) { const f = drawn() && c > 16 ? figure(who, pose) : null; return f && { img: castSheet(c as 48 | 96), t: f.t, size: 1.08 * f.size }; }
+const castSheet = (c: 48 | 96, lit_ = false) => once(`cast${c}${lit_}`, () => { const o = document.createElement('canvas'); o.width = o.height = c * 16; const g = o.getContext('2d')!; g.drawImage(players[c], 0, 0); if (lit_) { g.globalCompositeOperation = 'source-in'; g.fillStyle = '#fff6e0'; g.fillRect(0, 0, o.width, o.height); } return o; });
+/** Who a person on the map is, if they are somebody. */
+const whoIs = (p: Person): Who | null => p.cast ?? (!inCastle() ? null : p.kind === 'guard' ? 'guard' : p.tile === 82 ? (p.y === 33 ? 'elfron' : 'maps') : null);
 const looks = (p: { tile: number; y: number }) => (drawn() && inCastle() && p.tile === 82 && p.y === 33 ? ELFRON : p.tile);
 /** Townsfolk in clothes of their own: the same figures with the cloth, hair and skin dyed. Guards wear their town's colours. */
 function dressed(kind: 'guard' | 'keeper' | 'folk', id: number): HTMLCanvasElement {
@@ -646,7 +656,7 @@ function indoors(now: number, hx: number, hy: number, moving: boolean) {
   for (const b of v.bodies) if (seen(b.x, b.y) && !shut(b.x, b.y)) all.push({ img, t: 91, shy, x: b.x, y: b.y, size: 0.9 });
   for (const p of v.people) {
     const w = (tween[p.id] ??= { x: p.x, y: p.y }); w.x += (p.x - w.x) * (calm ? 1 : 0.2); w.y += (p.y - w.y) * (calm ? 1 : 0.2); if (Math.abs(w.x - p.x) + Math.abs(w.y - p.y) < 0.02) { w.x = p.x; w.y = p.y; } if (!seen(w.x, w.y) || shut(w.x, w.y)) continue;
-    const idle = shy && !v.hostile && p.kind !== 'guard' && !calm; all.push({ img: now - (flash['p' + p.id] ?? -999) < 90 ? white(art.town, fineOf()) : shy ? dressed(p.kind, p.id) : img, t: looks(p), shy, flip: idle && Math.sin(now / 2900 + p.id * 1.7) > 0.55, x: w.x, y: w.y, high: v.hostile && p.kind === 'guard' && !calm ? Math.abs(Math.sin(now / 130 + p.id)) * 0.06 : 0 });
+    const hit = now - (flash['p' + p.id] ?? -999) < 90, who = whoIs(p), a = who && actor(who), idle = shy && !v.hostile && p.kind !== 'guard' && !calm; all.push({ img: hit ? (a ? castSheet(fineOf() as 48 | 96, true) : white(art.town, fineOf())) : a ? a.img : shy ? dressed(p.kind, p.id) : img, t: a ? a.t : looks(p), size: a ? a.size : undefined, shy, flip: idle && Math.sin(now / 2900 + p.id * 1.7) > 0.55, x: w.x, y: w.y, high: v.hostile && p.kind === 'guard' && !calm ? Math.abs(Math.sin(now / 130 + p.id)) * 0.06 : 0 });
   }
   if (shy) for (const c of land3d?.town?.critters(calm ? 40 : now / 1000, hx + 0.5, hy + 0.5) ?? []) all.push({ img: creatures(), t: c.kind, x: c.x, y: c.y, flip: c.flip, high: c.high, size: c.size, shy: true });
   const q = vision * vision * (3 - 2 * vision), pool = [40.5, 33.4]; // while Mesron speaks, look at him over the top of his words

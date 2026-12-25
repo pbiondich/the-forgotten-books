@@ -1,0 +1,80 @@
+"""Take the pictures of the cast into the game: painted portraits and pixel figures of named people.
+
+  python3 tools/cast.py /mnt/project-files/art-guide/returns/
+
+Reads files named after their sheet (15-mesron.png, 16-figures-main.png). Portraits go to
+web/art/cast/<person>.webp, figures to web/art/cast96.png and cast48.png, and src/castart.ts lists what there is.
+Anybody not returned yet keeps the picture they had. adopt.py handles the older sheets 01 to 14.
+"""
+import sys, os
+import numpy as np
+from PIL import Image
+import sheets
+from intake import cut, shrink, settle, clear
+SIDE = 512
+# Painted portraits: one person to a panel, in reading order. `cols` x `rows` panels with flat magenta between them.
+PORTRAITS = {
+ '15-mesron': (1, 1, ['mesron']),
+ '17-portraits-main': (3, 2, ['morle', 'elfron', 'maps', 'kelfar', 'simon', 'mantor']),
+ '19-portraits-others': (3, 2, ['holyone', 'priest', 'blindpriest', 'ghost', 'guard', 'mystic']),
+ '20-portraits-keepers': (3, 2, ['keeper0', 'keeper1', 'keeper2', 'keeper3', 'keeper4', 'keeper5']),
+}
+# Pixel figures: (name, height beside the hero, who is 1). Two entries for one person are two poses.
+FIGURES = {
+ '16-figures-main': (3, 2, [('mesron', 1.28), ('mesron.arms', 1.28), ('morle', 1.02), ('elfron', .97), ('kelfar', 1.12), ('mantor', 1.25)]),
+ '18-figures-others': (3, 2, [('guard', 1.08), ('fortguard', 1.12), ('simon', .98), ('maps', .95), ('holyone', 1.05), ('priest', 1.0)]),
+ '21-figures-conclave': (3, 2, [('sorcerer', 1.08), ('sorcerer.cast', 1.08), ('demon', 1.25), ('demon.strike', 1.25), ('ghost', 1.0), ('blindpriest', 1.0)]),
+}
+def load(src, name):
+    for e in ('.png', '.jpg', '.jpeg', '.webp'):
+        p = os.path.join(src, name + e)
+        if os.path.exists(p): return Image.open(p)
+def panels(im, cols, rows):
+    """The pictures between the magenta bands. One picture on its own is taken whole."""
+    im = im.convert('RGB')
+    if cols * rows == 1: return [im]
+    a = np.asarray(im).astype(int); H, W = a.shape[:2]; key = (np.minimum(a[..., 0], a[..., 2]) - a[..., 1] > 90) & (np.abs(a[..., 0] - a[..., 2]) < 80); out = []
+    def trim(x0, y0, x1, y1): # shrink a cell until no side is mostly magenta, then a little more for the soft edge
+        for _ in range(max(W, H)):
+            cut_ = False
+            if key[y0:y1, x0].mean() > .3: x0 += 1; cut_ = True
+            if key[y0:y1, x1 - 1].mean() > .3: x1 -= 1; cut_ = True
+            if key[y0, x0:x1].mean() > .3: y0 += 1; cut_ = True
+            if key[y1 - 1, x0:x1].mean() > .3: y1 -= 1; cut_ = True
+            if not cut_: break
+        return x0 + 3, y0 + 3, x1 - 3, y1 - 3
+    def lines(share, n, size): # the middles of the bands, or even spacing where the model drew none
+        out = [0]
+        for i in range(1, n):
+            mid = size * i // n; lo, hi = mid - size // n // 4, mid + size // n // 4; s = share[lo:hi]; hit = np.nonzero(s > .6)[0]; out.append(lo + int(hit.mean()) if len(hit) else mid)
+            if not len(hit): print('NO BAND near', mid)
+        return out + [size]
+    xs, ys = lines(key.mean(0), cols, W), lines(key.mean(1), rows, H)
+    for j in range(rows):
+        for i in range(cols): out.append(im.crop(trim(xs[i], ys[j], xs[i + 1], ys[j + 1])))
+    return out
+def square(p):
+    w, h = p.size; s = min(w, h); return p.crop(((w - s) // 2, 0, (w - s) // 2 + s, s)).resize((SIDE, SIDE), Image.LANCZOS) # keep the top: hats matter more than chests
+def main(src):
+    root = os.path.dirname(os.path.dirname(os.path.abspath(__file__))); art = root + '/web/art/'; os.makedirs(art + 'cast', exist_ok=True); faces, figs = [], []
+    for name, (cols, rows, who) in PORTRAITS.items():
+        im = load(src, name)
+        if im is None: continue
+        for k, p in zip(who, panels(im, cols, rows)): square(p).save(f'{art}cast/{k}.webp', quality=86, method=6); faces.append(k); print('portrait', k, p.size)
+    for name, (cols, rows, who) in FIGURES.items():
+        im = load(src, name)
+        if im is None: continue
+        sheets.SHEETS[name] = (cols, rows, who); got = cut(im, name); one = {}
+        for i, (k, _) in enumerate(who): # a person's poses share one scale, set by the tallest standing height of the first
+            if i in got: one.setdefault(k.split('.')[0], []).append(i)
+        for poses in one.values():
+            room = max(max(got[i].shape[:2]) for i in poses); q = {d: {i: shrink(got[i], (d - 1) / room) for i in poses} for d in (48, 96)}
+            for d in q: settle(q[d], 40)
+            for i in poses: k, tall = who[i]; figs.append((k, round(tall * room / got[poses[0]].shape[0], 2), q[48][i], q[96][i]))
+    for d, at in ((48, 2), (96, 3)):
+        W = Image.new('RGBA', (d * 16, d * 16))
+        for i, f in enumerate(figs): c = f[at]; W.paste(Image.fromarray(c), (i % 16 * d + (d - c.shape[1]) // 2, i // 16 * d + d - c.shape[0]))
+        a = np.asarray(W).copy(); a[a[..., 3] == 0] = 0; Image.fromarray(a).save(f'{art}cast{d}.png', optimize=True)
+    open(root + '/src/castart.ts', 'w').write('// Written by tools/cast.py. Who has a painted portrait in web/art/cast/, and whose figure is in each square of web/art/cast48.png and cast96.png\n// (16 to a row), with how big the square is drawn beside the hero\'s.\n'
+        f'export const PAINTED: readonly string[] = {faces!r};\nexport const FIGURES: readonly (readonly [string, number])[] = [' + ', '.join(f"['{k}', {b}]" for k, b, *_ in figs) + '];\n'); print(len(faces), 'portraits,', len(figs), 'figures')
+if __name__ == '__main__': main(*sys.argv[1:2])

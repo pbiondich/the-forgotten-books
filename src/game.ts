@@ -1,12 +1,13 @@
 // The running game: one plain, saveable state object and the actions that change it.
 // No drawing here, so the whole game can be driven from a test.
+import type { Who } from './cast.ts';
 import { DATA } from './data.ts';
 import * as R from './rules.ts';
 import { CASTLE, ENTRANCES, ISLE, TOWNS, entranceAt, inside, isleTerrain, tileAt, type Room, type Shop, type Town } from './world.ts';
 import * as Q from './story.ts';
 
 export type Tone = 'plain' | 'good' | 'bad' | 'gold' | 'dim';
-export interface Person { id: number; kind: 'guard' | 'keeper' | 'folk'; tile: number; x: number; y: number; hp: number; max: number; under: number }
+export interface Person { id: number; kind: 'guard' | 'keeper' | 'folk'; tile: number; x: number; y: number; hp: number; max: number; under: number; cast?: Who }
 export interface Fight { monster: number; stranger: boolean; foes: { hp: number; max: number }[]; frozen: number; offer: R.Offer | null; terrain: number; guardian?: boolean; boss?: Boss; set?: 'tomb' | 'throne' | 'dungeon' }
 /** A fight with ceremony: a name card, a set of its own, a bigger figure and a longer fall. How it is shown is in src/spectacle.ts. */
 export interface Boss {
@@ -32,7 +33,7 @@ export type Event =
   | { e: 'hitPerson'; id: number; amount: number; x: number; y: number } | { e: 'bolt'; tx: number; ty: number; spell: number } | { e: 'spellFoe'; i: number; spell: number }
   | { e: 'aura'; spell: number } | { e: 'enter' } | { e: 'leave' } | { e: 'meet' } | { e: 'rank' }
   | { e: 'win'; gold: number } | { e: 'mend'; amount: number } | { e: 'fizzle' } | { e: 'backfire' }
-  | { e: 'door' } | { e: 'chest' } | { e: 'prize' } | { e: 'scene'; who: 'mesron' | 'moral'; title: string; text: string };
+  | { e: 'door' } | { e: 'chest' } | { e: 'prize' } | { e: 'scene'; who: Who | 'moral'; title: string; text: string };
 
 export const DIRS = [[0, -1], [1, 0], [0, 1], [-1, 0]] as const; // north east south west
 const GUARD = 80, KEEPER = 81, MYSTIC = 82, FOLK = 83;

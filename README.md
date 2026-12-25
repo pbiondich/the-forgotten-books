@@ -82,7 +82,7 @@ Run `npm install`, then `npm test`, `npm run check` and `npm run build`. Serve `
 
 ## Ways into buildings
 
-- `src/town3d.ts` finds every way into a roofed building (`ways`) and gives it a striped porch, a pale doorstep, a light, and a gold arrow that shows through roofs within about 11 squares of the hero and goes once the hero is inside. All of it is invented; the openings are where the original maps have them, and nothing new blocks a step.
+- `src/town3d.ts` finds every way into a roofed building (`ways`) and gives it a striped porch that breaks the line of the roof, a pale doorstep and a light. All of it is invented; the openings are where the original maps have them, and nothing new blocks a step.
 
 ## The shops
 

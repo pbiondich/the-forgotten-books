@@ -34,7 +34,7 @@ FIGURES = {
  }.items()},
  # The last creatures of the second land, monsters 32 to 42.
  **{name: (len(some), 2, [(k, tall) for k, tall in some] + [(k + '.strike', tall) for k, tall in some]) for name, some in {
-  '31-creatures-realm-a': (('mantray', 1.0), ('ghoul', 1.15), ('pincer', 1.15), ('jovine', .8)), '32-creatures-realm-b': (('slake', .95), ('cannibal', 1.0), ('grabber', 1.15), ('slither', .95)),
+  '31-creatures-realm-a': (('mantray', 1.0), ('ghoul', 1.15), ('pincer', 1.15), ('jovine', .8)), '32-creatures-realm-b': (('slake', .95), ('cannibal', 1.25), ('grabber', 1.15), ('slither', .95)),
   '33-creatures-realm-c': (('flicker', .9), ('gilgore', 1.15), ('mindscream', .95)),
  }.items()},
  '26b-death-wraith': (1, 2, [('wraith', 1.15), ('wraith.strike', 1.15)]),

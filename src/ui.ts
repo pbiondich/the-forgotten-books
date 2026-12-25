@@ -717,9 +717,11 @@ function place3d(i: number, n: number, wide: number): [number, number] { const r
 function guise(f: NonNullable<State['fight']>) {
   const own = f.boss?.figure, key = (typeof own === 'string' ? own : f.cast) as Beast | undefined ?? (f.boss ? undefined : FAR_KEYS[f.monster - 32]), a = key && actor(key); if (!a) return null; const b = actor(key, 'strike')!, c = fineOf();
   let k = shares.get(key + c); if (!k) { const d = a.img.getContext('2d')!.getImageData((a.t % 16) * c, (a.t >> 4) * c, c, c).data; let top = 0; while (top < c * c && d[top * 4 + 3] < 128) top++; k = Math.max(0.2, 1 - Math.floor(top / c) / c); shares.set(key + c, k); }
-  return { img: a.img, t: [a.t, b.t === a.t ? actor(key, 'cast')!.t : b.t] as [number, number], over: 1 / k, high: a.size * k };
+  return { img: a.img, t: [a.t, b.t === a.t ? actor(key, 'cast')!.t : b.t] as [number, number], over: 1 / k, high: a.size * k, burns: EMBERS[key] };
 }
 const shares = new Map<string, number>();
+/** Which foes have eyes or a mouth that glow in the dark (Figure3D's burns). */
+const EMBERS: Partial<Record<Beast, number>> = { mantray: 4, ghoul: 4, pincer: 4, jovine: 4, flicker: 4, gilgore: 4, mindscream: 5 };
 function layout(f: NonNullable<State['fight']>): Layout {
   const w = solid()!, wide = reach3d() * 0.62, n = f.foes.length, set = f.set ?? (game.s.delve ? 'dungeon' : game.s.town ? (inCastle() ? 'throne' : 'dungeon') : undefined), [sx, sy] = set ? [0, 0] : w.stage(game.s.x, game.s.y, wide, game.s.riding === 2);
   const g = guise(f), foe = g ? Math.min(hero3d(wide) * g.high, wide * (n > 2 ? 0.25 : 0.32)) : foe3d(wide, n, f.monster); return { sx, sy, wide, set, guise: g, hero: hero3d(wide), foe, place: (i) => place3d(i, n, wide), floor: (x, z) => w.floor(x, z), aim: (x, y, z) => w.aim(x, y, z), heroSheet: sheet(art.hero, fineOf()), sheet: (k) => sheet(art[k], fineOf()), tall: vh / vw };

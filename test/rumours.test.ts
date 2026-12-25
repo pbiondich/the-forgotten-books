@@ -1,0 +1,30 @@
+import test from 'node:test'; import assert from 'node:assert/strict';
+import { Game, type State } from '../src/game.ts'; import * as Q from '../src/story.ts'; import { DATA } from '../src/data.ts';
+import { DREADS, RUMOURS, dreadKnown, guideOf, heard, journal, knows, mesronSaid, tell, toldOf, wanting } from '../src/rumours.ts';
+const lcg = (a: number) => () => { a = (a + 0x6d2b79f5) | 0; let t = Math.imul(a ^ (a >>> 15), 1 | a); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return (t ^ (t >>> 14)) >>> 0; };
+const at = (stage: number, has: number[] = [], more: Partial<Q.Quest> = {}, land = 0): State => { const s = Game.fresh('Told'); s.guide = 'journal'; s.land = land; Object.assign(s.quest, { stage }, more); Q.gives(s.quest, ...has); return s; };
+/** Every step of the story at which the hero could be left wondering. */
+const STEPS: [string, () => State][] = [
+  ['the Wand', () => at(1)], ['the Wand, key in hand', () => at(1, [Q.EMERALD])], ['Moral', () => at(2, [Q.WAND])], ['the copper key', () => at(2, [Q.WAND, Q.BRASS])], ['the crossing', () => at(3, [Q.ORB, Q.SILVER])], ['the Realm', () => at(3, [Q.ORB, Q.SILVER], {}, 1)],
+  ['Twilight, from Landor', () => at(4, [Q.AGATE])], ['Twilight', () => at(4, [Q.AGATE], {}, 1)], ['Twilight, key in hand', () => at(4, [Q.ONYX], {}, 1)], ['the Black Key', () => at(6, [Q.ONYX], { been: [25, 30], clock: Q.SAVED })], ['the Black Key, Seacrest lost', () => at(6, [Q.ONYX], { been: [25, 30], clock: Q.LOST }, 1)], ['the sorcerers', () => at(7, [Q.BLACK, Q.FLAME], { been: [25, 30] }, 1)],
+];
+test('nobody can get stuck: a few rumours always bring back all the guidance there is', () => {
+  for (const [name, make] of STEPS) for (let seed = 1; seed <= 40; seed++) {
+    const s = make(), r = lcg(seed), n = wanting(s).length; assert.ok(n > 0, name); let bought = 0;
+    while (wanting(s).length) { tell(s, r, 'someone'); assert.ok(++bought <= 2 * n, `${name}: ${bought} rumours for ${n} things`); }
+    const g = journal(s), full = Q.goal(s.quest, s.land); assert.deepEqual([g.title, g.at, g.land], [full.title, full.at, full.land], name);
+  }
+});
+test('the journal names no place that nobody has told of', () => {
+  for (const [name, make] of STEPS) { const s = make(), g = journal(s); if (g.at) continue; assert.doesNotMatch(g.text, /Rivercrest|Twilight|Fortress|Despair|dungeon/i, name); assert.match(g.text, /Innkeepers/, name); }
+  const s = at(1); assert.equal(journal(s).at, null); (s.heard ??= []).push({ id: 'wand', day: 1, from: 'x' }); assert.match(journal(s).text, /Rivercrest/); assert.ok(toldOf(s).has(14)); assert.ok(!toldOf(s).has(25));
+});
+test('Mesron\'s words alone never mark a place, and he always has some', () => { for (let k = 0; k <= 7; k++) { const s = at(k); s.guide = 'mesron'; assert.equal(journal(s).at, null); assert.ok(mesronSaid(s).length > 20); assert.doesNotMatch(mesronSaid(s), /^Agility|undefined/m); } });
+test('every rumour can be heard, each is written down once, and all the original\'s are there', () => {
+  const s = at(1), r = lcg(9); for (let i = 0; i < 400; i++) tell(s, r, 'someone'); const ids = s.heard!.map((h) => h.id); assert.equal(new Set(ids).size, ids.length); for (let i = 0; i < DATA.hints.length; i++) assert.ok(heard(s, `old${i}`) && RUMOURS[`old${i}`].text === DATA.hints[i]);
+  assert.equal(DREADS.length, 5); for (const d of DREADS) assert.ok(dreadKnown(s, d.monster)); assert.ok(!dreadKnown(at(1), DREADS[0].monster));
+});
+test('older saves keep their full guidance, and a new game writes a journal', () => {
+  const s = at(2, [Q.WAND]); delete s.guide; delete s.heard; const g = new Game(lcg(1), JSON.parse(JSON.stringify(s))); assert.equal(guideOf(g.s), 'guide'); assert.deepEqual(g.goal, Q.goal(g.s.quest, 0, false)); assert.ok(!knows(g.s, 'moral'));
+  const n = new Game(lcg(1)); n.begin(); assert.equal(guideOf(n.s), 'journal'); assert.equal(n.goal.title, 'Speak with Mesron'); assert.ok(n.goal.at);
+});

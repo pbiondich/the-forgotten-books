@@ -8,6 +8,7 @@ import { CASTLE, CRAMFORD, ENTRANCES, ISLE, LANDS, RUINS, SEACREST, TOWNS, entra
 import * as Q from './story.ts';
 import { after as delveTurn, enterDungeon, type Deed, type Delve } from './dungeon.ts';
 import { easeOf, full, part, terms, type Ease } from './ease.ts';
+import { journal, tell, type Guide, type Heard } from './rumours.ts';
 import { RULES, beastName, type Ahead, type Here, type PlaceRules } from './places.ts';
 
 export type Tone = 'plain' | 'good' | 'bad' | 'gold' | 'dim';
@@ -35,6 +36,7 @@ export interface State {
   wanted: { town: number; until: number } | null;
   log: { t: string; tone: Tone; n: number }[]; seen: string; far: string; // the parts of each land you have seen
   charts: Record<string, string>; // and of each tomb
+  heard?: Heard[]; idle?: number; guide?: Guide; // rumours heard (src/rumours.ts), whether the last one was no help, and how much the journal says
   deck: number[]; over: 'dead' | null; quest: Q.Quest;
   falls?: number; // times you have gone back to the Conclave's edge: the Story setting grows kinder with each
   brink?: string; // the hero and the quest as they were on coming into the Conclave, to go back to
@@ -69,7 +71,7 @@ export class Game {
     return s;
   }
   /** A new game is played on the original's numbers unless `ease` says otherwise; one saved before there was a choice stays on the gentler ones. */
-  begin() { this.s.ease ??= '1988'; this.look(); this.say('You stand on the shore road of Landor. The town of Folman lies just to the north.', 'dim'); this.say('Mesron the wizard has sent for you. He waits in the Hall of Visions at Redstone Castle, far to the southwest.', 'gold'); }
+  begin() { this.s.ease ??= '1988'; this.s.guide ??= 'journal'; this.look(); this.say('You stand on the shore road of Landor. The town of Folman lies just to the north.', 'dim'); this.say('Mesron the wizard has sent for you. He waits in the Hall of Visions at Redstone Castle, far to the southwest.', 'gold'); }
 
   say(t: string, tone: Tone = 'plain') {
     const log = this.s.log, last = log[log.length - 1];
@@ -82,7 +84,7 @@ export class Game {
 
   get townDef(): Town | null { return this.s.town ? TOWNS[this.s.town.id] : null; }
   get rules(): PlaceRules | null { return this.s.town ? RULES[this.s.town.id] ?? null : null; }
-  get goal(): Q.Goal { if (this.s.town?.id === 31) return { title: 'Reach the sorcerers\' circle', text: 'The circle is at the far end of the road, in the northeast. No weapon can hurt Mantor. Stand inside the circle and read Destruct from your Book of Magic. It costs 120 hit points.', at: null, land: this.s.land }; return Q.goal(this.s.quest, this.s.land, !terms(this.s).meal); }
+  get goal(): Q.Goal { if (this.s.town?.id === 31) return { title: 'Reach the sorcerers\' circle', text: 'The circle is at the far end of the road, in the northeast. No weapon can hurt Mantor. Stand inside the circle and read Destruct from your Book of Magic. It costs 120 hit points.', at: null, land: this.s.land }; return journal(this.s, !terms(this.s).meal); }
   get busy() { return !!this.s.fight || !!this.s.over; }
 
   // ---- time ---------------------------------------------------------------
@@ -507,8 +509,10 @@ export class Game {
     const i = this.townDef!.shops.indexOf(q); if (t.served[i]) return false;
     if (!this.pay(R.serviceCost(this.s.hero))) return false; t.served[i] = true;
     if (q.type === 7) { const got = this.heal(terms(this.s).room ? full(this.s.hero.rank) : this.r() & 7); if (got) this.say(`You rest and gain ${got} hit points.`, 'good'); }
-    this.say(`"${DATA.hints[this.r() % DATA.hints.length]}"`, 'gold'); return true;
+    this.rumour(`${({ 7: 'The inn', 8: 'The barber', 9: 'The mystic', 10: 'The tavern' } as Record<number, string>)[q.type] ?? 'Someone'} in ${this.townDef!.name}`); return true;
   }
+  /** Someone tells you something, and you write it down. */
+  private rumour(from: string) { const t = tell(this.s, this.r, from); this.say(`"${t.text}"`, 'gold'); if (t.fresh) this.say('You write it in your journal.', 'dim'); }
   /** Casino games settle here; `times` is the net multiple of the bet. */
   settle(bet: number, times: number) {
     const h = this.s.hero; if (times < 0) h.gold = Math.max(0, h.gold - bet); else this.earn(bet * times);
@@ -578,7 +582,7 @@ export class Game {
   accept() {
     const f = this.s.fight, o = f?.offer, h = this.s.hero; if (!o || !this.pay(o.cost)) return;
     if (o.kind === 'hp') this.say(`You gain ${this.heal(o.amount)} hit points.`, 'good');
-    else if (o.kind === 'news') this.say(`"${DATA.hints[this.r() % DATA.hints.length]}"`, 'gold');
+    else if (o.kind === 'news') this.rumour(`A stranger on the road in ${LANDS[this.s.land].name.replace('The ', 'the ')}`);
     else if (o.kind === 'weapon') { h.weapons[o.item]++; this.say(`You buy a ${R.WEAPONS[o.item]}.`, 'good'); }
     else { h.armors[o.item]++; this.say(`You buy ${R.ARMORS[o.item]}.`, 'good'); }
     this.s.fight = null;

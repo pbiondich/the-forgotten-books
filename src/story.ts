@@ -59,6 +59,8 @@ const DEEDS: Deed[] = [
 ];
 export interface Vision { text: string; rose: boolean; kept: boolean; gains: string; rank: number | null }
 export const RISES = DEEDS.length;
+/** What Mesron said on the way into this stage. */
+export const lastWords = (stage: number) => DATA.castle.mesron[DEEDS[Math.min(stage, DEEDS.length) - 1]?.says ?? 1];
 /** Whether Mesron has something to say to you now. */
 export const ready = (q: Quest) => !!DEEDS[q.stage]?.done(q) || (q.stage === 5 && q.clock === LOST);
 const spell = (g: Gains) => Object.entries(g).map(([k, v]) => `${k[0].toUpperCase()}${k.slice(1)} +${v}`).join(', ');
@@ -75,7 +77,7 @@ export function vision(h: Hero, q: Quest): Vision {
 export const LESSONS = [{ cost: 1500, charisma: 10, says: 2 }, { cost: 3000, charisma: 5, says: 3 }] as const;
 
 export interface Goal { title: string; text: string; at: { x: number; y: number } | null; land: number }
-const spot = (id: number, dx = 1, dy = 1) => { const w = whereIs(id)!; return { at: { x: w.x + dx, y: w.y + dy }, land: w.land }; };
+export const spot = (id: number, dx = 1, dy = 1) => { const w = whereIs(id)!; return { at: { x: w.x + dx, y: w.y + dy }, land: w.land }; };
 export const CASTLE_AT = spot(CASTLE).at, RIVERCREST_AT = spot(RIVERCREST).at;
 const HOME = spot(CASTLE), RIVER = spot(RIVERCREST), DUSK = spot(TWILIGHT), FORT = spot(28, 1, 0), PIT = spot(26, 1, 0), DESPAIR = spot(27, 1, 0), SEA = spot(SEACREST, 1, 0);
 const TELL = 'Return to the Hall of Visions at Redstone Castle.', BACK = ' From the Realm, a boat or an eagle will carry you home over the edge of the map.';

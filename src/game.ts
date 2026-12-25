@@ -264,7 +264,7 @@ export class Game {
     if (siege) people.push({ ...this.person(MYSTIC, 6, 15), cast: 'mantor', still: true });
     s.x = at?.x ?? m.x; s.y = at?.y ?? m.y; s.dir = at ? 2 : m.facing & 3; rule?.enter?.(this); if (!at) this.tire(R.stepFatigue(0, R.TOWN));
     this.events.push({ e: 'enter' });
-    this.say(def.ruined ? `Nothing moves in ${def.name.replace('The', 'the')}.` : `You enter ${def.name}.`, def.ruined ? 'bad' : 'plain');
+    this.say(def.ruined ? `Nothing moves in ${called(def.name)}.` : `You enter ${called(def.name)}.`, def.ruined ? 'bad' : 'plain');
     if (siege) { this.say('The bells are ringing. Mantor is here, and the guards do his bidding!', 'bad'); this.events.push({ e: 'scene', who: 'mantor', title: 'Mantor', text: 'The streets of Seacrest are wrong. Every guard turns to look at you at once.\nBeyond them stands a tall man in black, smiling, with one hand raised over the town.' }); }
     else if (hostile) this.say('The guards remember you!', 'bad');
     return 'moved';
@@ -280,7 +280,7 @@ export class Game {
     const s = this.s; if (!s.town) return; const up = s.town.above;
     if (up) { this.say(`You climb back up to ${TOWNS[up.id].name}.`); this.enterPlace(up.id, up); return; }
     if (s.town.hostile && s.town.id !== CASTLE) s.wanted = { town: s.town.id, until: s.hero.day + 40 };
-    this.say(`You leave ${this.townDef!.name}.`); s.town = null; s.x = s.back.x; s.y = s.back.y; s.dir = 2; this.events.push({ e: 'leave' }); this.look();
+    this.say(`You leave ${called(this.townDef!.name)}.`); s.town = null; s.x = s.back.x; s.y = s.back.y; s.dir = 2; this.events.push({ e: 'leave' }); this.look();
   }
   private townStep(x: number, y: number): 'moved' | 'turned' | 'stopped' {
     const s = this.s, m = this.townDef!.map;
@@ -579,6 +579,8 @@ const METAL: Record<number, string> = { [Q.GOLD]: 'gold', [Q.IRON]: 'iron', [Q.B
 const label = (p: Person): string => (p.kind === 'beast' ? beastName(p) : p.kind === 'folk' ? 'townsperson' : p.kind === 'keeper' ? (p.tile === MYSTIC ? 'mystic' : 'merchant') : p.cast === 'demon' ? 'demon' : p.cast === 'sorcerer' ? 'sorcerer' : p.cast === 'mantor' ? 'sorcerer' : 'guard');
 const upper = (t: string) => t[0].toUpperCase() + t.slice(1);
 /** "the Troll", or a boss by name. */
+/** A place's name in the middle of a sentence. */
+const called = (name: string) => name.replace(/^(The|A) /, (w) => w.toLowerCase());
 export const foeName = (f: Fight) => (f.boss ? f.boss.name.replace(/^The /, 'the ') : `the ${f.alias ?? R.monsterName(f.monster)}`);
 export const an = (n: string) => (/^[AEIOU]/.test(n) ? 'An ' : 'A ') + n;
 export const plural = (n: string) => n.replace(/y$/, 'ie') + 's';

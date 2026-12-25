@@ -55,7 +55,7 @@ export class Spectacle {
   cue: (c: Cue, power: number) => void = () => {};
   /** Set by the page: something landed, so the figures in the panel may change. */
   landed: () => void = () => {};
-  pace: Pace = 'full'; brisk = false; fight: Fight | null = null; outcome: Outcome = 'on'; target = 0;
+  pace: Pace = 'full'; brisk = false; private haste = 0; /* a long fight fought alone goes by faster and faster */ fight: Fight | null = null; outcome: Outcome = 'on'; target = 0;
   private t = 0; private last = 0; private stop = 0; private slow = 1; private slowTo = 0; private tail = 0; private free = 0; private tracks: Track[] = []; private beats: { at: number; fn: () => void }[] = []; private words: Word[] = [];
   private hero!: Actor; private foes: Actor[] = []; private lay!: Layout; private cam: Cam = { x: 0, y: 0, z: 0, near: 1, pitch: 0, yaw: 0, roll: 0 }; private shake = 0; private flash: [number, number, number] = [0, 0, 0]; private gloom = 0; private red = 0; private owed = 0; private mood: Mood = {}; private warp: { x: number; y: number; z: number; born: number; life: number; k: number } | null = null; private banner: { text: string; sub: string; born: number; life: number; gold?: boolean } | null = null;
   private weapon = 0; private arm = { angle: 0.5, reach: 0, hide: false }; private frozen = false; private chill = 0; private puff = 0; private cheer = false; private enraged = false; private bossWas = 1; private over = 0; private skipTo = 0;
@@ -337,7 +337,7 @@ export class Spectacle {
   /** Work out one picture: the figures and the mood to draw them in. */
   frame(now: number, lay: Layout, weapons: Sheet, weapon: number): { figures: Figure3D[]; mood: Mood } {
     this.lay = lay; if (!this.busy) this.weapon = weapon; const f = this.fight!, h = this.hero, dt = this.last ? Math.min(60, now - this.last) : 16; this.last = now;
-    const behind = this.tail - this.t, hasty = this.brisk ? 1.75 : this.pace === 'quick' ? 1.5 : 1; let rate = hasty * (behind > 900 && !f.boss ? 1.35 : 1); if (this.t < this.slowTo) rate *= this.slow; const skip = this.t < this.skipTo; if (skip) rate = 9; let go = dt; if (this.stop > 0 && !skip) { const s = Math.min(this.stop, dt); this.stop -= s; go = dt - s; } else if (skip) this.stop = 0; const move = skip ? Math.min(go * rate, this.skipTo - this.t + dt) : go * rate; this.t += move;
+    const behind = this.tail - this.t, hasty = this.brisk ? 1.75 + Math.min(f.boss ? 0.4 : 1.75, (this.haste += dt) / 3500) : this.pace === 'quick' ? 1.5 : 1; if (!this.brisk) this.haste = 0; let rate = hasty * (behind > 900 && !f.boss ? 1.35 : 1); if (this.t < this.slowTo) rate *= this.slow; const skip = this.t < this.skipTo; if (skip) rate = 9; let go = dt; if (this.stop > 0 && !skip) { const s = Math.min(this.stop, dt); this.stop -= s; go = dt - s; } else if (skip) this.stop = 0; const move = skip ? Math.min(go * rate, this.skipTo - this.t + dt) : go * rate; this.t += move;
     this.place(lay);
     // beats in order, each seen from the pose of the picture before
     for (let k = 0; k < 200; k++) { let best = -1; this.beats.forEach((b, i) => { if (b.at <= this.t && (best < 0 || b.at < this.beats[best].at)) best = i; }); if (best < 0) break; const [b] = this.beats.splice(best, 1); b.fn(); }

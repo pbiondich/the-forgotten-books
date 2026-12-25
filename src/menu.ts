@@ -1,5 +1,6 @@
 // The menu over the game: the map, saved games, settings, and how to play. ui.ts opens it and tells it about the game.
 import { Atlas, LANDS, aim, placeAt, placesKnown, plan, type Place } from './atlas.ts';
+import { patch } from './patch.ts';
 import { icon, onHands, prefs, setPrefs, type Prefs } from './comforts.ts';
 import { SLOTS, ago, chapter, cloudState, drop, keep, onSaves, saved, type Key, type Saved } from './saves.ts';
 import { RANKS } from './rules.ts';
@@ -12,7 +13,7 @@ type Kid = Node | string | null | false | undefined;
 export type Page = 'map' | 'journal' | 'satchel' | 'menu' | 'saves' | 'visit' | 'settings' | 'help';
 export interface Host {
   h(tag: string, props?: Record<string, any>, ...kids: Kid[]): HTMLElement;
-  button(label: Kid, on: () => void, o?: { note?: string; key?: string; cls?: string; off?: boolean; k?: string; pressed?: boolean }): HTMLElement;
+  button(label: Kid, on: () => void, o?: { note?: string; key?: string; cls?: string; off?: boolean; k?: string; pressed?: boolean; chosen?: boolean }): HTMLElement;
   state(): State; playing(): boolean; calm: boolean; route(): [number, number][];
   /** the menu has opened or shut */ turned(open: boolean): void;
   /** walk to a place on the land */ travel(p: Place): void; canTravel(p: Place): string | null;
@@ -48,7 +49,7 @@ export class Menu {
     const x = button(icon('close') as unknown as Node, () => this.hide(), { k: 'shut', cls: 'shut' }); x.setAttribute('aria-label', 'Back to the game');
     const body = { map: () => this.map(), journal: () => this.journal(), satchel: () => h('div', { cls: 'leaf bag' }, this.said ? h('p', { cls: 'said', role: 'status' }, this.said) : null, ...this.o.satchel()), menu: () => this.pause(), saves: () => this.saves(), visit: () => this.visits(), settings: () => this.settings(), help: () => h('div', { cls: 'leaf prose' }, ...this.o.help()) }[this.page]();
     if (this.o.playing() && LESSER.some(([p]) => p === this.page)) { const b = button(icon('back') as unknown as Node, () => this.show('menu'), { k: 'tomenu', cls: 'quiet crumb' }); b.append(h('span', {}, 'Menu')); body.prepend(b); }
-    this.el.replaceChildren(h('header', {}, h('div', { cls: 'leaves', role: 'tablist' }, ...this.pages().map(tab)), x), body); this.el.dataset.page = this.page;
+    const whole = [h('header', {}, h('div', { cls: 'leaves', role: 'tablist' }, ...this.pages().map(tab)), x), body]; if (this.page !== 'map' && this.el.dataset.page === this.page && this.el.childElementCount) patch(this.el, whole); else this.el.replaceChildren(...whole); this.el.dataset.page = this.page;
     if (this.page === 'map') this.atlas.open(); else this.atlas.shut(); if (key) (this.el.querySelector(`[data-k="${CSS.escape(key)}"]:not(:disabled)`) as HTMLElement | null)?.focus({ preventScroll: true });
   }
 
@@ -94,12 +95,13 @@ export class Menu {
   // ---- saved games --------------------------------------------------------------------------------------
   private saves() {
     const { h, button } = this.o, away = this.o.visiting(), playing = this.o.playing() && !away;
+    const first = playing ? SLOTS.find((q) => !saved(q)) : (['auto', ...SLOTS, 'before'] as Key[]).find((q) => saved(q)); // one gold button: the first empty place to save in, or the newest game to load
     const row = (k: Key, name: string, empty: string) => {
       const v = saved(k), asks = this.sure?.k === k ? this.sure.what : null; if (!v && !empty) return null;
       const pic = v?.pic ? h('img', { src: v.pic, alt: '', width: 176, height: 110 }) : h('div', { cls: 'blank' }), can = playing && k !== 'auto' && k !== 'before', hero = v?.state.hero;
       const words = v && hero ? h('div', {}, h('h3', {}, name), h('p', {}, `${hero.name}, ${RANKS[hero.rank]}, day ${hero.day}`), h('p', { cls: 'fine' }, `${v.place ? v.place + '. ' : ''}${chapter(v.state)}. ${ago(v.at)}.`)) : h('div', {}, h('h3', {}, name), h('p', { cls: 'fine' }, empty));
       const doit = asks ? h('div', { cls: 'row' }, button({ load: 'Yes, load it', save: 'Yes, replace it', drop: 'Yes, delete it' }[asks], () => { const w = asks; this.sure = null; if (w === 'load') this.load(k); else if (w === 'save') this.save(k); else { drop(k); this.said = `${name} is empty again.`; this.draw(); } }, { cls: w_(asks), k: 'yes' + k }), button('No', () => { this.sure = null; this.draw(); }, { k: 'no' + k }))
-        : h('div', { cls: 'row' }, can ? button('Save here', () => { if (v) { this.sure = { k, what: 'save' }; this.draw(); this.focus('no' + k); } else this.save(k); }, { k: 'save' + k, cls: v ? '' : 'main' }) : null, v && !(k === 'auto' && playing) ? button('Load', () => { if (playing) { this.sure = { k, what: 'load' }; this.draw(); this.focus('yes' + k); } else this.load(k); }, { k: 'load' + k, cls: playing ? '' : 'main' }) : null, v && k !== 'auto' ? button('Delete', () => { this.sure = { k, what: 'drop' }; this.draw(); this.focus('no' + k); }, { k: 'drop' + k, cls: 'quiet' }) : null);
+        : h('div', { cls: 'row' }, can ? button('Save here', () => { if (v) { this.sure = { k, what: 'save' }; this.draw(); this.focus('no' + k); } else this.save(k); }, { k: 'save' + k, cls: k === first ? 'main' : '' }) : null, v && !(k === 'auto' && playing) ? button('Load', () => { if (playing) { this.sure = { k, what: 'load' }; this.draw(); this.focus('no' + k); } else this.load(k); }, { k: 'load' + k, cls: !playing && k === first ? 'main' : '' }) : null, v && k !== 'auto' ? button('Delete', () => { this.sure = { k, what: 'drop' }; this.draw(); this.focus('no' + k); }, { k: 'drop' + k, cls: 'quiet' }) : null);
       return h('li', { cls: v ? '' : 'empty' }, pic, words, doit);
     };
     const how = { on: 'Your games are kept with your account too, so you can carry on from another device.', off: 'Your games are kept in this browser on this device.', waiting: 'Your games are kept in this browser.' }[cloudState()];
@@ -119,16 +121,15 @@ export class Menu {
 
   // ---- settings ----------------------------------------------------------------------------------------
   private settings() {
-    const { h, button } = this.o; const pick = <K extends keyof Prefs>(k: K, all: [Prefs[K], string][]) => h('div', { cls: 'row' }, ...all.map(([v, n]) => button(n, () => { setPrefs({ [k]: v } as unknown as Partial<Prefs>); this.draw(); }, { pressed: prefs[k] === v, k: `${k}${String(v)}` })));
-    const part = (name: string, ...kids: Kid[]) => h('section', {}, h('h2', {}, name), ...kids), look = this.o.look(), group = (names: string[]) => look.filter(([n]) => names.includes(n)).flatMap(([n, kids]) => [n === 'Style' || n === 'Guidance' ? null : h('h3', {}, n), ...kids]);
+    const { h, button } = this.o; const pick = <K extends keyof Prefs>(k: K, all: [Prefs[K], string][]) => h('div', { cls: 'row', role: 'radiogroup' }, ...all.map(([v, n]) => button(n, () => { setPrefs({ [k]: v } as unknown as Partial<Prefs>); this.draw(); }, { chosen: prefs[k] === v, k: `${k}${String(v)}` })));
+    const part = (name: string, ...kids: Kid[]) => h('section', {}, h('h2', {}, name), ...kids), look = this.o.look(), group = (names: string[]) => names.flatMap((n) => look.filter(([m]) => m === n)).flatMap(([n, kids]) => [n === 'Style' ? null : h('h3', {}, n === 'Guidance' ? 'What the journal tells you' : n), ...kids]);
     return h('div', { cls: 'leaf sheets' },
+      part('Comfort', h('h3', {}, 'Size of the words'), pick('text', [['normal', 'Normal'], ['large', 'Large'], ['largest', 'Largest']]), h('h3', {}, 'Movement on the screen'), pick('still', [[false, 'Full'], [true, 'Less']]), prefs.still ? h('p', { cls: 'fine' }, 'All of it settles down the next time you open the game.') : null,
+        h('h3', {}, 'Your thumb is on the'), pick('hand', [['left', 'Left'], ['right', 'Right']]), h('h3', {}, 'Drag on the picture to walk'), pick('stick', [[true, 'On'], [false, 'Off']]), this.o.playing() ? h('h3', {}, 'New here?') : null, this.o.playing() ? h('div', { cls: 'row' }, button('Show me the controls', () => { this.hide(); this.o.teach(); }, { k: 'teach' })) : null),
+      part('Play', ...group(['Difficulty', 'Guidance', 'Fights']), h('h3', {}, 'Walking'), pick('walk', [['steady', 'Steady'], ['brisk', 'Brisk'], ['swift', 'Swift']])),
       part('Picture', ...group(['Style', 'Figures up close', 'Time of day', 'Weather'])), part('Sound', this.o.sound()),
-      part('Pace', h('h3', {}, 'Walking'), pick('walk', [['steady', 'Steady'], ['brisk', 'Brisk'], ['swift', 'Swift']]), ...group(['Difficulty', 'Fights'])),
-      part('Journal', ...group(['Guidance'])),
-      part('Reading', h('h3', {}, 'Size of the words'), pick('text', [['normal', 'Normal'], ['large', 'Large']])),
-      part('Touch', h('h3', {}, 'Your thumb is on the'), pick('hand', [['left', 'Left'], ['right', 'Right']]), h('h3', {}, 'Drag on the picture to walk'), pick('stick', [[true, 'On'], [false, 'Off']])),
-      part('Controller', h('p', {}, this.o.pad()), h('h3', {}, 'Shaking when you are hurt'), pick('buzz', [[true, 'On'], [false, 'Off']]), h('h3', {}, 'New here?'), this.o.playing() ? h('div', { cls: 'row' }, button('Show me the controls', () => { this.hide(); this.o.teach(); }, { k: 'teach' })) : null));
+      part('Controller', h('p', {}, this.o.pad()), h('h3', {}, 'Shaking when you are hurt'), pick('buzz', [[true, 'On'], [false, 'Off']])));
   }
 }
-const w_ = (w: string) => (w === 'load' ? 'main' : 'warn');
+const w_ = (_w: string) => 'warn'; // each of them loses something
 export const bearing = (dx: number, dy: number) => ['east', 'southeast', 'south', 'southwest', 'west', 'northwest', 'north', 'northeast'][(Math.round(Math.atan2(dy, dx) / (Math.PI / 4)) + 8) % 8];

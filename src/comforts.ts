@@ -1,8 +1,10 @@
 // The player's own preferences, kept apart from the saved game, and the small line drawings on the buttons.
-export interface Prefs { walk: 'steady' | 'brisk' | 'swift'; text: 'normal' | 'large'; hand: 'right' | 'left'; stick: boolean; buzz: boolean; taught: boolean }
+export interface Prefs { walk: 'steady' | 'brisk' | 'swift'; text: 'normal' | 'large' | 'largest'; still: boolean; hand: 'right' | 'left'; stick: boolean; buzz: boolean; taught: boolean; /** the tips already seen */ tips: string[] }
 const STORE = 'questron2-comforts';
-export const prefs: Prefs = { walk: 'steady', text: 'normal', hand: 'right', stick: true, buzz: true, taught: false };
+export const prefs: Prefs = { walk: 'steady', text: 'normal', still: false, hand: 'right', stick: true, buzz: true, taught: false, tips: [] };
 try { Object.assign(prefs, JSON.parse(localStorage.getItem(STORE) ?? '{}')); } catch { /* storage may be blocked */ }
+/** Less motion, by the device's own wish or by the player's. */
+export const calmly = () => prefs.still || matchMedia('(prefers-reduced-motion: reduce)').matches;
 export const STEPS = { steady: 135, brisk: 100, swift: 70 };
 /** How the player is playing just now: it decides which hints are shown. */
 export type Hands = 'keys' | 'touch' | 'pad';
@@ -10,7 +12,7 @@ let hands: Hands = matchMedia('(pointer: coarse)').matches ? 'touch' : 'keys'; c
 export const handsNow = () => hands;
 export const onHands = (f: () => void) => heard.add(f);
 export function setHands(h: Hands) { if (h === hands) return; hands = h; dress(); for (const f of heard) f(); }
-export function dress() { const b = document.body.dataset; b.hands = hands; b.text = prefs.text; b.hand = prefs.hand; }
+export function dress() { const b = document.body.dataset; b.hands = hands; b.text = prefs.text; b.still = String(prefs.still); b.hand = prefs.hand; }
 export function setPrefs(p: Partial<Prefs>) { Object.assign(prefs, p); dress(); try { localStorage.setItem(STORE, JSON.stringify(prefs)); } catch { /* convenience only */ } }
 dress();
 addEventListener('pointerdown', (e) => setHands(e.pointerType === 'mouse' ? 'keys' : 'touch'), { capture: true }); addEventListener('keydown', (e) => { if (e.isTrusted) setHands('keys'); }, { capture: true });

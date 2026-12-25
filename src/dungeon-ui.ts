@@ -12,7 +12,6 @@ export interface Page {
   game(): Game; act(fn: () => void): void; draw(): void; calm: boolean; pen: CanvasRenderingContext2D; size(): [number, number];
   h(tag: string, props?: Record<string, any>, ...kids: Kid[]): HTMLElement;
   button(label: Kid, on: () => void, o?: { note?: string; key?: string; cls?: string; off?: boolean; k?: string; pressed?: boolean }): HTMLElement;
-  satchel(): Node; notes(): Node;
 }
 const LOW = 70, NAMES = ['north', 'east', 'south', 'west'], WAYS = [[0, -1], [1, 0], [0, 1], [-1, 0]];
 
@@ -48,12 +47,12 @@ export class DungeonPage {
     const { button } = this.p, g = this.p.game(), s = g.s, d = s.delve!, t = D.inSight(g), up = D.climbs(g), loot = D.treasure(g), out: Node[] = [];
     out.push(button('◀\uFE0E', () => this.walk(3), { k: 'left', cls: 'way' }), button('▲\uFE0E', () => this.walk(0), { k: 'ahead', cls: 'way' }), button('▶\uFE0E', () => this.walk(1), { k: 'right', cls: 'way' })); for (const [i, n] of ['Turn left', 'Go forward', 'Turn right'].entries()) (out[i] as HTMLElement).setAttribute('aria-label', n);
     if (loot) out.push(button(`Open the ${loot === D.CHEST ? 'chest' : loot === D.COFFIN ? 'coffin' : 'urn'}`, () => this.do(D.open), { key: 'O', cls: 'main', k: 'open' }));
-    if (t) out.push(button('Strike', () => this.do(D.strike), { key: 'F', cls: 'main' }), button(this.auto ? 'Stop' : 'Keep striking', () => (this.auto ? (this.pause(), this.p.draw()) : this.press()), { key: 'G', k: 'auto', pressed: this.auto ? true : undefined }));
+    if (t) out.push(button('Attack', () => this.do(D.strike), { key: 'F', cls: 'main', k: 'strike' }), button(this.auto ? 'Stop' : 'Fight it out', () => (this.auto ? (this.pause(), this.p.draw()) : this.press()), { key: 'G', k: 'auto', pressed: this.auto ? true : undefined }));
     if (up) out.push(button(up === 'jump' ? 'Jump down the pit' : up === 'down' ? 'Climb down' : !d.level && D.cellAt(d, d.x, d.y) === D.UP ? 'Climb out' : 'Climb up', () => this.do(D.climb), { key: 'E', k: 'climb', cls: t || loot ? '' : 'main' }));
     if (!t) out.push(button('Look for traps', () => this.do(D.examine), { key: 'X', k: 'examine' }));
     s.hero.spells.forEach((n, i) => { if (n && (i > 1 ? D.mobsHere(d).length : D.inSight(g, 4))) out.push(button(R.SPELLS[i], () => this.do((q) => D.cast(q, i)), { note: String(n), key: String(i + 1) })); });
     if (Q.holds(s.quest, Q.WAND) && s.quest.wand && s.hero.hp < 150) out.push(button('Wave the Wand', () => this.do((q) => q.waveWand()), { key: 'Z', note: String(s.quest.wand), k: 'wand' }));
-    out.push(this.p.satchel(), this.p.notes()); return out;
+    return out;
   }
   place(): [string, string] { const g = this.p.game(), d = g.s.delve!; return [D.PLACES[d.id], `Level ${d.level + 1}, facing ${NAMES[d.dir]}`]; }
   panel(): Kid[] {

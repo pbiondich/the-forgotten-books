@@ -442,7 +442,7 @@ button { font: inherit; color: inherit; }
 @media (max-height: 480px) and (min-width: 560px) {
   .booth-foot .btn { min-height: 44px; } [data-book="true"] #last:not([hidden]) { display: none; }
   #panel .head.yon { display: flex; } #panel .head.yon .away { display: none; } #panel .head.yon .fold { display: flex; width: 100%; min-height: 44px; justify-content: space-between; align-items: center; margin: 0; padding: 0 4px; color: var(--gilt); font-size: 17px; text-decoration: none; } #panel .folds.yon > h3 { display: none; } #panel .folds.yon.folded { display: none; }
-  #last > span > span:first-child { white-space: normal; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; }
+  #last > span > span:first-child { white-space: normal; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 3; }
 }
 @media (min-width: 821px) and (min-height: 481px) {
   .foes:has(> :nth-child(2)) { display: grid; grid-template-columns: repeat(auto-fit, minmax(96px, 1fr)); gap: 6px; } .foes:has(> :nth-child(2)) .long { display: none; } .foes:has(> :nth-child(2)) > .btn { margin: 0; }

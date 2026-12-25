@@ -622,6 +622,7 @@ function render(now: number) {
   let k = calm ? 1 : Math.min(1, (now - stepAt) / STEP), hx = from.x + (s.x - from.x) * k, hy = from.y + (s.y - from.y) * k, moving = k < 1 || !!voyage; if (k >= 1) { from.x = s.x; from.y = s.y; }
   if (voyage) { const v = voyage, off = underway(now, v); hx = game.s.x + v.dx * off; hy = game.s.y + v.dy * off; } else if (s.sea && !s.town) { hx += DIRS[s.dir][0] * 30; hy += DIRS[s.dir][1] * 30; } cam.x = hx; cam.y = hy;
   if (brush && (brush.done(now) || (s.fight && s.fight !== brush.f) || s.town || s.delve)) brush = null; if (small()) brushed(s.fight!);
+  if (curtain !== dimmed) { dimmed = curtain; if (now - curtain < 300 && solid() && (!calm || land3d!.strange(s.town?.id))) { dimmed = curtain = shut = now; unbuilt = true; pen.fillStyle = `rgb(${darkness()})`; pen.fillRect(0, 0, vw, vh); return; } } // the step is answered at once, and what has to be built is built in the dark
   if ((s.fight && !small()) || fading) { const f = fading?.f ?? s.fight!; if (solid()) spectacle(now, f); else battle(now, f); veil(now); return; }
   const dt = Math.min(200, now - lastFrame); lastFrame = now; vision = !s.town ? 0 : clamp01(vision + (talk?.who === 'mesron' && !fading ? dt / 1200 : -dt / 500)); if (talk && !fading && $('talk').hidden) speech();
   if (s.delve) { den.render(now); veil(now); return; }
@@ -940,7 +941,12 @@ function paint(l: Lamp, x0: number, y0: number, cols: number, rows: number, id: 
   }
 }
 /** A short fade when the scene changes. */
-function veil(now: number) { if (voyage) { const k = voyage.dark(now); if (k > 0) { pen.fillStyle = `rgba(5,6,16,${k})`; pen.fillRect(0, 0, vw, vh); } return; } const q = (now - curtain) / hushed; if (lit() && !calm && q < 1) { pen.fillStyle = `rgba(${pale ? '232,240,255' : '14,5,6'},${1 - q})`; pen.fillRect(0, 0, vw, vh); } }
+let dimmed = 0, shut = 0, unbuilt = false; const darkness = () => (pale ? '232,240,255' : '14,5,6'); // the last curtain that has been let down, and when
+function veil(now: number) {
+  if (voyage) { const k = voyage.dark(now); if (k > 0) { pen.fillStyle = `rgba(5,6,16,${k})`; pen.fillRect(0, 0, vw, vh); } return; }
+  if (unbuilt) { unbuilt = now - shut < 4000 && !!solid() && land3d!.ready < 0.8; dimmed = curtain = performance.now(); } // it begins to lift only when the place is there to be seen
+  const q = (now - curtain) / hushed; if (lit() && !calm && q < 1) { pen.fillStyle = `rgba(${darkness()},${1 - Math.max(0, q)})`; pen.fillRect(0, 0, vw, vh); }
+}
 function rings(now: number, x: number, y: number, unit: number) {
   for (let i = auras.length - 1; i >= 0; i--) {
     const a = auras[i], q = (now - a.t) / 800; if (q >= 1) { auras.splice(i, 1); continue; } pen.save(); pen.globalCompositeOperation = 'lighter';

@@ -190,8 +190,9 @@ export function treesOn(i: number, j: number, f: Field): Tree[] {
 }
 /** Some rows of dots of bare country. Flat means that something else will stand on it: no cliffs are drawn, and the light is told nothing. */
 function rows(s: Slab, f: Field, flat: boolean, from: number, to: number) {
+  let inland = 0; // how far along the row the shore cannot matter: the distance to it changes by at most a third from one dot to the next
   for (let y = from; y < to; y++) for (let x = s.x0; x < s.x0 + SIDE; x++) {
-    const far = f.get(x, y), d = far > 10 ? far : far + (noise(x / 7, y / 7, 50) - 0.5) * 1.1; // well inland, a ragged shore makes no difference
+    let d = 99; if (x === s.x0) inland = x; if (x >= inland) { d = f.get(x, y); if (d > 10) inland = x + Math.floor((d - 10) * 2.5); else d += (noise(x / 7, y / 7, 50) - 0.5) * 1.1; }
     if (d <= 0) { if (flat) s.put(x, y, pick(P.sand, clamp(0.4 + d / 22 + (noise(x / 9, y / 7, 53) - 0.5) * 0.4), x, y)); else s.put(x, y, hex('2a5a86'), 0, 0, 128 + clamp(-d / 16) * 127); continue; }
     const south = d < 7 ? f.get(x, y - 6) - f.get(x, y + 6) : 0; // water lies below: show the cliff face
     if (!flat && south > 1.2 && d < 4.4) { const crack = noise(x / 3, y / 11, 51); if (d > 3.5) s.put(x, y, P.grass[4], 110); else s.put(x, y, pick(P.cliff, clamp(0.12 + (d / 4) * 0.62 + (crack - 0.5) * 0.8), x, y, 0.5), 40 + d * 16 + crack * 30); continue; }

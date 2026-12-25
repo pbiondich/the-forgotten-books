@@ -4,10 +4,11 @@
 <meta charset="utf-8">
 <title>The Book of Landor</title>
 <link rel="artifact-thumbnail" href="thumb.jpg">
-<meta name="claude:search" content="The Book of Landor: a playable browser remake of the Atari ST role-playing game Questron II, rebuilt from the original disk. Opens on a painted title screen, then a 3D land with pixel-art characters. Walk or tap across Landor, visit eleven towns, fight, trade, steal, gamble, and follow the wizard Mesron's story through Redstone Castle. Has a parchment map that fills in as you explore, several saved games, and works with keyboard, touch or a game controller.">
+<meta name="claude:search" content="The Book of Landor: a playable browser remake of the Atari ST role-playing game Questron II, rebuilt from the original disk. Opens on a 1988 game box, whose floppy disk is loaded on a Commodore 64, then a 3D land with pixel-art characters. Walk or tap across Landor, visit eleven towns, fight, trade, steal, gamble, and follow the wizard Mesron's story through Redstone Castle. Has a parchment map that fills in as you explore, several saved games, and works with keyboard, touch or a game controller.">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <link rel="preload" href="fonts/pirata-one-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="box.css">
 </head>
 <body>
 <main id="game">
@@ -17,10 +18,7 @@
     <div id="deeds" role="toolbar" aria-label="Actions"></div>
     <div id="talk" role="dialog" aria-live="polite" aria-label="Someone is speaking" hidden></div>
     <div id="cover" class="title">
-      <picture>
-        <source media="(max-aspect-ratio: 9/10)" srcset="art/title-tall.webp" width="1152" height="1728">
-        <img src="art/title-wide.webp" width="1792" height="1008" fetchpriority="high" alt="The Book of Landor. A warrior in a winged helm raises a sword beneath a glowing open book. Behind stand a castle in a storm, a king on a golden throne, a knight and two cloaked figures.">
-      </picture>
+      <div id="shelf"><img class="front" src="art/box-front.webp" width="1024" height="1400" fetchpriority="high" draggable="false" alt="A worn game box. The Book of Landor: a warrior in a winged helm raises a sword beneath a glowing open book. Behind stand a castle in a storm, a king on a golden throne, a knight and two cloaked figures."></div>
       <div class="sheet"><p>Loading…</p></div>
     </div>
   </section>

@@ -105,6 +105,8 @@ class Sound {
 
   // ---- single sounds ------------------------------------------------------------------------------
   fx(name: Fx, o: { pan?: number; gain?: number; delay?: number; pitch?: number; echo?: number } = {}) { this.shot(name, FX[name] * (o.gain ?? 1), o.pan ?? 0, (o.delay ?? 0) / 1000, o.pitch ?? 1, o.echo ?? 0.16); }
+  /** Let something make its own noise, at the loudness of the other sounds. */
+  raw(play: (c: AudioContext, to: AudioNode) => void) { const c = this.ctx; if (c?.state === 'running' && this.settings.on && this.settings.fx) play(c, this.fxBus); }
   step(on: Ground, gain = 1) {
     const c = this.ctx; if (!c) return; if (on === 'water' || on === 'wing') { const t = this.last.get('ride') ?? 0; if (c.currentTime - t < 0.62) return; this.last.set('ride', c.currentTime); }
     this.foot = -this.foot; this.shot(`step.${on}`, STEP[on] * gain * (0.72 + Math.random() * 0.4), this.foot * 0.07, Math.random() * 0.012, (1 + this.foot * 0.025) * (0.94 + Math.random() * 0.12), this.room);

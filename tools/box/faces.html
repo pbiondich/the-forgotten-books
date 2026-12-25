@@ -1,0 +1,60 @@
+<!DOCTYPE html><meta charset="utf-8"><title>The faces of the box</title>
+<!-- Everything printed on the box, laid out at the size of its texture. tools/box/make.mjs takes a picture of each and adds the wear. -->
+<style>
+@font-face { font-family: Pirata; src: url(/web/fonts/pirata-one-latin-400-normal.woff2); }
+@font-face { font-family: Ale; font-weight: 500; src: url(/web/fonts/alegreya-sans-latin-500-normal.woff2); }
+@font-face { font-family: Ale; font-weight: 700; src: url(/web/fonts/alegreya-sans-latin-700-normal.woff2); }
+* { box-sizing: border-box; margin: 0; } body { background: #555; font: 500 28px/1.3 Ale; color: #f3ead4; }
+.face { position: relative; overflow: hidden; margin-bottom: 20px; background: linear-gradient(#241c55, #15102f); }
+#front, #back { width: 1024px; height: 1400px; } #side { width: 1400px; height: 200px; } #top { width: 1024px; height: 200px; }
+#front img { position: absolute; left: 0; top: 0; width: 1024px; }
+.strip { position: absolute; left: 0; right: 0; bottom: 0; height: 118px; background: #0d0a1f; border-top: 6px solid #d9a13b; display: flex; align-items: center; justify-content: space-between; padding: 0 44px; }
+.maker { height: 90px; width: 250px; } #back .maker { height: 112px; width: 311px; } #side .maker { height: 132px; width: 367px; }
+.strip p { text-align: right; font-size: 25px; line-height: 1.2; } .strip b { display: block; font-size: 30px; color: #f2c14e; }
+.price { position: absolute; right: 30px; bottom: 140px; width: 232px; height: 158px; transform: rotate(-11deg); }
+#back { padding: 40px 50px; } #back .name { display: block; width: 330px; margin: 0 auto 20px; } #back .blurb { font: 500 46px/1.12 Ale; } #back .blurb p + p { margin-top: 20px; }
+#back .cols { position: absolute; left: 50px; right: 50px; bottom: 164px; display: grid; grid-template-columns: 1fr 1fr; gap: 24px; } #back .shot { height: 236px; border: 5px solid #f3ead4; }
+#back .foot { position: absolute; left: 50px; right: 50px; bottom: 36px; display: flex; justify-content: space-between; align-items: center; } #back .bars { width: 176px; height: 104px; background: #f6f1e4; padding: 10px 12px; }
+#side { display: flex; align-items: center; justify-content: space-between; padding: 0 60px; border: 0; } #side .name { height: 158px; } #side .sys { font: 700 30px/1.15 Ale; color: #f2c14e; text-align: right; }
+#top { display: grid; place-items: center; } #top .name { height: 164px; }
+#disk { width: 640px; height: 640px; background: radial-gradient(circle at 50% 50%, #0000 0 74px, #3b3a40 75px 84px, #17161a 85px); border-radius: 12px; -webkit-mask: radial-gradient(circle at 50% 50%, #0000 73px, #000 74px), radial-gradient(circle at 626px 150px, #0000 0, #000 0); -webkit-mask-composite: source-in; }
+#disk::before { content: ''; position: absolute; inset: 12px; border: 2px solid #26252b; border-radius: 8px; } #disk .slot { position: absolute; left: 292px; bottom: 34px; width: 56px; height: 176px; border-radius: 28px; background: linear-gradient(90deg, #4a3c33, #6f5b4c 45%, #45372f); box-shadow: inset 0 0 0 3px #0b0a0d; } #disk .index { position: absolute; left: 414px; top: 356px; width: 20px; height: 20px; border-radius: 50%; background: #54463c; } #disk .notch { position: absolute; right: 0; top: 92px; width: 16px; height: 32px; background: #55535c; }
+#disk .label { position: absolute; left: 26px; right: 26px; top: 22px; height: 214px; background: #000; border-radius: 6px; border: 3px solid #b98a3c; overflow: hidden; display: flex; } #disk .label img { width: 430px; object-fit: contain; } #disk .label p { flex: 1; background: #f6efdc; color: #2a1f45; font: 700 19px/1.2 Ale; text-align: center; padding-top: 8px; } #disk .maker { position: absolute; left: 36px; bottom: 36px; width: 232px; height: 84px; } #disk .hero { position: absolute; right: -4px; bottom: 0; width: 160px; height: 160px; image-rendering: pixelated; }
+</style>
+<!-- The publisher's logo, chosen by Paul: /mnt/project-files/art-guide/box/publisher-logo/. Its lettering needs the font Inter Display on the machine that prints. -->
+<svg width="0" height="0" style="position:absolute"><defs><mask id="gap" maskUnits="userSpaceOnUse" x="-20" y="-80" width="320" height="320"><rect x="-20" y="-80" width="320" height="320" fill="#fff"/><path d="M0 161C80 158 140 137 186 105L193 127C146 158 82 176 0 179Z" stroke="#000" stroke-width="9"/></mask><clipPath id="cut"><path d="M32 -80H300V240H32Z"/></clipPath>
+<g id="ha"><g fill="var(--ink, #e8c15a)"><path d="M0 200V118L27 101.3V200Z"/><g mask="url(#gap)"><path d="M66 200V77.1L93 60.3V200Z"/><path d="M104 200L163 17H177V62L133 200Z"/></g><path d="M176 17H191L250 200H221L176 59Z"/></g><g fill="var(--leaf, #6cc98f)"><path clip-path="url(#cut)" d="M0 161C80 158 140 137 186 105L193 127C146 158 82 176 0 179Z"/><path d="M177 9C174 -30 204 -54 252 -56C254 -14 224 14 183 9.5C190 -12 206 -28 226 -37C202 -31 184 -15 177 9Z"/></g></g>
+<g id="lockup"><use href="#ha"/><g fill="#f3ead2" font-family="Inter Display" font-weight="600" font-size="60"><text x="290" y="128" textLength="430" lengthAdjust="spacing">HEALTHY</text><text x="290" y="200" textLength="430" lengthAdjust="spacingAndGlyphs">APPRECIATION</text></g></g></defs></svg>
+<div class="face" id="front"><img src="/web/art/title-tall.webp"><svg class="price" viewBox="-14 -14 220 150"><defs><linearGradient id="paper" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ff8a3a"/><stop offset=".62" stop-color="#f8772a"/><stop offset=".8" stop-color="#ffa05c"/><stop offset="1" stop-color="#e0621d"/></linearGradient><linearGradient id="under" gradientUnits="userSpaceOnUse" x1="137" y1="76" x2="163" y2="98"><stop offset="0" stop-color="#fffaf0"/><stop offset=".55" stop-color="#e9dcc4"/><stop offset="1" stop-color="#a8977c"/></linearGradient><filter id="soft" x="-30%" y="-30%" width="160%" height="160%"><feGaussianBlur stdDeviation="3.2"/></filter>
+    <clipPath id="stuck"><path d="M7 0H173Q180 0 180 7V70Q166 90 140 112H7Q0 112 0 105V7Q0 0 7 0Z"/></clipPath></defs>
+    <path d="M7 3H173L182 9V84Q176 108 150 117H7L1 110Z" fill="#000" opacity=".5" filter="url(#soft)"/>
+    <g clip-path="url(#stuck)"><rect width="180" height="112" fill="url(#paper)"/><g fill="none" stroke="#a8430c" stroke-width="1.6" opacity=".55"><path d="M0 34Q13 41 0 52M0 66Q13 73 0 84M180 26Q167 33 180 44M52 0Q59 12 70 0M108 0Q115 12 126 0M44 112Q51 100 62 112"/></g>
+      <text x="86" y="36" text-anchor="middle" font-family="Ale" font-weight="700" font-size="22" fill="#2a1206">Folman Market</text><path d="M18 45H154" stroke="#2a1206" stroke-width="1.6"/><text x="72" y="84" text-anchor="middle" font-family="Ale" font-weight="700" font-size="35" fill="#1c0d05" style="font-variant-numeric: lining-nums">200 gold</text>
+      <path d="M136 114L131 72Q133 66 140 66L184 66Z" fill="#3a1503" opacity=".6" filter="url(#soft)"/></g>
+    <path d="M140 112Q134 92 137 79Q138 73 145 73Q162 74 180 70Q166 90 140 112Z" fill="url(#under)"/><path d="M180 70Q166 90 140 112" fill="none" stroke="#fff3dc" stroke-width="1.4" opacity=".7"/></svg>
+  <div class="strip"><svg class="maker" viewBox="0 -58 722 260"><use href="#lockup"/></svg><p><b>For your web browser</b>5¼″ disk. Colour monitor. One player.</p></div></div>
+<div class="face" id="back"><img class="name" src="/letters.png">
+  <!-- Paul's own words, 25 December 2026: do not reword. As large as they will go, because the box is small on a phone. -->
+  <div class="blurb"><p>You already defeated the evil sorcerer Mantor once, but his indestructible Book of Evil Magic refuses to stay gone. Sent back in time to the distant planet Landor with no title, no allies and barely a coin to your name, you have one impossible mission: stop six twisted sorcerers from ever creating the book in the first place.</p>
+  <p>Raid royal castles, brave monster-filled tombs and dungeons, gamble your hard-earned gold at shady tables, and race across two worlds before Mantor burns Landor to the ground. A lovingly rebuilt edition of the 1988 classic Questron II, packed with classic RPG adventure, modern comforts and just enough danger to remind you to save often.</p></div>
+  <div class="cols"><div class="shot" style="background: url(/fight.png) 8% 32% / 175%"></div><div class="shot" style="background: url(/fortress.png) 45% 12% / 190%"></div></div>
+  <div class="foot"><svg class="maker" viewBox="0 -58 722 260"><use href="#lockup"/></svg><div class="bars"><svg viewBox="0 0 152 84" width="152" height="84" id="code"></svg></div></div></div>
+<div class="face" id="side"><img class="name" src="/letters.png"><div class="sys">For your<br>web browser</div><svg class="maker" viewBox="0 -58 722 260"><use href="#lockup"/></svg></div>
+<div class="face" id="top"><img class="name" src="/letters.png"></div>
+<div class="face" id="disk"><div class="slot"></div><div class="index"></div><div class="notch"></div><svg class="maker" viewBox="0 -58 722 260"><use href="#lockup"/></svg><div class="label"><img src="/logo.png"><p>LOAD<br>"LANDOR",8,1</p><canvas class="hero" width="96" height="96"></canvas></div></div>
+<script>
+let r = 7; const rnd = () => (r = (r * 16807) % 2147483647) / 2147483647; let x = 0, s = ''; while (x < 150) { const w = 1.6 + Math.floor(rnd() * 3) * 1.6; s += `<rect x="${x}" width="${w}" height="${x < 6 || x > 142 ? 84 : 74}"/>`; x += w + 1.6 + Math.floor(rnd() * 3) * 1.6; } document.getElementById('code').innerHTML = s;
+const hero = new Image(); hero.onload = () => { document.querySelector('.hero').getContext('2d').drawImage(hero, 3 * 96, 0, 96, 96, 0, 0, 96, 96); }; hero.src = '/web/art/new96.png';
+/** Thirty years on a shelf: faded ink, white edges, scuffed corners and fine scratches. */
+window.wear = (img, w, h, seed, much = 1) => {
+  const c = document.createElement('canvas'); c.width = w; c.height = h; const g = c.getContext('2d'); g.drawImage(img, 0, 0, w, h); r = seed; rnd(); rnd();
+  if (much) { g.globalCompositeOperation = 'multiply'; g.fillStyle = '#fff1d8'; g.fillRect(0, 0, w, h); g.globalCompositeOperation = 'screen'; g.fillStyle = '#1b1626'; g.fillRect(0, 0, w, h); g.globalCompositeOperation = 'source-over';
+    const card = (a) => `rgba(${224 + rnd() * 20 | 0},${210 + rnd() * 18 | 0},${182 + rnd() * 20 | 0},${a})`;
+    for (const [len, at] of [[w, (i, d) => [i, d]], [w, (i, d) => [i, h - 1 - d]], [h, (i, d) => [d, i]], [h, (i, d) => [w - 1 - d, i]]]) { let deep = 2; for (let i = 0; i < len; i++) { const near = Math.min(i, len - i); deep += (rnd() - 0.5) * 1.5; deep = Math.max(0.4, Math.min(near < 60 ? 9 : 5, deep + (near < 40 ? 0.15 : -0.03))); for (let d = 0; d < deep * 1.6; d++) if (rnd() < 1.05 - d / (deep * 1.6)) { const [X, Y] = at(i, d); g.fillStyle = card(0.8 * (1 - d / (deep * 2.2))); g.fillRect(X, Y, 1, 1); } } }
+    for (const [cx, cy] of [[0, 0], [w, 0], [0, h], [w, h]]) for (let i = 0; i < 1500; i++) { const a = rnd() * 6.283, d = Math.pow(rnd(), 1.7) * (26 + rnd() * 26) * much; g.fillStyle = card(0.5 * rnd() + 0.2); g.fillRect(cx + Math.cos(a) * d, cy + Math.sin(a) * d, 1 + rnd() * 2, 1 + rnd() * 2); }
+    for (let i = 0; i < (w * h) / 16000; i++) { const x = rnd() * w, y = rnd() * h, a = 1.2 + rnd() * 0.9, l = 20 + rnd() * rnd() * 260; g.strokeStyle = `rgba(255,250,235,${0.04 + rnd() * 0.13})`; g.lineWidth = 0.6 + rnd() * 0.9; g.beginPath(); g.moveTo(x, y); g.quadraticCurveTo(x + Math.cos(a) * l * 0.5 + 3, y + Math.sin(a) * l * 0.5, x + Math.cos(a) * l, y + Math.sin(a) * l); g.stroke(); }
+    if (w * h > 1e6) for (const [x, y, X, Y] of [[0, h * 0.905, w * 0.13, h], [w * 0.9, 0, w, h * 0.06]]) { for (const [o, s] of [[0, 'rgba(255,248,230,.55)'], [2, 'rgba(10,6,20,.45)']]) { g.strokeStyle = s; g.lineWidth = 1.6; g.beginPath(); g.moveTo(x, y + o); for (let k = 1; k <= 9; k++) g.lineTo(x + (X - x) * k / 9 + (rnd() - 0.5) * 5, y + o + (Y - y) * k / 9 + (rnd() - 0.5) * 5); g.stroke(); } }
+    for (let i = 0; i < (w * h) / 5000; i++) { g.fillStyle = card(0.12 + rnd() * 0.3); const z = 0.8 + rnd() * 1.6; g.fillRect(rnd() * w, rnd() * h, z, z); } }
+  return c.toDataURL('image/webp', 0.86);
+};
+</script>

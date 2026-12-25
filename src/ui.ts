@@ -12,15 +12,15 @@ import { World3D, roomed, type Figure3D, type Mood } from './world3d.ts';
 import { townLook, creatures, type Plan } from './town3d.ts'; import { STYLES, styleOf } from './townstyle.ts';
 import { Siege } from './siege.ts'; import { Voyage } from './voyage.ts'; import { Skirmish } from './skirmish.ts'; import { Brush, settledHere, type Foe, type Meet } from './brush.ts'; import { Spectacle, condense, weaponSheet, type Cue, type Layout, type Pace } from './spectacle.ts'; import { carrying, lookOf, wearing, fists, grasp } from './outfit.ts'; import outfits48 from '../web/art/outfits48.png'; import outfits96 from '../web/art/outfits96.png';
 import isleArt from '../web/art/isle.png'; import townArt from '../web/art/town.png'; import heroArt from '../web/art/hero.png'; import new48 from '../web/art/new48.png'; import new96 from '../web/art/new96.png'; import { NEW_ART, BULK } from './newart.ts';
-import castleArt from '../web/art/castle.png'; import cast48 from '../web/art/cast48.png'; import cast96 from '../web/art/cast96.png'; import { figure, member, TOMB_KEYS, FAR_KEYS, portraitOf, type Beast, type Who } from './cast.ts';
+import castleArt from '../web/art/castle.png'; import cast48 from '../web/art/cast48.png'; import cast96 from '../web/art/cast96.png'; import { figure, member, TOMB_KEYS, FAR_KEYS, portraitOf, keeperOf, type Beast, type Who } from './cast.ts';
 import { Game, DIRS, plural, type Fight, type Person, type State } from './game.ts';
 import * as Q from './story.ts'; import { easeOf, terms, type Ease } from './ease.ts'; import { DREADS, dreadKnown, guideOf, type Guide } from './rumours.ts';
 import { DATA } from './data.ts';
-import { sound } from './sound.ts'; import { fought, overhear, setScene, tread } from './sound/scene.ts'; import { soundControls, titleSpeaker, tryOut } from './sound/panel.ts';
+import { sound } from './sound.ts'; import { noise } from './micro-sound.ts'; import { fought, overhear, setScene, tread } from './sound/scene.ts'; import { soundControls, titleSpeaker, tryOut } from './sound/panel.ts';
 import { sightOf } from './sight.ts'; import type { Choice } from './places.ts';
 import churchArt from '../web/art/church.png'; import tombArt from '../web/art/tomb.png'; import ruinArt from '../web/art/ruin.png'; import fortArt from '../web/art/fortress.png'; import ringArt from '../web/art/conclave.png';
 import { DungeonPage } from './dungeon-ui.ts';
-import { Finale, type FinaleCue } from './finale.ts'; import { Prologue, fetchPaintings } from './prologue.ts'; import { rise } from './rising.ts';
+import { Finale, type FinaleCue } from './finale.ts'; import { Prologue, fetchPaintings } from './prologue.ts'; import { rise } from './rising.ts'; import { Box } from './box.ts';
 import { DUNGEON } from './dungeon-data.ts';
 
 const $ = <T extends HTMLElement>(id: string) => document.getElementById(id) as T;
@@ -353,11 +353,10 @@ const MAPS: [string, string][] = [['Landor', 'landor'], ['Realm of Sorcerers', '
 function mapsPanel(): Kid[] {
   return [h('h2', {}, 'The maps'), h('div', { cls: 'tabs' }, ...MAPS.map(([n], i) => button(n, () => { chosen = i; draw(); }, { pressed: chosen === i }))), h('img', { cls: 'oldmap', src: `art/map-${MAPS[chosen][1]}.png`, alt: `Map of ${MAPS[chosen][0]}` }), h('div', { cls: 'row' }, button('Close', () => { tab = 'map'; draw(); }))];
 }
-const FACE: Record<number, number> = { 1: 4, 2: 1, 3: 1, 4: 0, 5: 5, 6: 3, 7: 3, 8: 2, 9: 4, 10: 0, 11: 2, 18: 3 };
 
 function shopPanel(q: Shop): Kid[] {
-  const s = game.s, hero = s.hero, mod = game.townDef!.mod, f = FACE[q.type] ?? 0;
-  const head = (line: string) => h('div', { cls: 'keeper' }, game.keeper && bust(q.type === 9 ? 'mystic' : `keeper${f}` as Who, 'The shopkeeper'), h('div', {}, h('h2', {}, q.name), h('p', {}, line)));
+  const s = game.s, hero = s.hero, mod = game.townDef!.mod;
+  const head = (line: string) => h('div', { cls: 'keeper' }, game.keeper && bust(keeperOf(q), 'The shopkeeper'), h('div', {}, h('h2', {}, q.name), h('p', {}, line)));
   const more = button('Elsewhere in town', () => { yonder = !yonder; draw(); }, { k: 'yonder', cls: 'quiet fold' }); more.setAttribute('aria-expanded', String(yonder)); more.append(icon('more'));
   const away = () => [h('div', { cls: 'head yon' }, more, button('Leave town', walkOut, { k: 'leave3', cls: 'away' })), h('div', { cls: `folds yon${yonder ? '' : ' folded'}${game.townDef!.shops.length > 7 ? ' many' : ''}` }, h('h3', {}, 'Elsewhere in town'), ...shopRows(q))]; // so nobody has to step back from a counter to see the way on
   if (booth.serves(q)) return [head(`${TRADE[q.type]}. The shopkeeper looks up as you approach the counter.`), h('div', { cls: 'row' }, button({ 1: 'Look at the magic', 2: 'Look at the weapons', 3: 'Look at the armour', 4: 'Ask about travel', 5: 'Speak to the banker', 6: 'Buy food', 18: 'See the healer' }[q.type] ?? 'Go in', () => booth.show(q), { cls: 'main', k: 'counter', key: 'Space' })), ...away()];
@@ -480,14 +479,16 @@ function satchel(): Kid[] {
 
 // ---- casino: a window of its own, in src/casino.ts -----------------------------
 const parlour: Casino = new Casino({
-  h, calm, icon, gold: () => game.s.hero.gold, draw: () => game.draw(), left: () => game.s.deck.length, rand: () => game.r(), settle: (bet, times) => act(() => game.settle(bet, times)), dealer: () => bust('keeper2', 'The dealer'), fx: (n, o) => sound.fx(n, o), buzz: (n, ms) => { if (prefs.buzz) pad.buzz(n, ms); },
+  h, calm, icon, gold: () => game.s.hero.gold, draw: () => game.draw(), left: () => game.s.deck.length, rand: () => game.r(), settle: (bet, times) => act(() => game.settle(bet, times)), dealer: () => bust('dealer', 'The dealer'), fx: (n, o) => sound.fx(n, o), buzz: (n, ms) => { if (prefs.buzz) pad.buzz(n, ms); },
   turned: (open) => { if (open) { stop(); pause(); path = []; covered = 'casino'; } else if (covered === 'casino') covered = game.s.over ? 'dead' : null; $('game').inert = open; draw(); if (!open) { view.focus({ preventScroll: true }); watch(); } },
 });
 function sitDown(q: Shop, i: number) { sound.fx('open'); parlour.show(q.name, q.games!, i); }
 
 // ---- covers: title, death, notes ---------------------------------------------------
 /** The painted title. It is part of the page, so it shows while the game is still loading. */
-const painting = $('cover').querySelector('picture')!;
+const painting = $('shelf');
+/** The title's box, with the game's own country out of focus behind it when there is one to show. */
+const crate: Box = new Box({ calm, scene: () => !!solid() && !game.s.town && !game.s.delve && !game.s.fight && !game.s.sea, ready: () => land3d!.ready > 0.98 && warm > 8, sound: (n) => sound.raw((c, to) => noise(c, to, n)) }, painting.querySelector('img')!);
 /** What a new game will be played on, and what each choice means. */
 let hardness: Ease = '1988';
 const HARD: [Ease, string][] = [['1988', 'Normal'], ['story', 'Casual']], EASE: Record<Ease, string> = { 1988: 'True to the 1988 original. You start nearly broke, fights are long, and death strips away your gear and your magic and leaves you with 200 gold.', story: 'The same story and the same prices, with less sting. Fights take half as long, guards are slower to spot you, and death lets you keep your gear and half your gold.' };
@@ -498,9 +499,9 @@ function hardOrSoft(): Kid[] {
 /** What the Casual death would take of the gold you have. */
 const toll = () => { const g = game.s.hero.gold; return Math.max(0, g - Math.max(200, g >> 1)); };
 function cover() {
-  const c = $('cover'); if (covered === 'menu' || covered === 'casino') return; c.hidden = !covered; if (!covered) { c.dataset.on = ''; return; } const now = covered + naming; if (c.dataset.on === now) return; c.dataset.on = now; c.className = covered;
+  const c = $('cover'); if (covered === 'menu' || covered === 'casino') return; c.hidden = !covered; if (!covered) { c.dataset.on = ''; return; } const now = covered + naming; if (c.dataset.on === now) return; c.dataset.on = now; c.className = covered; if (covered === 'title') crate.show();
   if (covered === 'title') { const call = h('input', { type: 'text', id: 'heroname', maxlength: 14, value: 'Hero', autocomplete: 'off', spellcheck: 'false', 'aria-label': 'Your name' }) as HTMLInputElement, go = () => begin(null, null, call.value.trim());
-    c.replaceChildren(painting, titleSpeaker, naming ? h('form', { cls: 'sheet name' }, h('label', { for: 'heroname' }, 'What shall we call you?'), call, ...hardOrSoft(), h('div', { cls: 'row' }, button('Begin', go, { cls: 'main' }), button('Back', () => { naming = false; draw(); })), saved ? h('p', { cls: 'fine' }, 'Your current game is safely tucked away under Saved games.') : null)
+    c.replaceChildren(crate.air, painting, titleSpeaker, naming ? h('form', { cls: 'sheet name' }, h('label', { for: 'heroname' }, 'What shall we call you?'), call, ...hardOrSoft(), h('div', { cls: 'row' }, button('Begin', go, { cls: 'main' }), button('Back', () => { naming = false; draw(); })), saved ? h('p', { cls: 'fine' }, 'Your current game is safely tucked away under Saved games.') : null)
       : h('div', { cls: 'sheet' }, h('div', { cls: 'row' }, saved ? button('Continue', () => begin(saved), { cls: 'main', note: `${saved.hero.name}, day ${saved.hero.day}` }) : null, button('New game', () => { naming = true; fetchPaintings(); draw(); }, { cls: saved ? '' : 'main' })), h('div', { cls: 'row lesser' }, button('Saved games', () => openMenu('saves')), button('Settings', () => openMenu('settings')), button('How to play', () => openMenu('help')))));
     c.querySelector('form')?.addEventListener('submit', (e) => { e.preventDefault(); go(); }); if (naming) { if (handsNow() === 'keys') { call.focus(); call.select(); return; } } }
   if (covered === 'dead') c.replaceChildren(h('div', { cls: 'sheet' }, bust('mesron'), h('h2', {}, 'You have died'), h('p', {}, (game.second ? 'You can try the last road again with everything you brought to it, or ' : '') + `Mesron can call you back from the winds of time. ${easeOf(game.s) === '1988' ? 'You’ll wake with 200 hit points, some food, 200 gold, a single dagger and battered armour, with no magic to speak of. Your keys and banked gold stay safe.' : `You’ll wake with 200 hit points and all your gear${toll() ? `, though ${toll()} of your gold won’t make the trip` : ''}. Your banked gold stays safe.`}`), game.second ? button('Try again from the edge of the Conclave', () => { covered = null; act(() => game.retry()); snap(); $('view').focus(); }, { cls: 'main' }) : null, game.nearby && !game.second ? button('Wake outside the last gate', () => { covered = null; act(() => game.resurrect(true)); snap(); $('view').focus(); }, { cls: 'main' }) : null, button(easeOf(game.s) === '1988' ? 'Return to Landor' : 'Return to Folman, in Landor', () => { covered = null; act(() => game.resurrect()); snap(); $('view').focus(); }, { cls: game.nearby || game.second ? '' : 'main' }), SLOTS.some((k) => kept_(k)) ? button('Load a saved game', () => openMenu('saves')) : null));
@@ -510,7 +511,7 @@ function cover() {
 /** Take up a game, or begin a new one. The one being left is put aside, never lost. */
 function begin(s: State | null, from: SaveKey | null = null, name = '', visit: string | null = null) {
   visiting = visit;   if (!s || from) setAside(); climate.sky.clock = !s ? newSky().clock : s.hour ?? climate.sky.clock; game = new Game(R.systemRand, s ?? undefined); started = true; naming = false; journey = null; talk = null; fading = null; voyage = null; climate.turn = 0; painter = null; peek = false; tab = 'map'; pause(); stage?.end(); covered = game.s.over ? 'dead' : null;
-  if (!s) { game.s.hero.name = name || 'Hero'; game.s.ease = hardness; game.begin(); } lastShop = null; snap(); den.settle(); shotAt = -1e9; act(() => {}); view.focus(); stopTeaching(); if (!s) opening(); else if (!visit) resume(coach);
+  if (!s) { game.s.hero.name = name || 'Hero'; game.s.ease = hardness; game.begin(); } lastShop = null; snap(); den.settle(); shotAt = -1e9; act(() => {}); view.focus(); stopTeaching(); if (!s) opening(); else { if (crate.up && deep()) landfall = performance.now(); crate.leave(); if (!visit) resume(coach); }
 }
 /** See a place at once, as a seasoned hero. */
 function visit(v: Visit) { save(); begin(guest(), null, '', v.name); act(() => { game.s.log.length = 0; v.go(game); }); snap(); view.focus({ preventScroll: true }); }
@@ -625,7 +626,7 @@ function beat(now: number) {
       if (d < 0) stop(); else { const then = after; go(d); if (!path.length && then && after === then) { after = null; pending = then; } }
     } else if (pending) { const f = pending; pending = null; f(); }
   }
-  if ((covered !== 'title' && !(covered === 'menu' && (!started || menu.page === 'map' || (warm & 7))) && !((covered === 'casino' || booth.open) && (warm & 7))) || warm < 4) render(now); warm++; // behind the title a few pictures are enough to have everything ready
+  if (crate.wants(warm) || (covered !== 'title' && !(covered === 'menu' && (!started || menu.page === 'map' || (warm & 7))) && !((covered === 'casino' || booth.open) && (warm & 7))) || warm < 4) render(now); warm++; // behind the title a few pictures are enough to have everything ready
 }
 let tapped = -1; // a key pressed and let go while a step was still being taken: it gets its step too
 let pending: (() => void) | null = null, warm = 0, listened = 0, zapped = -9999;
@@ -845,7 +846,7 @@ function arriving(now: number, x = 0, z = 0, across = 9): Mood | undefined {
     return { cam: out };
   }
   if (voyage && game.s.riding === 2) { const k = voyage.close(now), sway = Math.sin(now / 2600) * 0.06; return { cam: { x: voyage.dx * 0.7 * k, y: 1.15 * k, z: voyage.dy * 0.7 * k, near: 1 - 0.36 * k, pitch: -0.3 * k, yaw: ((voyage.dx ? -voyage.dx * 0.55 : 0.4) + sway) * k, roll: 0 } }; } // the camera comes down to the boat for the crossing
-  const l = waking ? 0 : (now - landfall) / 3200; if (!calm && l >= 0 && l < 1) { const k = 1 - l * l * (3 - 2 * l), s = waking ? { x: 0, z: 0, near: 1 } : slide; return { cam: { x: (s.x * Math.cos(CLOSE.yaw) + s.z * Math.sin(CLOSE.yaw)) * k, y: 0, z: (s.z * Math.cos(CLOSE.yaw) - s.x * Math.sin(CLOSE.yaw)) * k, near: 1 + (CLOSE.near * s.near - 1) * k, pitch: CLOSE.pitch * k, yaw: CLOSE.yaw * k, roll: 0 } }; } // the opening leaves the camera low and close, and it draws back to its usual place
+  const l = waking || crate.up ? 0 : (now - landfall) / 3200; if (!calm && l >= 0 && l < 1) { const k = 1 - l * l * (3 - 2 * l), s = waking || crate.up ? { x: 0, z: 0, near: 1 } : slide; return { cam: { x: (s.x * Math.cos(CLOSE.yaw) + s.z * Math.sin(CLOSE.yaw)) * k, y: 0, z: (s.z * Math.cos(CLOSE.yaw) - s.x * Math.sin(CLOSE.yaw)) * k, near: 1 + (CLOSE.near * s.near - 1) * k, pitch: CLOSE.pitch * k, yaw: CLOSE.yaw * k, roll: 0 } }; } // the opening leaves the camera low and close, and it draws back to its usual place
   const q = (now - curtain) / 1100; if (calm || q >= 1 || q < 0) return; const k = (1 - q) ** 3; return { cam: { x: 0, y: 0, z: 0, near: 1 - k * 0.3, pitch: -k * 0.1, yaw: 0, roll: 0 } };
 }
 /** Nothing should lie over the hero: not the name and the task above, nor the last message, the buttons, a tip or a talk below. Where one of them would, the picture moves up or down, and well clear of the shade under the name. The answer is a part of its height. */
@@ -1108,15 +1109,17 @@ function opening() {
     if (was) { const near = (v.width * reach) / (before.width * reach3d()), tile = before.width / (reach * CLOSE.near); slide = { near, x: -(before.left + before.width / 2 - v.left - v.width / 2) / tile, z: -(before.top + before.height / 2 - v.top - v.height / 2) / tile / Math.sin(PITCH + CLOSE.pitch) }; }
     landfall = performance.now(); curtain = -1e9; newest = ''; draw(); view.focus({ preventScroll: true }); if (!prefs.taught) teach(coach, true);
   };
-  stop(); if (finale) return; try { finale = new Prologue({ name: game.s.hero.name, calm, cue: (c) => TOLL[c](), done: over, record: [], pics: { hero: cutout('mesron', 9, art.hero, '', true) }, wake: () => { waking = true; curtain = -1e9; document.body.dataset.opening = 'true'; size(); }, ready: () => waking && !unbuilt && (!solid() || land3d!.ready > 0.98), spot: () => (waking ? heroAt() : null) }); draw(); } catch { finale = null; over(); }
+  const play = (shown?: () => void) => { try { finale = new Prologue({ name: game.s.hero.name, calm, cue: (c) => TOLL[c](), done: over, record: [], pics: { hero: cutout('mesron', 9, art.hero, '', true) }, wake: () => { waking = true; curtain = -1e9; document.body.dataset.opening = 'true'; size(); }, ready: () => waking && !unbuilt && (!solid() || land3d!.ready > 0.98), spot: () => (waking ? heroAt() : null), shown }); draw(); } catch { finale = null; shown?.(); over(); } };
+  stop(); if (finale) return; const tall = innerWidth / innerHeight < 0.9, disk = crate.open((shown) => { finale = null; play(shown); }, `art/prologue-1-${tall ? 'tall' : 'wide'}.webp`, tall);
+  if (disk) { finale = { close: () => disk.skip() } as unknown as Finale; sound.music(null); sound.air({}); draw(); } else play();
 }
 /** A character's figure cut out on its own, tinted if there is no picture of them yet. */
-function cutout(who: Who | null, tile: number, img = art.town, tint = '', plain = false) { const c = document.createElement('canvas'); c.width = c.height = 96; const g = c.getContext('2d')!, f = who && figure(who); g.imageSmoothingEnabled = false; if (f && img !== art.hero) { g.drawImage(castSheet(96), (f.t % 16) * 96, (f.t >> 4) * 96, 96, 96, 0, 0, 96, 96); return c; } const s = img === art.hero && !plain ? clad(96) : sheet(img, 96), n = img.naturalWidth / 16; g.drawImage(s, (tile % n) * 96, ((tile / n) | 0) * 96, 96, 96, 0, 0, 96, 96); if (tint) { g.globalCompositeOperation = 'source-atop'; g.fillStyle = tint; g.fillRect(0, 0, 96, 96); } return c; }
+function cutout(who: Who | null, tile: number, img = art.town, tint = '', plain = false, pose = '') { const c = document.createElement('canvas'); c.width = c.height = 96; const g = c.getContext('2d')!, f = who && figure(who, pose); g.imageSmoothingEnabled = false; if (f && img !== art.hero) { g.drawImage(castSheet(96), (f.t % 16) * 96, (f.t >> 4) * 96, 96, 96, 0, 0, 96, 96); return c; } const s = img === art.hero && !plain ? clad(96) : sheet(img, 96), n = img.naturalWidth / 16; g.drawImage(s, (tile % n) * 96, ((tile / n) | 0) * 96, 96, 96, 0, 0, 96, 96); if (tint) { g.globalCompositeOperation = 'source-atop'; g.fillStyle = tint; g.fillRect(0, 0, 96, 96); } return c; }
 function ending() {
   stop(); held = -1; if (finale) return; menu.hide(); stopTeaching(); const s = game.s, q = s.quest;
   const over = (k: 'walk' | 'title') => { finale = null; if (k === 'title') { saved = visiting ? load() : structuredClone(s); visiting = null; started = false; covered = 'title'; } draw(); if (k === 'walk') $('view').focus(); };
   try { finale = new Finale({ name: s.hero.name, calm, cue: (c) => TOLL[c](), done: over, record: [['Days on the road', String(s.hero.day)], ['Victories', String(s.hero.wins)], ['Gold', String(s.hero.gold + s.hero.bank)], ['Castle chests opened', String(q.chests.length)]],
-    pics: { hero: cutout('mesron', 9, art.hero), back: cutout('mesron', 14, art.hero), mantor: cutout('mantor', 82, art.town, '#c0101866'), sorcerer: cutout('sorcerer', 82, art.town, '#08101c99'), morle: cutout('morle', 82), child: cutout(null, 83) } }); draw(); } catch { act(() => { game.say('Mantor flickers and vanishes. Mesron names you Count of Questron and Baron of Landor!', 'gold'); }); }
+    pics: { hero: cutout('mesron', 9, art.hero), back: cutout('mesron', 14, art.hero), mantor: cutout('mantor', 82, art.town, '#c0101866'), sorcerer: cutout('sorcerer', 82, art.town, '#08101c99'), morle: cutout('morle', 82), child: cutout('child', 83), ...Object.fromEntries((['step', 'pass', 'other', 'kneel'] as const).map((p) => [`child.${p}`, cutout('child', 83, art.town, '', false, p)])) } }); draw(); } catch { act(() => { game.say('Mantor flickers and vanishes. Mesron names you Count of Questron and Baron of Landor!', 'gold'); }); }
 }
 
 // ---- below ground ----------------------------------------------------------------------------
@@ -1202,7 +1205,7 @@ const menu: Menu = new Menu({
 $('panel').addEventListener('click', (e) => { if (!menu.open && (e.target as HTMLElement).tagName === 'CANVAS') openMenu('map'); });
 const booth: Counter = new Counter({
   h, button, game: () => game, act, blows: blowsOf, softer, tap: () => { sound.fx('open'); $('game').inert = true; }, closed: () => { $('game').inert = false; sound.fx('close'); view.focus({ preventScroll: true }); },
-  keeper: (q) => (game.keeper ? bust(q.type === 9 ? 'mystic' : `keeper${FACE[q.type] ?? 0}` as Who, 'The shopkeeper') : null),
+  keeper: (q) => (game.keeper ? bust(keeperOf(q), 'The shopkeeper') : null),
   ride: (i) => { const c = h('canvas', { width: 96, height: 96 }) as HTMLCanvasElement, t = RIDE[i].side[0]; c.getContext('2d')!.drawImage(sheet(art.isle, 96), (t % 16) * 96, (t >> 4) * 96, 96, 96, 0, 0, 96, 96); return c; },
 });
 const coach: Coach = { state: () => game.s, menu: () => menu.mapped, page: () => menu.page, busy: () => !!covered || menu.open || booth.open || parlour.open || !!talk || !!voyage || !!finale || !!asking || (innerWidth <= 820 && !!game.shop), button };
@@ -1248,6 +1251,6 @@ function start(hot: any) {
 const hot = (window as any).claude?.hot;
 hot?.snapshot?.(() => ({ state: game.s, started }));
 if (hot?.ready) hot.ready(start); else start(hot?.data ?? {});
-(window as any).questron = { get game() { return game; }, get finale() { return finale; }, ending, opening, rise: (to: number, gains = 'Strength +10') => { risen = { to, gains }; raising(); }, den, walls: (id: number, l: number) => mazeWalls(id, l), act, walkToShop, walkOut }; // for play-testing
+(window as any).questron = { get game() { return game; }, get finale() { return finale; }, crate, ending, opening, rise: (to: number, gains = 'Strength +10') => { risen = { to, gains }; raising(); }, den, walls: (id: number, l: number) => mazeWalls(id, l), act, walkToShop, walkOut }; // for play-testing
 (window as any).questron3d = () => land3d; (window as any).questronSky = climate
 ; (window as any).questronSound = sound;

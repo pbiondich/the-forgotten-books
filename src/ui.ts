@@ -9,7 +9,7 @@ import { World3D, roomed, type Figure3D, type Mood } from './world3d.ts';
 import { townLook, creatures, type Plan } from './town3d.ts'; import { STYLES, styleOf } from './townstyle.ts';
 import { Siege } from './siege.ts'; import { Skirmish } from './skirmish.ts'; import { Spectacle, condense, weaponSheet, type Cue, type Layout, type Pace } from './spectacle.ts';
 import isleArt from '../web/art/isle.png'; import townArt from '../web/art/town.png'; import heroArt from '../web/art/hero.png'; import new48 from '../web/art/new48.png'; import new96 from '../web/art/new96.png'; import { NEW_ART, BULK } from './newart.ts';
-import castleArt from '../web/art/castle.png'; import cast48 from '../web/art/cast48.png'; import cast96 from '../web/art/cast96.png'; import { figure, member, TOMB_KEYS, portraitOf, type Beast, type Who } from './cast.ts';
+import castleArt from '../web/art/castle.png'; import cast48 from '../web/art/cast48.png'; import cast96 from '../web/art/cast96.png'; import { figure, member, TOMB_KEYS, FAR_KEYS, portraitOf, type Beast, type Who } from './cast.ts';
 import { Game, DIRS, plural, type Person, type State } from './game.ts';
 import * as Q from './story.ts'; import { easeOf, terms, type Ease } from './ease.ts';
 import { DATA } from './data.ts';
@@ -694,7 +694,7 @@ function place3d(i: number, n: number, wide: number): [number, number] { const r
 /** The level ground a 3D fight is staged on. In a town, or where the story says so, it has a place of its own. */
 /** A foe drawn from the cast sheet instead of among the 32: its two poses, its height beside the hero, and how much bigger its square is than the figure in it. */
 function guise(f: NonNullable<State['fight']>) {
-  const own = f.boss?.figure, key = (typeof own === 'string' ? own : f.cast) as Beast | undefined, a = key && actor(key); if (!a) return null; const b = actor(key, 'strike')!, c = fineOf();
+  const own = f.boss?.figure, key = (typeof own === 'string' ? own : f.cast) as Beast | undefined ?? (f.boss ? undefined : FAR_KEYS[f.monster - 32]), a = key && actor(key); if (!a) return null; const b = actor(key, 'strike')!, c = fineOf();
   let k = shares.get(key + c); if (!k) { const d = a.img.getContext('2d')!.getImageData((a.t % 16) * c, (a.t >> 4) * c, c, c).data; let top = 0; while (top < c * c && d[top * 4 + 3] < 128) top++; k = Math.max(0.2, 1 - Math.floor(top / c) / c); shares.set(key + c, k); }
   return { img: a.img, t: [a.t, b.t === a.t ? actor(key, 'cast')!.t : b.t] as [number, number], over: 1 / k, high: a.size * k };
 }

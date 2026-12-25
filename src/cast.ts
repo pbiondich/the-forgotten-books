@@ -28,7 +28,10 @@ export const CAST = {
 } satisfies Record<string, Member>;
 export type Who = keyof typeof CAST;
 /** Tomb and dungeon creatures that get a figure here, each with a 'strike' pose. */
-export type Beast = 'dustfiend' | 'ratlord' | 'asp' | 'vermin' | 'toad' | 'vine' | 'weird' | 'pluck' | 'shifter' | 'hulk' | 'seeker' | 'warlock' | 'winsel' | 'thunder' | 'drone' | 'zabor' | 'rotan' | 'mindzap' | 'disembowler' | 'wraith' | 'serpent' | 'vision' | 'squealer' | 'ogre';
+export type Beast = 'dustfiend' | 'ratlord' | 'asp' | 'vermin' | 'toad' | 'vine' | 'weird' | 'pluck' | 'shifter' | 'hulk' | 'seeker' | 'warlock' | 'winsel' | 'thunder' | 'drone' | 'zabor' | 'rotan' | 'mindzap' | 'disembowler' | 'wraith' | 'serpent' | 'vision' | 'squealer' | 'ogre'
+  | (typeof FAR_KEYS)[number];
+/** The creatures met only in the second land: monsters 32 to 42 in data.ts. Until a sheet of theirs is taken in, the original's tiles stand in. */
+export const FAR_KEYS = ['mantray', 'ghoul', 'pincer', 'jovine', 'slake', 'cannibal', 'grabber', 'slither', 'flicker', 'gilgore', 'mindscream'] as const;
 /** The creatures of the tombs, in the order of TOMB_CREATURES in words.ts. */
 export const TOMB_KEYS: readonly Beast[] = ['dustfiend', 'ratlord', 'asp', 'vermin', 'toad', 'vine', 'weird', 'pluck'];
 /** The creatures of the two dungeons, in the order of DUNGEON.names in dungeon-data.ts. */

@@ -237,7 +237,7 @@ export class Game {
     const no = rule?.gate?.(this); if (no) { this.say(no, 'dim'); return 'stopped'; }
     if (!s.town) s.back = { x: s.x, y: s.y }; const m = def.map, people: Person[] = [], q = s.quest, siege = id === SEACREST && q.clock > 0 && q.clock < Q.LOST;
     const hostile = siege || (!!s.wanted && s.wanted.town === id && s.hero.day < s.wanted.until); if (!q.been.includes(id)) q.been.push(id);
-    s.town = { id, people, bodies: [], hostile, frozen: 0, tries: def.shops.map(() => R.LOOT_TRIES), served: def.shops.map(() => false), open: [], taken: [], flags: {}, above };
+    s.town = { id, people, bodies: [], hostile, frozen: 0, tries: def.shops.map(() => R.LOOT_TRIES), served: def.shops.map(() => false), open: [], taken: [], flags: {}, ...(above && { above }) };
     for (let i = 0; i < m.cells.length; i++) {
       const t = m.cells[i], px = i % m.w, py = (i / m.w) | 0; if (t < GUARD || t > FOLK) continue;
       if (def.ruined) s.town.bodies.push({ x: px, y: py }); else people.push(this.person(t, px, py));

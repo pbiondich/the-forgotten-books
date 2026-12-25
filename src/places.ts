@@ -230,7 +230,7 @@ function tomb(id: number): PlaceRules {
 function hint(g: Game, dusk: boolean) {
   const q = g.s.quest; if (dusk) return Q.holds(q, Q.BLACK) ? 'You have the Black Key. Climb out and take it home.' : 'The Black Key is in the far southwest, past the hall that puts out every light.';
   if (q.stage === 1) return Q.holds(q, Q.WAND) ? 'You have the Wand. Climb out and take it home.' : Q.holds(q, Q.EMERALD) ? 'The gate of the Inner Sanctum is in the middle of the south.' : 'The gate of the Inner Sanctum is in the middle of the south, but you have no key to it yet.';
-  return 'Moral the Magician has his home in the middle of the north.';
+  return flags(g).paid ? 'Moral the Magician has his home in the middle of the north, along the passage the blind priest opened.' : 'Moral the Magician has his home in the middle of the north. The only way there is past the blind priest, just to the west of it.';
 }
 function moral(g: Game) {
   const q = g.s.quest, W = WORDS.rivercrestTomb, [who, ...rest] = W[13].split('\n').filter(Boolean);

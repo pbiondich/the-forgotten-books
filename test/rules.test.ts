@@ -1,6 +1,6 @@
 import test from 'node:test'; import assert from 'node:assert/strict';
 import * as R from '../src/rules.ts'; import { DATA } from '../src/data.ts';
-import { ISLE, TOWNS, ENTRANCES, isleTerrain, findPath, tileAt } from '../src/world.ts';
+import { ISLE, TOWNS, ENTRANCES, isleTerrain, findPath, tileAt, setLand } from '../src/world.ts';
 import { Game } from '../src/game.ts'; import * as Q from '../src/story.ts';
 
 const seq = (...n: number[]) => { let i = 0; return () => n[i++ % n.length]; };
@@ -68,10 +68,11 @@ test('every counter in every town can be reached on foot from its gate', () => {
   }
 });
 test('transport shops park on ground that suits what they sell', () => {
-  for (const t of Object.values(TOWNS)) for (const q of t.shops) if (q.type === 4) {
+  for (const t of Object.values(TOWNS)) for (const q of t.shops) if (q.type === 4) { setLand(t.land);
     if ((q.stock![4] ?? 9) < 5) assert.equal(isleTerrain(q.park![0], q.park![1]), R.WATER, `${t.name} boat`);
     assert.notEqual(isleTerrain(q.park![2], q.park![3]), R.WATER, `${t.name} mount`);
   }
+  setLand(0);
 });
 test('which Landor towns can be walked to from the start without rope or boat', () => {
   const reach = ENTRANCES.filter((e) => [[0, 0], [1, 0]].some(([i]) => findPath(ISLE.w, ISLE.h, ISLE.x, ISLE.y, e.x + i, e.y, (x, y) => [1, 2, 3].includes(isleTerrain(x, y)), 1e6))).map((e) => e.name);
@@ -132,11 +133,13 @@ test('older saves keep the rank and scores they won, and start the quest', () =>
   const s = Game.fresh('Old'); delete (s as any).quest; s.hero.rank = 2; s.hero.strength = 20; const g = new Game(lcg(3), s); assert.equal(g.s.quest.stage, 0);
   g.s.x = 17; g.s.y = 75; g.step(0); walk(g, 39, 33); assert.deepEqual([g.s.hero.rank, g.s.hero.strength, g.s.quest.stage], [2, 20, 1]);
 });
-test('the guardians of the tomb give up the Wand and the Brass Key', () => {
-  const g = new Game(lcg(8)); g.s.quest.stage = 1; g.s.hero.strength = 60; const at = ENTRANCES.find((e) => e.id === 14)!;
-  for (let n = 0; n < 3; n++) { g.s.x = at.x; g.s.y = at.y + at.h; g.step(0); assert.ok(g.s.fight?.guardian); for (let i = 0; i < 400 && g.s.fight; i++) { g.s.hero.hp = 300; g.attack(); } assert.equal(g.s.quest.guardians, n + 1); }
-  assert.ok(Q.holds(g.s.quest, Q.WAND) && Q.holds(g.s.quest, Q.BRASS)); assert.ok(g.events.some((e) => e.e === 'scene' && e.who === 'moral' && /Brass Key/.test(e.text)));
-  g.s.hero.hp = 50; g.waveWand(); assert.equal(g.s.hero.hp, 250); assert.equal(g.s.quest.wand, 2); g.step(0); assert.equal(g.s.fight, null);
+/** Every square that can be walked to, opening doors on the way but never a gate that needs a key. */
+function reach(g: Game, x0 = g.s.x, y0 = g.s.y) { const m = g.townDef!.map, seen = new Set([y0 * m.w + x0]), q = [[x0, y0]]; for (const [x, y] of q) for (const [i, j] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) { const a = x + i, b = y + j, k = b * m.w + a; if (a < 0 || b < 0 || a >= m.w || b >= m.h || seen.has(k)) continue; if (g.cell(a, b) < m.walk) { seen.add(-k); continue; } seen.add(k); q.push([a, b]); } return (x: number, y: number) => seen.has(y * m.w + x); }
+const beside = (r: (x: number, y: number) => boolean, x: number, y: number, w = 1) => r(x - 1, y) || r(x + w, y) || Array.from({ length: w }, (_, i) => r(x + i, y - 1) || r(x + i, y + 1)).some(Boolean);
+test('the tombs: the Amulet is near, the Wand is behind the emerald gate, and Moral past the blind priest', () => {
+  const g = new Game(lcg(3)); g.enterPlace(29); let r = reach(g); assert.ok(beside(r, 12, 8, 2), 'Amulet'); assert.ok(beside(r, 80, 129), 'gate'); assert.ok(r(90, 3), 'the blind priest'); assert.ok(!r(112, 22) && !beside(r, 90, 147, 2), 'the rest is shut away');
+g.s.town!.flags = { gate: 1 }; r = reach(g); assert.ok(beside(r, 90, 147, 2), 'the gate opens the way to the Wand'); assert.ok(!r(112, 22)); g.s.town!.flags = { paid: 1 }; r = reach(g); assert.ok(r(112, 22) && beside(r, 191, 59, 2), 'the priest opens the way to Moral'); assert.ok(!beside(r, 90, 147, 2));
+  const d = new Game(lcg(4)); d.enterPlace(30); r = reach(d); assert.ok(!beside(r, 13, 155, 2), 'the Black Key is past the dark hall'); assert.ok(beside(r, 158, 75, 2), 'Chalice'); d.s.town!.flags!.flame = 1; r = reach(d); assert.ok(beside(r, 13, 155, 2), 'Black Key');
 });
 test('the dungeons: every level can be reached, treasure found, and hero and monsters fight', async () => {
   const D = await import('../src/dungeon.ts'); const { DUNGEON } = await import('../src/dungeon-data.ts'); const W = [[0, -1], [1, 0], [0, 1], [-1, 0]];

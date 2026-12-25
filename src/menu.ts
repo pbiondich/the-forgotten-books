@@ -24,13 +24,13 @@ export interface Host {
 const PAGES: [Page, string, string][] = [['map', 'Map', 'map'], ['journal', 'Journal', 'quest'], ['saves', 'Saves', 'save'], ['visit', 'Visit', 'visit'], ['settings', 'Settings', 'settings'], ['help', 'How to play', 'help']];
 
 export class Menu {
-  readonly el: HTMLElement; page: Page = 'map'; open = false; private atlas: Atlas; private side = false; private sure: { k: Key; what: 'load' | 'save' | 'drop' } | null = null; private said = ''; private back: HTMLElement | null = null; private land = false;
+  readonly el: HTMLElement; page: Page = 'map'; open = false; /** the map has been looked at since this was last cleared */ mapped = false; private atlas: Atlas; private side = false; private sure: { k: Key; what: 'load' | 'save' | 'drop' } | null = null; private said = ''; private back: HTMLElement | null = null; /** it was opened from a button with the keyboard */ private keys = false; private land = false;
   constructor(private o: Host) {
     this.el = o.h('div', { id: 'menu', role: 'dialog', 'aria-modal': 'true', 'aria-label': 'Menu', hidden: true }); document.body.append(this.el); this.atlas = new Atlas(() => o.state(), () => o.route(), o.calm); this.atlas.onPick = () => this.card();
     onSaves(() => { if (this.open && this.page === 'saves') this.draw(); }); onHands(() => { if (this.open && this.page === 'settings') this.draw(); });
   }
-  show(p: Page) { if (!this.open) { this.back = document.activeElement as HTMLElement | null; this.open = true; this.el.hidden = false; this.o.turned(true); } this.page = (p === 'map' || p === 'journal') && !this.o.playing() ? 'saves' : p; this.sure = null; this.said = ''; this.land = false; this.atlas.showing = null; this.draw(); this.el.querySelector('.leaf')?.scrollTo(0, 0); (this.el.querySelector('.leaves [aria-selected=true]') as HTMLElement | null)?.focus({ preventScroll: true }); }
-  hide() { if (!this.open) return; this.open = false; this.el.hidden = true; this.atlas.shut(); this.o.turned(false); if (this.back?.isConnected) this.back.focus({ preventScroll: true }); }
+  show(p: Page) { if (!this.open) { this.back = document.activeElement as HTMLElement | null; this.keys = !!this.back?.matches(':focus-visible') || !this.o.playing(); this.open = true; this.el.hidden = false; this.o.turned(true); } this.page = (p === 'map' || p === 'journal') && !this.o.playing() ? 'saves' : p; if (this.page === 'map') this.mapped = true; this.sure = null; this.said = ''; this.land = false; this.atlas.showing = null; this.draw(); this.el.querySelector('.leaf')?.scrollTo(0, 0); (this.el.querySelector('.leaves [aria-selected=true]') as HTMLElement | null)?.focus({ preventScroll: true }); }
+  hide() { if (!this.open) return; this.open = false; this.el.hidden = true; this.atlas.shut(); this.o.turned(false); const b = this.back, k = b?.dataset.k, now = b?.isConnected ? b : k ? document.querySelector<HTMLElement>(`[data-k="${CSS.escape(k)}"]:not(:disabled)`) : null; if (now && this.keys) now.focus({ preventScroll: true }); }
   /** The next page along, for a controller's shoulder buttons. */
   turn(by: number) { const all = this.pages(), i = all.findIndex(([p]) => p === this.page); this.show(all[(i + by + all.length) % all.length][0]); }
   /** Move the map with a stick. */
@@ -68,7 +68,8 @@ export class Menu {
     const { h, button } = this.o, s = this.o.state(), g = this.o.goal(), mode = guideOf(s), said = [...(s.heard ?? [])].reverse().filter((r) => RUMOURS[r.id]), q = s.quest;
     return h('div', { cls: 'leaf diary' }, h('section', {}, mode === 'mesron' ? null : h('h2', {}, g.title), mode === 'mesron' ? null : h('p', { cls: 'lead' }, g.text), g.at && mode !== 'mesron' ? h('div', { cls: 'row' }, button('Show it on the map', () => { this.show('map'); this.land = true; this.atlas.showing = g.land === s.land ? null : g.land; this.draw(); }, { k: 'onmap', cls: 'main' })) : null,
       q.won ? null : h('h2', {}, 'Mesron\'s last words to you'), q.won ? null : h('blockquote', {}, mesronSaid(s))),
-      h('section', {}, h('h2', {}, 'What people have told you'), said.length ? h('ol', {}, ...said.map((r) => h('li', {}, h('p', {}, RUMOURS[r.id].text), h('p', { cls: 'fine' }, `${r.from}, day ${r.day}`)))) : h('p', {}, 'Nothing yet. Innkeepers, barkeepers, barbers and mystics share what they hear when you buy from them, and so do some strangers on the road.')));
+      h('section', {}, h('h2', {}, 'What people have told you'), said.length ? h('ol', {}, ...said.map((r) => h('li', {}, h('p', {}, RUMOURS[r.id].text), h('p', { cls: 'fine' }, `${r.from}, day ${r.day}`)))) : h('p', {}, 'Nothing yet. Innkeepers, barkeepers, barbers and mystics share what they hear when you buy from them, and so do some strangers on the road.')),
+      h('section', { id: 'happened' }, h('h2', {}, 'What has happened'), h('ol', { cls: 'tales' }, ...[...s.log].reverse().map((l) => h('li', { cls: l.tone }, l.t + (l.n > 1 ? ` (×${l.n})` : ''))))));
   }
 
   // ---- saved games --------------------------------------------------------------------------------------

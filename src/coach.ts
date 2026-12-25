@@ -1,11 +1,11 @@
 // A short, optional introduction: one line at a time over the picture, each gone as soon as it has been done.
 import { handsNow, onHands, setPrefs, type Hands } from './comforts.ts';
 import type { State } from './game.ts';
-export interface Coach { state(): State; menu(): boolean; button(label: Node | string, on: () => void, o?: { cls?: string; k?: string }): HTMLElement }
+export interface Coach { state(): State; /** the map has been looked at */ menu(): boolean; button(label: Node | string, on: () => void, o?: { cls?: string; k?: string }): HTMLElement }
 interface Tip { say: Record<Hands, string>; done(s: State, c: Coach, from: { x: number; y: number }, looked: boolean): boolean }
 const TIPS: Tip[] = [
   { say: { keys: 'Walk with the arrow keys, or click where you want to go.', touch: 'Put your thumb on the picture and lean it to walk. Or tap where you want to go.', pad: 'Walk with the left stick or the cross.' }, done: (s, _c, f) => Math.abs(s.x - f.x) + Math.abs(s.y - f.y) >= 3 || !!s.town },
-  { say: { keys: 'Press M to see the map. The gold ring marks where your quest leads.', touch: 'Tap Map to see where you are. The gold ring marks where your quest leads.', pad: 'Press Y to see the map. The gold ring marks where your quest leads.' }, done: (_s, _c, _f, looked) => looked },
+  { say: { keys: 'Press M to see the map. Your quest is marked in gold.', touch: 'Tap Map to see where you are. Your quest is marked in gold.', pad: 'Press Y to see the map. Your quest is marked in gold.' }, done: (_s, _c, _f, looked) => looked },
   { say: { keys: 'A town lies just north of where you began. Walk onto it to go in.', touch: 'A town lies just north of where you began. Walk onto it to go in.', pad: 'A town lies just north of where you began. Walk onto it to go in.' }, done: (s) => !!s.town },
   { say: { keys: 'Click a shopkeeper to go to the counter. The satchel, I, holds what you own.', touch: 'Tap a shopkeeper to go to the counter. The satchel holds what you own.', pad: 'Walk up to a counter to trade. A chooses, B steps away, and the left shoulder opens your satchel.' }, done: () => false },
 ];
@@ -24,4 +24,4 @@ function draw() {
 }
 onHands(() => { if (at >= 0) draw(); });
 /** Look, after every action, whether the present tip has been followed. */
-export function watch() { if (!host || at < 0) return; const s = host.state(); if (host.menu()) { looked = true; return; } if (performance.now() - since > 700 && TIPS[at].done(s, host, from, looked)) { since = performance.now(); if (at < TIPS.length - 1) { at++; from = { x: s.x, y: s.y }; draw(); } else finish(); } }
+export function watch() { if (!host || at < 0) return; const s = host.state(); if (host.menu()) looked = true; if (performance.now() - since > 700 && TIPS[at].done(s, host, from, looked)) { since = performance.now(); if (at < TIPS.length - 1) { at++; from = { x: s.x, y: s.y }; draw(); } else finish(); } }

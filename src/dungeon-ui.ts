@@ -52,7 +52,7 @@ export class DungeonPage {
     if (up) out.push(button(up === 'jump' ? 'Jump down the pit' : up === 'down' ? 'Climb down' : !d.level && D.cellAt(d, d.x, d.y) === D.UP ? 'Climb out' : 'Climb up', () => this.do(D.climb), { key: 'E', k: 'climb', cls: t || loot ? '' : 'main' }));
     if (!t) out.push(button('Look for traps', () => this.do(D.examine), { key: 'X', k: 'examine' }));
     s.hero.spells.forEach((n, i) => { if (n && (i > 1 ? D.mobsHere(d).length : D.inSight(g, 4))) out.push(button(R.SPELLS[i], () => this.do((q) => D.cast(q, i)), { note: String(n), key: String(i + 1) })); });
-    if (Q.holds(s.quest, Q.WAND) && s.quest.wand && s.hero.hp < 150) out.push(button('Wave the Wand', () => this.do((q) => q.waveWand()), { key: 'W', note: String(s.quest.wand), k: 'wand' }));
+    if (Q.holds(s.quest, Q.WAND) && s.quest.wand && s.hero.hp < 150) out.push(button('Wave the Wand', () => this.do((q) => q.waveWand()), { key: 'Z', note: String(s.quest.wand), k: 'wand' }));
     out.push(this.p.satchel(), this.p.notes()); return out;
   }
   place(): [string, string] { const g = this.p.game(), d = g.s.delve!; return [D.PLACES[d.id], `Level ${d.level + 1}, facing ${NAMES[d.dir]}`]; }
@@ -74,7 +74,7 @@ export class DungeonPage {
   tap(u: number, v: number) { void v; if (u < 0.3) this.walk(3); else if (u > 0.7) this.walk(1); else this.walk(0); }
   key(k: string, dir: number | undefined, again: boolean): boolean {
     if (dir !== undefined) { if (!again) { this.held = dir; this.heldAt = 0; this.pause(); } return true; } if (again && k !== 'f') return k === ' ';
-    if (k === 'f') this.do(D.strike); else if (k === 'g') { if (this.auto) { this.pause(); this.p.draw(); } else this.press(); } else if (k === 'e') this.do(D.climb); else if (k === 'o' || k === 'l') { if (D.treasure(this.p.game())) this.do(D.open); } else if (k === 'x') this.do(D.examine); else if (k === ' ') this.do(D.rest); else if (k === 'w') this.do((g) => g.waveWand()); else if ('1234'.includes(k)) this.do((g) => D.cast(g, +k - 1)); else return false; return true;
+    if (k === 'f') this.do(D.strike); else if (k === 'g') { if (this.auto) { this.pause(); this.p.draw(); } else this.press(); } else if (k === 'e') this.do(D.climb); else if (k === 'o' || k === 'l') { if (D.treasure(this.p.game())) this.do(D.open); } else if (k === 'x') this.do(D.examine); else if (k === ' ') this.do(D.rest); else if (k === 'z') { const s = this.s; if (Q.holds(s.quest, Q.WAND) && s.quest.wand && s.hero.hp < 150) this.do((g) => g.waveWand()); } else if ('1234'.includes(k)) this.do((g) => D.cast(g, +k - 1)); else return false; return true;
   }
   lift(dir: number | undefined) { if (dir === undefined || dir === this.held) { if (this.held >= 0 && !this.heldAt) this.wait.push(((w) => () => this.walk(w))(this.held)); this.held = -1; } }
   /** Keep walking while a key is held; a quick press still counts once. */

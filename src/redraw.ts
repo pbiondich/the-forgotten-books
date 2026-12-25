@@ -13,18 +13,18 @@ export const hash = (x: number, y: number, k = 0) => { let h = (x * 374761393 + 
 export function noise(x: number, y: number, k = 0) { const i = Math.floor(x), j = Math.floor(y); let f = x - i, g = y - j; f = f * f * (3 - 2 * f); g = g * g * (3 - 2 * g); const a = hash(i, j, k), b = hash(i + 1, j, k), c = hash(i, j + 1, k), d = hash(i + 1, j + 1, k); return a + (b - a) * f + (c - a + (a - b - c + d) * f) * g; }
 const mix = (a: number, b: number, t: number) => a + (b - a) * t;
 export const clamp = (v: number, a = 0, b = 1) => (v < a ? a : v > b ? b : v);
-const hex = (s: string): RGB => [parseInt(s.slice(0, 2), 16), parseInt(s.slice(2, 4), 16), parseInt(s.slice(4, 6), 16)];
-const ramp = (...s: string[]) => s.map(hex);
+export const hex = (s: string): RGB => [parseInt(s.slice(0, 2), 16), parseInt(s.slice(2, 4), 16), parseInt(s.slice(4, 6), 16)];
+export const ramp = (...s: string[]) => s.map(hex);
 /** Step through a short ramp of colours, with a little grain at the joins, the way a pixel artist would. */
-const pick = (r: RGB[], t: number, x: number, y: number, grain = 0.5) => r[clamp(Math.floor(t * r.length + (hash(x, y, 91) - 0.5) * grain), 0, r.length - 1)];
+export const pick = (r: RGB[], t: number, x: number, y: number, grain = 0.5) => r[clamp(Math.floor(t * r.length + (hash(x, y, 91) - 0.5) * grain), 0, r.length - 1)];
 
-const GRASS = ramp('3f6b2c', '4b7a30', '588936', '66963c', '76a345'), BOG = ramp('39432c', '454f32', '525c3a', '606a44'), SAND = ramp('b89a66', 'cbb07b', 'dcc592', 'e8d6a8'), CLIFF = ramp('4a3226', '654433', '80583f', '9b7150');
-const ROCK = ramp('4d4a55', '64606a', '7d7880', '989296', 'b3adae'), EARTH = ramp('5b4a3c', '6f5a47', '856c54', '9c8166'), SNOW = ramp('b9c8dc', 'd6e0ec', 'eef3f7', 'ffffff');
+export const GRASS = ramp('3f6b2c', '4b7a30', '588936', '66963c', '76a345'), BOG = ramp('39432c', '454f32', '525c3a', '606a44'), SAND = ramp('b89a66', 'cbb07b', 'dcc592', 'e8d6a8'), CLIFF = ramp('4a3226', '654433', '80583f', '9b7150');
+export const ROCK = ramp('4d4a55', '64606a', '7d7880', '989296', 'b3adae'), EARTH = ramp('5b4a3c', '6f5a47', '856c54', '9c8166'), SNOW = ramp('b9c8dc', 'd6e0ec', 'eef3f7', 'ffffff');
 const LEAVES = [ramp('1f3f23', '2a5529', '376b2f', '488238', '5f9a44'), ramp('24452a', '30592f', '417036', '568640', '729c4c'), ramp('2c4420', '3f5c27', '56752f', '6f8d39', '8ba548')], NEEDLES = ramp('16302b', '1f4236', '2a5440', '38684a', '4a7c55');
-const DIRT = ramp('8d6c4a', '9d7b55', 'ad8b62', 'bb9a70'), STONE = ramp('6d6772', '827b86', '989099', 'aea6ac'), ROOF = ramp('7a2a22', '96382b', 'b04a35', 'c76045'), WOOD = ramp('4b2f1d', '66422a', '825737', '9c6d47');
+export const DIRT = ramp('8d6c4a', '9d7b55', 'ad8b62', 'bb9a70'), STONE = ramp('6d6772', '827b86', '989099', 'aea6ac'), ROOF = ramp('7a2a22', '96382b', 'b04a35', 'c76045'), WOOD = ramp('4b2f1d', '66422a', '825737', '9c6d47');
 
 /** One square of finished painting: its colours, and what the light should know about them. */
-class Slab {
+export class Slab {
   col = new Uint8ClampedArray(SIDE * SIDE * 4); mat = new Uint8ClampedArray(SIDE * SIDE * 4);
   x0: number; y0: number;
   constructor(cx: number, cy: number) { this.x0 = cx * SIDE; this.y0 = cy * SIDE; }
@@ -85,11 +85,11 @@ const cellKind = (x: number, y: number) => (inside(ISLE, x, y) && !ENTRANCES.som
 /** How much of a terrain is around a dot, 0 to 1, blended between tiles so edges come out ragged and natural. */
 export function amount(kind: number, x: number, y: number) { const u = x / A - 0.5, v = y / A - 0.5, i = Math.floor(u), j = Math.floor(v), f = u - i, g = v - j, q = (a: number, b: number) => (cellKind(a, b) === kind ? 1 : 0); return (q(i, j) * (1 - f) + q(i + 1, j) * f) * (1 - g) + (q(i, j + 1) * (1 - f) + q(i + 1, j + 1) * f) * g; }
 
-function grass(s: Slab, x: number, y: number, bias = 0, height = 40): void {
+export function grass(s: Slab, x: number, y: number, bias = 0, height = 40): void {
   const t = clamp(0.5 + (noise(x / 95, y / 95, 1) - 0.5) * 0.9 + (noise(x / 21, y / 17, 2) - 0.5) * 0.45 + (noise(x / 4, y / 3, 3) - 0.5) * 0.34 + bias); s.put(x, y, pick(GRASS, t, x, y, 0.35), height + noise(x / 5, y / 4, 4) * 12);
 }
 /** Tufts, flowers and pebbles, scattered by position so neighbouring chunks agree. */
-function scatter(s: Slab, ok: (x: number, y: number) => boolean) {
+export function scatter(s: Slab, ok: (x: number, y: number) => boolean) {
   for (let j = Math.floor(s.y0 / 9) - 1; j <= (s.y0 + SIDE) / 9; j++) for (let i = Math.floor(s.x0 / 9) - 1; i <= (s.x0 + SIDE) / 9; i++) {
     const r = hash(i, j, 11); if (r > 0.33) continue; const x = i * 9 + ((hash(i, j, 12) * 7) | 0), y = j * 9 + ((hash(i, j, 13) * 7) | 0); if (!ok(x, y)) continue;
     const meadow = noise(x / 130, y / 130, 14);

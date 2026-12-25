@@ -16,49 +16,49 @@ type Floor = 'flag' | 'red' | 'grass' | 'star';
 const floorOf = (t: number): Floor | null => (within(t, [96, 112]) ? 'flag' : within(t, [113, 118]) ? 'red' : within(t, [119, 123], [141, 149]) ? 'grass' : within(t, [160, 172]) ? 'star' : null);
 
 type Stuff = Floor | 'brick' | 'cap' | 'wood' | 'stone' | 'paint' | 'rug';
-interface Pile { p: number[]; n: number[]; u: number[]; c: number[]; b: number[] }
+export interface Pile { p: number[]; n: number[]; u: number[]; c: number[]; b: number[] }
 const tints = new Map<number, [number, number, number]>(), tint = (hex: number) => { let t = tints.get(hex); if (!t) { const c = new T.Color(hex); tints.set(hex, (t = [c.r, c.g, c.b])); } return t; };
 /** Gathers faces by material. `base` is the middle of the square a face belongs to, and whether it may sink out of the way. */
-class Works {
-  piles = new Map<Stuff, Pile>(); base: V = [0, 0, 0];
-  face(m: Stuff, pts: V[], n: V, uv: [number, number][], color = 0xffffff) {
+export class Works<M extends string = Stuff> {
+  piles = new Map<M, Pile>(); base: V = [0, 0, 0];
+  face(m: M, pts: V[], n: V, uv: [number, number][], color = 0xffffff) {
     let o = this.piles.get(m); if (!o) this.piles.set(m, (o = { p: [], n: [], u: [], c: [], b: [] })); const [a, b, c] = pts, t = tint(color);
     const ok = ((b[1] - a[1]) * (c[2] - a[2]) - (b[2] - a[2]) * (c[1] - a[1])) * n[0] + ((b[2] - a[2]) * (c[0] - a[0]) - (b[0] - a[0]) * (c[2] - a[2])) * n[1] + ((b[0] - a[0]) * (c[1] - a[1]) - (b[1] - a[1]) * (c[0] - a[0])) * n[2] > 0;
     for (let i = 1; i + 1 < pts.length; i++) for (const k of ok ? [0, i, i + 1] : [0, i + 1, i]) { o.p.push(...pts[k]); o.n.push(...n); o.u.push(...uv[k]); o.c.push(...t); o.b.push(...this.base); }
   }
-  box(m: Stuff, x: number, y: number, z: number, w: number, h: number, d: number, color = 0xffffff, top: Stuff = m, topColor = color) {
+  box(m: M, x: number, y: number, z: number, w: number, h: number, d: number, color = 0xffffff, top: M = m, topColor = color) {
     const X = x + w, Y = y + h, Z = z + d;
     this.face(m, [[x, y, Z], [X, y, Z], [X, Y, Z], [x, Y, Z]], [0, 0, 1], [[x, y], [X, y], [X, Y], [x, Y]], color); this.face(m, [[x, y, z], [X, y, z], [X, Y, z], [x, Y, z]], [0, 0, -1], [[x, y], [X, y], [X, Y], [x, Y]], color);
     this.face(m, [[x, y, z], [x, y, Z], [x, Y, Z], [x, Y, z]], [-1, 0, 0], [[z, y], [Z, y], [Z, Y], [z, Y]], color); this.face(m, [[X, y, z], [X, y, Z], [X, Y, Z], [X, Y, z]], [1, 0, 0], [[z, y], [Z, y], [Z, Y], [z, Y]], color);
     this.face(top, [[x, Y, z], [X, Y, z], [X, Y, Z], [x, Y, Z]], [0, 1, 0], [[x, -z], [X, -z], [X, -Z], [x, -Z]], topColor);
   }
-  flat(m: Stuff, x: number, y: number, z: number, w: number, d: number, color = 0xffffff) { const X = x + w, Z = z + d; this.face(m, [[x, y, z], [X, y, z], [X, y, Z], [x, y, Z]], [0, 1, 0], [[x, -z], [X, -z], [X, -Z], [x, -Z]], color); }
-  drum(m: Stuff, x: number, y: number, z: number, r: number, h: number, color = 0xffffff, n = 10, r2 = r) {
+  flat(m: M, x: number, y: number, z: number, w: number, d: number, color = 0xffffff) { const X = x + w, Z = z + d; this.face(m, [[x, y, z], [X, y, z], [X, y, Z], [x, y, Z]], [0, 1, 0], [[x, -z], [X, -z], [X, -Z], [x, -Z]], color); }
+  drum(m: M, x: number, y: number, z: number, r: number, h: number, color = 0xffffff, n = 10, r2 = r) {
     const top: V[] = [], uv: [number, number][] = [];
     for (let i = 0; i < n; i++) { const a = (i / n) * 6.2832, b = ((i + 1) / n) * 6.2832, c = (a + b) / 2, w = (r * 6.2832) / n; this.face(m, [[x + Math.cos(a) * r, y, z + Math.sin(a) * r], [x + Math.cos(b) * r, y, z + Math.sin(b) * r], [x + Math.cos(b) * r2, y + h, z + Math.sin(b) * r2], [x + Math.cos(a) * r2, y + h, z + Math.sin(a) * r2]], [Math.cos(c), 0, Math.sin(c)], [[i * w, y], [(i + 1) * w, y], [(i + 1) * w, y + h], [i * w, y + h]], color); top.push([x + Math.cos(a) * r2, y + h, z + Math.sin(a) * r2]); uv.push([Math.cos(a) * r2, Math.sin(a) * r2]); }
     this.face(m, top, [0, 1, 0], uv, color);
   }
   /** A block that reaches out to join its neighbours, as walls and counters do. */
-  joined(m: Stuff, x: number, z: number, y: number, h: number, thick: number, same: (x: number, z: number) => boolean, color = 0xffffff, top: Stuff = m, topColor = color) {
+  joined(m: M, x: number, z: number, y: number, h: number, thick: number, same: (x: number, z: number) => boolean, color = 0xffffff, top: M = m, topColor = color) {
     const a = (1 - thick) / 2, w = same(x - 1, z), e = same(x + 1, z), n = same(x, z - 1), s = same(x, z + 1); this.box(m, x + (w ? 0 : a), y, z + a, 1 - (w ? 0 : a) - (e ? 0 : a), h, thick, color, top, topColor);
     if (n) this.box(m, x + a, y, z, thick, h, a, color, top, topColor); if (s) this.box(m, x + a, y, z + 1 - a, thick, h, a, color, top, topColor);
   }
-  geometry(m: Stuff): T.BufferGeometry { return shape(this.piles.get(m)!); }
+  geometry(m: M): T.BufferGeometry { return shape(this.piles.get(m)!); }
 }
 function shape(o: Pile) { const g = new T.BufferGeometry(); for (const [k, v, n] of [['position', o.p, 3], ['normal', o.n, 3], ['uv', o.u, 2], ['color', o.c, 3], ['base', o.b, 3]] as const) g.setAttribute(k, new T.Float32BufferAttribute(v, n)); return g; }
 
-const SINKING = `uniform vec3 hero; float sinking(vec3 b) { float z = b.y - hero.z, x = abs(b.x - hero.x); return b.z * ${SINK} * smoothstep(.1, .8, z) * (1. - smoothstep(2.3, 3.4, z)) * (1. - smoothstep(2.4, 3.6, x)); }`;
-const GLOW = `uniform sampler2D glowMap; uniform vec2 glowSize; uniform float beat, indoors; vec4 glowAt(vec2 p) { return texture2D(glowMap, (floor(p * 24.) / 24. + ${EDGE}.) / glowSize) * vec4(vec3(1. + .06 * sin(beat * 9. + p.x * .9 + p.y * 1.7) * sin(beat * 5.3 + p.x * .4)), 1.); }`;
+export const SINKING = `uniform vec3 hero; float sinking(vec3 b) { float z = b.y - hero.z, x = abs(b.x - hero.x); return b.z * ${SINK} * smoothstep(.1, .8, z) * (1. - smoothstep(2.3, 3.4, z)) * (1. - smoothstep(2.4, 3.6, x)); }`;
+export const GLOW = `uniform sampler2D glowMap; uniform vec2 glowSize; uniform float beat, indoors; vec4 glowAt(vec2 p) { return texture2D(glowMap, (floor(p * 24.) / 24. + ${EDGE}.) / glowSize) * vec4(vec3(1. + .06 * sin(beat * 9. + p.x * .9 + p.y * 1.7) * sin(beat * 5.3 + p.x * .4)), 1.); }`;
 export interface GlowUniforms { glowMap: T.IUniform; glowSize: T.IUniform; beat: T.IUniform; indoors: T.IUniform }
 export const glowUniforms = (): GlowUniforms => { const t = new T.DataTexture(new Uint8Array(4), 1, 1); t.needsUpdate = true; return { glowMap: { value: t }, glowSize: { value: new T.Vector2(1, 1) }, beat: { value: 0 }, indoors: { value: 0 } }; };
 /** Let the figures catch the torchlight too. */
 export function warmed(p: T.WebGLProgramParametersWithUniforms, u: GlowUniforms) {
   Object.assign(p.uniforms, u); p.vertexShader = p.vertexShader.replace('#include <common>', '#include <common>\nvarying vec2 vFoot;').replace('#include <begin_vertex>', '#include <begin_vertex>\nvFoot = position.xz;');
-  p.fragmentShader = p.fragmentShader.replace('#include <common>', `#include <common>\nvarying vec2 vFoot; ${GLOW}`).replace('#include <emissivemap_fragment>', '#include <emissivemap_fragment>\nif (indoors > .5) totalEmissiveRadiance += diffuseColor.rgb * glowAt(vFoot + vec2(0., .2)).rgb * .95;');
+  p.fragmentShader = p.fragmentShader.replace('#include <common>', `#include <common>\nvarying vec2 vFoot; ${GLOW}`).replace('#include <emissivemap_fragment>', '#include <emissivemap_fragment>\nif (indoors > 0.) totalEmissiveRadiance += diffuseColor.rgb * glowAt(vFoot + vec2(0., .2)).rgb * .95 * indoors;');
 }
 
-const FLAME_V = `attribute vec3 base; attribute float seed; varying vec2 uv0; varying float vSeed; ${SINKING} void main() { uv0 = uv; vSeed = seed; vec3 p = position; p.y -= sinking(base); gl_Position = projectionMatrix * modelViewMatrix * vec4(p, 1.); }`;
-const FLAME_F = `varying vec2 uv0; varying float vSeed; uniform float beat; ${NOISE} void main() { vec2 p = (floor(uv0 * vec2(9., 14.)) + .5) / vec2(9., 14.); float t = beat * 2.6 + vSeed * 40.; p.x += (noise2(vec2(p.y * 3. - t * 1.3, vSeed * 9.)) - .5) * p.y * .7; float w = .42 * pow(1. - p.y, .7) * smoothstep(-.1, .22, p.y) * (.8 + .3 * noise2(vec2(t, vSeed))), d = abs(p.x - .5) / max(w, .001); if (d > 1.) discard; float q = d + p.y * .75; gl_FragColor = vec4(q < .55 ? vec3(3.2, 2.5, 1.1) : q < .95 ? vec3(2.8, 1.25, .22) : vec3(1.6, .32, .05), 1.); }`;
+export const FLAME_V = `attribute vec3 base; attribute float seed; varying vec2 uv0; varying float vSeed; ${SINKING} void main() { uv0 = uv; vSeed = seed; vec3 p = position; p.y -= sinking(base); gl_Position = projectionMatrix * modelViewMatrix * vec4(p, 1.); }`;
+export const FLAME_F = `varying vec2 uv0; varying float vSeed; uniform float beat; ${NOISE} void main() { vec2 p = (floor(uv0 * vec2(9., 14.)) + .5) / vec2(9., 14.); float t = beat * 2.6 + vSeed * 40.; p.x += (noise2(vec2(p.y * 3. - t * 1.3, vSeed * 9.)) - .5) * p.y * .7; float w = .42 * pow(1. - p.y, .7) * smoothstep(-.1, .22, p.y) * (.8 + .3 * noise2(vec2(t, vSeed))), d = abs(p.x - .5) / max(w, .001); if (d > 1.) discard; float q = d + p.y * .75; gl_FragColor = vec4(q < .55 ? vec3(3.2, 2.5, 1.1) : q < .95 ? vec3(2.8, 1.25, .22) : vec3(1.6, .32, .05), 1.); }`;
 const POOL_V = `varying vec3 at; void main() { at = position; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.); }`;
 const POOL_F = `varying vec3 at; uniform float beat, rise; uniform vec2 mid; ${NOISE} void main() { vec2 p = floor(at.xz * 24.) / 24., q = p - mid, c = abs(fract(p) - .5); float r = length(q), swirl = atan(q.y, q.x) + r * 1.6 - beat * (.35 + rise), a = noise2(vec2(swirl * 1.9, r * 2.2 - beat * .5)) * .6 + noise2(p * 3.1 + beat * .3) * .4, ring = .5 + .5 * sin(r * 5. - beat * (1.6 + rise * 3.)), edge = step(.44, max(c.x, c.y));
   vec3 col = mix(vec3(.05, .09, .42), vec3(.32, .55, 1.25), smoothstep(.3, .8, a)) + vec3(.35, .5, .9) * ring * ring * (.14 + rise * .5); col += vec3(1.3, 1.5, 2.) * step(.985 - rise * .03, hash2(p * 7. + floor(beat * 2.))) ; col = mix(col, vec3(.62, .7, 1.05), edge * .55); gl_FragColor = vec4(col * (.75 + rise * .7), 1.); }`;

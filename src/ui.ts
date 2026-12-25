@@ -193,12 +193,15 @@ function draw() {
   if (visiting && !amid) { const p = button('Back to my own game', goHome, { k: 'home', cls: 'pill home' }); p.prepend(icon('visit')); place.push(p); }
   patch($('place'), place.map((n) => (typeof n === 'string' ? document.createTextNode(n) : n)));
   cover(); chart(); speech(); booth.draw();
-  hush();
+  hush(); deeper();
   $('game').inert = !!finale || menu.open || booth.open || parlour.open;
   if (key) (document.querySelector(`[data-k="${CSS.escape(key)}"]:not(:disabled)`) as HTMLElement | null)?.focus({ preventScroll: true });
   if (booth.open && !booth.el.contains(document.activeElement)) booth.el.querySelector<HTMLElement>('[data-k="b-leave"]')?.focus({ preventScroll: true }); // what was pressed can't be pressed again
   else if (at?.tagName === 'BUTTON' && (!at.isConnected || (at as HTMLButtonElement).disabled) && !covered && (document.activeElement === document.body || document.activeElement === at)) view.focus({ preventScroll: true }); // the button has gone with what it did
 }
+/** Whether the panel holds more than can be seen: its foot fades while it does. */
+function deeper() { const p = $('panel'); p.dataset.more = String(p.scrollHeight - p.scrollTop - p.clientHeight > 12); }
+$('panel').addEventListener('scroll', deeper, { passive: true }); addEventListener('resize', deeper);
 /** Whatever stands in front holds the keyboard: a cover, the opening and the ending, and someone who is speaking. The picture stays open to a tap while they speak, but Tab passes it by. */
 function hush() {
   const said = !!talk && !$('talk').hidden, shut = covered === 'title' || covered === 'dead' || !!finale; view.inert = shut; view.tabIndex = said ? -1 : 0;
@@ -259,7 +262,7 @@ function loot() {
   const go = () => act(() => game.loot());
   if (game.s.town!.hostile || game.keeper) go(); else ask('Take what is not yours? The guards will come running.', 'Loot', go);
 }
-function ask(text: string, yes: string, go: () => void) { asking = { text, yes, go }; draw(); if (handsNow() === 'keys') $('panel').querySelector<HTMLElement>('[data-k="no"]')?.focus({ preventScroll: true }); if (innerWidth <= 820) $('side').scrollTop = 0; }
+function ask(text: string, yes: string, go: () => void) { asking = { text, yes, go }; draw(); $('panel').querySelector<HTMLElement>('[data-k="no"]')?.focus({ preventScroll: true }); /* whatever the hands: the safe answer comes first */ if (innerWidth <= 820) $('side').scrollTop = 0; }
 
 function panel(): Kid[] {
   const s = game.s;
@@ -1187,7 +1190,7 @@ const pad: Pad = new Pad({
     if (voyage) { voyage.hasten(performance.now()); return; }
     if (w === 'menu') openMenu('menu'); else if (w === 'map') openMenu('map'); else if (w === 'more') { if (foes.length) (auto ? pause() : press()); else if (s.delve) den.key('g', undefined, false); else if (s.town && game.targets()[0]) strike(); }
     else if (foes.length && (w === 'prev' || w === 'next')) { target = foes[(foes.indexOf(target) + (w === 'next' ? 1 : -1) + foes.length) % foes.length]; sound.fx('tap'); draw(); }
-    else if (s.fight || fading) return; else if (w === 'back') { if (asking) asking = null; else if (tab !== 'map') tab = 'map'; else if (picking) { picking = false; peek = false; view.focus({ preventScroll: true }); } else { if (s.delve) den.key(' ', undefined, false); else act(() => game.wait()); return; } draw(); }
+    else if (s.fight && reading && !fading && w === 'back') leaf(); else if (s.fight || fading) return; else if (w === 'back') { if (asking) asking = null; else if (tab !== 'map') tab = 'map'; else if (picking) { picking = false; peek = false; view.focus({ preventScroll: true }); } else { if (s.delve) den.key(' ', undefined, false); else act(() => game.wait()); return; } draw(); }
     else if (w === 'prev') openMenu('satchel'); else if (w === 'next') { picking = true; pad.first($('deeds').querySelector('button:not(:disabled)') ? $('deeds') : $('bar')); }
     else if (w === 'main') { const b = document.querySelector<HTMLElement>('#deeds .main:not(:disabled)'); if (b) b.click(); else enterPanel(); }
   },

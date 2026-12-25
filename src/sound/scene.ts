@@ -84,7 +84,8 @@ export function overhear(events: Event[], g: Game, was: Fight | null, acted = fa
     case 'hurt': sound.fx('hurt', { pan: -0.3, delay: (s.delve ? 60 : f || s.town?.hostile ? 330 : 0) + blows++ * LAND.between, gain: Math.min(1.3, 0.75 + e.amount / 60) }); break;
     case 'foeMiss': sound.fx(blows & 1 && clad(g) ? 'block' : 'miss', { pan: -0.2, delay: 330 + blows++ * LAND.between, gain: 0.7 }); break;
     case 'enter': { const c = PLACE_CUE[s.town?.id ?? 0]; if (s.delve || c === 'tomb') sound.fx('slab'); else if (c === 'castle' || c === 'fortress') sound.fx('gate', { gain: 0.7 }); else if (c) sound.fx('door', { gain: 0.8 }); else if (!RUINED.has(s.town?.id ?? 0)) sound.fx('arrive'); break; } case 'leave': break; // you walk out into the open
-    case 'rank': sound.sting('promotion'); break; case 'win': sound.sting('victory'); sound.fx('coins', { delay: 900, gain: 0.7 }); break; case 'mend': sound.fx('heal'); break;
+    case 'rank': if (!e.to) sound.sting('promotion'); break; // a new rank has a scene of its own, with the fanfare in it
+    case 'win': sound.sting('victory'); sound.fx('coins', { delay: 900, gain: 0.7 }); break; case 'mend': sound.fx('heal'); break;
     case 'door': sound.fx('door'); break; case 'chest': sound.fx('chest'); break; case 'prize': sound.fx('prize', { delay: 180 }); break;
     case 'delve': delved(e.what, e.id, g, arm); break;
     case 'scene': sound.fx(e.who === 'mesron' ? 'ward' : 'page'); break;

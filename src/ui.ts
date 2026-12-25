@@ -17,7 +17,7 @@ import { sound } from './sound.ts'; import { fought, overhear, setScene, tread }
 import { sightOf } from './sight.ts'; import type { Choice } from './places.ts';
 import churchArt from '../web/art/church.png'; import tombArt from '../web/art/tomb.png'; import ruinArt from '../web/art/ruin.png'; import fortArt from '../web/art/fortress.png'; import ringArt from '../web/art/conclave.png';
 import { DungeonPage } from './dungeon-ui.ts';
-import { Finale, type FinaleCue } from './finale.ts'; import { Prologue } from './prologue.ts';
+import { Finale, type FinaleCue } from './finale.ts'; import { Prologue } from './prologue.ts'; import { rise } from './rising.ts';
 import { DUNGEON } from './dungeon-data.ts';
 
 const $ = <T extends HTMLElement>(id: string) => document.getElementById(id) as T;
@@ -124,13 +124,14 @@ function react(e: Game['events'][number]) {
   if (e.e === 'spellFoe') { bolts.push({ t: now, x0: -1, y0: 0, x1: e.i, y1: 0, spell: e.spell }); }
   if (lit()) dazzle(e, now);
   if (e.e === 'finale') ending();
+  if (e.e === 'rank' && e.to) risen = { to: e.to, gains: e.gains ?? '' };
   if (e.e === 'zap') { zapped = performance.now(); sound.fx('spark'); }
   if (e.e === 'cross') { sound.sting('victory'); painter = null; }
   if (e.e === 'scene') { stop(); held = -1; talk = { who: e.who === 'moral' ? 'morle' : e.who, title: e.title, pages: pages(e.text), page: 0 }; }
 }
 /** One page to a paragraph; a short line, such as a gain, stays with the one before it. */
 const pages = (text: string) => text.split('\n').filter(Boolean).reduce<string[]>((all, t) => { if (all.length && t.length < 32) all[all.length - 1] += '\n' + t; else all.push(t); return all; }, []);
-function hearOn() { if (!talk) return; if (++talk.page >= talk.pages.length) talk = null; draw(); (talk ? $('talk').querySelector('button') as HTMLElement : $('view')).focus({ preventScroll: true }); }
+function hearOn() { if (!talk) return; if (++talk.page >= talk.pages.length) talk = null; if (!talk && risen) return raising(); draw(); (talk ? $('talk').querySelector('button') as HTMLElement : $('view')).focus({ preventScroll: true }); }
 function speech() {
   const c = $('talk'), t = talk; c.hidden = !t || !!fading; if (!t) { c.dataset.on = ''; return; } const key = t.title + t.page; if (c.dataset.on === key || c.hidden) return; c.dataset.on = key;
   const last = t.page === t.pages.length - 1; c.replaceChildren(bust(t.who, t.title), h('div', { cls: 'says' }, h('h2', {}, t.who === 'mesron' ? 'Mesron' : t.title), ...t.pages[t.page].split('\n').map((q, i) => h('p', { cls: i ? 'gain' : '' }, q)), button(last ? 'Continue' : 'Go on', hearOn, { cls: 'main', k: 'hear' }))); (c.querySelector('button') as HTMLElement).focus({ preventScroll: true });
@@ -427,7 +428,7 @@ function helpPage(): Kid[] {
     h('p', {}, 'On a phone, put your thumb anywhere on the picture and lean it the way you want to go. A tap walks to that spot.'),
     h('div', { cls: 'scroll' }, h('table', {}, h('thead', {}, h('tr', {}, h('th', {}, ''), h('th', {}, 'Keyboard'), h('th', {}, 'Controller'))), h('tbody', {}, ...HANDS.map((q) => h('tr', {}, h('th', { scope: 'row' }, q[0]), h('td', {}, q[1]), h('td', {}, q[2])))))),
     h('h3', {}, 'From the original program'), h('ul', {}, ...['Maps, art, shops, prices and stock', 'Combat, encounter, spell, theft and healing rules', 'Travel, hunger and mountain rules', 'Casino odds and payouts', 'The castle, fortress, cathedrals, tombs and dungeons: their plans, locks, keys and chests', 'The whole story, and nearly every word that Mesron and the others say'].map((t) => h('li', {}, t))),
-      h('h3', {}, 'New in this version'), h('ul', {}, ...['The Story difficulty. Choose As in 1988 in Settings for the original numbers.', 'The two guardians in the tombs, and the shape of the hills.', 'The torches, carpet, banners and laid tables in the castle.', 'The voyage that opens a new game.', 'What dying costs. The original also takes your magic and weapons.', 'What townsfolk and shopkeepers say.', 'Mantor\'s Mind Zap strikes less often than the original\'s, his demons strike harder, and dying in the Conclave lets you try again.'].map((t) => h('li', {}, t)))];
+      h('h3', {}, 'New in this version'), h('ul', {}, ...['The Story difficulty. Choose As in 1988 in Settings for the original numbers.', 'The two guardians in the tombs, and the shape of the hills.', 'The torches, carpet, banners and laid tables in the castle.', 'The light and the fanfare when Mesron raises your rank.', 'The voyage that opens a new game.', 'What dying costs. The original also takes your magic and weapons.', 'What townsfolk and shopkeepers say.', 'Mantor\'s Mind Zap strikes less often than the original\'s, his demons strike harder, and dying in the Conclave lets you try again.'].map((t) => h('li', {}, t)))];
 }
 
 // ---- the chart -----------------------------------------------------------------------
@@ -912,9 +913,16 @@ const TOLL: Record<FinaleCue, () => void> = {
   mantor: () => { sound.fx('cry.roar', { gain: 1.6, pitch: 0.7 }); sound.fx('curse', { delay: 700 }); }, swallow: () => { sound.fx('vanish', { gain: 1.4 }); sound.fx('time.stop', { gain: 1.6, pitch: 0.5 }); sound.fx('sonic', { delay: 900, pitch: 0.45, gain: 1.3 }); }, silence: () => { sound.fx('fire.hit', { gain: 1.6, pitch: 0.5 }); sound.music(null); sound.air({}); },
   morle: () => { sound.fx('ward'); sound.fx('missile.cast', { delay: 200 }); sound.air({ magic: 0.7 }); }, fade: () => { sound.fx('vanish'); sound.air({}); }, crowd: () => { sound.music('ending'); sound.air({ crowd: 1, birds: 0.6, bells: 0.5 }); }, fanfare: () => { sound.sting('promotion'); sound.air({ crowd: 1, bells: 1 }); },
   night: () => { sound.music('vision'); sound.air({ night: 0.8, owls: 0.6, wind: 0.3 }); }, omen: () => { sound.music(null); sound.fx('curse', { gain: 1.5, pitch: 0.7 }); sound.fx('fire.cast', { delay: 600, pitch: 0.6 }); sound.air({ magic: 0.8, wind: 0.6 }); }, end: () => { sound.music('title'); sound.air({ wind: 0.3 }); },
+  raise: () => { sound.fx('ward'); sound.fx('sonic', { delay: 1500, pitch: 0.7, gain: 0.5 }); },
   sail: () => { sound.music('voyage'); sound.air({ sea: 0.9, wind: 0.6, creaks: 0.5, night: 0.2 }); }, vision: () => { sound.music('vision'); sound.air({ sea: 0.25, magic: 0.9 }); sound.fx('ward'); sound.fx('sonic', { delay: 300, pitch: 0.5, gain: 0.5 }); },
   dawn: () => { sound.fx('vanish'); sound.music('landor'); sound.air({ sea: 0.7, gulls: 0.8, wind: 0.3 }); }, ashore: () => { sound.fx('ward', { gain: 0.7 }); sound.air({ sea: 0.5, birds: 0.4 }); },
 };
+/** Mesron has raised your rank: src/rising.ts, once he has finished speaking. */
+let risen: { to: number; gains: string } | null = null;
+function raising() {
+  const r = risen!, over = () => { finale = null; draw(); view.focus({ preventScroll: true }); }; risen = null; stop(); draw(); if (finale) return;
+  try { finale = rise(r.to, R.RANKS[r.to], r.gains, { name: game.s.hero.name, calm, cue: (c) => (c === 'fanfare' ? sound.sting('promotion') : TOLL[c]()), done: over, pics: { hero: cutout('mesron', 9, art.hero), mesron: cutout('mesron', 82) } }); } catch { over(); }
+}
 let landfall = -1e9;
 /** The start of a new game: src/prologue.ts. The four tips wait until it is over. */
 function opening() {
@@ -1040,6 +1048,6 @@ function start(hot: any) {
 const hot = (window as any).claude?.hot;
 hot?.snapshot?.(() => ({ state: game.s, started }));
 if (hot?.ready) hot.ready(start); else start(hot?.data ?? {});
-(window as any).questron = { get game() { return game; }, get finale() { return finale; }, ending, opening, den, walls: (id: number, l: number) => mazeWalls(id, l), act, walkToShop, walkOut }; // for play-testing
+(window as any).questron = { get game() { return game; }, get finale() { return finale; }, ending, opening, rise: (to: number, gains = 'Strength +10') => { risen = { to, gains }; raising(); }, den, walls: (id: number, l: number) => mazeWalls(id, l), act, walkToShop, walkOut }; // for play-testing
 (window as any).questron3d = () => land3d; (window as any).questronSky = climate
 ; (window as any).questronSound = sound;

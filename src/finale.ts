@@ -10,7 +10,7 @@ import { Effects, type RGB } from './fx3d.ts';
 import { NOISE } from './mason.ts';
 
 export type Role = 'hero' | 'back' | 'mantor' | 'sorcerer' | 'morle' | 'child' | 'mesron';
-export type FinaleCue = 'book' | 'ignite' | 'burn' | 'mantor' | 'swallow' | 'silence' | 'morle' | 'fade' | 'crowd' | 'fanfare' | 'night' | 'omen' | 'end' | 'sail' | 'vision' | 'dawn' | 'ashore';
+export type FinaleCue = 'book' | 'ignite' | 'burn' | 'mantor' | 'swallow' | 'silence' | 'morle' | 'fade' | 'crowd' | 'fanfare' | 'night' | 'omen' | 'end' | 'sail' | 'vision' | 'dawn' | 'ashore' | 'raise';
 export interface FinaleCast { name: string; pics: Partial<Record<Role, HTMLCanvasElement>>; record: [string, string][]; calm: boolean; cue(c: FinaleCue): void; done(choice: 'walk' | 'title'): void }
 
 export const clamp = (v: number, a = 0, b = 1) => Math.max(a, Math.min(b, v)), ease = (q: number) => q * q * (3 - 2 * q), span = (t: number, a: number, b: number) => ease(clamp((t - a) / (b - a)));

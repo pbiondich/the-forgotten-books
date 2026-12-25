@@ -4,8 +4,8 @@ import { ARMS, weaponSheet } from './spectacle.ts';
 
 /** The row of outfits96.png for each armor in rules.ts: he starts in Rawhide, which is still his shirt (-1). Then leather, three kinds of mail and two of plate. */
 const LOOK = [-1, 0, 1, 1, 1, 2, 2], WINGED = 3, KNIGHT = 4;
-/** Where the twelve pictures of each row go in the hero's row. */
-const PLACES = [3, 0, 1, 2, 9, 8, 10, 11, 14, 13, 15, 16];
+/** Where the pictures of each row go in the hero's row: twelve of him walking, then the one of him beaten in a fight. */
+const PLACES = [3, 0, 1, 2, 9, 8, 10, 11, 14, 13, 15, 16, 31];
 /** A Knight in plate gets the winged helmet and red cape of the cover. */
 export const lookOf = ({ armor, rank }: { armor: number; rank: number }) => { const k = LOOK[armor] ?? -1; return k === 2 && rank >= KNIGHT ? WINGED : k; };
 /** The hero's row of pictures in the clothes of a look. A look not drawn yet falls back to the one before it. */
@@ -38,6 +38,19 @@ function held(weapon: number, hand: Spot, lean: number, c: number): HTMLCanvasEl
     if (n * 2 >= F * F - 2) { const q = (y * c + x) * 4; a[q] = r / n; a[q + 1] = gr / n; a[q + 2] = b / n; a[q + 3] = 255; }
   }
   o.putImageData(to, 0, 0); return out;
+}
+/** The far hand, swung out in front of him on the long step (picture 0): in his shirt, then in each look. */
+const FRONT: readonly Spot[] = [[65, 59], [65, 63], [65, 63], [64, 64], [63, 64]];
+/** The middle of the hand that holds the weapon in a fight, on a picture of him seen from the side: across from the middle and up from the foot, as parts of the square. */
+export const grasp = (t: number, look: number, front = false): Spot => { const [x, y] = front ? FRONT[look + 1] : HAND[t] ?? HAND[3]; return [x / 96 - 0.5, 1 - (y + (look >= 0 && !front ? 3 : 0)) / 96]; };
+/** Only his fingers from the side, for fights, where the weapon moves by itself: they go over the grip. */
+export function fists(row: HTMLCanvasElement, c: number, look: number): HTMLCanvasElement {
+  const [out, g] = canvas(row.width, row.height), from = row.getContext('2d', { willReadFrequently: true })!;
+  for (const [t, front] of [[0, false], [0, true], [1, false], [2, false], [3, false]] as const) {
+    const [u, v] = grasp(t, look, front), r = Math.ceil((7 * c) / 96), x = t * c + Math.round((u + 0.5) * c) - r, y = Math.round((1 - v) * c) - r, d = from.getImageData(x, y, r * 2, r * 2), a = d.data;
+    for (let i = 0; i < a.length; i += 4) if (!skin(a[i], a[i + 1], a[i + 2])) a[i + 3] = 0; g.putImageData(d, x, y);
+  }
+  return out;
 }
 /** The hero's row of pictures, `c` dots to a square, with the weapon in his hand. In armor his hands are a little lower. */
 export function carrying(row: CanvasImageSource & { width: number; height: number }, c: number, weapon: number, armored = false): HTMLCanvasElement {

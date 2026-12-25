@@ -15,7 +15,8 @@ export type Cue = 'meet' | 'boss' | 'swing' | 'shoot' | 'hit' | 'bighit' | 'miss
 export interface Layout {
   sx: number; sy: number; wide: number; hero: number; foe: number; // the stage's square, its width, and the size of the figures
   set: Mood['set']; place: (i: number) => [number, number]; floor: (x: number, z: number) => number; aim: (x: number, y: number, z: number) => [number, number];
-  heroSheet: Sheet; sheet: (name: 'isle' | 'town' | 'castle') => Sheet; tall: number; // tall: height of the picture over its width
+  heroSheet: Sheet; fists?: Sheet; hold: (t: number, front: boolean) => readonly [number, number]; // the hero, his fingers alone, and where his hand is on each picture of him: the near one, or the one he puts forward to strike
+  sheet: (name: 'isle' | 'town' | 'castle') => Sheet; tall: number; // tall: height of the picture over its width
   guise?: { img: Sheet; t: [number, number]; over: number; burns?: number } | null; // foes from the cast sheet: two poses, and how much bigger the square is than the figure in it
 }
 interface Actor {
@@ -45,6 +46,9 @@ const GLOW: Record<NonNullable<Boss['glow']>, RGB> = { ember: [1.6, 0.5, 0.1], s
 type Swing = 'slash' | 'smash' | 'thrust' | 'shot';
 export const ARMS: readonly (readonly [Swing, number])[] = [['thrust', 0.42], ['smash', 0.6], ['slash', 0.55], ['smash', 0.95], ['smash', 0.6], ['thrust', 0.72], ['slash', 0.75], ['slash', 1.05], ['slash', 0.72], ['thrust', 1.1], ['thrust', 1.25], ['shot', 0.75], ['slash', 0.76], ['shot', 0.6]];
 
+// how each is held: where along it the hand is (across from its middle, up from its foot), and how it leans at rest, forward being less than 0
+const GRIP = (k: number): readonly [number, number] => (k === 11 ? [0.16, 0.5] : k === 13 ? [0, 0.3] : [3, 7, 9, 10].includes(k) ? [0, 0.32] : [0, 0.12]), REST = (k: number) => (k === 11 ? 0 : [3, 7, 9, 10].includes(k) ? -0.7 : -0.95);
+
 const TAU = Math.PI * 2, clamp = (v: number, a = 0, b = 1) => Math.max(a, Math.min(b, v)), ease = (q: number) => q * q * (3 - 2 * q), out = (q: number) => 1 - (1 - q) ** 3, arc = (q: number) => Math.sin(clamp(q) * Math.PI), wide = (k: number) => (Math.random() - 0.5) * 2 * k, any = <X>(a: readonly X[]) => a[(Math.random() * a.length) | 0];
 /** Up between a and b, held, and down between c and d. */
 const hold = (q: number, a: number, b: number, c: number, d: number) => (q < a || q > d ? 0 : q < b ? ease((q - a) / (b - a)) : q < c ? 1 : 1 - ease((q - c) / (d - c)));
@@ -58,7 +62,7 @@ export class Spectacle {
   pace: Pace = 'full'; brisk = false; /** Fighting on alone: one blow at a time, from a camera that keeps still. */ private steady = 0; hp = 0; private most = 1; private heroBar = 0; fight: Fight | null = null; outcome: Outcome = 'on'; target = 0;
   private t = 0; private last = 0; private stop = 0; private slow = 1; private slowTo = 0; private tail = 0; private free = 0; private tracks: Track[] = []; private beats: { at: number; fn: () => void }[] = []; private words: Word[] = [];
   private hero!: Actor; private foes: Actor[] = []; private lay!: Layout; private cam: Cam = { x: 0, y: 0, z: 0, near: 1, pitch: 0, yaw: 0, roll: 0 }; private shake = 0; private flash: [number, number, number] = [0, 0, 0]; private gloom = 0; private red = 0; private owed = 0; private mood: Mood = {}; private warp: { x: number; y: number; z: number; born: number; life: number; k: number } | null = null; private banner: { text: string; sub: string; born: number; life: number; gold?: boolean } | null = null;
-  private weapon = 0; private arm = { angle: 0.5, reach: 0, hide: false }; private frozen = false; private chill = 0; private puff = 0; private cheer = false; private enraged = false; private bossWas = 1; private over = 0; private tell = 0; private skipTo = 0;
+  private weapon = 0; private arm = { angle: 0.5, reach: 0, hide: false, front: false }; private frozen = false; private chill = 0; private puff = 0; private cheer = false; private enraged = false; private bossWas = 1; private over = 0; private tell = 0; private skipTo = 0;
   constructor(private fx: Effects, private calm: boolean) {}
 
   // ---- what the page asks ------------------------------------------------------------------------------
@@ -77,7 +81,7 @@ export class Spectacle {
   end() { this.fight = null; this.fx.clear(); this.tracks = []; this.beats = []; this.words = []; this.owed = 0; this.outcome = 'on'; }
 
   begin(f: Fight, weapon: number, lay: Layout) {
-    this.end(); this.fight = f; this.weapon = weapon; this.lay = lay; this.t = 0; this.last = 0; this.tail = this.free = 0; this.stop = 0; this.slow = 1; this.shake = this.gloom = this.red = 0; this.flash = [0, 0, 0]; this.banner = null; this.warp = null; this.steady = 0; this.most = 0; this.frozen = f.frozen > 0; this.chill = this.frozen ? 1 : 0; this.cheer = this.enraged = false; this.skipTo = 0; this.bossWas = 1; this.over = 0; this.foes = []; this.hero = this.actor(0, 0, 1, 0, 1, 1); this.arm = { angle: 0.5, reach: 0, hide: false };
+    this.end(); this.fight = f; this.weapon = weapon; this.lay = lay; this.t = 0; this.last = 0; this.tail = this.free = 0; this.stop = 0; this.slow = 1; this.shake = this.gloom = this.red = 0; this.flash = [0, 0, 0]; this.banner = null; this.warp = null; this.steady = 0; this.most = 0; this.frozen = f.frozen > 0; this.chill = this.frozen ? 1 : 0; this.cheer = this.enraged = false; this.skipTo = 0; this.bossWas = 1; this.over = 0; this.foes = []; this.hero = this.actor(0, 0, 1, 0, 1, 1); this.arm = { angle: REST(weapon), reach: 0, hide: false, front: false };
     this.foes = f.foes.map((q, i) => { const a = this.actor(0, 0, 1, i + 1, q.hp, q.max); a.dead = a.gone = q.hp <= 0; return a; }); this.place(lay);
     if (this.calm || this.pace === 'plain') return;
     const boss = f.boss; this.at(0, () => this.cue(boss ? 'boss' : 'meet', boss ? 1 : 0.4));
@@ -143,14 +147,15 @@ export class Spectacle {
     const foe = this.foes[i], h = this.hero, [way] = ARMS[this.weapon], plain = this.calm || this.pace === 'plain', dead = this.fells(i), big = (amount >= foe.max * 0.28 && !this.brisk) || dead, hot = this.fight!.foes.every((q) => q.hp <= 0) && dead; if (!foe) return t0;
     if (plain) { this.at(t0 + 60, () => this.land(i, amount, dead, big, 0, false, blows)); return t0 + 60; }
     if (way === 'shot') {
-      const hit = t0 + 300; this.track(t0, 420, (q) => { h.t = q < 0.8 ? 2 : 3; h.lean -= hold(q, 0, 0.35, 0.5, 0.8) * 0.08; h.x -= hold(q, 0.5, 0.55, 0.6, 1) * 0.08; this.arm.angle = Math.PI / 2 * 0; this.arm.reach = 0.14; });
-      this.at(t0 + 180, () => { this.cue('shoot', 0.5); const from = this.hand(), to = this.spot(foe, 0, 0.5); to.y += amount ? 0 : 0.35; const dx = to.x - from.x, dy = to.y - from.y, spin = Math.atan2(dy, dx); this.fx.shape({ kind: 'streak', ...from, size: 0.34, wide: 1.6, life: 135, color: [2.4, 2, 1.3], spin, move: (q, s) => { const k = amount ? q : q * 1.5; s.x = from.x + dx * k; s.y = from.y + dy * k + arc(q) * 0.05; s.z = from.z + (to.z - from.z) * k; } }); }); this.at(hit, () => this.land(i, amount, dead, big, 1, false, blows)); if (hot) this.close(hit, foe); return hit;
+      const hit = t0 + 300; this.track(t0, 420, (q) => { this.arm.front = q < 0.8; h.t = q < 0.8 ? 0 : 3; h.lean -= hold(q, 0, 0.35, 0.5, 0.8) * 0.08; h.x -= hold(q, 0.5, 0.55, 0.6, 1) * 0.08; this.arm.angle = this.weapon === 11 ? 0 : REST(this.weapon) + (-Math.PI / 2 - REST(this.weapon)) * hold(q, 0, 0.25, 0.75, 1); });
+      this.at(t0 + 180, () => { this.cue('shoot', 0.5); const from = this.spot(h, 0.25, 0.36), to = this.spot(foe, 0, 0.5); to.y += amount ? 0 : 0.35; const dx = to.x - from.x, dy = to.y - from.y, spin = Math.atan2(dy, dx); this.fx.shape({ kind: 'streak', ...from, size: 0.34, wide: 1.6, life: 135, color: [2.4, 2, 1.3], spin, move: (q, s) => { const k = amount ? q : q * 1.5; s.x = from.x + dx * k; s.y = from.y + dy * k + arc(q) * 0.05; s.z = from.z + (to.z - from.z) * k; } }); }); this.at(hit, () => this.land(i, amount, dead, big, 1, false, blows)); if (hot) this.close(hit, foe); return hit;
     }
     const hit = t0 + 205, reach = ARMS[this.weapon][1] * h.size * 0.55, gap = (foe.size + h.size) * 0.3 + reach * 0.6, dx = foe.hx - h.hx - gap, dz = foe.hz - h.hz + 0.1;
     this.track(t0, 470, (q, t) => { // back on the heels, across in a bound, and home again
       const s = t - t0, k = s < 90 ? 0 : s < 200 ? out((s - 90) / 110) : s < 275 ? 1 : 1 - ease(clamp((s - 275) / 190)), wind = hold(s, 0, 80, 95, 130), blow = clamp((s - 150) / 80), back = clamp((s - 270) / 180);
-      h.x += dx * k - wind * 0.14; h.z += dz * k; h.up += (s < 200 ? arc((s - 90) / 110) * 0.22 : arc((s - 275) / 190) * 0.16) * (s > 90 && (s < 200 || s > 275) ? 1 : 0); h.sx *= 1 + wind * 0.08; h.sy *= 1 - wind * 0.1; h.lean += (s < 90 ? -wind * 0.14 : k * 0.16) * (s > 275 ? 0.4 : 1); h.t = s < 90 ? 1 : s < 290 ? 2 : back < 1 ? 0 : 3; h.flip = false;
-      const A = this.arm; if (way === 'thrust') { A.angle = -1.45 + (1 - k) * 0.5 + wind * 0.4; A.reach = -wind * 0.16 + (s > 150 && s < 280 ? arc((s - 150) / 130) * 0.34 : 0); } else { const up = way === 'smash' ? 1.1 : 1.35; A.angle = s < 150 ? 0.5 * (1 - ease(clamp(s / 90))) + up * ease(clamp(s / 90)) - 0.5 : up - 0.5 - (up + 1.75) * out(blow) + (up + 1.75 - up) * 0 + back * 1.75 * ease(back); A.reach = 0.08 * arc(blow); }
+      h.x += dx * k - wind * 0.14; h.z += dz * k; h.up += (s < 200 ? arc((s - 90) / 110) * 0.22 : arc((s - 275) / 190) * 0.16) * (s > 90 && (s < 200 || s > 275) ? 1 : 0); h.sx *= 1 + wind * 0.08; h.sy *= 1 - wind * 0.1; h.lean += (s < 90 ? -wind * 0.14 : k * 0.16) * (s > 275 ? 0.4 : 1); this.arm.front = s >= 90 && back < 1; h.t = s < 90 ? 1 : back < 1 ? 0 : 3; h.flip = false;
+      const A = this.arm, R = REST(this.weapon), up = way === 'smash' ? 0.45 : 0.7, low = -2.05;
+      if (way === 'thrust') { A.angle = R + (-1.5 - R) * hold(s, 40, 120, 300, 440); A.reach = -wind * 0.16 + (s > 150 && s < 280 ? arc((s - 150) / 130) * 0.3 : 0); } else A.angle = s < 150 ? R + (up - R) * ease(clamp(s / 90)) : up + (low - up) * out(blow) + (R - low) * ease(back);
     });
     this.at(t0 + 90, () => this.dust(h, 5, -0.6)); this.at(t0 + 150, () => { this.cue('swing', big ? 0.8 : 0.5); const p = this.spot(h, 0.42, 0.52), c: RGB = big && amount ? [2.6, 1.9, 0.9] : [1.5, 1.6, 1.8], s = h.size * (0.55 + ARMS[this.weapon][1] * 0.45); if (way === 'thrust') this.fx.shape({ kind: 'streak', x: p.x + 0.3, y: p.y, z: p.z, size: 0.2, wide: 4.2 * s, life: 190, color: c }); else this.fx.shape({ kind: 'slash', ...p, size: s, life: 260, color: c, spin: way === 'smash' ? -0.35 : 0.15, move: (_q, o) => { const w = this.spot(h, 0.42, 0.52); o.x = w.x; o.y = w.y; o.z = w.z; } }); });
     this.at(hit, () => this.land(i, amount, dead, big, 1, false, blows)); if (hot || big) this.close(hit, foe, hot ? 1 : 0.5); return hit;
@@ -344,7 +349,7 @@ export class Spectacle {
     // beats in order, each seen from the pose of the picture before
     for (let k = 0; k < 200; k++) { let best = -1; this.beats.forEach((b, i) => { if (b.at <= this.t && (best < 0 || b.at < this.beats[best].at)) best = i; }); if (best < 0) break; const [b] = this.beats.splice(best, 1); b.fn(); }
     // poses
-    this.cam = { x: 0, y: 0, z: 0, near: 1, pitch: 0, yaw: 0, roll: 0 }; this.gloom = Math.max(0, this.gloom - dt / 500); this.arm = { angle: -0.35 + Math.sin(this.t / 420) * 0.03, reach: 0, hide: false };
+    this.cam = { x: 0, y: 0, z: 0, near: 1, pitch: 0, yaw: 0, roll: 0 }; this.gloom = Math.max(0, this.gloom - dt / 500); this.arm = { angle: REST(this.weapon) + Math.sin(this.t / 420) * 0.03, reach: 0, hide: false, front: false };
     for (const a of [h, ...this.foes]) { a.x = a.z = a.up = a.spin = a.lean = a.wash = a.shine = a.melt = 0; a.sx = a.sy = 1; a.flip = a.hide = false; a.rim = null; a.t = a === h ? 3 : 0; } if (!this.calm) { h.sy = 1 + Math.sin(this.t / 420) * 0.012; }
     const froze = f.frozen > 0 && this.frozen; if (this.frozen && !f.frozen && !this.busy) { this.frozen = false; this.cue('thaw', 0.6); this.foes.forEach((a) => { if (!a.gone) this.burst(this.spot(a, 0, 0.5), 22, [0.6, 0.85, 1], 2.2, { size: 0.09, g: 6 }); }); } this.chill += ((froze ? 1 : 0) - this.chill) * Math.min(1, dt / 160);
     const c = this.aura(); this.foes.forEach((a, i) => { if (a.gone) return; if (this.frozen && !a.dead) { a.tint = [0.28, 0.5, 0.78]; a.wash = 0.62; a.rim = [0.2, 0.45, 0.8]; } else if (!this.calm && !a.dead) { this.idle(a, i); if (this.brisk) a.t = 0; } if (c && !this.frozen) a.rim = mixed(c, 0.8 + (this.calm ? 0 : Math.sin(this.t / 330) * 0.25)); if (c && this.enraged && !this.frozen) { a.tint = [0.55, 0.08, 0.04]; a.wash = 0.1 + (this.calm ? 0 : Math.sin(this.t / 120) * 0.05); } a.bar += (a.hp - a.bar) * Math.min(1, dt / 220); });
@@ -357,7 +362,11 @@ export class Spectacle {
     // hand it over
     const figures: Figure3D[] = [], put = (a: Actor, img: Sheet, t: number) => figures.push({ img, t, x: lay.sx + a.hx + a.x, y: lay.sy + a.hz + a.z, high: Math.max(0, a.up), size: a.size * (a !== h && lay.guise ? lay.guise.over : 1), front: true, flip: a.flip, sx: a.sx, sy: a.sy, spin: a.spin, lean: a.lean, tint: a.tint as [number, number, number], wash: a.wash, shine: a.shine || undefined, burns: a !== h ? lay.guise?.burns : undefined, melt: a.melt, rim: a.rim ? [...a.rim] : undefined });
     const own = f.boss?.figure, fig = typeof own === 'string' ? undefined : own, g = lay.guise, sheet = lay.sheet(fig?.[0] ?? 'isle'); this.foes.forEach((a) => { if (!a.gone) put(a, g ? g.img : sheet, g ? (a.t ? g.t[1] : g.t[0]) : fig ? (a.t ? fig[2] : fig[1]) : f.monster * 2 + 1 + a.t); }); put(h, lay.heroSheet, h.t); figures.sort((a, b) => a.y - b.y);
-    if (!this.arm.hide && h.t !== 9 && h.t !== 31) { const at = figures.findIndex((q) => q.img === lay.heroSheet), [, long] = ARMS[this.weapon], s = h.size * long, u = (h.t === 3 ? 0.12 : 0.27) + this.arm.reach, v = h.t === 3 ? 0.36 : 0.42; figures.splice(at + 1, 0, { img: weapons, t: this.weapon, x: lay.sx + h.hx + h.x + u * h.size, y: lay.sy + h.hz + h.z + 0.012, high: Math.max(0, h.up), up: v * h.size - s * 0.14, size: s, front: true, spin: this.arm.angle + h.spin, pivot: [0, 0.14], tint: h.tint as [number, number, number], wash: h.wash, shine: h.shine }); }
+    if (!this.arm.hide && h.t !== 9 && h.t !== 31) { // the weapon turns about his hand, wherever his body has carried it, and his fingers go over it
+      h.x += this.arm.reach * h.size; const at = figures.findIndex((q) => q.img === lay.heroSheet), body = figures[at], [, long] = ARMS[this.weapon], s = h.size * long, [i, j] = lay.hold(h.t, this.arm.front), grip = GRIP(this.weapon); body.x += this.arm.reach * h.size;
+      const a = i * h.sx + h.lean * j, b = j * h.sy - 0.45, c = Math.cos(h.spin), n = Math.sin(h.spin), U = a * c - b * n, V = a * n + b * c + 0.45;
+      figures.splice(at + 1, 0, { img: weapons, t: this.weapon, x: body.x + U * h.size - grip[0] * s, y: body.y + 0.012, high: body.high, up: V * h.size - grip[1] * s, size: s, front: true, spin: this.arm.angle + h.spin, pivot: [grip[0], grip[1]], tint: body.tint, wash: h.wash, shine: h.shine }, ...(lay.fists ? [{ ...body, img: lay.fists, y: body.y + 0.024, rim: undefined }] : []));
+    }
     let warp: Mood['warp']; if (this.warp) { const w = this.warp, q = (this.t - w.born) / w.life; if (q >= 1) this.warp = null; else { const [x, y] = lay.aim(w.x, w.y, w.z); warp = [x, 1 - y, q * 0.95, w.k * (1 - q)]; } }
     const wash: Mood['wash'] = this.chill > 0.02 ? [0.62, 0.85, 1.35, this.chill * 0.5] : this.gloom > 0.01 ? [0.3, 0.24, 0.33, this.gloom * 0.85] : undefined, dim = this.gloom * 0.03; this.mood = { cam: m, pace: move / Math.max(1, dt), set: lay.set ?? null, aura: c ? (mixed(c, 0.6) as [number, number, number]) : undefined, warp, wash, burst: [this.flash[0] - dim, this.flash[1] - dim, this.flash[2] - dim] }; return { figures, mood: this.mood };
   }

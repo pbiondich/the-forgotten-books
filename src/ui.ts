@@ -117,7 +117,7 @@ let brush: Brush | null = null;
 const brushed = (f: Fight): Brush => { if (brush?.f !== f) { const s = game.s, here = isleTerrain(s.x, s.y); brush = new Brush(f, s.x, s.y, s.dir, (x, y) => inside(ISLE, x, y) && isleTerrain(x, y) !== R.TOWN && (isleTerrain(x, y) === R.WATER) === (here === R.WATER) && !s.parked.some((p) => p && (p.land ?? 0) === s.land && p.x === x && p.y === y)); } return brush; };
 /** What has just happened in a fight on the map: the hero's part at once, the foes' answer a moment after. */
 function scuffle(f: Fight, fresh: boolean) {
-  const s = game.s, now = performance.now(), b = brushed(f), won = game.events.some((e) => e.e === 'win'), all = b.take(game.events, now), answer = (e: Game['events'][number]) => e.e === 'hurt' || e.e === 'foeMiss';
+  const s = game.s, now = performance.now(), b = brushed(f), won = game.events.some((e) => e.e === 'win'), all = b.take(game.events, now), answer = (e: Game['events'][number]) => (e.e === 'hurt' && e.by !== undefined) || e.e === 'foeMiss'; // what the Book of Magic takes is nobody's blow
   overhear(game.events.filter((e) => e.e !== 'win'), game, f, false); if (won) sound.fx('coins', { delay: 320, gain: 0.6 }); if (s.fight !== f) b.end(now);
   if (deep()) scrap().show(all, s, (i) => b.spots[i], now); all.filter((e) => !answer(e)).forEach(react); const late = all.filter(answer), acted = late.length < all.length; if (acted) setTimeout(() => late.forEach(react), 300); else late.forEach(react);
   aftermath(s.town?.id, s.land, !fresh);

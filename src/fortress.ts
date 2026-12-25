@@ -46,7 +46,7 @@ export const fortress: PlaceRules = {
   here(g): Here {
     const q = g.s.quest, f = flags(g), h = g.s.hero;
     if (within(g, KING)) {
-      if (Q.holds(q, Q.OPAL)) return { who: 'kelfar', title: 'King Kelfar', text: `"${tidy(W[8])}"`, choices: [], brave: true };
+      if (Q.holds(q, Q.OPAL)) return { who: 'kelfar', title: 'King Kelfar', text: `"${tidy(W[8])}"`, choices: [...(Q.holds(q, Q.FLAME) ? [] : [{ label: 'The Eternal Flame', walk: [HEARTH[0] + 1, HEARTH[1]] as const, main: true }]), ...(q.clever ? [] : [{ label: 'The other hall', walk: [42, 36] as const }])], brave: true };
       if (f.king === 2) return { who: 'kelfar', title: 'King Kelfar', text: `"${tidy(W[9])}" He will not look at you again today.`, choices: [], brave: true };
       return { who: 'kelfar', title: 'King Kelfar', text: '"An evil force is invading my realm. I need a hero. Is it you?"', brave: true, choices: [{ label: 'Yes, it is I', main: true, go: swear }, { label: 'No', go: (x) => { flags(x).king = 2; x.say(`"${tidy(W[9])}"`, 'bad'); } }] };
     }

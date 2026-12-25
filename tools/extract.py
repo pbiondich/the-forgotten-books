@@ -33,6 +33,7 @@ im.save(art+'hero.png',optimize=True)
 sheet('CASTLE.ICN','castle.png',lambda t:80<=t<=83 or t==91)
 screen('PORTRAIT.CMP').crop((0,0,285,97)).save(art+'portraits.png',optimize=True)
 screen('Q2TITLE.CMP').save(art+'title.png',optimize=True)
+screen('WINSCREE.CMP').save(art+'win.png',optimize=True)
 screen('MESRON.CMP').save(art+'mesron.png',optimize=True)
 for f,n in (('ISLE0','landor'),('ISLE1','realm'),('TWILTOMB','tomb')): screen(f+'.CMP').save(art+f'map-{n}.png',optimize=True)
 

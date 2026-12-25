@@ -13,6 +13,7 @@ import * as Q from './story.ts';
 import { DATA } from './data.ts';
 import { sound } from './sound.ts'; import { fought, overhear, setScene, tread } from './sound/scene.ts'; import { soundControls, titleSpeaker } from './sound/panel.ts';
 import { DungeonPage } from './dungeon-ui.ts';
+import { Finale, type FinaleCue } from './finale.ts';
 import { DUNGEON } from './dungeon-data.ts';
 
 const $ = <T extends HTMLElement>(id: string) => document.getElementById(id) as T;
@@ -97,6 +98,7 @@ function react(e: Game['events'][number]) {
   if (e.e === 'bolt') bolts.push({ t: now, x0: game.s.x, y0: game.s.y, x1: e.tx, y1: e.ty, spell: e.spell });
   if (e.e === 'spellFoe') { bolts.push({ t: now, x0: -1, y0: 0, x1: e.i, y1: 0, spell: e.spell }); }
   if (lit()) dazzle(e, now);
+  if (e.e === 'finale') ending();
   if (e.e === 'scene') { stop(); held = -1; talk = { who: e.who === 'moral' ? 'morle' : e.who, title: e.title, pages: pages(e.text), page: 0 }; }
 }
 /** One page to a paragraph; a short line, such as a gain, stays with the one before it. */
@@ -423,6 +425,7 @@ function detour() {
   path = p ?? []; if (!p) { after = null; act(() => game.say('Someone is in the way.', 'dim')); }
 }
 function tick(now: number) {
+  if (finale) return void requestAnimationFrame(tick);
   if (now - listened > 200) { listened = now; setScene(game, { covered, talk: fading ? null : talk, time: climate.name.split(',')[0], raining: climate.raining, fight: game.s.fight ?? (stage && !stage.done && (stage.outcome === 'won' || stage.outcome === 'dead') ? stage.fight : null) }); }
   if (game.s.delve) { if (started && !covered && !talk && !game.busy) den.tick(now); }
   else if (started && !covered && !talk && !game.busy && !fading && now - stepAt >= STEP) {
@@ -758,6 +761,23 @@ function smoulder(now: number) {
   for (const e of ENTRANCES) if (e.id <= 12 && Math.abs(e.x - cam.x) < 14 && Math.abs(e.y - cam.y) < 11) motes.add(1, () => ({ x: e.x * 16 + (Math.random() < 0.5 ? 9 : 22), y: e.y * 16 + 1, vx: 2.5 + Math.random() * 2, vy: -6 - Math.random() * 3, life: 2300, drag: 0.2, size: Math.random() < 0.5 ? 1 : 2, color: any(['#c9c3c8aa', '#a9a2aaaa', '#e2dcdc88']) }));
 }
 
+// ---- the end of the game: src/finale.ts ------------------------------------------------------
+let finale: Finale | null = null;
+const TOLL: Record<FinaleCue, () => void> = {
+  book: () => { sound.music('boss'); sound.fx('page'); sound.fx('ward', { delay: 900 }); }, ignite: () => { sound.fx('crit'); sound.fx('fire.cast', { gain: 1.4 }); sound.fx('sonic', { delay: 500, pitch: 0.6 }); }, burn: () => { sound.fx('fire.hit', { gain: 1.2, pitch: 0.85 }); sound.fx('cry.moan', { delay: 120 }); sound.fx('dust', { delay: 500 }); },
+  mantor: () => { sound.fx('cry.roar', { gain: 1.6, pitch: 0.7 }); sound.fx('curse', { delay: 700 }); }, swallow: () => { sound.fx('vanish', { gain: 1.4 }); sound.fx('time.stop', { gain: 1.6, pitch: 0.5 }); sound.fx('sonic', { delay: 900, pitch: 0.45, gain: 1.3 }); }, silence: () => { sound.fx('fire.hit', { gain: 1.6, pitch: 0.5 }); sound.music(null); sound.air({}); },
+  morle: () => { sound.fx('ward'); sound.fx('missile.cast', { delay: 200 }); sound.air({ magic: 0.7 }); }, fade: () => { sound.fx('vanish'); sound.air({}); }, crowd: () => { sound.music('ending'); sound.air({ crowd: 1, birds: 0.6, bells: 0.5 }); }, fanfare: () => { sound.sting('promotion'); sound.air({ crowd: 1, bells: 1 }); },
+  night: () => { sound.music('vision'); sound.air({ night: 0.8, owls: 0.6, wind: 0.3 }); }, omen: () => { sound.music(null); sound.fx('curse', { gain: 1.5, pitch: 0.7 }); sound.fx('fire.cast', { delay: 600, pitch: 0.6 }); sound.air({ magic: 0.8, wind: 0.6 }); }, end: () => { sound.music('title'); sound.air({ wind: 0.3 }); },
+};
+/** A character's figure cut out on its own, tinted if there is no picture of them yet. */
+function cutout(who: Who, tile: number, img = art.town, tint = '') { const c = document.createElement('canvas'); c.width = c.height = 96; const g = c.getContext('2d')!, f = figure(who); g.imageSmoothingEnabled = false; if (f && img !== art.hero) { g.drawImage(castSheet(96), (f.t % 16) * 96, (f.t >> 4) * 96, 96, 96, 0, 0, 96, 96); return c; } const s = sheet(img, 96), n = img.naturalWidth / 16; g.drawImage(s, (tile % n) * 96, ((tile / n) | 0) * 96, 96, 96, 0, 0, 96, 96); if (tint) { g.globalCompositeOperation = 'source-atop'; g.fillStyle = tint; g.fillRect(0, 0, 96, 96); } return c; }
+function ending() {
+  stop(); held = -1; if (finale) return; const s = game.s, q = s.quest;
+  const over = (k: 'walk' | 'title') => { finale = null; if (k === 'title') { saved = structuredClone(s); started = false; covered = 'title'; } draw(); if (k === 'walk') $('view').focus(); };
+  try { finale = new Finale({ name: s.hero.name, calm, cue: (c) => TOLL[c](), done: over, record: [['Days on the road', String(s.hero.day)], ['Victories', String(s.hero.wins)], ['Gold', String(s.hero.gold + s.hero.bank)], ['Castle chests opened', String(q.chests.length)]],
+    pics: { hero: cutout('mesron', 9, art.hero), back: cutout('mesron', 14, art.hero), mantor: cutout('mantor', 82, art.town, '#c0101866'), sorcerer: cutout('sorcerer', 82, art.town, '#08101c99'), morle: cutout('morle', 82), child: cutout('simon', 83) } }); } catch { act(() => { game.say('Mantor flickers and vanishes. Mesron appoints you Count of Questron and Baron of Landor!', 'gold'); }); }
+}
+
 // ---- below ground ----------------------------------------------------------------------------
 const den: DungeonPage = new DungeonPage({ game: () => game, act, draw, calm, pen, size: () => [vw, vh], h, button, satchel: () => button('Satchel', () => { tab = tab === 'satchel' ? 'map' : 'satchel'; draw(); }, { key: 'I', pressed: tab === 'satchel' }), notes: () => button('Help', () => { covered = 'notes'; draw(); }, { key: '?' }) });
 
@@ -784,7 +804,7 @@ view.addEventListener('pointerdown', (e) => {
 });
 const KEYS: Record<string, number> = { ArrowUp: 0, ArrowRight: 1, ArrowDown: 2, ArrowLeft: 3, w: 0, d: 1, s: 2, a: 3 };
 addEventListener('keydown', (e) => {
-  if (e.ctrlKey || e.metaKey || e.altKey || !started) return; const k = e.key.length === 1 ? e.key.toLowerCase() : e.key, s = game.s;
+  if (e.ctrlKey || e.metaKey || e.altKey || !started || finale) return; const k = e.key.length === 1 ? e.key.toLowerCase() : e.key, s = game.s;
   if (talk) { if (k === ' ' || k === 'Enter' || k === 'Escape') { e.preventDefault(); if (!e.repeat) hearOn(); } return; }
   if (covered) { if (k === 'Escape' && covered === 'notes') { covered = null; draw(); } return; }
   if (fading) { stage?.hurry(); if (k === ' ') e.preventDefault(); if (stage?.fight) return; }
@@ -812,6 +832,6 @@ function start(hot: any) {
 const hot = (window as any).claude?.hot;
 hot?.snapshot?.(() => ({ state: game.s, started }));
 if (hot?.ready) hot.ready(start); else start(hot?.data ?? {});
-(window as any).questron = { get game() { return game; }, den, walls: (id: number, l: number) => mazeWalls(id, l), act, walkToShop, walkOut }; // for play-testing
+(window as any).questron = { get game() { return game; }, get finale() { return finale; }, ending, den, walls: (id: number, l: number) => mazeWalls(id, l), act, walkToShop, walkOut }; // for play-testing
 (window as any).questron3d = () => land3d; (window as any).questronSky = climate
 ; (window as any).questronSound = sound;

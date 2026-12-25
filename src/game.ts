@@ -36,7 +36,7 @@ export type Event =
   | { e: 'hitPerson'; id: number; amount: number; x: number; y: number } | { e: 'bolt'; tx: number; ty: number; spell: number } | { e: 'spellFoe'; i: number; spell: number }
   | { e: 'aura'; spell: number } | { e: 'enter' } | { e: 'leave' } | { e: 'meet' } | { e: 'rank' }
   | { e: 'win'; gold: number } | { e: 'mend'; amount: number } | { e: 'fizzle' } | { e: 'backfire' }
-  | { e: 'delve'; what: Deed; id?: number; amount?: number; x?: number; y?: number; kind?: number }
+  | { e: 'finale' } | { e: 'delve'; what: Deed; id?: number; amount?: number; x?: number; y?: number; kind?: number }
   | { e: 'door' } | { e: 'chest' } | { e: 'prize' } | { e: 'scene'; who: Who | 'moral'; title: string; text: string };
 
 export const DIRS = [[0, -1], [1, 0], [0, 1], [-1, 0]] as const; // north east south west

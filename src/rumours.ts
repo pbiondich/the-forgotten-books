@@ -59,10 +59,10 @@ export function wanting(s: State): Topic[] {
     : q.stage === 3 && !has(Q.OPAL) && !has(Q.AGATE) ? ['realm', 'agate'] : q.stage === 4 && !q.been.includes(TWILIGHT_TOMB) ? ['twilight', 'onyx', 'flame'] : q.stage === 6 && !has(Q.BLACK) ? ['black', 'twilight', 'onyx', 'flame'] : q.stage >= 7 ? ['despair'] : [];
   return all.filter((t) => !knows(s, t));
 }
-/** Someone tells the hero something. It is one of the things the story needs at least every other time, so nobody can be left without. */
+/** Someone tells the hero something. It is one of the things the story needs at least every other time, so nobody can be left without. Barkeepers know their monsters. */
 export function tell(s: State, r: R.Rand, from: string): Rumour & { fresh: boolean } {
   const want = wanting(s)[0], fresh = Object.keys(RUMOURS).filter((id) => !(id in TOLD) && !heard(s, id)); let id: string;
-  if (want && (s.idle || r() & 1 || !fresh.length)) { id = want; s.idle = 0; } else { if (want) s.idle = 1; const from_ = fresh.length ? fresh : DATA.hints.map((_, i) => `old${i}`); id = from_[r() % from_.length]; }
+  if (want && (s.idle || r() & 1 || !fresh.length)) { id = want; s.idle = 0; } else { if (want) s.idle = 1; const dreads = from.startsWith('The tavern') && r() & 1 ? fresh.filter((f) => f.startsWith('dread')) : [], from_ = dreads.length ? dreads : fresh.length ? fresh : DATA.hints.map((_, i) => `old${i}`); id = from_[r() % from_.length]; }
   const isNew = !heard(s, id); if (isNew) (s.heard ??= []).push({ id, day: s.hero.day, from }); return { ...RUMOURS[id], fresh: isNew };
 }
 

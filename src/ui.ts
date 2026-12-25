@@ -13,7 +13,7 @@ import { Siege } from './siege.ts'; import { Voyage } from './voyage.ts'; import
 import isleArt from '../web/art/isle.png'; import townArt from '../web/art/town.png'; import heroArt from '../web/art/hero.png'; import new48 from '../web/art/new48.png'; import new96 from '../web/art/new96.png'; import { NEW_ART, BULK } from './newart.ts';
 import castleArt from '../web/art/castle.png'; import cast48 from '../web/art/cast48.png'; import cast96 from '../web/art/cast96.png'; import { figure, member, TOMB_KEYS, FAR_KEYS, portraitOf, type Beast, type Who } from './cast.ts';
 import { Game, DIRS, plural, type Person, type State } from './game.ts';
-import * as Q from './story.ts'; import { easeOf, terms, type Ease } from './ease.ts';
+import * as Q from './story.ts'; import { easeOf, terms, type Ease } from './ease.ts'; import { guideOf, type Guide } from './rumours.ts';
 import { DATA } from './data.ts';
 import { sound } from './sound.ts'; import { fought, overhear, setScene, tread } from './sound/scene.ts'; import { soundControls, titleSpeaker } from './sound/panel.ts';
 import { sightOf } from './sight.ts'; import type { Choice } from './places.ts';
@@ -236,6 +236,7 @@ function panel(): Kid[] {
   quiet = true; return mapPanel();
 }
 /** The picture's settings, in parts, for the settings page. */
+const GUIDES: Record<Guide, string> = { mesron: 'You have Mesron\'s words and whatever people tell you. The map marks only what you have seen.', journal: 'The journal and the map name a place once someone has told you of it.', guide: 'The journal always says where to go next, and the map marks it.' };
 function lookParts(): [string, Kid[]][] {
   const s = climate.sky, set = (fn: () => void) => () => { fn(); keepSky(); draw(); if (menu.open) menu.draw(); }, pick = <T extends string>(now: T, all: [T, string][], go: (v: T) => void) => h('div', { cls: 'row' }, ...all.map(([v, l]) => button(l, set(() => go(v)), { pressed: now === v, k: 'look' + v + l })));
   if (!lamp) return [['Style', [h('p', {}, 'This browser cannot draw the new lighting, so you are seeing the original look.')]]]; const fine = s.look === 'deep' || s.look === 'drawn';
@@ -244,7 +245,8 @@ function lookParts(): [string, Kid[]][] {
     ...(fine ? [['Figures up close', [pick<'96' | '48'>(s.detail === 48 ? '48' : '96', [['96', 'Finer'], ['48', 'Chunkier']], (v) => { s.detail = v === '48' ? 48 : 96; })]] as [string, Kid[]]] : []),
     ...(s.look !== 'old' ? [['Time of day', [pick<Hour>(s.hour, [['auto', 'As you walk'], ['dawn', 'Dawn'], ['day', 'Day'], ['dusk', 'Dusk'], ['night', 'Night']], (v) => { s.hour = v; })]], ['Weather', [pick<Weather>(s.weather, [['auto', 'Changeable'], ['clear', 'Clear'], ['rain', 'Rain'], ['storm', 'Storm'], ...((s.look === 'deep' ? [['mist', 'Mist'], ['snow', 'Snow']] : []) as [Weather, string][])], (v) => { s.weather = v; })]]] as [string, Kid[]][] : []),
     ...(s.look === 'deep' ? [['Fights', [pick<Pace>(s.fights ?? 'full', [['full', 'Full show'], ['quick', 'Quick'], ['plain', 'Plain']], (v) => { s.fights = v; })]] as [string, Kid[]]] : []),
-    ['Difficulty', [pick<Ease>(easeOf(game.s), HARD, (v) => { game.s.ease = v; }), h('p', {}, EASE[easeOf(game.s)])]]];
+    ['Difficulty', [pick<Ease>(easeOf(game.s), HARD, (v) => { game.s.ease = v; }), h('p', {}, EASE[easeOf(game.s)])]],
+    ['Guidance', [pick<Guide>(guideOf(game.s), [['mesron', 'Mesron\'s words'], ['journal', 'What you are told'], ['guide', 'Full guide']], (v) => { game.s.guide = v; }), h('p', {}, GUIDES[guideOf(game.s)])]]];
 }
 /** Wherever a place has rules of its own, it says for itself who is here and what can be done. */
 function herePanel(): Kid[] {
@@ -268,7 +270,7 @@ function mapPanel(): Kid[] {
   return [...journal(), c, h('p', { style: 'margin-top:8px' }, s.hero.wins === 0 ? 'Tap the ground or use the arrow keys to walk. Step onto a town to enter it.' : 'Open the map to see the whole land, or to walk to a place you know.')];
 }
 /** What to do next. */
-function journal(): Node[] { const g = game.goal; return [h('h2', {}, g.title), h('p', {}, g.text)]; }
+function journal(): Node[] { const g = game.goal; return [h('h2', {}, g.title), h('p', {}, g.text), h('div', { cls: 'row' }, button('Read your journal', () => openMenu('journal'), { key: 'Q', k: 'journal' }))]; }
 const portrait = (f: number, name: string) => h('div', { cls: drawn() ? 'face drawn' : 'face', style: drawn() ? `background-position:-${f * 108}px 0` : `background-position:-${(f % 5) * 85.5}px -${f >= 5 ? 73 : 0}px`, role: 'img', 'aria-label': name });
 /** The old wizard in blue and Elfron have no portraits of their own, so show their figures close up. */
 function sage(name: string, t = 82, who?: Who) {
@@ -404,15 +406,15 @@ function visit(v: Visit) { save(); begin(guest(), null, '', v.name); act(() => {
 /** Back from a visit to one's own game, or to the title if there is none. */
 function goHome() { const own = kept_('auto'); if (own) begin(structuredClone(own.state)); else toTitle(); }
 function toTitle() { save(); saved = visiting ? load() : structuredClone(game.s); visiting = null; started = false; covered = 'title'; naming = false; stop(); pause(); stopTeaching(); draw(); }
-const HANDS: [string, string, string][] = [['Walk', 'Arrow keys or WASD, or click', 'Left stick or cross'], ['Do the thing in front of you', 'O, or F to strike', 'A'], ['Keep attacking', 'G', 'X'], ['Spells', '1 to 4', 'Choose one with A'], ['Map', 'M', 'Y'], ['Satchel', 'I', 'Left shoulder'], ['Other actions', 'Click them', 'Right shoulder'], ['Run, talk', 'R, T', 'Choose one with A'], ['Wait a moment', 'Space', 'B'], ['Menu', 'Esc', 'Start']];
+const HANDS: [string, string, string][] = [['Walk', 'Arrow keys or WASD, or click', 'Left stick or cross'], ['Do the thing in front of you', 'O, or F to strike', 'A'], ['Keep attacking', 'G', 'X'], ['Spells', '1 to 4', 'Choose one with A'], ['Map', 'M', 'Y'], ['Journal', 'Q', 'Y, then right shoulder'], ['Satchel', 'I', 'Left shoulder'], ['Other actions', 'Click them', 'Right shoulder'], ['Run, talk', 'R, T', 'Choose one with A'], ['Wait a moment', 'Space', 'B'], ['Menu', 'Esc', 'Start']];
 /** The page that explains the game. */
 function helpPage(): Kid[] {
-  return [h('h2', {}, 'How to play'), h('p', {}, 'Walk about, step onto a town to enter it, and stand at a counter to trade. Your next task stands under the name of the place, and a gold ring on the map marks where it leads. The game saves itself.'),
+  return [h('h2', {}, 'How to play'), h('p', {}, 'Walk about, step onto a town to enter it, and stand at a counter to trade. Your next task stands under the name of the place. Ask about: innkeepers, barkeepers, barbers, mystics and strangers all hear things, and what they tell you goes into your journal and onto the map. If you would rather be shown the way, choose the full guide in Settings. The game saves itself.'),
     h('p', {}, 'On a phone, put your thumb anywhere on the picture and lean it the way you want to go. A tap walks to that spot.'),
     h('div', { cls: 'scroll' }, h('table', {}, h('thead', {}, h('tr', {}, h('th', {}, ''), h('th', {}, 'Keyboard'), h('th', {}, 'Controller'))), h('tbody', {}, ...HANDS.map((q) => h('tr', {}, h('th', { scope: 'row' }, q[0]), h('td', {}, q[1]), h('td', {}, q[2])))))),
     h('h3', {}, 'Staying alive'), h('ul', {}, ...['You begin poor. Buy a better weapon first, then armour, and keep food for the walk back.', 'Wizard\'s Squares pays better than the road. Pick a square that touches four others, and bet a little at a time.', 'Gold in a bank is still there after you die. So are your keys, your rank and your place in the story.', 'Save the game before you open a chest in the castle or go down into a tomb.'].map((t) => h('li', {}, t))),
     h('p', {}, 'The Book of Landor is a remake of Questron II, made by Westwood Associates for Strategic Simulations, Inc., 1988.'), h('h3', {}, 'From the original program'), h('ul', {}, ...['Maps, art, shops, prices and stock', 'Combat, encounter, spell, theft and healing rules', 'Travel, hunger and mountain rules', 'Casino odds and payouts, except at Blackjack', 'The castle, fortress, cathedrals, tombs and dungeons: their plans, locks, keys and chests', 'The whole story, and nearly every word that Mesron and the others say'].map((t) => h('li', {}, t))),
-      h('h3', {}, 'New in this version'), h('ul', {}, ...['The name, The Book of Landor, and the name of the sequel the ending promises. The original promises Questron III.', 'The Gentler difficulty, for anyone who wants it. A new game uses the original\'s own numbers.', 'The two guardians in the tombs, and the directions given there.', 'The shape of the hills, the colours of the Realm, and the dark sky over Seacrest.', 'Crossing the sea in one step. The original makes you sail every mile.', 'The pictures of the keys and treasures, which were only names.', 'The Visit page, the map, and the task under the name of each place.', 'The torches, carpet, banners and laid tables in the castle.', 'The light and the fanfare when Mesron raises your rank.', 'The voyage that opens a new game.', 'What dying costs on Gentler. As in 1988 follows the original, except that the dagger is already in your hand.', 'What townsfolk and shopkeepers say, and the look of the casino tables and cards.', 'Blackjack: doubling, splitting, and double pay for a true blackjack only. In 1988 any 21 paid double.', 'On Gentler, Mantor\'s Mind Zap strikes less often, his demons strike harder, and dying in the Conclave lets you try again.'].map((t) => h('li', {}, t)))];
+      h('h3', {}, 'New in this version'), h('ul', {}, ...['The name, The Book of Landor, and the name of the sequel the ending promises. The original promises Questron III.', 'The Gentler difficulty, for anyone who wants it. A new game uses the original\'s own numbers.', 'The two guardians in the tombs, and the directions given there.', 'The shape of the hills, the colours of the Realm, and the dark sky over Seacrest.', 'Crossing the sea in one step. The original makes you sail every mile.', 'The pictures of the keys and treasures, which were only names.', 'The Visit page, the map, the journal, and the rumours that say where things are. The other rumours are the original\'s.', 'The torches, carpet, banners and laid tables in the castle.', 'The light and the fanfare when Mesron raises your rank.', 'The voyage that opens a new game.', 'What dying costs on Gentler. As in 1988 follows the original, except that the dagger is already in your hand.', 'What townsfolk and shopkeepers say, and the look of the casino tables and cards.', 'Blackjack: doubling, splitting, and double pay for a true blackjack only. In 1988 any 21 paid double.', 'On Gentler, Mantor\'s Mind Zap strikes less often, his demons strike harder, and dying in the Conclave lets you try again.'].map((t) => h('li', {}, t)))];
 }
 
 // ---- the chart -----------------------------------------------------------------------
@@ -965,12 +967,12 @@ function tap(e: PointerEvent) {
 }
 const KEYS: Record<string, number> = { ArrowUp: 0, ArrowRight: 1, ArrowDown: 2, ArrowLeft: 3, w: 0, d: 1, s: 2, a: 3 };
 addEventListener('keydown', (e) => {
-  if (e.ctrlKey || e.metaKey || e.altKey || finale) return; if (menu.open) { const m = e.key.toLowerCase() === 'm'; if (e.key === 'Escape' || (m && menu.page === 'map')) { e.preventDefault(); if (!m || !e.repeat) menu.hide(); } else if (m && !e.repeat && started) { e.preventDefault(); menu.show('map'); } return; } if (parlour.open) { if (e.key.startsWith('Arrow')) { pad.nudge(parlour.el, KEYS[e.key]); e.preventDefault(); } else if (parlour.key(e)) e.preventDefault(); return; } if (!started || ((e.target as HTMLElement).tagName === 'INPUT' && !(booth.open && ['Escape', 'ArrowUp', 'ArrowDown'].includes(e.key)))) return; const k = e.key.length === 1 ? e.key.toLowerCase() : e.key, s = game.s;
+  if (e.ctrlKey || e.metaKey || e.altKey || finale) return; if (menu.open) { const to = ({ m: 'map', q: 'journal' } as Record<string, Leaf>)[e.key.toLowerCase()], m = !!to; if (e.key === 'Escape' || (m && menu.page === to)) { e.preventDefault(); if (!m || !e.repeat) menu.hide(); } else if (m && !e.repeat && started) { e.preventDefault(); menu.show(to); } return; } if (parlour.open) { if (e.key.startsWith('Arrow')) { pad.nudge(parlour.el, KEYS[e.key]); e.preventDefault(); } else if (parlour.key(e)) e.preventDefault(); return; } if (!started || ((e.target as HTMLElement).tagName === 'INPUT' && !(booth.open && ['Escape', 'ArrowUp', 'ArrowDown'].includes(e.key)))) return; const k = e.key.length === 1 ? e.key.toLowerCase() : e.key, s = game.s;
   if (talk) { if (k === ' ' || k === 'Enter' || k === 'Escape') { e.preventDefault(); if (!e.repeat) hearOn(); } return; }
   if (covered) return; if (voyage) { if (k === ' ' || k === 'Enter' || k === 'Escape') { e.preventDefault(); if (!e.repeat) voyage.hasten(performance.now()); } return; }
   if (booth.open) { if (k === 'Escape') { e.preventDefault(); booth.hide(); } else if (k.startsWith('Arrow')) { e.preventDefault(); pad.nudge(booth.el, KEYS[k]); } return; }
   if (k === 'Escape') { e.preventDefault(); if (asking) { asking = null; draw(); } else if (tab !== 'map') { tab = 'map'; draw(); } else openMenu('settings'); return; }
-  if ((k === 'm' || k === 'v' || k === '?') && !fading) { e.preventDefault(); if (!e.repeat) openMenu(k === 'm' ? 'map' : k === 'v' ? 'settings' : 'help'); return; }
+  if ((k === 'm' || k === 'q' || k === 'v' || k === '?') && !fading) { e.preventDefault(); if (!e.repeat) openMenu(k === 'm' ? 'map' : k === 'q' ? 'journal' : k === 'v' ? 'settings' : 'help'); return; }
   if (k === 'n') { sound.set({ on: !sound.settings.on }); return; }
   if (fading) { stage?.hurry(); if (k === ' ') e.preventDefault(); if (stage?.fight) return; }
   const onButton = (document.activeElement as HTMLElement | null)?.tagName === 'BUTTON';

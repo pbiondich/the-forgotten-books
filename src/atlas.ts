@@ -3,7 +3,8 @@
 import { CRAMFORD, LANDS as WORLD, SEACREST, inside, tileAt, type Grid, type Town } from './world.ts';
 import { FIELD, FOREST, MOUNTAIN, SWAMP, TOWN, TRANSPORTS, WATER, terrainOf } from './rules.ts';
 import type { State } from './game.ts';
-import { LOST, goal } from './story.ts';
+import { LOST } from './story.ts';
+import { guideOf, journal, toldOf } from './rumours.ts';
 
 export interface Place { x: number; y: number; w: number; h: number; id: number; name: string; kind: 'town' | 'cathedral' | 'castle' | 'dungeon' | 'ruin' }
 export interface Land { id: number; name: string; w: number; h: number; terrain(x: number, y: number): number; seen(s: State): string; places: Place[] }
@@ -18,10 +19,10 @@ export const landOf = (s: State): Land => LANDS[s.land ?? 0] ?? LANDS[0];
 const ruinedNow = (p: Place, s: State) => (p.id === CRAMFORD && s.quest.stage > 3) || (p.id === SEACREST && s.quest.clock === LOST);
 export const known = (l: Land, s: State, x: number, y: number) => l.seen(s)[y * l.w + x] === '1';
 /** Where the quest leads, if that is in this land. */
-export function aim(l: Land, s: State) { const g = goal(s.quest, s.land); return g.land === l.id ? g.at : null; }
+export function aim(l: Land, s: State) { const g = journal(s); return g.land === l.id ? g.at : null; }
 export const placeAt = (l: Land, x: number, y: number) => l.places.find((p) => x >= p.x - 0.5 && x < p.x + p.w + 0.5 && y >= p.y - 0.5 && y < p.y + p.h + 0.5);
 /** The places the hero has set eyes on, and the one the quest names. */
-export const placesKnown = (l: Land, s: State) => { const a = aim(l, s), q = a && placeAt(l, a.x, a.y); return l.places.filter((p) => p.id === q?.id || known(l, s, p.x, p.y) || known(l, s, p.x + p.w - 1, p.y)).map((p) => (ruinedNow(p, s) ? { ...p, kind: 'ruin' as const } : p)); };
+export const placesKnown = (l: Land, s: State) => { const a = aim(l, s), q = a && placeAt(l, a.x, a.y), told = guideOf(s) === 'mesron' ? null : toldOf(s); return l.places.filter((p) => p.id === q?.id || told?.has(p.id) || known(l, s, p.x, p.y) || known(l, s, p.x + p.w - 1, p.y)).map((p) => (ruinedNow(p, s) ? { ...p, kind: 'ruin' as const } : p)); };
 
 const T = 12; // dots of parchment to a square
 const hash = (x: number, y: number) => { let n = Math.imul(x, 374761393) + Math.imul(y, 668265263); n = Math.imul(n ^ (n >>> 13), 1274126177); return ((n ^ (n >>> 16)) >>> 0) / 4294967296; };

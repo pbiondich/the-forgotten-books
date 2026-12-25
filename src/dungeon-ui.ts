@@ -3,6 +3,7 @@ import * as R from './rules.ts';
 import * as Q from './story.ts';
 import * as D from './dungeon.ts';
 import { DUNGEON } from './dungeon-data.ts';
+import { guideOf, heard, knows } from './rumours.ts';
 import { Dungeon3D } from './dungeon3d.ts';
 import type { Event, Game } from './game.ts';
 
@@ -65,7 +66,7 @@ export class DungeonPage {
   }
   private goal(): Kid[] {
     const { h } = this.p, s = this.s, q = s.quest, d = s.delve!, has = (i: number) => q.has.includes(i);
-    const text = d.id === 27 ? 'Mantor waits below. Find the pit on the eighth level: it opens into the Conclave of Sorcerers.' : !has(21) ? 'A scroll on the third level is said to draw the dungeon for whoever holds it. Two keys lie deeper still.' : !has(9) && !has(1) ? 'The Agate Key lies in a chest on the sixth level.' : !has(7) ? 'The Onyx Key lies in a chest on the eighth level.' : 'You have what you came for. Find your way back up.';
+    const mode = guideOf(s), told = mode === 'journal', open = mode === 'guide', text = !open ? (d.id === 27 ? 'The sorcerers are somewhere beneath you. The only way left is down.' : told && !has(9) && !has(1) && knows(s, 'agate') ? 'You were told that the Agate Key is on the sixth level.' : told && !has(7) && heard(s, 'onyx') ? 'You were told that the Onyx Key is on the eighth and lowest level.' : has(7) ? 'You have the Onyx Key. Find your way back up.' : 'Nobody has told you what else lies down here.') : d.id === 27 ? 'Mantor waits below. Find the pit on the eighth level: it opens into the Conclave of Sorcerers.' : !has(21) ? 'A scroll on the third level is said to draw the dungeon for whoever holds it. Two keys lie deeper still.' : !has(9) && !has(1) ? 'The Agate Key lies in a chest on the sixth level.' : !has(7) ? 'The Onyx Key lies in a chest on the eighth level.' : 'You have what you came for. Find your way back up.';
     return [h('h2', {}, `Level ${d.level + 1} of 8`), h('p', {}, text)];
   }
 

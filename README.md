@@ -6,6 +6,7 @@ A private prototype that rebuilds the Atari ST game from its own disk. The whole
 
 - `src/rules.ts` holds the rules, recovered by disassembling the original program. Stand-ins are marked `STAND-IN`.
 - `src/story.ts` holds the quest: items, what Mesron waits for and gives at each of his seven audiences, and the journal's next task. His words, the order of events and the gains are the original's; the journal's are new.
+- `src/rumours.ts` holds what people have told the hero, and what the journal makes of it. Everyone's rumours go through `tell`, and what was heard is kept in `state.heard`. The 24 rumours called `old0` to `old23` are the original's, word for word. The eleven that say where the story leads, and the five that say which weapon a creature dreads, are new, but state only what the original's maps and tables show. A rumour the story needs comes at least every other time, so nobody can be left without one. `state.guide` is the Guidance setting: Mesron's words, what you are told (a new game), or the full guide (a save from before there was a choice). `test/rumours.test.ts` checks that no step of the story can leave the hero stuck.
 - `src/world.ts` holds the maps, and `src/game.ts` the running game with no drawing in it.
 - `src/ui.ts` draws the game. `web/` is the finished page. `web/game.js` is built from `src/`.
 - `src/light.ts` is the New light look: a shader relights the original pixels. A new player starts in the 3D world; the settings page switches between the looks (`newSky` in `src/light.ts` holds the default).

@@ -2,10 +2,11 @@
 // destroyed, the six sorcerers. In the void the paint breaks into larger and larger pixels while the Baron loses armour, title and years,
 // until the small hero of the game is left; then the sun comes up, the last pixels fall away, and behind them the game itself is running.
 // The story is the original's own four screens (docs/original-rules.md, "The opening") in Paul's words. INVENTED: the pictures.
-// The paintings are web/art/prologue-<1 to 4>-<wide|tall>.webp. One that is missing is simply dark.
+// The paintings are web/art/prologue-<1, 2 or 4>-<wide|tall>.webp; number 3 is the fall through the void, which moves (src/fall.ts). One that is missing is simply dark.
 import * as T from 'three';
 import { Finale, clamp, span, type FinaleCast } from './finale.ts';
 import { NOISE } from './mason.ts';
+import { Fall, FALL_ART } from './fall.ts';
 
 export interface PrologueCast extends FinaleCast {
   /** Start the game's own picture under this one. */ wake(): void;
@@ -14,18 +15,19 @@ export interface PrologueCast extends FinaleCast {
 }
 const shape = () => (innerWidth / innerHeight < 0.9 ? 'tall' : 'wide');
 const file = (n: number) => `art/prologue-${n}-${shape()}.webp`;
+const HUNG = [1, 2, 4], FALL = 3;
 /** Fetch the paintings while the hero is being named. */
-export function fetchPaintings() { for (let n = 1; n <= 4; n++) new Image().src = file(n); }
+export function fetchPaintings() { for (const f of [...HUNG.map(file), ...FALL_ART]) new Image().src = f; }
 
 /** The middle of what each painting is about, and how close the camera comes to it. The prompts for the paintings ask for these places. */
 const LOOK: Record<number, { from: [number, number, number]; to: [number, number, number] }> = {
-  1: { from: [0.6, 0.36, 1.24], to: [0.5, 0.5, 1.02] }, 2: { from: [0.5, 0.5, 1.0], to: [0.5, 0.5, 1.06] },
-  3: { from: [0.5, 0.47, 1.0], to: [0.5, 0.47, 1.1] }, 4: { from: [0.5, 0.44, 1.18], to: [0.5, 0.5, 1.03] },
+  1: { from: [0.6, 0.36, 1.24], to: [0.5, 0.5, 1.02] }, 2: { from: [0.5, 0.5, 1.0], to: [0.5, 0.5, 1.06] }, 4: { from: [0.5, 0.5, 1.0], to: [0.5, 0.5, 1.06] },
 };
-/** How far a wide painting is moved up, so that the Book on the table stays clear of the words below it. */ const LIFT: Record<number, number> = { 2: 0.17 };
+/** The two paintings of the Book on its table, before and after: framed alike, a little smaller than the window, so that the words below cover neither the Book nor a face. How large, and how far up: in a window of common height, and on a phone on its side. */
+const TABLE = [2, 4], FRAME = { usual: { size: 0.82, up: 0.16 }, low: { size: 0.66, up: 0.33 } };
 const VERT = 'varying vec2 at; void main() { at = uv; gl_Position = vec4(position.xy, 0., 1.); }';
 const FRAG = `varying vec2 at; uniform vec2 res; uniform sampler2D picA, picB, boy; uniform vec4 dimA, dimB; uniform vec3 seeA, seeB, sunAt; uniform vec4 stand;
-uniform float time, turn, cell, dusk, embers, green, shed, young, whole, sun, open; ${NOISE}
+uniform float time, turn, cell, dusk, embers, green, young, whole, sun, open; ${NOISE}
 vec3 paint(sampler2D p, vec4 dim, vec3 see, vec2 u, float px) {
   if (dim.z < .5) return vec3(0.); float want = res.x / res.y, have = dim.x / dim.y;
   if (have < 1. && want < have) { vec2 k = vec2(1., have / want) / see.z, q = vec2(clamp(see.x, k.x * .5, 1. - k.x * .5) + (u.x - .5) * k.x, 1. - (1. - u.y) * k.y); return mix(vec3(.02, .018, .045), textureLod(p, clamp(q, 0., 1.), max(0., log2(px * k.x * dim.x / res.x))).rgb, smoothstep(0., .16, q.y)); } // on a narrow phone all its width is shown, from the top, and it sinks into the dark where the words are
@@ -36,9 +38,8 @@ void main() {
   vec3 a = paint(picA, dimA, seeA, u, px), b = paint(picB, dimB, seeB, u, px); vec2 v = (u - .5) * vec2(res.x / res.y, 1.);
   float edge = noise2(v * 5. + 9.) * .6 + noise2(v * 17.) * .25, m = smoothstep(0., .3, turn * 1.3 - edge * .999); vec3 col = mix(a, b, m);
   col *= 1. - dusk * smoothstep(1.15 - dusk * 1.15, 1.3 - dusk * .75, length(v) + noise2(v * 4. + time * .1) * .3);
-  // embers on the air, green motes over the sorcerers, and what falls away from the Baron
+  // embers on the air, green motes over the sorcerers
   for (int i = 0; i < 2; i++) { float s = i == 0 ? 26. : 41.; vec2 w = vec2(v.x * s + sin(time * .4 + v.y * 5.) * .7, v.y * s - time * (i == 0 ? 1.1 : 1.7)), id = floor(w); float h = hash2(id + float(i) * 17.); vec2 o = fract(w) - .5 - (vec2(hash2(id + 5.), hash2(id + 8.)) - .5) * .6; float d = step(.955, h) * smoothstep(.13, .03, length(o)) * (.6 + .4 * sin(time * 5. + h * 90.)); col += d * (embers * vec3(1., .45, .12) + green * vec3(.25, .9, .3)); }
-  if (shed > 0.) { float s = 15.; vec2 r = vec2(v.x * s * (1. + max(0., v.y) * .25), v.y * s - time * 1.5), id = floor(r); float h = hash2(id + 31.); vec2 o = abs(fract(r) - .5); float near = smoothstep(.42, .1, abs(v.x)) * smoothstep(-.32, .05, v.y); if (step(1. - .2 * near * shed, h) > .5 && max(o.x, o.y) < .1 + .13 * hash2(id + 2.)) col = mix(col, h > .93 ? vec3(1., .78, .28) : hash2(id) > .5 ? vec3(.72, .78, .9) : vec3(.8, .5, .2), .9); }
   // the hero of the game takes the Baron's place, a square at a time
   vec2 s = (u * res - vec2(stand.x, stand.y)) / stand.z + vec2(.5, .03); vec4 lad = s.x > 0. && s.x < 1. && s.y > 0. && s.y < 1. ? textureLod(boy, s, max(0., log2(px / stand.z * 96.))) : vec4(0.); float on = step(n, young); vec3 self = lad.rgb / max(lad.a, .01); bool is = lad.a > .5 && on > .5;
   col = mix(col, vec3(.012, .012, .022), on); if (is) col = self * .92;
@@ -51,15 +52,18 @@ void main() {
 interface Beat { pic: number; lines?: string[]; who?: string; big?: boolean; label?: string; long?: number; on?: () => void; cell?: (t: number) => number }
 
 export class Prologue extends Finale {
+  private fall?: Fall;
   constructor(c: PrologueCast) { super(c, true); }
+  protected override close(k: 'walk' | 'title') { this.fall?.dispose(); super.close(k); }
   protected override paint() { this.gl.render(this.pass.scene, this.eye); }
   protected override casting() {
     const c = this.c as PrologueCast, calm = c.calm, load = new T.TextureLoader(), blank = new T.DataTexture(new Uint8Array([0, 0, 0, 255]), 1, 1); blank.needsUpdate = true; this.box.classList.add('dawn', 'glass'); this.gl.setClearColor(0, 0);
     // ---- the paintings, each in the shape of the window
-    let cut = shape(); const hung = new Map<string, { t: T.Texture; ok: boolean; bad: boolean }>(), hang = (n: number) => { const f = file(n); let p = hung.get(f); if (!p) { const q = { t: null as unknown as T.Texture, ok: false, bad: false }; q.t = load.load(f, () => { q.ok = true; }, undefined, () => { q.bad = true; }); q.t.minFilter = T.LinearMipmapLinearFilter; hung.set(f, q); p = q; } return p; }; for (let n = 1; n <= 4; n++) hang(n);
+    let cut = shape(); const hung = new Map<string, { t: T.Texture; ok: boolean; bad: boolean }>(), hang = (n: number) => { const f = file(n); let p = hung.get(f); if (!p) { const q = { t: null as unknown as T.Texture, ok: false, bad: false }; q.t = load.load(f, () => { q.ok = true; }, undefined, () => { q.bad = true; }); q.t.minFilter = T.LinearMipmapLinearFilter; hung.set(f, q); p = q; } return p; }; for (const n of HUNG) hang(n);
     const lad = new T.CanvasTexture(c.pics.hero!); lad.magFilter = T.NearestFilter; lad.minFilter = T.NearestMipmapNearestFilter; lad.premultiplyAlpha = true;
+    const fall = new Fall(); this.fall = fall;
     this.set((s) => {
-      const u = { res: { value: new T.Vector2() }, picA: { value: blank as T.Texture }, picB: { value: blank as T.Texture }, boy: { value: lad }, dimA: { value: new T.Vector4() }, dimB: { value: new T.Vector4() }, seeA: { value: new T.Vector3(0.5, 0.5, 1) }, seeB: { value: new T.Vector3(0.5, 0.5, 1) }, sunAt: { value: new T.Vector3(0.5, 0.5, 20) }, stand: { value: new T.Vector4(0, 0, 100, 0) }, time: { value: 0 }, turn: { value: 0 }, cell: { value: 1 }, dusk: { value: 0 }, embers: { value: 0 }, green: { value: 0 }, shed: { value: 0 }, young: { value: 0 }, whole: { value: 0 }, sun: { value: 0 }, open: { value: 0 } };
+      const u = { res: { value: new T.Vector2() }, picA: { value: blank as T.Texture }, picB: { value: blank as T.Texture }, boy: { value: lad }, dimA: { value: new T.Vector4() }, dimB: { value: new T.Vector4() }, seeA: { value: new T.Vector3(0.5, 0.5, 1) }, seeB: { value: new T.Vector3(0.5, 0.5, 1) }, sunAt: { value: new T.Vector3(0.5, 0.5, 20) }, stand: { value: new T.Vector4(0, 0, 100, 0) }, time: { value: 0 }, turn: { value: 0 }, cell: { value: 1 }, dusk: { value: 0 }, embers: { value: 0 }, green: { value: 0 }, young: { value: 0 }, whole: { value: 0 }, sun: { value: 0 }, open: { value: 0 } };
       const sheet = new T.Mesh(new T.PlaneGeometry(2, 2), new T.ShaderMaterial({ uniforms: u, vertexShader: VERT, fragmentShader: FRAG, transparent: true, blending: T.NoBlending, depthTest: false, toneMapped: false })); sheet.frustumCulled = false; s.add(sheet);
 
       // ---- the story, a page at a time
@@ -83,29 +87,30 @@ export class Prologue extends Finale {
         if (!b.lines) { this.words.classList.remove('on'); this.skip = () => go(n + 1); }
       };
       const speak = (b: Beat, n: number) => { this.say(b.lines!, n === at.land ? () => { left = clock(); c.cue('ashore'); this.say([], null); } : () => { this.words.classList.remove('on'); go(n + 1); }, { who: b.who, big: b.big, label: b.label ?? 'Next' }); };
-      const put = (to: 'A' | 'B', n: number, see: [number, number, number]) => { const p = n ? hang(n) : null, low = cut === 'wide' && innerHeight < 480 /* a phone on its side: the words take nearly half of it, so the painting is smaller */, img = p?.ok ? (p.t.image as HTMLImageElement) : null; u[`pic${to}`].value = img ? p!.t : blank; u[`dim${to}`].value.set(img?.width ?? 1, img?.height ?? 1, img ? 1 : 0, cut === 'wide' ? LIFT[n] ? (low ? 0.32 : LIFT[n]) : 0 : 0); u[`see${to}`].value.set(see[0], 1 - see[1], see[2] * (low && LIFT[n] && img ? 0.77 * Math.min(1, img.width / img.height / (innerWidth / innerHeight)) : 1)); };
+      const put = (to: 'A' | 'B', n: number, see: [number, number, number]) => { if (n === FALL) { u[`pic${to}`].value = fall.target.texture; u[`dim${to}`].value.set(u.res.value.x, u.res.value.y, 1, 0); u[`see${to}`].value.set(0.5, 0.5, 1); return; } const p = n ? hang(n) : null, frame = cut === 'wide' && TABLE.includes(n) ? (innerHeight < 480 ? FRAME.low : FRAME.usual) : null, img = p?.ok ? (p.t.image as HTMLImageElement) : null; u[`pic${to}`].value = img ? p!.t : blank; u[`dim${to}`].value.set(img?.width ?? 1, img?.height ?? 1, img ? 1 : 0, frame?.up ?? 0); u[`see${to}`].value.set(see[0], 1 - see[1], see[2] * (frame && img ? frame.size * Math.min(1, img.width / img.height / (innerWidth / innerHeight)) : 1)); };
       const seeing = (n: number, q: number): [number, number, number] => { const l = LOOK[n]; const near = cut === 'tall' ? 0.35 : 1; return l ? (l.from.map((v, i) => { const w = v + (l.to[i] - v) * q; return i === 2 ? 1 + (w - 1) * near : i === 0 && cut === 'tall' ? 0.5 : w; }) as [number, number, number]) : [0.5, 0.5, 1]; };
-      const drift: Record<number, number> = {}; let ahead = 0;
+      const drift: Record<number, number> = {}; let ahead = 0, crown = -0.6;
 
       let last = performance.now();
       return () => {
         const real = performance.now(), dt = Math.min(0.25, (real - last) / 1000); last = real; ran += dt;
-        if (cut !== shape()) { cut = shape(); for (let n = 1; n <= 4; n++) hang(n); }
+        if (cut !== shape()) { cut = shape(); for (const n of HUNG) hang(n); }
         if (now < 0) { const p = hang(1); if (p.ok || p.bad || clock() - born > 5) go(0); }
         const t = clock() - since, b = beats[Math.max(0, now)], W = innerWidth, H = innerHeight, r = this.gl.getPixelRatio(); u.res.value.set(W * r, H * r); u.time.value = calm ? 4 : clock() - born;
         if (b.long !== undefined && t >= b.long) { go(now + 1); return; }
         // the slow move over each painting goes on from where it was
-        const ease = (n: number) => (calm ? 0.5 : 1 - Math.exp(-(drift[n] ?? 0) / (n === 2 ? 14 : 9))); if (now >= 0) drift[b.pic] = (drift[b.pic] ?? 0) + dt;
+        const ease = (n: number) => (calm ? 0.5 : 1 - Math.exp(-(drift[n] ?? 0) / (n === 1 ? 9 : 14))); if (now >= 0) drift[b.pic] = (drift[b.pic] ?? 0) + dt;
         let a = was, z = b.pic, turn = calm ? clamp(t / 0.5) : span(t, 0, 1), cell = b.cell?.(t) ?? 1; if (now < 0) z = turn = 0; if (a === z) turn = 1; if (now > 0 && now < at.rewind) turn = calm ? turn : now === at.book ? span(t, 0.2, 2.8) : span(t, 0.1, 1.5);
         if (now === at.rewind) { // the legend runs backwards, further away and coarser at each picture
           const run = [4, 2, 1, 3], k = clamp(t / b.long! || 0) * 3, i = Math.min(2, Math.floor(k)); a = run[i]; z = run[i + 1]; turn = span(k - i, 0.3, 1); cell = Math.max(1, Math.round(1 + k * k * 1.4 * r)); drift[a] = Math.max(0, (drift[a] ?? 0) - dt * 14); cell = Math.min(cell, dot * 2.4 * r); cell = k > 2.5 ? Math.max(dot * r, cell * (1 - (k - 2.5))) : cell; }
         else cell *= cell === 1 ? 1 : r;
+        if (a === FALL || z === FALL) { if (now === at.shed || now > at.shed) crown += dt; const low = cut === 'tall' ? 0.8 : 1; if (now < at.sun) fall.draw(this.gl, dt, Math.round(W * r), Math.round(H * r), { deep: 1 + low * (now <= at.six ? 1.55 : now === at.sent || now === at.rewind ? 1.9 : 2.4), lost: now === at.void_ ? 0.45 : now < at.shed ? 0.65 : now === at.shed ? 1 : 0, crown, still: now >= at.young, low: cut === 'wide' && H < 480, calm }); }
         put('A', a, seeing(a, ease(a))); put('B', z, seeing(z, ease(z))); u.turn.value = turn;
         u.embers.value += ((z === 1 ? 1 : z === 2 ? 0.45 : 0) * (calm ? 0 : 1) * (now === at.rewind ? 0 : 1) - u.embers.value) * Math.min(1, dt * 2); u.green.value += ((z === 4 && !calm ? 1 : 0) - u.green.value) * Math.min(1, dt * 2);
-        u.dusk.value = now === at.book ? (calm ? 0.2 : 0.25 * span(t, 3, 12)) : now === at.void_ && was === 2 ? 0.25 * (1 - span(t, 0, 1.5)) : 0; u.shed.value += ((!calm && (now === at.shed || (now === at.young && t < 1.5)) ? 1 : 0) - u.shed.value) * Math.min(1, dt * 0.8);
+        u.dusk.value = now === at.book ? (calm ? 0.2 : 0.25 * span(t, 3, 12)) : now === at.void_ && was === 2 ? 0.25 * (1 - span(t, 0, 1.5)) : 0;
 
         // ---- the Baron becomes the hero: the squares grow, change hands, and shrink again to the hero's own
-        const hold = LOOK[3], pic = hang(3), wide = pic.ok ? (pic.t.image as HTMLImageElement).width / (pic.t.image as HTMLImageElement).height : cut === 'wide' ? 16 / 9 : 2 / 3, big = seeing(3, ease(3))[2] * (cut === 'tall' && W / H < wide ? W / wide : Math.max(H, W / wide)), tall = big * (cut === 'wide' ? 0.5 : 0.42), mine = { x: W / 2, y: (cut === 'tall' && W / H < wide ? H - big * 0.44 : H * (1 - hold.to[1])) - tall * 0.5, h: tall * 1.18 }, fine = (mine.h / 96) * r;
+        const own = fall.stance, tall = own.h * H, mine = { x: W / 2, y: H * (1 - own.y) - tall * 0.5, h: tall * 1.12 }, fine = (mine.h / 96) * r;
         if (now === at.young) { if (calm) { cell = fine; u.young.value = clamp(t / 0.8); } else { const most = tall * 0.085 * r, up = span(t, 0, 1.3), down = span(t, 2.1, 3.3); cell = Math.max(1, up < 1 ? dot * 2 * r + (most - dot * 2 * r) * Math.floor(up * 5) / 5 : most + (fine - most) * Math.ceil(down * 5) / 5); u.young.value = span(t, 1.2, 2.1) * 1.001; } } else if (now > at.young) { cell = fine; u.young.value = 1.001; }
         u.cell.value = cell;
 

@@ -231,7 +231,7 @@ button { font: inherit; color: inherit; }
 .pill.home { display: inline-flex; }
 /* A phone on its side: foes side by side and Run beside Keep attacking, so nothing in a fight needs scrolling to. */
 @media (max-height: 480px) and (min-width: 560px) {
-  .foes { grid-template-columns: repeat(auto-fit, minmax(70px, 1fr)); margin: 4px 0 8px; } .foes button { font-size: 15px; line-height: 1.15; padding: 5px 6px; min-height: 44px; }
+  .foes { grid-template-columns: repeat(auto-fit, minmax(70px, 1fr)); margin: 4px 0 8px; } .foes button, .fallen { font-size: 15px; line-height: 1.15; padding: 5px 6px; min-height: 44px; }
   .stack:has([data-k="auto"]) { grid-template-columns: 1fr 1fr; gap: 6px; } .stack:has([data-k="auto"]) .btn { flex-direction: column; justify-content: center; gap: 0; text-align: center; line-height: 1.15; min-height: 44px; } .stack:has([data-k="auto"]) .btn.main { grid-column: 1 / -1; } .stack:has([data-k="auto"]) kbd { display: none; }
 }
 
@@ -402,3 +402,4 @@ button { font: inherit; color: inherit; }
   .long { display: none; } .short { display: inline; } #deeds .aside { display: inline-flex; align-items: center; } .folds .apart, #panel .task h2 { display: none; } .shops { gap: 6px; } .shops .btn { min-height: 44px; padding-block: 3px; } #status h1 { font-size: 21px; } .purse { gap: 0 12px; }
   .cz-sq { width: 18.4%; height: 18.4%; margin: -1.2% 0 0 -1.2%; }
 }
+.fallen { opacity: .5; background: none; box-shadow: inset 0 0 0 1px #6a5caa80; cursor: default; } .fallen:hover { filter: none; } .fallen:active { transform: none; }

@@ -186,7 +186,7 @@ type Ink = (tile: number, x: number, y: number) => RGB; // colour of a dot in th
 const has = (t: number, ...r: number[][]) => r.some(([a, b]) => t >= a && t <= (b ?? a));
 interface TownArt { water: Field; dirt: Field }
 const towns = new Map<number, TownArt>();
-const FLOOR: Record<number, [RGB[], RGB]> = { 86: [ramp('4f8f86', '5b9e94', '69aca0'), hex('3f766f')], 87: [ramp('4f8f86', '5b9e94', '69aca0'), hex('3f766f')], 88: [ramp('b9822f', 'c9933b', 'd8a64a'), hex('94641f')], 89: [ramp('7a4350', '8a505b', '995f68'), hex('5b303c')], 90: [ramp('8a5d3b', '9a6b46', 'aa7a52'), hex('6b4529')], 96: [ramp('2f5f7c', '3a6d8a', '487c98'), hex('24495f')], 97: [ramp('2f5f7c', '3a6d8a', '487c98'), hex('24495f')] };
+export const FLOOR: Record<number, [RGB[], RGB]> = { 86: [ramp('4f8f86', '5b9e94', '69aca0'), hex('3f766f')], 87: [ramp('4f8f86', '5b9e94', '69aca0'), hex('3f766f')], 88: [ramp('b9822f', 'c9933b', 'd8a64a'), hex('94641f')], 89: [ramp('7a4350', '8a505b', '995f68'), hex('5b303c')], 90: [ramp('8a5d3b', '9a6b46', 'aa7a52'), hex('6b4529')], 96: [ramp('2f5f7c', '3a6d8a', '487c98'), hex('24495f')], 97: [ramp('2f5f7c', '3a6d8a', '487c98'), hex('24495f')] };
 function paintTown(s: Slab, id: number, m: Grid, cell: (x: number, y: number) => number, water: Mask, ink: Ink) {
   let art = towns.get(id); const brown = (t: number, x: number, y: number) => { const c = ink(t, x * 3 + 1, y * 3 + 1); return c[0] > 130 && c[1] < 125 && c[2] < 90; };
   if (!art) towns.set(id, (art = { water: fieldOf(m, (t, x, y) => water(t, x, y) > 127, 2, false), dirt: fieldOf(m, (t, x, y) => has(t, [160, 163]) || (has(t, [98, 119]) && brown(t, x, y)), 3, false) })); TREES ??= Array.from({ length: 12 }, (_, k) => leafy(k)); PINES ??= Array.from({ length: 6 }, (_, k) => needly(k));

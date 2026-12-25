@@ -4,6 +4,7 @@ import { CASTLE, ENTRANCES, ISLE, findPath, inside, isleTerrain, tileAt, type Sh
 import { Climate, Lamp, Motes, newSky, readStuff, silhouette, type Hour, type Light, type Sky, type Weather } from './light.ts';
 import { A, Painter, SPAN, model, triple } from './redraw.ts';
 import { World3D, type Figure3D } from './world3d.ts';
+import { townLook, creatures, type Plan } from './town3d.ts'; import { styleOf } from './townstyle.ts';
 import isleArt from '../web/art/isle.png'; import townArt from '../web/art/town.png'; import heroArt from '../web/art/hero.png'; import new48 from '../web/art/new48.png'; import new96 from '../web/art/new96.png'; import { NEW_ART, BULK } from './newart.ts';
 import castleArt from '../web/art/castle.png';
 import { Game, DIRS, plural, type State } from './game.ts';
@@ -60,8 +61,13 @@ const lamp = Lamp.make(), motes = new Motes(), sparks = new Motes();
 const lit = () => climate.sky.look !== 'old' && !!lamp && !lamp.lost;
 const drawn = () => (climate.sky.look === 'drawn' || climate.sky.look === 'deep') && lit();
 let land3d: World3D | null | undefined;
-/** The solid world, when it is chosen, possible, and we are out of doors or in the castle. */
-const deep = () => { if (climate.sky.look !== 'deep' || (game.s.town && !inCastle()) || !lit()) return null; if (land3d === undefined) land3d = World3D.make(once('stuffisle', () => readStuff(art.isle, false))); return land3d && !land3d.lost ? land3d : null; };
+/** The town we are in, as the solid world wants to hear of it, or null if it has no 3D form. */
+const plans = new Map<number, Plan>();
+function townPlan(): Plan | null {
+  const d = game.townDef; if (!d || d.doors || d.id > 12) return null; let p = plans.get(d.id); if (!p) plans.set(d.id, (p = { id: d.id, grid: d.map, shops: d.shops, look: townLook, style: styleOf(d.id) })); return p;
+}
+/** The solid world, when it is chosen, possible, and we are somewhere it knows. */
+const deep = () => { if (climate.sky.look !== 'deep' || (game.s.town && !inCastle() && !townPlan()) || !lit()) return null; if (land3d === undefined) land3d = World3D.make(once('stuffisle', () => readStuff(art.isle, false))); return land3d && !land3d.lost ? land3d : null; };
 const keepSky = () => { try { localStorage.setItem(SAVE + '-sky', JSON.stringify(climate.sky)); } catch { /* convenience only */ } };
 let fading: { f: NonNullable<State['fight']>; t: number } | null = null, curtain = 0; const auras: { t: number; spell: number }[] = [];
 
@@ -178,7 +184,7 @@ function lookPanel(): Kid[] {
   const s = climate.sky, set = (fn: () => void) => () => { fn(); keepSky(); draw(); }, pick = <T extends string>(now: T, all: [T, string][], go: (v: T) => void) => h('div', { cls: 'row' }, ...all.map(([v, l]) => button(l, set(() => go(v)), { pressed: now === v, k: 'look' + v + l })));
   if (!lamp) return [h('h2', {}, 'Look'), h('p', {}, 'This browser cannot draw the new lighting, so you are seeing the original look.')];
   return [h('h2', {}, 'Look'), pick(s.look, [['deep', '3D world'], ['drawn', 'Redrawn'], ['new', 'New light'], ['old', 'Original']], (v) => { s.look = v; size(); }),
-    s.look === 'deep' ? h('p', { style: 'margin-top:8px' }, land3d === null ? 'This browser cannot draw the 3D world, so you are seeing the redrawn look.' : 'Landor and Redstone Castle are solid, with the flat characters standing in them. Inside towns you still see the redrawn look.') : null,
+    s.look === 'deep' ? h('p', { style: 'margin-top:8px' }, land3d === null ? 'This browser cannot draw the 3D world, so you are seeing the redrawn look.' : 'Landor, its towns and Redstone Castle are solid, with the flat characters standing in them.') : null,
     s.look === 'drawn' ? h('p', { style: 'margin-top:8px' }, 'The land and towns are painted new, with the redrawn figures.') : null,
     s.look === 'deep' || s.look === 'drawn' ? h('h3', {}, 'Figures up close') : null, s.look === 'deep' || s.look === 'drawn' ? pick<'96' | '48'>(s.detail === 48 ? '48' : '96', [['96', 'Finer (96)'], ['48', 'Chunkier (48)']], (v) => { s.detail = v === '48' ? 48 : 96; }) : null,
     ...(s.look !== 'old' ? [h('h3', {}, 'Time of day'), pick<Hour>(s.hour, [['auto', 'As you walk'], ['dawn', 'Dawn'], ['day', 'Day'], ['dusk', 'Dusk'], ['night', 'Night']], (v) => { s.hour = v; }),
@@ -595,7 +601,7 @@ function diorama(now: number, fight: boolean, moving: boolean, extra: Figure3D[]
     else figures.push({ img: hot ? white(art.hero, fineOf()) : sheet(art.hero, fineOf()) as HTMLCanvasElement, t: s.dir === 2 ? 8 + (moving ? walk : 1) : s.dir === 0 ? 13 + (moving ? walk : 1) : moving ? walk : 3, x: cam.x, y: cam.y, flip: s.dir === 3 });
   }
   const across = reach3d(); pen.imageSmoothingEnabled = true;
-  pen.drawImage(w.draw({ x: mx, y: my, w: vw, h: vh, across: fight ? across * 0.62 : s.town ? across * (0.92 + hear * 0.16) : across, lift: hear && hear * hidden() - (hear * (vw < vh * 1.1 ? 0.07 : 0)), pitch: fight ? 0.42 : s.town ? 0.96 : 0.68, rooms: s.town && !fight ? { grid: game.townDef!.map, doors: game.townDef!.doors!, open: s.town.open ?? [], chests: s.quest.chests, orb: !Q.holds(s.quest, Q.ORB), vision, mage: { img: sheet(art.town, fineOf()) as HTMLCanvasElement, t: 82 } } : null, clearing: fight ? 3.6 : 0, air: climate.now(calm), time: calm ? 40 : now / 1000, figures, hurry: now - curtain < 60 || !w.ready, moving }), 0, 0, vw, vh); pen.imageSmoothingEnabled = false;
+  pen.drawImage(w.draw({ x: mx, y: my, w: vw, h: vh, across: fight ? across * 0.62 : inCastle() ? across * (0.92 + hear * 0.16) : across, lift: hear && hear * hidden() - (hear * (vw < vh * 1.1 ? 0.07 : 0)), pitch: fight ? 0.42 : s.town ? (inCastle() ? 0.96 : 0.84) : 0.68, town: s.town && !fight && townPlan() ? { plan: townPlan()!, art: () => ({ stuff: once('stufftown', () => readStuff(art.town, true)), big: once('flat', () => triple(art.town)) }) } : null, rooms: s.town && inCastle() && !fight ? { grid: game.townDef!.map, doors: game.townDef!.doors!, open: s.town.open ?? [], chests: s.quest.chests, orb: !Q.holds(s.quest, Q.ORB), vision, mage: { img: sheet(art.town, fineOf()) as HTMLCanvasElement, t: 82 } } : null, clearing: fight ? 3.6 : 0, air: climate.now(calm), time: calm ? 40 : now / 1000, figures, hurry: now - curtain < 60 || !w.ready, moving }), 0, 0, vw, vh); pen.imageSmoothingEnabled = false;
 }
 const hero3d = (wide: number) => Math.min(wide * 0.21, (wide * vh) / vw * 0.25), foe3d = (wide: number, n: number, kind: number) => Math.min(hero3d(wide) * (BULK[kind] ?? 1), wide * (n > 2 ? 0.25 : 0.32));
 /** Where each foe stands, in tiles from the middle of the clearing: a front row of up to three, then a second behind. */
@@ -617,19 +623,37 @@ function outdoors(now: number, hx: number, hy: number, moving: boolean) {
 const ELFRON = 255;
 const folk = () => (inCastle() && !drawn() ? art.castle : art.town);
 const looks = (p: { tile: number; y: number }) => (drawn() && inCastle() && p.tile === 82 && p.y === 33 ? ELFRON : p.tile);
-/** The castle's rooms, with everyone near enough to see. */
+/** Townsfolk in clothes of their own: the same figures with the cloth, hair and skin dyed. Guards wear their town's colours. */
+function dressed(kind: 'guard' | 'keeper' | 'folk', id: number): HTMLCanvasElement {
+  const town = game.s.town!.id, n = kind === 'guard' ? 0 : (id * 7 + ((id / 100) | 0) * 3) % 12, c = fineOf(); if (!drawn()) return sheet(art.town, c) as HTMLCanvasElement;
+  return once(`dress${kind}${kind === 'guard' ? town : n}-${c}`, () => {
+    const src = sheet(art.town, c), out = document.createElement('canvas'); out.width = out.height = 16 * c; const g = out.getContext('2d', { willReadFrequently: true })!; for (const t of [80, 81, 82, 83]) g.drawImage(src, (t % 16) * c, (t >> 4) * c, c, c, (t % 16) * c, (t >> 4) * c, c, c);
+    const d = g.getImageData(0, 5 * c, 16 * c, c), a = d.data, base = { guard: 172, keeper: 2, folk: 105 }[kind], want = kind === 'guard' ? styleOf(town).livery : [105, 2, 212, 32, 285, 172, 48, 335, 235, 140, 18, 262][n], hair = kind === 'guard' ? null : [null, [0.42, 0.34, 0.32], [0.62, 0.45, 0.42], [1.02, 0.62, 0.5], null, [0.3, 0.28, 0.34], [0.82, 1, 2.6], [0.5, 0.38, 0.36]][(n * 5 + 1) % 8], skin = [1, 0.74, 0.9, 0.82, 1, 0.64][n % 6], dull = kind === 'folk' && n % 3 === 1 ? 0.55 : 0.88;
+    for (let i = 0; i < a.length; i += 4) {
+      if (!a[i + 3]) continue; const y = Math.floor(i / 4 / (16 * c)) / c, r = a[i] / 255, gr = a[i + 1] / 255, b = a[i + 2] / 255, hi = Math.max(r, gr, b), lo = Math.min(r, gr, b), s = hi ? (hi - lo) / hi : 0; if (s < 0.2 || hi < 0.13) continue;
+      let h = hi === r ? ((gr - b) / (hi - lo)) * 60 : hi === gr ? 120 + ((b - r) / (hi - lo)) * 60 : 240 + ((r - gr) / (hi - lo)) * 60; if (h < 0) h += 360; const off = Math.abs(((h - base + 540) % 360) - 180);
+      if (off < (kind === 'keeper' ? 9 : 40) && s > (kind === 'keeper' ? 0.62 : 0.3) && (kind !== 'keeper' || y > 0.3)) { const H = (((want + (h - base) * 0.6) % 360) + 360) % 360, S = s * dull, f = (k: number) => { const q = (k + H / 60) % 6; return hi - hi * S * Math.max(0, Math.min(q, 4 - q, 1)); }; a[i] = f(5) * 255; a[i + 1] = f(3) * 255; a[i + 2] = f(1) * 255; }
+      else if (kind !== 'guard' && h > 14 && h < 52 && y < 0.45) { if (h > 33 && s > 0.62 || y < 0.17) { if (hair) { a[i] *= hair[0]; a[i + 1] *= hair[1]; a[i + 2] = Math.min(255, a[i + 2] * hair[2]); } } else if (s < 0.68) { a[i] *= skin; a[i + 1] *= skin * 0.97; a[i + 2] *= skin * 0.95; } }
+      else if (kind !== 'guard' && h > 14 && h < 40 && s < 0.68 && hi > 0.7) { a[i] *= skin; a[i + 1] *= skin * 0.97; a[i + 2] *= skin * 0.95; }
+    }
+    g.putImageData(d, 0, 5 * c); return out;
+  });
+}
+/** The castle's rooms and the towns, with everyone near enough to see. */
 function indoors(now: number, hx: number, hy: number, moving: boolean) {
   const s = game.s, all: Figure3D[] = [], v = s.town!, img = sheet(art.town, fineOf()) as HTMLCanvasElement, wide = reach3d() / 2 + 2, seen = (x: number, y: number) => Math.abs(x - hx) < wide && y > hy - 13 && y < hy + 8;
-  for (const b of v.bodies) if (seen(b.x, b.y)) all.push({ img, t: 91, x: b.x, y: b.y, size: 0.9 });
+  const shut = (x: number, y: number) => !!townPlan() && !!land3d!.town && land3d!.town.plan.id === v.id && land3d!.town.hides(x, y), shy = !!townPlan();
+  for (const b of v.bodies) if (seen(b.x, b.y) && !shut(b.x, b.y)) all.push({ img, t: 91, shy, x: b.x, y: b.y, size: 0.9 });
   for (const p of v.people) {
-    const w = (tween[p.id] ??= { x: p.x, y: p.y }); w.x += (p.x - w.x) * (calm ? 1 : 0.2); w.y += (p.y - w.y) * (calm ? 1 : 0.2); if (Math.abs(w.x - p.x) + Math.abs(w.y - p.y) < 0.02) { w.x = p.x; w.y = p.y; } if (!seen(w.x, w.y)) continue;
-    all.push({ img: now - (flash['p' + p.id] ?? -999) < 90 ? white(art.town, fineOf()) : img, t: looks(p), x: w.x, y: w.y, high: v.hostile && p.kind === 'guard' && !calm ? Math.abs(Math.sin(now / 130 + p.id)) * 0.06 : 0 });
+    const w = (tween[p.id] ??= { x: p.x, y: p.y }); w.x += (p.x - w.x) * (calm ? 1 : 0.2); w.y += (p.y - w.y) * (calm ? 1 : 0.2); if (Math.abs(w.x - p.x) + Math.abs(w.y - p.y) < 0.02) { w.x = p.x; w.y = p.y; } if (!seen(w.x, w.y) || shut(w.x, w.y)) continue;
+    const idle = shy && !v.hostile && p.kind !== 'guard' && !calm; all.push({ img: now - (flash['p' + p.id] ?? -999) < 90 ? white(art.town, fineOf()) : shy ? dressed(p.kind, p.id) : img, t: looks(p), shy, flip: idle && Math.sin(now / 2900 + p.id * 1.7) > 0.55, x: w.x, y: w.y, high: v.hostile && p.kind === 'guard' && !calm ? Math.abs(Math.sin(now / 130 + p.id)) * 0.06 : 0 });
   }
+  if (shy) for (const c of land3d?.town?.critters(calm ? 40 : now / 1000, hx + 0.5, hy + 0.5) ?? []) all.push({ img: creatures(), t: c.kind, x: c.x, y: c.y, flip: c.flip, high: c.high, size: c.size, shy: true });
   const q = vision * vision * (3 - 2 * vision), pool = [40.5, 33.4]; // while Mesron speaks, look at him over the top of his words
   diorama(now, false, moving, all, [hx + (pool[0] - hx) * q, hy + (pool[1] - hy) * q], q); const w = land3d!, at = (x: number, y: number, up = 0) => { const [a, b] = w.spot(x, y, up); return [a * vw, b * vh] as const; }, square = (x: number, y: number, m: number) => { pen.beginPath(); for (const [i, j] of [[m, m], [1 - m, m], [1 - m, 1 - m], [m, 1 - m]]) pen.lineTo(...at(x + i, y + j, 0.02)); pen.closePath(); pen.stroke(); }, unit = (vw / reach3d()) * 1.05;
   if (path.length) { pen.strokeStyle = '#fffa'; pen.lineWidth = Math.max(2, px / 24); square(...path[path.length - 1], 0.14); }
   const aim = v.hostile && game.targets()[0]; if (aim) { pen.strokeStyle = '#edb84f'; pen.lineWidth = Math.max(2, px / 20); square(aim.p.x, aim.p.y, 0.04); }
-  for (const p of v.people) if (p.hp < p.max && seen(p.x, p.y)) { const q = tween[p.id] ?? p, [x, y] = at(q.x + 0.5, q.y + 0.6, 1.12); pen.fillStyle = '#000a'; pen.fillRect(x - unit * 0.4, y, unit * 0.8, unit * 0.09); pen.fillStyle = '#ff7a5c'; pen.fillRect(x - unit * 0.4, y, (unit * 0.8 * p.hp) / p.max, unit * 0.09); }
+  for (const p of v.people) if (p.hp < p.max && seen(p.x, p.y) && !shut(p.x, p.y)) { const q = tween[p.id] ?? p, [x, y] = at(q.x + 0.5, q.y + 0.6, 1.12); pen.fillStyle = '#000a'; pen.fillRect(x - unit * 0.4, y, unit * 0.8, unit * 0.09); pen.fillStyle = '#ff7a5c'; pen.fillRect(x - unit * 0.4, y, (unit * 0.8 * p.hp) / p.max, unit * 0.09); }
   for (let i = bolts.length - 1; i >= 0; i--) { const b = bolts[i], q = (now - b.t) / 220; if (q >= 1) { bolts.splice(i, 1); continue; } const [x, y] = at(b.x0 + (b.x1 - b.x0) * q + 0.5, b.y0 + (b.y1 - b.y0) * q + 0.6, 0.5), up = b.x0 === b.x1; pen.drawImage(art.hero, (b.spell < 0 ? (up ? 27 : 28) : (b.spell ? 19 : 22) + (((now / 60) | 0) % 3)) * 16, 0, 16, 16, x - unit / 2, y - unit / 2, unit, unit); }
   const [x, y] = at(hx + 0.5, hy + 0.7, 0.5); rings(now, x, y, px); words(now, (f) => (f.who === 'hero' ? at(hx + 0.5, hy + 0.6, 1.25) : at((f.x ?? hx) + 0.5, (f.y ?? hy) + 0.5, 1.1)));
 }

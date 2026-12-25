@@ -32,6 +32,11 @@ FIGURES = {
   '24-creatures-dungeon-a': (('shifter', 1.0), ('hulk', 1.35), ('seeker', 1.3), ('warlock', 1.1)), '25-creatures-dungeon-b': (('winsel', .8), ('thunder', 1.05), ('drone', 1.5), ('zabor', .9)),
   '26-creatures-dungeon-c': (('rotan', 1.2), ('mindzap', .9), ('disembowler', 1.05), ('wraith', 1.15)), '27-creatures-dungeon-d': (('serpent', 1.15), ('vision', 1.05), ('squealer', .95), ('ogre', 1.35)),
  }.items()},
+ # The last creatures of the second land, monsters 32 to 42.
+ **{name: (len(some), 2, [(k, tall) for k, tall in some] + [(k + '.strike', tall) for k, tall in some]) for name, some in {
+  '31-creatures-realm-a': (('mantray', 1.0), ('ghoul', 1.15), ('pincer', 1.15), ('jovine', .8)), '32-creatures-realm-b': (('slake', .95), ('cannibal', 1.0), ('grabber', 1.15), ('slither', .95)),
+  '33-creatures-realm-c': (('flicker', .9), ('gilgore', 1.15), ('mindscream', .95)),
+ }.items()},
  '26b-death-wraith': (1, 2, [('wraith', 1.15), ('wraith.strike', 1.15)]),
  '21-figures-conclave': (3, 2, [('sorcerer', 1.08), ('sorcerer.cast', 1.08), ('demon', 1.25), ('demon.strike', 1.25), ('ghost', 1.0), ('blindpriest', 1.0)]),
 }

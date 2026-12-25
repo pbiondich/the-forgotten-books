@@ -17,7 +17,7 @@ const KEYS: [t: number, r: number, g: number, b: number][] = [
 ];
 export interface Air { t: number; amb: [number, number, number]; night: number; rain: number; sun: number; /** Mist lying low, snow falling and lying, and the light of a lightning flash: 0 to 1. */ fog: number; snow: number; flash: number }
 export class Climate {
-  sky: Sky; private t: number; private wet = 0; private last = 0; private mist = 0; private white = 0; private bolt = 0; private struck = 0; /** Called when lightning strikes, with the wait in seconds before its thunder. */ onflash: ((wait: number) => void) | null = null;
+  sky: Sky; /** How far the light runs ahead of the clock, as part of a day: for a voyage. */ turn = 0; private t: number; private wet = 0; private last = 0; private mist = 0; private white = 0; private bolt = 0; private struck = 0; /** Called when lightning strikes, with the wait in seconds before its thunder. */ onflash: ((wait: number) => void) | null = null;
   constructor(sky: Sky) { this.sky = sky; this.t = this.aim(); }
   private aim() { return this.sky.hour === 'auto' ? this.sky.clock % 1 : FIXED[this.sky.hour]; }
   get raining() { const s = this.sky; return s.weather === 'rain' || s.weather === 'storm' || (s.weather === 'auto' && Math.sin(s.clock * 5.1 + 2.2) + Math.sin(s.clock * 2.3) > 1.15); }
@@ -34,10 +34,10 @@ export class Climate {
     this.mist += (this.misty - this.mist) * ease(0.7); this.white += ((this.sky.weather === 'snow' ? 1 : 0) - this.white) * ease(0.5);
     if (this.storming && !jump) { if (!this.bolt) this.bolt = at + 2500; if (at > this.bolt) { this.struck = at; this.bolt = at + 7000 + Math.random() * 14000; this.onflash?.(0.4 + Math.random() * 2.2); } } else this.bolt = 0;
     const since = (at - this.struck) / 1000, flash = this.struck && since < 0.9 ? Math.exp(-since * 5) : 0; // one soft flash that fades, never a flicker
-    const i = KEYS.findIndex((k) => k[0] > this.t), a = KEYS[i - 1], b = KEYS[i], q = (this.t - a[0]) / (b[0] - a[0]);
+    const t = (this.t + this.turn) % 1, i = KEYS.findIndex((k) => k[0] > t), a = KEYS[i - 1], b = KEYS[i], q = (t - a[0]) / (b[0] - a[0]);
     const amb = [1, 2, 3].map((n) => (a[n] + (b[n] - a[n]) * q) * (1 - 0.26 * this.wet)) as Air['amb'];
     const night = Math.min(1, Math.max(0, (0.92 - (amb[0] + amb[1]) / 2) / 0.55));
-    return { t: this.t, amb, night, rain: this.wet, sun: Math.max(-1, Math.min(1, (this.t - 0.5) * 3.6)), fog: this.mist, snow: this.white, flash };
+    return { t, amb, night, rain: this.wet, sun: Math.max(-1, Math.min(1, (t - 0.5) * 3.6)), fog: this.mist, snow: this.white, flash };
   }
 }
 

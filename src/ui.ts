@@ -7,9 +7,9 @@ import { Climate, Lamp, Motes, newSky, readStuff, silhouette, type Hour, type Li
 import { A, Painter, SPAN, model, triple } from './redraw.ts';
 import { World3D, roomed, type Figure3D, type Mood } from './world3d.ts';
 import { townLook, creatures, type Plan } from './town3d.ts'; import { STYLES, styleOf } from './townstyle.ts';
-import { Siege } from './siege.ts'; import { Skirmish } from './skirmish.ts'; import { Spectacle, condense, weaponSheet, type Cue, type Layout, type Pace } from './spectacle.ts';
+import { Siege } from './siege.ts'; import { Voyage } from './voyage.ts'; import { Skirmish } from './skirmish.ts'; import { Spectacle, condense, weaponSheet, type Cue, type Layout, type Pace } from './spectacle.ts';
 import isleArt from '../web/art/isle.png'; import townArt from '../web/art/town.png'; import heroArt from '../web/art/hero.png'; import new48 from '../web/art/new48.png'; import new96 from '../web/art/new96.png'; import { NEW_ART, BULK } from './newart.ts';
-import castleArt from '../web/art/castle.png'; import cast48 from '../web/art/cast48.png'; import cast96 from '../web/art/cast96.png'; import { figure, member, TOMB_KEYS, portraitOf, type Beast, type Who } from './cast.ts';
+import castleArt from '../web/art/castle.png'; import cast48 from '../web/art/cast48.png'; import cast96 from '../web/art/cast96.png'; import { figure, member, TOMB_KEYS, FAR_KEYS, portraitOf, type Beast, type Who } from './cast.ts';
 import { Game, DIRS, plural, type Person, type State } from './game.ts';
 import * as Q from './story.ts'; import { easeOf, terms, type Ease } from './ease.ts';
 import { DATA } from './data.ts';
@@ -110,6 +110,7 @@ function herald(from: number | undefined, crossed: boolean) {
 /** What the 3D fight shows for itself. */
 const PLAYED = new Set(['hitFoe', 'missFoe', 'spellFoe', 'aura', 'hurt', 'foeMiss', 'win', 'mend', 'fizzle', 'backfire']);
 let stage: Spectacle | null = null, stale = false, brawl: Skirmish | null = null;
+let voyage: Voyage | null = null; // between the two lands
 const siege = new Siege(), usurper = () => (game.s.town?.id === SEACREST ? game.s.town.people.find((p) => p.cast === 'mantor') : undefined); // Mantor, while he holds Seacrest
 const scrap = () => (brawl ??= new Skirmish(solid()!.fx, (x, z) => solid()?.floor(x, z) ?? 0, calm, (g) => show().radiance(g, 1.1, [1.3, 1.15, 0.45])));
 const show = () => { if (!stage) { stage = new Spectacle(solid()!.fx, calm); stage.cue = cue; stage.landed = () => { stale = true; }; } stage.pace = climate.sky.fights ?? 'full'; return stage; };
@@ -156,7 +157,7 @@ function draw() {
   document.body.dataset.panel = quiet && !peek ? 'quiet' : 'busy'; document.body.dataset.fight = String(!!s.fight || !!(fading && stage?.fight)); $('deeds').replaceChildren(...deeds());
   if (!stage?.fight || stale || !stage.busy) $('log').replaceChildren(...s.log.slice(-30).reverse().map((l, i) => h('p', { cls: `${l.tone} ${i > 4 ? 'old' : ''}` }, l.t + (l.n > 1 ? ` (×${l.n})` : '')))); freshen();
   const names = ['Open water', 'Field', 'Forest', 'Swamp', 'Mountains', 'Town'];
-  $('place').replaceChildren(s.fight ? '' : s.town ? game.townDef!.name : LANDS[s.land].name, h('small', {}, s.fight ? '' : s.town ? (s.town.hostile ? (s.town.id === 31 ? 'Mantor knows you are here' : 'The guards are after you') : game.shop?.name ?? (game.room ? ROOM[game.room] : '')) : names[isleTerrain(s.x, s.y)] + (lit() ? `, ${climate.name}` : '') + (s.riding ? `, ${s.riding === 2 ? 'aboard the' : 'riding the'} ${R.TRANSPORTS[s.riding].toLowerCase()}` : '')));
+  $('place').replaceChildren(s.fight ? '' : voyage ? 'Open sea' : s.town ? game.townDef!.name : LANDS[s.land].name, h('small', {}, s.fight || voyage ? '' : s.town ? (s.town.hostile ? (s.town.id === 31 ? 'Mantor knows you are here' : 'The guards are after you') : game.shop?.name ?? (game.room ? ROOM[game.room] : '')) : names[isleTerrain(s.x, s.y)] + (lit() ? `, ${climate.name}` : '') + (s.riding ? `, ${s.riding === 2 ? 'aboard the' : 'riding the'} ${R.TRANSPORTS[s.riding].toLowerCase()}` : '')));
   if (s.delve && !s.fight) { const [n, m] = den.place(); $('place').replaceChildren(n, h('small', {}, m)); }
   if (!s.fight && !s.over) { const p = button(game.goal.title, () => { peek = !peek; draw(); }, { k: 'peek', cls: 'pill' }); p.prepend(icon('quest')); $('place').append(p); }
   if (visiting && !s.fight) { const p = button('Back to my own game', goHome, { k: 'home', cls: 'pill home' }); p.prepend(icon('visit')); $('place').append(p); }
@@ -167,7 +168,7 @@ const ROOM = { visions: 'The Hall of Visions', elfron: 'Elfron the Beguiler', ma
 const stat = (n: string, v: number | string, cls = '') => h('span', { cls }, `${n} `, h('b', {}, String(v)));
 
 function deeds(): Node[] {
-  const s = game.s, out: Node[] = []; if (covered || talk) return out;
+  const s = game.s, out: Node[] = []; if (covered || talk || voyage) return out;
   if (s.fight || (fading && stage?.fight)) return out; if (s.delve) return den.deeds();
   if (s.town) {
     const q = game.shop, foe = game.targets()[0];
@@ -197,7 +198,16 @@ function strike() {
 /** Open or take what stands in front of you. */
 function reach() { const a = game.ahead; if (!a) return; const go = () => act(() => game.take()); if (!a.ask || game.s.town!.hostile) go(); else ask(a.ask.text, a.ask.yes, go); }
 /** Out over the edge of the map, to the other land. */
-function sail() { if (!game.horizon) return; const s = game.s, to = LANDS[1 - s.land].name.replace('The', 'the'); ask(`${s.riding === 2 ? 'Sail' : 'Fly'} on over open sea to ${to}? It is a long way, and takes ${s.riding === 2 ? 15 : 3} food.`, s.riding === 2 ? 'Sail on' : 'Fly on', () => act(() => game.crossSea())); }
+function sail() { if (!game.horizon) return; const s = game.s, to = LANDS[1 - s.land].name.replace('The', 'the'); ask(`${s.riding === 2 ? 'Sail' : 'Fly'} on over open sea to ${to}? It is a long way, and takes ${s.riding === 2 ? 15 : 3} food.`, s.riding === 2 ? 'Sail on' : 'Fly on', setOut); }
+/** Out over the edge of the map. The rules settle it in one go, half way across, while the picture is of the open sea. */
+function setOut() {
+  const s = game.s; if (calm || !lit()) { act(() => game.crossSea()); return; } stop(); held = -1; const [dx, dy] = DIRS[s.dir]; voyage = new Voyage(dx, dy, performance.now());
+  placard('Open sea', `${s.land ? 'The Realm' : 'Landor'} sinks away behind you`, 2800, calm); draw();
+}
+function underway(now: number, v: Voyage) {
+  if (!v.over && v.at(now) >= 0.5) { const was = game.s.land; v.over = true; act(() => game.crossSea()); curtain = -9999; if (game.s.land === was) { voyage = null; climate.turn = 0; draw(); return 0; } }
+  if (v.at(now) >= 1) { voyage = null; climate.turn = 0; draw(); return 0; } climate.turn = v.light(now); return v.off(now);
+}
 function loot() {
   const go = () => act(() => game.loot());
   if (game.s.town!.hostile || game.keeper) go(); else ask('Take what is not yours? The guards will come running.', 'Loot', go);
@@ -369,7 +379,7 @@ function cover() {
 
 /** Take up a game, or begin a new one. The one being left is put aside, never lost. */
 function begin(s: State | null, from: SaveKey | null = null, name = '', visit: string | null = null) {
-  visiting = visit;   if (!s || from) setAside(); if (!s) climate.sky.clock = newSky().clock; game = new Game(R.systemRand, s ?? undefined); started = true; naming = false; journey = null; talk = null; fading = null; painter = null; peek = false; tab = 'map'; pause(); stage?.end(); covered = game.s.over ? 'dead' : null;
+  visiting = visit;   if (!s || from) setAside(); if (!s) climate.sky.clock = newSky().clock; game = new Game(R.systemRand, s ?? undefined); started = true; naming = false; journey = null; talk = null; fading = null; voyage = null; climate.turn = 0; painter = null; peek = false; tab = 'map'; pause(); stage?.end(); covered = game.s.over ? 'dead' : null;
   if (!s) { game.s.hero.name = name || 'Hero'; game.begin(); } lastShop = null; snap(); den.settle(); shotAt = -1e9; act(() => {}); view.focus(); stopTeaching(); if (!s) opening();
 }
 /** See a place at once, as a seasoned hero. */
@@ -412,7 +422,7 @@ function plan(g: CanvasRenderingContext2D) {
 // ---- walking -------------------------------------------------------------------------
 let STEP = STEPS[prefs.walk]; let stepAt = 0, stepNo = 0; const cam = { x: 0, y: 0 }, from = { x: 0, y: 0 };
 const snap = () => { from.x = cam.x = game.s.x; from.y = cam.y = game.s.y; stepAt = 0; };
-const stop = () => { path = []; after = null; held = -1; };
+const stop = () => { path = []; after = null; held = tapped = -1; };
 function go(dir: number) {
   const s = game.s, ox = s.x, oy = s.y; let res = ''; const place = s.town;
   act(() => { res = game.step(dir); });
@@ -468,8 +478,8 @@ function tick(now: number) {
   if (finale) return void requestAnimationFrame(tick);
   attend(now); if (now - listened > 200) { listened = now; setScene(game, { covered: covered === 'menu' && !started ? 'title' : covered === 'menu' || covered === 'casino' ? null : covered, talk: fading ? null : talk, time: climate.name.split(',')[0], raining: climate.raining, snowing: climate.sky.weather === 'snow', realm: game.s.land === 1, fight: game.s.fight ?? (stage && !stage.done && (stage.outcome === 'won' || stage.outcome === 'dead') ? stage.fight : null) }); }
   if (game.s.delve) { if (started && !covered && !talk && !game.busy) den.tick(now); }
-  else if (started && !covered && !talk && !game.busy && !fading && !booth.open && now - stepAt >= STEP) {
-    STEP = path.length && journey ? Math.min(90, STEPS[prefs.walk]) : STEPS[prefs.walk]; if (held >= 0) { path = []; go(held); }
+  else if (started && !covered && !talk && !game.busy && !fading && !voyage && !booth.open && now - stepAt >= STEP) {
+    STEP = path.length && journey ? Math.min(90, STEPS[prefs.walk]) : STEPS[prefs.walk]; if (held >= 0 || tapped >= 0) { const d = held >= 0 ? held : tapped; tapped = -1; path = []; go(d); }
     else if (path.length) {
       if (blocked()) detour();
       if (!path.length) return void (render(now), requestAnimationFrame(tick));
@@ -480,6 +490,7 @@ function tick(now: number) {
   if ((covered !== 'title' && !(covered === 'menu' && (!started || menu.page === 'map' || (warm & 7))) && !((covered === 'casino' || booth.open) && (warm & 7))) || warm < 4) render(now); warm++; // behind the title a few pictures are enough to have everything ready
   requestAnimationFrame(tick);
 }
+let tapped = -1; // a key pressed and let go while a step was still being taken: it gets its step too
 let pending: (() => void) | null = null, warm = 0, listened = 0, zapped = -9999;
 
 // ---- drawing the world ------------------------------------------------------------------
@@ -527,7 +538,8 @@ function render(now: number) {
   if (fading && (stage?.fight ? stage.done : now - fading.t > 750 || !lit())) { fading = null; curtain = now; if (stage?.fight) { stage.end(); stage.brisk = false; } if (game.s.over === 'dead') covered = 'dead'; draw(); }
   const jolt = lit() && !calm && !stage?.fight ? now - (flash.hero ?? -999) : 999; view.style.transform = jolt < 170 ? `translate(${Math.round(Math.sin(jolt / 14) * 5 * (1 - jolt / 170))}px, ${Math.round(Math.cos(jolt / 11) * 3 * (1 - jolt / 170))}px)` : '';
   const s = game.s; pen.imageSmoothingEnabled = false; pen.fillStyle = '#000'; pen.fillRect(0, 0, vw, vh); if (!art.isle.complete || !art.town.complete || !art.hero.complete || !art.castle.complete || !art.church.complete || !art.tomb.complete || !art.ruin.complete || !fresh[48].complete || !fresh[96].complete || !players[48].complete || !players[96].complete) return;
-  const k = calm ? 1 : Math.min(1, (now - stepAt) / STEP), hx = from.x + (s.x - from.x) * k, hy = from.y + (s.y - from.y) * k, moving = k < 1; if (!moving) { from.x = s.x; from.y = s.y; } cam.x = hx; cam.y = hy;
+  let k = calm ? 1 : Math.min(1, (now - stepAt) / STEP), hx = from.x + (s.x - from.x) * k, hy = from.y + (s.y - from.y) * k, moving = k < 1 || !!voyage; if (k >= 1) { from.x = s.x; from.y = s.y; }
+  if (voyage) { const v = voyage, off = underway(now, v); hx = game.s.x + v.dx * off; hy = game.s.y + v.dy * off; } cam.x = hx; cam.y = hy;
   if (s.fight || fading) { const f = fading?.f ?? s.fight!; if (solid()) spectacle(now, f); else battle(now, f); veil(now); return; }
   const dt = Math.min(200, now - lastFrame); lastFrame = now; vision = !s.town ? 0 : clamp01(vision + (talk?.who === 'mesron' && !fading ? dt / 1200 : -dt / 500)); if (talk && !fading && $('talk').hidden) speech();
   if (s.delve) { den.render(now); veil(now); return; }
@@ -694,7 +706,7 @@ function place3d(i: number, n: number, wide: number): [number, number] { const r
 /** The level ground a 3D fight is staged on. In a town, or where the story says so, it has a place of its own. */
 /** A foe drawn from the cast sheet instead of among the 32: its two poses, its height beside the hero, and how much bigger its square is than the figure in it. */
 function guise(f: NonNullable<State['fight']>) {
-  const own = f.boss?.figure, key = (typeof own === 'string' ? own : f.cast) as Beast | undefined, a = key && actor(key); if (!a) return null; const b = actor(key, 'strike')!, c = fineOf();
+  const own = f.boss?.figure, key = (typeof own === 'string' ? own : f.cast) as Beast | undefined ?? (f.boss ? undefined : FAR_KEYS[f.monster - 32]), a = key && actor(key); if (!a) return null; const b = actor(key, 'strike')!, c = fineOf();
   let k = shares.get(key + c); if (!k) { const d = a.img.getContext('2d')!.getImageData((a.t % 16) * c, (a.t >> 4) * c, c, c).data; let top = 0; while (top < c * c && d[top * 4 + 3] < 128) top++; k = Math.max(0.2, 1 - Math.floor(top / c) / c); shares.set(key + c, k); }
   return { img: a.img, t: [a.t, b.t === a.t ? actor(key, 'cast')!.t : b.t] as [number, number], over: 1 / k, high: a.size * k };
 }
@@ -711,6 +723,7 @@ function spectacle(now: number, f: NonNullable<State['fight']>) {
 }
 function outdoors(now: number, hx: number, hy: number, moving: boolean) {
   diorama(now, false, moving); const w = land3d!, at = (x: number, y: number, up = 0) => { const [u, v] = w.spot(x, y, up); return [u * vw, v * vh] as const; };
+  if (voyage && game.s.riding === 2) { const { dx, dy } = voyage; w.fx.sparks(3, () => { const side = Math.random() < 0.5 ? -1 : 1, a = Math.random() * 0.5; return { x: hx + 0.5 - dx * (0.2 + a) + side * dy * 0.24, y: 0.06, z: hy + 0.78 - dy * (0.2 + a) + side * dx * 0.12, vx: -dx * 0.6 + side * dy * 0.7, vy: 0.25 + Math.random() * 0.5, vz: -dy * 0.6 + side * dx * 0.5, g: 1.6, drag: 1.1, life: 0.5 + Math.random() * 0.5, c0: [0.8, 0.9, 0.95], c1: [0.3, 0.42, 0.5], s0: 0.07, s1: 0.03 }; }); }
   if (path.length) { const [x, y] = path[path.length - 1]; pen.strokeStyle = '#fffa'; pen.lineWidth = Math.max(2, px / 24); pen.beginPath(); for (const [i, j] of [[0.14, 0.14], [0.86, 0.14], [0.86, 0.86], [0.14, 0.86]]) pen.lineTo(...at(x + i, y + j, 0.03)); pen.closePath(); pen.stroke(); }
   auras.length = 0; words(now, (f) => (f.who === 'hero' ? at(hx + 0.5, hy + 0.6, 1.25) : at((f.x ?? hx) + 0.5, (f.y ?? hy) + 0.5, 0.6)));
 }
@@ -826,7 +839,7 @@ function paint(l: Lamp, x0: number, y0: number, cols: number, rows: number, id: 
   }
 }
 /** A short fade when the scene changes. */
-function veil(now: number) { const q = (now - curtain) / hushed; if (lit() && !calm && q < 1) { pen.fillStyle = `rgba(14,5,6,${1 - q})`; pen.fillRect(0, 0, vw, vh); } }
+function veil(now: number) { if (voyage) { const k = voyage.dark(now); if (k > 0) { pen.fillStyle = `rgba(5,6,16,${k})`; pen.fillRect(0, 0, vw, vh); } return; } const q = (now - curtain) / hushed; if (lit() && !calm && q < 1) { pen.fillStyle = `rgba(14,5,6,${1 - q})`; pen.fillRect(0, 0, vw, vh); } }
 function rings(now: number, x: number, y: number, unit: number) {
   for (let i = auras.length - 1; i >= 0; i--) {
     const a = auras[i], q = (now - a.t) / 800; if (q >= 1) { auras.splice(i, 1); continue; } pen.save(); pen.globalCompositeOperation = 'lighter';
@@ -909,10 +922,10 @@ let newest = '', fades = 0;
 function freshen() { const l = $('log'), t = l.firstChild?.textContent ?? ''; if (t === newest) return; newest = t; l.dataset.read = 'no'; clearTimeout(fades); fades = window.setTimeout(() => { l.dataset.read = 'yes'; }, 5000 + t.length * 30); }
 new ResizeObserver(() => document.body.style.setProperty('--deeds', `${$('deeds').offsetHeight}px`)).observe($('deeds'));
 const lean = (d: number) => { if (d >= 0) { path = []; after = null; pending = null; journey = null; } if (game.s.delve) { if (d >= 0) den.key(['ArrowUp', 'ArrowRight', 'ArrowDown', 'ArrowLeft'][d], d, false); else den.lift(undefined); } else held = d; };
-thumb(view, { may: () => prefs.stick && started && !covered && !talk && !fading && !game.s.fight && !finale, hold: lean, tap });
+thumb(view, { may: () => prefs.stick && started && !covered && !talk && !fading && !voyage && !game.s.fight && !finale, hold: lean, tap });
 function tap(e: PointerEvent) {
   view.focus({ preventScroll: true }); if (!started || covered || finale) return; if (talk) { hearOn(); return; } const s = game.s;
-  if (fading) { stage?.hurry(); return; }
+  if (voyage) { voyage.hasten(performance.now()); return; } if (fading) { stage?.hurry(); return; }
   const r = view.getBoundingClientRect();
   if (s.fight) { if (!s.fight.stranger && !s.fight.offer) { const i = stage?.fight === s.fight ? stage.touch((e.clientX - r.left) / r.width, (e.clientY - r.top) / r.height) : -1; if (i >= 0) target = i; blow(() => game.attack(target)); } return; }
   if (s.delve) { den.tap((e.clientX - r.left) / r.width, (e.clientY - r.top) / r.height); return; }
@@ -934,7 +947,7 @@ const KEYS: Record<string, number> = { ArrowUp: 0, ArrowRight: 1, ArrowDown: 2, 
 addEventListener('keydown', (e) => {
   if (e.ctrlKey || e.metaKey || e.altKey || finale) return; if (menu.open) { const m = e.key.toLowerCase() === 'm'; if (e.key === 'Escape' || (m && menu.page === 'map')) { e.preventDefault(); if (!m || !e.repeat) menu.hide(); } else if (m && !e.repeat && started) { e.preventDefault(); menu.show('map'); } return; } if (parlour.open) { if (e.key.startsWith('Arrow')) { pad.nudge(parlour.el, KEYS[e.key]); e.preventDefault(); } else if (parlour.key(e)) e.preventDefault(); return; } if (!started || ((e.target as HTMLElement).tagName === 'INPUT' && !(booth.open && ['Escape', 'ArrowUp', 'ArrowDown'].includes(e.key)))) return; const k = e.key.length === 1 ? e.key.toLowerCase() : e.key, s = game.s;
   if (talk) { if (k === ' ' || k === 'Enter' || k === 'Escape') { e.preventDefault(); if (!e.repeat) hearOn(); } return; }
-  if (covered) return;
+  if (covered) return; if (voyage) { if (k === ' ' || k === 'Enter' || k === 'Escape') { e.preventDefault(); if (!e.repeat) voyage.hasten(performance.now()); } return; }
   if (booth.open) { if (k === 'Escape') { e.preventDefault(); booth.hide(); } else if (k.startsWith('Arrow')) { e.preventDefault(); pad.nudge(booth.el, KEYS[k]); } return; }
   if (k === 'Escape') { e.preventDefault(); if (asking) { asking = null; draw(); } else if (tab !== 'map') { tab = 'map'; draw(); } else openMenu('settings'); return; }
   if ((k === 'm' || k === 'v' || k === '?') && !fading) { e.preventDefault(); if (!e.repeat) openMenu(k === 'm' ? 'map' : k === 'v' ? 'settings' : 'help'); return; }
@@ -942,7 +955,7 @@ addEventListener('keydown', (e) => {
   if (fading) { stage?.hurry(); if (k === ' ') e.preventDefault(); if (stage?.fight) return; }
   const onButton = (document.activeElement as HTMLElement | null)?.tagName === 'BUTTON';
   if (s.delve && !s.fight && !((k === ' ' || k === 'Enter') && onButton) && den.key(k, k.startsWith('Arrow') || k === 'a' || k === 'd' || k === 's' ? KEYS[k] : undefined, e.repeat)) { e.preventDefault(); return; }
-  if (k in KEYS) { e.preventDefault(); if (s.fight || s.delve) return; held = KEYS[k]; path = []; after = null; pending = null; journey = null; return; }
+  if (k in KEYS) { e.preventDefault(); if (s.fight || s.delve) return; held = KEYS[k]; if (!e.repeat) tapped = held; path = []; after = null; pending = null; journey = null; return; }
   if ((k === ' ' || k === 'Enter') && onButton) return;
   if (s.fight) {
     const f = s.fight; if (f.offer) return;
@@ -991,6 +1004,7 @@ const pad: Pad = new Pad({
     if (finale) { if (w === 'main') dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', cancelable: true })); return; } if (menu.open) { if (w === 'back' || w === 'menu' || w === 'map') menu.hide(); else if (w === 'prev') menu.turn(-1); else if (w === 'next') menu.turn(1); return; } if (parlour.open) { if (w === 'back') parlour.leave(); else if (w === 'prev' || w === 'next') parlour.turn(w === 'next' ? 1 : -1); return; } if (covered) { if (w === 'back' && naming) { naming = false; draw(); } else if (w === 'menu' && covered === 'title') openMenu('settings'); return; } if (talk) { if (w === 'back') hearOn(); return; } if (booth.open) { if (w === 'back') booth.hide(); return; }
     const s = game.s, foes = s.fight && !s.fight.stranger && !s.fight.offer ? s.fight.foes.map((q, i) => (q.hp > 0 ? i : -1)).filter((i) => i >= 0) : [];
     if (!s.fight && !fading && tab === 'map' && !picking) { const t = teaching(); if ((t === 'ask' && (w === 'main' || w === 'back')) || (t === 'tip' && w === 'more')) { answer(w !== 'back'); view.focus({ preventScroll: true }); return; } }
+    if (voyage) { voyage.hasten(performance.now()); return; }
     if (w === 'menu') openMenu('settings'); else if (w === 'map') openMenu('map'); else if (w === 'more') { if (foes.length) (auto ? pause() : press()); else if (s.delve) den.key('g', undefined, false); else if (s.town && game.targets()[0]) strike(); }
     else if (foes.length && (w === 'prev' || w === 'next')) { target = foes[(foes.indexOf(target) + (w === 'next' ? 1 : -1) + foes.length) % foes.length]; sound.fx('tap'); draw(); }
     else if (s.fight || fading) return; else if (w === 'back') { if (asking) asking = null; else if (tab !== 'map') tab = 'map'; else if (picking) { picking = false; peek = false; view.focus({ preventScroll: true }); } else { if (s.delve) den.key(' ', undefined, false); else act(() => game.wait()); return; } draw(); }

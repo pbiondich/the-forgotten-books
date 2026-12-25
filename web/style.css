@@ -431,7 +431,7 @@ button { font: inherit; color: inherit; }
 #panel .head { display: none; }
 @media (max-width: 820px) { #panel .head { display: flex; align-items: center; gap: 8px; margin: -4px 0 6px; } #panel .head .fold { flex: 1; width: auto; margin: 0; } #panel .head .away { min-height: 44px; padding-block: 4px; } #panel .folds .apart, #panel .folds > h3 { display: none; } .folds .shops .btn, .folds.many .btn { min-height: 44px; } }
 @media (min-width: 821px), (max-height: 480px) and (min-width: 560px) { .folds.folded { display: block; } }
-@media (max-height: 480px) and (min-width: 560px) { #panel .head { display: none; } .ware .chip { white-space: nowrap; left: 0; padding: 0 2px; letter-spacing: -.2px; } #panel .task h2 { font-size: 23px; } #chart:not(.plan) { width: min(100%, calc((100dvh - 226px) / var(--words, 1))); margin: 4px auto 0; } #chart:not(.plan) + p { display: none; } }
+@media (max-height: 480px) and (min-width: 560px) { #panel .head { display: none; } .ware .chip { font-size: 15px; white-space: nowrap; left: 0; padding: 0 2px; letter-spacing: -.2px; } #panel .task h2 { font-size: 23px; } #chart:not(.plan) { width: min(100%, calc((100dvh - 226px) / var(--words, 1))); margin: 4px auto 0; } #chart:not(.plan) + p { display: none; } }
 .pair { display: grid; gap: 6px; } @media (max-width: 820px), (max-height: 480px) and (min-width: 560px) { .ware > .pair { grid-area: b; align-self: center; } }
 /* The last round of the interface review. */
 .dial .row .btn { min-width: 48px; }
@@ -444,3 +444,8 @@ button { font: inherit; color: inherit; }
   #panel .head.yon { display: flex; } #panel .head.yon .away { display: none; } #panel .head.yon .fold { display: flex; width: 100%; min-height: 44px; justify-content: space-between; align-items: center; margin: 0; padding: 0 4px; color: var(--gilt); font-size: 17px; text-decoration: none; } #panel .folds.yon > h3 { display: none; } #panel .folds.yon.folded { display: none; }
   #last > span > span:first-child { white-space: normal; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; }
 }
+@media (min-width: 821px) and (min-height: 481px) {
+  .foes:has(> :nth-child(2)) { display: grid; grid-template-columns: repeat(auto-fit, minmax(96px, 1fr)); gap: 6px; } .foes:has(> :nth-child(2)) .long { display: none; } .foes:has(> :nth-child(2)) > .btn { margin: 0; }
+  .charms:has(.btn + .btn) { display: grid; grid-template-columns: 1fr 1fr; } .charms:has(.btn + .btn) .btn { position: relative; flex-direction: column; justify-content: center; gap: 0; text-align: center; line-height: 1.2; min-height: 50px; } .charms:has(.btn + .btn) kbd { position: absolute; right: 7px; top: 7px; margin: 0; } .charms:has(.btn + .btn) .roomy { display: none; }
+}
+@media (max-height: 480px) and (min-width: 560px) { [data-book="true"] #panel { padding-block: 6px 4px; } [data-book="true"] #panel .tome { margin-top: 0; } [data-book="true"] #panel .stack.change { margin-top: 4px; } }

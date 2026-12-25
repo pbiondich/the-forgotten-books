@@ -621,7 +621,7 @@ export class Game {
       : d ? (bolt ? (inSight(this, 4) ? '' : 'There is nothing in sight.') : spell === 2 ? (mobsHere(d).some((m) => Math.abs(m.x - d.x) + Math.abs(m.y - d.y) === 1) ? '' : 'There is nothing beside you.') : d.frozen ? held : mobsHere(d).length ? '' : 'There is nothing near.')
       : t ? this.rules?.hush?.(this, spell) || (spell === 2 ? 'It only works on the open land.' : spell === 3 ? (t.frozen ? held : '') : !t.hostile && (!kind || kind === 'castle') ? calm : this.targets(6).length ? '' : 'Nobody is in line with it.')
       : 'There is nothing here to cast a spell on.';
-    return why || (s.hero.hp > R.BLOOD[spell] ? '' : 'You have too few hit points for it.');
+    return why || (s.hero.hp > R.BLOOD[spell] ? '' : 'Too few hit points.');
   }
   /** Read a spell from the Book of Magic: the same spell the towns sell, paid for in hit points. Every hero has the Book from the first day. */
   read(spell: number, i = 0) {

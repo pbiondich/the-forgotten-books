@@ -87,7 +87,7 @@ export class Menu {
     const { h, button } = this.o, s = this.o.state(), g = this.o.goal(), mode = guideOf(s), said = [...(s.heard ?? [])].reverse().filter((r) => RUMOURS[r.id]), q = s.quest;
     return h('div', { cls: 'leaf diary' }, h('section', {}, mode === 'mesron' ? null : h('h2', {}, g.title), mode === 'mesron' ? null : h('p', { cls: 'lead' }, g.text), g.at && mode !== 'mesron' ? h('div', { cls: 'row' }, button('Show it on the map', () => { this.show('map'); this.land = true; this.atlas.showing = g.land === s.land ? null : g.land; this.draw(); }, { k: 'onmap', cls: 'main' })) : null,
       q.won ? null : h('h2', {}, 'Mesron’s last words to you'), q.won ? null : h('blockquote', {}, mesronSaid(s)), ...(s.delve ? this.o.floor() : [])),
-      h('section', {}, h('h2', {}, 'What people have told you'), said.length ? h('ol', {}, ...said.map((r) => h('li', {}, h('p', {}, RUMOURS[r.id].text), h('p', { cls: 'fine' }, `${r.from}, day ${r.day}`)))) : h('p', {}, 'Nothing yet. Innkeepers, bartenders, barbers and mystics share rumours when you spend a little gold, and so do some strangers on the road.')),
+      h('section', {}, h('h2', {}, 'What people have told you'), said.length ? h('ol', {}, ...said.map((r) => h('li', {}, h('p', {}, RUMOURS[r.id].text), h('p', { cls: 'fine' }, `${r.from}, day ${r.day}`)))) : h('p', {}, 'Nothing yet. Innkeepers, bartenders, barbers and mystics share rumours when you spend a little gold, and so do some strangers on the road. Nobody in Folman does; the nearest inn is in Ontaga, to the south.')),
       h('section', { id: 'happened' }, h('h2', {}, 'Your story so far'), h('ol', { cls: 'tales' }, ...[...s.log].reverse().map((l) => h('li', { cls: l.tone }, l.t + (l.n > 1 ? ` (×${l.n})` : ''))))));
   }
 

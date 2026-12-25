@@ -94,7 +94,7 @@ export function journal(s: State, toll?: number): Q.Goal {
   if (q.stage === 1 && !has(Q.WAND)) {
     if (k('wand')) return k('emerald') ? full : go(RIVERCREST, 'Find the Wand of Power', q.been.includes(RIVER_TOMB) ? 'It lies in the tomb beneath Rivercrest Cathedral, behind a gate of green stone. Someone out there knows where the key went.' : 'It lies in the tomb beneath Rivercrest Cathedral, in the northwest of Landor.');
     if (k('emerald') && !has(Q.EMERALD)) return go(CASTLE, 'Find the Emerald Key', 'It unlocks the gate before the Wand of Power, and sits in one of the five finest chests in Redstone Castle. Opening any chest there brings the guards running, so bank your gold first and pack Fireballs.');
-    return ask('Find the Wand of Power', `Mesron needs it soon, or the Hall of Visions will go silent for good. ${has(Q.EMERALD) ? 'You have the Emerald Key, but nobody' : 'Nobody'} has told you where the Wand is yet.`);
+    return ask('Find the Wand of Power', `Mesron says the Hall of Visions is fading with age, and he’ll need the Wand to keep speaking to you. ${has(Q.EMERALD) ? 'You have the Emerald Key, but nobody' : 'Nobody'} has told you where the Wand is yet.`);
   }
   if (q.stage === 2 && !has(Q.ORB)) {
     if (!has(Q.BRASS)) return k('moral') ? go(RIVERCREST, 'Visit Morle the Magician', `He lives in the tomb beneath Rivercrest Cathedral and may know what comes next.${q.alms ? '' : ' Bring 200 gold: a blind priest on the way asks for a donation.'}`) : ask('Learn what comes next', 'Mesron has the Wand and has named you Scout, though he didn’t mention what Landor needs next. Time to ask around.');

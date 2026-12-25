@@ -75,9 +75,11 @@ export class Box {
     const t = (now - this.t0) / 1000, el = this.gl!.domElement, calm = this.s.calm, on = calm ? 1 : span(t, 0.05, 1.7), k = 1 - Math.exp(-dt * 7); if (el.style.opacity !== '1') { el.style.opacity = '1'; this.flat.style.opacity = '0'; }
     this.eye.position.copy(HOME); this.eye.lookAt(HOME.x, HOME.y, 0); this.eye.updateMatrixWorld();
     if (!this.drag) { const to = this.turned * Math.PI, step = calm ? 1 : 1 - Math.exp(-dt * 5); this.twist += (to - this.twist) * step; }
+    // Turned round, it squares up and comes as close as its shelf allows, so that the back can be read on a phone.
+    const back = (1 - Math.cos(this.twist)) / 2, near = Math.max(0, Math.min(0.24, 0.95 * this.shelf.clientWidth / this.flat.offsetWidth - 1, 0.97 * this.shelf.clientHeight / this.flat.offsetHeight - 1));
     const rest = calm ? 0 : 1; this.pose.y += (this.lean.x * 0.26 * rest - this.pose.y) * k; this.pose.x += (this.lean.y * 0.13 * rest - this.pose.x) * k;
     this.seat(this.spot); const b = this.carton; if (!this.settled) { b.position.copy(this.spot); this.settled = true; } else b.position.lerp(this.spot, calm ? 1 : 1 - Math.exp(-dt * 9)); const lift = on * (calm ? 0 : Math.sin(t * 0.9) * 0.1);
-    b.rotation.set(on * (0.05 + rest * Math.sin(t * 0.63) * 0.02) + this.pose.x, on * (0.36 + rest * Math.sin(t * 0.47) * 0.06) + this.pose.y + this.twist, on * (rest * Math.sin(t * 0.55) * 0.008 - 0.012)); b.position.y += lift * 0.1; b.scale.setScalar(1 - on * 0.04);
+    b.rotation.set(on * (0.05 + rest * Math.sin(t * 0.63) * 0.02) + this.pose.x, on * (0.36 + rest * Math.sin(t * 0.47) * 0.06) * (1 - 0.8 * back) + this.pose.y + this.twist, on * (rest * Math.sin(t * 0.55) * 0.008 - 0.012)); b.position.y += lift * 0.1; b.scale.setScalar((1 - on * 0.04) * (1 + near * back));
   }
   /** Take the box off the title: on the way back to a game already begun, it drops out of sight as the world comes into focus. */
   leave() {

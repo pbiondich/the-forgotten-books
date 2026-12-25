@@ -39,7 +39,7 @@ let card: HTMLElement | null = null, timer = 0;
 export function behold(i: number, note: string, still: boolean, long = 4200) {
   if (!card) { card = document.createElement('div'); card.id = 'find'; card.setAttribute('aria-hidden', 'true'); document.getElementById('stage')!.append(card); }
   clearTimeout(timer); const [r, g, b] = SHINE[i] ?? [1, 0.8, 0.4], halo = document.createElement('i'), name = document.createElement('b'), said = document.createElement('small'); name.textContent = Q.ITEMS[i]?.name ?? 'Something'; said.textContent = note;
-  card.style.setProperty('--shine', `${Math.round(r * 255)} ${Math.round(g * 255)} ${Math.round(b * 255)}`); card.replaceChildren(halo, relic(i), name, said); card.className = ''; void card.offsetWidth; card.style.setProperty('--long', long + 'ms'); card.className = still ? 'on still' : 'on'; timer = window.setTimeout(unhold, long);
+  card.style.setProperty('--shine', `${Math.round(r * 255)} ${Math.round(g * 255)} ${Math.round(b * 255)}`); card.replaceChildren(halo, relic(i), name, said); card.className = ''; void card.offsetWidth; card.style.setProperty('--long', long + 'ms'); card.className = still ? 'on calm' : 'on'; timer = window.setTimeout(unhold, long);
 }
 export function unhold() { clearTimeout(timer); if (card) card.className = ''; }
 /** The light it throws on whoever holds it, in the 3D world. */

@@ -18,7 +18,7 @@ export interface Host {
   goal(): { title: string; text: string }; card(): { place: string; pic?: string }; load(s: State, k: Key): void; title(): void;
   look(): [string, Kid[]][]; sound(): HTMLElement; help(): Kid[]; pad(): string; teach(): void;
 }
-const PAGES: [Page, string, string][] = [['map', 'Map', 'map'], ['saves', 'Saved games', 'save'], ['settings', 'Settings', 'settings'], ['help', 'How to play', 'help']];
+const PAGES: [Page, string, string][] = [['map', 'Map', 'map'], ['saves', 'Saves', 'save'], ['settings', 'Settings', 'settings'], ['help', 'How to play', 'help']];
 
 export class Menu {
   readonly el: HTMLElement; page: Page = 'map'; open = false; private atlas: Atlas; private side = false; private sure: { k: Key; what: 'load' | 'save' | 'drop' } | null = null; private said = ''; private back: HTMLElement | null = null; private land = false;

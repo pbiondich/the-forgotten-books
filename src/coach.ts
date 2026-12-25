@@ -12,6 +12,9 @@ const TIPS: Tip[] = [
 let at = -1, from = { x: 0, y: 0 }, looked = false, box: HTMLElement | null = null, host: Coach | null = null, since = 0;
 export function teach(c: Coach, ask = false) { host = c; at = ask ? -2 : 0; since = performance.now(); looked = false; const s = c.state(); from = { x: s.x, y: s.y }; draw(); }
 export function stopTeaching() { at = -1; if (box) box.hidden = true; }
+/** A controller answers the introduction without leaving the picture: `yes` for the first button, no for the second. */
+export const teaching = () => (at === -2 ? 'ask' : at >= 0 && box && !box.hidden ? 'tip' : null);
+export function answer(yes: boolean) { const all = box?.querySelectorAll('button'); if (all?.length) (yes ? all[0] : all[all.length - 1]).click(); }
 const finish = () => { setPrefs({ taught: true }); stopTeaching(); };
 function draw() {
   if (!host) return; if (!box) { box = document.createElement('div'); box.id = 'coach'; box.setAttribute('role', 'status'); document.getElementById('stage')!.append(box); } if (at === -1) { box.hidden = true; return; } box.hidden = false; const p = document.createElement('p'), row = document.createElement('div'); row.className = 'row';

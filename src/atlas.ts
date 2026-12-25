@@ -127,7 +127,11 @@ export class Atlas {
     s.parked.forEach((p, i) => { if (!p || (p.land ?? 0) !== l.id) return; const x = X(p.x + 0.5), y = Y(p.y + 0.5), r = Math.max(4, z * 0.42); g.fillStyle = '#2c4f7c'; g.strokeStyle = '#f5e6c3'; g.lineWidth = r * 0.35; g.beginPath(); g.moveTo(x, y - r); g.lineTo(x + r, y); g.lineTo(x, y + r); g.lineTo(x - r, y); g.closePath(); g.fill(); g.stroke(); if (z > 13) letter(g, TRANSPORTS[i] ?? '', x, y + r + 10, 15, '#1f3d63'); });
     const a = aim(l, s), all = placesKnown(l, s), size = Math.max(15, Math.min(30, z * 1.3)), used: number[][] = [], sorted = [...all].sort((p, q) => rank(q) - rank(p)); function rank(p: Place) { return (a && placeAt(l, a.x, a.y)?.id === p.id ? 8 : 0) + (p.kind === 'castle' ? 2 : p.kind === 'town' ? 1 : 0); }
     for (const p of all) glyph(g, p, X(p.x + p.w / 2), Y(p.y + p.h / 2), Math.max(4.4, z * 0.52) * (p.id === this.picked?.id ? 1.25 : 1));
-    if (a) ring(g, X(a.x + 1), Y(a.y + 0.6), Math.max(13, z * 1.35), this.calm ? 0 : (now / 1600) % 1);
+    if (a) {
+      const x = X(a.x + 1), y = Y(a.y + 0.6), m = 26, ex = Math.max(m, Math.min(W - m, x)), ey = Math.max(m, Math.min(H - m, y));
+      if (ex === x && ey === y) ring(g, x, y, Math.max(13, z * 1.35), this.calm ? 0 : (now / 1600) % 1);
+      else { arrow(g, ex, ey, Math.atan2(y - ey, x - ex), 17); const name = placeAt(l, a.x, a.y)?.name; if (name) { g.font = '400 20px "Pirata One", Georgia, serif'; const w = g.measureText(name).width / 2 + 8; letter(g, name, Math.max(w, Math.min(W - w, ex)), ey + (ey > H / 2 ? -30 : 30), 20, '#8c1712'); } }
+    }
     for (const p of sorted) { const big = p.id === this.picked?.id ? size * 1.15 : size; g.font = `400 ${big}px "Pirata One", Georgia, serif`; const w = g.measureText(p.name).width, x = X(p.x + p.w / 2), up = Math.max(16, z * 1.7), spots = [Y(p.y + p.h / 2) + up, Y(p.y + p.h / 2) - up - big * 0.4]; const y = spots.find((y) => !used.some(([a, b, c, d]) => x - w / 2 < c && x + w / 2 > a && y - big / 2 < d && y + big / 2 > b)); if (y === undefined && p.id !== this.picked?.id) continue; used.push([x - w / 2, (y ?? spots[0]) - big / 2, x + w / 2, (y ?? spots[0]) + big / 2]); letter(g, p.name, x, y ?? spots[0], big, a && placeAt(l, a.x, a.y)?.id === p.id ? '#8c1712' : undefined); }
     if (this.here) pin(g, X(at.x + 0.5), Y(at.y + 0.5), Math.max(5, z * 0.4) * (this.calm ? 1 : 1 + Math.sin(now / 300) * 0.09));
   }

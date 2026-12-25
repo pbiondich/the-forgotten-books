@@ -21,7 +21,7 @@ import { DUNGEON } from './dungeon-data.ts';
 const $ = <T extends HTMLElement>(id: string) => document.getElementById(id) as T;
 import { SAVE, connect, keep, onSaves, saved as kept_, setAside, type Key as SaveKey } from './saves.ts';
 import { STEPS, handsNow, icon, onHands, prefs, setHands } from './comforts.ts';
-import { Menu, type Page as Leaf } from './menu.ts'; import { smallChart, type Place } from './atlas.ts'; import { Pad } from './pad.ts'; import { thumb } from './thumb.ts'; import { stopTeaching, teach, watch, type Coach } from './coach.ts';
+import { Menu, type Page as Leaf } from './menu.ts'; import { smallChart, type Place } from './atlas.ts'; import { Pad } from './pad.ts'; import { thumb } from './thumb.ts'; import { answer, stopTeaching, teach, teaching, watch, type Coach } from './coach.ts';
 const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
 const image = (src: string) => { const i = new Image(); i.src = src; return i; };
 const art = { isle: image(isleArt), town: image(townArt), hero: image(heroArt), castle: image(castleArt), church: image(churchArt), tomb: image(tombArt), ruin: image(ruinArt), fortress: image(fortArt), conclave: image(ringArt) }, fresh = { 48: image(new48), 96: image(new96) }, players = { 48: image(cast48), 96: image(cast96) };
@@ -918,6 +918,7 @@ const pad: Pad = new Pad({
   act: (w) => {
     if (finale) return; if (menu.open) { if (w === 'back' || w === 'menu' || w === 'map') menu.hide(); else if (w === 'prev') menu.turn(-1); else if (w === 'next') menu.turn(1); return; } if (covered) { if (w === 'back' && naming) { naming = false; draw(); } else if (w === 'menu' && covered === 'title') openMenu('settings'); return; } if (talk) { if (w === 'back') hearOn(); return; }
     const s = game.s, foes = s.fight && !s.fight.stranger && !s.fight.offer ? s.fight.foes.map((q, i) => (q.hp > 0 ? i : -1)).filter((i) => i >= 0) : [];
+    if (!s.fight && !fading && tab === 'map' && !picking) { const t = teaching(); if ((t === 'ask' && (w === 'main' || w === 'back')) || (t === 'tip' && w === 'more')) { answer(w !== 'back'); view.focus({ preventScroll: true }); return; } }
     if (w === 'menu') openMenu('settings'); else if (w === 'map') openMenu('map'); else if (w === 'more') { if (foes.length) (auto ? pause() : press()); else if (s.delve) den.key('g', undefined, false); else if (s.town && game.targets()[0]) strike(); }
     else if (foes.length && (w === 'prev' || w === 'next')) { target = foes[(foes.indexOf(target) + (w === 'next' ? 1 : -1) + foes.length) % foes.length]; sound.fx('tap'); draw(); }
     else if (s.fight || fading) return; else if (w === 'back') { if (asking) asking = null; else if (tab !== 'map') tab = 'map'; else if (picking) { picking = false; peek = false; view.focus({ preventScroll: true }); } else { if (s.delve) den.key(' ', undefined, false); else act(() => game.wait()); return; } draw(); }
@@ -928,7 +929,7 @@ const pad: Pad = new Pad({
 /** What the controller's buttons do just now. */
 function hints(c: HTMLElement | null) {
   const s = game.s, main = document.querySelector('#deeds .main')?.firstChild?.textContent, all: [string, string][] = menu.open ? [['A', 'Choose'], ['B', 'Back'], ['LB RB', 'Pages'], ...(menu.page === 'map' ? [['LT RT', 'Zoom']] as [string, string][] : [])] : covered || talk ? [['A', 'Choose']] : s.fight ? [['A', 'Choose'], ['X', auto ? 'Stop' : 'Keep attacking'], ...(s.fight.foes.length > 1 ? [['LB RB', 'Aim']] as [string, string][] : [])]
-    : c ? [['A', 'Choose'], ['B', 'Back']] : [...(main ? [['A', main]] as [string, string][] : $('panel').querySelector('button') ? [['A', 'Look closer']] as [string, string][] : []), ['B', 'Wait'], ['Y', 'Map'], ['LB', 'Satchel'], ['RB', 'Actions'], ['Start', 'Menu']];
+    : c ? [['A', 'Choose'], ['B', 'Back']] : teaching() === 'ask' ? [['A', 'Show me'], ['B', 'I know my way']] : [...(teaching() ? [['X', 'Next tip']] as [string, string][] : []), ...(main ? [['A', main]] as [string, string][] : $('panel').querySelector('button') ? [['A', 'Look closer']] as [string, string][] : []), ['B', 'Wait'], ['Y', 'Map'], ['LB', 'Satchel'], ['RB', 'Actions'], ['Start', 'Menu']];
   const key = JSON.stringify(all); let bar = document.getElementById('pads'); if (!bar) { bar = h('div', { id: 'pads', 'aria-hidden': 'true' }); document.body.append(bar); } if (bar.dataset.on === key) return; bar.dataset.on = key; bar.replaceChildren(...all.map(([b, t]) => h('span', {}, h('b', { cls: 'p' + b[0] }, b), t)));
 }
 onHands(() => draw());

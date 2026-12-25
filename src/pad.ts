@@ -26,7 +26,7 @@ export class Pad {
     if (scope) { if (this.walking >= 0) { this.walking = -1; this.o.hold(-1); } if (d >= 0 && (d !== this.dir || now - this.since > 0)) { if (d !== this.dir) this.since = now + 380; else this.since = now + 120; this.move(scope, d); } }
     else if (d !== this.walking) { this.walking = d; this.o.hold(d); }
     this.dir = d;
-    if (hit(0)) { const f = document.activeElement as HTMLElement | null; if (scope) { if (f && scope.contains(f) && f.tagName === 'BUTTON') f.click(); else this.first(scope); } else this.o.act('main'); }
+    if (hit(0)) { const f = document.activeElement as HTMLElement | null; if (scope) { if (f && scope.contains(f) && f.tagName === 'BUTTON') f.click(); else if (reach(scope).length) this.first(scope); else this.o.act('main'); } else this.o.act('main'); }
     for (const [i, w] of [[1, 'back'], [2, 'more'], [3, 'map'], [4, 'prev'], [5, 'next'], [8, 'map'], [9, 'menu']] as const) if (hit(i)) this.o.act(w);
     this.was = g.buttons.map((_, i) => down(i)); this.o.tick();
   }

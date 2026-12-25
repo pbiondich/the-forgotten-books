@@ -1,6 +1,7 @@
 // The browser side: draws the world on a canvas and the panels in HTML.
 import * as R from './rules.ts';
 import { clearCard, placard } from './placard.ts';
+import { guest, type Visit } from './visits.ts';
 import { CASTLE, ENTRANCES, ISLE, LANDS, RUINS, findPath, inside, isleTerrain, tileAt, type Shop, TOWNS } from './world.ts';
 import { Climate, Lamp, Motes, newSky, readStuff, silhouette, type Hour, type Light, type Sky, type Weather } from './light.ts';
 import { A, Painter, SPAN, model, triple } from './redraw.ts';
@@ -77,7 +78,8 @@ let fading: { f: NonNullable<State['fight']>; t: number } | null = null, curtain
 let photo = '', shotAt = -1e9;
 function snapshot(force = false) { const now = performance.now(); if (!force && now - shotAt < 25000) return photo; shotAt = now; try { const c = document.createElement('canvas'); c.width = 176; c.height = 110; const k = Math.max(176 / vw, 110 / vh); c.getContext('2d')!.drawImage(view, (176 - vw * k) / 2, (110 - vh * k) / 2, vw * k, vh * k); photo = c.toDataURL('image/jpeg', 0.62); } catch { photo = ''; } return photo; }
 const whereNow = () => { const s = game.s; return s.delve ? den.place()[0] : s.town ? game.townDef!.name : LANDS[s.land].name; };
-const save = () => { if (!started) return; keepSky(); keep('auto', game.s, { at: Date.now(), place: whereNow(), pic: snapshot() || undefined }); };
+let visiting: string | null = null; // the place being visited; nothing that happens there is saved
+const save = () => { if (!started) return; keepSky(); if (visiting) return; keep('auto', game.s, { at: Date.now(), place: whereNow(), pic: snapshot() || undefined }); };
 const load = (): State | null => kept_('auto')?.state ?? null;
 
 /** Every action goes through here: act, animate what happened, redraw, save. */
@@ -153,6 +155,7 @@ function draw() {
   $('place').replaceChildren(s.fight ? '' : s.town ? game.townDef!.name : LANDS[s.land].name, h('small', {}, s.fight ? '' : s.town ? (s.town.hostile ? (s.town.id === 31 ? 'Mantor knows you are here' : 'The guards are after you') : game.shop?.name ?? (game.room ? ROOM[game.room] : '')) : names[isleTerrain(s.x, s.y)] + (lit() ? `, ${climate.name}` : '') + (s.riding ? `, ${s.riding === 2 ? 'aboard the' : 'riding the'} ${R.TRANSPORTS[s.riding].toLowerCase()}` : '')));
   if (s.delve && !s.fight) { const [n, m] = den.place(); $('place').replaceChildren(n, h('small', {}, m)); }
   if (!s.fight && !s.over) { const p = button(game.goal.title, () => { peek = !peek; draw(); }, { k: 'peek', cls: 'pill' }); p.prepend(icon('quest')); $('place').append(p); }
+  if (visiting && !s.fight) { const p = button('Back to my own game', goHome, { k: 'home', cls: 'pill home' }); p.prepend(icon('visit')); $('place').append(p); }
   cover(); chart(); speech();
   if (key) (document.querySelector(`[data-k="${CSS.escape(key)}"]:not(:disabled)`) as HTMLElement | null)?.focus({ preventScroll: true });
 }
@@ -407,11 +410,15 @@ function cover() {
 }
 
 /** Take up a game, or begin a new one. The one being left is put aside, never lost. */
-function begin(s: State | null, from: SaveKey | null = null, name = '') {
-  if (!s || from) setAside(); if (!s) climate.sky.clock = newSky().clock; game = new Game(R.systemRand, s ?? undefined); started = true; naming = false; journey = null; talk = null; fading = null; painter = null; peek = false; tab = 'map'; pause(); stage?.end(); covered = game.s.over ? 'dead' : null;
+function begin(s: State | null, from: SaveKey | null = null, name = '', visit: string | null = null) {
+  visiting = visit;   if (!s || from) setAside(); if (!s) climate.sky.clock = newSky().clock; game = new Game(R.systemRand, s ?? undefined); started = true; naming = false; journey = null; talk = null; fading = null; painter = null; peek = false; tab = 'map'; pause(); stage?.end(); covered = game.s.over ? 'dead' : null;
   if (!s) { game.s.hero.name = name || 'Hero'; game.begin(); } lastShop = null; snap(); den.settle(); shotAt = -1e9; act(() => {}); view.focus(); stopTeaching(); if (!s && !prefs.taught) teach(coach, true);
 }
-function toTitle() { save(); saved = structuredClone(game.s); started = false; covered = 'title'; naming = false; stop(); pause(); stopTeaching(); draw(); }
+/** See a place at once, as a seasoned hero. */
+function visit(v: Visit) { save(); begin(guest(), null, '', v.name); act(() => { game.s.log.length = 0; v.go(game); }); snap(); view.focus({ preventScroll: true }); }
+/** Back from a visit to one's own game, or to the title if there is none. */
+function goHome() { const own = kept_('auto'); if (own) begin(structuredClone(own.state)); else toTitle(); }
+function toTitle() { save(); saved = visiting ? load() : structuredClone(game.s); visiting = null; started = false; covered = 'title'; naming = false; stop(); pause(); stopTeaching(); draw(); }
 const HANDS: [string, string, string][] = [['Walk', 'Arrow keys or WASD, or click', 'Left stick or cross'], ['Do the thing in front of you', 'O, or F to strike', 'A'], ['Keep attacking', 'G', 'X'], ['Spells', '1 to 4', 'Choose one with A'], ['Map', 'M', 'Y'], ['Satchel', 'I', 'Left shoulder'], ['Other actions', 'Click them', 'Right shoulder'], ['Run, talk', 'R, T', 'Choose one with A'], ['Wait a moment', 'Space', 'B'], ['Menu', 'Esc', 'Start']];
 /** The page that explains the game. */
 function helpPage(): Kid[] {
@@ -887,7 +894,7 @@ const TOLL: Record<FinaleCue, () => void> = {
 function cutout(who: Who | null, tile: number, img = art.town, tint = '') { const c = document.createElement('canvas'); c.width = c.height = 96; const g = c.getContext('2d')!, f = who && figure(who); g.imageSmoothingEnabled = false; if (f && img !== art.hero) { g.drawImage(castSheet(96), (f.t % 16) * 96, (f.t >> 4) * 96, 96, 96, 0, 0, 96, 96); return c; } const s = sheet(img, 96), n = img.naturalWidth / 16; g.drawImage(s, (tile % n) * 96, ((tile / n) | 0) * 96, 96, 96, 0, 0, 96, 96); if (tint) { g.globalCompositeOperation = 'source-atop'; g.fillStyle = tint; g.fillRect(0, 0, 96, 96); } return c; }
 function ending() {
   stop(); held = -1; if (finale) return; menu.hide(); stopTeaching(); const s = game.s, q = s.quest;
-  const over = (k: 'walk' | 'title') => { finale = null; if (k === 'title') { saved = structuredClone(s); started = false; covered = 'title'; } draw(); if (k === 'walk') $('view').focus(); };
+  const over = (k: 'walk' | 'title') => { finale = null; if (k === 'title') { saved = visiting ? load() : structuredClone(s); visiting = null; started = false; covered = 'title'; } draw(); if (k === 'walk') $('view').focus(); };
   try { finale = new Finale({ name: s.hero.name, calm, cue: (c) => TOLL[c](), done: over, record: [['Days on the road', String(s.hero.day)], ['Victories', String(s.hero.wins)], ['Gold', String(s.hero.gold + s.hero.bank)], ['Castle chests opened', String(q.chests.length)]],
     pics: { hero: cutout('mesron', 9, art.hero), back: cutout('mesron', 14, art.hero), mantor: cutout('mantor', 82, art.town, '#c0101866'), sorcerer: cutout('sorcerer', 82, art.town, '#08101c99'), morle: cutout('morle', 82), child: cutout(null, 83) } }); } catch { act(() => { game.say('Mantor flickers and vanishes. Mesron appoints you Count of Questron and Baron of Landor!', 'gold'); }); }
 }
@@ -957,7 +964,7 @@ const menu: Menu = new Menu({
   turned: (open) => { if (open) { stop(); pause(); path = []; if (started) snapshot(true); covered = 'menu'; } else covered = started ? (game.s.over ? 'dead' : null) : 'title'; $('cover').inert = open; draw(); if (!open && started) { view.focus({ preventScroll: true }); watch(); } },
   canTravel: (p) => { const s = game.s; return s.town ? 'Leave this place first.' : s.delve ? 'Climb out first.' : s.fight ? 'Not in the middle of a fight.' : way(p) ? null : 'You have not found a way there yet.'; },
   rooms: () => { const d = game.townDef!; return [...d.shops.map((q) => ({ x: q.kx, y: q.ky, name: TRADE[q.type], main: q === game.shop })), ...(d.rooms ? (Object.entries(d.rooms) as [keyof typeof ROOM, readonly number[]][]).map(([k, [a, b, c, e]]) => ({ x: (a + c) / 2, y: (b + e) / 2, name: { visions: 'Hall of Visions', elfron: 'Elfron', maps: 'Hall of Maps' }[k] })) : [])]; },
-  card: () => ({ place: whereNow(), pic: snapshot() || undefined }), load: (s, k) => begin(structuredClone(s), k),
+  card: () => ({ place: whereNow(), pic: snapshot() || undefined }), load: (s, k) => (k === 'auto' && visiting ? goHome() : begin(structuredClone(s), k)), visit, visiting: () => visiting, home: goHome,
   pad: () => (pad.blocked ? 'This page is not allowed to see controllers.' : pad.on ? `Connected: ${pad.name.replace(/\s*\(.*$/, '') || 'a controller'}.` : 'Connect one and press any button on it.'),
 });
 $('panel').addEventListener('click', (e) => { if (!menu.open && (e.target as HTMLElement).tagName === 'CANVAS') openMenu('map'); });

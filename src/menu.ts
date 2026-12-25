@@ -5,9 +5,10 @@ import { SLOTS, ago, chapter, cloudState, drop, keep, onSaves, saved, type Key, 
 import { RANKS } from './rules.ts';
 import type { State } from './game.ts';
 import type { Town } from './world.ts';
+import { VISITS, type Visit } from './visits.ts';
 
 type Kid = Node | string | null | false | undefined;
-export type Page = 'map' | 'saves' | 'settings' | 'help';
+export type Page = 'map' | 'saves' | 'visit' | 'settings' | 'help';
 export interface Host {
   h(tag: string, props?: Record<string, any>, ...kids: Kid[]): HTMLElement;
   button(label: Kid, on: () => void, o?: { note?: string; key?: string; cls?: string; off?: boolean; k?: string; pressed?: boolean }): HTMLElement;
@@ -16,9 +17,10 @@ export interface Host {
   /** walk to a place on the land */ travel(p: Place): void; canTravel(p: Place): string | null;
   town(): Town | null; tile(g: CanvasRenderingContext2D, x: number, y: number, X: number, Y: number, z: number): void; rooms(): { x: number; y: number; name: string; main?: boolean }[]; dungeon(c: HTMLCanvasElement): void;
   goal(): { title: string; text: string }; card(): { place: string; pic?: string }; load(s: State, k: Key): void; title(): void;
+  /** see a place without playing up to it; the name of the one being seen; go back to one's own game */ visit(v: Visit): void; visiting(): string | null; home(): void;
   look(): [string, Kid[]][]; sound(): HTMLElement; help(): Kid[]; pad(): string; teach(): void;
 }
-const PAGES: [Page, string, string][] = [['map', 'Map', 'map'], ['saves', 'Saves', 'save'], ['settings', 'Settings', 'settings'], ['help', 'How to play', 'help']];
+const PAGES: [Page, string, string][] = [['map', 'Map', 'map'], ['saves', 'Saves', 'save'], ['visit', 'Visit', 'visit'], ['settings', 'Settings', 'settings'], ['help', 'How to play', 'help']];
 
 export class Menu {
   readonly el: HTMLElement; page: Page = 'map'; open = false; private atlas: Atlas; private side = false; private sure: { k: Key; what: 'load' | 'save' | 'drop' } | null = null; private said = ''; private back: HTMLElement | null = null; private land = false;
@@ -37,7 +39,7 @@ export class Menu {
     const { h, button } = this.o, key = (document.activeElement as HTMLElement | null)?.dataset?.k;
     const tab = ([p, name, pic]: (typeof PAGES)[number]) => { const b = h('button', { type: 'button', role: 'tab', 'aria-selected': String(p === this.page), 'data-k': 'page' + p, on: () => this.show(p) }, icon(pic) as unknown as Node, h('span', {}, name)); return b; };
     const x = button(icon('close') as unknown as Node, () => this.hide(), { k: 'shut', cls: 'shut' }); x.setAttribute('aria-label', 'Back to the game');
-    const body = { map: () => this.map(), saves: () => this.saves(), settings: () => this.settings(), help: () => h('div', { cls: 'leaf prose' }, ...this.o.help()) }[this.page]();
+    const body = { map: () => this.map(), saves: () => this.saves(), visit: () => this.visits(), settings: () => this.settings(), help: () => h('div', { cls: 'leaf prose' }, ...this.o.help()) }[this.page]();
     this.el.replaceChildren(h('header', {}, h('div', { cls: 'leaves', role: 'tablist' }, ...this.pages().map(tab)), x), body); this.el.dataset.page = this.page;
     if (this.page === 'map') this.atlas.open(); else this.atlas.shut(); if (key) (this.el.querySelector(`[data-k="${CSS.escape(key)}"]:not(:disabled)`) as HTMLElement | null)?.focus({ preventScroll: true });
   }
@@ -61,7 +63,7 @@ export class Menu {
 
   // ---- saved games --------------------------------------------------------------------------------------
   private saves() {
-    const { h, button } = this.o, playing = this.o.playing();
+    const { h, button } = this.o, away = this.o.visiting(), playing = this.o.playing() && !away;
     const row = (k: Key, name: string, empty: string) => {
       const v = saved(k), asks = this.sure?.k === k ? this.sure.what : null; if (!v && !empty) return null;
       const pic = v?.pic ? h('img', { src: v.pic, alt: '', width: 176, height: 110 }) : h('div', { cls: 'blank' }), can = playing && k !== 'auto' && k !== 'before', hero = v?.state.hero;
@@ -77,6 +79,13 @@ export class Menu {
   private focus(k: string) { (this.el.querySelector(`[data-k="${k}"]`) as HTMLElement | null)?.focus({ preventScroll: true }); }
   private save(k: Key) { const ok = keep(k, this.o.state(), { at: Date.now(), ...this.o.card() }); this.said = ok ? `Saved in ${k.replace('slot', 'Save ')}.` : 'This browser would not keep the save. Private browsing or a full disk can cause that.'; this.draw(); this.focus('save' + k); }
   private load(k: Key) { const v: Saved | null = saved(k); if (!v) return; this.hide(); this.o.load(v.state, k); }
+
+  // ---- visits ---------------------------------------------------------------------------------------------
+  private visits() {
+    const { h, button } = this.o, now = this.o.visiting();
+    return h('div', { cls: 'leaf' }, h('h2', {}, 'Visit any place'), h('p', { cls: 'lead' }, 'See a place at once, as a seasoned Knight with every key. Your own game is saved first and stays as you left it. Nothing you do on a visit is kept.'), now ? h('div', { cls: 'row' }, button('Back to my own game', () => { this.hide(); this.o.home(); }, { cls: 'main', k: 'endvisit' })) : null,
+      ...VISITS.flatMap(({ group, list }, i) => [h('h3', {}, group), h('div', { cls: 'row' }, ...list.map((v) => button(v.name, () => { this.hide(); this.o.visit(v); }, { k: `visit${i}${v.name}`, pressed: now === v.name })))]));
+  }
 
   // ---- settings ----------------------------------------------------------------------------------------
   private settings() {

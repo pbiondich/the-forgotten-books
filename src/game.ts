@@ -242,7 +242,7 @@ export class Game {
     const s = this.s; if (!Q.holds(s.quest, Q.ORB)) return; s.town = null; s.riding = 0; this.arrive(1, 50, 50); s.dir = 2;
     this.say('Light pours out of the Orb. When it fades, you are standing under a different sky.', 'gold'); this.say('This is the Realm of Sorcerers.', 'gold');
   }
-  private arrive(land: number, x: number, y: number) { const s = this.s; s.land = land; setLand(land); s.x = x; s.y = y; s.back = { x, y }; s.wanted = null; this.events.push({ e: 'cross', land }); this.look(); }
+  arrive(land: number, x: number, y: number) { const s = this.s; s.land = land; setLand(land); s.x = x; s.y = y; s.back = { x, y }; s.wanted = null; this.events.push({ e: 'cross', land }); this.look(); }
 
   // ---- towns --------------------------------------------------------------
   private enter(x: number, y: number): 'moved' | 'stopped' { const e = entranceAt(x, y); return e ? this.enterPlace(e.id) : 'stopped'; }

@@ -20,3 +20,11 @@ addEventListener('click', (e) => {
   const g = given; if (!g || !e.isTrusted) return; if (performance.now() - g.t > 450) { given = null; return; }
   if (Math.hypot(e.clientX - g.x, e.clientY - g.y) < 30) { given = null; e.stopImmediatePropagation(); e.preventDefault(); }
 }, { capture: true });
+
+// A key held down a little too long presses once. Without this a slow Enter on "New game" ran straight through the name, the choice of
+// difficulty and the whole opening, and a slow 1 spent every Magic Missile. Walking, waiting, sliders, scrolling and typing do go on.
+const GOES_ON = /^(Arrow.*|Page.*|Home|End|Tab|Backspace|Delete| |[wasd+=_-])$/i;
+addEventListener('keydown', (e) => {
+  if (!e.repeat || GOES_ON.test(e.key) || (e.key !== 'Enter' && e.key !== 'Escape' && (e.target as Element | null)?.tagName === 'INPUT')) return;
+  e.preventDefault(); e.stopImmediatePropagation();
+}, { capture: true });

@@ -1,5 +1,18 @@
-// What the hero carries, shown on him: his weapon is put into the hand of every walking picture. Fights hold it for themselves (spectacle.ts).
+// What the hero wears and carries, shown on him. His armor changes the pictures of him (tools/outfits.py takes them in), and his weapon is put
+// into the hand of every walking picture. Fights hold the weapon for themselves (spectacle.ts).
 import { ARMS, weaponSheet } from './spectacle.ts';
+
+/** The row of outfits96.png for each armor in rules.ts: he starts in Rawhide, which is still his shirt (-1). Then leather, three kinds of mail and two of plate. */
+const LOOK = [-1, 0, 1, 1, 1, 2, 2], WINGED = 3, KNIGHT = 4;
+/** Where the twelve pictures of each row go in the hero's row. */
+const PLACES = [3, 0, 1, 2, 9, 8, 10, 11, 14, 13, 15, 16];
+/** A Knight in plate gets the winged helmet and red cape of the cover. */
+export const lookOf = ({ armor, rank }: { armor: number; rank: number }) => { const k = LOOK[armor] ?? -1; return k === 2 && rank >= KNIGHT ? WINGED : k; };
+/** The hero's row of pictures in the clothes of a look. A look not drawn yet falls back to the one before it. */
+export function wearing(row: HTMLCanvasElement, c: number, looks: HTMLImageElement, look: number): HTMLCanvasElement {
+  const y = Math.min(look, looks.naturalHeight / c - 1); if (y < 0) return row; const [out, g] = canvas(row.width, row.height); g.drawImage(row, 0, 0);
+  PLACES.forEach((t, i) => { g.clearRect(t * c, 0, c, c); g.drawImage(looks, i * c, y * c, c, c, t * c, 0, c, c); }); return out;
+}
 
 type Spot = readonly [number, number];
 /** Where the weapon hand is on each picture of the hero (its number in the hero's row), in dots of a 96-dot square. Seen from the side it is the near hand. */
@@ -26,11 +39,11 @@ function held(weapon: number, hand: Spot, lean: number, c: number): HTMLCanvasEl
   }
   o.putImageData(to, 0, 0); return out;
 }
-/** The hero's row of pictures, `c` dots to a square, with the weapon in his hand. */
-export function carrying(row: CanvasImageSource & { width: number; height: number }, c: number, weapon: number): HTMLCanvasElement {
+/** The hero's row of pictures, `c` dots to a square, with the weapon in his hand. In armor his hands are a little lower. */
+export function carrying(row: CanvasImageSource & { width: number; height: number }, c: number, weapon: number, armored = false): HTMLCanvasElement {
   const [out, g] = canvas(row.width, row.height); g.drawImage(row, 0, 0); if (!ARMS[weapon]) return out;
-  for (const [key, hand] of Object.entries(HAND)) {
-    const t = +key, x = t * c, h = Math.ceil((7 * c) / 96), hx = Math.round((hand[0] * c) / 96) - h, hy = Math.round((hand[1] * c) / 96) - h, was = g.getImageData(x + hx, hy, h * 2, h * 2);
+  for (const [key, [handX, handY]] of Object.entries(HAND)) {
+    const t = +key, hand: Spot = [handX, handY + (armored ? (t < 4 ? 3 : 1) : 0)], x = t * c, h = Math.ceil((7 * c) / 96), hx = Math.round((hand[0] * c) / 96) - h, hy = Math.round((hand[1] * c) / 96) - h, was = g.getImageData(x + hx, hy, h * 2, h * 2);
     g.drawImage(held(weapon, hand, LEAN(t), c), x, 0);
     const now = g.getImageData(x + hx, hy, h * 2, h * 2); for (let i = 0; i < was.data.length; i += 4) if (was.data[i + 3] && skin(was.data[i], was.data[i + 1], was.data[i + 2])) for (let j = 0; j < 4; j++) now.data[i + j] = was.data[i + j]; // his fingers close over the grip
     g.putImageData(now, x + hx, hy);

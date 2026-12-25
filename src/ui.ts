@@ -9,7 +9,7 @@ import { Climate, Lamp, Motes, newSky, readStuff, silhouette, type Hour, type Li
 import { A, Painter, SPAN, model, triple } from './redraw.ts';
 import { World3D, roomed, type Figure3D, type Mood } from './world3d.ts';
 import { townLook, creatures, type Plan } from './town3d.ts'; import { STYLES, styleOf } from './townstyle.ts';
-import { Siege } from './siege.ts'; import { Voyage } from './voyage.ts'; import { Skirmish } from './skirmish.ts'; import { Brush, settledHere, type Foe, type Meet } from './brush.ts'; import { Spectacle, condense, weaponSheet, type Cue, type Layout, type Pace } from './spectacle.ts'; import { carrying } from './outfit.ts';
+import { Siege } from './siege.ts'; import { Voyage } from './voyage.ts'; import { Skirmish } from './skirmish.ts'; import { Brush, settledHere, type Foe, type Meet } from './brush.ts'; import { Spectacle, condense, weaponSheet, type Cue, type Layout, type Pace } from './spectacle.ts'; import { carrying, lookOf, wearing } from './outfit.ts'; import outfits48 from '../web/art/outfits48.png'; import outfits96 from '../web/art/outfits96.png';
 import isleArt from '../web/art/isle.png'; import townArt from '../web/art/town.png'; import heroArt from '../web/art/hero.png'; import new48 from '../web/art/new48.png'; import new96 from '../web/art/new96.png'; import { NEW_ART, BULK } from './newart.ts';
 import castleArt from '../web/art/castle.png'; import cast48 from '../web/art/cast48.png'; import cast96 from '../web/art/cast96.png'; import { figure, member, TOMB_KEYS, FAR_KEYS, portraitOf, type Beast, type Who } from './cast.ts';
 import { Game, DIRS, plural, type Fight, type Person, type State } from './game.ts';
@@ -31,7 +31,7 @@ import './press.ts';
 import { Menu, type Page as Leaf } from './menu.ts'; import { smallChart, type Place } from './atlas.ts'; import { Pad } from './pad.ts'; import { thumb } from './thumb.ts'; import { answer, resume, stopTeaching, teach, teaching, watch, type Coach } from './coach.ts';
 const calm = calmly(); // a change of mind in the settings is complete the next time the game is opened
 const image = (src: string) => { const i = new Image(); i.src = src; return i; };
-const art = { isle: image(isleArt), town: image(townArt), hero: image(heroArt), castle: image(castleArt), church: image(churchArt), tomb: image(tombArt), ruin: image(ruinArt), fortress: image(fortArt), conclave: image(ringArt) }, fresh = { 48: image(new48), 96: image(new96) }, players = { 48: image(cast48), 96: image(cast96) };
+const art = { isle: image(isleArt), town: image(townArt), hero: image(heroArt), castle: image(castleArt), church: image(churchArt), tomb: image(tombArt), ruin: image(ruinArt), fortress: image(fortArt), conclave: image(ringArt) }, fresh = { 48: image(new48), 96: image(new96) }, players = { 48: image(cast48), 96: image(cast96) }, outfits = { 48: image(outfits48), 96: image(outfits96) };
 
 import { patch, press as onPress } from './patch.ts';
 type Kid = Node | string | null | false | undefined;
@@ -661,7 +661,7 @@ function render(now: number) {
   if (stage?.fight && !solid()) stage.end();
   if (fading && (stage?.fight ? stage.done : now - fading.t > 750 || !lit())) { fading = null; curtain = now; if (stage?.fight) { stage.end(); stage.brisk = false; } if (game.s.over === 'dead') covered = 'dead'; draw(); }
   const jolt = lit() && !calm && !stage?.fight ? now - (flash.hero ?? -999) : 999; view.style.transform = jolt < 170 ? `translate(${Math.round(Math.sin(jolt / 14) * 5 * (1 - jolt / 170))}px, ${Math.round(Math.cos(jolt / 11) * 3 * (1 - jolt / 170))}px)` : '';
-  const s = game.s; pen.imageSmoothingEnabled = false; pen.fillStyle = '#000'; pen.fillRect(0, 0, vw, vh); if (!art.isle.complete || !art.town.complete || !art.hero.complete || !art.castle.complete || !art.church.complete || !art.tomb.complete || !art.ruin.complete || !fresh[48].complete || !fresh[96].complete || !players[48].complete || !players[96].complete) return;
+  const s = game.s; pen.imageSmoothingEnabled = false; pen.fillStyle = '#000'; pen.fillRect(0, 0, vw, vh); if (!art.isle.complete || !art.town.complete || !art.hero.complete || !art.castle.complete || !art.church.complete || !art.tomb.complete || !art.ruin.complete || !fresh[48].complete || !fresh[96].complete || !players[48].complete || !players[96].complete || !outfits[48].complete || !outfits[96].complete) return;
   let k = calm ? 1 : Math.min(1, (now - stepAt) / STEP), hx = from.x + (s.x - from.x) * k, hy = from.y + (s.y - from.y) * k, moving = k < 1 || !!voyage; if (k >= 1) { from.x = s.x; from.y = s.y; }
   if (voyage) { const v = voyage, off = underway(now, v); hx = game.s.x + v.dx * off; hy = game.s.y + v.dy * off; } else if (s.sea && !s.town) { hx += DIRS[s.dir][0] * 30; hy += DIRS[s.dir][1] * 30; } cam.x = hx; cam.y = hy;
   if (brush && (brush.done(now) || (s.fight && s.fight !== brush.f) || s.town || s.delve)) brush = null; if (small()) brushed(s.fight!);
@@ -755,9 +755,11 @@ function renew(img: HTMLImageElement, c: 48 | 96): HTMLCanvasElement {
   if (img === art.town) { const at = (t: number) => [(t % wide) * c, ((t / wide) | 0) * c] as const, d = g.getImageData(...at(83), c, c), a = d.data; for (let i = 0; i < a.length; i += 4) if (a[i + 1] > a[i] * 1.12 && a[i + 1] > a[i + 2]) { const v = a[i + 1]; a[i] = v * 1.12; a[i + 1] = a[i + 2] * 0.5; a[i + 2] = a[i + 2] * 0.85 + v * 0.1; } g.putImageData(d, ...at(ELFRON)); }
   return out;
 }
-/** The hero as he walks about, with his weapon in his hand. The 1988 pictures stay as they were. */
-const armed = (c = cellOf()) => (c > 16 ? once(`armed${game.s.hero.weapon}-${c}`, () => carrying(sheet(art.hero, c) as HTMLCanvasElement, c, game.s.hero.weapon)) : sheet(art.hero, c));
-const armedDark = () => once(`armeddark${game.s.hero.weapon}-${cellOf()}`, () => silhouette(armed()));
+/** The hero in what he wears, and as he walks about with his weapon in his hand too. The 1988 pictures stay as they were. */
+const clad = (c = cellOf()) => { const k = lookOf(game.s.hero); return c > 16 ? once(`worn${k}-${c}`, () => wearing(sheet(art.hero, c) as HTMLCanvasElement, c, outfits[c as 48 | 96], k)) : sheet(art.hero, c); };
+const outfit = () => `${lookOf(game.s.hero)}-${game.s.hero.weapon}`;
+const armed = (c = cellOf()) => (c > 16 ? once(`armed${outfit()}-${c}`, () => carrying(clad(c) as HTMLCanvasElement, c, game.s.hero.weapon, lookOf(game.s.hero) >= 0)) : sheet(art.hero, c));
+const armedDark = () => once(`armeddark${outfit()}-${cellOf()}`, () => silhouette(armed()));
 const dark = (img: HTMLImageElement) => once('dark' + nameOf(img) + cellOf(), () => silhouette(sheet(img)));
 const white = (img: HTMLImageElement, n = cellOf()) => once('white' + nameOf(img) + n, () => { const c = silhouette(sheet(img, n)), g = c.getContext('2d')!; g.globalCompositeOperation = 'source-in'; g.fillStyle = '#fff6e0'; g.fillRect(0, 0, c.width, c.height); return c; });
 let stand: { big: number; hb: number; hx: number; hy: number; spot: (i: number) => readonly [number, number]; monster: number } | null = null;
@@ -873,7 +875,7 @@ const shares = new Map<string, number>();
 const EMBERS: Partial<Record<Beast, number>> = { mantray: 4, ghoul: 4, pincer: 4, jovine: 4, flicker: 4, gilgore: 4, mindscream: 5 };
 function layout(f: NonNullable<State['fight']>): Layout {
   const w = solid()!, wide = reach3d() * 0.62, n = f.foes.length, set = f.set ?? (game.s.delve ? 'dungeon' : game.s.town ? (inCastle() ? 'throne' : 'dungeon') : undefined), [sx, sy] = set ? [0, 0] : w.stage(game.s.x, game.s.y, wide, game.s.riding === 2);
-  const g = guise(f), foe = g ? Math.min(hero3d(wide) * g.high, wide * (n > 2 ? 0.25 : 0.32)) : foe3d(wide, n, f.monster); return { sx, sy, wide, set, guise: g, hero: hero3d(wide), foe, place: (i) => place3d(i, n, wide), floor: (x, z) => w.floor(x, z), aim: (x, y, z) => w.aim(x, y, z), heroSheet: sheet(art.hero, fineOf()), sheet: (k) => sheet(art[k], fineOf()), tall: vh / vw };
+  const g = guise(f), foe = g ? Math.min(hero3d(wide) * g.high, wide * (n > 2 ? 0.25 : 0.32)) : foe3d(wide, n, f.monster); return { sx, sy, wide, set, guise: g, hero: hero3d(wide), foe, place: (i) => place3d(i, n, wide), floor: (x, z) => w.floor(x, z), aim: (x, y, z) => w.aim(x, y, z), heroSheet: clad(fineOf()), sheet: (k) => sheet(art[k], fineOf()), tall: vh / vw };
 }
 let arms: HTMLCanvasElement | null = null;
 /** How much of the foot of the picture lies under the last message or the row of pages, in its own pixels. */
@@ -1093,10 +1095,10 @@ function opening() {
     if (was) { const near = (v.width * reach) / (before.width * reach3d()), tile = before.width / (reach * CLOSE.near); slide = { near, x: -(before.left + before.width / 2 - v.left - v.width / 2) / tile, z: -(before.top + before.height / 2 - v.top - v.height / 2) / tile / Math.sin(PITCH + CLOSE.pitch) }; }
     landfall = performance.now(); curtain = -1e9; newest = ''; draw(); view.focus({ preventScroll: true }); if (!prefs.taught) teach(coach, true);
   };
-  stop(); if (finale) return; try { finale = new Prologue({ name: game.s.hero.name, calm, cue: (c) => TOLL[c](), done: over, record: [], pics: { hero: cutout('mesron', 9, art.hero) }, wake: () => { waking = true; curtain = -1e9; document.body.dataset.opening = 'true'; size(); }, ready: () => waking && !unbuilt && (!solid() || land3d!.ready > 0.98), spot: () => (waking ? heroAt() : null) }); draw(); } catch { finale = null; over(); }
+  stop(); if (finale) return; try { finale = new Prologue({ name: game.s.hero.name, calm, cue: (c) => TOLL[c](), done: over, record: [], pics: { hero: cutout('mesron', 9, art.hero, '', true) }, wake: () => { waking = true; curtain = -1e9; document.body.dataset.opening = 'true'; size(); }, ready: () => waking && !unbuilt && (!solid() || land3d!.ready > 0.98), spot: () => (waking ? heroAt() : null) }); draw(); } catch { finale = null; over(); }
 }
 /** A character's figure cut out on its own, tinted if there is no picture of them yet. */
-function cutout(who: Who | null, tile: number, img = art.town, tint = '') { const c = document.createElement('canvas'); c.width = c.height = 96; const g = c.getContext('2d')!, f = who && figure(who); g.imageSmoothingEnabled = false; if (f && img !== art.hero) { g.drawImage(castSheet(96), (f.t % 16) * 96, (f.t >> 4) * 96, 96, 96, 0, 0, 96, 96); return c; } const s = sheet(img, 96), n = img.naturalWidth / 16; g.drawImage(s, (tile % n) * 96, ((tile / n) | 0) * 96, 96, 96, 0, 0, 96, 96); if (tint) { g.globalCompositeOperation = 'source-atop'; g.fillStyle = tint; g.fillRect(0, 0, 96, 96); } return c; }
+function cutout(who: Who | null, tile: number, img = art.town, tint = '', plain = false) { const c = document.createElement('canvas'); c.width = c.height = 96; const g = c.getContext('2d')!, f = who && figure(who); g.imageSmoothingEnabled = false; if (f && img !== art.hero) { g.drawImage(castSheet(96), (f.t % 16) * 96, (f.t >> 4) * 96, 96, 96, 0, 0, 96, 96); return c; } const s = img === art.hero && !plain ? clad(96) : sheet(img, 96), n = img.naturalWidth / 16; g.drawImage(s, (tile % n) * 96, ((tile / n) | 0) * 96, 96, 96, 0, 0, 96, 96); if (tint) { g.globalCompositeOperation = 'source-atop'; g.fillStyle = tint; g.fillRect(0, 0, 96, 96); } return c; }
 function ending() {
   stop(); held = -1; if (finale) return; menu.hide(); stopTeaching(); const s = game.s, q = s.quest;
   const over = (k: 'walk' | 'title') => { finale = null; if (k === 'title') { saved = visiting ? load() : structuredClone(s); visiting = null; started = false; covered = 'title'; } draw(); if (k === 'walk') $('view').focus(); };

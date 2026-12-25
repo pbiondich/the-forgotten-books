@@ -71,7 +71,7 @@ class Sound {
       this.out = gain(guard, 0); const echo = c.createConvolver(); echo.normalize = false; echo.connect(this.out); void this.bank.get('h').then((b) => { echo.buffer = b; });
       this.hall = gain(echo); this.musicBus = gain(this.out); this.duck = gain(this.musicBus); this.musicHall = gain(this.hall); this.fxBus = gain(this.out); this.fxHall = gain(this.hall);
       this.level(); c.onstatechange = () => { for (const f of this.listeners) f(); }; void c.resume(); this.timer = window.setInterval(() => this.tick(), 90);
-      const common: Key[] = []; for (const n of ['swing', 'hit.blade', 'hit.blunt', 'hurt', 'miss', 'meet', 'tap', 'coin', 'step.grass', 'step.forest', 'step.sand', 'step.rock', 'step.stone', 'fall', 'dust', 'door', 'chest', 'prize', 'missile.cast', 'missile.hit', 'fire.cast', 'fire.hit']) for (let i = 0; i < versions(n); i++) common.push(`x:${n}:${i}`); this.bank.want(common, true);
+      const common: Key[] = []; for (const n of ['swing', 'hit.blade', 'hit.blunt', 'hurt', 'miss', 'meet', 'tap', 'coin', 'step.grass', 'step.forest', 'step.sand', 'step.rock', 'step.stone', 'fall', 'dust', 'door', 'chest', 'prize', 'missile.cast', 'missile.hit', 'fire.cast', 'fire.hit']) for (let i = 0; i < this.many(n); i++) common.push(`x:${n}:${i}`); this.bank.want(common, true);
       if (this.wish) this.begin(this.wish); this.air(this.around); this.prepare('victory', 'battle');
     } catch { this.ctx = null; /* no sound on this machine */ }
   }
@@ -113,9 +113,10 @@ class Sound {
   /** One of a sound's versions, never the same twice running. */
   private another(name: string, n: number) { if (n < 2) return 0; const was = this.turn.get(name) ?? -1; let v = (Math.random() * (n - 1)) | 0; if (v >= was && was >= 0) v++; this.turn.set(name, v); return v; }
   private turn = new Map<string, number>();
+  private many(name: string) { return this.bank.recorded(name) || versions(name); }
   private shot(name: string, gain: number, pan: number, wait: number, pitch: number, echo: number) {
     const c = this.ctx; if (!c || c.state !== 'running' || !this.settings.on || !this.settings.fx) return; const was = this.last.get(name) ?? -9, at = c.currentTime + wait; if (at - was >= 0 && at - was < 0.028) return; if (this.voices > 28 && gain < 0.35) return; this.last.set(name, at);
-    const n = versions(name), pick = this.another(name, n), key: Key = `x:${name}:${pick}`, b = this.bank.has(key);
+    const n = this.many(name), pick = this.another(name, n), key: Key = `x:${name}:${pick}`, b = this.bank.has(key);
     const play = (b: AudioBuffer) => { const late = c.currentTime - at; if (late > 0.16) return; const src = c.createBufferSource(), g = c.createGain(), p = c.createStereoPanner(), e = c.createGain(); src.buffer = b; src.playbackRate.value = pitch * (n > 1 ? 0.95 + Math.random() * 0.1 : 1); g.gain.value = gain; p.pan.value = Math.max(-1, Math.min(1, pan)); e.gain.value = Math.max(echo, this.room * 0.7); src.connect(g); g.connect(p).connect(this.fxBus); g.connect(e).connect(this.fxHall); this.voices++; this.heard++; src.onended = () => { this.voices--; p.disconnect(); e.disconnect(); }; src.start(Math.max(at, c.currentTime)); };
     if (b) play(b); else { if (n > 1) for (let i = 0; i < n; i++) { const other = this.bank.has(`x:${name}:${i}`); if (other) { play(other); this.bank.want([key]); return; } } void this.bank.get(key).then(play); }
   }

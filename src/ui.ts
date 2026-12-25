@@ -19,7 +19,7 @@ import { Finale, type FinaleCue } from './finale.ts';
 import { DUNGEON } from './dungeon-data.ts';
 
 const $ = <T extends HTMLElement>(id: string) => document.getElementById(id) as T;
-import { SAVE, connect, keep, onSaves, saved as kept_, setAside, type Key as SaveKey } from './saves.ts';
+import { SAVE, SLOTS, connect, keep, onSaves, saved as kept_, setAside, type Key as SaveKey } from './saves.ts';
 import { STEPS, handsNow, icon, onHands, prefs, setHands } from './comforts.ts';
 import { Menu, type Page as Leaf } from './menu.ts'; import { smallChart, type Place } from './atlas.ts'; import { Pad } from './pad.ts'; import { thumb } from './thumb.ts'; import { answer, stopTeaching, teach, teaching, watch, type Coach } from './coach.ts';
 const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -139,7 +139,7 @@ function draw() {
     h('div', { cls: 'purse' }, stat('Hit points', hero.rank >= 4 ? hero.hp : `${hero.hp}/${cap}`, hero.hp < 70 ? 'low' : ''), stat('Food', hero.food, hero.food <= 20 ? 'low' : ''), stat('Gold', hero.gold, 'g'), hero.bank ? stat('In bank', hero.bank, 'g') : null));
   quiet = false; $('panel').replaceChildren(...panel().filter(Boolean) as Node[]); if (quiet && peek) $('panel').prepend(h('div', { cls: 'row shutter' }, button('Hide', () => { peek = false; draw(); }, { k: 'unpeek' })));
   document.body.dataset.panel = quiet && !peek ? 'quiet' : 'busy'; document.body.dataset.fight = String(!!s.fight || !!(fading && stage?.fight)); $('deeds').replaceChildren(...deeds());
-  if (!stage?.fight || stale || !stage.busy) $('log').replaceChildren(...s.log.slice(-30).reverse().map((l, i) => h('p', { cls: `${l.tone} ${i > 4 ? 'old' : ''}` }, l.t + (l.n > 1 ? ` (×${l.n})` : ''))));
+  if (!stage?.fight || stale || !stage.busy) $('log').replaceChildren(...s.log.slice(-30).reverse().map((l, i) => h('p', { cls: `${l.tone} ${i > 4 ? 'old' : ''}` }, l.t + (l.n > 1 ? ` (×${l.n})` : '')))); freshen();
   const names = ['Open water', 'Field', 'Forest', 'Swamp', 'Mountains', 'Town'];
   $('place').replaceChildren(s.fight ? '' : s.town ? game.townDef!.name : LANDS[s.land].name, h('small', {}, s.fight ? '' : s.town ? (s.town.hostile ? (s.town.id === 31 ? 'Mantor knows you are here' : 'The guards are after you') : game.shop?.name ?? (game.room ? ROOM[game.room] : '')) : names[isleTerrain(s.x, s.y)] + (lit() ? `, ${climate.name}` : '') + (s.riding ? `, ${s.riding === 2 ? 'aboard the' : 'riding the'} ${R.TRANSPORTS[s.riding].toLowerCase()}` : '')));
   if (s.delve && !s.fight) { const [n, m] = den.place(); $('place').replaceChildren(n, h('small', {}, m)); }
@@ -382,7 +382,7 @@ function cover() {
     c.replaceChildren(painting, titleSpeaker, naming ? h('form', { cls: 'sheet name' }, h('label', { for: 'heroname' }, 'What are you called?'), call, h('div', { cls: 'row' }, button('Begin', go, { cls: 'main' }), button('Back', () => { naming = false; draw(); })), saved ? h('p', { cls: 'fine' }, 'The game you were playing is kept under Saved games.') : null)
       : h('div', { cls: 'sheet' }, h('div', { cls: 'row' }, saved ? button('Continue', () => begin(saved), { cls: 'main', note: `${saved.hero.name}, day ${saved.hero.day}` }) : null, button('New game', () => { naming = true; draw(); }, { cls: saved ? '' : 'main' })), h('div', { cls: 'row lesser' }, button('Saved games', () => openMenu('saves')), button('Settings', () => openMenu('settings')))));
     c.querySelector('form')?.addEventListener('submit', (e) => { e.preventDefault(); go(); }); if (naming) { if (handsNow() === 'keys') { call.focus(); call.select(); return; } } }
-  if (covered === 'dead') c.replaceChildren(h('div', { cls: 'sheet' }, bust('mesron'), h('h2', {}, 'You have died'), h('p', {}, 'Mesron can call you back from the winds of time. The gold you carried will not come with you. Gold in the bank is safe.'), game.second ? button('Try again from the edge of the Conclave', () => { covered = null; act(() => game.retry()); snap(); $('view').focus(); }, { cls: 'main' }) : null, button('Return to Landor', () => { covered = null; act(() => game.resurrect()); snap(); $('view').focus(); }, { cls: 'main' })));
+  if (covered === 'dead') c.replaceChildren(h('div', { cls: 'sheet' }, bust('mesron'), h('h2', {}, 'You have died'), h('p', {}, 'Mesron can call you back from the winds of time. The gold you carried will not come with you. Gold in the bank is safe.'), game.second ? button('Try again from the edge of the Conclave', () => { covered = null; act(() => game.retry()); snap(); $('view').focus(); }, { cls: 'main' }) : null, button('Return to Landor', () => { covered = null; act(() => game.resurrect()); snap(); $('view').focus(); }, { cls: game.second ? '' : 'main' }), SLOTS.some((k) => kept_(k)) ? button('Load a saved game', () => openMenu('saves')) : null));
   (c.querySelector('.btn.main') as HTMLElement | null)?.focus({ preventScroll: true });
 }
 
@@ -857,6 +857,10 @@ function ending() {
 const den: DungeonPage = new DungeonPage({ game: () => game, act, draw, calm, pen, size: () => [vw, vh], h, button, satchel: standing, notes: () => h('span', { hidden: true }) });
 
 // ---- input ---------------------------------------------------------------------------------
+/** On a phone the newest lines lie over the picture, just above the buttons, and fade once they have been read. */
+let newest = '', fades = 0;
+function freshen() { const l = $('log'), t = l.firstChild?.textContent ?? ''; if (t === newest) return; newest = t; l.dataset.read = 'no'; clearTimeout(fades); fades = window.setTimeout(() => { l.dataset.read = 'yes'; }, 5000 + t.length * 30); }
+new ResizeObserver(() => document.body.style.setProperty('--deeds', `${$('deeds').offsetHeight}px`)).observe($('deeds'));
 const lean = (d: number) => { if (d >= 0) { path = []; after = null; pending = null; journey = null; } if (game.s.delve) { if (d >= 0) den.key(['ArrowUp', 'ArrowRight', 'ArrowDown', 'ArrowLeft'][d], d, false); else den.lift(undefined); } else held = d; };
 thumb(view, { may: () => prefs.stick && started && !covered && !talk && !fading && !game.s.fight && !finale, hold: lean, tap });
 function tap(e: PointerEvent) {
@@ -917,6 +921,7 @@ const menu: Menu = new Menu({
   card: () => ({ place: whereNow(), pic: snapshot() || undefined }), load: (s, k) => begin(structuredClone(s), k),
   pad: () => (pad.blocked ? 'This page is not allowed to see controllers.' : pad.on ? `Connected: ${pad.name.replace(/\s*\(.*$/, '') || 'a controller'}.` : 'Connect one and press any button on it.'),
 });
+$('panel').addEventListener('click', (e) => { if (!menu.open && (e.target as HTMLElement).tagName === 'CANVAS') openMenu('map'); });
 const coach: Coach = { state: () => game.s, menu: () => menu.open, button };
 let picking = false;
 /** Where a controller chooses from: the menu, a cover, someone speaking, a fight, or a panel or row of buttons the player has stepped into. */

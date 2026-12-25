@@ -1,7 +1,8 @@
 // The story from place to place: what Mesron asks for, the cathedrals, the guardians, Seacrest and the sea.
 import test from 'node:test'; import assert from 'node:assert/strict';
 import * as R from '../src/rules.ts'; import { Game } from '../src/game.ts'; import * as Q from '../src/story.ts';
-import { LANDS, SEACREST, findPath, setLand } from '../src/world.ts';
+import { CASTLE, LANDS, SEACREST, findPath, setLand, whereIs } from '../src/world.ts';
+import { guest } from '../src/visits.ts';
 
 const lcg = (seed: number) => () => (seed = (Math.imul(seed, 1664525) + 1013904223) >>> 0) >>> 5;
 const game = (seed: number, o: Partial<R.Hero> = {}) => { setLand(0); const g = new Game(lcg(seed)); Object.assign(g.s.hero, { hp: 600, rank: 3, gold: 9000, food: 900 }, o); return g; };
@@ -43,4 +44,11 @@ test('the sea can be crossed both ways, by boat and by eagle, and Morle sends yo
     s.dir = 3; assert.ok(g.horizon); g.crossSea(); assert.equal(s.land, 0); assert.equal(s.x, w - 1); assert.equal(s.y, 5);
   }
   const g = game(14); g.transport(); assert.equal(g.s.land, 0, 'not without the Orb'); Q.gives(g.s.quest, Q.ORB); g.enterPlace(29); g.transport(); assert.deepEqual([g.s.land, g.s.x, g.s.y, g.s.riding, g.s.town], [1, 50, 50, 0, null]); setLand(0);
+});
+
+test('a visit has no task and no advice to save, while a real game keeps both', () => {
+  for (const on of [true, false]) {
+    const g = new Game(R.systemRand, on ? guest() : Game.fresh('Hero')), w = whereIs(CASTLE)!; g.arrive(w.land, w.x, w.y + 2); g.enterPlace(CASTLE);
+    assert.equal(g.goal.title === 'Just visiting', on); assert.equal(g.s.log.some((l) => l.t.includes('save your game')), !on);
+  }
 });

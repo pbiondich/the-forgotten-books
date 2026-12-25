@@ -13,6 +13,10 @@
 import { Bank, loopOf, type Key } from './sound/bank.ts';
 import { Player, needs, type Mood } from './sound/orchestra.ts';
 import { score, type Cue } from './sound/score.ts';
+/** The echo must have the rate of the device it plays on, or the browser refuses it. More samples a second also add up to a louder echo, so it is turned down to match. */
+async function atRate(b: AudioBuffer, rate: number) {
+  if (b.sampleRate === rate) return b; const o = new OfflineAudioContext(b.numberOfChannels, Math.ceil(b.duration * rate), rate), s = o.createBufferSource(), g = o.createGain(); g.gain.value = b.sampleRate / rate; s.buffer = b; s.connect(g).connect(o.destination); s.start(); return o.startRendering();
+}
 export type { Cue } from './sound/score.ts';
 
 export type Ground = 'grass' | 'snow' | 'forest' | 'sand' | 'stone' | 'wood' | 'mud' | 'rock' | 'carpet' | 'water' | 'hoof' | 'wing';
@@ -68,7 +72,7 @@ class Sound {
     try {
       const c = (this.ctx = new AudioContext({ latencyHint: 'interactive' })), gain = (to: AudioNode, v = 1) => { const g = c.createGain(); g.gain.value = v; g.connect(to); return g; };
       const guard = c.createDynamicsCompressor(); guard.threshold.value = -8; guard.knee.value = 8; guard.ratio.value = 14; guard.attack.value = 0.004; guard.release.value = 0.18; const trim = gain(c.destination, 0.74); guard.connect(trim); // catches the few moments when everything lands at once
-      this.out = gain(guard, 0); const echo = c.createConvolver(); echo.normalize = false; echo.connect(this.out); void this.bank.get('h').then((b) => { echo.buffer = b; });
+      this.out = gain(guard, 0); const echo = c.createConvolver(); echo.normalize = false; echo.connect(this.out); void this.bank.get('h').then((b) => atRate(b, c.sampleRate)).then((b) => { echo.buffer = b; }).catch(() => { /* no echo; the rest still plays */ });
       this.hall = gain(echo); this.musicBus = gain(this.out); this.duck = gain(this.musicBus); this.musicHall = gain(this.hall); this.fxBus = gain(this.out); this.fxHall = gain(this.hall);
       this.level(); c.onstatechange = () => { for (const f of this.listeners) f(); }; void c.resume(); this.timer = window.setInterval(() => this.tick(), 90);
       const common: Key[] = []; for (const n of ['swing', 'hit.blade', 'hit.blunt', 'hurt', 'miss', 'meet', 'tap', 'coin', 'step.grass', 'step.forest', 'step.sand', 'step.rock', 'step.stone', 'fall', 'dust', 'door', 'chest', 'prize', 'missile.cast', 'missile.hit', 'fire.cast', 'fire.hit']) for (let i = 0; i < this.many(n); i++) common.push(`x:${n}:${i}`); this.bank.want(common, true);

@@ -87,6 +87,7 @@ export function mesronSaid(s: State): string {
 const ASK = 'Innkeepers, bartenders, barbers, mystics and strangers on the road all love to talk, for the right price. Pay one for the latest rumours.';
 /** What to do next, as far as the hero can know it. */
 export function journal(s: State, toll?: number): Q.Goal {
+  if (s.tour) return { title: 'Just visiting', text: 'Look around as long as you like. Nothing you do here counts, and your own game is waiting for you.', at: null, land: s.land ?? 0 };
   const q = s.quest, land = s.land ?? 0, full = Q.goal(q, land, toll), mode = guideOf(s); if (mode === 'guide' || q.won) return full;
   if (mode === 'mesron') return { title: 'Mesron’s words', text: `“${mesronSaid(s)}”${q.stage ? '' : ' On Landor, he can reach you only in the Hall of Visions at Redstone Castle.'}`, at: null, land };
   const k = (t: Topic) => knows(s, t), has = (i: number) => Q.holds(q, i), ask = (title: string, text: string): Q.Goal => ({ title, text: `${text} ${ASK}`, at: null, land }), go = (id: number, title: string, text: string): Q.Goal => ({ title, text, ...Q.spot(id) });

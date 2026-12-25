@@ -1,4 +1,4 @@
-"""Take the pictures of the cast into the game: painted portraits and pixel figures of named people.
+"""Take the pictures of the cast into the game: portraits and pixel figures of named people.
 
   python3 tools/cast.py /mnt/project-files/art-guide/returns/
 
@@ -12,11 +12,13 @@ from PIL import Image
 import sheets
 from intake import cut, shrink, settle, clear
 SIDE = 512
-# Painted portraits: one person to a panel, in reading order. `cols` x `rows` panels with flat magenta between them.
+# Portraits, painted or pixel art: one person to a panel, in reading order. `cols` x `rows` panels with flat magenta between them.
 PORTRAITS = {
  '15-mesron': (1, 1, ['mesron']),
  '17-portraits-main': (3, 2, ['morle', 'elfron', 'maps', 'kelfar', 'simon', 'mantor']),
  '19-portraits-others': (3, 2, ['holyone', 'priest', 'blindpriest', 'ghost', 'guard', 'mystic']),
+ '28-faces-main': (3, 2, ['mesron', 'morle', 'elfron', 'maps', 'kelfar', 'mantor']),
+ '29-faces-others': (3, 2, ['simon', 'holyone', 'priest', 'blindpriest', 'ghost', 'guard']),
  '20-portraits-keepers': (3, 2, ['keeper0', 'keeper1', 'keeper2', 'keeper3', 'keeper4', 'keeper5']),
 }
 # Pixel figures: (name, height beside the hero, who is 1). Two entries for one person are two poses.
@@ -59,6 +61,8 @@ def panels(im, cols, rows):
     for j in range(rows):
         for i in range(cols): out.append(im.crop(trim(xs[i], ys[j], xs[i + 1], ys[j + 1])))
     return out
+def backdrop(im):
+    a = np.asarray(im.convert('RGB').resize((192, 128), Image.NEAREST)).astype(int); return ((np.minimum(a[..., 0], a[..., 2]) - a[..., 1] > 90) & (np.abs(a[..., 0] - a[..., 2]) < 80)).mean()
 def square(p):
     w, h = p.size; s = min(w, h); return p.crop(((w - s) // 2, 0, (w - s) // 2 + s, s)).resize((SIDE, SIDE), Image.LANCZOS) # keep the top: hats matter more than chests
 def main(src):
@@ -66,6 +70,11 @@ def main(src):
     for name, (cols, rows, who) in PORTRAITS.items():
         im = load(src, name)
         if im is None: continue
+        if backdrop(im) > .3: # pixel art on magenta, like sheet 14: cut out, one scale for the whole sheet, no smoothing
+            sheets.SHEETS[name] = (cols, rows, who); got = cut(im, name); room = max(max(q.shape[:2]) for q in got.values())
+            for i, q in got.items():
+                q = Image.fromarray(q); q = q.resize((round(q.width * SIDE / room), round(q.height * SIDE / room)), Image.NEAREST); W = Image.new('RGBA', (SIDE, SIDE)); W.paste(q, ((SIDE - q.width) // 2, SIDE - q.height)); W.save(f'{art}cast/{who[i]}.webp', lossless=True, method=6); faces.append(who[i]); print('pixel portrait', who[i])
+            continue
         for k, p in zip(who, panels(im, cols, rows)): square(p).save(f'{art}cast/{k}.webp', quality=86, method=6); faces.append(k); print('portrait', k, p.size)
     for name, (cols, rows, who) in FIGURES.items():
         im = load(src, name)
@@ -87,5 +96,5 @@ def main(src):
         for i, f in enumerate(figs): c = f[at]; W.paste(Image.fromarray(c), (i % 16 * d + (d - c.shape[1]) // 2, i // 16 * d + d - c.shape[0]))
         a = np.asarray(W).copy(); a[a[..., 3] == 0] = 0; Image.fromarray(a).save(f'{art}cast{d}.png', optimize=True)
     open(root + '/src/castart.ts', 'w').write('// Written by tools/cast.py. Who has a painted portrait in web/art/cast/, and whose figure is in each square of web/art/cast48.png and cast96.png\n// (16 to a row), with how big the square is drawn beside the hero\'s.\n'
-        f'export const PAINTED: readonly string[] = {faces!r};\nexport const FIGURES: readonly (readonly [string, number])[] = [' + ', '.join(f"['{k}', {b}]" for k, b, *_ in figs) + '];\n'); print(len(faces), 'portraits,', len(figs), 'figures')
+        f'export const PAINTED: readonly string[] = {list(dict.fromkeys(faces))!r};\nexport const FIGURES: readonly (readonly [string, number])[] = [' + ', '.join(f"['{k}', {b}]" for k, b, *_ in figs) + '];\n'); print(len(faces), 'portraits,', len(figs), 'figures')
 if __name__ == '__main__': main(*sys.argv[1:2])

@@ -17,7 +17,8 @@ const LIST: [string, [string, () => void][]][] = [
   ['Places and things', [['Enter a town', play('arrive')], ['Castle gate', play('gate')], ['Door', play('door')], ['Tomb slab', play('slab')], ['Locked', play('locked')], ['Chest', play('chest')], ['Trap', play('trap')], ['Prize', play('prize')], ['Coin', play('coin')], ['Coins', play('coins')], ['Buy goods', play('equip')], ['Drink', play('drink')], ['Card', play('card')], ['Card turned over', play('card.flip')], ['Shuffle', play('card.shuffle')], ['Chip', play('chip')], ['Stake lost', play('chips.lost')], ['Payout', play('payout')], ['Big payout', play('payout.big')], ['Wheel ball', play('ball')], ['Ball settles', play('ball.rest')], ['Refused', play('deny')], ['Page turn', play('page')], ['Thunder', play('thunder')]]],
 ];
 const marked = new Set<string>(); let listOpen = false, marking = false;
-function tryOut(): HTMLElement {
+/** On the hidden page (src/menu.ts), beside the visits. */
+export function tryOut(): HTMLElement {
   const box = document.createElement('details'), top = document.createElement('summary'), mark = document.createElement('label'), tick = document.createElement('input'), told = document.createElement('p'); box.className = 'tryout'; box.open = listOpen; top.textContent = 'Try each sound'; box.addEventListener('toggle', () => { listOpen = box.open; });
   tick.type = 'checkbox'; tick.checked = marking; tick.addEventListener('change', () => { marking = tick.checked; }); mark.append(tick, ' Mark the ones I press as wrong'); told.setAttribute('aria-live', 'polite');
   const say = () => { told.textContent = marked.size ? 'Wrong so far: ' + [...marked].join(', ') + '.' : 'Turn on marking, then press a sound that is wrong. Its name is listed here for you to pass on.'; }; say(); box.append(top, mark, told);
@@ -27,7 +28,7 @@ function tryOut(): HTMLElement {
 /** Sound on or off, and a slider each for the music and everything else. */
 export function soundControls(): HTMLElement {
   const box = document.createElement('div'), b = document.createElement('button'); box.className = 'sound'; b.type = 'button'; b.className = 'btn'; b.dataset.k = 'mute';
-  const show = () => { b.textContent = sound.settings.on ? 'Turn sound off' : 'Turn sound on'; }; show(); b.addEventListener('click', () => { sound.set({ on: !sound.settings.on }); show(); }); box.append(slider('Music', 'music'), slider('Sounds', 'fx'), b, tryOut()); return box;
+  const show = () => { b.textContent = sound.settings.on ? 'Turn sound off' : 'Turn sound on'; }; show(); b.addEventListener('click', () => { sound.set({ on: !sound.settings.on }); show(); }); box.append(slider('Music', 'music'), slider('Sounds', 'fx'), b); return box;
 }
 const speaker = document.createElement('button'); speaker.type = 'button'; speaker.className = 'speaker btn';
 const say = () => { speaker.textContent = !sound.settings.on ? 'Sound is off' : sound.awake ? 'Sound is on' : '♪ Play the theme'; speaker.setAttribute('aria-pressed', String(sound.settings.on && sound.awake)); };

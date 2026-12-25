@@ -88,11 +88,11 @@ export class Prologue extends Finale {
         { pic: 3, on: () => c.cue('dawn'), lines: ['Blinded by sudden sunlight, you squint at an unfamiliar shore.', 'You feel strangely weaker, almost younger…'] },
         { pic: 3, big: true, label: 'Set out', lines: ['Landor'] },
       ];
-      let now = -1, since = 0, was = 0, seen = false, left = 0, awake = false; let ran = 0; const clock = () => ran, born = 0; // a clock that waits for a slow machine, so that nothing is missed on one
+      let hurry = -1, now = -1, since = 0, was = 0, seen = false, left = 0, awake = false; let ran = 0; const clock = () => ran, born = 0; // a clock that waits for a slow machine, so that nothing is missed on one
       const past = document.createElement('button'); past.type = 'button'; past.className = 'btn past'; past.textContent = 'Skip'; past.dataset.choice = '1'; /* Enter presses it, not the page */ past.onclick = (e) => { e.stopPropagation(); if (!awake) { awake = true; c.wake(); } this.say([], null); go(at.land); }; this.box.append(past);
       const go = (n: number) => {
         was = now < 0 ? 0 : beats[now].pic; const from = now; now = n; const day = since; since = clock(); if (n !== at.land || from !== at.sun) seen = false; else since = day; /* the same picture goes on */ const b = beats[n]; if (n === at.shed) awake = true; if (n >= at.land) { past.remove(); if (from < at.sun) c.cue('dawn'); } if (b.on) b.on();
-        if (!b.lines) { this.words.classList.remove('on'); this.skip = () => go(n + 1); }
+        if (!b.lines) { this.words.classList.remove('on'); this.skip = () => go(n + 1); } else this.skip = () => { hurry = n; }; // a press before the words are up brings them at once
       };
       const speak = (b: Beat, n: number) => { this.say(b.lines!, n === at.land ? () => { left = clock(); c.cue('ashore'); this.say([], null); } : () => { this.words.classList.remove('on'); go(n + 1); }, { who: b.who, big: b.big, label: b.label ?? 'Next' }); };
       const put = (to: 'A' | 'B', n: number, see: [number, number, number]) => { if (n === FALL) { u[`pic${to}`].value = fall.target.texture; u[`dim${to}`].value.set(u.res.value.x, u.res.value.y, 1, 0); u[`see${to}`].value.set(0.5, 0.5, 1); return; } const p = n ? hang(n) : null, frame = cut === 'wide' && TABLE.includes(n) ? (innerHeight < 480 ? FRAME.low : FRAME.usual) : null, img = p?.ok ? (p.t.image as HTMLImageElement) : null; u[`pic${to}`].value = img ? p!.t : blank; u[`dim${to}`].value.set(img?.width ?? 1, img?.height ?? 1, img ? 1 : 0, frame?.up ?? 0); u[`see${to}`].value.set(see[0], 1 - see[1], see[2] * (frame && img ? frame.size * Math.min(1, img.width / img.height / (innerWidth / innerHeight)) : 1)); };
@@ -138,7 +138,7 @@ export class Prologue extends Finale {
         const to = day ? c.spot() : null, put_ = (p: number, q: number) => p + (q - p) * (to ? move : 0), hero = { x: put_(mine.x, (to?.x ?? 0) * W), y: put_(mine.y, (1 - (to?.y ?? 0)) * H), h: put_(mine.h, (to?.h ?? 0) * H) }; if (day) u.cell.value = Math.max(1, (hero.h / 96) * r); u.stand.value.set(hero.x * r, hero.y * r, hero.h * r, 0); u.sunAt.value.set(hero.x / W, (hero.y + hero.h * 0.4) / H, Math.max(8, Math.round(H / 26)) * r); this.gl.domElement.style.opacity = calm && seen ? String(1 - open) : '1';
 
         // ---- the words
-        const wait = now === at.victory ? 1.3 : now === at.book ? 2.4 : now === at.sun ? (calm ? 0.6 : 1.9) : now === at.land ? (seen ? Math.max(0.2, ahead - since + (calm ? 0.5 : 2)) : 99) : now === at.sent ? 0.3 : 1.2; if (now >= 0 && b.lines && t > (calm && now < at.sun ? 0.3 : wait)) this.once(1, 0, 'page' + now, () => speak(b, now));
+        const wait = now === at.victory ? 1.3 : now === at.book ? 2.4 : now === at.sun ? (calm ? 0.6 : 1.9) : now === at.land ? (seen ? Math.max(0.2, ahead - since + (calm ? 0.5 : 2)) : 99) : now === at.sent ? 0.3 : 1.2, soon = hurry === now && now !== at.land ? 0.3 : 99; if (now >= 0 && b.lines && t > Math.min(soon, calm && now < at.sun ? 0.3 : wait)) this.once(1, 0, 'page' + now, () => speak(b, now));
         this.flash(now < 1 && !c.shown ? 1 - span(t, now < 0 ? 9e9 : 0, 1.1) : 0, '#02030a'); if (left && clock() - left > (calm ? 0.05 : 0.35)) this.close('walk');
       };
     });

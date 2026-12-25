@@ -1,4 +1,4 @@
-/* The title as a game box (src/box.ts). A file of its own, after style.css, while it is being tried out. */
+/* The title as a game box (src/box.ts). A file of its own, after style.css. */
 #cover.title { display: grid; grid-template: minmax(0, 1fr) / minmax(0, 1.2fr) minmax(280px, 1fr); align-items: center; background: none; isolation: isolate; }
 #cover.title::before, #cover.title::after { content: ''; position: absolute; inset: 0; z-index: -1; }
 #cover.title::before { background: radial-gradient(90% 90% at 40% 45%, #0b091900 30%, #0b0919b0); }
@@ -16,7 +16,6 @@
 #cover.title .sheet { position: relative; inset: auto; width: min(340px, 100%); padding: 24px 32px 24px 0; background: none; z-index: 2; }
 #cover.title .sheet:not(.name) { justify-items: stretch; } #cover.title .sheet:not(.name) .row { display: grid; grid-template-columns: minmax(0, 1fr); width: 100%; } #cover.title .sheet:not(.name) .btn { width: 100%; text-align: center; }
 #cover.title .sheet:not(.name) .lesser .btn { min-height: 46px; font-size: 19px; }
-#cover.title .behind { position: absolute; z-index: 3; left: max(12px, env(safe-area-inset-left)); top: max(12px, env(safe-area-inset-top)); min-height: 40px; padding: 4px 14px; font-size: 16px; opacity: .8; }
 @media (max-aspect-ratio: 9/10) {
   #cover.title { grid-template: minmax(0, 1fr) auto / minmax(0, 1fr); padding-top: calc(60px + env(safe-area-inset-top)); }
   #shelf .front { --h: min(94cqh, 76cqw / .7314); } #cover.title #shelf .turn { left: auto; right: 10px; bottom: 0; }
@@ -24,7 +23,7 @@
   #cover.title .sheet:not(.name) .lesser { grid-template-columns: none; grid-auto-flow: column; grid-auto-columns: 1fr; } #cover.title .sheet:not(.name) .lesser .btn { padding: 6px 4px; font-size: 17px; }
   #cover.title .speaker { top: max(12px, env(safe-area-inset-top)); bottom: auto; left: auto; right: max(12px, env(safe-area-inset-right)); transform: none; min-height: 40px; }
 }
-@media (max-height: 480px) and (min-aspect-ratio: 9/10) { #shelf .front { --h: min(88cqh, 74cqw / .7314); } #cover.title .sheet { padding: 44px 20px 10px 0; gap: 8px; align-self: end; } #cover.title .sheet { justify-items: center; } #cover.title .sheet.name { padding-top: 48px; } #cover.title .behind { left: auto; right: calc(150px + env(safe-area-inset-right)); } #cover.title .sheet:not(.name) .row { gap: 8px; } #cover.title .sheet:not(.name) .btn { min-height: 44px; } #cover.title .sheet:not(.name) .lesser { grid-template-columns: none; grid-auto-flow: column; grid-auto-columns: 1fr; } }
+@media (max-height: 480px) and (min-aspect-ratio: 9/10) { #shelf .front { --h: min(88cqh, 74cqw / .7314); } #cover.title .sheet { padding: 44px 20px 10px 0; gap: 8px; align-self: end; } #cover.title .sheet { justify-items: center; } #cover.title .sheet.name { padding-top: 48px; } #cover.title .sheet:not(.name) .row { gap: 8px; } #cover.title .sheet:not(.name) .btn { min-height: 44px; } #cover.title .sheet:not(.name) .lesser { grid-template-columns: none; grid-auto-flow: column; grid-auto-columns: 1fr; } }
 /* once the title is gone: the box on its way out, or the disk, the drive and the screen */
 #boot { position: fixed; inset: 0; z-index: 25; pointer-events: none; transition: opacity .4s; } #boot.dark { pointer-events: auto; } #boot.plain { background: radial-gradient(75% 85% at 38% 46%, #43387f, #1b1638 55%, #0b0919); } #boot.out { opacity: 0; pointer-events: none; }
 #boot .past { position: absolute; top: calc(14px + env(safe-area-inset-top)); right: calc(14px + env(safe-area-inset-right)); opacity: .8; min-height: 44px; }

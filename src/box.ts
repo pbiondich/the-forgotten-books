@@ -16,31 +16,28 @@ const SHOTS: [number, [number, number, number], [number, number, number], number
   [1.5, [-10, 13.5, 36], [-11.5, 7, 0], 15], [2.7, [-9, 14, 36], [-10.5, 9, 0], 15], [4.0, [9, 11, 28], [12.4, 3, 2], 13], [5.3, [10, 9, 24], [13, 2.6, 1], 11], [6.4, [0, 15, 38], [0, 6.2, 0], 20], [10.4, [0, 11, 32], [0, 7.6, -1], 16], [DIVE[1], [0, 7.9, 3], [0, 7.9, -3], 1],
 ];
 export interface Stage { calm: boolean; /** Whether the game's own country can stand behind the box. */ scene(): boolean; /** Whether it is ready to be seen. */ ready(): boolean; /** The sound card, if there is one and the sound is on. */ sound(n: Noise): void }
-type Behind = 'world' | 'plain';
 
 export class Box {
   /** On the title, or on its way off it. */ up = false;
-  /** What the title shows: the flat front, which the box takes the place of, and the button that turns it. */ readonly shelf: HTMLElement; readonly choice = document.createElement('button'); /** Where the box itself is drawn: the whole window, behind the buttons. */ readonly air = document.createElement('div');
+  /** What the title shows: the flat front, which the box takes the place of, and the button that turns it. */ readonly shelf: HTMLElement; /** Where the box itself is drawn: the whole window, behind the buttons. */ readonly air = document.createElement('div');
   private flat: HTMLElement; private gl: T.WebGLRenderer | null = null; private scene = new T.Scene(); private eye = new T.PerspectiveCamera(FOV, 1, 1, 400); private carton = new T.Group(); private flaps: T.Group[] = []; private disk!: T.Mesh; private bulk = new T.AmbientLight(0xffffff, 0); private key = new T.DirectionalLight(0xfff2dc, 0);
   private room: Desk | null = null; private t0 = 0; private last = 0; private run = 0; private lean = { x: 0, y: 0 }; private pose = { x: 0, y: 0 }; private turned = 0; private drag: { x: number; y: number; from: number; far: boolean } | null = null; private twist = 0; private broken = false;
-  private act: ((dt: number) => void) | null = null; private loaded: Promise<unknown> = Promise.resolve(); private gone: (() => void)[] = []; private behind: Behind = 'world'; private out = 1;
+  private act: ((dt: number) => void) | null = null; private loaded: Promise<unknown> = Promise.resolve(); private gone: (() => void)[] = [];
   constructor(private s: Stage, flat: HTMLElement) {
-    this.flat = flat; this.air.className = 'air'; this.shelf = flat.parentElement!; try { if (localStorage.getItem('landor-box-behind') === 'plain') this.behind = 'plain'; } catch { /* no memory */ }
+    this.flat = flat; this.air.className = 'air'; this.shelf = flat.parentElement!;
     const turn = document.createElement('button'); turn.type = 'button'; turn.className = 'btn turn'; turn.innerHTML = '<svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M20 12a8 8 0 1 1-2.500-5.800M20 3v5h-5"/></svg>'; turn.setAttribute('aria-label', 'Turn the box over'); turn.title = 'Turn the box over'; turn.onclick = () => this.flip(); this.shelf.append(turn);
-    this.choice.type = 'button'; this.choice.className = 'btn behind'; this.choice.onclick = () => { this.behind = this.behind === 'world' ? 'plain' : 'world'; try { localStorage.setItem('landor-box-behind', this.behind); } catch { /* no memory */ } this.told(); }; this.told();
     flat.addEventListener('pointerdown', (e) => { if (!this.gl) return; flat.setPointerCapture(e.pointerId); this.drag = { x: e.clientX, y: e.clientY, from: this.twist, far: false }; });
     flat.addEventListener('pointermove', (e) => { const d = this.drag; if (!d) return; if (Math.abs(e.clientX - d.x) > 6) d.far = true; this.twist = d.from + (e.clientX - d.x) * 0.011; });
     const drop = () => { const d = this.drag; if (!d) return; this.drag = null; if (!d.far) this.flip(); else { this.turned = Math.round(this.twist / Math.PI); } }; flat.addEventListener('pointerup', drop); flat.addEventListener('pointercancel', drop);
   }
-  private told() { this.choice.textContent = this.behind === 'world' ? 'Behind the box: the world' : 'Behind the box: plain'; }
   private flip() { this.turned = Math.round(this.twist / Math.PI) + 1; }
   /** Whether the title wants the world drawn behind it, now that this many pictures have gone by. Out of focus, every third is enough. */
-  wants(n: number) { return this.up && !this.act && this.behind === 'world' && this.s.scene() && n % 3 === 0; }
+  wants(n: number) { return this.up && !this.act && this.s.scene() && n % 3 === 0; }
 
   // ---- on the title -------------------------------------------------------------------------------------
   /** Put the box on the title. Called whenever the title is drawn. */
   show() {
-    if (this.up || this.broken) return; if (this.gl) { this.away(); document.getElementById('boot')?.remove(); } this.up = true; this.shelf.style.visibility = ''; this.out = 1; this.twist = this.turned = 0; this.t0 = 0; this.pose = { x: 0, y: 0 };
+    if (this.up || this.broken) return; if (this.gl) { this.away(); document.getElementById('boot')?.remove(); } this.up = true; this.shelf.style.visibility = ''; this.twist = this.turned = 0; this.t0 = 0; this.pose = { x: 0, y: 0 };
     try { this.make(); } catch (e) { console.warn('The box stays flat:', e); this.broken = true; this.gl = null; }
     this.last = performance.now(); if (!this.run) this.run = requestAnimationFrame(this.loop);
   }
@@ -69,7 +66,7 @@ export class Box {
   private spot = new T.Vector3(); private settled = false;
   private loop = (now: number) => {
     this.run = 0; if (!this.up && !this.act) return; this.run = requestAnimationFrame(this.loop); const dt = Math.min(0.1, (now - this.last) / 1000); this.last = now;
-    if (!this.act) { const w = this.behind === 'world' && this.s.scene(); if (document.body.dataset.box !== (w ? 'world' : 'plain')) document.body.dataset.box = w ? 'world' : 'plain'; const seen = String(w && this.s.ready()); if (document.body.dataset.boxSeen !== seen) document.body.dataset.boxSeen = seen; }
+    if (!this.act) { const w = this.s.scene(); if (document.body.dataset.box !== (w ? 'world' : 'plain')) document.body.dataset.box = w ? 'world' : 'plain'; const seen = String(w && this.s.ready()); if (document.body.dataset.boxSeen !== seen) document.body.dataset.boxSeen = seen; }
     if (!this.gl) return; if (this.act) this.act(dt); else if (this.t0) this.hang(now, dt); else return;
     this.gl?.render(this.scene, this.eye); // it may just have taken itself away
   };

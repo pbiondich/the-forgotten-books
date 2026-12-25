@@ -7,6 +7,7 @@ import { RANKS, SPELLS, count } from './rules.ts';
 import { TRADE } from './counter.ts';
 import type { State } from './game.ts';
 import { RUMOURS, guideOf, mesronSaid } from './rumours.ts';
+import { story } from './tale.ts';
 import { TOWNS, type Town } from './world.ts';
 import { VISITS, type Visit } from './visits.ts';
 
@@ -22,15 +23,18 @@ export interface Host {
   /** what the hero owns */ satchel(): Kid[]; /** what is known of this level of a dungeon */ floor(): Kid[];
   goal(): { title: string; text: string; at: { x: number; y: number } | null; land: number }; card(): { place: string; pic?: string }; load(s: State, k: Key): void; title(): void;
   /** see a place without playing up to it; the name of the one being seen; go back to one's own game */ visit(v: Visit): void; visiting(): string | null; home(): void;
-  look(): [string, Kid[]][]; sound(): HTMLElement; help(): Kid[]; pad(): string; teach(): void;
+  look(): [string, Kid[]][]; /** every sound, to try one by one */ sounds(): HTMLElement; sound(): HTMLElement; help(): Kid[]; pad(): string; teach(): void;
 }
 /** The four pages of a game going on, the same four as the buttons under the picture. The rest open from the last of them; on the title screen, where there is no game, they stand by themselves. */
-const PAGES: [Page, string, string][] = [['map', 'Map', 'map'], ['journal', 'Journal', 'quest'], ['satchel', 'Satchel', 'satchel'], ['menu', 'Menu', 'menu']], LESSER: typeof PAGES = [['saves', 'Saves', 'save'], ['visit', 'Visit', 'visit'], ['settings', 'Settings', 'settings'], ['help', 'How to play', 'help']];
+const PAGES: [Page, string, string][] = [['map', 'Map', 'map'], ['journal', 'Journal', 'quest'], ['satchel', 'Satchel', 'satchel'], ['menu', 'Menu', 'menu']], LESSER: typeof PAGES = [['saves', 'Saves', 'save'], ['settings', 'Settings', 'settings'], ['help', 'How to play', 'help']];
+/** The page no player is told of, for whoever works on the game: five presses on the heading "How to play" open it. */
+const HIDDEN: Page = 'visit';
 
 export class Menu {
-  readonly el: HTMLElement; page: Page = 'map'; open = false; /** the map has been looked at since this was last cleared */ mapped = false; private via = false; private atlas: Atlas; private side = false; private sure: { k: Key; what: 'load' | 'save' | 'drop' } | null = null; private said = ''; private back: HTMLElement | null = null; /** it was opened from a button with the keyboard */ private keys = false; private land = false;
+  readonly el: HTMLElement; page: Page = 'map'; open = false; /** the map has been looked at since this was last cleared */ mapped = false; private via = false; private atlas: Atlas; private side = false; private sure: { k: Key; what: 'load' | 'save' | 'drop' } | null = null; private said = ''; private back: HTMLElement | null = null; /** it was opened from a button with the keyboard */ private keys = false; private land = false; private knocks: number[] = [];
   constructor(private o: Host) {
     this.el = o.h('div', { id: 'menu', role: 'dialog', 'aria-modal': 'true', 'aria-label': 'Menu', hidden: true }); document.body.append(this.el); this.atlas = new Atlas(() => o.state(), () => o.route(), o.calm); this.atlas.onPick = () => this.card();
+    this.el.addEventListener('click', (e) => { if (this.page !== 'help' || (e.target as HTMLElement).tagName !== 'H2') return; const t = performance.now(); this.knocks = [...this.knocks.filter((k) => t - k < 4000), t]; if (this.knocks.length >= 5) { this.knocks = []; const from = this.via; this.show(HIDDEN); this.via = from; } });
     onSaves(() => { if (this.open && this.page === 'saves') this.draw(); }); onHands(() => { if (this.open && this.page === 'settings') this.draw(); });
   }
   show(p: Page, tab = false) { if (!this.open) { this.back = document.activeElement as HTMLElement | null; this.keys = !!this.back?.matches(':focus-visible') || !this.o.playing(); this.open = true; this.el.hidden = false; this.o.turned(true); } this.via = false; this.page = PAGES.some(([q]) => q === p) && !this.o.playing() ? 'saves' : p; if (this.page === 'map') this.mapped = true; this.sure = null; this.said = ''; this.land = false; this.atlas.showing = null; this.draw(); this.el.querySelector('.leaf')?.scrollTo(0, 0); const inside = !tab && this.o.playing() && this.tab() === 'menu' ? this.el.querySelector<HTMLElement>('.leaf .main, .leaf [aria-checked=true], .leaf .btn:not(.crumb)') ?? this.el.querySelector<HTMLElement>('.crumb') : null; (inside ?? this.el.querySelector<HTMLElement>('.leaves [aria-selected=true]'))?.focus({ preventScroll: true }); }
@@ -43,13 +47,13 @@ export class Menu {
   steer(dx: number, dy: number, zoom: number) { if (this.page !== 'map' || this.atlas.indoors) return false; if (dx || dy) this.atlas.push(dx, dy); if (zoom) this.atlas.zoom(Math.exp(zoom)); return true; }
   private pages() { return this.o.playing() ? PAGES : LESSER; }
   /** The page whose tab is lit. */
-  private tab(): Page { return this.o.playing() && LESSER.some(([p]) => p === this.page) ? 'menu' : this.page; }
+  private tab(): Page { return this.page === HIDDEN || LESSER.some(([p]) => p === this.page) ? (this.o.playing() ? 'menu' : this.page === HIDDEN ? 'help' : this.page) : this.page; }
   draw() {
     const { h, button } = this.o, key = (document.activeElement as HTMLElement | null)?.dataset?.k;
     const tab = ([p, name, pic]: (typeof PAGES)[number]) => { const b = h('button', { type: 'button', role: 'tab', 'aria-selected': String(p === this.tab()), 'data-k': 'page' + p, on: () => this.show(p, true) }, icon(pic) as unknown as Node, h('span', {}, name)); return b; };
     const x = button(icon('close') as unknown as Node, () => this.hide(), { k: 'shut', cls: 'shut' }); x.setAttribute('aria-label', 'Back to the game');
     const body = { map: () => this.map(), journal: () => this.journal(), satchel: () => h('div', { cls: 'leaf bag' }, this.said ? h('p', { cls: 'said', role: 'status' }, this.said) : null, ...this.o.satchel()), menu: () => this.pause(), saves: () => this.saves(), visit: () => this.visits(), settings: () => this.settings(), help: () => h('div', { cls: 'leaf prose' }, ...this.o.help()) }[this.page]();
-    if (this.o.playing() && LESSER.some(([p]) => p === this.page)) { const b = button(icon('back') as unknown as Node, () => { this.via = true; this.back1(); }, { k: 'tomenu', cls: 'quiet crumb' }); b.append(h('span', {}, 'Menu')); body.prepend(b); }
+    if (this.o.playing() && this.page !== 'menu' && this.tab() === 'menu') { const b = button(icon('back') as unknown as Node, () => { this.via = true; this.back1(); }, { k: 'tomenu', cls: 'quiet crumb' }); b.append(h('span', {}, 'Menu')); body.prepend(b); }
     const whole = [h('header', {}, h('div', { cls: 'leaves', role: 'tablist' }, ...this.pages().map(tab)), x), body]; if (this.page !== 'map' && this.el.dataset.page === this.page && this.el.childElementCount) patch(this.el, whole); else this.el.replaceChildren(...whole); this.el.dataset.page = this.page;
     if (this.page === 'map') this.atlas.open(); else this.atlas.shut(); if (key) (this.el.querySelector(`[data-k="${CSS.escape(key)}"]:not(:disabled)`) as HTMLElement | null)?.focus({ preventScroll: true });
   }
@@ -84,8 +88,8 @@ export class Menu {
     const { h, button } = this.o, s = this.o.state(), g = this.o.goal(), mode = guideOf(s), said = [...(s.heard ?? [])].reverse().filter((r) => RUMOURS[r.id]), q = s.quest;
     return h('div', { cls: 'leaf diary' }, h('section', {}, mode === 'mesron' ? null : h('h2', {}, g.title), mode === 'mesron' ? null : h('p', { cls: 'lead' }, g.text), g.at && mode !== 'mesron' ? h('div', { cls: 'row' }, button('Show it on the map', () => { this.show('map'); this.land = true; this.atlas.showing = g.land === s.land ? null : g.land; this.draw(); }, { k: 'onmap', cls: 'main' })) : null,
       q.won ? null : h('h2', {}, 'Mesron’s last words to you'), q.won ? null : h('blockquote', {}, mesronSaid(s)), ...(s.delve ? this.o.floor() : [])),
-      h('section', {}, h('h2', {}, 'What people have told you'), said.length ? h('ol', {}, ...said.map((r) => h('li', {}, h('p', {}, RUMOURS[r.id].text), h('p', { cls: 'fine' }, `${r.from}, day ${r.day}`)))) : h('p', {}, 'Nothing yet. Innkeepers, bartenders, barbers and mystics share rumours when you spend a little gold, and so do some strangers on the road.')),
-      h('section', { id: 'happened' }, h('h2', {}, 'Your story so far'), h('ol', { cls: 'tales' }, ...[...s.log].reverse().map((l) => h('li', { cls: l.tone }, l.t + (l.n > 1 ? ` (×${l.n})` : ''))))));
+      h('section', {}, h('h2', {}, 'What people have told you'), said.length ? h('ol', {}, ...said.map((r) => h('li', {}, h('p', {}, RUMOURS[r.id].text), h('p', { cls: 'fine' }, `${r.from}, day ${r.day}`)))) : h('p', {}, 'Nothing yet. Innkeepers, bartenders, barbers and mystics share rumours when you spend a little gold, and so do some strangers on the road. Nobody in Folman does; the nearest inn is in Ontaga, to the south.')),
+      h('section', { id: 'happened' }, h('h2', {}, 'Your story so far'), h('ol', { cls: 'tales deeds' }, ...story(s).map((m) => h('li', { cls: m.tone }, m.text, h('span', { cls: 'fine' }, m.day ? `Day ${m.day}` : 'Earlier')))), h('details', { id: 'lately' }, h('summary', {}, 'Recent messages'), h('ol', { cls: 'tales' }, ...[...s.log].reverse().map((l) => h('li', { cls: l.tone }, l.t + (l.n > 1 ? ` (×${l.n})` : '')))))));
   }
 
   // ---- the menu itself -----------------------------------------------------------------------------------
@@ -94,7 +98,7 @@ export class Menu {
     const line = (pic: string, label: string, note: string, on: () => void, k: string, cls = '') => { const b = button(icon(pic) as unknown as Node, on, { k, cls }); b.append(h('span', {}, label, note ? h('small', {}, note) : null)); return b; };
     return h('div', { cls: 'leaf pause' }, h('h2', {}, `${s.hero.name}, ${RANKS[s.hero.rank]}`), h('p', { cls: 'fine' }, `Day ${s.hero.day}, ${this.o.card().place}`), h('div', { cls: 'stack' },
       line('play', 'Back to the game', '', () => this.hide(), 'resume', 'main'), away ? line('visit', 'Back to my own game', `You are visiting ${away}`, () => { this.hide(); this.o.home(); }, 'p-home') : null,
-      line('save', 'Save or load', 'Auto-saves as you play', go('saves'), 'p-saves'), line('settings', 'Settings', 'Visuals, sound, speed, hints and text size', go('settings'), 'p-settings'), line('help', 'How to play', 'Keyboard, controller and touch controls', go('help'), 'p-help'), line('visit', 'Visit any place', 'Jump straight there without touching your main save', go('visit'), 'p-visit'),
+      line('save', 'Save or load', 'Auto-saves as you play', go('saves'), 'p-saves'), line('settings', 'Settings', 'Visuals, sound, speed, hints and text size', go('settings'), 'p-settings'), line('help', 'How to play', 'Keyboard, controller and touch controls', go('help'), 'p-help'),
       line('leave', 'Return to title screen', away ? 'Your own game is safe' : 'Your progress is saved', () => { this.hide(); this.o.title(); }, 'totitle')));
   }
   /** Something was done from a page that stays open: say what came of it. */
@@ -124,7 +128,7 @@ export class Menu {
   private visits() {
     const { h, button } = this.o, now = this.o.visiting();
     return h('div', { cls: 'leaf' }, h('h2', {}, 'Visit any place'), h('p', { cls: 'lead' }, 'Tour any location right away as a fully geared Knight with every key. Your real game is saved first and stays untouched; nothing you do on a visit carries over.'), now ? h('div', { cls: 'row' }, button('Back to my own game', () => { this.hide(); this.o.home(); }, { cls: 'main', k: 'endvisit' })) : null,
-      ...VISITS.flatMap(({ group, list }, i) => [h('h3', {}, group), h('div', { cls: 'row' }, ...list.map((v) => button(v.name, () => { this.hide(); this.o.visit(v); }, { k: `visit${i}${v.name}`, pressed: now === v.name })))]));
+      ...VISITS.flatMap(({ group, list }, i) => [h('h3', {}, group), h('div', { cls: 'row' }, ...list.map((v) => button(v.name, () => { this.hide(); this.o.visit(v); }, { k: `visit${i}${v.name}`, pressed: now === v.name })))]), h('h2', {}, 'Sounds'), h('div', { cls: 'sound' }, this.o.sounds()));
   }
 
   // ---- settings ----------------------------------------------------------------------------------------

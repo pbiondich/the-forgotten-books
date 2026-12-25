@@ -46,7 +46,7 @@ export const fortress: PlaceRules = {
   here(g): Here {
     const q = g.s.quest, f = flags(g), h = g.s.hero;
     if (within(g, KING)) {
-      if (Q.holds(q, Q.OPAL)) return { who: 'kelfar', title: 'King Kelfar', text: `"${tidy(W[8])}"`, choices: [...(Q.holds(q, Q.FLAME) ? [] : [{ label: 'The Eternal Flame', walk: [HEARTH[0] + 1, HEARTH[1]] as const, main: true }]), ...(q.clever ? [] : [{ label: 'The other hall', walk: [42, 36] as const }])], brave: true };
+      if (Q.holds(q, Q.OPAL)) return { who: 'kelfar', title: 'King Kelfar', text: `"${tidy(W[8])}"`, choices: [...(Q.holds(q, Q.FLAME) ? [] : [{ label: 'The Eternal Flame', walk: [HEARTH[0] + 1, HEARTH[1]] as const, main: true }]), ...(q.clever ? [] : [{ label: 'The other hall', walk: [42, 35] as const }])], brave: true };
       if (f.king === 2) return { who: 'kelfar', title: 'King Kelfar', text: `"${tidy(W[9])}" He will not look at you again today.`, choices: [], brave: true };
       return { who: 'kelfar', title: 'King Kelfar', text: '"An evil force is invading my realm. I need a hero. Is it you?"', brave: true, choices: [{ label: 'Yes, it is I', main: true, go: swear }, { label: 'No', go: (x) => { flags(x).king = 2; x.say(`"${tidy(W[9])}"`, 'bad'); } }] };
     }
@@ -56,6 +56,6 @@ export const fortress: PlaceRules = {
     const text = opal ? `The Opal Key opens every door here. ${fire ? 'You have the Eternal Flame.' : 'The Eternal Flame burns in its vault, in the middle of the north.'}`
       : !saph ? 'Three locks bar the way: sapphire, ruby and agate. One of the finest chests stands open to anyone, by the west wall.' : !ruby ? 'You have the Sapphire Key. It opens the three cells east of the middle. The other fine chest is in the southernmost.'
         : `You have the Ruby Key. It opens the vault of the Eternal Flame${fire ? ', which you have emptied' : ', in the middle of the north'}, and the outer door to the king. ${agate ? 'The Agate Key opens his inner door.' : 'His inner door wants an Agate Key, and that is not here.'}`;
-    return { title: 'A Great Fortress', text, brave: true, choices: [...(opal || ruby ? (fire ? [] : [{ label: 'The Eternal Flame', walk: [HEARTH[0] + 1, HEARTH[1]] as const, main: true }]) : [{ label: saph ? 'The southern cell' : 'The west wall', walk: (saph ? [39, 39] : [7, 22]) as readonly [number, number], main: true }]), ...(opal || (ruby && agate) ? [{ label: 'The king', walk: [16, 11] as const, main: fire && !opal }] : []), ...(opal || agate ? [{ label: 'The other hall', walk: [42, 36] as const }] : [])] };
+    return { title: 'A Great Fortress', text, brave: true, choices: [...(opal || ruby ? (fire ? [] : [{ label: 'The Eternal Flame', walk: [HEARTH[0] + 1, HEARTH[1]] as const, main: true }]) : [{ label: saph ? 'The southern cell' : 'The west wall', walk: (saph ? [39, 39] : [7, 22]) as readonly [number, number], main: true }]), ...(opal || (ruby && agate) ? [{ label: 'The king', walk: [16, 11] as const, main: fire && !opal }] : []), ...(opal || agate ? [{ label: 'The other hall', walk: [42, 35] as const }] : [])] };
   },
 };

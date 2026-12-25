@@ -291,7 +291,7 @@ export class Game {
     const lock = this.lockAt(x, y);
     if (lock >= 0) {
       const k = this.townDef!.doors![lock].key; if (!Q.fits(s.quest, k)) { this.say(`This door is locked. The lock is ${METAL[k]}.`, 'dim'); return 'turned'; }
-      s.town!.open = [...(s.town!.open ?? []), lock]; this.say(`Your ${Q.ITEMS[Q.holds(s.quest, k) ? k : Q.SILVER].name} unlocks the door.`, 'good'); this.events.push({ e: 'door' });
+      s.town!.open = [...(s.town!.open ?? []), lock]; this.say(`Your ${Q.ITEMS[Q.holds(s.quest, k) ? k : [Q.RUBY, Q.AGATE, Q.SAPPHIRE].includes(k) ? Q.OPAL : Q.SILVER].name} unlocks the door.`, 'good'); this.events.push({ e: 'door' });
     } else if (this.cell(x, y) < m.walk) return 'turned';
     const was = this.room; s.x = x; s.y = y; this.tire(rule?.pace ?? 1); if (!s.over) this.townTurn();
     if (!s.over && s.town && rule?.step?.(this)) return 'stopped';

@@ -1,0 +1,39 @@
+// What the hero carries, shown on him: his weapon is put into the hand of every walking picture. Fights hold it for themselves (spectacle.ts).
+import { ARMS, weaponSheet } from './spectacle.ts';
+
+type Spot = readonly [number, number];
+/** Where the weapon hand is on each picture of the hero (its number in the hero's row), in dots of a 96-dot square. Seen from the side it is the near hand. */
+const HAND: Record<number, Spot> = { 3: [43, 65], 0: [34, 65], 1: [40, 65], 2: [30, 65], 9: [30, 64], 8: [28, 66], 10: [28, 66], 11: [30, 64], 14: [66, 64], 13: [66, 66], 15: [66, 66], 16: [66, 64] };
+const LONG = new Set([3, 7, 9, 10]), BOW = 11, FOOT = 95; // staff, fauchard and spears stand on the ground like a walking stick
+/** How far a blade leans from upright, clockwise: forward from the side, outward from the front and the back. */
+const LEAN = (t: number) => (t < 4 ? 1.02 : t < 13 ? -0.36 : 0.36);
+const skin = (r: number, g: number, b: number) => r > 175 && r - b > 80 && g < r * 0.8 && g > r * 0.42;
+
+let arms: HTMLCanvasElement | null = null;
+const canvas = (w: number, h = w) => { const c = document.createElement('canvas'); c.width = w; c.height = h; return [c, c.getContext('2d', { willReadFrequently: true })!] as const; };
+/** One weapon in a square of `c` dots, held at `hand`. It is drawn four times too big and brought down to hard-edged dots, so that it matches the figure at any slant. */
+function held(weapon: number, hand: Spot, lean: number, c: number): HTMLCanvasElement {
+  const F = 4, k = (c * F) / 96, [big, g] = canvas(c * F), pole = LONG.has(weapon), size = Math.min(ARMS[weapon][1] * 96, pole ? 93 : weapon === BOW ? 60 : 66), wide = pole ? size * 0.66 : size; // all of it has to stay inside the square
+  g.imageSmoothingEnabled = false; g.scale(k, k);
+  if (pole) g.translate(hand[0], FOOT - size / 2); else { g.translate(...hand); if (weapon !== BOW) { g.rotate(lean); g.translate(0, -size * 0.36); } }
+  if (lean < 0) g.scale(-1, 1); // edges and bows point away from him
+  if (weapon === BOW) g.translate(-size * 0.16, 0);
+  g.drawImage((arms ??= weaponSheet()), weapon * 64, 0, 64, 64, -wide / 2, -size / 2, wide, size);
+  const [out, o] = canvas(c), from = g.getImageData(0, 0, c * F, c * F).data, to = o.createImageData(c, c), a = to.data;
+  for (let y = 0; y < c; y++) for (let x = 0; x < c; x++) {
+    let n = 0, r = 0, gr = 0, b = 0; for (let j = 0; j < F; j++) for (let i = 0; i < F; i++) { const p = ((y * F + j) * c * F + x * F + i) * 4; if (from[p + 3] > 127) { n++; r += from[p]; gr += from[p + 1]; b += from[p + 2]; } }
+    if (n * 2 >= F * F - 2) { const q = (y * c + x) * 4; a[q] = r / n; a[q + 1] = gr / n; a[q + 2] = b / n; a[q + 3] = 255; }
+  }
+  o.putImageData(to, 0, 0); return out;
+}
+/** The hero's row of pictures, `c` dots to a square, with the weapon in his hand. */
+export function carrying(row: CanvasImageSource & { width: number; height: number }, c: number, weapon: number): HTMLCanvasElement {
+  const [out, g] = canvas(row.width, row.height); g.drawImage(row, 0, 0); if (!ARMS[weapon]) return out;
+  for (const [key, hand] of Object.entries(HAND)) {
+    const t = +key, x = t * c, h = Math.ceil((7 * c) / 96), hx = Math.round((hand[0] * c) / 96) - h, hy = Math.round((hand[1] * c) / 96) - h, was = g.getImageData(x + hx, hy, h * 2, h * 2);
+    g.drawImage(held(weapon, hand, LEAN(t), c), x, 0);
+    const now = g.getImageData(x + hx, hy, h * 2, h * 2); for (let i = 0; i < was.data.length; i += 4) if (was.data[i + 3] && skin(was.data[i], was.data[i + 1], was.data[i + 2])) for (let j = 0; j < 4; j++) now.data[i + j] = was.data[i + j]; // his fingers close over the grip
+    g.putImageData(now, x + hx, hy);
+  }
+  return out;
+}

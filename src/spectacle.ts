@@ -43,7 +43,7 @@ const NATURE: Nature[] = [
 const GLOW: Record<NonNullable<Boss['glow']>, RGB> = { ember: [1.6, 0.5, 0.1], shadow: [0.75, 0.2, 1.6], frost: [0.35, 0.8, 1.8], venom: [0.4, 1.5, 0.2], gold: [1.7, 1.1, 0.3] };
 // weapons, in the order of WEAPONS in rules.ts: how each is used and how long it is beside the hero
 type Swing = 'slash' | 'smash' | 'thrust' | 'shot';
-const ARMS: readonly (readonly [Swing, number])[] = [['thrust', 0.42], ['smash', 0.6], ['slash', 0.55], ['smash', 0.95], ['smash', 0.6], ['thrust', 0.72], ['slash', 0.75], ['slash', 1.05], ['slash', 0.72], ['thrust', 1.1], ['thrust', 1.25], ['shot', 0.75], ['slash', 0.76], ['shot', 0.6]];
+export const ARMS: readonly (readonly [Swing, number])[] = [['thrust', 0.42], ['smash', 0.6], ['slash', 0.55], ['smash', 0.95], ['smash', 0.6], ['thrust', 0.72], ['slash', 0.75], ['slash', 1.05], ['slash', 0.72], ['thrust', 1.1], ['thrust', 1.25], ['shot', 0.75], ['slash', 0.76], ['shot', 0.6]];
 
 const TAU = Math.PI * 2, clamp = (v: number, a = 0, b = 1) => Math.max(a, Math.min(b, v)), ease = (q: number) => q * q * (3 - 2 * q), out = (q: number) => 1 - (1 - q) ** 3, arc = (q: number) => Math.sin(clamp(q) * Math.PI), wide = (k: number) => (Math.random() - 0.5) * 2 * k, any = <X>(a: readonly X[]) => a[(Math.random() * a.length) | 0];
 /** Up between a and b, held, and down between c and d. */

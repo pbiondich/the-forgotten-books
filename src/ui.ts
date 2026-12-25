@@ -9,7 +9,7 @@ import { Climate, Lamp, Motes, newSky, readStuff, silhouette, type Hour, type Li
 import { A, Painter, SPAN, model, triple } from './redraw.ts';
 import { World3D, roomed, type Figure3D, type Mood } from './world3d.ts';
 import { townLook, creatures, type Plan } from './town3d.ts'; import { STYLES, styleOf } from './townstyle.ts';
-import { Siege } from './siege.ts'; import { Voyage } from './voyage.ts'; import { Skirmish } from './skirmish.ts'; import { Brush, settledHere, type Foe, type Meet } from './brush.ts'; import { Spectacle, condense, weaponSheet, type Cue, type Layout, type Pace } from './spectacle.ts';
+import { Siege } from './siege.ts'; import { Voyage } from './voyage.ts'; import { Skirmish } from './skirmish.ts'; import { Brush, settledHere, type Foe, type Meet } from './brush.ts'; import { Spectacle, condense, weaponSheet, type Cue, type Layout, type Pace } from './spectacle.ts'; import { carrying, lookOf, wearing } from './outfit.ts'; import outfits48 from '../web/art/outfits48.png'; import outfits96 from '../web/art/outfits96.png';
 import isleArt from '../web/art/isle.png'; import townArt from '../web/art/town.png'; import heroArt from '../web/art/hero.png'; import new48 from '../web/art/new48.png'; import new96 from '../web/art/new96.png'; import { NEW_ART, BULK } from './newart.ts';
 import castleArt from '../web/art/castle.png'; import cast48 from '../web/art/cast48.png'; import cast96 from '../web/art/cast96.png'; import { figure, member, TOMB_KEYS, FAR_KEYS, portraitOf, type Beast, type Who } from './cast.ts';
 import { Game, DIRS, plural, type Fight, type Person, type State } from './game.ts';
@@ -31,7 +31,7 @@ import './press.ts';
 import { Menu, type Page as Leaf } from './menu.ts'; import { smallChart, type Place } from './atlas.ts'; import { Pad } from './pad.ts'; import { thumb } from './thumb.ts'; import { answer, resume, stopTeaching, teach, teaching, watch, type Coach } from './coach.ts';
 const calm = calmly(); // a change of mind in the settings is complete the next time the game is opened
 const image = (src: string) => { const i = new Image(); i.src = src; return i; };
-const art = { isle: image(isleArt), town: image(townArt), hero: image(heroArt), castle: image(castleArt), church: image(churchArt), tomb: image(tombArt), ruin: image(ruinArt), fortress: image(fortArt), conclave: image(ringArt) }, fresh = { 48: image(new48), 96: image(new96) }, players = { 48: image(cast48), 96: image(cast96) };
+const art = { isle: image(isleArt), town: image(townArt), hero: image(heroArt), castle: image(castleArt), church: image(churchArt), tomb: image(tombArt), ruin: image(ruinArt), fortress: image(fortArt), conclave: image(ringArt) }, fresh = { 48: image(new48), 96: image(new96) }, players = { 48: image(cast48), 96: image(cast96) }, outfits = { 48: image(outfits48), 96: image(outfits96) };
 
 import { patch, press as onPress } from './patch.ts';
 type Kid = Node | string | null | false | undefined;
@@ -626,7 +626,7 @@ function size() {
 const tile = (img: HTMLImageElement, t: number, x: number, y: number, s = px) => pen.drawImage(img, (t % 16) * 16, (t >> 4) * 16, 16, 16, Math.round(x), Math.round(y), s, s);
 function heroSprite(x: number, y: number, s: number, dir: number, walking: boolean, now: number, c = cellOf()) {
   const f = walking ? stepNo % 2 * 2 + (((now - stepAt) / (STEP / 2)) | 0) % 2 : 0, idx = dir === 2 ? 8 + (walking ? f % 5 : 1) : dir === 0 ? 13 + (walking ? f : 1) : walking ? f : 3;
-  pen.save(); pen.translate(Math.round(x) + (dir === 3 ? s : 0), Math.round(y)); if (dir === 3) pen.scale(-1, 1); pen.drawImage(sheet(art.hero, c), idx * c, 0, c, c, 0, 0, s, s); pen.restore();
+  pen.save(); pen.translate(Math.round(x) + (dir === 3 ? s : 0), Math.round(y)); if (dir === 3) pen.scale(-1, 1); pen.drawImage(armed(c), idx * c, 0, c, c, 0, 0, s, s); pen.restore();
 }
 /** Side-on, front and back frames in the original transport art. */
 const RIDE: Record<number, { side: number[]; down: number[]; up: number[]; flip: boolean }> = {
@@ -661,7 +661,7 @@ function render(now: number) {
   if (stage?.fight && !solid()) stage.end();
   if (fading && (stage?.fight ? stage.done : now - fading.t > 750 || !lit())) { fading = null; curtain = now; if (stage?.fight) { stage.end(); stage.brisk = false; } if (game.s.over === 'dead') covered = 'dead'; draw(); }
   const jolt = lit() && !calm && !stage?.fight ? now - (flash.hero ?? -999) : 999; view.style.transform = jolt < 170 ? `translate(${Math.round(Math.sin(jolt / 14) * 5 * (1 - jolt / 170))}px, ${Math.round(Math.cos(jolt / 11) * 3 * (1 - jolt / 170))}px)` : '';
-  const s = game.s; pen.imageSmoothingEnabled = false; pen.fillStyle = '#000'; pen.fillRect(0, 0, vw, vh); if (!art.isle.complete || !art.town.complete || !art.hero.complete || !art.castle.complete || !art.church.complete || !art.tomb.complete || !art.ruin.complete || !fresh[48].complete || !fresh[96].complete || !players[48].complete || !players[96].complete) return;
+  const s = game.s; pen.imageSmoothingEnabled = false; pen.fillStyle = '#000'; pen.fillRect(0, 0, vw, vh); if (!art.isle.complete || !art.town.complete || !art.hero.complete || !art.castle.complete || !art.church.complete || !art.tomb.complete || !art.ruin.complete || !fresh[48].complete || !fresh[96].complete || !players[48].complete || !players[96].complete || !outfits[48].complete || !outfits[96].complete) return;
   let k = calm ? 1 : Math.min(1, (now - stepAt) / STEP), hx = from.x + (s.x - from.x) * k, hy = from.y + (s.y - from.y) * k, moving = k < 1 || !!voyage; if (k >= 1) { from.x = s.x; from.y = s.y; }
   if (voyage) { const v = voyage, off = underway(now, v); hx = game.s.x + v.dx * off; hy = game.s.y + v.dy * off; } else if (s.sea && !s.town) { hx += DIRS[s.dir][0] * 30; hy += DIRS[s.dir][1] * 30; } cam.x = hx; cam.y = hy;
   if (brush && (brush.done(now) || (s.fight && s.fight !== brush.f) || s.town || s.delve)) brush = null; if (small()) brushed(s.fight!);
@@ -755,6 +755,11 @@ function renew(img: HTMLImageElement, c: 48 | 96): HTMLCanvasElement {
   if (img === art.town) { const at = (t: number) => [(t % wide) * c, ((t / wide) | 0) * c] as const, d = g.getImageData(...at(83), c, c), a = d.data; for (let i = 0; i < a.length; i += 4) if (a[i + 1] > a[i] * 1.12 && a[i + 1] > a[i + 2]) { const v = a[i + 1]; a[i] = v * 1.12; a[i + 1] = a[i + 2] * 0.5; a[i + 2] = a[i + 2] * 0.85 + v * 0.1; } g.putImageData(d, ...at(ELFRON)); }
   return out;
 }
+/** The hero in what he wears, and as he walks about with his weapon in his hand too. The 1988 pictures stay as they were. */
+const clad = (c = cellOf()) => { const k = lookOf(game.s.hero); return c > 16 ? once(`worn${k}-${c}`, () => wearing(sheet(art.hero, c) as HTMLCanvasElement, c, outfits[c as 48 | 96], k)) : sheet(art.hero, c); };
+const outfit = () => `${lookOf(game.s.hero)}-${game.s.hero.weapon}`;
+const armed = (c = cellOf()) => (c > 16 ? once(`armed${outfit()}-${c}`, () => carrying(clad(c) as HTMLCanvasElement, c, game.s.hero.weapon, lookOf(game.s.hero) >= 0)) : sheet(art.hero, c));
+const armedDark = () => once(`armeddark${outfit()}-${cellOf()}`, () => silhouette(armed()));
 const dark = (img: HTMLImageElement) => once('dark' + nameOf(img) + cellOf(), () => silhouette(sheet(img)));
 const white = (img: HTMLImageElement, n = cellOf()) => once('white' + nameOf(img) + n, () => { const c = silhouette(sheet(img, n)), g = c.getContext('2d')!; g.globalCompositeOperation = 'source-in'; g.fillStyle = '#fff6e0'; g.fillRect(0, 0, c.width, c.height); return c; });
 let stand: { big: number; hb: number; hx: number; hy: number; spot: (i: number) => readonly [number, number]; monster: number } | null = null;
@@ -799,7 +804,7 @@ function relight(now: number, zoom: number, moving: boolean) {
     for (const f of all.sort((a, b) => Number(!!b.flat) - Number(!!a.flat) || a.y - b.y)) {
       const [X, Y0] = at(f), n = wide(f), Y = Y0 - Math.round((f.high ?? 0) * Z), src = [(f.t % n) * D, ((f.t / n) | 0) * D, D, D] as const;
       if (f.cast) { const k = Math.round(D * f.cast.size), c = D as 48 | 96, t_ = f.cast.t; for (const [g, from] of [[l.pen, castSheet(c, !!f.hot)], [l.mark, castDark(c)]] as const) g.drawImage(from, (t_ % 16) * D, (t_ >> 4) * D, D, D, Math.round(X + D / 2 - k / 2), Y + D - k, k, k); continue; }
-      for (const [g, from] of [[l.pen, f.hot ? white(f.img) : sheet(f.img)], [l.mark, dark(f.img)]] as const) { g.save(); g.translate(X + (f.flip ? D : 0), Y); if (f.flip) g.scale(-1, 1); g.drawImage(from, ...src, 0, 0, D, D); g.restore(); }
+      for (const [g, from] of [[l.pen, f.hot ? white(f.img) : f.img === art.hero ? armed() : sheet(f.img)], [l.mark, f.img === art.hero && !f.hot ? armedDark() : dark(f.img)]] as const) { g.save(); g.translate(X + (f.flip ? D : 0), Y); if (f.flip) g.scale(-1, 1); g.drawImage(from, ...src, 0, 0, D, D); g.restore(); }
     }
     for (const b of bolts) { const q = Math.min(1, (now - b.t) / 220); if (b.spell >= 0) lights.push({ x: (b.x0 + (b.x1 - b.x0) * q) * 16 + 8, y: (b.y0 + (b.y1 - b.y0) * q) * 16 + 8, r: 90, c: b.spell ? FIRE : COOL, k: 2.6 }); }
   } else add(cx, cy, 120, WARM, 0.9);
@@ -848,9 +853,9 @@ function diorama(now: number, fight: boolean, moving: boolean, extra: Figure3D[]
   const s = game.s, w = land3d!, figures: Figure3D[] = [...extra], hot = calm || !brawl ? now - (flash.hero ?? -999) < 90 : brawl.hot('hero', now), isle = sheet(art.isle, fineOf()) as HTMLCanvasElement, walk = moving ? (stepNo % 2) * 2 + (((now - stepAt) / (STEP / 2)) | 0) % 2 : 0;
   if (!fight && !s.town) s.parked.forEach((p, i) => { if (p && (p.land ?? 0) === s.land) figures.push({ img: isle, t: RIDE[i].side[0], x: p.x + beside(p), y: p.y }); });
   if (!fight) {
-    if (aboard()) figures.push({ img: sheet(art.hero, fineOf()) as HTMLCanvasElement, t: s.dir === 2 ? 9 : s.dir === 0 ? 14 : 3, x: cam.x - DIRS[s.dir][0] * 0.35, y: cam.y - DIRS[s.dir][1] * 0.35, flip: s.dir === 3, size: 0.95, high: 0.34 + (calm ? 0 : Math.sin(now / 588) * 0.035) });
+    if (aboard()) figures.push({ img: armed(fineOf()) as HTMLCanvasElement, t: s.dir === 2 ? 9 : s.dir === 0 ? 14 : 3, x: cam.x - DIRS[s.dir][0] * 0.35, y: cam.y - DIRS[s.dir][1] * 0.35, flip: s.dir === 3, size: 0.95, high: 0.34 + (calm ? 0 : Math.sin(now / 588) * 0.035) });
     else if (s.riding) { const r = RIDE[s.riding], set = s.dir === 0 ? r.up : s.dir === 2 ? r.down : r.side; figures.push({ img: hot ? white(art.isle, fineOf()) : isle, t: set[moving || (s.riding < 3 && !calm) ? ((now / 180) | 0) % set.length : 0], x: cam.x, y: cam.y, flip: s.dir === 3, size: 1.3, high: s.riding === 1 ? 1.1 + (calm ? 0 : Math.sin(now / 400) * 0.1) : s.riding === 2 && !calm ? Math.sin(now / 520) * 0.03 - 0.04 : 0 }); }
-    else figures.push({ img: hot ? white(art.hero, fineOf()) : sheet(art.hero, fineOf()) as HTMLCanvasElement, t: s.dir === 2 ? 8 + (moving ? walk : 1) : s.dir === 0 ? 13 + (moving ? walk : 1) : moving ? walk : 3, x: cam.x, y: cam.y, flip: s.dir === 3, ...shoved('hero', cam.x, cam.y, now) });
+    else figures.push({ img: hot ? white(art.hero, fineOf()) : armed(fineOf()) as HTMLCanvasElement, t: s.dir === 2 ? 8 + (moving ? walk : 1) : s.dir === 0 ? 13 + (moving ? walk : 1) : moving ? walk : 3, x: cam.x, y: cam.y, flip: s.dir === 3, ...shoved('hero', cam.x, cam.y, now) });
   }
   const across = reach3d(), raise = fight ? 0 : clearOf(now); pen.imageSmoothingEnabled = true; lifted = fight ? 0 : raise * (1 - hear) + (hear && hear * hidden() - (hear * (vw < vh * 1.1 ? 0.07 : 0)));
   pen.drawImage(w.draw({ x: mx, y: my, w: vw, h: vh, across: fight ? across * 0.62 : roomed(s.town?.id) ? across * (0.92 + hear * 0.16) : across, lift: lifted, pitch: fight ? 0.42 : s.town ? (roomed(s.town.id) ? 0.96 : 0.84) : 0.68, halls: s.town && !fight ? halls() : null, town: s.town && !fight && townPlan() ? { plan: townPlan()!, art: () => ({ stuff: once('stufftown', () => readStuff(art.town, true)), big: once('flat', () => triple(art.town)) }) } : null, rooms: s.town && roomed(s.town.id) && !fight ? { id: s.town.id, cell: (x, z) => game.cell(x, z), folk: s.town.people, flags: s.town.flags ?? {}, sight: sightOf(game), veil: !Q.holds(s.quest, Q.AMULET), grid: game.townDef!.map, doors: game.townDef!.doors ?? [], open: s.town.open ?? [], chests: s.quest.chests, orb: !Q.holds(s.quest, Q.ORB), vision, mage: actor('mesron', 'arms') ?? { img: inRed(), t: 82 } } : null, clearing: fight ? 3.6 : 0, air: siege.sky(climate.now(calm), !!usurper(), now, calm), time: calm ? 40 : now / 1000, figures, vessel: !fight && aboard() ? { x: mx, y: my, dx: DIRS[s.dir][0], dy: DIRS[s.dir][1] } : null, hurry: now - curtain < 60 || !w.ready, moving, mood: mood ?? (fight ? undefined : arriving(now, mx, my, across)) }), 0, 0, vw, vh); pen.imageSmoothingEnabled = false;
@@ -870,7 +875,7 @@ const shares = new Map<string, number>();
 const EMBERS: Partial<Record<Beast, number>> = { mantray: 4, ghoul: 4, pincer: 4, jovine: 4, flicker: 4, gilgore: 4, mindscream: 5 };
 function layout(f: NonNullable<State['fight']>): Layout {
   const w = solid()!, wide = reach3d() * 0.62, n = f.foes.length, set = f.set ?? (game.s.delve ? 'dungeon' : game.s.town ? (inCastle() ? 'throne' : 'dungeon') : undefined), [sx, sy] = set ? [0, 0] : w.stage(game.s.x, game.s.y, wide, game.s.riding === 2);
-  const g = guise(f), foe = g ? Math.min(hero3d(wide) * g.high, wide * (n > 2 ? 0.25 : 0.32)) : foe3d(wide, n, f.monster); return { sx, sy, wide, set, guise: g, hero: hero3d(wide), foe, place: (i) => place3d(i, n, wide), floor: (x, z) => w.floor(x, z), aim: (x, y, z) => w.aim(x, y, z), heroSheet: sheet(art.hero, fineOf()), sheet: (k) => sheet(art[k], fineOf()), tall: vh / vw };
+  const g = guise(f), foe = g ? Math.min(hero3d(wide) * g.high, wide * (n > 2 ? 0.25 : 0.32)) : foe3d(wide, n, f.monster); return { sx, sy, wide, set, guise: g, hero: hero3d(wide), foe, place: (i) => place3d(i, n, wide), floor: (x, z) => w.floor(x, z), aim: (x, y, z) => w.aim(x, y, z), heroSheet: clad(fineOf()), sheet: (k) => sheet(art[k], fineOf()), tall: vh / vw };
 }
 let arms: HTMLCanvasElement | null = null;
 /** How much of the foot of the picture lies under the last message or the row of pages, in its own pixels. */
@@ -1090,10 +1095,10 @@ function opening() {
     if (was) { const near = (v.width * reach) / (before.width * reach3d()), tile = before.width / (reach * CLOSE.near); slide = { near, x: -(before.left + before.width / 2 - v.left - v.width / 2) / tile, z: -(before.top + before.height / 2 - v.top - v.height / 2) / tile / Math.sin(PITCH + CLOSE.pitch) }; }
     landfall = performance.now(); curtain = -1e9; newest = ''; draw(); view.focus({ preventScroll: true }); if (!prefs.taught) teach(coach, true);
   };
-  stop(); if (finale) return; try { finale = new Prologue({ name: game.s.hero.name, calm, cue: (c) => TOLL[c](), done: over, record: [], pics: { hero: cutout('mesron', 9, art.hero) }, wake: () => { waking = true; curtain = -1e9; document.body.dataset.opening = 'true'; size(); }, ready: () => waking && !unbuilt && (!solid() || land3d!.ready > 0.98), spot: () => (waking ? heroAt() : null) }); draw(); } catch { finale = null; over(); }
+  stop(); if (finale) return; try { finale = new Prologue({ name: game.s.hero.name, calm, cue: (c) => TOLL[c](), done: over, record: [], pics: { hero: cutout('mesron', 9, art.hero, '', true) }, wake: () => { waking = true; curtain = -1e9; document.body.dataset.opening = 'true'; size(); }, ready: () => waking && !unbuilt && (!solid() || land3d!.ready > 0.98), spot: () => (waking ? heroAt() : null) }); draw(); } catch { finale = null; over(); }
 }
 /** A character's figure cut out on its own, tinted if there is no picture of them yet. */
-function cutout(who: Who | null, tile: number, img = art.town, tint = '') { const c = document.createElement('canvas'); c.width = c.height = 96; const g = c.getContext('2d')!, f = who && figure(who); g.imageSmoothingEnabled = false; if (f && img !== art.hero) { g.drawImage(castSheet(96), (f.t % 16) * 96, (f.t >> 4) * 96, 96, 96, 0, 0, 96, 96); return c; } const s = sheet(img, 96), n = img.naturalWidth / 16; g.drawImage(s, (tile % n) * 96, ((tile / n) | 0) * 96, 96, 96, 0, 0, 96, 96); if (tint) { g.globalCompositeOperation = 'source-atop'; g.fillStyle = tint; g.fillRect(0, 0, 96, 96); } return c; }
+function cutout(who: Who | null, tile: number, img = art.town, tint = '', plain = false) { const c = document.createElement('canvas'); c.width = c.height = 96; const g = c.getContext('2d')!, f = who && figure(who); g.imageSmoothingEnabled = false; if (f && img !== art.hero) { g.drawImage(castSheet(96), (f.t % 16) * 96, (f.t >> 4) * 96, 96, 96, 0, 0, 96, 96); return c; } const s = img === art.hero && !plain ? clad(96) : sheet(img, 96), n = img.naturalWidth / 16; g.drawImage(s, (tile % n) * 96, ((tile / n) | 0) * 96, 96, 96, 0, 0, 96, 96); if (tint) { g.globalCompositeOperation = 'source-atop'; g.fillStyle = tint; g.fillRect(0, 0, 96, 96); } return c; }
 function ending() {
   stop(); held = -1; if (finale) return; menu.hide(); stopTeaching(); const s = game.s, q = s.quest;
   const over = (k: 'walk' | 'title') => { finale = null; if (k === 'title') { saved = visiting ? load() : structuredClone(s); visiting = null; started = false; covered = 'title'; } draw(); if (k === 'walk') $('view').focus(); };

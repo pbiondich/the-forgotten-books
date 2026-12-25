@@ -932,12 +932,12 @@ function tap(e: PointerEvent) {
 }
 const KEYS: Record<string, number> = { ArrowUp: 0, ArrowRight: 1, ArrowDown: 2, ArrowLeft: 3, w: 0, d: 1, s: 2, a: 3 };
 addEventListener('keydown', (e) => {
-  if (e.ctrlKey || e.metaKey || e.altKey || finale) return; if (menu.open) { if (e.key === 'Escape') { e.preventDefault(); menu.hide(); } return; } if (parlour.open) { if (e.key.startsWith('Arrow')) { pad.nudge(parlour.el, KEYS[e.key]); e.preventDefault(); } else if (parlour.key(e)) e.preventDefault(); return; } if (!started || ((e.target as HTMLElement).tagName === 'INPUT' && !(booth.open && ['Escape', 'ArrowUp', 'ArrowDown'].includes(e.key)))) return; const k = e.key.length === 1 ? e.key.toLowerCase() : e.key, s = game.s;
+  if (e.ctrlKey || e.metaKey || e.altKey || finale) return; if (menu.open) { const m = e.key.toLowerCase() === 'm'; if (e.key === 'Escape' || (m && menu.page === 'map')) { e.preventDefault(); if (!m || !e.repeat) menu.hide(); } else if (m && !e.repeat && started) { e.preventDefault(); menu.show('map'); } return; } if (parlour.open) { if (e.key.startsWith('Arrow')) { pad.nudge(parlour.el, KEYS[e.key]); e.preventDefault(); } else if (parlour.key(e)) e.preventDefault(); return; } if (!started || ((e.target as HTMLElement).tagName === 'INPUT' && !(booth.open && ['Escape', 'ArrowUp', 'ArrowDown'].includes(e.key)))) return; const k = e.key.length === 1 ? e.key.toLowerCase() : e.key, s = game.s;
   if (talk) { if (k === ' ' || k === 'Enter' || k === 'Escape') { e.preventDefault(); if (!e.repeat) hearOn(); } return; }
   if (covered) return;
   if (booth.open) { if (k === 'Escape') { e.preventDefault(); booth.hide(); } else if (k.startsWith('Arrow')) { e.preventDefault(); pad.nudge(booth.el, KEYS[k]); } return; }
   if (k === 'Escape') { e.preventDefault(); if (asking) { asking = null; draw(); } else if (tab !== 'map') { tab = 'map'; draw(); } else openMenu('settings'); return; }
-  if ((k === 'm' || k === 'v' || k === '?') && !fading) { e.preventDefault(); openMenu(k === 'm' ? 'map' : k === 'v' ? 'settings' : 'help'); return; }
+  if ((k === 'm' || k === 'v' || k === '?') && !fading) { e.preventDefault(); if (!e.repeat) openMenu(k === 'm' ? 'map' : k === 'v' ? 'settings' : 'help'); return; }
   if (k === 'n') { sound.set({ on: !sound.settings.on }); return; }
   if (fading) { stage?.hurry(); if (k === ' ') e.preventDefault(); if (stage?.fight) return; }
   const onButton = (document.activeElement as HTMLElement | null)?.tagName === 'BUTTON';

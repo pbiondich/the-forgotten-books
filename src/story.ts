@@ -31,9 +31,11 @@ export interface Quest {
   clock: number; // the attack on Seacrest: 0 not yet, 1 to 39 running, LOST or SAVED
   been: number[]; // places entered at least once
   coffins?: number; // opened in the dungeons
+  fort?: number[]; clever?: boolean; // chests opened in the Great Fortress, and Simon's lesson paid for
+  won?: boolean; // the Evil Book is destroyed
 }
 export const LOST = 40, SAVED = 255;
-export const newQuest = (): Quest => ({ stage: 0, has: [GOLD], wand: 0, chests: [], lessons: 0, maps: false, guardians: 0, bread: 0, amulet: 0, worthy: [], robbed: 0, clock: 0, been: [] });
+export const newQuest = (): Quest => ({ stage: 0, has: [GOLD, BOOK], wand: 0, chests: [], lessons: 0, maps: false, guardians: 0, bread: 0, amulet: 0, worthy: [], robbed: 0, clock: 0, been: [] });
 export const holds = (q: Quest, item: number) => q.has.includes(item);
 export const gives = (q: Quest, ...items: number[]) => { for (const i of items) if (!holds(q, i)) q.has.push(i); if (items.includes(WAND)) q.wand = 3; if (items.includes(AMULET)) q.amulet = 4; };
 export const loses = (q: Quest, ...items: number[]) => { q.has = q.has.filter((i) => !items.includes(i)); };
@@ -79,6 +81,7 @@ const TELL = 'Return to the Hall of Visions at Redstone Castle.', BACK = ' From 
 export function goal(q: Quest, land = 0): Goal {
   const to = (title: string, text: string, w: { at: { x: number; y: number } | null; land: number }): Goal => ({ title, text, ...w });
   const tell = (title: string) => to(title, TELL + (land ? BACK : ''), HOME);
+  if (q.won) return { title: 'Count of Questron, Baron of Landor', text: 'Mantor is gone, and both books with him. The land is at peace, and yours to wander for as long as you like.', at: null, land };
   if (q.stage === 0) return to('Speak with Mesron', 'The wizard waits in the Hall of Visions at Redstone Castle, in the far southwest of Landor. You carry the Gold Key to its door.', HOME);
   if (q.stage === 1) {
     if (holds(q, WAND)) return tell('Take the Wand to Mesron');

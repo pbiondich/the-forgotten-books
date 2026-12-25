@@ -8,12 +8,14 @@ import { look, sightOf } from './sight.ts';
 import { LAIRS, TOMB_CREATURES, WORDS } from './words.ts';
 import { DOOR_EW, DOOR_NS, RIVERCREST, RIVER_TOMB, TWILIGHT, TWILIGHT_TOMB, tileAt, type Zone } from './world.ts';
 import type { Game, Person } from './game.ts';
+import { fortress } from './fortress.ts';
+import { conclave } from './conclave.ts';
 
 /** Something in front of you that you could open or take. `ask` is put to the player first. */
 export interface Ahead { kind: string; x: number; y: number; label: string; ask?: { text: string; yes: string } }
 export interface Choice { label: string; go?: (g: Game) => void; walk?: readonly [number, number]; note?: string; off?: boolean; main?: boolean }
 /** What the side panel says where you stand. */
-export interface Here { who?: Who; title: string; text: string; choices: Choice[]; chart?: boolean }
+export interface Here { who?: Who; title: string; text: string; choices: Choice[]; chart?: boolean; brave?: boolean /* say it even while the guards are after you */ }
 export interface PlaceRules {
   gate?(g: Game): string | null; // why you may not come in, or null
   enter?(g: Game): void; // the visit has begun and the original's people are standing where its map puts them
@@ -27,6 +29,8 @@ export interface PlaceRules {
   ahead?(g: Game, x: number, y: number, t: number): Ahead | null;
   open?(g: Game, a: Ahead): void;
   here?(g: Game): Here | null;
+  struck?(g: Game, p: Person): boolean; // you have struck at someone; true if the blow comes to nothing, having said why
+  hush?(g: Game, spell: number): boolean; // true if a spell cannot work here, having said why
   pace?: number; // travel points to a step; 1 if left out
   guards?: { hp: (r: R.Rand) => number; extra: number };
   alarm?: string;
@@ -123,7 +127,7 @@ function spawn(g: Game, x: number, y: number, still: boolean): boolean {
   s.town!.people.push({ id, kind: 'beast', beast: k, tile: 48 + k, x, y, hp, max: hp, under: 0, still }); return true;
 }
 /** Steps to the hero for every square near enough to matter, going round corners but not through walls. */
-function scent(g: Game, far: number): Map<number, number> {
+export function scent(g: Game, far: number): Map<number, number> {
   const s = g.s, m = g.townDef!.map, d = new Map([[key(s.x, s.y), 0]]), queue: [number, number][] = [[s.x, s.y]];
   for (const [x, y] of queue) { const n = d.get(key(x, y))! + 1; if (n > far) break; for (const [i, j] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) { const a = x + i, b = y + j; if (d.has(key(a, b)) || g.cell(a, b) < m.walk) continue; d.set(key(a, b), n); queue.push([a, b]); } }
   return d;
@@ -245,4 +249,4 @@ const SOFT = 0.6;
 const WARDEN: Parameters<Game['challenge']> = [{ key: 'warden', name: 'The Warden', title: 'Coiled about the Wand', says: 'The lid lifts by itself. Something has been asleep on the Wand of Power for a very long time.', set: 'tomb', glow: 'venom', size: 1.8 }, 14, 1, 130];
 const GLOOM: Parameters<Game['challenge']> = [{ key: 'gloom', name: 'The Gloom', title: 'What put out the torches', says: 'The dark of the hall gathers itself together over the Black Key, and opens its eyes.', set: 'tomb', glow: 'shadow', size: 1.9, figure: ['isle', 57, 58] }, 38, 1, 420];
 
-export const RULES: Record<number, PlaceRules> = { 13: church(13), 14: church(14), 15: church(15), 25: church(25), [RIVER_TOMB]: tomb(RIVER_TOMB), [TWILIGHT_TOMB]: tomb(TWILIGHT_TOMB) };
+export const RULES: Record<number, PlaceRules> = { 13: church(13), 14: church(14), 15: church(15), 25: church(25), [RIVER_TOMB]: tomb(RIVER_TOMB), [TWILIGHT_TOMB]: tomb(TWILIGHT_TOMB), 28: fortress, 31: conclave };

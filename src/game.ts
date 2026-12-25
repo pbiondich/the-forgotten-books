@@ -34,6 +34,7 @@ export interface State {
   log: { t: string; tone: Tone; n: number }[]; seen: string; far: string; // the parts of each land you have seen
   charts: Record<string, string>; // and of each tomb
   deck: number[]; over: 'dead' | null; quest: Q.Quest;
+  brink?: string; // the hero and the quest as they were on coming into the Conclave, to go back to
   delve?: Delve | null; // inside one of the two dungeons (src/dungeon.ts)
 }
 /** Things that just happened, for the screen to animate. */
@@ -42,7 +43,7 @@ export type Event =
   | { e: 'hitPerson'; id: number; amount: number; x: number; y: number } | { e: 'bolt'; tx: number; ty: number; spell: number } | { e: 'spellFoe'; i: number; spell: number }
   | { e: 'aura'; spell: number } | { e: 'cross'; land: number } | { e: 'enter' } | { e: 'leave' } | { e: 'meet' } | { e: 'rank' }
   | { e: 'win'; gold: number } | { e: 'mend'; amount: number } | { e: 'fizzle' } | { e: 'backfire' }
-  | { e: 'finale' } | { e: 'delve'; what: Deed; id?: number; amount?: number; x?: number; y?: number; kind?: number }
+  | { e: 'finale' } | { e: 'zap' } | { e: 'delve'; what: Deed; id?: number; amount?: number; x?: number; y?: number; kind?: number }
   | { e: 'door' } | { e: 'chest' } | { e: 'prize' } | { e: 'scene'; who: Who | 'moral'; title: string; text: string };
 
 export const DIRS = [[0, -1], [1, 0], [0, 1], [-1, 0]] as const; // north east south west
@@ -51,7 +52,7 @@ const GUARD = 80, KEEPER = 81, MYSTIC = 82, FOLK = 83;
 export class Game {
   s: State; r: R.Rand; events: Event[] = [];
   constructor(r: R.Rand = R.systemRand, saved?: State) { this.r = r; const s = (this.s = saved ?? Game.fresh('Hero')); // an older save lacks whatever was added since
-    s.quest = { ...Q.newQuest(), ...s.quest }; s.land ??= 0; s.far ??= '0'.repeat(LANDS[1].grid.w * LANDS[1].grid.h); s.charts ??= {}; setLand(s.land); if (s.town && RULES[s.town.id]?.wake) RULES[s.town.id].wake!(this); }
+    s.quest = { ...Q.newQuest(), ...s.quest }; s.land ??= 0; s.far ??= '0'.repeat(LANDS[1].grid.w * LANDS[1].grid.h); s.charts ??= {}; setLand(s.land); if (!s.quest.won) Q.gives(s.quest, Q.BOOK); if (s.town && RULES[s.town.id]?.wake) RULES[s.town.id].wake!(this); }
 
   static fresh(name: string): State {
     const s: State = {
@@ -101,10 +102,17 @@ export class Game {
   resurrect() {
     const s = this.s, h = s.hero; if (s.over !== 'dead') return;
     const lost = h.gold; h.gold = 0; h.hp = 200; h.food = Math.max(h.food, 50);
-    Object.assign(s, { over: null, town: null, fight: null, delve: null, riding: 0, wanted: null, land: 0, x: LANDS[0].grid.x, y: LANDS[0].grid.y, dir: 2 }); setLand(0);
+    delete s.brink; Object.assign(s, { over: null, town: null, fight: null, delve: null, riding: 0, wanted: null, land: 0, x: LANDS[0].grid.x, y: LANDS[0].grid.y, dir: 2 }); setLand(0);
     this.say('Mesron resurrects you from the winds of time.', 'good');
     if (lost) this.say(`The ${lost} gold you carried is gone.`, 'bad');
     this.look();
+  }
+
+  /** INVENTED: whoever falls in the Conclave may choose to stand at its edge again, just as they were. */
+  get second() { return this.s.over === 'dead' && !!this.s.brink; }
+  retry() {
+    const s = this.s; if (!this.second) return; const was = JSON.parse(s.brink!) as { hero: R.Hero; quest: Q.Quest; back: { x: number; y: number } };
+    Object.assign(s, { over: null, town: null, fight: null, delve: null, hero: was.hero, quest: was.quest, x: was.back.x, y: was.back.y }); this.enterPlace(31);
   }
 
   // ---- walking ------------------------------------------------------------
@@ -134,7 +142,7 @@ export class Game {
     const def = this.townDef!, rule = this.rules; let t = tileAt(def.map, x, y); if (rule?.cell) t = rule.cell(this, x, y, t);
     if (def.doors && t < def.map.walk && t !== GUARD) {
       if (t === 89 && Q.holds(this.s.quest, Q.ORB)) return 88;
-      if (t >= 74 && t <= 77 && this.s.quest.chests.includes(y * 100 + x - (t & 1))) return 78 + (t & 1);
+      if (t >= 74 && t <= 77 && !rule && this.s.quest.chests.includes(y * 100 + x - (t & 1))) return 78 + (t & 1);
       if (t >= 51 && t <= 55 && this.lockAt(x, y) < 0) return def.floor;
     }
     return t >= GUARD && t <= FOLK || t === 91 ? this.floorUnder(def, x, y) : t;
@@ -350,7 +358,7 @@ export class Game {
   }
   wait() { const s = this.s; if (this.busy) return; if (s.delve) { delveTurn(this); return; } this.tire(s.town ? this.rules?.pace ?? 1 : 3); if (s.town && !s.over) this.townTurn(); }
   private greet(p: Person) {
-    if (p.cast && p.cast !== 'guard' && this.rules) this.say({ priest: 'The priest bows his head.', blindpriest: 'His eyes are white. He turns to the sound of you.', ghost: 'You can see the wall through him.' }[p.cast as string] ?? 'They wait for you to speak.', 'dim');
+    if (p.cast && p.cast !== 'guard' && this.rules) this.say({ priest: 'The priest bows his head.', blindpriest: 'His eyes are white. He turns to the sound of you.', ghost: 'You can see the wall through him.', fortguard: 'The guard of the fortress watches you pass.', simon: 'He grins at you, and then at the wall.' }[p.cast as string] ?? 'They wait for you to speak.', 'dim');
     else if (p.kind === 'guard') this.say('The guard watches you pass.', 'dim');
     else if (p.kind === 'folk') this.say(`"Good day to you, ${R.RANKS[this.s.hero.rank]}."`, 'dim');
     else if (this.s.town!.id === CASTLE) this.say(p.y === 33 ? 'You see a stout man with gold capped teeth.' : 'The keeper of the maps looks up from a chart.', 'dim');
@@ -379,7 +387,7 @@ export class Game {
   }
   townStrike(p: Person) {
     const s = this.s, h = s.hero, d = Math.abs(p.x - s.x) + Math.abs(p.y - s.y);
-    this.face(p); if (p.kind !== 'beast' && !s.town!.hostile) this.alarm(); if (p.cast === 'mantor') { this.banish(p); return; }
+    this.face(p); if (p.kind !== 'beast' && !s.town!.hostile) this.alarm(); if (this.rules?.struck?.(this, p)) { this.townTurn(); return; } if (p.cast === 'mantor') { this.banish(p); return; }
     const dmg = R.townAttack(this.r, h, d);
     if (d > 1) this.events.push({ e: 'bolt', tx: p.x, ty: p.y, spell: -1 });
     this.wound(p, dmg); if (!dmg) this.say(`You miss the ${label(p)}.`, 'dim');
@@ -503,11 +511,11 @@ export class Game {
       this.foesTurn(); return;
     }
     const t = s.town!;
-    const tomb = this.townDef!.kind === 'tomb'; if (spell === 2) { this.say('Sonic Whine does nothing here.', 'dim'); return; }
+    if (this.rules?.hush?.(this, spell)) return; const tomb = this.townDef!.kind === 'tomb'; if (spell === 2) { this.say('Sonic Whine does nothing here.', 'dim'); return; }
     if (spell === 3) { h.spells[3]--; t.frozen = tomb ? 7 + (this.r() & 7) : 3; this.events.push({ e: 'aura', spell }); this.say(tomb ? 'Everything in the dark stands frozen in time.' : 'The town stands frozen in time.', 'good'); return; }
     const aim = this.targets(6).sort((a, b) => Number(b.p.kind === 'guard') - Number(a.p.kind === 'guard') || a.d - b.d)[0];
     if (!aim) { this.say('No one is in line with your spell.', 'dim'); return; }
-    h.spells[spell]--; this.face(aim.p); if (aim.p.kind !== 'beast') this.alarm(); this.events.push({ e: 'bolt', tx: aim.p.x, ty: aim.p.y, spell }); if (aim.p.cast === 'mantor') { this.banish(aim.p); return; }
+    h.spells[spell]--; this.face(aim.p); if (aim.p.kind !== 'beast') this.alarm(); this.events.push({ e: 'bolt', tx: aim.p.x, ty: aim.p.y, spell }); if (this.rules?.struck?.(this, aim.p)) { this.townTurn(); return; } if (aim.p.cast === 'mantor') { this.banish(aim.p); return; }
     const d = R.boltDamage(this.r, h, spell as 0 | 1, aim.d); if (d) this.wound(aim.p, d); else this.say('The spell fizzles.', 'dim');
     this.townTurn();
   }
@@ -546,8 +554,8 @@ export class Game {
     if (this.r() & 1) { this.s.fight = null; this.say('The stranger shrugs and leaves.', 'dim'); } else { f.stranger = false; this.say('The stranger takes offence and attacks!', 'bad'); this.foesTurn(); }
   }
 }
-const METAL: Record<number, string> = { [Q.GOLD]: 'gold', [Q.IRON]: 'iron', [Q.BRASS]: 'brass', [Q.COPPER]: 'copper' };
-const label = (p: Person): string => (p.kind === 'beast' ? beastName(p) : p.kind === 'folk' ? 'townsperson' : p.kind === 'keeper' ? (p.tile === MYSTIC ? 'mystic' : 'merchant') : 'guard');
+const METAL: Record<number, string> = { [Q.GOLD]: 'gold', [Q.IRON]: 'iron', [Q.BRASS]: 'brass', [Q.COPPER]: 'copper', [Q.RUBY]: 'ruby', [Q.AGATE]: 'agate', [Q.SAPPHIRE]: 'sapphire' };
+const label = (p: Person): string => (p.kind === 'beast' ? beastName(p) : p.kind === 'folk' ? 'townsperson' : p.kind === 'keeper' ? (p.tile === MYSTIC ? 'mystic' : 'merchant') : p.cast === 'demon' ? 'demon' : p.cast === 'sorcerer' ? 'sorcerer' : p.cast === 'mantor' ? 'sorcerer' : 'guard');
 const upper = (t: string) => t[0].toUpperCase() + t.slice(1);
 /** "the Troll", or a boss by name. */
 export const foeName = (f: Fight) => (f.boss ? f.boss.name : `the ${f.alias ?? R.monsterName(f.monster)}`);

@@ -1,6 +1,7 @@
 // The original maps, decoded: Landor and the Realm of Sorcerers, their towns, and the halls and tombs between.
 import { DATA } from './data.ts';
 import { DATA2 } from './data2.ts';
+import { LAST } from './citadel-data.ts';
 import { terrainOf, TOWN, WATER } from './rules.ts';
 
 const unpack = (s: string) => Uint8Array.from(atob(s), (c) => c.charCodeAt(0));
@@ -32,6 +33,9 @@ for (const [id, t] of Object.entries(DATA2.tombs) as [string, any][]) {
   for (const [x, y, k] of t.things) cells[y * w + x] = k; const [sx, sy] = t.things.find((q: number[]) => q[2] === STAIR)!;
   TOWNS[+id] = { id: +id, land: +id === TWILIGHT_TOMB ? 1 : 0, kind: 'tomb', name: +id === TWILIGHT_TOMB ? 'Twilight Tomb' : 'Rivercrest Tomb', mod: 0, floor: 87, shops: [], map: { w, h, cells, out: 0, x: sx, y: sy, facing: 2, walk: 87 } };
 }
+/** King Kelfar's fortress and the sorcerers' Conclave. Their rules are in src/fortress.ts and src/conclave.ts, their rooms in src/citadel3d.ts. */
+export const FORTRESS = 28, CONCLAVE = 31;
+for (const [id, kind] of [[FORTRESS, 'fortress'], [CONCLAVE, 'conclave']] as const) { const c = LAST[kind]; TOWNS[id] = { id, land: 1, kind, name: c.name, mod: 0, floor: c.floor, shops: [], map: grid(c.map), ...(c.doors.length && { doors: c.doors.map(([x1, y1, x2, y2, key, up]) => ({ x1, y1, x2, y2, key, upright: !!up })) }) }; }
 /** What Mantor leaves behind: the same streets, with nobody in them. */
 export const RUINS = 100, SEACREST = 10, CRAMFORD = 12;
 for (const id of [SEACREST, CRAMFORD]) TOWNS[id + RUINS] = { ...TOWNS[id], id: id + RUINS, name: `The ruins of ${TOWNS[id].name}`, shops: [], ruined: true };

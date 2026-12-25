@@ -164,3 +164,29 @@ test('theft pays only once the merchant is dead, and then for the clumsy more of
   const sum = (agility: number) => Array.from({ length: 200 }, (_, k) => rob(agility, k + 1)).reduce((a, b) => a + b, 0) / 1200;
   const clumsy = sum(15), nimble = sum(60); console.log('theft works', clumsy.toFixed(2), 'of the time at agility 15,', nimble.toFixed(2), 'at 60'); assert.ok(clumsy > 0.36 && clumsy < 0.48); assert.ok(nimble > 0.13 && nimble < 0.27);
 });
+test('the Great Fortress: three locks in turn, the Flame, the king and Simon', async () => {
+  const g = new Game(lcg(21)), q = g.s.quest, h = g.s.hero; h.rank = 3; h.hp = 600; q.stage = 4; assert.equal(g.enterPlace(28), 'moved'); const calm = () => { g.s.town!.people = g.s.town!.people.filter((p) => p.kind !== 'guard'); g.s.town!.hostile = false; };
+  calm(); let r = reach(g); assert.ok(beside(r, 7, 21, 2), 'the first key'); assert.ok(!beside(r, 38, 38, 2) && !beside(r, 37, 12) && !r(16, 11) && !r(42, 36), 'everything else is locked');
+  const face = (x: number, y: number) => { g.s.x = x; g.s.y = y; g.s.dir = 0; }; face(7, 22); assert.equal(g.ahead?.kind, 'chest'); g.take(); assert.ok(Q.holds(q, Q.SAPPHIRE)); assert.equal(g.s.town!.hostile, true); assert.equal(g.ahead, null); calm();
+  g.s.x = 28; g.s.y = 46; walk(g, 39, 39); face(39, 39); g.take(); assert.ok(Q.holds(q, Q.RUBY)); calm(); g.s.x = 28; g.s.y = 46; g.s.town!.open = []; walk(g, 37, 13); assert.equal(g.ahead?.kind ?? (face(37, 13), g.ahead?.kind), 'flame'); g.take(); assert.ok(Q.holds(q, Q.FLAME));
+  assert.equal(walk(g, 16, 11), 'no way'); q.has.push(Q.AGATE); walk(g, 16, 11); assert.equal(g.here?.title, 'King Kelfar'); const gold = h.gold, st = h.stamina; g.here!.choices[0].go!(g); assert.ok(Q.holds(q, Q.OPAL) && !Q.holds(q, Q.RUBY) && !Q.holds(q, Q.AGATE)); assert.deepEqual([h.gold - gold, h.stamina - st], [5000, 5]);
+  walk(g, 42, 36); walk(g, 42, 35); assert.equal(g.here?.title, 'Simon the Stooge'); const i = h.intelligence; g.here!.choices[0].go!(g); assert.equal(h.intelligence, Math.min(80, i + 10)); assert.ok(!g.here!.choices.length); assert.notEqual(walk(g, 28, 48), 'no way');
+  let chests = 0; g.s.town!.people = []; g.s.town!.open = g.townDef!.doors!.map((_, i2) => i2); r = reach(g); const m = g.townDef!.map; for (let k = 0; k < m.cells.length; k++) if (m.cells[k] === 74 || m.cells[k] === 76) { chests++; assert.ok(beside(r, k % m.w, (k / m.w) | 0, 2), `chest ${k % m.w},${(k / m.w) | 0}`); } assert.equal(chests, 29);
+});
+/** A knight who heads for the circle, strikes what blocks the way, and heals with what they carry. */
+function crusade(seed: number, hp: number, armor: number, stat: number, bread: number) {
+  const g = new Game(lcg(seed)), q = g.s.quest, h = g.s.hero; Object.assign(h, { rank: 4, hp, armor, weapon: 12, strength: stat, agility: stat, stamina: stat, intelligence: stat, food: 900 }); q.stage = 7; q.has.push(Q.WAND, Q.BREAD); q.wand = 3; q.bread = bread; g.enterPlace(31); let steps = 0;
+  while (!g.s.over && !q.won && steps++ < 1500) {
+    if (h.hp < 160 && q.wand) { g.waveWand(); continue; } if (h.hp < 200 && q.bread) { g.use(Q.BREAD); continue; }
+    if (g.s.x >= 34 && g.s.x <= 41 && g.s.y >= 9 && g.s.y <= 17) { const read = g.here!.choices[0]; if (read.off) break; read.go!(g); continue; }
+    const near = g.s.town!.people.find((p) => p.cast !== 'mantor' && Math.abs(p.x - g.s.x) + Math.abs(p.y - g.s.y) === 1); if (near) { g.townStrike(near); continue; }
+    const m = g.townDef!.map, p = findPath(m.w, m.h, g.s.x, g.s.y, 35, 12, (x, y) => g.cell(x, y) >= m.walk, 40000)!, [x, y] = p[0]; g.step([[0, -1], [1, 0], [0, 1], [-1, 0]].findIndex(([a, b]) => a === x - g.s.x && b === y - g.s.y));
+  }
+  return { g, steps };
+}
+test('the Conclave: the road is long, Mantor cannot be beaten, and Destruct ends it', () => {
+  for (const [hp, armor, stat, bread] of [[600, 7, 50, 0], [900, 8, 55, 5], [1200, 9, 60, 10], [2000, 9, 60, 10]]) { const all = Array.from({ length: 40 }, (_, i) => crusade(i + 1, hp, armor, stat, bread)); console.log('Conclave with', hp, 'hit points, armour', armor, 'scores', stat, 'loaves', bread, ': won', all.filter((a) => a.g.s.quest.won).length, 'of 40, steps', Math.round(all.reduce((a, b) => a + b.steps, 0) / 40), 'left', Math.round(all.reduce((a, b) => a + b.g.s.hero.hp, 0) / 40)); }
+  const g = new Game(lcg(5)); g.s.hero.hp = 5000; g.s.hero.rank = 4; g.enterPlace(31); g.s.hero.spells[3] = 1; g.cast(3); assert.equal(g.s.hero.spells[3], 1); g.s.x = 42; g.s.y = 7; const m = g.s.town!.people.find((p) => p.cast === 'mantor')!; for (let i = 0; i < 20; i++) g.townStrike(m); assert.equal(m.hp, 999); assert.ok(g.events.some((e) => e.e === 'scene' && /weakling/.test(e.text)));
+  g.s.x = 20; g.s.y = 9; const read = () => g.here!.choices.find((c) => c.label === 'Read Destruct')?.go!(g); read(); assert.ok(!g.s.quest.won); g.s.hero.hp = 1; g.s.hero.agility = 1; for (let i = 0; i < 60 && !g.s.over; i++) g.wait(); assert.equal(g.s.over, 'dead'); assert.ok(g.second); g.retry(); assert.deepEqual([g.s.over, g.s.town!.id, g.s.hero.hp, g.s.x], [null, 31, 5000, 1]);
+  g.s.x = 36; g.s.y = 13; g.here!.choices[0].go!(g); assert.ok(g.s.quest.won && !g.s.town && g.s.land === 0); assert.deepEqual(g.events.map((e) => e.e), ['finale']); assert.ok(!Q.holds(g.s.quest, Q.BOOK)); assert.equal(g.goal.title, 'Count of Questron, Baron of Landor'); assert.equal(g.step(2), 'moved');
+});

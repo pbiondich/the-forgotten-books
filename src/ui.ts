@@ -65,7 +65,9 @@ function townPlan(): Plan | null {
   const d = game.townDef; if (!d || d.doors || !(d.id in STYLES)) return null; let p = plans.get(d.id); if (!p) plans.set(d.id, (p = { id: d.id, grid: d.map, shops: d.shops, look: townLook, style: styleOf(d.id) })); return p;
 }
 /** The solid world, when it is chosen, possible, and we are somewhere it knows. */
-const deep = () => (game.s.town && !inCastle() && !townPlan() ? null : solid());
+const deep = () => (game.s.town && !inCastle() && !townPlan() && !halls() ? null : solid());
+/** The fortress or the Conclave, as the solid world wants to hear of it. */
+function halls() { const d = game.townDef, t = game.s.town, q = game.s.quest; return d && t && (d.kind === 'fortress' || d.kind === 'conclave') ? { id: d.id, grid: d.map, doors: d.doors ?? [], open: t.open ?? [], chests: q.fort ?? [], prize: !Q.holds(q, Q.FLAME), stir: t.flags?.inside ? 1 : t.flags?.awake ? 0.7 : 0 } : null; }
 const solid = () => { if (climate.sky.look !== 'deep' || !lit()) return null; if (land3d === undefined) land3d = World3D.make(once('stuffisle', () => readStuff(art.isle, false))); return land3d && !land3d.lost ? land3d : null; };
 const keepSky = () => { try { localStorage.setItem(SAVE + '-sky', JSON.stringify(climate.sky)); } catch { /* convenience only */ } };
 let fading: { f: NonNullable<State['fight']>; t: number } | null = null, curtain = 0; const auras: { t: number; spell: number }[] = [];
@@ -110,6 +112,7 @@ function react(e: Game['events'][number]) {
   if (e.e === 'spellFoe') { bolts.push({ t: now, x0: -1, y0: 0, x1: e.i, y1: 0, spell: e.spell }); }
   if (lit()) dazzle(e, now);
   if (e.e === 'finale') ending();
+  if (e.e === 'zap') { zapped = performance.now(); sound.fx('missile.cast', { pitch: 0.55, gain: 0.9 }); }
   if (e.e === 'cross') { sound.sting('victory'); painter = null; }
   if (e.e === 'scene') { stop(); held = -1; talk = { who: e.who === 'moral' ? 'morle' : e.who, title: e.title, pages: pages(e.text), page: 0 }; }
 }
@@ -138,7 +141,7 @@ function draw() {
   document.body.dataset.panel = quiet && !peek ? 'quiet' : 'busy'; document.body.dataset.fight = String(!!s.fight || !!(fading && stage?.fight)); $('deeds').replaceChildren(...deeds());
   if (!stage?.fight || stale || !stage.busy) $('log').replaceChildren(...s.log.slice(-30).reverse().map((l, i) => h('p', { cls: `${l.tone} ${i > 4 ? 'old' : ''}` }, l.t + (l.n > 1 ? ` (×${l.n})` : ''))));
   const names = ['Open water', 'Field', 'Forest', 'Swamp', 'Mountains', 'Town'];
-  $('place').replaceChildren(s.fight ? '' : s.town ? game.townDef!.name : LANDS[s.land].name, h('small', {}, s.fight ? '' : s.town ? (s.town.hostile ? 'The guards are after you' : game.shop?.name ?? (game.room ? ROOM[game.room] : '')) : names[isleTerrain(s.x, s.y)] + (lit() ? `, ${climate.name}` : '') + (s.riding ? `, ${s.riding === 2 ? 'aboard the' : 'riding the'} ${R.TRANSPORTS[s.riding].toLowerCase()}` : '')));
+  $('place').replaceChildren(s.fight ? '' : s.town ? game.townDef!.name : LANDS[s.land].name, h('small', {}, s.fight ? '' : s.town ? (s.town.hostile ? (s.town.id === 31 ? 'Mantor knows you are here' : 'The guards are after you') : game.shop?.name ?? (game.room ? ROOM[game.room] : '')) : names[isleTerrain(s.x, s.y)] + (lit() ? `, ${climate.name}` : '') + (s.riding ? `, ${s.riding === 2 ? 'aboard the' : 'riding the'} ${R.TRANSPORTS[s.riding].toLowerCase()}` : '')));
   if (s.delve && !s.fight) { const [n, m] = den.place(); $('place').replaceChildren(n, h('small', {}, m)); }
   if (!s.fight && !s.over) { const p = button(game.goal.title, () => { peek = !peek; draw(); }, { k: 'peek', cls: 'pill' }); p.prepend(icon('quest')); $('place').append(p); }
   cover(); chart(); speech();
@@ -211,7 +214,7 @@ function lookParts(): [string, Kid[]][] {
 function herePanel(): Kid[] {
   const s = game.s, w = game.here, m = game.townDef!.map, c = h('canvas', { id: 'chart', cls: 'plan', width: m.w * 2, height: m.h * 2, role: 'img', 'aria-label': `Plan of the parts of ${game.townDef!.name} you have seen` });
   const pick = (q: Choice) => button(q.label, () => { if (q.walk) { tab = 'map'; walkTo(...q.walk); draw(); } else if (q.go) act(() => q.go!(game)); }, { note: q.note, off: q.off, cls: q.main ? 'main' : '' });
-  if (s.town!.hostile) return [h('h2', {}, 'The guards are after you'), h('p', {}, 'They give up once you are out of sight outside, though they will not forget you at once.'), h('div', { cls: 'row' }, button('Run for the door', walkOut, { cls: 'main' }))];
+  if (s.town!.hostile && !w?.brave) return [h('h2', {}, 'The guards are after you'), h('p', {}, 'They give up once you are out of sight outside, though they will not forget you at once.'), h('div', { cls: 'row' }, button('Run for the door', walkOut, { cls: 'main' }))];
   if (!w) return [h('h2', {}, game.townDef!.name), h('div', { cls: 'row' }, button('Leave', walkOut))];
   return [w.who ? face(w.who, w.text, w.title) : h('h2', {}, w.title), w.who ? null : h('p', {}, w.text), h('div', { cls: 'row' }, ...w.choices.map(pick), button('Leave', walkOut)), w.chart ? c : null];
 }
@@ -379,7 +382,7 @@ function cover() {
     c.replaceChildren(painting, titleSpeaker, naming ? h('form', { cls: 'sheet name' }, h('label', { for: 'heroname' }, 'What are you called?'), call, h('div', { cls: 'row' }, button('Begin', go, { cls: 'main' }), button('Back', () => { naming = false; draw(); })), saved ? h('p', { cls: 'fine' }, 'The game you were playing is kept under Saved games.') : null)
       : h('div', { cls: 'sheet' }, h('div', { cls: 'row' }, saved ? button('Continue', () => begin(saved), { cls: 'main', note: `${saved.hero.name}, day ${saved.hero.day}` }) : null, button('New game', () => { naming = true; draw(); }, { cls: saved ? '' : 'main' })), h('div', { cls: 'row lesser' }, button('Saved games', () => openMenu('saves')), button('Settings', () => openMenu('settings')))));
     c.querySelector('form')?.addEventListener('submit', (e) => { e.preventDefault(); go(); }); if (naming) { if (handsNow() === 'keys') { call.focus(); call.select(); return; } } }
-  if (covered === 'dead') c.replaceChildren(h('div', { cls: 'sheet' }, bust('mesron'), h('h2', {}, 'You have died'), h('p', {}, 'Mesron can call you back from the winds of time. The gold you carried will not come with you. Gold in the bank is safe.'), button('Return to Landor', () => { covered = null; act(() => game.resurrect()); snap(); $('view').focus(); }, { cls: 'main' })));
+  if (covered === 'dead') c.replaceChildren(h('div', { cls: 'sheet' }, bust('mesron'), h('h2', {}, 'You have died'), h('p', {}, 'Mesron can call you back from the winds of time. The gold you carried will not come with you. Gold in the bank is safe.'), game.second ? button('Try again from the edge of the Conclave', () => { covered = null; act(() => game.retry()); snap(); $('view').focus(); }, { cls: 'main' }) : null, button('Return to Landor', () => { covered = null; act(() => game.resurrect()); snap(); $('view').focus(); }, { cls: 'main' })));
   (c.querySelector('.btn.main') as HTMLElement | null)?.focus({ preventScroll: true });
 }
 
@@ -485,7 +488,7 @@ function tick(now: number) {
   if ((covered !== 'title' && !(covered === 'menu' && (!started || menu.page === 'map' || (warm & 7)))) || warm < 4) render(now); warm++; // behind the title a few pictures are enough to have everything ready
   requestAnimationFrame(tick);
 }
-let pending: (() => void) | null = null, warm = 0, listened = 0;
+let pending: (() => void) | null = null, warm = 0, listened = 0, zapped = -9999;
 
 // ---- drawing the world ------------------------------------------------------------------
 const view = $<HTMLCanvasElement>('view'), pen = view.getContext('2d')!; let px = 48, vw = 0, vh = 0, lift = 0;
@@ -674,7 +677,7 @@ function diorama(now: number, fight: boolean, moving: boolean, extra: Figure3D[]
     else figures.push({ img: hot ? white(art.hero, fineOf()) : sheet(art.hero, fineOf()) as HTMLCanvasElement, t: s.dir === 2 ? 8 + (moving ? walk : 1) : s.dir === 0 ? 13 + (moving ? walk : 1) : moving ? walk : 3, x: cam.x, y: cam.y, flip: s.dir === 3, ...shoved('hero', cam.x, cam.y, now) });
   }
   const across = reach3d(); pen.imageSmoothingEnabled = true;
-  pen.drawImage(w.draw({ x: mx, y: my, w: vw, h: vh, across: fight ? across * 0.62 : inCastle() ? across * (0.92 + hear * 0.16) : across, lift: hear && hear * hidden() - (hear * (vw < vh * 1.1 ? 0.07 : 0)), pitch: fight ? 0.42 : s.town ? (inCastle() ? 0.96 : 0.84) : 0.68, town: s.town && !fight && townPlan() ? { plan: townPlan()!, art: () => ({ stuff: once('stufftown', () => readStuff(art.town, true)), big: once('flat', () => triple(art.town)) }) } : null, rooms: s.town && inCastle() && !fight ? { grid: game.townDef!.map, doors: game.townDef!.doors!, open: s.town.open ?? [], chests: s.quest.chests, orb: !Q.holds(s.quest, Q.ORB), vision, mage: actor('mesron', 'arms') ?? { img: inRed(), t: 82 } } : null, clearing: fight ? 3.6 : 0, air: climate.now(calm), time: calm ? 40 : now / 1000, figures, hurry: now - curtain < 60 || !w.ready, moving, mood: mood ?? arriving(now) }), 0, 0, vw, vh); pen.imageSmoothingEnabled = false;
+  pen.drawImage(w.draw({ x: mx, y: my, w: vw, h: vh, across: fight ? across * 0.62 : inCastle() ? across * (0.92 + hear * 0.16) : across, lift: hear && hear * hidden() - (hear * (vw < vh * 1.1 ? 0.07 : 0)), pitch: fight ? 0.42 : s.town ? (inCastle() ? 0.96 : 0.84) : 0.68, halls: s.town && !fight ? halls() : null, town: s.town && !fight && townPlan() ? { plan: townPlan()!, art: () => ({ stuff: once('stufftown', () => readStuff(art.town, true)), big: once('flat', () => triple(art.town)) }) } : null, rooms: s.town && inCastle() && !fight ? { grid: game.townDef!.map, doors: game.townDef!.doors!, open: s.town.open ?? [], chests: s.quest.chests, orb: !Q.holds(s.quest, Q.ORB), vision, mage: actor('mesron', 'arms') ?? { img: inRed(), t: 82 } } : null, clearing: fight ? 3.6 : 0, air: climate.now(calm), time: calm ? 40 : now / 1000, figures, hurry: now - curtain < 60 || !w.ready, moving, mood: mood ?? arriving(now) }), 0, 0, vw, vh); pen.imageSmoothingEnabled = false;
 }
 const hero3d = (wide: number) => Math.min(wide * 0.21, (wide * vh) / vw * 0.25), foe3d = (wide: number, n: number, kind: number) => Math.min(hero3d(wide) * (BULK[kind] ?? 1), wide * (n > 2 ? 0.25 : 0.32));
 /** Where each foe stands, in tiles from the middle of the clearing: a front row of up to three, then a second behind. */
@@ -712,6 +715,14 @@ function actor(who: Who | Beast, pose = '', c = fineOf()) { const f = drawn() &&
 /** Until Mesron has a figure of his own: the old mage, his blue robe turned to Mesron's orange-red. */
 const inRed = () => { const c = fineOf(), src = sheet(art.town, c) as HTMLCanvasElement; return !drawn() ? src : once('inred' + c, () => { const o = document.createElement('canvas'); o.width = o.height = c * 16; const g = o.getContext('2d')!, x = 2 * c, y = 5 * c; g.drawImage(src, x, y, c, c, x, y, c, c); const d = g.getImageData(x, y, c, c), a = d.data; for (let i = 0; i < a.length; i += 4) if (a[i + 2] > a[i] * 1.15) { const v = Math.max(a[i + 1], a[i + 2]); a[i + 1] = v * 0.34; a[i + 2] = v * 0.12; a[i] = Math.min(255, v * 1.2); } g.putImageData(d, x, y); return o; }); };
 const castSheet = (c: 48 | 96, lit_ = false) => once(`cast${c}${lit_}`, () => { const o = document.createElement('canvas'); o.width = o.height = c * 16; const g = o.getContext('2d')!; g.drawImage(players[c], 0, 0); if (lit_) { g.globalCompositeOperation = 'source-in'; g.fillStyle = '#fff6e0'; g.fillRect(0, 0, o.width, o.height); } return o; });
+/** Somebody whose own figure has not been drawn yet, made up from another's: the usual figure, and one lit up for when they are hit. */
+function understudy(who: Who): { img: HTMLCanvasElement; t: number; size: number } | null {
+  const c = fineOf(), part = ({ sorcerer: ['mantor', 0.9, [0.35, 1.5, 1.15], 1.7], demon: ['hulk', 0.62, [1.5, 0.3, 0.26], 1.25], kelfar: ['elfron', 1.1, [1.25, 0.8, 0.5], 1.25], simon: [83, 1, [1.25, 0.9, 0.5], 1], fortguard: [80, 1, [0.78, 0.72, 1.5], 1], morle: [82, 1, [0.6, 0.8, 1.6], 1.1] } as Partial<Record<Who, [Who | Beast | number, number, [number, number, number], number]>>)[who]; if (!part) return null;
+  const [from, big, tint, lift_] = part, a = typeof from === 'number' ? null : actor(from), n = typeof from === 'number' ? from : a ? a.t : 80, src = a ? a.img : sheet(art.town, c);
+  return { size: (a?.size ?? 1.08) * big, t: 0, img: once(`under${who}${c}`, () => { const o = document.createElement('canvas'); o.width = c * 2; o.height = c; const g = o.getContext('2d', { willReadFrequently: true })!; for (const i of [0, 1]) g.drawImage(src, (n % 16) * c, (n >> 4) * c, c, c, i * c, 0, c, c); const d = g.getImageData(0, 0, c * 2, c), p = d.data; for (let i = 0; i < p.length; i += 4) { if (((i / 4) % (c * 2)) >= c) { p[i] = 255; p[i + 1] = 246; p[i + 2] = 224; continue; } const l = (p[i] * 0.3 + p[i + 1] * 0.59 + p[i + 2] * 0.11) * lift_; for (const k of [0, 1, 2]) p[i + k] = Math.min(255, (p[i + k] * 0.25 + l * 0.75) * tint[k]); } g.putImageData(d, 0, 0);
+    if (who === 'kelfar') { let y = 0, x = 0; for (; y < c && !x; y++) for (let i = 0, n = 0, sum = 0; i < c; i++) { if (p[(y * c * 2 + i) * 4 + 3] > 128) { n++; sum += i; } if (i === c - 1 && n) x = Math.round(sum / n); } const u = c / 48, w = 5 * u; g.fillStyle = '#e8b23a'; g.fillRect(x - w, y - 1 * u, w * 2, 2.5 * u); for (const k of [-1, -0.33, 0.33, 1]) g.fillRect(x + k * (w - u) - u * 0.7, y - 3.2 * u, u * 1.4, 2.5 * u); g.fillStyle = '#c8242e'; g.fillRect(x - u * 0.6, y - 0.4 * u, u * 1.2, u * 1.2); }
+    return o; }) };
+}
 /** Who a person on the map is, if they are somebody. */
 const whoIs = (p: Person): Who | null => p.cast ?? (!inCastle() ? null : p.kind === 'guard' ? 'guard' : p.tile === 82 ? (p.y === 33 ? 'elfron' : 'maps') : null);
 /** The sheet a person's figure is on: tomb creatures have only the original's. */
@@ -741,8 +752,10 @@ function indoors(now: number, hx: number, hy: number, moving: boolean) {
   for (const b of v.bodies) if (seen(b.x, b.y) && !shut(b.x, b.y)) all.push({ img, t: 91, shy, x: b.x, y: b.y, size: 0.9 });
   for (const p of v.people) {
     const w = (tween[p.id] ??= { x: p.x, y: p.y }); w.x += (p.x - w.x) * (calm ? 1 : 0.2); w.y += (p.y - w.y) * (calm ? 1 : 0.2); if (Math.abs(w.x - p.x) + Math.abs(w.y - p.y) < 0.02) { w.x = p.x; w.y = p.y; } if (!seen(w.x, w.y) || shut(w.x, w.y)) continue;
-    const hit = calm || !brawl ? now - (flash['p' + p.id] ?? -999) < 90 : brawl.hot(p.id, now), who = whoIs(p), a = who && actor(who), idle = shy && !v.hostile && p.kind !== 'guard' && !calm; all.push({ img: hit ? (a ? castSheet(fineOf() as 48 | 96, true) : white(art.town, fineOf())) : a ? a.img : shy ? dressed(p.kind, p.id) : img, t: a ? a.t : looks(p), size: a ? a.size : undefined, shy, flip: idle && Math.sin(now / 2900 + p.id * 1.7) > 0.55, x: w.x, y: w.y, high: v.hostile && p.kind === 'guard' && !calm ? Math.abs(Math.sin(now / 130 + p.id)) * 0.06 : 0, ...shoved(p.id, w.x, w.y, now) });
+    const hit = calm || !brawl ? now - (flash['p' + p.id] ?? -999) < 90 : brawl.hot(p.id, now), who = whoIs(p), b = who && !actor(who) ? understudy(who) : null, a = b ? { ...b, t: hit ? 1 : 0 } : who && actor(who), idle = shy && !v.hostile && p.kind !== 'guard' && !calm; all.push({ img: b ? b.img : hit ? (a ? castSheet(fineOf() as 48 | 96, true) : white(art.town, fineOf())) : a ? a.img : shy ? dressed(p.kind, p.id) : img, t: a ? a.t : looks(p), size: a ? a.size : undefined, shy, flip: idle && Math.sin(now / 2900 + p.id * 1.7) > 0.55, x: w.x, y: w.y, high: v.hostile && p.kind === 'guard' && !calm ? Math.abs(Math.sin(now / 130 + p.id)) * 0.06 : 0, ...shoved(p.id, w.x, w.y, now) });
   }
+  if (v.id === 28) { const k = actor('kelfar') ?? understudy('kelfar')!; if (seen(16.5, 9)) all.push({ img: k.img, t: k.t, size: k.size, x: 16.5, y: 8.45, high: 0.42 }); }
+  if (v.id === 31) { const k = actor('morle') ?? understudy('morle')!; if (seen(22.5, 26)) all.push({ img: k.img, t: k.t, size: k.size, x: 22.5, y: 25.4, flip: true }); }
   if (shy) for (const q of land3d?.town?.plan.id === v.id ? land3d!.town!.herd : []) if (seen(q.x, q.z)) all.push({ img: sheet(art.isle, fineOf()) as HTMLCanvasElement, t: RIDE[3 + q.k].side[!calm && Math.sin(now / 900 + q.r * 40) > 0.8 ? 1 : 0], x: q.x, y: q.z, size: 1.12, shy: true, flip: Math.sin((calm ? 0 : now / 5200) + q.r * 20) > 0 });
   if (shy) for (const c of land3d?.town?.critters(calm ? 40 : now / 1000, hx + 0.5, hy + 0.5) ?? []) all.push({ img: creatures(), t: c.kind, x: c.x, y: c.y, flip: c.flip, high: c.high, size: c.size, shy: true });
   const q = vision * vision * (3 - 2 * vision), pool = [40.5, 33.4]; // while Mesron speaks, look at him over the top of his words
@@ -751,6 +764,7 @@ function indoors(now: number, hx: number, hy: number, moving: boolean) {
   const aim = v.hostile && game.targets()[0]; if (aim) { pen.strokeStyle = '#edb84f'; pen.lineWidth = Math.max(2, px / 20); square(aim.p.x, aim.p.y, 0.04); }
   for (const p of v.people) if (p.hp < p.max && seen(p.x, p.y) && !shut(p.x, p.y)) { const q = tween[p.id] ?? p, [x, y] = at(q.x + 0.5, q.y + 0.6, 1.12); pen.fillStyle = '#000a'; pen.fillRect(x - unit * 0.4, y, unit * 0.8, unit * 0.09); pen.fillStyle = '#ff7a5c'; pen.fillRect(x - unit * 0.4, y, (unit * 0.8 * p.hp) / p.max, unit * 0.09); }
   for (let i = bolts.length - 1; i >= 0; i--) { const b = bolts[i], q = (now - b.t) / 220; if (q >= 1) { bolts.splice(i, 1); continue; } if (b.spell >= 0 && !calm) continue; const [x, y] = at(b.x0 + (b.x1 - b.x0) * q + 0.5, b.y0 + (b.y1 - b.y0) * q + 0.6, 0.5), up = b.x0 === b.x1; pen.drawImage(art.hero, (b.spell < 0 ? (up ? 27 : 28) : (b.spell ? 19 : 22) + (((now / 60) | 0) % 3)) * 16, 0, 16, 16, x - unit / 2, y - unit / 2, unit, unit); }
+  { const q = (now - zapped) / 420; if (q >= 0 && q < 1) { const g = pen.createRadialGradient(vw / 2, vh / 2, Math.min(vw, vh) * 0.18, vw / 2, vh / 2, Math.max(vw, vh) * 0.62); g.addColorStop(0, '#b03cff00'); g.addColorStop(1, `rgba(190,40,255,${0.55 * (1 - q)})`); pen.fillStyle = g; pen.fillRect(0, 0, vw, vh); if (!calm) { const [x, y] = at(hx + 0.5, hy + 0.6, 0.9); pen.strokeStyle = `rgba(236,190,255,${1 - q})`; pen.lineWidth = Math.max(2, px / 14); for (let k = 0; k < 3; k++) { pen.beginPath(); pen.moveTo(x + Math.sin(k * 2.1 + ((now / 70) | 0)) * unit * 3, 0); for (let n = 1; n <= 6; n++) pen.lineTo(x + Math.sin(k * 5 + n * 3.7 + ((now / 70) | 0) * 1.3) * unit * (1 - n / 6) * 1.1, (y * n) / 6); pen.stroke(); } } } }
   auras.length = 0; words(now, (f) => (f.who === 'hero' ? at(hx + 0.5, hy + 0.6, 1.25) : at((f.x ?? hx) + 0.5, (f.y ?? hy) + 0.5, 1.1)));
 }
 /** Which square a tap in the castle means: a person or a chest if one is under the finger, or else the floor. */

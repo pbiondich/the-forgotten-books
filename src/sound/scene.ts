@@ -16,7 +16,7 @@ function cueFor(g: Game, m: Moment): Cue | null {
   const s = g.s, f = fightOf(g, m); if (m.covered === 'title') return 'title'; if (m.covered === 'dead' || (s.over === 'dead' && !f)) return 'defeat'; if (m.ending) return 'ending';
   if (f && !f.stranger) return f.boss ? 'boss' : m.realm || (s.town && (s.hero.wins & 1)) ? 'battle2' : 'battle';
   if (s.delve) return m.talk?.who === 'mesron' ? 'vision' : 'dungeon'; if (m.talk) return m.talk.who === 'mesron' ? 'vision' : sound.playing ?? null;
-  if (s.town) { if (s.town.hostile) return 'chase'; const kind = g.shop?.type; if (kind === 10 || kind === 11 || kind === 7) return 'tavern'; return PLACE_CUE[s.town.id] ?? (RUINED.has(s.town.id) ? 'ruin' : 'town'); }
+  if (s.town) { if (s.town.hostile) return 'chase'; const kind = g.shop?.type; if (kind === 10 || kind === 11 || kind === 7) return 'tavern'; return PLACE_CUE[s.town.id] ?? (RUINED.has(s.town.id) ? 'ruin' : m.realm ? 'bazaar' : 'town'); }
   return s.riding === 1 || s.riding === 2 ? 'voyage' : m.realm ? 'realm' : 'landor';
 }
 let seenAt = '', land = { sea: 0, wood: 0, marsh: 0, rock: 0, shore: false };
@@ -56,7 +56,7 @@ export function setScene(g: Game, m: Moment) {
   const key = [s.delve?.id, s.delve?.level, settled, s.x, s.y, s.riding, s.town?.id, s.town?.hostile, g.shop?.type, !!f, f?.stranger, hard, m.covered, m.talk?.who, m.time, m.raining, m.realm, m.ending].join(); if (key === before) return; before = key;
   const cue = cueFor(g, m); sound.mood({ night: m.time === 'night' ? 1 : m.time === 'dusk' ? 0.5 : m.time === 'dawn' ? 0.4 : 0, heat: hard ? 1 : 0 });
   sound.room = s.delve ? 0.9 : !s.town ? 0.1 : ({ cathedral: 0.9, tomb: 1, dungeon: 0.9, castle: 0.6, fortress: 0.6, vision: 0.9 } as Partial<Record<Cue, number>>)[PLACE_CUE[s.town.id]] ?? 0.14; sound.music(cue); sound.air(airFor(g, m, cue));
-  if (!s.town) { sound.prepare('battle', 'victory'); for (const e of ENTRANCES) if (Math.abs(e.x - s.x) + Math.abs(e.y - s.y) < 6) sound.prepare(PLACE_CUE[e.id] ?? 'town'); } else if (s.town) sound.prepare('chase');
+  if (!s.town) { sound.prepare('battle', 'victory'); for (const e of ENTRANCES) if (Math.abs(e.x - s.x) + Math.abs(e.y - s.y) < 6) sound.prepare(PLACE_CUE[e.id] ?? (m.realm ? 'bazaar' : 'town')); } else if (s.town) sound.prepare('chase');
 }
 
 const HEAVY = new Set([1, 6, 7, 9, 10, 12]), BLUNT = new Set([1, 3, 4]), THRUST = new Set([0, 5, 9, 10]), BOWS = new Set([11, 13]);

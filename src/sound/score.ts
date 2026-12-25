@@ -132,6 +132,20 @@ const TAVERN = () => tune('tavern', 252, 6, { gain: 1.78, room: 0.4, rest: 3 }, 
   S('Em | D | Em | D | C | G | Am D | G', mel('lute', 0.76, 'E4:1 G4 B4 E5:2 B4:1 | A4:2 F#4:1 D4:3 | E4:1 G4 B4 G5:2 E5:1 | F#5:3 D5 | E5:1 C5 G4 E5:2 C5:1 | D5:1 B4 G4 D5:3 | C5:1 E5 C5 A4 F#4 A4 | G4:6', 0, 0), pad('cello', 0.34, 43, 55, 2), beat('tap', 0.42, 'x..o.o'), beat('frame', 0.34, 'x.....'), bass('pizz', 0.5, 36, 'R:3 5:3')),
 ]);
 
+// The Realm's towns: seven quick beats to the bar (two, two and three), and a sixth note that will not settle.
+const SOUK = 'A4:2 B4:1 C5:1 E5:3 | A5:2 G5 E5:3 | F#5:2 E5 D5:3 | E5:4 C5:3 | A5:2 G5 F5:3 | D5:2 E5 G5:3 | G#4:2 B4 D5:3 | A4:7', SOUK_CH = 'Am | Am | D | Am | F | G | E7 | Am';
+const SOUK2 = 'G5:2 E5 C5:3 | B4:2 D5 G5:3 | A5:1 B5 A5 G5 E5:3 | B4:4 E5:3 | C5:2 A4 F5:3 | E5:2 G5 C5:3 | D5:1 E5 F5 A5 F5:3 | E5:4 G#4:3', SOUK2_CH = 'C | G | Am | Em | F | C | Dm | E';
+const SOUK3 = 'A4:1 C5 E5 C5 B4 A4:2 | B4:1 D5 G5 D5 B4 G4:2 | A4:1 C5 F5 C5 A4 F4:2 | G4:1 B4 E5 B4 G4 E4:2 | A4:1 C5 E5 A5 G5 E5:2 | F#5:1 D5 A4 D5 E5 F#5:2 | A5:1 F5 C5 F5 E5 C5:2 | B4:4 G#4:3', SOUK3_CH = 'Am | G | F | Em | Am | D | F | E';
+const BAZAAR = () => { const pluck = arp('lute', 0.5, 45, 1, '0 3 2 4 1 3 2'), hands = [beat('frame', 0.44, 'X.o.x.o|X.o.xoo'), ...on('day', beat('tamb', 0.5, 'x.x.x..'), beat('tap', 0.55, '..o..oo'))], walk = bass('pizz', 0.55, 40, 'R:2 5:2 R:3'); return tune('bazaar', 268, 7, { gain: 1.8, room: 0.75, rest: 7 }, [
+  S('Am | Am | Am | Am', pluck, hands, bass('cello', 0.4, 40, 'R:7')),
+  S(SOUK_CH, mel('oboe', 0.6, SOUK, 0, 0), pluck, hands, walk),
+  S(SOUK_CH, mel('fiddle', 0.56, SOUK, 0, 0), mel('flute', 0.46, SOUK, 12, 0), pluck, pad('strings', 0.3, 50, 66, 3), hands, walk),
+  S(SOUK2_CH, mel('flute', 0.58, SOUK2, 0, 0), arp('celesta', 0.36, 64, 1, '0 2 1 3 2 4 3'), pad('hush', 0.34, 55, 72, 3), bass('cello', 0.42, 40, 'R:7'), beat('frame', 0.36, 'X...x..')),
+  S(SOUK3_CH, mel('lute', 0.74, SOUK3, 0, 0), arp('harp', 0.36, 57, 1, '0 . 2 . 3 . 1'), hands, walk),
+  S(SOUK2_CH, mel('fiddle', 0.56, SOUK2, 0, 0), mel('cello', 0.4, 'E4:4 G4:3 | D4:4 B3:3 | C4:4 A3:3 | G3:4 B3:3 | A3:4 C4:3 | G3:4 E4:3 | F4:4 D4:3 | E4:4 B3:3', 0, 0), pluck, hands, walk),
+  S(SOUK_CH, mel('oboe', 0.56, SOUK, 0, 0), mel('fiddle', 0.56, SOUK, 0, 0), mel('flute', 0.48, SOUK, 12, 0), pluck, pad('strings', 0.36, 50, 67, 4), arp('celesta', 0.3, 69, 1, '0 . 2 . 1 . 3'), hands, walk),
+]); };
+
 const RUIN = () => tune('ruin', 66, 3, { gain: 1.33, room: 1.2, rest: 9 }, [
   S('Dm | Dm | Bb | A', arp('lute', 0.46, 50, 0.5, '0 1 2 3 2 1'), bass('deep', 0.56, 38, 'R:3'), hit('bell', 0.26, 0, 0, 62)),
   S('Dm | Gm | Dm/F | A | Dm | Gm | Dm A | Dm', mel('flute', 0.52, 'D5:1 E5:.5 F5:1 A5:.5 | Bb5:1 A5:.5 G5:1.5 | F5:1 E5:.5 D5:1 F5:.5 | E5:1.5 C#5 | D5:1 E5:.5 F5:1 A5:.5 | Bb5:.5 C6 D6 Bb5:1.5 | A5:1 F5:.5 E5:1 C#5:.5 | D5:3'), arp('lute', 0.44, 50, 0.5, '0 1 2 3 2 1'), pad('strings', 0.32, 50, 65, 3), bass('deep', 0.5, 38, 'R:3')),
@@ -238,7 +252,7 @@ const ENDING = () => { const grand = (v: number) => S(DAWN_CH, mel('trumpet', v,
   S('E | A/E | C | D | E | E | A/E | E', mel('trumpet', 0.72, 'B4:1.5 C#5:.5 E5:2 | E5:1.5 C#5:.5 A5:2 | G5:2 C6 | A5:2 F#5 | G#5:4 | r:4 | r:4 | r:4'), mel('horn', 0.64, 'E4:4 | A4:2 C#5 | E4:2 G4 | F#4:2 A4 | B4:4 | E4:1.5 F#4:.5 G#4:1 B4 | E5:4 | r:4'), pad('choir', 0.68, 59, 80, 4), pad('strings', 0.52, 52, 76, 4), pad('trombone', 0.5, 45, 62, 3), bass('basses', 0.7, 36, 'R:4'), arp('harp', 0.46, 52, 0.25, '0 1 2 3 4 5 6 7 8 7 6 5 4 3 2 1'), kettle(0.7, 'X...x...|X...x...|X...x...|X...x.xx|X.......|........|X.......|........'), hit('crash', 0.8, 0), hit('crash', 0.7, 2), hit('crash', 0.95, 4), hit('bell', 0.5, 0, 0, 64), hit('bell', 0.5, 4, 0, 64), hit('bell', 0.4, 6, 0, 64), hit('gong', 0.5, 4)),
 ]); };
 
-const ALL = { title: TITLE, landor: LANDOR, realm: REALM, voyage: VOYAGE, town: TOWNS, tavern: TAVERN, ruin: RUIN, castle: CASTLE, cathedral: CATHEDRAL, tomb: TOMB, dungeon: DUNGEON, fortress: FORTRESS, battle: BATTLE, battle2: BATTLE2, chase: CHASE, boss: BOSS, vision: VISION, defeat: DEFEAT, ending: ENDING, victory: VICTORY, promotion: PROMOTION };
+const ALL = { title: TITLE, landor: LANDOR, realm: REALM, voyage: VOYAGE, town: TOWNS, bazaar: BAZAAR, tavern: TAVERN, ruin: RUIN, castle: CASTLE, cathedral: CATHEDRAL, tomb: TOMB, dungeon: DUNGEON, fortress: FORTRESS, battle: BATTLE, battle2: BATTLE2, chase: CHASE, boss: BOSS, vision: VISION, defeat: DEFEAT, ending: ENDING, victory: VICTORY, promotion: PROMOTION };
 export type Cue = keyof typeof ALL;
 export const CUES = Object.keys(ALL) as Cue[];
 const written = new Map<Cue, Tune>();

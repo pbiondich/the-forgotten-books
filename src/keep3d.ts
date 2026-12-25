@@ -5,11 +5,22 @@ import * as T from 'three';
 import { clamp, hash, noise } from './redraw.ts';
 import { NOISE, brick, finish, loop, step, swatch, type V } from './mason.ts';
 import { inside, tileAt, type Door, type Grid } from './world.ts';
+import type { Sight } from './sight.ts';
 
 /** What can change inside: doors opened, chests emptied, the Orb, and how far Mesron has appeared. */
-export interface Rooms { grid: Grid; doors: Door[]; open: readonly number[]; chests: readonly number[]; orb: boolean; vision: number; mage: { img: HTMLCanvasElement; t: number } }
+export interface Rooms {
+  /** Which place this is: its number in TOWNS. */ id: number; grid: Grid; doors: Door[]; open: readonly number[]; chests: readonly number[]; orb: boolean; vision: number; mage: { img: HTMLCanvasElement; t: number };
+  /** What a square shows now, after doors, chests and the like have been dealt with. */ cell: (x: number, z: number) => number;
+  /** Everyone about, for doors that open by themselves. */ folk: readonly { x: number; y: number }[]; /** What has happened on this visit. */ flags: Record<string, number>;
+  /** What is lit and what is remembered, where a place is dark. */ sight: Sight | null; /** The force in the cathedrals still bars the way. */ veil: boolean;
+}
+/** How an interior is lit from above, by the lamp the hero carries, and in the distance. Colours run from 0 to 1 and may go over. */
+export interface IndoorAir { sun: V; sunlight: number; from: V; sky: V; ground: V; skylight: number; lamp: V; lamplight: number; reach: number; high: number; haze: V; night: number; soft: number; back: V; /** A light that always stands at `pool`: its colour and strength. */ pool?: [V, number] }
+export const CASTLE_AIR: IndoorAir = { sun: [0.78, 0.8, 1], sunlight: 1.2, from: [-0.52, 0.8, 0.36], sky: [0.62, 0.66, 0.95], ground: [0.5, 0.36, 0.3], skylight: 1.08, lamp: [1, 0.352, 0.08], lamplight: 2.4, reach: 6.5, high: 1.7, haze: [0.05, 0.045, 0.09], night: 0.35, soft: 170, back: [0.01, 0.02, 0.02] };
+/** What the world asks of the inside of any place. `update` returns true while something that casts a shadow is moving. */
+export interface Inside { readonly group: T.Group; /** Where to look while somebody speaks from a vision. */ readonly pool: T.Vector2; changed: boolean; readonly air?: IndoorAir; update(rooms: Rooms, x: number, z: number, time: number, at: number, first: boolean): boolean; /** Told how the day stands outside. */ weather?(night: number, rain: number): void; free?(): void }
 
-const H = 0.72, THICK = 0.62, FINE = 6, EDGE = 2; // wall height (one height for all, low enough to see over) and thickness, light dots per tile, margin round the light map
+const H = 0.72, THICK = 0.62, EDGE = 2; // wall height (one height for all, low enough to see over) and thickness, margin round the light map
 const within = (t: number, ...r: [number, number][]) => r.some(([a, b]) => t >= a && t <= b);
 const wall = (t: number) => t <= 13, table = (t: number) => within(t, [15, 17], [20, 30]), desk = (t: number) => within(t, [41, 50]), hedge = (t: number) => within(t, [62, 65], [68, 71]), door = (t: number) => within(t, [51, 55]);
 type Floor = 'flag' | 'red' | 'grass' | 'star';
@@ -66,9 +77,35 @@ const BEAM_F = `varying vec3 at; varying vec3 nor; uniform float beat, rise; ${N
 const MOTE_V = `attribute vec3 seed; varying vec2 uv0; varying float k; uniform float beat, rise; void main() { uv0 = uv; float t = fract(seed.x + beat * (.05 + seed.y * .08)); k = sin(t * 3.1416) * (.35 + rise * .65); vec4 v = modelViewMatrix * vec4(position.x + sin(beat * .8 + seed.z * 9.) * .12, t * 2.4, position.z, 1.); v.xy += (uv - .5) * .055 * (.6 + seed.z); gl_Position = projectionMatrix * v; }`;
 const MOTE_F = `varying vec2 uv0; varying float k; void main() { gl_FragColor = vec4(vec3(.8, 1.1, 1.9) * k, 1.); }`;
 
+/** Work out once where the light of standing lamps falls, with walls and shut doors in its way. `thick` is how much of its square a wall fills. */
+export function bake(glow: GlowUniforms, g: Grid, blocked: (x: number, z: number) => boolean, lights: { x: number; z: number; r: number; c: V }[], thick = THICK, FINE = 6) {
+  const W = (g.w + EDGE * 2) * FINE, D = (g.h + EDGE * 2) * FINE, stop = new Uint8Array(W * D), lit = new Float32Array(W * D * 3), a = (1 - thick) / 2;
+  for (let j = 0; j < D; j++) for (let i = 0; i < W; i++) { const x = (i + 0.5) / FINE - EDGE, z = (j + 0.5) / FINE - EDGE, X = Math.floor(x), Z = Math.floor(z); if (!blocked(X, Z)) continue; const u = x - X, v = z - Z, midU = u > a && u < 1 - a, midV = v > a && v < 1 - a; if ((midU && midV) || (midV && blocked(X + (u < 0.5 ? -1 : 1), Z)) || (midU && blocked(X, Z + (v < 0.5 ? -1 : 1)))) stop[j * W + i] = 1; }
+  const at = (x: number, z: number) => Math.floor((z + EDGE) * FINE) * W + Math.floor((x + EDGE) * FINE);
+  for (const l of lights) for (let j = Math.max(0, Math.floor((l.z - l.r + EDGE) * FINE)); j < Math.min(D, (l.z + l.r + EDGE) * FINE); j++) for (let i = Math.max(0, Math.floor((l.x - l.r + EDGE) * FINE)); i < Math.min(W, (l.x + l.r + EDGE) * FINE); i++) {
+    const x = (i + 0.5) / FINE - EDGE, z = (j + 0.5) / FINE - EDGE, dx = x - l.x, dz = z - l.z, d = Math.hypot(dx, dz); if (d >= l.r || stop[j * W + i]) continue; const n = Math.ceil(d * FINE); let clear = true; for (let q = 1; q < n; q++) if (stop[at(l.x + (dx * q) / n, l.z + (dz * q) / n)]) { clear = false; break; } if (!clear) continue; const k = (1 - d / l.r) ** 1.7 / (1 + d * 0.22), o = (j * W + i) * 3; for (let c = 0; c < 3; c++) lit[o + c] += l.c[c] * k;
+  }
+  // soften everything a little, and darken floors at the foot of walls
+  const out = new Uint8Array(W * D * 4), blur = (get: (n: number) => number, r: number) => { const t = new Float32Array(W * D), o = new Float32Array(W * D); for (let j = 0; j < D; j++) { let s = 0; for (let i = -r; i < W; i++) { if (i + r < W) s += get(j * W + i + r); if (i - r - 1 >= 0) s -= get(j * W + i - r - 1); if (i >= 0) t[j * W + i] = s / (2 * r + 1); } } for (let i = 0; i < W; i++) { let s = 0; for (let j = -r; j < D; j++) { if (j + r < D) s += t[(j + r) * W + i]; if (j - r - 1 >= 0) s -= t[(j - r - 1) * W + i]; if (j >= 0) o[j * W + i] = s / (2 * r + 1); } } return o; };
+  // carry the light a dot or two into the walls first, so their faces are not dark
+  const grown = lit.slice(); for (let j = 1; j < D - 1; j++) for (let i = 1; i < W - 1; i++) { const n = j * W + i; if (!stop[n]) continue; for (let c = 0; c < 3; c++) grown[n * 3 + c] = Math.max(lit[(n - 1) * 3 + c], lit[(n + 1) * 3 + c], lit[(n - W) * 3 + c], lit[(n + W) * 3 + c]); }
+  for (let c = 0; c < 3; c++) { const b = blur((n) => grown[n * 3 + c], 1); for (let n = 0; n < W * D; n++) out[n * 4 + c] = clamp(b[n] / 2) * 255; } const shade = blur((n) => stop[n], 3); for (let n = 0; n < W * D; n++) out[n * 4 + 3] = clamp(1 - shade[n] * 0.95) * 255;
+  const map = new T.DataTexture(out, W, D, T.RGBAFormat); map.magFilter = map.minFilter = T.LinearFilter; map.needsUpdate = true; glow.glowMap.value = map; glow.glowSize.value.set(g.w + EDGE * 2, g.h + EDGE * 2);
+}
 const METALS: Record<number, number> = { 0: 0xf2b632, 2: 0x9aa0aa, 3: 0xd0a040, 4: 0xc8673a };
+/** Flames, each [x, y, z, size]. */
+export function fires(flames: readonly (readonly [number, number, number, number])[], glow: GlowUniforms, fragment = FLAME_F): T.Mesh {
+  const F = { p: [] as number[], u: [] as number[], s: [] as number[], i: [] as number[] }; flames.forEach(([x, y, z, s], i) => { for (const [u, v] of [[0, 0], [1, 0], [1, 1], [0, 1]]) { F.p.push(x + (u - 0.5) * s, y + v * s * 1.5, z - v * s * 0.4); F.u.push(u, v); F.s.push(hash(i, 9, 350)); } F.i.push(i * 4, i * 4 + 1, i * 4 + 2, i * 4, i * 4 + 2, i * 4 + 3); });
+  const g = new T.BufferGeometry(); g.setAttribute('position', new T.Float32BufferAttribute(F.p, 3)); g.setAttribute('uv', new T.Float32BufferAttribute(F.u, 2)); g.setAttribute('seed', new T.Float32BufferAttribute(F.s, 1)); g.setIndex(F.i); const m = new T.Mesh(g, new T.ShaderMaterial({ uniforms: { beat: glow.beat }, vertexShader: FLAME_V, fragmentShader: fragment })); m.frustumCulled = false; return m;
+}
+/** A chest two squares wide: its body, and a lid that turns about its back edge. Everything is on the 'paint' pile. */
+export function chest(body: number, band: number): [T.BufferGeometry, T.BufferGeometry] {
+  const b = new Works<'paint'>(), l = new Works<'paint'>(), W = 1.24, D = 0.56, r = D / 2, cut = [0, 0.1, 0.55, 0.69, W - 0.1, W], dark = new T.Color(body).multiplyScalar(0.62).getHex(); b.box('paint', -W / 2, 0.03, -r, W, 0.3, D, dark); for (const x of [0, W - 0.1]) b.box('paint', -W / 2 + x - 0.01, 0, -r - 0.015, 0.12, 0.33, D + 0.03, band); b.box('paint', -W / 2 - 0.01, 0.27, -r - 0.012, W + 0.02, 0.06, D + 0.024, band); b.box('paint', -W / 2 + 0.05, 0.335, -r + 0.05, W - 0.1, 0.004, D - 0.1, 0x1a1210);
+  for (let i = 0; i < 6; i++) { const a = (i / 6) * Math.PI, c = ((i + 1) / 6) * Math.PI, m = (a + c) / 2, P = (t: number): [number, number] => [Math.sin(t) * 0.24, r - Math.cos(t) * r]; const [y1, z1] = P(a), [y2, z2] = P(c); for (let k = 0; k < 5; k++) l.face('paint', [[-W / 2 + cut[k], y1, z1], [-W / 2 + cut[k + 1], y1, z1], [-W / 2 + cut[k + 1], y2, z2], [-W / 2 + cut[k], y2, z2]], [0, Math.sin(m), -Math.cos(m)], [[cut[k], i * 0.1], [cut[k + 1], i * 0.1], [cut[k + 1], i * 0.1 + 0.1], [cut[k], i * 0.1 + 0.1]], k % 2 ? body : band); }
+  for (const x of [-W / 2, W / 2]) { const pts: V[] = []; for (let i = 0; i <= 6; i++) { const t = (i / 6) * Math.PI; pts.push([x, Math.sin(t) * 0.24, r - Math.cos(t) * r]); } l.face('paint', pts, [Math.sign(x), 0, 0], pts.map(([, y, z]) => [z, y]), band); } l.face('paint', [[-W / 2, 0, 0], [W / 2, 0, 0], [W / 2, 0, D], [-W / 2, 0, D]], [0, -1, 0], [[0, 0], [1, 0], [1, 1], [0, 1]], 0x3a2418); l.box('paint', -0.07, -0.07, D - 0.01, 0.14, 0.15, 0.05, 0xffe08a); return [b.geometry('paint'), l.geometry('paint')];
+}
 interface Leaf { mesh: T.Mesh; shut: number; wide: number; door: number; now: number }
-export class Keep {
+export class Keep implements Inside {
   readonly group = new T.Group(); private leaves: Leaf[] = []; private lids = new Map<number, { mesh: T.Mesh; now: number }>(); private orb: T.Mesh; private last = 0; private rise = { value: 0 };
   private mage: { mesh: T.Mesh; mat: T.ShaderMaterial; img: unknown } | null = null; private orbAt = new T.Vector3(); readonly pool = new T.Vector2(); changed = true; private mats = new Map<Stuff, T.Material>();
 
@@ -132,8 +169,7 @@ export class Keep {
     const mg = new T.BufferGeometry(); mg.setAttribute('position', new T.Float32BufferAttribute(M.p, 3)); mg.setAttribute('uv', new T.Float32BufferAttribute(M.u, 2)); mg.setAttribute('seed', new T.Float32BufferAttribute(M.s, 3)); mg.setIndex(M.i); const motes = new T.Mesh(mg, new T.ShaderMaterial({ uniforms: poolU, vertexShader: MOTE_V, fragmentShader: MOTE_F, ...glass })); motes.frustumCulled = false; motes.renderOrder = 4; this.group.add(pool, beam, motes);
 
     // ---- flames
-    const F = { p: [] as number[], u: [] as number[], s: [] as number[], i: [] as number[] }; flames.forEach(([x, y, z, s], i) => { for (const [u, v] of [[0, 0], [1, 0], [1, 1], [0, 1]]) { F.p.push(x + (u - 0.5) * s, y + v * s * 1.5, z - v * s * 0.4); F.u.push(u, v); F.s.push(hash(i, 9, 350)); } F.i.push(i * 4, i * 4 + 1, i * 4 + 2, i * 4, i * 4 + 2, i * 4 + 3); });
-    const fg = new T.BufferGeometry(); fg.setAttribute('position', new T.Float32BufferAttribute(F.p, 3)); fg.setAttribute('uv', new T.Float32BufferAttribute(F.u, 2)); fg.setAttribute('seed', new T.Float32BufferAttribute(F.s, 1)); fg.setIndex(F.i); const fire = new T.Mesh(fg, new T.ShaderMaterial({ uniforms: { beat: glow.beat }, vertexShader: FLAME_V, fragmentShader: FLAME_F })); fire.frustumCulled = false; this.group.add(fire);
+    this.group.add(fires(flames, glow));
 
     // ---- posts and leaves
     for (const s of spans) {
@@ -145,18 +181,13 @@ export class Keep {
       }
     }
     // ---- chests, each with a lid that lifts
-    const chest = (body: number, band: number) => {
-      const b = new Works(), l = new Works(), W = 1.24, D = 0.56, r = D / 2, cut = [0, 0.1, 0.55, 0.69, W - 0.1, W], dark = new T.Color(body).multiplyScalar(0.62).getHex(); b.box('paint', -W / 2, 0.03, -r, W, 0.3, D, dark); for (const x of [0, W - 0.1]) b.box('paint', -W / 2 + x - 0.01, 0, -r - 0.015, 0.12, 0.33, D + 0.03, band); b.box('paint', -W / 2 - 0.01, 0.27, -r - 0.012, W + 0.02, 0.06, D + 0.024, band); b.box('paint', -W / 2 + 0.05, 0.335, -r + 0.05, W - 0.1, 0.004, D - 0.1, 0x1a1210);
-      for (let i = 0; i < 6; i++) { const a = (i / 6) * Math.PI, c = ((i + 1) / 6) * Math.PI, m = (a + c) / 2, P = (t: number): [number, number] => [Math.sin(t) * 0.24, r - Math.cos(t) * r]; const [y1, z1] = P(a), [y2, z2] = P(c); for (let k = 0; k < 5; k++) l.face('paint', [[-W / 2 + cut[k], y1, z1], [-W / 2 + cut[k + 1], y1, z1], [-W / 2 + cut[k + 1], y2, z2], [-W / 2 + cut[k], y2, z2]], [0, Math.sin(m), -Math.cos(m)], [[cut[k], i * 0.1], [cut[k + 1], i * 0.1], [cut[k + 1], i * 0.1 + 0.1], [cut[k], i * 0.1 + 0.1]], k % 2 ? body : band); }
-      for (const x of [-W / 2, W / 2]) { const pts: V[] = []; for (let i = 0; i <= 6; i++) { const t = (i / 6) * Math.PI; pts.push([x, Math.sin(t) * 0.24, r - Math.cos(t) * r]); } l.face('paint', pts, [Math.sign(x), 0, 0], pts.map(([, y, z]) => [z, y]), band); } l.face('paint', [[-W / 2, 0, 0], [W / 2, 0, 0], [W / 2, 0, D], [-W / 2, 0, D]], [0, -1, 0], [[0, 0], [1, 0], [1, 1], [0, 1]], 0x3a2418); l.box('paint', -0.07, -0.07, D - 0.01, 0.14, 0.15, 0.05, 0xffe08a); return [b.geometry('paint'), l.geometry('paint')];
-    };
     const plain = chest(0x4fa63a, 0xe0a63a), rich = chest(0xa32638, 0xffd45e);
     for (let z = 0; z < g.h; z++) for (let x = 0; x < g.w; x++) { const t = at(x, z); if (t !== 74 && t !== 76) continue; const [b, l] = t === 74 ? rich : plain, body = new T.Mesh(b, this.stuff('paint')), lid = new T.Mesh(l, this.stuff('paint')); body.position.set(x + 1, 0, z + 0.55); lid.position.set(x + 1, 0.33, z + 0.55 - 0.28); for (const q of [body, lid]) q.castShadow = q.receiveShadow = true; this.group.add(body, lid); this.lids.set(z * 100 + x, { mesh: lid, now: 0 }); }
     this.orb = new T.Mesh(new T.IcosahedronGeometry(0.19, 2), new T.MeshPhongMaterial({ color: 0x35c469, emissive: 0x128a3a, emissiveIntensity: 0.9, specular: 0xffffff, shininess: 40, flatShading: true })); this.orb.position.copy(this.orbAt); this.orb.castShadow = true; this.group.add(this.orb);
 
     for (const m of w.piles.keys()) { const mesh = new T.Mesh(w.geometry(m), this.stuff(m)); mesh.receiveShadow = true; mesh.castShadow = !['flag', 'red', 'star', 'rug'].includes(m); mesh.frustumCulled = false; if (m === 'rug') mesh.renderOrder = 1; this.group.add(mesh); }
     this.group.add(trees((add) => { for (const [x, z, s, k] of bushes) add(x, z, 0.03, s, k); for (let z = -9; z < g.h + 8; z++) for (let x = -13; x < g.w + 12; x++) { if (x > -3 && x < g.w + 1.5 && z > -2 && z < g.h + 1) continue; if (x >= g.w && z > 19.5 && z < 25.5) continue; if (hash(x, z, 360) < 0.72) add(x + hash(x, z, 361), z + hash(x, z, 362), -0.02, 1.35 + hash(x, z, 363) * 0.5, Math.floor(hash(x, z, 364) * 18)); } }));
-    this.bake(g, solid, blocked, lights);
+    bake(glow, g, blocked, lights);
   }
   private stuff(m: Stuff): T.Material {
     const had = this.mats.get(m); if (had) return had; const big = 192, slab = (r: string[], n: number, k: number, wear: number): ReturnType<typeof brick> => (x, y) => { const i = Math.floor(x / n), j = Math.floor(y / n), u = x % n, v = y % n, gap = u === 0 || v === 0; return step(r, clamp(0.52 + (hash(i, j, k) - 0.5) * 0.5 + (loop(x, y, big, 9, 8, k + 1) - 0.5) * wear - (gap ? 0.42 : 0) + (u === 1 || v === 1 ? 0.12 : 0) - (u === n - 1 || v === n - 1 ? 0.1 : 0)), x, y, 0.4); };
@@ -179,21 +210,6 @@ export class Keep {
       p.fragmentShader = p.fragmentShader.replace('#include <common>', `#include <common>\nvarying vec3 vAt, vN; ${GLOW}`).replace('#include <emissivemap_fragment>', `#include <emissivemap_fragment>
         { vec3 n = normalize(vN); float up = step(.5, n.y), high = smoothstep(.6, .95, vAt.y); vec4 lamp = glowAt(vAt.xz + n.xz * .3); diffuseColor.rgb *= mix(1., lamp.a, up * (1. - smoothstep(0., .3, vAt.y))); totalEmissiveRadiance += diffuseColor.rgb * lamp.rgb * (up > .5 ? mix(1., .34, high) : 1.05 - .5 * abs(vAt.y - .5)); ${m === 'star' ? 'float s = step(.6, diffuseColor.r); totalEmissiveRadiance += vec3(.5, .6, 1.) * s * (.4 + .6 * sin(beat * 2. + vAt.x * 7. + vAt.z * 11.));' : ''} }`);
     }; mat.customProgramCacheKey = () => 'keep' + (m === 'star' ? 'star' : ''); this.mats.set(m, mat); return mat;
-  }
-  /** Work out once where the torchlight falls, with walls and shut doors in its way. */
-  private bake(g: Grid, solid: (x: number, z: number) => boolean, blocked: (x: number, z: number) => boolean, lights: { x: number; z: number; r: number; c: V }[]) {
-    const W = (g.w + EDGE * 2) * FINE, D = (g.h + EDGE * 2) * FINE, stop = new Uint8Array(W * D), lit = new Float32Array(W * D * 3), a = (1 - THICK) / 2;
-    for (let j = 0; j < D; j++) for (let i = 0; i < W; i++) { const x = (i + 0.5) / FINE - EDGE, z = (j + 0.5) / FINE - EDGE, X = Math.floor(x), Z = Math.floor(z); if (!blocked(X, Z)) continue; const u = x - X, v = z - Z, midU = u > a && u < 1 - a, midV = v > a && v < 1 - a; if ((midU && midV) || (midV && blocked(X + (u < 0.5 ? -1 : 1), Z)) || (midU && blocked(X, Z + (v < 0.5 ? -1 : 1)))) stop[j * W + i] = 1; }
-    const at = (x: number, z: number) => Math.floor((z + EDGE) * FINE) * W + Math.floor((x + EDGE) * FINE);
-    for (const l of lights) for (let j = Math.max(0, Math.floor((l.z - l.r + EDGE) * FINE)); j < Math.min(D, (l.z + l.r + EDGE) * FINE); j++) for (let i = Math.max(0, Math.floor((l.x - l.r + EDGE) * FINE)); i < Math.min(W, (l.x + l.r + EDGE) * FINE); i++) {
-      const x = (i + 0.5) / FINE - EDGE, z = (j + 0.5) / FINE - EDGE, dx = x - l.x, dz = z - l.z, d = Math.hypot(dx, dz); if (d >= l.r || stop[j * W + i]) continue; const n = Math.ceil(d * FINE); let clear = true; for (let q = 1; q < n; q++) if (stop[at(l.x + (dx * q) / n, l.z + (dz * q) / n)]) { clear = false; break; } if (!clear) continue; const k = (1 - d / l.r) ** 1.7 / (1 + d * 0.22), o = (j * W + i) * 3; for (let c = 0; c < 3; c++) lit[o + c] += l.c[c] * k;
-    }
-    // soften everything a little, and darken floors at the foot of walls
-    const out = new Uint8Array(W * D * 4), blur = (get: (n: number) => number, r: number) => { const t = new Float32Array(W * D), o = new Float32Array(W * D); for (let j = 0; j < D; j++) { let s = 0; for (let i = -r; i < W; i++) { if (i + r < W) s += get(j * W + i + r); if (i - r - 1 >= 0) s -= get(j * W + i - r - 1); if (i >= 0) t[j * W + i] = s / (2 * r + 1); } } for (let i = 0; i < W; i++) { let s = 0; for (let j = -r; j < D; j++) { if (j + r < D) s += t[(j + r) * W + i]; if (j - r - 1 >= 0) s -= t[(j - r - 1) * W + i]; if (j >= 0) o[j * W + i] = s / (2 * r + 1); } } return o; };
-    // carry the light a dot or two into the walls first, so their faces are not dark
-    const grown = lit.slice(); for (let j = 1; j < D - 1; j++) for (let i = 1; i < W - 1; i++) { const n = j * W + i; if (!stop[n]) continue; for (let c = 0; c < 3; c++) grown[n * 3 + c] = Math.max(lit[(n - 1) * 3 + c], lit[(n + 1) * 3 + c], lit[(n - W) * 3 + c], lit[(n + W) * 3 + c]); }
-    for (let c = 0; c < 3; c++) { const b = blur((n) => grown[n * 3 + c], 1); for (let n = 0; n < W * D; n++) out[n * 4 + c] = clamp(b[n] / 2) * 255; } const shade = blur((n) => stop[n], 3); for (let n = 0; n < W * D; n++) out[n * 4 + 3] = clamp(1 - shade[n] * 0.95) * 255;
-    const map = new T.DataTexture(out, W, D, T.RGBAFormat); map.magFilter = map.minFilter = T.LinearFilter; map.needsUpdate = true; this.glow.glowMap.value = map; this.glow.glowSize.value.set(g.w + EDGE * 2, g.h + EDGE * 2);
   }
   /** Move the doors, lids, Orb and apparition along. Returns true while something that casts a shadow is moving. */
   update(rooms: Rooms, x: number, z: number, time: number, at: number, first: boolean): boolean {

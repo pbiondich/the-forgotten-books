@@ -20,6 +20,7 @@ export class DungeonPage {
   constructor(private p: Page) {}
   private get s() { return this.p.game().s; }
   get three() { return this.solid; }
+  /** Is there anything about that the panel should tell of? */ get near() { const g = this.p.game(), d = g.s.delve; return !!d && (!!D.inSight(g, 4) || D.mobsHere(d).some((m) => Math.abs(m.x - d.x) + Math.abs(m.y - d.y) === 1)); }
 
   // ---- what happened ---------------------------------------------------------------------------------
   react(e: Event) {

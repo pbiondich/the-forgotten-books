@@ -8,6 +8,7 @@ import { CASTLE, CRAMFORD, ENTRANCES, ISLE, LANDS, RUINS, SEACREST, TOWNS, entra
 import * as Q from './story.ts';
 import { after as delveTurn, cast as delveCast, danger, enterDungeon, inSight, mobsHere, type Deed, type Delve } from './dungeon.ts';
 import { terms, type Ease } from './ease.ts';
+import type { Mark } from './tale.ts';
 import { dreadKnown, journal, tell, type Guide, type Heard } from './rumours.ts';
 import { chestAsk } from './warn.ts';
 import { RULES, beastName, type Ahead, type Here, type PlaceRules } from './places.ts';
@@ -48,6 +49,9 @@ export interface State {
   sea?: number; // squares of the open sea between the lands already behind you, if something has stopped you there
   brink?: string; // the hero and the quest as they were on coming into the Conclave, to go back to
   ease?: Ease; // how hard the game is (src/ease.ts); the gentler 'story' if not said
+  tale?: Mark[]; // the hero's own story, for the journal (src/tale.ts)
+  hour?: number; // the time of day (light.ts counts it), so that a loaded game goes on at its own
+  tour?: boolean; // a visit (src/visits.ts), which is never saved
   delve?: Delve | null; // inside one of the two dungeons (src/dungeon.ts)
 }
 /** Things that just happened, for the screen to animate. */
@@ -328,7 +332,7 @@ export class Game {
     return 'moved';
   }
   /** A word at the door of a place where dying is likely and costs dear. Paul's choice, in place of a save the game makes by itself. */
-  remind() { this.say('Now might be a good time to save your game.', 'gold'); }
+  remind() { if (!this.s.tour) this.say('Now might be a good time to save your game.', 'gold'); }
   /** Remember what the magic shop asks, so that the map can say it later. */
   private browse() { const q = this.shop, mod = this.townDef!.mod; if (q?.type === 1 && this.open4business) (this.s.wares ??= {})[this.s.town!.id] = q.stock!.map((rank, i) => (rank > 4 ? 0 : R.spellPrice(i, mod))); }
   /** Down a stair into the place beneath, and back up to where you stood. */

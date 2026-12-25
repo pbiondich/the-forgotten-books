@@ -112,6 +112,7 @@ export class Lamp {
     this.out.addEventListener('webglcontextlost', (e) => { e.preventDefault(); this.lost = true; }); this.out.addEventListener('webglcontextrestored', () => { try { this.wire(); this.lost = false; } catch { /* the plain look stays */ } });
   }
   private wire() {
+    if (this.gl.isContextLost()) throw new Error('graphics taken away'); // then the plain look is used
     const gl = this.gl, p = gl.createProgram()!;
     for (const [kind, src] of [[gl.VERTEX_SHADER, VERT], [gl.FRAGMENT_SHADER, FRAG]] as const) { const s = gl.createShader(kind)!; gl.shaderSource(s, src); gl.compileShader(s); if (!gl.getShaderParameter(s, gl.COMPILE_STATUS)) throw new Error(gl.getShaderInfoLog(s) ?? 'shader'); gl.attachShader(p, s); }
     gl.linkProgram(p); if (!gl.getProgramParameter(p, gl.LINK_STATUS)) throw new Error('link'); gl.useProgram(p);

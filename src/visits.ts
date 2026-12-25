@@ -10,7 +10,7 @@ export interface Visit { name: string; go: (g: Game) => void }
 export function guest(): State {
   const s = Game.fresh('Visitor'), h = s.hero, q = s.quest; Object.assign(h, { hp: 3500, food: 900, gold: 6000, charisma: 60, strength: 70, agility: 60, stamina: 60, intelligence: 60, rank: 4, weapon: 12, armor: 6, weapons: h.weapons.map(() => 1), armors: h.armors.map(() => 1), spells: [25, 25, 25, 25], rope: true });
   Object.assign(q, { stage: 7, lessons: 2, maps: true, bread: 5, worthy: [13, 14, 15, 25], clock: Q.SAVED, alms: true, clever: true }); q.has = []; Q.gives(q, Q.GOLD, Q.SILVER, Q.OPAL, Q.EMERALD, Q.ONYX, Q.BLACK, Q.WAND, Q.FLAME, Q.BOOK, Q.AMULET, Q.ORB, Q.SCROLL, Q.ROPE);
-  s.seen = '1'.repeat(s.seen.length); s.far = '1'.repeat(s.far.length); return s;
+  s.seen = '1'.repeat(s.seen.length); s.far = '1'.repeat(s.far.length); s.tour = true; return s;
 }
 const near = (g: Game, id: number) => { const w = whereIs(id)!; g.arrive(w.land, w.x, w.y + (id === 16 || id === 25 || (id >= 13 && id <= 15) ? 2 : 1)); g.s.dir = 0; g.events.length = 0; };
 const into = (id: number): Visit => ({ name: TOWNS[id].name, go: (g) => { near(g, id); g.enterPlace(id); } });

@@ -35,7 +35,7 @@ export const DREADS: readonly { monster: number; weapon: number }[] = DATA.monst
 const an = (n: string) => `${/^[AEIOU]/.test(n) ? 'an' : 'a'} ${n}`;
 export const RUMOURS: Record<string, Rumour> = {
   ...Object.fromEntries(DATA.hints.map((text, i): [string, Rumour] => [`old${i}`, { text, old: true, ...([1, 4, 9, 11, 22].includes(i) ? { place: CASTLE } : i === 21 ? { place: 28 } : {}) }])), ...TOLD,
-  casino: { text: 'The tables have made poorer folk than you rich.' }, // only a tavern says it: a new hero loses gold on most fights, and nothing else says where to find any
+  casino: { text: 'The tables have made poorer folk than you rich.' }, // only a tavern says it, and before anything else until the hero is a Scout: a new hero loses gold on most fights, and nothing else says where to find any
   ...Object.fromEntries(DREADS.map((d): [string, Rumour] => [`dread${d.monster}`, { text: `Face ${an(R.monsterName(d.monster))} with ${an(R.WEAPONS[d.weapon])} in hand. There’s nothing it dreads more.`, dread: d.monster }])),
 };
 export const heard = (s: State, id: string) => !!s.heard?.some((h) => h.id === id);
@@ -73,7 +73,8 @@ export function timely(s: State): string[] {
 /** Someone tells the hero something. It is one of the things the story needs at least every other time, so nobody can be left without. Barkeepers know their monsters. */
 export function tell(s: State, r: R.Rand, from: string): Rumour & { fresh: boolean } {
   const want = wanting(s)[0], fresh = Object.keys(RUMOURS).filter((id) => !(id in TOLD) && !heard(s, id) && (id !== 'casino' || from.startsWith('The tavern'))); let id: string;
-  if (want && (s.idle || r() & 1 || !fresh.length)) { id = want; s.idle = 0; } else { if (want) s.idle = 1; const now = s.heard?.length && !s.hero.rank && fresh.includes('casino') ? ['casino'] : timely(s), dreads = now[0] !== 'casino' && from.startsWith('The tavern') && r() & 1 ? fresh.filter((f) => f.startsWith('dread')) : [], from_ = dreads.length ? dreads : now.length ? now : fresh.length ? fresh : DATA.hints.map((_, i) => `old${i}`); id = from_[r() % from_.length]; }
+  if (s.hero.rank < 2 && fresh.includes('casino') && !(want && s.idle)) { id = 'casino'; if (want) s.idle = 1; }
+  else if (want && (s.idle || r() & 1 || !fresh.length)) { id = want; s.idle = 0; } else { if (want) s.idle = 1; const now = timely(s), dreads = from.startsWith('The tavern') && r() & 1 ? fresh.filter((f) => f.startsWith('dread')) : [], from_ = dreads.length ? dreads : now.length ? now : fresh.length ? fresh : DATA.hints.map((_, i) => `old${i}`); id = from_[r() % from_.length]; }
   const isNew = !heard(s, id), more = (RUMOURS[id].also ?? []).filter((a) => !heard(s, a)); for (const a of isNew ? [id, ...more] : more) (s.heard ??= []).push({ id: a, day: s.hero.day, from });
   return { ...RUMOURS[id], text: [RUMOURS[id].text, ...more.map((a) => RUMOURS[a].text)].join(' '), fresh: isNew };
 }
@@ -87,13 +88,14 @@ export function mesronSaid(s: State): string {
 const ASK = 'Innkeepers, bartenders, barbers, mystics and strangers on the road all love to talk, for the right price. Pay one for the latest rumours.';
 /** What to do next, as far as the hero can know it. */
 export function journal(s: State, toll?: number): Q.Goal {
+  if (s.tour) return { title: 'Just visiting', text: 'Look around as long as you like. Nothing you do here counts, and your own game is waiting for you.', at: null, land: s.land ?? 0 };
   const q = s.quest, land = s.land ?? 0, full = Q.goal(q, land, toll), mode = guideOf(s); if (mode === 'guide' || q.won) return full;
   if (mode === 'mesron') return { title: 'Mesron’s words', text: `“${mesronSaid(s)}”${q.stage ? '' : ' On Landor, he can reach you only in the Hall of Visions at Redstone Castle.'}`, at: null, land };
   const k = (t: Topic) => knows(s, t), has = (i: number) => Q.holds(q, i), ask = (title: string, text: string): Q.Goal => ({ title, text: `${text} ${ASK}`, at: null, land }), go = (id: number, title: string, text: string): Q.Goal => ({ title, text, ...Q.spot(id) });
   if (q.stage === 1 && !has(Q.WAND)) {
     if (k('wand')) return k('emerald') ? full : go(RIVERCREST, 'Find the Wand of Power', q.been.includes(RIVER_TOMB) ? 'It lies in the tomb beneath Rivercrest Cathedral, behind a gate of green stone. Someone out there knows where the key went.' : 'It lies in the tomb beneath Rivercrest Cathedral, in the northwest of Landor.');
     if (k('emerald') && !has(Q.EMERALD)) return go(CASTLE, 'Find the Emerald Key', 'It unlocks the gate before the Wand of Power, and sits in one of the five finest chests in Redstone Castle. Opening any chest there brings the guards running, so bank your gold first and pack Fireballs.');
-    return ask('Find the Wand of Power', `Mesron needs it soon, or the Hall of Visions will go silent for good. ${has(Q.EMERALD) ? 'You have the Emerald Key, but nobody' : 'Nobody'} has told you where the Wand is yet.`);
+    return ask('Find the Wand of Power', `Mesron says the Hall of Visions is fading with age, and he’ll need the Wand to keep speaking to you. ${has(Q.EMERALD) ? 'You have the Emerald Key, but nobody' : 'Nobody'} has told you where the Wand is yet.`);
   }
   if (q.stage === 2 && !has(Q.ORB)) {
     if (!has(Q.BRASS)) return k('moral') ? go(RIVERCREST, 'Visit Morle the Magician', `He lives in the tomb beneath Rivercrest Cathedral and may know what comes next.${q.alms ? '' : ' Bring 200 gold: a blind priest on the way asks for a donation.'}`) : ask('Learn what comes next', 'Mesron has the Wand and has named you Scout, though he didn’t mention what Landor needs next. Time to ask around.');

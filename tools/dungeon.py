@@ -3,6 +3,7 @@ Usage: python3 tools/dungeon.py <GAMEDATA dir>
 Writes web/art/dungeon-foes.png (16 monsters), dungeon-stone.png (wall, door, floor, roof) and src/dungeon-data.ts.
 The .OUT files are plain lists of pictures: rows-1 (2 bytes), width in bytes (1), 0, then ST interleaved words."""
 import sys,os,json
+from edited import edited
 import numpy as np
 from PIL import Image
 G=sys.argv[1]; ROOT=os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
@@ -71,4 +72,4 @@ mazes={n:[dict(walls=l['walls'],cells=l['cells']) for l in P(f'dungeon-{n}')['le
 names=['Shape Shifter','Hell Hulk','Soul Seeker','Warlock','Winsel','Thunder Lizard','Mindless Drone','Zabor','Rotan Knight','Mind Zap','Disembowler','Death Wraith','Shredder Serpent','A Vision','A Squealer','Churl Ogre']
 data=dict(mazes=mazes,names=names,strength=[2750,2750,2990,2950,2850,2780,2850,2870,3200,3500,3900,3500,3600,3950,3500,3700],
  skill=[1300,1400,1200,1100,1500,1700,1600,1500,1580,1800,1680,1900,2000,1900,2000,1800],hp=[58,68,75,88,96,79,85],coffins=[t.strip().replace('\r','\n') for t in P('dungeon-coffins')['texts']])
-open(os.path.join(ROOT,'src/dungeon-data.ts'),'w').write('// Written by tools/dungeon.py from the original disk. Do not edit.\n// walls: north east south west for each square, 0 open 1 wall 2 door. cells: what lies there, as docs/original-endgame.md lists it.\nexport const DUNGEON = '+json.dumps(data,separators=(',',':'))+' as const;\n')
+open(os.path.join(ROOT,'src/dungeon-data.ts'),'w').write(edited('dungeon-data', '// Written by tools/dungeon.py from the original disk. Do not edit.\n// walls: north east south west for each square, 0 open 1 wall 2 door. cells: what lies there, as docs/original-endgame.md lists it.\nexport const DUNGEON = '+json.dumps(data,separators=(',',':'))+' as const;\n'))

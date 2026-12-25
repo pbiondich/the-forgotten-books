@@ -7,10 +7,10 @@ interface Member { name: string; about: string; tile: number; face?: number }
 export const CAST = {
   mesron: { name: 'Mesron', about: 'the wizard', tile: 82 },
   morle: { name: 'Morle the Magician', about: 'an old man in flowing blue robes', tile: 82 },
-  elfron: { name: 'Elfron the Beguiler', about: 'a stout man with gold capped teeth', tile: 255 },
+  elfron: { name: 'Elfron the Beguiler', about: 'a stout man with gold-capped teeth', tile: 255 },
   maps: { name: 'The Hall of Maps', about: 'the keeper of the maps', tile: 82 },
   kelfar: { name: 'King Kelfar', about: 'king of the second land', tile: 255 },
-  simon: { name: 'Simon the Stooge', about: 'the king\'s jester', tile: 83 },
+  simon: { name: 'Simon the Stooge', about: 'the king’s jester', tile: 83 },
   mantor: { name: 'Mantor', about: 'the evil sorcerer', tile: 82 },
   guard: { name: 'Guard', about: 'a guard of Redstone Castle', tile: 80 },
   fortguard: { name: 'Guard', about: 'a guard of the Great Fortress', tile: 80 },

@@ -48,19 +48,19 @@ const DEPTH: Record<number, number> = { [RIVER_TOMB]: 246, [TWILIGHT_TOMB]: 881 
  *  far end of Twilight Tomb is a walk of 881 steps, with nothing on sale. */
 export function danger(g: Game, id: number): string | null {
   const s = g.s, h = s.hero, toll = terms(s).toll, walk = DEPTH[id] && Math.ceil((DEPTH[id] * 2 * terms(s).pace) / 200) * 10; // there and back; 20 points of travel eat one food
-  const hunger = walk && h.food < walk ? `The far end of this tomb and back is about ${walk} food. You carry ${h.food}, and nobody sells any down there.` : '', risk = id === RIVER_TOMB ? tombRisk(s) : null;
+  const hunger = walk && h.food < walk ? `Reaching the far end of this tomb and getting back takes about ${walk} food. You’re carrying ${h.food}, and there are no shops down there.` : '', risk = id === RIVER_TOMB ? tombRisk(s) : null;
   if (hunger || risk) return [hunger, risk].filter(Boolean).join(' ');
-  if (id === 26 && !h.rope) return 'You have no Rope & Hooks. Most ways back up are holes in the ceiling, so once you had dropped down a level or two you would never climb out.';
-  if (id === 27 && s.quest.has.includes(BLACK) && h.rank > 3 && h.hp < toll) return `Mantor will burn you at every step of the last road. Carry ${toll.toLocaleString('en')} hit points or more: you have ${h.hp.toLocaleString('en')}. Any healer sells them, and a Knight has no limit.`;
+  if (id === 26 && !h.rope) return 'You don’t have Rope & Hooks. Most ways back up are holes in the ceiling; drop down a level or two and you’ll be stuck for good.';
+  if (id === 27 && s.quest.has.includes(BLACK) && h.rank > 3 && h.hp < toll) return `Mantor will scorch you at every step of the final road. Bring at least ${toll.toLocaleString('en')} hit points (you have ${h.hp.toLocaleString('en')}). Any healer sells them, and a Knight has no health cap.`;
   return null;
 }
 /** Go in by the entrance on the land. The Dungeon of Despair asks for the Black Key and the rank of Knight. */
 export function enterDungeon(g: Game, id: number): 'moved' | 'stopped' {
   const s = g.s; if (id !== 26 && id !== 27) return 'stopped';
   if (id === 27 && !s.quest.has.includes(BLACK)) { g.say('A huge black door blocks your way.', 'bad'); return 'stopped'; }
-  if (id === 27 && s.hero.rank < 4) { g.say('Only a Knight with the Key may enter.', 'bad'); return 'stopped'; }
+  if (id === 27 && s.hero.rank < 4) { g.say('Only a Knight bearing the Black Key may enter.', 'bad'); return 'stopped'; }
   s.back = { x: s.x, y: s.y }; s.delve = { id, level: 0, x: 1, y: 1, dir: 2, cells: maze(id).map((l) => l.cells), seen: Array.from({ length: 8 }, () => '0'.repeat(N * N)), trail: [], mobs: [], next: 2, frozen: 0, count: 0 };
-  if (id === 27) g.say('Your black key turns, and the huge door swings open.', 'gold');
+  if (id === 27) g.say('Your Black Key turns, and the huge door swings open.', 'gold');
   g.say(`You climb down into ${low(PLACES[id])}.`); g.remind(); chart(g, s.delve); g.events.push({ e: 'enter' }); return 'moved';
 }
 export function leaveDungeon(g: Game) { if (!g.s.delve) return; g.s.delve = null; g.say('You climb out into the open air.', 'good'); g.events.push({ e: 'leave' }); g.look(); }
@@ -90,7 +90,7 @@ const SPRUNG = ['', 'Spikes shoot up out of the floor!', 'A bear trap snaps shut
 /** A trap does more harm to a hero in good health: it takes a share of what you have. */
 function spring(g: Game, d: Delve, k: number) {
   const h = g.s.hero; let harm = (100 - h.agility + (g.r() & 31)) * (h.hp >> 8 < 5 ? (h.hp >> 8) + 1 : h.hp >> 8); if (h.armor >= 0) harm = Math.trunc(harm / (h.armor + 2));
-  if (k < 5) put(d, d.x, d.y, k === ROCKS ? 0 : k + 4); g.say(`${SPRUNG[k]} Hit points -${harm}.`, 'bad'); tell(g, 'trap', { kind: k }); g.hurt(harm);
+  if (k < 5) put(d, d.x, d.y, k === ROCKS ? 0 : k + 4); g.say(`${SPRUNG[k]} HP -${harm}.`, 'bad'); tell(g, 'trap', { kind: k }); g.hurt(harm);
   if (g.checkDeath()) return;
   // INVENTED: the Casual setting never takes your only suit of a kind.
   if (k === BEAR && h.armor >= 0 && (!terms(g.s).soft || h.armors[h.armor] > 1)) { const a = h.armor; h.armors[a]--; if (!h.armors[a]) h.armor = h.armors.reduce((best, n, i) => (n ? i : best), -1); g.say(`Your ${R.ARMORS[a]} is ruined.${h.armor < 0 ? ' You have no armour left!' : h.armor !== a ? ` You put on your ${R.ARMORS[h.armor]}.` : ''}`, 'bad'); }
@@ -117,7 +117,7 @@ export function climb(g: Game) {
 export function examine(g: Game) {
   const d = g.s.delve; if (!d || g.s.over) return; const [dx, dy] = WAYS[d.dir]; let x = d.x, y = d.y, n = 0;
   for (let i = 0; i < 4; i++) { if (wallAt(d, x, y, d.dir) === 1) break; x += dx; y += dy; const k = cellAt(d, x, y); if (k === ROCK) break; if (known(k)) { put(d, x, y, k === ROCKS ? 0 : k + 4); n++; } }
-  g.say(n ? `You find ${n > 1 ? `${n} traps` : 'a trap'} ahead.` : 'You see no traps ahead.', n ? 'good' : 'dim'); after(g);
+  g.say(n ? `You spot ${n > 1 ? `${n} traps` : 'a trap'} ahead.` : 'All clear. No traps ahead.', n ? 'good' : 'dim'); after(g);
 }
 /** The chest, coffin or urn on this square. */
 export function treasure(g: Game): number { const d = g.s.delve, k = d ? cellAt(d, d.x, d.y) : 0; return k >= CHEST && k <= URN ? k : 0; }
@@ -125,7 +125,7 @@ export function open(g: Game) {
   const s = g.s, h = s.hero, q = s.quest, d = s.delve, k = treasure(g); if (!d || !k || s.over) return; const deep = d.id === 27, r = g.r;
   put(d, d.x, d.y, 0); tell(g, 'open', { x: d.x, y: d.y, kind: k });
   if (k === URN) {
-    const v = r() & 31; if (v > 1) { const n = 10 * (v + 20); g.say(`You find fragrant herbs. Hit points +${g.heal(n)}.`, 'good'); g.events.push({ e: 'prize' }); } else { const n = 10 * ((r() & (deep ? 15 : 3)) + 20); g.say(`The urn shimmers brightly. Hit points -${n}.`, 'bad'); g.hurt(n); if (g.checkDeath()) return; }
+    const v = r() & 31; if (v > 1) { const n = 10 * (v + 20); g.say(`You find fragrant herbs. HP +${g.heal(n)}.`, 'good'); g.events.push({ e: 'prize' }); } else { const n = 10 * ((r() & (deep ? 15 : 3)) + 20); g.say(`The urn flares with blinding light. HP -${n}.`, 'bad'); g.hurt(n); if (g.checkDeath()) return; }
   } else if (k === COFFIN) coffin(g); else {
     g.events.push({ e: 'chest' }); const relic = RELIC[d.level];
     if ((r() & 3) === 0) supplies(g, deep);
@@ -156,7 +156,7 @@ export function inSight(g: Game, range = Math.min(4, R.weaponRange(g.s.hero.weap
 }
 export function strike(g: Game) {
   const s = g.s, t = inSight(g); if (!s.delve || s.over) return; tell(g, 'swing', { amount: t?.d ?? 1 });
-  if (!t) g.say('You strike at the air.', 'dim'); else { const n = R.townAttack(g.r, s.hero, t.d, s.land) * terms(s).force; if (n) wound(g, t.m, n); else { g.say(`You miss ${low(the(name(s.delve, t.m)))}.`, 'dim'); tell(g, 'miss', { id: t.m.id }); } } after(g);
+  if (!t) g.say('You swing at empty air.', 'dim'); else { const n = R.townAttack(g.r, s.hero, t.d, s.land) * terms(s).force; if (n) wound(g, t.m, n); else { g.say(`You miss ${low(the(name(s.delve, t.m)))}.`, 'dim'); tell(g, 'miss', { id: t.m.id }); } } after(g);
 }
 function wound(g: Game, m: Mob, n: number) {
   const d = g.s.delve!, who = low(the(name(d, m))); m.hp -= n;
@@ -167,12 +167,12 @@ export function cast(g: Game, spell: number) {
   const s = g.s, h = s.hero, d = s.delve; if (!d || s.over || !h.spells[spell]) return;
   if (spell < 2) {
     const t = inSight(g, 4); if (!t) { g.say('There is nothing in sight to cast that on.', 'dim'); return; } h.spells[spell]--;
-    const n = R.boltDamage(g.r, h, spell as 0 | 1, t.d) * terms(s).force; g.events.push({ e: 'bolt', tx: t.m.x, ty: t.m.y, spell }); if (n) wound(g, t.m, n + 20); else g.say('The spell fizzles.', 'dim');
+    const n = R.boltDamage(g.r, h, spell as 0 | 1, t.d) * terms(s).force; g.events.push({ e: 'bolt', tx: t.m.x, ty: t.m.y, spell }); if (n) wound(g, t.m, n + 20); else g.say('The spell fizzles out.', 'dim');
   } else if (spell === 2) {
     h.spells[2]--; tell(g, 'whine'); g.events.push({ e: 'aura', spell }); const near = mobsHere(d).filter((m) => Math.abs(m.x - d.x) + Math.abs(m.y - d.y) === 1);
     for (const m of near) { tell(g, 'slay', { id: m.id, amount: m.hp }); d.mobs.splice(d.mobs.indexOf(m), 1); h.wins++; } g.say(near.length ? 'The monsters dissolve.' : 'The whine dies away in the dark.', near.length ? 'good' : 'dim'); d.next = Math.max(1, d.next - 25);
   } else {
-    h.spells[3]--; const t = R.timeSap(g.r); g.events.push({ e: 'aura', spell }); if (t.backfire) { g.say('Your Time Sap backfires and freezes you!', 'bad'); for (let i = 0; i < t.turns && !s.over; i++) monsters(g); return; } d.frozen = t.turns; tell(g, 'freeze'); g.say('Your Time Sap freezes the monsters!', 'good');
+    h.spells[3]--; const t = R.timeSap(g.r); g.events.push({ e: 'aura', spell }); if (t.backfire) { g.say('Your Time Sap backfires! You’re frozen solid!', 'bad'); for (let i = 0; i < t.turns && !s.over; i++) monsters(g); return; } d.frozen = t.turns; tell(g, 'freeze'); g.say('Your Time Sap freezes the monsters!', 'good');
   }
   after(g);
 }
@@ -181,7 +181,7 @@ export function rest(g: Game) { if (g.s.delve && !g.s.over) after(g); }
 /** Everything that follows an action: hunger, then the monsters. */
 export function after(g: Game) { g.tire(2); if (!g.s.over && g.s.delve) monsters(g); }
 function monsters(g: Game) {
-  const s = g.s, d = s.delve!, h = s.hero; if (d.frozen > 0) { d.frozen--; if (!d.frozen) g.say('The monsters can move again.', 'dim'); return; }
+  const s = g.s, d = s.delve!, h = s.hero; if (d.frozen > 0) { d.frozen--; if (!d.frozen) g.say('The monsters thaw out and move again!', 'dim'); return; }
   for (let i = 3; i >= 0; i--) { // the one you face strikes last
     const w = (d.dir + 4 - i) & 3, m = mobAt(d, d.x + WAYS[w][0], d.y + WAYS[w][1]); if (!m || (terms(s).soft && wallAt(d, d.x, d.y, w) === 1)) continue; /* the original lets them hit you through solid walls */ const n = look(d, m), side = (w - d.dir + 4) & 3, from = ['', ' from the right', ' from behind', ' from the left'][side];
     if (R.rnd(g.r) < Math.trunc(DUNGEON.skill[n] / h.agility)) { let dmg = Math.trunc(DUNGEON.strength[n] / (2 + (g.r() & 1))); if (g.r() & 1) dmg *= 2; dmg = Math.max(1, Math.trunc(dmg / ((h.armor + 2) * h.stamina))); tell(g, 'lunge', { id: m.id }); g.say(`${the(DUNGEON.names[n])} hits you${from} for ${dmg}.`, 'bad'); g.hurt(dmg); if (g.checkDeath()) return; }

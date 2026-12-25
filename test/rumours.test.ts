@@ -29,7 +29,7 @@ test('the original\'s advice comes when it helps: what to flee first, and the ba
     const s = at(0), r = lcg(seed); assert.equal(tell(s, r, 'someone').text, 'Learn what to fight and what to flee.');
     const c = at(1, [Q.WAND].slice(1)); let t = tell(c, r, 'someone'); for (let i = 0; i < 9 && !heard(c, 'emerald'); i++) t = tell(c, r, 'someone'); assert.ok(heard(c, 'emerald')); assert.ok(heard(c, 'old6') && heard(c, 'old20')); assert.equal(new Set(c.heard!.map((h) => h.id)).size, c.heard!.length); void t;
   }
-  const s = at(1); s.heard = [{ id: 'old5', day: 1, from: 'x' }, { id: 'wand', day: 1, from: 'x' }, { id: 'old15', day: 1, from: 'x' }]; s.idle = 1; const t = tell(s, lcg(3), 'x'); assert.match(t.text, /finest chests in Redstone Castle\. Put money in the bank, in case of death\. Time Sap the guards\.$/); assert.ok(t.fresh);
+  const s = at(1); s.heard = [{ id: 'old5', day: 1, from: 'x' }, { id: 'wand', day: 1, from: 'x' }, { id: 'old15', day: 1, from: 'x' }]; s.idle = 1; const t = tell(s, lcg(3), 'x'); assert.match(t.text, /finest chests in Redstone Castle\. Keep your gold in the bank, just in case you don’t make it back\. Time Sap the guards\.$/); assert.ok(t.fresh);
 });
 test('older saves keep their full guidance, and a new game writes a journal', () => {
   const s = at(2, [Q.WAND]); delete s.guide; delete s.heard; const g = new Game(lcg(1), JSON.parse(JSON.stringify(s))); assert.equal(guideOf(g.s), 'guide'); assert.deepEqual(g.goal, Q.goal(g.s.quest, 0)); assert.ok(!knows(g.s, 'moral'));

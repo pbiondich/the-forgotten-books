@@ -19,12 +19,12 @@ export interface House {
   dealer(): HTMLElement; fx(name: Fx, o: { pitch?: number; gain?: number; delay?: number; echo?: number }): void; turned(open: boolean): void; calm: boolean; icon(name: string): Node;
   buzz(strong: number, ms: number): void;
 }
-export const GAMES = ['Blackjack', "Wizard's Squares", 'High-Low'], TEASE = ['A true blackjack pays double', 'Guess where the ball lands', 'Above or below an eight?'];
+export const GAMES = ['Blackjack', "Wizard’s Squares", 'High-Low'], TEASE = ['A true blackjack pays double', 'Guess where the ball lands', 'Higher or lower than an 8?'];
 const COL = [1, 3, 0, 1, 2, 3, 4, 1, 3, 0, 1, 2, 3, 4, 1, 3], ROW = [0, 0, 1, 1, 1, 1, 1, 2, 2, 3, 3, 3, 3, 3, 4, 4], CELL = 20;
 const pick = <T>(a: readonly T[]) => a[(Math.random() * a.length) | 0];
 const SAY = {
-  hello: ['"Take a seat. The cards are warm."', '"Fair games, quick payment."', '"Fortune likes a full purse."'], broke: ['"No gold, no game."'], busy: ['"Finish this one first, friend."'],
-  win: ['"Well played."', '"The house pays."', '"Lucky hands today."'], big: ['"By the wizard\'s beard!"', '"You will ruin me!"'], lose: ['"Better luck on the next."', '"The house thanks you."', '"So close."'], tie: ['"Nobody\'s gold moves."'], your: ['"Another card?"', '"Draw or stand?"'], roll: ['"Round it goes."', '"No touching the ball."'], shuffle: ['"A fresh shuffle."'], bust: ['"Too many."'],
+  hello: ['“Take a seat. The cards are warm.”', '“Fair games, fast payouts.”', '“Fortune likes a full purse.”'], broke: ['“No gold, no game.”'], busy: ['“Finish this one first, friend.”'],
+  win: ['“Well played.”', '“The house pays, grudgingly.”', '“Lucky hands today.”'], big: ['“By the wizard’s beard!”', '“You’re going to ruin me!”'], lose: ['“Better luck next hand.”', '“The house appreciates your generosity.”', '“So close, yet still mine.”'], tie: ['“A push. Nobody’s gold moves.”'], your: ['“Another card?”', '“Draw or stand?”'], roll: ['“Round it goes.”', '“Hands off the ball.”'], shuffle: ['“A fresh shuffle.”'], bust: ['“Bust! Too many.”'],
 };
 
 interface Hand { cards: number[]; bet: number; done: boolean; box: HTMLElement }
@@ -48,22 +48,22 @@ export class Casino {
     const shut = h('button', { cls: 'btn shut', type: 'button', 'aria-label': 'Leave the table', 'data-k': 'cz-shut', on: () => this.leave() }, this.o.icon('close'));
     this.el.replaceChildren(h('div', { cls: 'cz-window', 'data-game': this.game }, h('header', {}, h('h2', {}, this.name), tabs.length > 1 ? h('div', { cls: 'cz-tabs', role: 'tablist', 'aria-label': 'Tables' }, ...tabs.map((i) => h('button', { type: 'button', role: 'tab', 'aria-selected': String(i === this.game), 'data-k': 'cz-tab' + i, on: () => this.sit(i) }, GAMES[i]))) : h('span', { cls: 'cz-only' }, GAMES[this.game]), h('div', { cls: 'cz-purse' }, coin(), this.purse, h('span', { cls: 'cz-hush' }, ' gold')), shut), this.felt, this.rail));
     const dealer = h('div', { cls: 'cz-dealer' }, h('div', { cls: 'keeper' }, this.o.dealer()), this.says);
-    if (this.game === 0) this.felt.append(dealer, h('div', { cls: 'cz-deck' }, this.card(null), this.card(null), this.card(null)), this.side('dealer', 'Dealer'), h('div', { cls: 'cz-mid' }, h('p', { cls: 'cz-law' }, 'Blackjack pays two to one', h('small', {}, 'An ace with a ten or a face card. Five cards without going over wins too.')), this.banner), h('div', { cls: 'cz-mine' }, this.side('me', 'You')));
-    else if (this.game === 1) this.felt.append(dealer, this.board(), h('div', { cls: 'cz-key' }, h('p', {}, h('i', { cls: 'pick' }), 'Your square pays six to one'), h('p', {}, h('i', { cls: 'near' }), 'The squares joined to it pay three to one'), this.banner));
-    else this.felt.append(dealer, h('div', { cls: 'cz-draw' }, h('div', { cls: 'cz-deck' }, this.card(null), this.card(null), this.card(null)), h('div', { cls: 'cz-slot' })), h('div', { cls: 'cz-mid' }, h('p', { cls: 'cz-law' }, 'Is the next card above or below an 8?', h('small', {}, 'A right guess pays even money. An 8 is a tie.')), this.banner), h('div', { cls: 'cz-seen' }));
+    if (this.game === 0) this.felt.append(dealer, h('div', { cls: 'cz-deck' }, this.card(null), this.card(null), this.card(null)), this.side('dealer', 'Dealer'), h('div', { cls: 'cz-mid' }, h('p', { cls: 'cz-law' }, 'Blackjack pays two to one', h('small', {}, 'An ace with a 10 or face card. Drawing five cards without busting wins too.')), this.banner), h('div', { cls: 'cz-mine' }, this.side('me', 'You')));
+    else if (this.game === 1) this.felt.append(dealer, this.board(), h('div', { cls: 'cz-key' }, h('p', {}, h('i', { cls: 'pick' }), 'Your square pays six to one'), h('p', {}, h('i', { cls: 'near' }), 'Adjacent squares pay three to one'), this.banner));
+    else this.felt.append(dealer, h('div', { cls: 'cz-draw' }, h('div', { cls: 'cz-deck' }, this.card(null), this.card(null), this.card(null)), h('div', { cls: 'cz-slot' })), h('div', { cls: 'cz-mid' }, h('p', { cls: 'cz-law' }, 'Will the next card be higher or lower than an 8?', h('small', {}, 'A right guess pays one to one. An 8 is a tie.')), this.banner), h('div', { cls: 'cz-seen' }));
     this.talk(this.o.gold() ? pick(SAY.hello) : SAY.broke[0]); this.trail(); this.foot(); this.lead();
   }
-  private side(k: string, name: string) { const { h } = this.o; return h('div', { cls: `cz-side ${k}` }, h('div', { cls: 'cz-hand', role: 'group', 'aria-label': `${name === 'You' ? 'Your' : 'The dealer\'s'} cards` }), h('div', { cls: 'cz-sum' }, h('span', {}, name), h('b', {}), h('em', {}))); }
+  private side(k: string, name: string) { const { h } = this.o; return h('div', { cls: `cz-side ${k}` }, h('div', { cls: 'cz-hand', role: 'group', 'aria-label': `${name === 'You' ? 'Your' : 'The dealer’s'} cards` }), h('div', { cls: 'cz-sum' }, h('span', {}, name), h('b', {}), h('em', {}))); }
   /** The buttons along the foot: the bet on the left, what to do on the right. */
   private foot() {
     const { h } = this.o, g = this.o.gold(), live = !!this.hand || this.busy, key = (document.activeElement as HTMLElement | null)?.dataset?.k; this.bet = Math.min(this.bet, g, R.MAX_BET);
-    const act = (label: string, k: string, on: () => void, key = '', cls = 'main', no = '') => h('button', { type: 'button', cls: `btn ${cls}`, 'data-k': 'cz-' + k, 'aria-disabled': this.busy || no || (!this.hand && !this.bet) ? 'true' : null, on: () => { if (this.busy || (k === 'go' && !this.game && performance.now() - this.ended < 450) /* one Draw too many must not deal, and bet, a new hand */) return; if (no) { this.nope(); this.talk(no); return; } if (!this.hand && !this.bet) { this.nope(); this.talk(g ? '"Put something down first."' : SAY.broke[0]); return; } on(); } }, label, key ? h('kbd', { 'aria-hidden': 'true' }, key) : null);
-    const most = Math.min(g, R.MAX_BET), can = (n: number) => !live && this.bet + n <= most, put = (n: number, k: string) => () => { if (live) { this.nope(); return; } if (n > 0 && !can(n)) { this.nope(); this.talk(g > R.MAX_BET ? '"Too much! A thousand is the most the house will take."' : g ? '"That is more than you carry."' : SAY.broke[0]); return; } this.bet = n < 0 ? 0 : this.bet + n; this.noise(n < 0 ? 'clear' : 'chip'); this.foot(); this.mark(k); };
+    const act = (label: string, k: string, on: () => void, key = '', cls = 'main', no = '') => h('button', { type: 'button', cls: `btn ${cls}`, 'data-k': 'cz-' + k, 'aria-disabled': this.busy || no || (!this.hand && !this.bet) ? 'true' : null, on: () => { if (this.busy || (k === 'go' && !this.game && performance.now() - this.ended < 450) /* one Draw too many must not deal, and bet, a new hand */) return; if (no) { this.nope(); this.talk(no); return; } if (!this.hand && !this.bet) { this.nope(); this.talk(g ? '“Put some gold on the table first.”' : SAY.broke[0]); return; } on(); } }, label, key ? h('kbd', { 'aria-hidden': 'true' }, key) : null);
+    const most = Math.min(g, R.MAX_BET), can = (n: number) => !live && this.bet + n <= most, put = (n: number, k: string) => () => { if (live) { this.nope(); return; } if (n > 0 && !can(n)) { this.nope(); this.talk(g > R.MAX_BET ? '“Whoa there! 1,000 gold is the house limit.”' : g ? '“You’re betting gold you don’t have.”' : SAY.broke[0]); return; } this.bet = n < 0 ? 0 : this.bet + n; this.noise(n < 0 ? 'clear' : 'chip'); this.foot(); this.mark(k); };
     const chips = this.chips().map((n, i) => { const k = 'cz-chip' + i, b = h('button', { type: 'button', cls: 'cz-chip', 'data-k': k, 'data-n': n, 'aria-label': n === 1000 ? '1k: add 1000 to your bet' : `Add ${n} to your bet`, 'aria-disabled': can(n) ? null : 'true', on: put(n, k) }, chipTop(n), h('span', {}, n === 1000 ? '1k' : String(n))); return b; });
     const small = (label: string, k: string, n: number) => h('button', { type: 'button', cls: 'btn', 'data-k': k, 'aria-disabled': live || !g ? 'true' : null, on: put(n, k) }, label);
     const acts = this.game === 0 ? (this.hand ? [act('Draw', 'hit', () => void this.hit(), 'D'), act('Stand', 'stand', () => void this.stand(), 'S', ''), act('Double', 'double', () => void this.double(), 'B', '', this.cannot('double')), act('Split', 'split', () => void this.split(), 'P', '', this.cannot('split'))] : [act('Deal', 'go', () => void this.deal(), 'D')])
-      : this.game === 1 ? [act(this.busy ? 'Rolling…' : 'Roll the ball', 'go', () => void this.roll(), 'R', 'main', this.spot < 0 ? '"Choose a square first."' : '')] : [act('Lower', 'lower', () => void this.guess(false), 'L'), act('Higher', 'go', () => void this.guess(true), 'H')];
-    this.rail.replaceChildren(h('div', { cls: 'cz-bet' }, chipPile(this.staked()), h('div', { 'aria-live': 'polite' }, h('span', {}, 'Your bet'), h('b', {}, this.staked().toLocaleString('en')))), h('div', { cls: 'cz-chips', role: 'group', 'aria-label': 'Add to your bet' }, ...chips), h('div', { cls: 'cz-small' }, small('Clear', 'cz-clear', -1), small(g > R.MAX_BET ? 'The most' : 'All in', 'cz-all', most - this.bet)), h('div', { cls: 'cz-acts' }, ...acts));
+      : this.game === 1 ? [act(this.busy ? 'Rolling…' : 'Roll the ball', 'go', () => void this.roll(), 'R', 'main', this.spot < 0 ? '“Choose a square first.”' : '')] : [act('Lower', 'lower', () => void this.guess(false), 'L'), act('Higher', 'go', () => void this.guess(true), 'H')];
+    this.rail.replaceChildren(h('div', { cls: 'cz-bet' }, chipPile(this.staked()), h('div', { 'aria-live': 'polite' }, h('span', {}, 'Your bet'), h('b', {}, this.staked().toLocaleString('en')))), h('div', { cls: 'cz-chips', role: 'group', 'aria-label': 'Add to your bet' }, ...chips), h('div', { cls: 'cz-small' }, small('Clear', 'cz-clear', -1), small(g > R.MAX_BET ? 'Max' : 'All in', 'cz-all', most - this.bet)), h('div', { cls: 'cz-acts' }, ...acts));
     if (this.game === 1) this.rail.dataset.up = this.spot < 0 ? '[data-k="cz-sq12"]' : '.cz-sq.pick';
     this.rail.dataset.live = String(live); this.rail.dataset.playing = String(!!this.hand); if (key?.startsWith('cz-')) this.mark(key);
   }
@@ -105,14 +105,14 @@ export class Casino {
   private async next() {
     const q = this.hand!; for (const w of q.hands) if (R.handFull(w.cards)) { w.done = true; if (R.handValue(w.cards) > 21) w.box.dataset.end = 'lost'; }
     const was = q.now; q.now = q.hands.findIndex((w) => !w.done); q.hands.forEach((w, i) => { w.box.dataset.now = String(q.hands.length > 1 && i === q.now); }); if (q.now < 0) { if (q.hands.length > 1) await this.wait(300); return this.house(); }
-    this.talk(q.now !== was ? '"And your second hand?"' : pick(SAY.your)); this.busy = false; this.foot(); this.lead();
+    this.talk(q.now !== was ? '“And your second hand?”' : pick(SAY.your)); this.busy = false; this.foot(); this.lead();
   }
   private async hit() { const w = this.hand!.hands[this.hand!.now]; this.busy = true; this.foot(); const c = this.take(); w.cards.push(c); await this.give(w.box, w.cards, c); await this.next(); }
   private async stand() { this.busy = true; this.foot(); this.hand!.hands[this.hand!.now].done = true; await this.next(); }
   /** Why the hand being played may not be doubled or split, or nothing. */
   private cannot(what: 'double' | 'split') {
-    const q = this.hand, w = q?.hands[q.now]; if (!q || !w) return ' '; if (w.cards.length !== 2) return `"You can only ${what} on your first two cards."`; if (what === 'split' && q.hands.length > 1) return '"One split a hand, friend."'; if (what === 'split' && !R.canSplit(w.cards)) return '"Only two cards worth the same can be split."';
-    return this.staked() + w.bet > this.o.gold() ? '"You have not the gold for that."' : '';
+    const q = this.hand, w = q?.hands[q.now]; if (!q || !w) return ' '; if (w.cards.length !== 2) return `“You can only ${what} on your first two cards.”`; if (what === 'split' && q.hands.length > 1) return '“Only one split per hand, friend.”'; if (what === 'split' && !R.canSplit(w.cards)) return '“You can only split two cards of the same value.”';
+    return this.staked() + w.bet > this.o.gold() ? '“You don’t have enough gold for that.”' : '';
   }
   /** Twice the bet for one card more, and no choice after it. */
   private async double() { const w = this.hand!.hands[this.hand!.now]; this.busy = true; w.bet *= 2; w.box.querySelector('em')!.textContent = `Doubled to ${w.bet.toLocaleString('en')}`; this.noise('chip'); this.foot(); await this.wait(180); const c = this.take(); w.cards.push(c); await this.give(w.box, w.cards, c); w.done = true; await this.next(); }
@@ -133,7 +133,7 @@ export class Casino {
     const q = this.hand!, it = R.handValue(q.dealer), two = q.hands.length > 1, pays = q.hands.map((w) => R.blackjackPay(w.cards, q.dealer, two)), net = q.hands.reduce((n, w, i) => n + w.bet * pays[i], 0);
     q.hands.forEach((w, i) => { w.box.dataset.now = 'false'; w.box.dataset.end = pays[i] > 0 ? 'won' : pays[i] < 0 ? 'lost' : ''; if (two) w.box.querySelector('em')!.textContent = pays[i] > 0 ? `Won ${w.bet * pays[i]}` : pays[i] < 0 ? `Lost ${w.bet}` : 'Tied'; }); if (q.hole) this.at1().dataset.end = it > 21 || pays.every((m) => m > 0) ? 'lost' : pays.every((m) => m < 0) ? 'won' : '';
     const me = R.handValue(q.hands[0].cards), m = pays[0], big = !two && m > 1, bust = q.hands.every((w) => R.handValue(w.cards) > 21);
-    const why = two ? (!q.hole ? (bust ? 'Both over twenty-one' : 'Two hands settled') : it > 21 ? 'The dealer goes over' : `The dealer has ${it}`) : big ? 'Blackjack!' : me > 21 ? 'Over twenty-one' : m > 0 ? (q.hands[0].cards.length >= 5 ? 'Five cards!' : it > 21 ? 'The dealer goes over' : `${me} beats ${it}`) : m < 0 ? (R.isBlackjack(q.dealer) ? 'The dealer has blackjack' : `${it} beats ${me}`) : `Both have ${me}`;
+    const why = two ? (!q.hole ? (bust ? 'Both bust (over 21)' : 'Two hands settled') : it > 21 ? 'The dealer busts!' : `The dealer has ${it}`) : big ? 'Blackjack!' : me > 21 ? 'Bust! Over 21' : m > 0 ? (q.hands[0].cards.length >= 5 ? 'Five cards!' : it > 21 ? 'The dealer busts!' : `${me} beats ${it}`) : m < 0 ? (R.isBlackjack(q.dealer) ? 'The dealer has blackjack' : `${it} beats ${me}`) : `Both have ${me}`;
     const bets = q.hands.map((w, i) => [w.bet, pays[i]] as [number, number]); this.hand = null; await this.end(bets, why, big || net >= this.bet * 4, bust ? SAY.bust : undefined);
   }
 
@@ -141,7 +141,7 @@ export class Casino {
   private async guess(up: boolean) {
     const run = this.start(), slot = this.felt.querySelector('.cz-slot') as HTMLElement, old = slot.firstElementChild as HTMLElement | null; this.felt.dataset.guess = up ? 'up' : 'down'; this.foot(); if (old) { old.remove(); this.trail(); }
     const c = this.take(), el = this.card(null); slot.replaceChildren(el); await this.fly(el); await this.wait(320); if (run !== this.run) return; await this.flip(el, c); await this.wait(120);
-    const m = R.highLow(c, up); await this.end([[this.bet, m]], m ? `The ${nameOf(c)}` : 'An eight. A tie.', false);
+    const m = R.highLow(c, up); await this.end([[this.bet, m]], m ? `The ${nameOf(c)}` : 'An 8. It’s a tie.', false);
   }
   /** The last cards out of the deck, newest first. */
   private trail() { const box = this.felt.querySelector('.cz-seen'); if (!box) return; const past = this.seen.slice(-12).reverse(); box.replaceChildren(...(past.length ? [this.o.h('span', {}, 'Out of this deck'), ...past.map((c) => this.card(c))] : [])); }
@@ -155,7 +155,7 @@ export class Casino {
   }
   private choose(i: number) {
     const first = this.spot < 0 && i >= 0; this.spot = i; const near = i < 0 ? [] : R.squareNeighbours(i); if (first) this.foot(); if (!this.busy) this.clean();
-    this.felt.querySelectorAll('.cz-sq').forEach((e, j) => { e.classList.toggle('pick', j === i); e.classList.toggle('near', near.includes(j)); e.setAttribute('aria-pressed', String(j === i)); e.setAttribute('aria-label', `Square ${j + 1}${j === i ? ', your guess' : near.includes(j) ? ', joined to yours' : ''}`); });
+    this.felt.querySelectorAll('.cz-sq').forEach((e, j) => { e.classList.toggle('pick', j === i); e.classList.toggle('near', near.includes(j)); e.setAttribute('aria-pressed', String(j === i)); e.setAttribute('aria-label', `Square ${j + 1}${j === i ? ', your pick' : near.includes(j) ? ', next to yours' : ''}`); });
     this.felt.querySelectorAll('line').forEach((l) => l.classList.toggle('near', +l.dataset.a! === i || +l.dataset.b! === i));
   }
   private async roll() {
@@ -177,9 +177,9 @@ export class Casino {
   private start() { this.busy = true; this.clean(); return ++this.run; }
   private async end(bets: [bet: number, times: number][], why: string, big: boolean, words?: readonly string[]) {
     const { h } = this.o, m = bets.reduce((n, [bet, times]) => n + bet * times, 0), won = m > 0, from = this.shown; for (const [bet, times] of bets) this.o.settle(bet, times); this.busy = false; this.ended = performance.now();
-    this.banner.replaceChildren(h('b', {}, won ? `You win ${m.toLocaleString('en')}` : m ? `You lose ${(-m).toLocaleString('en')}` : bets.length > 1 ? 'Even' : 'A tie'), h('span', {}, m || bets.length > 1 ? why : `${why.replace(/ A tie\.$/, '')}. You keep your bet.`.replace('..', '.'))); this.banner.className = `cz-banner on ${big ? 'big' : ''} ${won ? 'won' : m ? 'lost' : 'tied'}`;
+    this.banner.replaceChildren(h('b', {}, won ? `You win ${m.toLocaleString('en')}` : m ? `You lose ${(-m).toLocaleString('en')}` : bets.length > 1 ? 'Even' : 'A tie'), h('span', {}, m || bets.length > 1 ? why : `${why.replace(/ It’s a tie\.$/, '')}. You keep your bet.`.replace('..', '.'))); this.banner.className = `cz-banner on ${big ? 'big' : ''} ${won ? 'won' : m ? 'lost' : 'tied'}`;
     (this.el.firstElementChild as HTMLElement).dataset.end = won ? 'won' : m ? 'lost' : 'tied'; this.noise(won ? (big ? 'jackpot' : 'win') : m ? 'lose' : 'tie'); if (big) { this.o.buzz(0.7, 260); } else if (won) this.o.buzz(0.3, 120);
-    this.talk(this.o.gold() ? pick(words ?? (big ? SAY.big : won ? SAY.win : m ? SAY.lose : SAY.tie)) : '"That was the last of it. Come back with gold."'); this.count(from, this.o.gold()); this.foot(); this.lead();
+    this.talk(this.o.gold() ? pick(words ?? (big ? SAY.big : won ? SAY.win : m ? SAY.lose : SAY.tie)) : '“Cleaned out! Come back when you’ve got more gold.”'); this.count(from, this.o.gold()); this.foot(); this.lead();
     if (!this.o.calm && m) this.shower(won ? this.felt.querySelector('.cz-dealer')! : this.rail.querySelector('.cz-bet canvas')!, won ? this.purse : this.felt.querySelector('.cz-dealer')!, won ? (big ? 26 : 12) : 6);
   }
   private count(from: number, to: number) { const id = ++this.counting, t0 = performance.now(), long = this.o.calm ? 1 : 700; const step = (now: number) => { if (id !== this.counting) return; const k = Math.min(1, Math.max(0, (now - t0) / long)); this.shown = Math.round(from + (to - from) * (1 - (1 - k) ** 3)); this.purse.textContent = this.shown.toLocaleString('en'); if (k < 1) requestAnimationFrame(step); }; requestAnimationFrame(step); }

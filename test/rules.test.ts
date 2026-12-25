@@ -114,8 +114,8 @@ const atCastle = () => { const g = new Game(lcg(5)); g.begin(); g.s.x = 17; g.s.
 test('the castle: first audience, locks, chests, the Orb and all three promotions', () => {
   const g = atCastle(), h = g.s.hero, q = g.s.quest;
   assert.equal(walk(g, 8, 16), 'no way'); // the brass doors are shut
-  walk(g, 39, 33); assert.equal(g.room, 'visions'); assert.deepEqual([h.rank, h.strength, h.agility, q.stage], [1, 20, 20, 1]); assert.ok(g.events.some((e) => e.e === 'scene' && /adventurer/.test(e.text)));
-  walk(g, 39, 40); walk(g, 39, 33); assert.equal(q.stage, 1); assert.ok(g.events.some((e) => e.e === 'scene' && /^After a moment/.test(e.text)));
+  walk(g, 39, 33); assert.equal(g.room, 'visions'); assert.deepEqual([h.rank, h.strength, h.agility, q.stage], [1, 20, 20, 1]); assert.ok(g.events.some((e) => e.e === 'scene' && /Adventurer/.test(e.text)));
+  walk(g, 39, 40); walk(g, 39, 33); assert.equal(q.stage, 1); assert.ok(g.events.some((e) => e.e === 'scene' && /^A moment later/.test(e.text)));
   const loot = (x: number, y: number) => { g.s.town!.people = g.s.town!.people.filter((p) => p.kind !== 'guard'); g.s.town!.hostile = false; walk(g, x, y); assert.equal(g.ahead?.kind, 'chest', `chest at ${x},${y}`); g.openChest(); assert.ok(g.s.town!.hostile); };
   loot(20, 26); assert.ok(Q.holds(q, Q.EMERALD)); loot(23, 3); assert.ok(Q.holds(q, Q.COPPER)); assert.equal(h.strength, 25); loot(5, 43); assert.ok(Q.holds(q, Q.IRON));
   const gold = h.gold; loot(29, 43); assert.ok(h.gold > gold); const left = h.gold; g.openChest(); assert.equal(h.gold, left); assert.equal(g.cell(29, 43), 78);
@@ -239,10 +239,10 @@ test('on Casual a foe\'s blow counts double only when you have just struck too',
 });
 test('a chest in the castle says what it may cost, and Rivercrest Tomb what lives there, for as long as you are not ready', () => {
   setLand(0); const g = new Game(lcg(8)), s = g.s, h = s.hero; g.begin(); Object.assign(h, { gold: 2402, rank: 1, hp: 221 });
-  assert.match(chestAsk(s, 'castle').text, /every guard in the castle .* Fireballs stop them: ten would give you a fair chance, and you have none\. Death takes all but 200 of your 2,402 gold\. Gold in a bank is safe\.$/);
-  h.weapons[3] = 1; h.spells[1] = 4; assert.match(chestAsk(s, 'castle').text, /you have 4\. Death takes your weapons, your magic and all but 200 of your 2,402 gold\./); h.spells[1] = 10; assert.doesNotMatch(chestAsk(s, 'castle').text, /Fireballs/);
-  s.ease = 'story'; assert.match(chestAsk(s, 'castle').text, /you lose 1,201 of your 2,402 gold/); h.gold = 150; assert.doesNotMatch(chestAsk(s, 'castle').text, /gold/);
-  s.ease = '1988'; h.spells = [0, 0, 0, 0]; assert.match(tombRisk(s)!, /^One blow down there can take \d+ hit points\. You have 221 of 400, and no spells\. Take five Fireballs, and read the Book of Magic/); h.hp = 400; assert.match(tombRisk(s)!, /You have 400 and no spells\./); h.spells[3] = 5; assert.equal(tombRisk(s), null); h.hp = 100; assert.match(tombRisk(s)!, /A healer/); s.quest.has.push(Q.WAND); assert.equal(tombRisk(s), null);
+  assert.match(chestAsk(s, 'castle').text, /every guard in the castle .* Fireballs stop them cold: ten give you a fighting chance, and you have none\. If you die, you lose all but 200 of your 2,402 gold\. Gold in the bank stays safe\.$/);
+  h.weapons[3] = 1; h.spells[1] = 4; assert.match(chestAsk(s, 'castle').text, /you have 4\. If you die, you lose your weapons, your magic and all but 200 of your 2,402 gold\./); h.spells[1] = 10; assert.doesNotMatch(chestAsk(s, 'castle').text, /Fireballs/);
+  s.ease = 'story'; assert.match(chestAsk(s, 'castle').text, /you’ll lose 1,201 of your 2,402 gold/); h.gold = 150; assert.doesNotMatch(chestAsk(s, 'castle').text, /gold/);
+  s.ease = '1988'; h.spells = [0, 0, 0, 0]; assert.match(tombRisk(s)!, /^A single hit down there can cost \d+ hit points\. You have 221 of 400, and no spells\. Pack five Fireballs, and fall back on the Book of Magic/); h.hp = 400; assert.match(tombRisk(s)!, /You have 400 and no spells\./); h.spells[3] = 5; assert.equal(tombRisk(s), null); h.hp = 100; assert.match(tombRisk(s)!, /A healer/); s.quest.has.push(Q.WAND); assert.equal(tombRisk(s), null);
 });
 test('the Book of Magic can be read wherever it would do something, for hit points, and never takes the last of them', async () => {
   const D = await import('../src/dungeon.ts'), at = (hp = 400, k = 5) => { setLand(0); const g = new Game(lcg(k)); g.begin(); Object.assign(g.s.hero, { hp, rank: 4, spells: [2, 2, 2, 2] }); return g; };

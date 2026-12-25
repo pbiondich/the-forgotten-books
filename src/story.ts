@@ -11,16 +11,16 @@ export const ITEMS: Record<number, { name: string; note: string }> = {
   [GOLD]: { name: 'Gold Key', note: 'Opens the Hall of Visions' }, [OPAL]: { name: 'Opal Key', note: 'Opens every door in the Great Fortress' },
   [IRON]: { name: 'Iron Key', note: 'Opens a door in the southwest of Redstone Castle' },
   [BRASS]: { name: 'Brass Key', note: 'Opens the northwest wing of Redstone Castle' }, [COPPER]: { name: 'Copper Key', note: 'Opens the room of the Orb' },
-  [SILVER]: { name: 'Silver Key', note: 'Opens every door in Redstone Castle' }, [EMERALD]: { name: 'Emerald Key', note: 'Opens the gate of the Inner Sanctum, in Rivercrest Tomb' },
-  [ONYX]: { name: 'Onyx Key', note: 'Opens the way down from Twilight Cathedral' }, [RUBY]: { name: 'Ruby Key', note: 'Opens the flame\'s vault in the Great Fortress' },
+  [SILVER]: { name: 'Silver Key', note: 'Opens every door in Redstone Castle' }, [EMERALD]: { name: 'Emerald Key', note: 'Opens the Inner Sanctum gate in Rivercrest Tomb' },
+  [ONYX]: { name: 'Onyx Key', note: 'Opens the way down from Twilight Cathedral' }, [RUBY]: { name: 'Ruby Key', note: 'Opens the Eternal Flame’s vault in the Great Fortress' },
   [AGATE]: { name: 'Agate Key', note: 'Opens the inner doors of the Great Fortress' }, [SAPPHIRE]: { name: 'Sapphire Key', note: 'Opens the east cells of the Great Fortress' },
-  [BLACK]: { name: 'Black Key', note: 'Opens the Dungeon of Despair, to a Knight' }, [DIAMOND]: { name: 'Diamond', note: 'It catches every light there is' },
-  [HORN]: { name: 'Unicorn Horn', note: 'A holy thing. Someone will want it back' }, [WAND]: { name: 'Wand of Power', note: 'Restores 200 hit points' },
+  [BLACK]: { name: 'Black Key', note: 'Opens the Dungeon of Despair, for a Knight' }, [DIAMOND]: { name: 'Diamond', note: 'It catches every light there is' },
+  [HORN]: { name: 'Unicorn Horn', note: 'A sacred relic. Someone will definitely want this back' }, [WAND]: { name: 'Wand of Power', note: 'Restores 200 hit points' },
   [FLAME]: { name: 'Eternal Flame', note: 'Burns where no torch will' }, [BOOK]: { name: 'Book of Magic', note: 'Five spells, each paid for in blood' },
-  [GOBLET]: { name: 'Crystal Goblet', note: 'A holy thing. Someone will want it back' }, [CHALICE]: { name: 'Chalice of Arvyl', note: 'A holy thing. Someone will want it back' },
-  [AMULET]: { name: 'Moonstone Amulet', note: 'Lets you pass the strange force in the cathedrals, and fills an empty larder' },
+  [GOBLET]: { name: 'Crystal Goblet', note: 'A sacred relic. Someone will definitely want this back' }, [CHALICE]: { name: 'Chalice of Arvyl', note: 'A sacred relic. Someone will definitely want this back' },
+  [AMULET]: { name: 'Moonstone Amulet', note: 'Lets you pass the unseen barrier in cathedrals, and fills an empty food pack' },
   [ORB]: { name: 'Orb of Enchantment', note: 'Light turns slowly inside it' }, [SCROLL]: { name: 'Scroll of Scalna', note: 'Draws the map of a dungeon as you walk it' },
-  [ROPE]: { name: 'Rope & Hooks', note: 'For mountains, and holes in ceilings' }, [BREAD]: { name: 'Bread of Life', note: 'Each loaf restores 100 hit points' },
+  [ROPE]: { name: 'Rope & Hooks', note: 'For climbing mountains and escaping dungeon pits' }, [BREAD]: { name: 'Bread of Life', note: 'Each loaf restores 100 hit points' },
 };
 /** What the player does with a thing held in the hand. */
 export const USES: Record<number, string> = { [WAND]: 'Wave', [AMULET]: 'Rub', [HORN]: 'Blow', [ORB]: 'Gaze', [BREAD]: 'Eat' };
@@ -80,43 +80,43 @@ export interface Goal { title: string; text: string; at: { x: number; y: number 
 export const spot = (id: number, dx = 1, dy = 1) => { const w = whereIs(id)!; return { at: { x: w.x + dx, y: w.y + dy }, land: w.land }; };
 export const CASTLE_AT = spot(CASTLE).at, RIVERCREST_AT = spot(RIVERCREST).at;
 const HOME = spot(CASTLE), RIVER = spot(RIVERCREST), DUSK = spot(TWILIGHT), FORT = spot(28, 1, 0), PIT = spot(26, 1, 0), DESPAIR = spot(27, 1, 0), SEA = spot(SEACREST, 1, 0);
-const TELL = 'Return to the Hall of Visions at Redstone Castle.', BACK = ' From the Realm, a boat or an eagle will carry you home over the edge of the map.';
+const TELL = 'Return to the Hall of Visions at Redstone Castle.', BACK = ' From the Realm, sail a boat or ride a trained eagle past the edge of the map to return home.';
 /** What to do next, and where. `land` is the land you stand in. */
 export function goal(q: Quest, land = 0, toll = 14000): Goal {
   const to = (title: string, text: string, w: { at: { x: number; y: number } | null; land: number }): Goal => ({ title, text, ...w });
   const tell = (title: string) => to(title, TELL + (land ? BACK : ''), HOME);
-  if (q.won) return { title: 'Count of Questron, Baron of Landor', text: 'Mantor is gone, and both books with him. The land is at peace, and yours to wander for as long as you like.', at: null, land };
-  if (q.stage === 0) return to('Speak with Mesron', 'From Questron the wizard can reach you only in the Hall of Visions at Redstone Castle, in the far southwest of Landor. You carry the Gold Key to its door.', HOME);
+  if (q.won) return { title: 'Count of Questron, Baron of Landor', text: 'Mantor is gone, and both books with him. Landor is at peace, and yours to explore for as long as you like.', at: null, land };
+  if (q.stage === 0) return to('Speak with Mesron', 'From Questron, Mesron can reach you only in the Hall of Visions at Redstone Castle, in the far southwest of Landor. You already carry the Gold Key to its door.', HOME);
   if (q.stage === 1) {
     if (holds(q, WAND)) return tell('Take the Wand to Mesron');
-    if (holds(q, EMERALD)) return to('Find the Wand of Power', 'It lies in the Inner Sanctum of the tomb under Rivercrest Cathedral, in the northwest. The Emerald Key opens the sanctum\'s gate. What lives there hits hard, so take magic with you.', RIVER);
-    return to('Find the Emerald Key', 'The Wand of Power lies in the tomb under Rivercrest Cathedral, behind a gate that only the Emerald Key opens. The key is in one of the five finest chests in Redstone Castle, and opening any chest there brings the guards. Bank your gold first, and take Fireballs.', HOME);
+    if (holds(q, EMERALD)) return to('Find the Wand of Power', 'It rests in the Inner Sanctum of the tomb beneath Rivercrest Cathedral, in the northwest. The Emerald Key opens the gate. Whatever guards it hits hard, so bring magic.', RIVER);
+    return to('Find the Emerald Key', 'The Wand of Power lies in the tomb beneath Rivercrest Cathedral, locked behind the Emerald Key’s gate. You’ll find the key in one of the five finest chests in Redstone Castle. Fair warning: opening any chest there brings the guards running, so bank your gold first and pack Fireballs.', HOME);
   }
   if (q.stage === 2) {
     if (holds(q, ORB)) return tell('Show Mesron the Orb');
-    if (!holds(q, BRASS)) return to('Visit Morle the Magician', 'The Orb of Enchantment is kept in Redstone Castle, behind a brass lock and then a copper one. Morle lives in the tomb under Rivercrest Cathedral, and has the Brass Key.' + (q.alms ? '' : ' Carry 200 gold: a blind priest on the way down asks for it.'), RIVER);
-    return to('Take the Orb of Enchantment', `It is kept in Redstone Castle, behind a brass lock and then a copper one. ${holds(q, COPPER) ? 'You have both keys.' : 'You have the Brass Key. The Copper Key is in one of the five finest chests in the castle, and opening any chest brings the guards.'}`, HOME);
+    if (!holds(q, BRASS)) return to('Visit Morle the Magician', 'The Orb of Enchantment is locked away in Redstone Castle, behind a brass door and then a copper one. Morle lives in the tomb beneath Rivercrest Cathedral and holds the Brass Key.' + (q.alms ? '' : ' Bring 200 gold: a blind priest on the way asks for a donation.'), RIVER);
+    return to('Take the Orb of Enchantment', `It’s locked away in Redstone Castle, behind a brass door and then a copper one. ${holds(q, COPPER) ? 'You have both keys.' : 'You have the Brass Key, and the Copper Key is hidden in one of the castle’s five finest chests. Expect the guards to object when you open one.'}`, HOME);
   }
   if (q.stage === 3) {
     if (holds(q, OPAL) || holds(q, AGATE)) return tell('Bring Mesron word from the Realm');
-    if (!land) return to('Cross to the Realm of Sorcerers', 'Show the Orb to Morle the Magician, in the tomb under Rivercrest Cathedral, and he can send you there. A boat or a trained eagle can also carry you over the edge of the map.', RIVER);
-    return to('Find the Agate Key', 'It is on the sixth level of a dungeon in the east of the Realm. It opens the way to King Kelfar in the Great Fortress. Take Rope & Hooks, or you will not climb out again.', PIT);
+    if (!land) return to('Cross to the Realm of Sorcerers', 'Show the Orb to Morle the Magician, in the tomb beneath Rivercrest Cathedral, and he’ll teleport you straight there. You can also sail a boat or ride a trained eagle past the edge of the map.', RIVER);
+    return to('Find the Agate Key', 'It’s on the sixth level of a dungeon in the east of the Realm, and it opens the way to King Kelfar in the Great Fortress. Bring Rope & Hooks: getting down is easy, getting back out without them is impossible.', PIT);
   }
   if (q.stage === 4) {
     if (q.been.includes(30)) return tell('Tell Mesron of Twilight Tomb');
-    if (!holds(q, ONYX)) return to('Find the Onyx Key', 'It opens the tomb under Twilight Cathedral, in the Realm. It is on the eighth and lowest level of the dungeon in the east. Take Rope & Hooks, or you will not climb out again.', PIT);
-    if (!holds(q, FLAME)) return to('Take the Eternal Flame', 'A hall in Twilight Tomb puts out every other light. The Flame burns in the Great Fortress, in the southwest of the Realm, behind a door that needs the Ruby Key.', FORT);
-    return to('Enter Twilight Tomb', 'The way down is in Twilight Cathedral, in the northwest of the Realm. The Onyx Key opens it, and the Eternal Flame will light the dark hall. It is a very long way down there, so take plenty of food.', DUSK);
+    if (!holds(q, ONYX)) return to('Find the Onyx Key', 'It opens the tomb beneath Twilight Cathedral, in the Realm, and sits on the eighth and lowest level of the eastern dungeon. Don’t go without Rope & Hooks, or you won’t be climbing back out.', PIT);
+    if (!holds(q, FLAME)) return to('Take the Eternal Flame', 'A pitch-black hall in Twilight Tomb snuffs out every ordinary light. The Eternal Flame burns in the Great Fortress, in the southwest of the Realm, behind a door locked to the Ruby Key.', FORT);
+    return to('Enter Twilight Tomb', 'The entrance lies inside Twilight Cathedral, in the northwest of the Realm. The Onyx Key unlocks it, and the Eternal Flame will keep the dark hall at bay. It’s a long trek down there, so pack plenty of food.', DUSK);
   }
   if (q.stage === 5) {
     if (q.clock === SAVED) return tell('Seacrest is saved');
     if (q.clock === LOST) return to('Seacrest is lost', TELL + (land ? BACK : ''), HOME);
-    return to('Save Seacrest', `Mantor himself is in the town, in the west of Landor. Reach him and strike once. ${count(LOST - q.clock, 'more meal')} on the road and it will be too late.`, SEA);
+    return to('Save Seacrest', `Mantor himself is in the town, in the west of Landor. Fight your way to him and land a single blow. ${count(LOST - q.clock, 'more meal')} on the road and Seacrest is lost.`, SEA);
   }
   if (q.stage === 6) {
     if (holds(q, BLACK)) return tell('Take the Black Key to Mesron');
-    if (!holds(q, FLAME)) return to('Take the Eternal Flame', 'The Black Key lies in Twilight Tomb, past a hall that puts out every other light. The Flame burns in the Great Fortress, behind a door that needs the Ruby Key.', FORT);
-    return to('Find the Black Key', 'It lies at the far end of Twilight Tomb, past the hall where only the Eternal Flame will burn. It is a very long way, so take plenty of food.', DUSK);
+    if (!holds(q, FLAME)) return to('Take the Eternal Flame', 'The Black Key lies in Twilight Tomb, past a hall that snuffs out every ordinary light. The Eternal Flame burns in the Great Fortress, behind a door locked to the Ruby Key.', FORT);
+    return to('Find the Black Key', 'It lies at the far end of Twilight Tomb, past the hall where only the Eternal Flame stays lit. It’s a long walk, so pack plenty of food.', DUSK);
   }
-  return to('Enter the Dungeon of Despair', `Morle has been kidnapped, and the sorcerers are about to finish a new Evil Book. You are a ${RANKS[4]}, and the Black Key opens the door. The lowest level has a pit that leads to them. Read the Destruct spell from your Book of Magic inside their circle. Mantor will burn you all along that last road, so go with ${toll.toLocaleString('en')} hit points or more: a Knight has no limit, and any healer sells them.`, DESPAIR);
+  return to('Enter the Dungeon of Despair', `Morle has been kidnapped, and the sorcerers are moments from finishing a new Evil Book. As a ${RANKS[4]}, the Black Key opens the dungeon door for you. On the lowest level, a pit drops straight into their Conclave. Reach their circle and read Destruct from your Book of Magic. Mantor will scorch you all along that final road, so go in with at least ${toll.toLocaleString('en')} hit points. Knights have no health cap, and any healer will sell you more.`, DESPAIR);
 }

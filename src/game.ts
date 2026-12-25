@@ -82,7 +82,7 @@ export class Game {
     return s;
   }
   /** A new game is played on the original's numbers unless `ease` says otherwise; one saved before there was a choice stays on the gentler ones. */
-  begin() { this.s.ease ??= '1988'; this.s.guide ??= 'journal'; this.look(); this.say('You stand on the shore road of Landor. The town of Folman lies just to the north.', 'dim'); this.say('Here Mesron can reach you only in the Hall of Visions at Redstone Castle, far to the southwest.', 'gold'); }
+  begin() { this.s.ease ??= '1988'; this.s.guide ??= 'journal'; this.look(); this.say('You stand on the shore road of Landor. The town of Folman lies just to the north.', 'dim'); this.say('On Landor, Mesron can reach you only in the Hall of Visions at Redstone Castle, far to the southwest.', 'gold'); }
 
   say(t: string, tone: Tone = 'plain') {
     t = commas(t);
@@ -96,14 +96,14 @@ export class Game {
 
   get townDef(): Town | null { return this.s.town ? TOWNS[this.s.town.id] : null; }
   get rules(): PlaceRules | null { return this.s.town ? RULES[this.s.town.id] ?? null : null; }
-  get goal(): Q.Goal { if (this.s.town?.id === 31) return { title: 'Reach the sorcerers\' circle', text: 'The circle is at the far end of the road, in the northeast. No weapon can hurt Mantor. Stand inside the circle and read Destruct from your Book of Magic. It costs 120 hit points.', at: null, land: this.s.land }; if (this.s.delve?.id === 27 && this.s.quest.stage >= 7) return { title: 'Go down to the sorcerers', text: `A pit on the eighth and lowest level drops into their Conclave. ${this.s.hero.hp < terms(this.s).toll ? `Mantor will burn you at every step from there: have ${terms(this.s).toll.toLocaleString('en')} hit points or more when you jump.` : 'There is no way to it but down.'}`, at: null, land: this.s.land }; return journal(this.s, terms(this.s).toll); }
+  get goal(): Q.Goal { if (this.s.town?.id === 31) return { title: 'Reach the sorcerers’ circle', text: 'The circle waits at the far northeast end of the road. No weapon can touch Mantor. Step inside the circle and read Destruct from your Book of Magic. Keep 120 hit points ready to cast it.', at: null, land: this.s.land }; if (this.s.delve?.id === 27 && this.s.quest.stage >= 7) return { title: 'Go down to the sorcerers', text: `A pit on the eighth and lowest level drops straight into their Conclave. ${this.s.hero.hp < terms(this.s).toll ? `Mantor will scorch you along the road ahead, so jump with at least ${terms(this.s).toll.toLocaleString('en')} hit points.` : 'There’s no way to them but down.'}`, at: null, land: this.s.land }; return journal(this.s, terms(this.s).toll); }
   get busy() { return !!this.s.fight || !!this.s.over; }
 
   // ---- time ---------------------------------------------------------------
   tire(points: number) {
     const t = R.tire(this.s.hero, points);
     if (t.starved) { this.say(`Starving! HP -${t.starved}`, 'bad'); this.events.push({ e: 'hurt', amount: t.starved }); }
-    if (t.ate && this.s.hero.food === 20) this.say('Only 20 food left. Buy more in a town.', 'bad');
+    if (t.ate && this.s.hero.food === 20) this.say('Down to 20 food. Time to stock up in town.', 'bad');
     if (t.interest) this.say(`The bank adds ${t.interest} gold in interest.`, 'gold');
     if (t.ate + t.starved && !this.s.town && !this.s.delve) this.seacrest(t.ate + t.starved / 10);
     const w = this.s.wanted; if (w && this.s.hero.day >= w.until && !this.s.town) this.s.wanted = null;
@@ -111,12 +111,12 @@ export class Game {
   }
   checkDeath() {
     if (this.s.hero.hp > 0 || this.s.over) return false;
-    this.s.over = 'dead'; this.s.fight = null; this.say('You have died...', 'bad'); return true;
+    this.s.over = 'dead'; this.s.fight = null; this.say('You have died…', 'bad'); return true;
   }
   /** Seacrest holds out for 39 meals eaten on the road. */
   private seacrest(meals: number) {
     const q = this.s.quest; if (q.clock < 1 || q.clock >= Q.LOST) return; if (this.s.hero.day % 3 < 3 - 3 / terms(this.s).meals - 0.01) return; const was = q.clock; q.clock = Math.min(Q.LOST, q.clock + meals);
-    if (q.clock === Q.LOST) this.say('A red glow stands over the west of Landor all night. Seacrest is gone.', 'bad'); else for (const n of [20, 30, 35]) if (was < n && q.clock >= n) this.say(`Seacrest cannot hold out much longer. ${R.count(Q.LOST - q.clock, 'more meal')} on the road, no more.`, 'bad');
+    if (q.clock === Q.LOST) this.say('A red glow stands over the west of Landor all night. Seacrest is gone.', 'bad'); else for (const n of [20, 30, 35]) if (was < n && q.clock >= n) this.say(`Seacrest cannot hold out much longer. ${R.count(Q.LOST - q.clock, 'more meal')} on the road, and it falls.`, 'bad');
   }
   /** INVENTED, on the Casual setting: you may also wake where you last stood outside a gate, in either land. */
   get nearby() { return this.s.over === 'dead' && terms(this.s).soft; }
@@ -127,8 +127,8 @@ export class Game {
     if (s.riding) s.parked[s.riding] = { x: s.x, y: s.y, land: s.land }; // it waits where you fell
     const at = near && this.nearby ? { x: s.back.x, y: s.back.y, land: s.land } : { x: LANDS[0].grid.x, y: LANDS[0].grid.y, land: 0 }; delete s.brink; delete s.sea;
     Object.assign(s, { over: null, town: null, fight: null, delve: null, riding: 0, wanted: null, ...at, dir: 2 }); setLand(s.land);
-    this.say('Mesron resurrects you from the winds of time.', 'good');
-    if (lost > 0) this.say(`${lost} of the gold you carried is gone.`, 'bad');
+    this.say('Mesron pulls you back from the winds of time.', 'good');
+    if (lost > 0) this.say(`${lost} gold didn’t survive the trip back.`, 'bad');
     this.look();
   }
 
@@ -139,7 +139,7 @@ export class Game {
     Object.assign(h, { hp: 200, food: 200, gold: 200, rope: false, weapon: 0, armor: -1, spells: h.spells.map(() => 0), weapons: h.weapons.map((_, i) => (i ? 0 : 1)), armors: h.armors.map((n, i) => (!i ? 1 : n && even() ? 1 : 0)) });
     q.bread = 0; q.has = q.has.filter((i) => i !== Q.BREAD); q.chests = q.chests.filter(even); if (q.fort) q.fort = q.fort.filter(even); // about half the opened chests are full again
     delete s.brink; delete s.sea; Object.assign(s, { over: null, town: null, fight: null, delve: null, riding: 0, wanted: null, land: 0, x, y, dir: 2 }); setLand(0);
-    this.say('Mesron resurrects you from the winds of time.', 'good'); this.say(`You have 200 gold, a dagger, and ${this.spare > 0 ? 'your' : 'some'} ${R.ARMORS[this.spare]} to put on.`, 'dim'); this.look();
+    this.say('Mesron pulls you back from the winds of time.', 'good'); this.say(`You wake with 200 gold, a dagger and ${this.spare > 0 ? 'your' : 'some'} ${R.ARMORS[this.spare]} to put on.`, 'dim'); this.look();
   }
 
   /** INVENTED, on the Casual setting: whoever falls in the Conclave may choose to stand at its edge again, just as they were. */
@@ -212,7 +212,7 @@ export class Game {
   }
   private isleStep(x: number, y: number): 'moved' | 'turned' | 'stopped' {
     const s = this.s, h = s.hero;
-    if (!inside(ISLE, x, y)) { this.say(this.horizon ? `Open sea as far as you can see. ${LANDS[1 - s.land].name} lies somewhere beyond it.` : 'Only open sea lies beyond.', 'dim'); return 'stopped'; }
+    if (!inside(ISLE, x, y)) { this.say(this.horizon ? `Open sea as far as the eye can see. ${LANDS[1 - s.land].name} lies somewhere beyond it.` : 'Only open sea lies beyond.', 'dim'); return 'stopped'; }
     const ride = this.parkedAt(x, y);
     if (ride > 0) {
       if (s.riding) this.dismount(true);
@@ -221,7 +221,7 @@ export class Game {
       this.say(`You ${ride === 2 ? 'board the' : 'mount your'} ${R.TRANSPORTS[ride].toLowerCase()}.`); return 'moved';
     }
     const t = isleTerrain(x, y), rule = R.stepRule(s.riding, t, h.rope);
-    if (rule === 'boat') { this.say('You need a boat!', 'dim'); return 'stopped'; }
+    if (rule === 'boat') { this.say('You’ll need a boat for that!', 'dim'); return 'stopped'; }
     if (rule === 'rope') { this.say('You need Rope & Hooks to climb mountains.', 'dim'); return 'stopped'; }
     if (rule === 'no') return 'stopped';
     if (t === R.TOWN && s.riding !== 1) { // ride up, tie up, walk in
@@ -249,7 +249,7 @@ export class Game {
   dismount(quiet = false): boolean {
     const s = this.s; if (!s.riding || s.town) return false;
     const t = isleTerrain(s.x, s.y), ashore = DIRS.some(([a, b]) => inside(ISLE, s.x + a, s.y + b) && ['ok', 'enter'].includes(R.stepRule(0, isleTerrain(s.x + a, s.y + b), s.hero.rope)));
-    if (s.sea || (s.riding === 2 && !ashore) /* or you would be left standing in the water */ || s.riding === 1 && (t === R.WATER || t === R.TOWN || (t === R.MOUNTAIN && !s.hero.rope)) || this.parkedAt(s.x, s.y) > 0) { this.say("Can't dismount here.", 'dim'); return false; }
+    if (s.sea || (s.riding === 2 && !ashore) /* or you would be left standing in the water */ || s.riding === 1 && (t === R.WATER || t === R.TOWN || (t === R.MOUNTAIN && !s.hero.rope)) || this.parkedAt(s.x, s.y) > 0) { this.say("Can’t dismount here.", 'dim'); return false; }
     s.parked[s.riding] = { x: s.x, y: s.y, land: s.land };
     if (!quiet) this.say(`You leave the ${R.TRANSPORTS[s.riding].toLowerCase()} here.`);
     s.riding = 0; return true;
@@ -287,7 +287,7 @@ export class Game {
   /** Give the crossing up: the squares behind you have to be sailed again. */
   private turnBack(): 'stopped' {
     const s = this.s, land = s.land, gone = s.sea!; if (this.afloat(60 - gone, 60, (n) => (n < 30 ? 1 - land : land))) { if (s.sea) { s.sea = 60 - s.sea; if (!s.sea) delete s.sea; } return 'stopped'; }
-    delete s.sea; s.dir = (s.dir + 2) & 3; this.say(`You turn about. The coast of ${LANDS[land].name.replace('The', 'the')} comes up again.`, 'dim'); return 'stopped';
+    delete s.sea; s.dir = (s.dir + 2) & 3; this.say(`You turn back. The coast of ${LANDS[land].name.replace('The', 'the')} rises ahead once more.`, 'dim'); return 'stopped';
   }
   /** Morle the Magician sends you, on foot, with the power of the Orb. */
   transport() {
@@ -324,7 +324,7 @@ export class Game {
     this.say(def.ruined ? `Nothing moves in ${called(def.name)}.` : `You enter ${called(def.name)}.`, def.ruined ? 'bad' : 'plain');
     if (!at && (def.kind === 'castle' || def.kind === 'fortress' || def.kind === 'tomb')) this.remind();
     if (siege) { this.say('The bells are ringing. Mantor is here, and the guards do his bidding!', 'bad'); this.events.push({ e: 'scene', who: 'mantor', title: 'Mantor', text: 'The streets of Seacrest are wrong. Every guard turns to look at you at once.\nBeyond them stands a tall man in black, smiling, with one hand raised over the town.' }); }
-    else if (hostile) this.say('The guards remember you!', 'bad');
+    else if (hostile) this.say('The guards remember you, and not fondly!', 'bad');
     return 'moved';
   }
   /** A word at the door of a place where dying is likely and costs dear. Paul's choice, in place of a save the game makes by itself. */
@@ -374,9 +374,9 @@ export class Game {
   vision() {
     const s = this.s, was = s.quest.stage, v = Q.vision(s.hero, s.quest);
     this.events.push({ e: 'scene', who: 'mesron', title: 'The Hall of Visions', text: v.text });
-    if (!v.rose) { this.say('Mesron flickers and vanishes. "Have faith and continue adventuring."', 'dim'); return; }
-    const n = R.RANKS[v.rank ?? 0]; if (v.rank !== null) this.say(`Mesron appoints you ${n}!${v.kept ? ' You already held that rank, so your scores stay as they are.' : ` ${v.gains}.`}`, 'good'); else if (v.gains) this.say(`${v.gains}.`, 'good');
-    if (was === 2) this.say('Mesron gives you the Silver Key.', 'gold'); if (was === 3) this.say('Cramford has fallen to Mantor. Nothing can be done for it now.', 'bad'); if (was === 4) this.say(`Mantor is attacking Seacrest! It can hold out for ${Q.LOST - 1} meals eaten on the road.`, 'bad'); if (v.rank !== null || v.gains) this.events.push(v.rank !== null && !v.kept ? { e: 'rank', to: v.rank, gains: v.gains } : { e: 'rank' });
+    if (!v.rose) { this.say('Mesron flickers and vanishes. “Keep faith and press on.”', 'dim'); return; }
+    const n = R.RANKS[v.rank ?? 0]; if (v.rank !== null) this.say(`Mesron names you ${n}!${v.kept ? ' You already held that rank, so your stats stay as they are.' : ` ${v.gains}.`}`, 'good'); else if (v.gains) this.say(`${v.gains}.`, 'good');
+    if (was === 2) this.say('Mesron gives you the Silver Key.', 'gold'); if (was === 3) this.say('Cramford has fallen to Mantor. Nothing can be done for it now.', 'bad'); if (was === 4) this.say(`Mantor is attacking Seacrest! The town can hold out for ${Q.LOST - 1} meals on the road.`, 'bad'); if (v.rank !== null || v.gains) this.events.push(v.rank !== null && !v.kept ? { e: 'rank', to: v.rank, gains: v.gains } : { e: 'rank' });
   }
   /** Take the lid off the chest in front of you. Any chest brings the guards. */
   openChest() {
@@ -390,29 +390,29 @@ export class Game {
   }
   takeOrb() {
     const s = this.s; if (this.busy || this.ahead?.kind !== 'orb') return;
-    if (s.hero.rank < 2) { this.say('Come back when you are better.', 'dim'); return; }
+    if (s.hero.rank < 2) { this.say('Come back when you’re better.', 'dim'); return; }
     s.quest.has.push(Q.ORB); this.say('You take the Orb.', 'gold'); this.events.push({ e: 'prize' }); this.townTurn();
   }
   /** Elfron's next lesson, or null when he has nothing more to teach, or not on this visit. */
   get lesson() { return this.s.town?.taught ? null : Q.LESSONS[this.s.quest.lessons] ?? null; }
   learnCharm() {
     const l = this.lesson; if (this.room !== 'elfron' || !this.host || !l || !this.pay(l.cost)) return;
-    this.s.quest.lessons++; this.s.town!.taught = true; Q.gain(this.s.hero, { charisma: l.charisma }); this.say(`Elfron teaches you to charm. Charisma +${l.charisma}.`, 'good'); this.events.push({ e: 'prize' });
+    this.s.quest.lessons++; this.s.town!.taught = true; Q.gain(this.s.hero, { charisma: l.charisma }); this.say(`Elfron works his magic on your manners. Charisma +${l.charisma}.`, 'good'); this.events.push({ e: 'prize' });
   }
-  buyMaps() { if (this.room !== 'maps' || !this.host || this.s.quest.maps || !this.pay(1000)) return; this.s.quest.maps = true; this.say('The maps are yours to consult whenever you like.', 'good'); this.events.push({ e: 'prize' }); }
+  buyMaps() { if (this.room !== 'maps' || !this.host || this.s.quest.maps || !this.pay(1000)) return; this.s.quest.maps = true; this.say('The maps are yours to view whenever you like.', 'good'); this.events.push({ e: 'prize' }); }
   /** The Wand mends you, three times in all. */
   waveWand() {
-    const s = this.s, q = s.quest; if (s.over || !Q.holds(q, Q.WAND) || q.wand <= 0) return; const n = this.heal(200); if (!n) { this.say('You are already in full health.', 'dim'); return; }
-    q.wand--; this.events.push({ e: 'mend', amount: n }); this.say(`You wave the Wand of Power. Hit points +${n}.`, 'good'); if (s.fight) this.foesTurn(); else if (s.delve) delveTurn(this); else if (s.town) this.townTurn();
+    const s = this.s, q = s.quest; if (s.over || !Q.holds(q, Q.WAND) || q.wand <= 0) return; const n = this.heal(200); if (!n) { this.say('You’re already at full health.', 'dim'); return; }
+    q.wand--; this.events.push({ e: 'mend', amount: n }); this.say(`You wave the Wand of Power. HP +${n}.`, 'good'); if (s.fight) this.foesTurn(); else if (s.delve) delveTurn(this); else if (s.town) this.townTurn();
   }
   /** Use a thing you carry: eat bread, rub the Moonstone, blow the Horn, gaze into the Orb, wave the Wand. */
   use(item: number) {
     const s = this.s, q = s.quest, h = s.hero; if (s.over || !Q.holds(q, item)) return;
     if (item === Q.WAND) { this.waveWand(); return; }
-    if (item === Q.BREAD) { const n = this.heal(100); if (!n) { this.say('You are already in full health.', 'dim'); return; } if (--q.bread <= 0) Q.loses(q, Q.BREAD); this.events.push({ e: 'mend', amount: n }); this.say(`You eat the Bread of Life. Hit points +${n}.`, 'good'); }
+    if (item === Q.BREAD) { const n = this.heal(100); if (!n) { this.say('You’re already at full health.', 'dim'); return; } if (--q.bread <= 0) Q.loses(q, Q.BREAD); this.events.push({ e: 'mend', amount: n }); this.say(`You eat the Bread of Life. HP +${n}.`, 'good'); }
     else if (item === Q.AMULET) { if (q.amulet <= 0) { this.say('The Moonstone stays cold.', 'dim'); return; } const n = 60 + (this.r() & 127); q.amulet--; h.food = Math.min(65535, h.food + n); this.say(`The Moonstone glows, and your pack grows heavy. Food +${n}.`, 'good'); this.events.push({ e: 'prize' }); }
-    else if (item === Q.HORN) { this.hurt(10); this.say('The note shakes your teeth. That was not meant for you. HP -10', 'bad'); if (this.checkDeath()) return; }
-    else if (item === Q.ORB) { const n = 5 + (this.r() & 15); this.say(`You gaze into the Orb, and cannot look away for ${n} turns.`, 'bad'); for (let i = 0; i < n && !s.over; i++) this.pass(); return; }
+    else if (item === Q.HORN) { this.hurt(10); this.say('The note rattles your teeth. Definitely not meant for you. HP -10.', 'bad'); if (this.checkDeath()) return; }
+    else if (item === Q.ORB) { const n = 5 + (this.r() & 15); this.say(`You gaze into the Orb and lose ${n} turns staring into the light.`, 'bad'); for (let i = 0; i < n && !s.over; i++) this.pass(); return; }
     else return;
     this.pass();
   }
@@ -433,9 +433,9 @@ export class Game {
   private greet(p: Person) {
     if (p.cast && p.cast !== 'guard' && this.rules) this.say({ priest: 'The priest bows his head.', blindpriest: 'His eyes are white. He turns to the sound of you.', ghost: 'You can see the wall through him.', fortguard: 'The guard of the fortress watches you pass.', simon: 'He grins at you, and then at the wall.' }[p.cast as string] ?? 'They wait for you to speak.', 'dim');
     else if (p.kind === 'guard') this.say('The guard watches you pass.', 'dim');
-    else if (p.kind === 'folk') this.say(`"Good day to you, ${R.RANKS[this.s.hero.rank]}."`, 'dim');
-    else if (this.s.town!.id === CASTLE) this.say(p.y === 33 ? 'You see a stout man with gold capped teeth.' : 'The keeper of the maps looks up from a chart.', 'dim');
-    else { const sh = this.townDef!.shops.find((q) => q.kx === p.x && q.ky === p.y); if (sh) this.say(`"Welcome to ${sh.name}. Step up to the counter."`, 'dim'); }
+    else if (p.kind === 'folk') this.say(`“Good day to you, ${R.RANKS[this.s.hero.rank]}.”`, 'dim');
+    else if (this.s.town!.id === CASTLE) this.say(p.y === 33 ? 'You see a stout man flashing a smile of gold-capped teeth.' : 'The keeper of the maps looks up from a chart.', 'dim');
+    else { const sh = this.townDef!.shops.find((q) => q.kx === p.x && q.ky === p.y); if (sh) this.say(`“Welcome to ${sh.name}. Step up to the counter.”`, 'dim'); }
   }
   /** The shop whose counter you are standing at. */
   get shop(): Shop | null { const s = this.s; return this.townDef?.shops.find((q) => s.x >= q.x1 && s.x <= q.x2 && s.y >= q.y1 && s.y <= q.y2) ?? null; }
@@ -471,9 +471,9 @@ export class Game {
   /** Mantor will not stand and fight. One blow that reaches him, of any kind, and Seacrest is free. */
   private banish(p: Person) {
     const s = this.s, t = s.town!; this.events.push({ e: 'hitPerson', id: p.id, amount: 0, x: p.x, y: p.y }, { e: 'banish', x: p.x, y: p.y }, { e: 'prize' }); s.quest.clock = Q.SAVED; s.wanted = null; const { x, y, dir } = s; this.enterPlace(t.id, { x, y }, t.above); s.dir = dir;
-    this.say('The spell is broken! Seacrest has been saved!', 'gold'); this.events.push({ e: 'scene', who: 'mantor', title: 'Mantor', text: 'Before your attack hits Mantor, he vanishes!\nThe spell is broken! Seacrest has been saved!' });
+    this.say('The spell is broken! Seacrest has been saved!', 'gold'); this.events.push({ e: 'scene', who: 'mantor', title: 'Mantor', text: 'Before your blow can land, Mantor vanishes!\nThe spell is broken! Seacrest is saved!' });
   }
-  alarm() { const t = this.s.town!; if (!t.hostile) { t.hostile = true; this.say(this.rules?.alarm ? this.rules.alarm : t.id === CASTLE ? 'The alarm is raised. The castle guards come for you!' : 'The town turns on you. Guards!', 'bad'); } }
+  alarm() { const t = this.s.town!; if (!t.hostile) { t.hostile = true; this.say(this.rules?.alarm ? this.rules.alarm : t.id === CASTLE ? 'The alarm rings out. The castle guards are on their way!' : 'The town turns on you. Guards!', 'bad'); } }
   private wound(p: Person, dmg: number) {
     const t = this.s.town!; this.events.push({ e: 'hitPerson', id: p.id, amount: dmg, x: p.x, y: p.y });
     if (!dmg) return; p.hp -= dmg;
@@ -482,7 +482,7 @@ export class Game {
   }
   townTurn() {
     const s = this.s, t = s.town!; if (!t || this.rules?.turn?.(this)) return;
-    if (t.frozen > 0) { t.frozen--; if (!t.frozen) this.say('The guards can move again.', 'dim'); return; }
+    if (t.frozen > 0) { t.frozen--; if (!t.frozen) this.say('The guards shake off the freeze!', 'dim'); return; }
     const { watch, swift } = terms(s); let press = terms(s).press;
     for (const p of [...t.people]) {
       if (p.still) continue; if (p.kind === 'folk') { if (this.r() % 4 === 0) { const [dx, dy] = DIRS[this.r() & 3]; if (this.free(p.x + dx, p.y + dy)) { p.x += dx; p.y += dy; } } continue; }
@@ -504,10 +504,10 @@ export class Game {
   loot() {
     const s = this.s, q = this.shop; if (!q || this.busy) return;
     const i = this.townDef!.shops.indexOf(q), t = s.town!;
-    if (this.keeper) { this.say("The merchant won't let you.", 'dim'); return; }
+    if (this.keeper) { this.say("The merchant isn’t having any of that.", 'dim'); return; }
     if (t.tries[i] <= 0) { this.say('Nothing to loot.', 'dim'); return; }
     t.tries[i]--; this.alarm();
-    if (!R.lootWorks(this.r, s.hero)) this.say("You can't reach any items.", 'dim');
+    if (!R.lootWorks(this.r, s.hero)) this.say("Nothing within arm’s reach.", 'dim');
     else {
       const g = R.lootYield(this.r, s.hero, q.type), h = s.hero;
       if (g.kind === 'gold') { this.earn(g.amount); this.say(`You loot ${g.amount} gold.`, 'gold'); }
@@ -521,7 +521,7 @@ export class Game {
   }
 
   // ---- shops --------------------------------------------------------------
-  pay(cost: number) { const h = this.s.hero; if (h.gold < cost) { this.say("You can't afford that.", 'dim'); return false; } h.gold -= cost; return true; }
+  pay(cost: number) { const h = this.s.hero; if (h.gold < cost) { this.say("You can’t afford that.", 'dim'); return false; } h.gold -= cost; return true; }
   buy(slot: number): boolean {
     const q = this.shop, h = this.s.hero, mod = this.townDef?.mod ?? 0;
     if (!q?.stock || !this.open4business || (q.stock[slot] ?? 9) > h.rank) return false;
@@ -539,7 +539,7 @@ export class Game {
   }
   sell(kind: 'weapon' | 'armor', i: number): boolean {
     const h = this.s.hero, own = kind === 'weapon' ? h.weapons : h.armors, mod = this.townDef?.mod ?? 0; if (!own[i] || !this.open4business) return false;
-    if (h[kind] === i && own[i] === 1 && own.filter(Boolean).length === 1) { this.say('You keep your last one.', 'dim'); return false; }
+    if (h[kind] === i && own[i] === 1 && own.filter(Boolean).length === 1) { this.say('Better hang onto your last one.', 'dim'); return false; }
     const g = R.sellPrice(this.r, kind === 'weapon' ? R.weaponPrice(i, mod) : R.armorPrice(i, mod), h);
     own[i]--; this.earn(g); if (!own[i] && h[kind] === i) h[kind] = own.reduce((best, n, k) => (n ? k : best), 0);
     this.say(`Sold for ${g} gold.`, 'gold'); return true;
@@ -559,7 +559,7 @@ export class Game {
     this.rumour(`${({ 7: 'The inn', 8: 'The barber', 9: 'The mystic', 10: 'The tavern' } as Record<number, string>)[q.type] ?? 'Someone'} in ${this.townDef!.name}`); return true;
   }
   /** Someone tells you something, and you write it down. */
-  private rumour(from: string) { const t = tell(this.s, this.r, from); this.say(`"${t.text}"`, 'gold'); if (t.fresh) this.say('You write it in your journal.', 'dim'); }
+  private rumour(from: string) { const t = tell(this.s, this.r, from); this.say(`“${t.text}”`, 'gold'); if (t.fresh) this.say('You jot it down in your journal.', 'dim'); }
   /** Casino games settle here; `times` is the net multiple of the bet. */
   settle(bet: number, times: number) {
     const h = this.s.hero; if (times < 0) h.gold = Math.max(0, h.gold - bet); else this.earn(bet * times);
@@ -594,45 +594,45 @@ export class Game {
     const s = this.s, f = s.fight; if (!f || f.stranger || f.offer) return; const n = f.foes.length, who = n > 1 ? `${n} ${plural(foeName(f).slice(4))}` : foeName(f), up = () => f.foes.filter((q) => q.hp > 0).length, standing = up(), was = f.tale && this.telling(f, who);
     f.tale ??= { rounds: 0, dealt: 0, taken: 0 }; const last = s.log.at(-1); if (last && last.t === was) s.log.pop();
     for (let k = 0; k < rounds && s.fight === f; k++) { this.brisk = true; this.attack(i); this.brisk = false; if (s.hero.hp < floor || up() < standing) break; }
-    const t = f.tale, lost = t.taken ? `, for ${t.taken} of your hit points` : ' without a scratch';
+    const t = f.tale, lost = t.taken ? `, losing ${t.taken} hit points` : ' without a scratch';
     if (s.over) this.say(`${upper(who)} ${n > 1 ? 'were' : 'was'} too much for you.`, 'bad'); else if (!s.fight) { const e = this.events.find((q) => q.e === 'win'); this.say(`You beat ${who} in ${t.rounds === 1 ? 'one round' : `${t.rounds} rounds`}${lost}. You find ${e?.e === 'win' ? e.gold : 0} gold.`, 'gold'); } else this.say(this.telling(f, who));
   }
   private telling(f: Fight, who: string) { const t = f.tale!; return commas(`You trade ${t.rounds === 1 ? 'a blow' : 'blows'} with ${who}: ${t.dealt} dealt, ${t.taken} taken.`); }
   cast(spell: number, i = 0) {
     const s = this.s, h = s.hero; if (!h.spells[spell] || s.over) return;
     const f = s.fight;
-    if (!f && !s.town) { this.say('There is nothing here to cast that on.', 'dim'); return; }
+    if (!f && !s.town) { this.say('Nothing here to cast that on.', 'dim'); return; }
     if (f) {
       if (f.boss && spell === 2) { this.say(`${f.boss.name} is too strong for Sonic Whine.`, 'dim'); return; } // the original only allows it on creatures of the open land
       h.spells[spell]--; f.stranger = false; f.offer = null; if (!f.foes[i] || f.foes[i].hp <= 0) i = f.foes.findIndex((q) => q.hp > 0);
-      if (spell < 2) { const d = R.boltDamage(this.r, h, spell as 0 | 1, 1) * terms(s).force; this.events.push({ e: 'spellFoe', i, spell }); if (d) { f.foes[i].hp -= d; this.events.push({ e: 'hitFoe', i, amount: d }); this.say(`Your ${R.SPELLS[spell]} strikes for ${d}!`, 'good'); } else { this.events.push({ e: 'fizzle' }); this.say('The spell fizzles.', 'dim'); } }
+      if (spell < 2) { const d = R.boltDamage(this.r, h, spell as 0 | 1, 1) * terms(s).force; this.events.push({ e: 'spellFoe', i, spell }); if (d) { f.foes[i].hp -= d; this.events.push({ e: 'hitFoe', i, amount: d }); this.say(`Your ${R.SPELLS[spell]} strikes for ${d}!`, 'good'); } else { this.events.push({ e: 'fizzle' }); this.say('The spell fizzles out.', 'dim'); } }
       else if (spell === 2) { this.events.push({ e: 'aura', spell }); f.foes.forEach((q, k) => { if (q.hp > 0) this.events.push({ e: 'hitFoe', i: k, amount: q.hp }); q.hp = 0; }); this.say('The monsters dissolve.', 'good'); }
-      else { const t = R.timeSap(this.r); if (t.backfire) { this.events.push({ e: 'backfire' }); this.say('The Time Sap backfires! You are frozen.', 'bad'); for (let k = 0; k < t.turns && s.fight; k++) this.foesTurn(); return; } f.frozen = t.turns; this.events.push({ e: 'aura', spell }); this.say('Your Time Sap freezes the monsters!', 'good'); }
+      else { const t = R.timeSap(this.r); if (t.backfire) { this.events.push({ e: 'backfire' }); this.say('The Time Sap backfires! You’re frozen solid!', 'bad'); for (let k = 0; k < t.turns && s.fight; k++) this.foesTurn(); return; } f.frozen = t.turns; this.events.push({ e: 'aura', spell }); this.say('Your Time Sap freezes the monsters!', 'good'); }
       this.foesTurn(spell < 2); return;
     }
     const t = s.town!;
     const no = this.rules?.hush?.(this, spell); if (no) { this.say(no, 'dim'); return; } const tomb = this.townDef!.kind === 'tomb'; if (spell === 2) { this.say('Sonic Whine does nothing here.', 'dim'); return; }
     if (spell === 3) { h.spells[3]--; t.frozen = tomb ? 7 + (this.r() & 7) : 3; this.events.push({ e: 'aura', spell }); this.say(tomb ? 'Everything in the dark stands frozen in time.' : 'The town stands frozen in time.', 'good'); return; }
     const aim = this.targets(6).sort((a, b) => Number(b.p.kind === 'guard') - Number(a.p.kind === 'guard') || a.d - b.d)[0];
-    if (!aim) { this.say('No one is in line with your spell.', 'dim'); return; }
+    if (!aim) { this.say('Nobody is lined up with your spell.', 'dim'); return; }
     h.spells[spell]--; this.face(aim.p); if (aim.p.kind !== 'beast') this.alarm(); this.events.push({ e: 'bolt', tx: aim.p.x, ty: aim.p.y, spell }); if (this.rules?.struck?.(this, aim.p)) { this.townTurn(); return; } if (aim.p.cast === 'mantor') { this.banish(aim.p); return; }
-    const d = R.boltDamage(this.r, h, spell as 0 | 1, aim.d) * terms(s).force; if (d) this.wound(aim.p, d); else this.say('The spell fizzles.', 'dim');
+    const d = R.boltDamage(this.r, h, spell as 0 | 1, aim.d) * terms(s).force; if (d) this.wound(aim.p, d); else this.say('The spell fizzles out.', 'dim');
     this.townTurn();
   }
   /** Why a spell from the Book of Magic would be wasted here and now, or '' if it would not. The original takes its price for a spell that does nothing too, and your last hit point. */
   unread(spell: number): string {
-    const s = this.s, f = s.fight, d = s.delve, t = s.town, kind = this.townDef?.kind, bolt = spell < 2, calm = 'Nobody here means you harm.', held = 'They stand frozen already.';
+    const s = this.s, f = s.fight, d = s.delve, t = s.town, kind = this.townDef?.kind, bolt = spell < 2, calm = 'Nobody here means you harm.', held = 'They’re already frozen.';
     const why = spell > 3 ? 'Nothing here deserves this. Not yet.'
       : f ? (f.stranger || f.offer ? calm : f.boss && spell === 2 ? `${f.boss.name} is too strong for it.` : f.frozen && spell === 3 ? held : '')
       : d ? (bolt ? (inSight(this, 4) ? '' : 'There is nothing in sight.') : spell === 2 ? (mobsHere(d).some((m) => Math.abs(m.x - d.x) + Math.abs(m.y - d.y) === 1) ? '' : 'There is nothing beside you.') : d.frozen ? held : mobsHere(d).length ? '' : 'There is nothing near.')
-      : t ? this.rules?.hush?.(this, spell) || (spell === 2 ? 'It only works on the open land.' : spell === 3 ? (t.frozen ? held : '') : !t.hostile && (!kind || kind === 'castle') ? calm : this.targets(6).length ? '' : 'Nobody is in line with it.')
-      : 'There is nothing here to cast a spell on.';
-    return why || (s.hero.hp > R.BLOOD[spell] ? '' : 'Too few hit points.');
+      : t ? this.rules?.hush?.(this, spell) || (spell === 2 ? 'That spell only works out in the wild.' : spell === 3 ? (t.frozen ? held : '') : !t.hostile && (!kind || kind === 'castle') ? calm : this.targets(6).length ? '' : 'Nobody is lined up with it.')
+      : 'Nothing here to cast a spell on.';
+    return why || (s.hero.hp > R.BLOOD[spell] ? '' : 'Not enough hit points.');
   }
   /** Read a spell from the Book of Magic: the same spell the towns sell, paid for in hit points. Every hero has the Book from the first day. */
   read(spell: number, i = 0) {
     const s = this.s, h = s.hero, cost = R.BLOOD[spell]; if (s.over || spell > 3 || !Q.holds(s.quest, Q.BOOK)) return; const no = this.unread(spell); if (no) { this.say(no, 'dim'); return; }
-    this.hurt(cost); this.say(`The Book of Magic takes ${cost} of your hit points.`, 'bad'); const had = h.spells[spell]++; if (s.delve) delveCast(this, spell); else this.cast(spell, i); h.spells[spell] = Math.min(h.spells[spell], had);
+    this.hurt(cost); this.say(`The Book of Magic drains ${cost} of your hit points.`, 'bad'); const had = h.spells[spell]++; if (s.delve) delveCast(this, spell); else this.cast(spell, i); h.spells[spell] = Math.min(h.spells[spell], had);
   }
   /** The foes' go. `traded`: you have just struck at them. On the Casual setting blows count double, yours and theirs, so that a fight is over in half
    *  the time for the same harm. That is fair only while both sides give them, so one you take while running, mending or changing weapon counts once. */
@@ -644,7 +644,7 @@ export class Game {
       if (f.boss) this.bossFell(f.boss.key);
       return;
     }
-    if (f.frozen > 0) { f.frozen--; if (!f.frozen) this.say('The monsters can move again.', 'dim'); return; }
+    if (f.frozen > 0) { f.frozen--; if (!f.frozen) this.say('The monsters thaw out and move again!', 'dim'); return; }
     this.tire(1); if (s.over) return;
     for (const [i, q] of f.foes.entries()) {
       if (q.hp <= 0) continue; const d = (f.boss?.might ? R.beastAttack(this.r, h, f.boss.might) : R.monsterAttack(this.r, f.monster, h)) * (traded ? terms(s).force : 1);
@@ -655,7 +655,7 @@ export class Game {
     const s = this.s, f = s.fight; if (!f) return;
     if (f.stranger) { s.fight = null; this.say('You walk on.', 'dim'); return; }
     if (f.frozen || R.tryFlee(this.r, s.hero, f.foes.filter((q) => q.hp > 0).length)) { s.fight = null; this.say('You get away.', 'good'); return; }
-    this.say("You don't get away.", 'bad'); this.foesTurn();
+    this.say("You don’t get away.", 'bad'); this.foesTurn();
   }
   talk() { const f = this.s.fight; if (f?.stranger && !f.offer) f.offer = R.strangerOffer(this.r, this.s.hero); }
   accept() {

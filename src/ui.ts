@@ -46,9 +46,9 @@ function h(tag: string, props: Record<string, any> = {}, ...kids: Kid[]): HTMLEl
 }
 /** Every sum on the screen is written alike: 1,000. */
 const num = (n: number) => n.toLocaleString('en');
-const button = (label: Kid, on: () => void, o: { note?: string; key?: string; cls?: string; off?: boolean; k?: string; pressed?: boolean; /** one of several, of which one is on */ chosen?: boolean } = {}) =>
+const button = (label: Kid, on: () => void, o: { note?: Kid | Kid[]; key?: string; cls?: string; off?: boolean; k?: string; pressed?: boolean; /** one of several, of which one is on */ chosen?: boolean } = {}) =>
   h('button', { cls: `btn ${o.cls ?? ''}`, type: 'button', on, disabled: o.off, 'data-k': o.k ?? (typeof label === 'string' ? label : undefined), 'aria-pressed': o.pressed === undefined ? null : String(o.pressed), role: o.chosen === undefined ? null : 'radio', 'aria-checked': o.chosen === undefined ? null : String(o.chosen) },
-    label, o.note ? h('small', {}, ' ' + o.note) : null, o.key ? h('kbd', { 'aria-hidden': 'true' }, o.key) : null);
+    label, o.note ? h('small', {}, ' ', ...[o.note].flat()) : null, o.key ? h('kbd', { 'aria-hidden': 'true' }, o.key) : null);
 
 // ---- state --------------------------------------------------------------------
 let game = new Game(), started = false, saved: State | null = null;
@@ -182,8 +182,9 @@ function draw() {
     h('h1', {}, hero.name, h('span', {}, `${R.RANKS[hero.rank]}, day ${hero.day}`)),
     h('div', { cls: `bar ${hero.hp < 70 ? 'low' : ''}`, role: 'img', 'aria-label': `${hero.hp} hit points` }, h('i', { style: `width:${Math.min(100, (100 * hero.hp) / (hero.rank >= 4 ? shownCap : cap))}%` })),
     h('div', { cls: 'purse' }, stat('Hit points', hero.rank >= 4 ? num(hero.hp) : `${hero.hp}/${cap}`, hero.hp < 70 ? 'low' : ''), stat('Food', num(hero.food), hero.food <= 20 ? 'low' : ''), stat('Gold', num(hero.gold), 'g'), hero.bank ? stat('In bank', hero.bank, 'g') : null)]);
-  quiet = false; const here = panel().filter(Boolean).map((n) => (typeof n === 'string' ? document.createTextNode(n) : n as Node)); if (quiet && peek) here.unshift(h('div', { cls: 'row shutter' }, button('Hide', () => { peek = false; draw(); }, { k: 'unpeek' }))); patch($('panel'), here);
-  document.body.dataset.panel = quiet && !peek ? 'quiet' : 'busy'; document.body.dataset.ask = String(!!asking); document.body.dataset.fight = String(!!s.fight || !!(fading && stage?.fight)); patch($('deeds'), deeds()); $('bar').hidden = !started || covered === 'title' || covered === 'dead' || !!talk || !!voyage; patch($('bar'), standing());
+  quiet = false; const here = panel().filter(Boolean).map((n) => (typeof n === 'string' ? document.createTextNode(n) : n as Node)); if (quiet && peek) here.unshift(h('div', { cls: 'row shutter' }, button('Hide', () => { peek = false; draw(); }, { k: 'unpeek' }))); const acts = deeds(); if (acts.some((b) => (b as HTMLElement).matches('.main:not(:disabled)'))) for (const n of here) (n as HTMLElement).querySelectorAll?.('.btn.main').forEach((b) => b.classList.remove('main')); // one gold button at a time: the one that Space presses
+  patch($('panel'), here);
+  document.body.dataset.panel = quiet && !peek ? 'quiet' : 'busy'; document.body.dataset.ask = String(!!asking); document.body.dataset.fight = String(!!s.fight || !!(fading && stage?.fight)); patch($('deeds'), acts); $('bar').hidden = !started || covered === 'title' || covered === 'dead' || !!talk || !!voyage; patch($('bar'), standing());
   if (!stage?.fight || stale || !stage.busy) chronicle(s.log), patch($('last'), [h('span', {}, ...s.log.slice(-2).reverse().map((l) => h('span', { cls: l.tone }, l.t + (l.n > 1 ? ` (×${l.n})` : '')))), icon('more')]); freshen(); $('last').hidden = !!covered || !!talk || !s.log.length;
   const names = ['Open water', 'Field', 'Forest', 'Swamp', 'Mountains', 'Town'];
   const place: (Node | string)[] = [s.fight ? '' : voyage || s.sea ? 'Open sea' : s.town ? game.townDef!.name : LANDS[s.land].name, h('small', {}, s.fight || voyage || s.sea ? '' : s.town ? (s.town.hostile ? (s.town.id === 31 ? 'Mantor knows you are here' : 'The guards are after you') : game.shop?.name ?? (game.room ? ROOM[game.room] : '')) : names[isleTerrain(s.x, s.y)] + (lit() ? `, ${climate.name}` : '') + (s.riding ? `, ${s.riding === 2 ? 'aboard the' : 'riding the'} ${R.TRANSPORTS[s.riding].toLowerCase()}` : ''))];
@@ -217,7 +218,7 @@ function deeds(): Node[] {
   if (s.fight || (fading && stage?.fight)) return out; if (s.delve) return den.deeds();
   if (s.town) {
     const q = game.shop, foe = game.targets()[0];
-    const war = s.town.hostile || foe?.p.kind === 'beast'; if (foe) out.push(button(war ? 'Strike' : 'Attack', strike, { key: 'F', cls: war ? 'main' : 'risk' }));
+    const war = s.town.hostile || foe?.p.kind === 'beast'; if (foe) out.push(button(war ? 'Strike' : 'Attack', strike, { key: 'F', cls: !war ? 'risk' : usurper() && foe.p !== usurper() ? '' : 'main' }));
     if (q) out.push(button('Loot', loot, { key: 'L', cls: 'risk' }));
     if (game.ahead) out.push(button(game.ahead.label, reach, { key: 'O', cls: 'main', k: 'reach' }));
     out.push(...[0, 1, 3].filter((i) => s.hero.spells[i] && (s.town!.hostile || i === 3 || (hall() && game.targets(6).length))).map((i) => button(R.SPELLS[i], () => act(() => game.cast(i)), { note: `${s.hero.spells[i]} left`, key: s.town!.hostile ? String(i + 1) : '' })));
@@ -411,6 +412,8 @@ const litany = (all: number[], read: (i: number) => void) => {
 const borrow = (w: number) => { const h = game.s.hero; if (h.weapon !== w) lent = { s: game.s, back: lent?.s === game.s ? lent.back : h.weapon, took: w }; arm(w); };
 function giveBack() { const l = lent, h = game.s.hero; if (!l || game.s.fight) return; lent = null; if (l.s === game.s && !game.s.over && h.weapon === l.took && h.weapons[l.back]) { h.weapon = l.back; game.say(`You take up your ${R.WEAPONS[l.back]} again.`, 'dim'); } }
 const arm = (w: number) => { arming = false; if (auto) pause(); blow(() => game.equip('weapon', w)); };
+/** Words there is no room for on a phone. */
+const roomy = (t: string) => h('span', { cls: 'roomy' }, t);
 function fightPanel(): Kid[] {
   const s = game.s, f = s.fight!, hero = s.hero, n = f.boss?.name ?? f.alias ?? R.monsterName(f.monster), o = f.offer;
   if (o) return [h('h2', {}, n), h('p', {}, { hp: `"I can mend you: ${(o as any).amount} hit points for ${o.cost} gold."`, news: `"I know something worth ${o.cost} gold."`, weapon: `"A fine ${R.WEAPONS[(o as any).item]}, ${o.cost} gold."`, armor: `"Good ${R.ARMORS[(o as any).item]}, ${o.cost} gold."` }[o.kind]),
@@ -420,16 +423,15 @@ function fightPanel(): Kid[] {
   const slight = small(), known = dreadKnown(s, f.monster), dread = DATA.monsters.weak[f.monster], pct = game.odds(f.monster), run = Math.round(100 * (1 - ((101 - Math.min(101, hero.agility)) / 102) * 0.5) ** alive.length);
   // the same two acts, words and keys in both kinds of fight; the gold one is what most people want there
   const flee = weak() && !f.frozen && !f.boss && !auto, book = Q.holds(s.quest, Q.BOOK); // too weak to press on without thinking, so the gold button gets away
-  const one = button('Attack', () => { if (auto) pause(); blow(() => game.attack(target)); }, { cls: slight || flee ? '' : 'main', note: `${R.WEAPONS[hero.weapon]}, ${pct}% to hit`, key: 'F', k: 'one' }), out = button(auto ? 'Stop' : 'Fight it out', () => (auto ? pause() : press()), { cls: slight && !flee ? 'main' : '', key: 'G', k: 'auto', note: auto ? '' : `stops at ${floorNow()} hit points`, pressed: auto ? true : undefined }), spare = hero.weapons.map((c, i) => (c && i !== hero.weapon ? i : -1)).filter((i) => i >= 0);
-  return [h('h2', {}, alive.length > 1 ? `${alive.length} ${plural(n)}` : n),
+  const one = button('Attack', () => { if (auto) pause(); blow(() => game.attack(target)); }, { cls: slight || flee ? '' : 'main', note: [`${R.WEAPONS[hero.weapon]}, ${pct}%`, roomy(' to hit')], key: 'F', k: 'one' }), out = button(auto ? 'Stop' : 'Fight it out', () => (auto ? pause() : press()), { cls: slight && !flee ? 'main' : '', key: 'G', k: 'auto', note: auto ? '' : [`stops at ${floorNow()}`, h('span', { cls: 'long' }, ' hit points')], pressed: auto ? true : undefined }), spare = hero.weapons.map((c, i) => (c && i !== hero.weapon ? i : -1)).filter((i) => i >= 0);
+  const charms = [...hero.spells.map((c, i) => (c ? button(R.SPELLS[i], () => blow(() => game.cast(i, target)), { note: `${c} left`, key: String(i + 1) }) : null)), Q.holds(s.quest, Q.WAND) && s.quest.wand ? button(h('span', {}, h('span', { cls: 'long' }, 'Wave the '), 'Wand'), () => blow(() => game.waveWand()), { note: ['+200', roomy(' hit points'), `, ${s.quest.wand} left`], key: 'Z', k: 'wand' }) : null].filter(Boolean) as Node[];
+  return [h('div', { cls: 'facing' }, h('h2', {}, alive.length > 1 ? `${alive.length} ${plural(n)}` : n), f.foes.length > 1 ? null : h('b', {}, `${hpOf(f.foes[0].hp, 0)} hit points`)),
     f.frozen ? h('p', {}, `Frozen in time for ${f.frozen} more turns.`) : null,
-    h('div', { cls: 'foes' }, ...f.foes.map((q, i) => f.foes.length > 1 && hpOf(q.hp, i) <= 0 ? h('div', { cls: 'btn fallen' }, 'Fallen', h('div', { cls: 'bar' })) : /* a fallen foe keeps its row, so that nothing below it moves under a finger */ h(f.foes.length > 1 ? 'button' : 'div', f.foes.length > 1 ? { cls: 'btn', type: 'button', 'data-k': 'foe' + i, 'aria-pressed': String(i === target), 'aria-label': `Aim at ${n} ${i + 1}, ${hpOf(q.hp, i)} hit points`, on: () => { target = i; draw(); } } : { cls: 'foe' }, `${hpOf(q.hp, i)} hit points`, h('div', { cls: 'bar' }, h('i', { style: `width:${(100 * hpOf(q.hp, i)) / q.max}%` }))))),
-    h('div', { cls: 'stack' },
-      ...(slight ? [out, one] : [one, out]),
-      known && hero.weapons[dread] && hero.weapon !== dread ? button(`Switch to the ${R.WEAPONS[dread as 0]}`, () => borrow(dread), { cls: 'dreaded', key: 'C', k: 'dread', note: f.frozen ? 'it dreads this' : 'it dreads this, takes your turn' }) : null,
-      ...hero.spells.map((c, i) => (c ? button(R.SPELLS[i], () => blow(() => game.cast(i, target)), { note: `${c} left`, key: String(i + 1) }) : null)).filter(Boolean) as Node[],
-      Q.holds(s.quest, Q.WAND) && s.quest.wand ? button('Wave the Wand', () => blow(() => game.waveWand()), { note: `+200 hit points, ${s.quest.wand} left`, key: 'Z', k: 'wand' }) : null,
-      button('Run', () => blow(() => game.flee()), { cls: flee ? 'main' : '', note: `${f.frozen ? 100 : run}% to escape`, key: 'R' })),
+    h('div', { cls: 'foes' }, ...f.foes.map((q, i) => f.foes.length > 1 && hpOf(q.hp, i) <= 0 ? h('div', { cls: 'btn fallen' }, 'Fallen', h('div', { cls: 'bar' })) : /* a fallen foe keeps its row, so that nothing below it moves under a finger */ h(f.foes.length > 1 ? 'button' : 'div', f.foes.length > 1 ? { cls: 'btn', type: 'button', 'data-k': 'foe' + i, 'aria-pressed': String(i === target), 'aria-label': `Aim at ${n} ${i + 1}, ${hpOf(q.hp, i)} hit points`, on: () => { target = i; draw(); } } : { cls: 'foe' }, f.foes.length > 1 ? h('span', {}, `${hpOf(q.hp, i)}`, h('span', { cls: 'long' }, ' hit points')) : null, h('div', { cls: 'bar' }, h('i', { style: `width:${(100 * hpOf(q.hp, i)) / q.max}%` }))))),
+    // these three keep their places, whatever else the hero carries
+    h('div', { cls: 'stack' }, ...(slight ? [out, one] : [one, out]), button('Run', () => blow(() => game.flee()), { cls: flee ? 'main' : '', note: `${f.frozen ? 100 : run}% to escape`, key: 'R' })),
+    known && hero.weapons[dread] && hero.weapon !== dread ? h('div', { cls: 'stack lone' }, button(`Switch to the ${R.WEAPONS[dread as 0]}`, () => borrow(dread), { cls: 'dreaded', key: 'C', k: 'dread', note: f.frozen ? 'it dreads this' : 'it dreads this, takes your turn' })) : null,
+    charms.length ? h('div', { cls: 'stack charms' }, ...charms) : null,
     known && !hero.weapons[dread] ? h('p', { cls: 'fine' }, `It dreads the ${R.WEAPONS[dread as 0]}, but you carry none.`) : null,
     spare.length || book ? h('div', { cls: 'stack change' }, spare.length ? change(f.frozen ? 'while they stand frozen' : 'takes your turn') : null, book ? tome() : null) : null,
     book && reading ? litany([0, 1, 2, 3], (i) => { reading = false; if (auto) pause(); blow(() => game.read(i, target)); }) : null,
@@ -861,10 +863,12 @@ function layout(f: NonNullable<State['fight']>): Layout {
   const g = guise(f), foe = g ? Math.min(hero3d(wide) * g.high, wide * (n > 2 ? 0.25 : 0.32)) : foe3d(wide, n, f.monster); return { sx, sy, wide, set, guise: g, hero: hero3d(wide), foe, place: (i) => place3d(i, n, wide), floor: (x, z) => w.floor(x, z), aim: (x, y, z) => w.aim(x, y, z), heroSheet: sheet(art.hero, fineOf()), sheet: (k) => sheet(art[k], fineOf()), tall: vh / vw };
 }
 let arms: HTMLCanvasElement | null = null;
+/** How much of the foot of the picture lies under the last message or the row of pages, in its own pixels. */
+function footing() { const v = view.getBoundingClientRect(); let low = v.bottom; for (const id of ['last', 'bar']) { const b = $(id).getBoundingClientRect(); if (b.height > 4 && b.left < v.right - 9 && b.bottom > v.top && b.top < low) low = b.top; } return ((v.bottom - low) / v.height) * vh; }
 /** One picture of a fight in the solid world; src/spectacle.ts decides what everyone is doing. */
 function spectacle(now: number, f: NonNullable<State['fight']>) {
   const p = show(), lay = layout(f); if (p.fight !== f) p.begin(f, game.s.hero.weapon, lay); p.target = target; p.hp = game.s.hero.hp; const was = p.busy, { figures, mood } = p.frame(now, lay, (arms ??= weaponSheet()), game.s.hero.weapon);
-  diorama(now, true, p.busy, figures, [lay.sx, lay.sy], 0, mood); p.overlay(pen, vw, vh, px, devicePixelRatio || 1); if (stale || (was && !p.busy)) { stale = true; draw(); stale = false; }
+  diorama(now, true, p.busy, figures, [lay.sx, lay.sy], 0, mood); p.overlay(pen, vw, vh, px, devicePixelRatio || 1, f.boss && p.titled ? footing() : 0); if (stale || (was && !p.busy)) { stale = true; draw(); stale = false; }
 }
 function outdoors(now: number, hx: number, hy: number, moving: boolean) {
   const near = brush ? brush.foes(now).map((q): Figure3D => { const m = brush!.f.monster, pose = shifting(q, now), hit = struck(q, now), key = FAR_KEYS[m - 32], a = key && actor(key, pose ? 'strike' : '');

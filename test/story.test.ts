@@ -32,7 +32,8 @@ test('a guardian has to fall before its prize is won: running away wins nothing'
   }
 });
 test('Seacrest: 39 meals to reach it, one blow frees it, and too late it is a ruin', () => {
-  const g = game(9), q = g.s.quest; q.stage = 5; q.clock = 1; g.enterPlace(SEACREST); assert.ok(g.s.town!.hostile); const lord = g.s.town!.people.find((p) => p.cast === 'mantor')!; assert.ok(lord); g.s.x = lord.x; g.s.y = lord.y + 1; g.s.dir = 0; g.events = []; g.step(0);
+  const g = game(9), q = g.s.quest; q.stage = 5; q.clock = 1; g.enterPlace(SEACREST); assert.ok(g.s.town!.hostile); const lord = g.s.town!.people.find((p) => p.cast === 'mantor')!; assert.ok(lord); g.s.x = lord.x; g.s.y = lord.y + 1; g.s.dir = 0;
+  const guard = g.s.town!.people.find((p) => p.kind === 'guard')!; guard.x = g.s.x - 1; guard.y = g.s.y; assert.equal(g.targets()[0].p, lord); g.events = []; g.step(0); // a guard who stands as near does not draw the blow
   assert.equal(q.clock, Q.SAVED); assert.ok(g.events.some((e) => e.e === 'banish')); assert.ok(!g.s.town!.hostile && !g.s.town!.people.some((p) => p.cast === 'mantor')); assert.ok(Q.ready(q)); g.s.town = null; const wits = g.s.hero.intelligence; g.vision(); assert.equal(q.stage, 6); assert.equal(g.s.hero.intelligence, Math.min(80, wits + 5));
   const late = game(10); late.s.ease = '1988'; late.s.quest.stage = 5; late.s.quest.clock = 1; for (let i = 0; i < 60 && late.s.quest.clock < Q.LOST; i++) late.tire(20); assert.equal(late.s.quest.clock, Q.LOST); late.enterPlace(SEACREST); assert.ok(late.townDef!.ruined); assert.ok(Q.ready(late.s.quest)); late.s.town = null; late.vision(); assert.ok(late.s.quest.stage >= 6, 'the story goes on without Seacrest');
 });

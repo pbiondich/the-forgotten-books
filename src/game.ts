@@ -439,7 +439,7 @@ export class Game {
     // along any of eight directions, as in the original; up, down and aslant no further than its window showed
     return s.town.people.filter((p) => !p.safe).map((p) => ({ p, d: Math.max(Math.abs(p.x - s.x), Math.abs(p.y - s.y)) }))
       .filter(({ p, d }) => d > 0 && d <= (p.y === s.y ? range : Math.min(range, 4)) && (p.x === s.x || p.y === s.y || Math.abs(p.x - s.x) === Math.abs(p.y - s.y)) && (d === 1 || this.clear(p.x, p.y)))
-      .sort((a, b) => a.d - b.d || (a.p.kind === 'guard' ? -1 : 1));
+      .sort((a, b) => Number(b.p.cast === 'mantor') - Number(a.p.cast === 'mantor') || a.d - b.d || (a.p.kind === 'guard' ? -1 : 1)); // one blow is enough for him, so no guard draws it off
   }
   /** Nothing solid between you and that square. */
   private sees(x: number, y: number) {

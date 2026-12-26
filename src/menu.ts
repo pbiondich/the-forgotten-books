@@ -6,7 +6,7 @@ import { SLOTS, ago, chapter, cloudState, drop, keep, onSaves, saved, type Key, 
 import { RANKS, SPELLS, count } from './rules.ts';
 import { TRADE } from './counter.ts';
 import type { State } from './game.ts';
-import { RUMOURS, guideOf, mesronSaid } from './rumours.ts';
+import { RUMOURS, directions, guideOf, mesronSaid } from './rumours.ts';
 import { story } from './tale.ts';
 import { TOWNS, type Town } from './world.ts';
 import { VISITS, type Visit } from './visits.ts';
@@ -85,10 +85,10 @@ export class Menu {
   // ---- the journal -------------------------------------------------------------------------------------
   /** What to do next, what Mesron said last, and everything anyone has told the hero, the latest first. */
   private journal() {
-    const { h, button } = this.o, s = this.o.state(), g = this.o.goal(), mode = guideOf(s), said = [...(s.heard ?? [])].reverse().filter((r) => RUMOURS[r.id]), q = s.quest;
+    const { h, button } = this.o, s = this.o.state(), g = this.o.goal(), mode = guideOf(s), said = [...(s.heard ?? [])].reverse().filter((r) => RUMOURS[r.id]), q = s.quest, folk = directions(s).reverse();
     return h('div', { cls: 'leaf diary' }, h('section', {}, mode === 'mesron' ? null : h('h2', {}, g.title), mode === 'mesron' ? null : h('p', { cls: 'lead' }, g.text), g.at && mode !== 'mesron' ? h('div', { cls: 'row' }, button('Show it on the map', () => { this.show('map'); this.land = true; this.atlas.showing = g.land === s.land ? null : g.land; this.draw(); }, { k: 'onmap', cls: 'main' })) : null,
       q.won ? null : h('h2', {}, 'Mesron’s last words to you'), q.won ? null : h('blockquote', {}, mesronSaid(s)), ...(s.delve ? this.o.floor() : [])),
-      h('section', {}, h('h2', {}, 'What people have told you'), said.length ? h('ol', {}, ...said.map((r) => h('li', {}, h('p', {}, RUMOURS[r.id].text), h('p', { cls: 'fine' }, `${r.from}, day ${r.day}`)))) : h('p', {}, 'Nothing yet. Innkeepers, bartenders, barbers and mystics share rumours when you spend a little gold, and so do some strangers on the road. The townsfolk of Folman will point you the right way if you walk up to them.')),
+      h('section', {}, h('h2', {}, 'What people have told you'), said.length || folk.length ? h('ol', {}, ...said.map((r) => h('li', {}, h('p', {}, RUMOURS[r.id].text), h('p', { cls: 'fine' }, `${r.from}, day ${r.day}`))), ...folk.map((t) => h('li', {}, h('p', {}, t), h('p', { cls: 'fine' }, 'One of the townsfolk of Folman')))) : h('p', {}, 'Nothing yet. Innkeepers, bartenders, barbers and mystics share rumours when you spend a little gold, and so do some strangers on the road. The townsfolk of Folman will point you the right way if you walk up to them.')),
       h('section', { id: 'happened' }, h('h2', {}, 'Your story so far'), h('ol', { cls: 'tales deeds' }, ...story(s).map((m) => h('li', { cls: m.tone }, m.text, h('span', { cls: 'fine' }, m.day ? `Day ${m.day}` : 'Earlier')))), h('details', { id: 'lately' }, h('summary', {}, 'Recent messages'), h('ol', { cls: 'tales' }, ...[...s.log].reverse().map((l) => h('li', { cls: l.tone }, l.t + (l.n > 1 ? ` (×${l.n})` : '')))))));
   }
 

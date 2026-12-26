@@ -10,7 +10,7 @@ import { Fall, FALL_ART } from './fall.ts';
 
 export interface PrologueCast extends FinaleCast {
   /** Start the game's own picture under this one. */ wake(): void;
-  /** The first painting stands already, on the screen of src/box.ts: begin with it instead of out of the dark, and say when it is here. */ shown?: () => void;
+  /** The first painting stands already, on the screen of src/box.ts: begin with it instead of out of the dark, and say when it is here. */ shown?: () => void; /** How the disk was left: 'skip' brings the first words at once, 'all' goes straight to Landor. */ how?: 'seen' | 'skip' | 'all';
   /** Whether that picture is ready to be seen. */ ready(): boolean;
   /** Where the hero stands in it: the middle and the soles of the figure, and the height of its picture, in parts of the window. */ spot(): { x: number; y: number; h: number } | null;
 }
@@ -89,7 +89,7 @@ export class Prologue extends Finale {
         { pic: 3, big: true, label: 'Set out', lines: ['Landor'] },
       ];
       let hurry = -1, now = -1, since = 0, was = 0, seen = false, left = 0 /* by the real clock, so that a slow machine answers the last press as soon as it can */, awake = false; let ran = 0; const clock = () => ran, born = 0; // a clock that waits for a slow machine, so that nothing is missed on one
-      const past = document.createElement('button'); past.type = 'button'; past.className = 'btn past'; past.textContent = 'Skip'; past.dataset.choice = '1'; /* Enter presses it, not the page */ past.onclick = (e) => { e.stopPropagation(); if (!awake) { awake = true; c.wake(); } this.say([], null); go(at.land); }; this.box.append(past);
+      const past = document.createElement('button'); past.type = 'button'; past.className = 'btn past'; past.textContent = 'Skip to the game'; past.dataset.choice = '1'; /* Enter presses it, not the page */ past.onclick = (e) => { e.stopPropagation(); if (!awake) { awake = true; c.wake(); } this.say([], null); go(at.land); }; this.box.append(past);
       const go = (n: number) => {
         was = now < 0 ? 0 : beats[now].pic; const from = now; now = n; const day = since; since = clock(); if (n !== at.land || from !== at.sun) seen = false; else since = day; /* the same picture goes on */ const b = beats[n]; if (n === at.shed) awake = true; if (n >= at.land) { past.remove(); if (from < at.sun) c.cue('dawn'); } if (b.on) b.on();
         if (!b.lines) { this.words.classList.remove('on'); this.skip = () => go(n + 1); } else this.skip = () => { hurry = n; }; // a press before the words are up brings them at once
@@ -103,7 +103,7 @@ export class Prologue extends Finale {
       return () => {
         const real = performance.now(), dt = Math.min(0.25, (real - last) / 1000); last = real; ran += dt;
         if (cut !== shape()) { cut = shape(); for (const n of HUNG) hang(n); }
-        if (now < 0) { const p = hang(1); if (p.ok || p.bad || clock() - born > 5) { go(0); if (c.shown) setTimeout(c.shown, 60); } }
+        if (now < 0) { const p = hang(1); if (p.ok || p.bad || clock() - born > 5) { if (c.how === 'all') past.click(); else { if (c.how === 'skip') hurry = 0; /* the words at once, not a bare picture */ go(0); } if (c.shown) setTimeout(c.shown, 60); } }
         const t = clock() - since, b = beats[Math.max(0, now)], W = innerWidth, H = innerHeight, r = this.gl.getPixelRatio(); u.res.value.set(W * r, H * r); u.time.value = calm ? 4 : clock() - born;
         if (b.long !== undefined && t >= b.long) { go(now + 1); return; }
         // the slow move over each painting goes on from where it was

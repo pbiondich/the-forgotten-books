@@ -6,7 +6,7 @@ const [out = 'home-build', saves] = process.argv.slice(2), box = await mkdtemp(j
 const version = `${run('git', 'log', '-1', '--format=%cd', '--date=format:%Y-%m-%d').trim()} ${run('git', 'rev-parse', '--short', 'HEAD').trim()}`;
 await cp('web', join(box, 'web'), { recursive: true });
 const page = join(box, 'web/index.html'), was = await readFile(page, 'utf8');
-const html = was.replace(/<link rel="artifact-thumbnail"[^>]*>\n/, '<link rel="icon" href="thumb.jpg">\n').replace(/<meta name="claude:search"[^>]*>\n/, '<meta name="landor-saves" content="saves/">\n');
+const html = was.replace(/<link rel="artifact-thumbnail"[^>]*>\n/, '').replace(/<meta name="claude:search"[^>]*>\n/, '<meta name="landor-saves" content="saves/">\n');
 if (!html.includes('landor-saves') || /artifact|claude/.test(html)) throw new Error('web/index.html has changed: its two claude.ai lines were not found as expected');
 await writeFile(page, html);
 for (const f of ['nginx.conf', 'inside.sh']) await cp(`tools/home/${f}`, join(box, f));

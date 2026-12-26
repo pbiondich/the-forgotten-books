@@ -15,19 +15,19 @@ export const lettered = () => document.fonts?.check?.(FONT(64), 'Armor') ?? true
 export const letters = () => document.fonts?.load?.(FONT(64), 'Armor') ?? Promise.resolve([]);
 
 export interface Board { w: number; h: number; /** Colours, four to a dot. */ col: Uint8ClampedArray<ArrayBuffer>; /** How far each dot stands out: 0 to 255. */ high: Uint8Array }
-const OAK: RGB[] = [[52, 31, 20], [96, 60, 34], [134, 88, 50], [168, 116, 68], [204, 152, 98]], GILT: RGB[] = [[255, 243, 190], [252, 222, 128], [243, 196, 84], [222, 160, 54], [150, 92, 26]];
+const OAK: RGB[] = [[52, 31, 20], [96, 60, 34], [134, 88, 50], [168, 116, 68], [204, 152, 98]], GILT: RGB[] = [[255, 238, 160], [255, 216, 104], [246, 190, 66], [226, 158, 42], [146, 86, 20]];
 const mix = (a: RGB, b: RGB, t: number): RGB => [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t, a[2] + (b[2] - a[2]) * t], light = (c: RGB) => c[0] * 0.3 + c[1] * 0.59 + c[2] * 0.11;
 
 /** Where the letters are, 0 to 1 at every dot. `wide` stretches them, for a camera that looks along the floor and squeezes what lies on it. */
 function shape(word: string, w: number, h: number, s: number, wide: number): Float32Array {
-  const c = document.createElement('canvas'); c.width = w; c.height = h; const g = c.getContext('2d', { willReadFrequently: true })!, cap = 0.53 * s, px = cap / 0.775; g.font = FONT(px); g.textAlign = 'left'; g.textBaseline = 'alphabetic';
-  const m = g.measureText(word), long = m.actualBoundingBoxLeft + m.actualBoundingBoxRight, deep = m.actualBoundingBoxDescent > px * 0.1, k = Math.min(wide, (w - 0.5 * s) / long); g.setTransform(k, 0, 0, 1, w / 2, h / 2 + cap / 2 - (deep ? 0.045 * s : 0)); g.fillText(word, m.actualBoundingBoxLeft - long / 2, 0);
+  const c = document.createElement('canvas'); c.width = w; c.height = h; const g = c.getContext('2d', { willReadFrequently: true })!, cap = 0.6 * s, px = cap / 0.775; g.font = FONT(px); g.textAlign = 'left'; g.textBaseline = 'alphabetic';
+  const m = g.measureText(word), long = m.actualBoundingBoxLeft + m.actualBoundingBoxRight, deep = m.actualBoundingBoxDescent > px * 0.1, k = Math.min(wide, (w - 0.48 * s) / long); g.setTransform(k, 0, 0, 1, w / 2, h / 2 + cap / 2 - (deep ? 0.045 * s : 0)); g.fillText(word, m.actualBoundingBoxLeft - long / 2, 0);
   const d = g.getImageData(0, 0, w, h).data, a = new Float32Array(w * h); for (let i = 0; i < a.length; i++) a[i] = d[i * 4 + 3] / 255; return a;
 }
 
 /** One board of w by h dots, at s dots to a square. `ruin`, 0 to 1, burns and cracks it, each `k` in its own way. */
 export function carve(word: string, w: number, h: number, s: number, cloth: number, ruin = 0, k = 0, wide = 1.32): Board {
-  const a = shape(word, w, h, s, wide), col = new Uint8ClampedArray(w * h * 4), high = new Uint8Array(w * h), u = s / 96, rail = Math.round(8 * u), line = rail + Math.round(5 * u), thin = Math.max(1, Math.round(1.6 * u)), out = Math.max(1, Math.round(2.4 * u)), edge = Math.max(1, Math.round(1.5 * u)), drop = Math.max(1, Math.round(4 * u));
+  const a = shape(word, w, h, s, wide), col = new Uint8ClampedArray(w * h * 4), high = new Uint8Array(w * h), u = s / 96, rail = Math.round(7 * u), line = rail + Math.round(3 * u), thin = Math.max(1, Math.round(1.6 * u)), out = Math.max(1, Math.round(2.4 * u)), edge = Math.max(1, Math.round(1.5 * u)), drop = Math.max(1, Math.round(4 * u));
   const raw: RGB = [(cloth >> 16) & 255, (cloth >> 8) & 255, cloth & 255], paint = raw.map((v) => (v * 46) / Math.max(30, light(raw))) as unknown as RGB, deep = mix(paint, [8, 5, 8], 0.62), at = (x: number, y: number) => (x < 0 || y < 0 || x >= w || y >= h ? 0 : a[y * w + x]);
   const near = (x: number, y: number, r: number) => { let v = 0; for (let j = -r; j <= r && v < 1; j++) for (let i = -r; i <= r; i++) if (i * i + j * j <= r * r + 1) v = Math.max(v, at(x + i, y + j)); return v; };
   for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) {
@@ -42,7 +42,7 @@ export function carve(word: string, w: number, h: number, s: number, cloth: numb
     }
     const m = at(x, y); if (d >= rail) {
       const cast = Math.max(at(x, y - drop), at(x - Math.round(drop / 2), y - drop)), rim = near(x, y, out); if (cast > 0) c = mix(c, deep, cast * 0.75); if (rim > 0) c = mix(c, mix(deep, [6, 4, 6], 0.5), rim);
-      if (m > 0) { const t = clamp((y - (h / 2 - 0.27 * s)) / (0.54 * s)), top = 1 - Math.min(at(x, y - edge), at(x - edge, y)), foot = 1 - Math.min(at(x, y + edge), at(x + edge, y)); let gold = mix(GILT[1], GILT[3], clamp(t * 1.05 + (noise(x / (9 * u), y / (5 * u), 445) - 0.5) * 0.18)); gold = mix(gold, GILT[4], foot * 0.72); gold = mix(gold, GILT[0], top * (1 - foot) * 0.9); c = mix(c, gold, m); up = up + (165 - up) * m; }
+      if (m > 0) { const t = clamp((y - (h / 2 - 0.3 * s)) / (0.6 * s)), top = 1 - Math.min(at(x, y - edge), at(x - edge, y)), foot = 1 - Math.min(at(x, y + edge), at(x + edge, y)); let gold = mix(GILT[1], GILT[3], clamp(t * 1.05 + (noise(x / (9 * u), y / (5 * u), 445) - 0.5) * 0.18)); gold = mix(gold, GILT[4], foot * 0.72); gold = mix(gold, GILT[0], top * (1 - foot) * 0.9); c = mix(c, gold, m); up = up + (165 - up) * m; }
     }
     if (ruin) { // scorched from the edges in, gilding flaked off, split along the grain
       const burn = clamp(1.25 - d / (16 * u) + (noise(x / (13 * u), y / (9 * u), 446 + k) - 0.5) * 2.2) * ruin, flake = noise(x / (6 * u), y / (5 * u), 450 + k) + (hash(x >> 1, y >> 1, 447) - 0.5) * 0.25 < ruin * 0.62, crack = Math.abs(y - h * (0.3 + 0.4 * hash(k, 3, 448)) - (noise(x / (15 * u), k, 449) - 0.5) * 26 * u) < 1.1 * u, l = light(c);

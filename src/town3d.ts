@@ -149,11 +149,11 @@ export class Town3D {
 
     // ---- the word signs, each on the three squares where the original has its letters. A wall or a counter just in front would hide the foot of the letters, so there the board lies a little further back
     const words: [x: number, z: number, word: string][] = []; eachCell((x, z) => {
-      const s = kind(x, z) === 'sign' && wordAt(tile(x, z)), most = (j: number, f: (k: Kind) => number) => Math.max(...[0, 1, 2].map((i) => f(kind(x + i, z + j)))); if (!s) return;
-      const front = most(1, (k) => (k === 'wall' || k === 'block' || k === 'pillar' ? 0.32 : k === 'counter' ? 0.17 : 0)), back = most(-1, (k) => (k === 'pillar' || k === 'water' || k === 'tree' || k === 'sign' ? 0.24 : k === 'wall' || k === 'block' || k === 'counter' ? 0.14 : 0)); words.push([x, z - Math.max(0, Math.min(front, 0.34 - back)), s]);
+      const s = kind(x, z) === 'sign' && wordAt(tile(x, z)), row = (j: number, f: (k: Kind) => number) => [0, 1, 2].map((i) => f(kind(x + i, z + j))); if (!s) return;
+      const need = Math.max(...row(1, (k) => (k === 'wall' || k === 'block' || k === 'pillar' ? 0.38 : k === 'counter' ? 0.24 : 0))), room = Math.min(...row(-1, (k) => (k === 'pillar' || k === 'water' || k === 'tree' || k === 'sign' ? 0.1 : k === 'wall' || k === 'block' || k === 'counter' ? 0.2 : 0.4))); words.push([x, z - Math.min(need, room), s]);
     });
     /** Would something of this width, seen from the hero's side, hide the letters of a word? It hides the ground between the lines from the camera through its top and through its lower edge, and those lean between 0.8 and 1.25 squares for each square of height as the hero walks about. */
-    const veils = (x: number, wide: number, low: [z: number, y: number], top: [z: number, y: number]) => words.some(([a, b]) => x + wide > a + 0.35 && x < a + 2.65 && top[0] - top[1] * 1.25 < b + 0.72 && low[0] - low[1] * 0.8 > b + 0.28);
+    const veils = (x: number, wide: number, low: [z: number, y: number], top: [z: number, y: number]) => words.some(([a, b]) => x + wide > a + 0.35 && x < a + 2.65 && top[0] - top[1] * 1.25 < b + 0.78 && low[0] - low[1] * 0.8 > b + 0.22);
     if (words.length) this.boards(w, words);
 
     // ---- counters and what lies on them; tables, pillars, fences, bridges
@@ -320,14 +320,14 @@ export class Town3D {
   /** A material that catches lamplight, and can fade away, or open a hole where it would hide the hero. */
   private cover(m: Stuff, fade = { value: 0 }, peek = 0): T.Material {
     const st = this.plan.style, ink: Record<Exclude<Stuff, 'house'>, () => T.Texture | null> = { wall: () => skin('wall' + st.wall, () => swatch(48, WALLS[st.wall]())), roof: () => skin('roof' + st.roof, () => swatch(48, ROOFS[st.roof]())), wood: () => skin('wood', () => swatch(48, plank)), stone: () => skin('stone', () => swatch(48, speck(['8c8890', 'a6a2a8', 'c0bcc0', 'd6d2d4'], 7, 5, 420))), cap: () => skin('cap', () => swatch(48, speck(['a8a8a8', 'c4c4c4', 'dcdcdc', 'f0f0f0'], 6, 6, 421))), paint: () => skin('paint', () => swatch(48, speck(['c8c8c8', 'dedede', 'f0f0f0', 'ffffff'], 5, 4, 422))), cloth: () => skin('cloth', () => swatch(48, (x, y) => step(['c4c4c4', 'dadada', 'f0f0f0', 'ffffff'], clamp(0.6 + ((x + y) % 4 === 0 ? -0.2 : 0) + (loop(x, y, 48, 5, 4, 423) - 0.5) * 0.5), x, y))), board: () => skin('board', signboards), word: () => this.words, glass: () => null };
-    const mat = new T.MeshLambertMaterial({ map: ink[m as 'wall'](), vertexColors: true, side: T.DoubleSide }); this.mats.push(mat);
+    const mat = new T.MeshLambertMaterial({ map: ink[m as 'wall'](), vertexColors: true, side: T.DoubleSide }), gilt = m === 'word' && !st.ruined; this.mats.push(mat); // the gold of the word signs still gleams a little where no lamp reaches
     mat.onBeforeCompile = (p) => {
       Object.assign(p.uniforms, this.glow, { hero: this.hero, dusk: this.dusk, fade, peek: { value: peek } });
       p.vertexShader = p.vertexShader.replace('#include <common>', `#include <common>\nvarying vec3 vAt, vN; uniform float fade;`).replace('#include <begin_vertex>', `#include <begin_vertex>\ntransformed.y += fade * fade * .7; vAt = transformed; vN = normal;`);
       p.fragmentShader = p.fragmentShader.replace('#include <common>', `#include <common>\nvarying vec3 vAt, vN; uniform vec3 hero; uniform float dusk; ${GLOW} ${PEEK}`).replace('#include <map_fragment>', `part(vAt);\n#include <map_fragment>`).replace('#include <emissivemap_fragment>', `#include <emissivemap_fragment>
         { vec3 n = normalize(vN); float up = step(.5, n.y), high = smoothstep(.7, 1.3, vAt.y); vec4 lamp = glowAt(vAt.xz + n.xz * .3); totalEmissiveRadiance += diffuseColor.rgb * lamp.rgb * indoors * (1. - high * .8) * (up > .5 ? .8 : 1.05 - .5 * abs(vAt.y - .5));
-        ${m === 'glass' ? 'diffuseColor.rgb *= mix(vec3(.2, .3, .4), vec3(.9, .6, .3), dusk); totalEmissiveRadiance += vec3(2.4, 1.25, .42) * dusk;' : ''} }`);
-    }; mat.customProgramCacheKey = () => `town${m === 'glass'}`; return mat;
+        ${m === 'glass' ? 'diffuseColor.rgb *= mix(vec3(.2, .3, .4), vec3(.9, .6, .3), dusk); totalEmissiveRadiance += vec3(2.4, 1.25, .42) * dusk;' : gilt ? 'totalEmissiveRadiance += diffuseColor.rgb * smoothstep(.45, .75, diffuseColor.r - diffuseColor.b) * .3 * dusk;' : ''} }`);
+    }; mat.customProgramCacheKey = () => `town${m === 'glass'}${gilt}`; return mat;
   }
   private fires(flames: [number, number, number, number][]) {
     if (!flames.length) return; const F = { p: [] as number[], u: [] as number[], s: [] as number[], i: [] as number[] }; flames.forEach(([x, y, z, s], i) => { for (const [u, v] of [[0, 0], [1, 0], [1, 1], [0, 1]]) { F.p.push(x + (u - 0.5) * s, y + v * s * 1.5, z - v * s * 0.4); F.u.push(u, v); F.s.push(hash(i, 9, 350)); } F.i.push(i * 4, i * 4 + 1, i * 4 + 2, i * 4, i * 4 + 2, i * 4 + 3); });

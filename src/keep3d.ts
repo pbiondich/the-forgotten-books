@@ -2,6 +2,7 @@
 // walls, doors, chests, tables and hedges all stand where it puts them. The torches, banners, carpet,
 // table settings and the light are invented. Units are map tiles; the floor is at height 0.
 import * as T from 'three';
+import { lawn } from './sprout.ts';
 import { clamp, hash, noise } from './redraw.ts';
 import { NOISE, brick, finish, loop, step, swatch, type V } from './mason.ts';
 import { inside, tileAt, type Door, type Grid } from './world.ts';
@@ -18,7 +19,7 @@ export interface Rooms {
 export interface IndoorAir { sun: V; sunlight: number; from: V; sky: V; ground: V; skylight: number; lamp: V; lamplight: number; reach: number; high: number; haze: V; night: number; soft: number; back: V; /** A light that always stands at `pool`: its colour and strength. */ pool?: [V, number] }
 export const CASTLE_AIR: IndoorAir = { sun: [0.78, 0.8, 1], sunlight: 1.2, from: [-0.52, 0.8, 0.36], sky: [0.62, 0.66, 0.95], ground: [0.5, 0.36, 0.3], skylight: 1.08, lamp: [1, 0.352, 0.08], lamplight: 2.4, reach: 6.5, high: 1.7, haze: [0.05, 0.045, 0.09], night: 0.35, soft: 170, back: [0.01, 0.02, 0.02] };
 /** What the world asks of the inside of any place. `update` returns true while something that casts a shadow is moving. */
-export interface Inside { readonly group: T.Group; /** Where to look while somebody speaks from a vision. */ readonly pool: T.Vector2; changed: boolean; readonly air?: IndoorAir; update(rooms: Rooms, x: number, z: number, time: number, at: number, first: boolean): boolean; /** Told how the day stands outside. */ weather?(night: number, rain: number): void; free?(): void }
+export interface Inside { readonly group: T.Group; /** Where to look while somebody speaks from a vision. */ readonly pool: T.Vector2; changed: boolean; readonly air?: IndoorAir; update(rooms: Rooms, x: number, z: number, time: number, at: number, first: boolean): boolean; /** Told how the day stands outside. */ weather?(night: number, rain: number): void; /** The grass of its grounds. */ readonly tufts?: Float32Array; free?(): void }
 
 const H = 0.72, THICK = 0.62, EDGE = 2; // wall height (one height for all, low enough to see over) and thickness, margin round the light map
 const within = (t: number, ...r: [number, number][]) => r.some(([a, b]) => t >= a && t <= b);
@@ -68,7 +69,7 @@ export function warmed(p: T.WebGLProgramParametersWithUniforms, u: GlowUniforms)
 }
 
 export const FLAME_V = `attribute float seed; varying vec2 uv0; varying float vSeed; void main() { uv0 = uv; vSeed = seed; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.); }`;
-export const FLAME_F = `varying vec2 uv0; varying float vSeed; uniform float beat; ${NOISE} void main() { vec2 p = (floor(uv0 * vec2(9., 14.)) + .5) / vec2(9., 14.); float t = beat * 2.6 + vSeed * 40.; p.x += (noise2(vec2(p.y * 3. - t * 1.3, vSeed * 9.)) - .5) * p.y * .7; float w = .42 * pow(1. - p.y, .7) * smoothstep(-.1, .22, p.y) * (.8 + .3 * noise2(vec2(t, vSeed))), d = abs(p.x - .5) / max(w, .001); if (d > 1.) discard; float q = d + p.y * .75; gl_FragColor = vec4(q < .55 ? vec3(3.2, 2.5, 1.1) : q < .95 ? vec3(2.8, 1.25, .22) : vec3(1.6, .32, .05), 1.); }`;
+export const FLAME_F = `varying vec2 uv0; varying float vSeed; uniform float beat; ${NOISE} void main() { vec2 n = vec2(13., 22.), p = (floor(uv0 * n) + .5) / n; float t = beat * 1.9 + vSeed * 40., y = p.y, x = p.x - .5; x += (noise2(vec2(y * 2.2 - t * 1.2, vSeed * 9.)) - .5) * y * .62; float tear = noise2(vec2(x * 9. + vSeed * 7., y * 4.6 - t * 2.4)) * .6 + noise2(vec2(x * 19., y * 9. - t * 3.7)) * .4, w = .4 * pow(max(1. - y, 0.), .8) * smoothstep(-.1, .24, y) * (.86 + .2 * noise2(vec2(t, vSeed))), d = abs(x) / max(w, .001) + (tear - .42) * (.25 + y * 1.5); if (d > 1.) discard; float q = d * .8 + y * .62; gl_FragColor = vec4(q < .42 ? vec3(3.1, 2.7, 1.5) : q < .72 ? vec3(3., 1.9, .5) : q < 1. ? vec3(2.5, .95, .14) : vec3(1.3, .22, .04), 1.); }`;
 const POOL_V = `varying vec3 at; void main() { at = position; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.); }`;
 const POOL_F = `varying vec3 at; uniform float beat, rise; uniform vec2 mid; ${NOISE} void main() { vec2 p = floor(at.xz * 24.) / 24., q = p - mid, c = abs(fract(p) - .5); float r = length(q), swirl = atan(q.y, q.x) + r * 1.6 - beat * (.35 + rise), a = noise2(vec2(swirl * 1.9, r * 2.2 - beat * .5)) * .6 + noise2(p * 3.1 + beat * .3) * .4, ring = .5 + .5 * sin(r * 5. - beat * (1.6 + rise * 3.)), edge = step(.44, max(c.x, c.y));
   vec3 col = mix(vec3(.05, .09, .42), vec3(.32, .55, 1.25), smoothstep(.3, .8, a)) + vec3(.35, .5, .9) * ring * ring * (.14 + rise * .5); col += vec3(1.3, 1.5, 2.) * step(.985 - rise * .03, hash2(p * 7. + floor(beat * 2.))) ; col = mix(col, vec3(.62, .7, 1.05), edge * .55); gl_FragColor = vec4(col * (.75 + rise * .7), 1.); }`;
@@ -106,14 +107,15 @@ export function chest(body: number, band: number): [T.BufferGeometry, T.BufferGe
 }
 interface Leaf { mesh: T.Mesh; shut: number; wide: number; door: number; now: number }
 export class Keep implements Inside {
+  readonly tufts: Float32Array;
   readonly group = new T.Group(); private leaves: Leaf[] = []; private lids = new Map<number, { mesh: T.Mesh; now: number }>(); private orb: T.Mesh; private last = 0; private rise = { value: 0 };
   private mage: { mesh: T.Mesh; mat: T.ShaderMaterial; img: unknown } | null = null; private orbAt = new T.Vector3(); readonly pool = new T.Vector2(); changed = true; private mats = new Map<Stuff, T.Material>();
 
-  constructor(rooms: Rooms, private glow: GlowUniforms, trees: (fill: (add: (x: number, z: number, y: number, size: number, k: number) => void) => void) => T.Mesh) {
+  constructor(rooms: Rooms, private glow: GlowUniforms, trees: (fill: (add: (x: number, z: number, y: number, size: number, k: number) => void) => void) => T.Object3D) {
     const g = rooms.grid, w = new Works(), at = (x: number, z: number) => tileAt(g, x, z), is = (f: (t: number) => boolean) => (x: number, z: number) => inside(g, x, z) && f(at(x, z)), solid = is(wall), any = (x: number, z: number) => x * 0.37 + z * 0.61;
     const near = (x: number, z: number): Floor => { for (const [a, b] of [[0, 0], [0, 1], [0, -1], [1, 0], [-1, 0], [1, 1], [-1, 1], [1, -1], [-1, -1], [0, 2], [2, 0], [-2, 0], [0, -2]]) { const f = floorOf(at(x + a, z + b)); if (f) return f; } return 'flag'; };
     // ---- floors, laid up to the foot of every wall from the room on that side
-    w.flat('grass', -16, -0.012, -14, g.w + 32, g.h + 28);
+    w.flat('grass', -16, -0.012, -14, g.w + 32, g.h + 28); this.tufts = lawn(-9, -9, g.w + 9, g.h + 9, (x, z) => { const i = Math.floor(x), j = Math.floor(z); if (!inside(g, i, j)) return !(inside(g, Math.floor(x), Math.floor(z - 0.15)) || inside(g, Math.floor(x + 0.15), j) || inside(g, Math.floor(x - 0.15), j)); return floorOf(at(i, j)) === 'grass'; }, (x, z) => { const k = 0.75 + noise(x / 0.9, z / 0.8, 840) * 0.5; return [0.085 * k, 0.21 * k, 0.04 * k]; });
     for (let z = 0; z < g.h; z++) for (let x = 0; x < g.w; x++) {
       const t = at(x, z), f = floorOf(t); if (t === 164) continue; if (f) { if (f !== 'grass') w.flat(f, x, 0, z, 1, 1); continue; }
       if (!wall(t) && !door(t)) { const q = near(x, z); if (q !== 'grass') w.flat(q, x, 0, z, 1, 1); continue; }
@@ -195,7 +197,7 @@ export class Keep implements Inside {
       flag: () => [swatch(big, slab(['7c4f34', '95613e', 'ab744a', 'bf8856', 'd09c68'], 24, 370, 0.5)), 0.25],
       red: () => [swatch(big, (x, y) => { const a = (x + y) % 16, b = (x - y + 960) % 16, gap = a === 0 || b === 0, i = Math.floor((x + y) / 16), j = Math.floor((x - y + 960) / 16); return step(['2a0a10', '521319', '74191f', '8f2529', 'a93a37'], clamp(0.6 + (hash(((i % 12) + 12) % 12, ((j % 12) + 12) % 12, 373) - 0.5) * 0.34 + (loop(x, y, big, 13, 11, 374) - 0.5) * 0.4 - (gap ? 0.5 : 0) + (a === 1 ? 0.12 : 0)), x, y, 0.35); }), 0.25],
       star: () => [swatch(big, (x, y) => { const s = hash(x, y, 375), t = clamp(0.4 + (loop(x, y, big, 23, 19, 376) - 0.5) * 0.9 + (loop(x, y, big, 5, 5, 377) - 0.5) * 0.4 - (x % 48 === 0 || y % 48 === 0 ? 0.35 : 0)); return s > 0.9985 ? '#ffffff' : s > 0.9955 ? '#aebcf6' : step(['1d2156', '282e70', '353d8c', '4650a8', '5d69c0'], t, x, y, 0.4); }), 0.25],
-      grass: () => [swatch(big, (x, y) => step(['3f6b2c', '4b7a30', '588936', '66963c', '76a345'], clamp(0.5 + (loop(x, y, big, 41, 35, 378) - 0.5) * 0.9 + (loop(x, y, big, 4, 3, 379) - 0.5) * 0.7), x, y, 0.6)), 0.25],
+      grass: () => [swatch(big, (x, y) => step(['3f6b2c', '4b7a30', '588936', '66963c', '76a345'], clamp(0.45 + (loop(x, y, big, 41, 35, 378) - 0.5) * 0.9 + (loop(x, y, big, 2, 6, 379) - 0.5) * 0.36), x, y, 0.9)), 0.25],
       brick: () => [swatch(48, brick(['54201e', '6e2a26', '86382f', '9c4a3a', 'b25c48'], 12, 6, 380)), 1],
       cap: () => [swatch(48, (x, y) => step(['8a4a3a', 'a85e48', 'c0745a', 'd48a6c', 'e0a082'], clamp(0.58 + (loop(x, y, 48, 6, 6, 381) - 0.5) * 0.8 - (x % 24 === 0 || y % 24 === 0 ? 0.4 : 0)), x, y)), 1],
       wood: () => [swatch(48, (x, y) => step(['8a6a50', 'a88464', 'c8a27c', 'e0bc94'], clamp(0.55 - (x % 8 === 0 ? 0.4 : 0) + (loop(x, y, 48, 3, 19, 382) - 0.5) * 0.7), x, y)), 1],

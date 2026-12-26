@@ -122,6 +122,11 @@ const near = new Uint8Array(4); let nearI = 0, nearJ = 0, nearOf: Grid | null = 
 export function turf(x: number, y: number, bias = 0): RGB {
   const t = clamp(0.5 + (noise(x / 95, y / 95, 1) - 0.5) * 0.9 + (noise(x / 21, y / 17, 2) - 0.5) * 0.45 + (noise(x / 4, y / 3, 3) - 0.5) * 0.34 + bias); return pick(P.heath && noise(x / 88, y / 64, 31) * 0.62 + noise(x / 15, y / 10, 32) * 0.38 > 0.56 ? P.heath : P.grass, t, x, y, 0.35);
 }
+/** The same meadow for the 3D ground: softer, with a nap to it like cut velvet, because real tufts will stand on it. */
+export function sward(x: number, y: number, bias = 0): RGB {
+  const t = clamp(0.46 + (noise(x / 95, y / 95, 1) - 0.5) * 0.8 + (noise(x / 26, y / 21, 2) - 0.5) * 0.4 + (noise(x / 1.6, y / 5, 3) - 0.5) * 0.3 + (hash(x, y >> 1, 5) - 0.5) * 0.1 + bias), h = P.heath ? clamp((noise(x / 88, y / 64, 31) * 0.62 + noise(x / 15, y / 10, 32) * 0.38 - 0.5) * 8) : 0, at = (r: RGB[]) => { const q = t * (r.length - 1.001), i = Math.floor(q), f = q - i; return [0, 1, 2].map((k) => mix(r[i][k], r[i + 1][k], f)); };
+  const a = at(P.grass); if (!h) return a as unknown as RGB; const b = at(P.heath!); return [0, 1, 2].map((k) => mix(a[k], b[k], h)) as unknown as RGB;
+}
 export function grass(s: Slab, x: number, y: number, bias = 0, height = 40): void { s.put(x, y, turf(x, y, bias), height + noise(x / 5, y / 4, 4) * 12); }
 /** Tufts, flowers and pebbles, scattered by position so neighbouring chunks agree. */
 export function scatter(s: Slab, ok: (x: number, y: number) => boolean) {
@@ -198,10 +203,11 @@ function rows(s: Slab, f: Field, flat: boolean, from: number, to: number) {
     if (d <= 0) { if (flat) s.put(x, y, pick(P.sand, clamp(0.4 + d / 22 + (noise(x / 9, y / 7, 53) - 0.5) * 0.4), x, y)); else s.put(x, y, hex('2a5a86'), 0, 0, 128 + clamp(-d / 16) * 127); continue; }
     const south = d < 7 ? f.get(x, y - 6) - f.get(x, y + 6) : 0; // water lies below: show the cliff face
     if (!flat && south > 1.2 && d < 4.4) { const crack = noise(x / 3, y / 11, 51); if (d > 3.5) s.put(x, y, P.grass[4], 110); else s.put(x, y, pick(P.cliff, clamp(0.12 + (d / 4) * 0.62 + (crack - 0.5) * 0.8), x, y, 0.5), 40 + d * 16 + crack * 30); continue; }
+    if (flat && south > 1.3 && d > 0.6) { s.put(x, y, sward(x, y, 0.05)); continue; } // the top of a bank is grass to its edge
     if (d < 5 && d < 2.6 + noise(x / 30, y / 30, 52) * 2.4) { s.put(x, y, pick(P.sand, clamp(d / 5 + 0.12 + (noise(x / 5, y / 4, 53) - 0.5) * 0.4), x, y), 26 + d * 4); continue; }
     const bog = amount(SWAMP, x, y);
     if (bog > 0) { const q = bog + (noise(x / 12, y / 10, 54) - 0.5) * 0.7; if (q > 0.45) { const pool = noise(x / 19, y / 11, 55) * 0.7 + noise(x / 7, y / 5, 56) * 0.3; if (pool > 0.61 && q > 0.6) s.put(x, y, P.pool, 0, 0, 166 + clamp((pool - 0.61) * 5) * 24); else s.put(x, y, pick(P.bog, clamp(0.5 + (noise(x / 8, y / 5, 57) - 0.5) * 1.1 - clamp((pool - 0.48) * 4) * 0.4), x, y), 40 + noise(x / 5, y / 4, 58) * 26, MIST); continue; } }
-    const bias = -0.16 * amount(FOREST, x, y) - 0.05 * amount(MOUNTAIN, x, y) + (d < 9 ? 0.07 : 0); if (flat) s.put(x, y, turf(x, y, bias)); else grass(s, x, y, bias);
+    const bias = -0.16 * amount(FOREST, x, y) - 0.05 * amount(MOUNTAIN, x, y) + (d < 9 ? 0.07 : 0); if (flat) s.put(x, y, sward(x, y, bias)); else grass(s, x, y, bias);
   }
 }
 const strew = (s: Slab, f: Field) => scatter(s, (x, y) => f.get(x, y) > 6 && amount(SWAMP, x, y) < 0.2 && amount(FOREST, x, y) < 0.7);
@@ -288,7 +294,7 @@ export interface Square { col: HTMLCanvasElement; mat: HTMLCanvasElement; used: 
 /** The colours of a square of bare ground, for the 3D look to stand things on. A few rows at each call. */
 export function* ground(cx: number, cy: number): Generator<void, Uint8ClampedArray> {
   const s = new Slab(cx, cy), f = coast(), mine = PAINTS[LAND], work = (go: () => void) => { P = mine; go(); P = LANDOR; };
-  for (let y = s.y0; y < s.y0 + SIDE; y += 12) { work(() => rows(s, f, true, y, y + 12)); yield; } work(() => strew(s, f)); return s.col;
+  for (let y = s.y0; y < s.y0 + SIDE; y += 12) { work(() => rows(s, f, true, y, y + 12)); yield; } return s.col;
 }
 export class Painter {
   private done = new Map<string, Square>(); private water: { isle: Mask; town: Mask }; private ink: Ink;

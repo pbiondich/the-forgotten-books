@@ -10,6 +10,7 @@ import { Slowly, pieces } from './slowly.ts';
 import { NOISE, brick, finish, loop, step, swatch, type Ink, type V } from './mason.ts';
 import { FLAME_F, FLAME_V, GLOW, Works, type GlowUniforms } from './keep3d.ts';
 import { inside, type Grid, type Shop } from './world.ts';
+import { Shelter, type Roof } from './shelter.ts';
 import type { Style } from './townstyle.ts';
 import { carve, lettered, letters, wordAt } from './signs.ts';
 
@@ -29,7 +30,7 @@ const H = 0.72, THICK = 0.62, FINE = 6, EDGE = 2, PAD = 8, BLUE = -0.13; // wall
 const BOARD = [2.92, 0.92, 0.04], INK = 96; // a word sign's length, depth and height, and its dots to a square: as fine as the figures
 const N = 1, E = 2, S = 4, W = 8, ARMS = [E, E | W, W, S, N | S, N, 0, 15, 15, 15, W | E | S, N | E | W, E | S, N | W, W | S, N | E], WAYS = [[0, -1, N, S], [1, 0, E, W], [0, 1, S, N], [-1, 0, W, E]] as const;
 type Stuff = 'wall' | 'cap' | 'wood' | 'stone' | 'paint' | 'cloth' | 'roof' | 'glass' | 'board' | 'word' | 'house';
-interface House { cells: Set<number>; mesh: T.Group; fade: { value: number }; now: number; solid: boolean }
+interface House extends Roof { cells: Set<number>; mesh: T.Group; fade: { value: number }; solid: boolean }
 
 // ---- small pictures drawn here: shop signs and creatures ------------------------------------------------
 const DYE: Record<string, string> = { k: '2a1a16', w: 'f6efe0', s: 'b9c2cc', S: '7f8a98', g: 'f2c14a', G: 'b67f22', r: 'c8382e', R: '8a2020', b: '4f86c8', B: '2f5a94', n: '9a6236', N: '6a3f22', l: '7fb04a', L: '4b7a30', p: '9a6ac0', P: '6a4090', o: 'e8853a', y: 'f7e08a', c: '7fd0d8' };
@@ -86,6 +87,7 @@ const AROUND = [[-1, -1], [0, -1], [1, -1], [-1, 0], [1, 0], [-1, 1], [0, 1], [1
 interface Piece { group: T.Group; skin: T.Texture; free: () => void }
 export class Town3D {
   readonly group = new T.Group(); /** Where the light of its lamps falls. */ private lamp!: T.DataTexture; private lampSize = new T.Vector2();
+  /** Where it stays dry when it rains or snows. */ readonly shelter: Shelter;
   private hero = { value: new T.Vector3() }; private houses: House[] = []; private mats: T.Material[] = []; private chunks = new Map<string, Piece>(); private digging = new Slowly<Piece>(); private lay!: Int16Array; private water: Field | null = null; private dirt: Field | null = null; private ink!: (t: number, x: number, y: number) => RGB;
   private dusk = { value: 0 }; private indoor = { value: 0 }; private seaU: Record<string, T.IUniform> | null = null; private last = 0; ready = 0; /** How far under a roof the hero is, 0 to 1. */ under = 0; readonly lamps: { x: number; z: number }[] = []; /** Beasts standing in the fenced pens: 0 to 2 for which kind. */ readonly herd: { x: number; z: number; k: number; r: number }[] = []; /** Bones lying about. */ readonly bones: { x: number; z: number }[] = []; private pens: { x: number; z: number; r: number; k: number; wet: boolean }[] = []; private g: Grid;
 
@@ -93,7 +95,7 @@ export class Town3D {
     const g = (this.g = plan.grid), st = plan.style, ruin = st.ruined ?? 0, kinds: Kind[] = Array.from(g.cells, plan.look), kind = (x: number, z: number): Kind => (inside(g, x, z) ? kinds[z * g.w + x] : 'land'), tile = (x: number, z: number) => g.cells[z * g.w + x], key = (x: number, z: number) => z * 1000 + x;
     const r = (x: number, z: number, k: number) => hash(x + plan.id * 71, z, 500 + k), eachCell = (f: (x: number, z: number) => void) => { for (let z = 0; z < g.h; z++) for (let x = 0; x < g.w; x++) f(x, z); };
     { const d = art.big.getContext('2d', { willReadFrequently: true })!.getImageData(0, 0, art.big.width, art.big.height), a = d.data; this.ink = (n, x, y) => { const i = (((n >> 4) * A + y) * d.width + (n % 16) * A + x) * 4; return [a[i], a[i + 1], a[i + 2]]; }; }
-    this.survey(kind, art);
+    this.survey(kind, art); const dry = (this.shelter = new Shelter(g.w, g.h));
     const floorAt = (x: number, z: number) => (inside(g, x, z) ? this.lay[z * 2 * g.w * 2 + x * 2] : -1), paved = (x: number, z: number) => { const k = kind(x, z); return (k === 'floor' || k === 'sign' || k === 'person' || k === 'counter' || k === 'pillar') && floorAt(x, z) >= 0 && floorAt(x, z) < 180; };
 
     // ---- which squares make up each building: a run of floor and the walls that touch it
@@ -102,10 +104,13 @@ export class Town3D {
       if (done.has(key(x, z)) || !paved(x, z)) return; const floor: [number, number][] = [], q: [number, number][] = [[x, z]]; done.add(key(x, z));
       while (q.length) { const [a, b] = q.pop()!; floor.push([a, b]); for (const [i, j] of WAYS) { const n = key(a + i, b + j); if (!done.has(n) && paved(a + i, b + j)) { done.add(n); q.push([a + i, b + j]); } } }
       const set = new Set(floor.map(([a, b]) => key(a, b))), cells = [...floor]; let walls = 0; for (const [a, b] of floor) for (let j = -1; j <= 1; j++) for (let i = -1; i <= 1; i++) if (kind(a + i, b + j) === 'wall' && !set.has(key(a + i, b + j))) { set.add(key(a + i, b + j)); cells.push([a + i, b + j]); walls++; }
-      if (floor.length < 4 || floor.length > 190 || walls < 7 || ruin) return; // great courts stay open to the sky
+      if (floor.length < 4 || floor.length > 190 || walls < 7 || ruin) { // too big for a roof: with walls round it, it is a hall, and as dry as any room; without, it is a square that drains
+        if (!ruin && floor.length > 190) for (const [a, b] of cells) if (walls * 6 > floor.length) dry.hall(a, b); else dry.pave(a, b); return;
+      }
       for (const [a, b] of floor) regionOf.set(key(a, b), roofs.length); roofs.push({ cells, set, floor: new Set(floor.map(([a, b]) => key(a, b))) });
     });
     const roofed = (x: number, z: number) => regionOf.has(key(x, z));
+    for (const q of roofs) if (q.cells.some(([x, z]) => dry.inHall(x, z))) for (const [x, z] of q.cells) dry.hall(x, z); // a room built onto a hall is as dry as the hall, roof and all
 
     // ---- walls
     const isWall = (x: number, z: number) => kind(x, z) === 'wall', arms = (x: number, z: number) => { const c = ARMS[tile(x, z)] ?? 15; let a = 0; for (const [i, j, me, you] of WAYS) if (c & me && (!inside(g, x + i, z + j) || (isWall(x + i, z + j) && (ARMS[tile(x + i, z + j)] ?? 15) & you))) a |= me; return a; };
@@ -142,12 +147,15 @@ export class Town3D {
       for (const [x, z] of burning) { for (let i = 0; i < 4; i++) w.box('wood', x + 0.2 + r(x, z, 91 + i) * 0.4, 0.01 + i * 0.03, z + 0.3 + i * 0.09, 0.42 - i * 0.05, 0.06, 0.08, 0x2a201c); for (let i = 0; i < 3; i++) flames.push([x + 0.32 + i * 0.18, 0.2 + (i % 2) * 0.1, z + 0.5 + (i % 2) * 0.08, 0.3 + r(x, z, 95 + i) * 0.16]); smoke.push([x + 0.5, 0.5, z + 0.4]); lights.push({ x: x + 0.5, z: z + 0.6, r: 5, c: [1.6, 0.7, 0.24] }); }
     }
 
+    const words: [number, number, string][] = []; eachCell((x, z) => { const s = kind(x, z) === 'sign' && wordAt(tile(x, z)); if (s) words.push([x, z, s]); });
+
     // ---- counters and what lies on them; tables, pillars, fences, bridges
     const isCounter = (x: number, z: number) => kind(x, z) === 'counter';
     eachCell((x, z) => {
       const k = kind(x, z);
       if (k === 'counter') { const c = (n: number) => r(x, z, 20 + n); w.joined('wood', x, z, 0, 0.4, 0.7, isCounter, 0xb07a52); w.joined('wood', x, z, 0.4, 0.055, 0.84, isCounter, 0xe8b888); w.joined('paint', x, z, 0, 0.06, 0.74, isCounter, st.trim); const q = nearest(x, z, 5); if (!ruin) this.wares(w, q?.type ?? 0, x, z, c); if (q && !ruin && c(9) < 0.3) { w.drum('paint', x + 0.3, 0.455, z + 0.36, 0.05, 0.015, 0xe0a63a, 8); w.drum('paint', x + 0.3, 0.47, z + 0.36, 0.022, 0.1, 0xf6ead0, 6); flames.push([x + 0.3, 0.57, z + 0.38, 0.08]); } }
-      else if (k === 'pillar') { const q = nearest(x, z, 40); if (q && [6, 7, 10].includes(q.type)) { w.drum('wood', x + 0.5, 0, z + 0.5, 0.17, 0.05, 0x7a5238, 8); w.drum('wood', x + 0.5, 0.05, z + 0.5, 0.06, 0.34, 0x7a5238, 6); w.drum('wood', x + 0.5, 0.39, z + 0.5, 0.42, 0.05, 0xe0b080, 12); this.wares(w, 10, x, z, (n) => r(x, z, 20 + n)); } else { w.box('stone', x + 0.16, 0, z + 0.16, 0.68, 0.12, 0.68, 0xc4bcc4); w.drum('stone', x + 0.5, 0.12, z + 0.5, 0.25, ruin ? 0.3 + r(x, z, 8) * 0.5 : 0.6, 0xdcd4da, 12, 0.21); if (!ruin) { w.box('stone', x + 0.2, 0.72, z + 0.2, 0.6, 0.12, 0.6, 0xc4bcc4); } } }
+      else if (k === 'pillar') { const q = nearest(x, z, 40), Z = z + (words.some(([a, b]) => b === z - 1 && x >= a && x < a + 3) ? 0.2 : 0); // a little nearer the camera, clear of the word behind it
+        if (q && [6, 7, 10].includes(q.type)) { w.drum('wood', x + 0.5, 0, Z + 0.5, 0.17, 0.05, 0x7a5238, 8); w.drum('wood', x + 0.5, 0.05, Z + 0.5, 0.06, 0.34, 0x7a5238, 6); w.drum('wood', x + 0.5, 0.39, Z + 0.5, 0.42, 0.05, 0xe0b080, 12); this.wares(w, 10, x, Z, (n) => r(x, z, 20 + n)); } else { w.box('stone', x + 0.16, 0, Z + 0.16, 0.68, 0.12, 0.68, 0xc4bcc4); w.drum('stone', x + 0.5, 0.12, Z + 0.5, 0.25, ruin ? 0.3 + r(x, z, 8) * 0.5 : 0.6, 0xdcd4da, 12, 0.21); if (!ruin) { w.box('stone', x + 0.2, 0.72, Z + 0.2, 0.6, 0.12, 0.6, 0xc4bcc4); } } }
       else if (k === 'fence') { const f = (a: number, b: number) => kind(a, b) === 'fence' || !inside(g, a, b), c = st.wall === 'white' || st.wall === 'stone' ? 0xf4efe4 : 0xb98a5e; if (ruin && r(x, z, 9) < 0.5) return; w.box('wood', x + 0.44, 0, z + 0.44, 0.12, 0.56, 0.12, c); w.box('wood', x + 0.42, 0.56, z + 0.42, 0.16, 0.04, 0.16, c); const a = [f(x, z - 1), f(x + 1, z), f(x, z + 1), f(x - 1, z)]; for (const y of [0.18, 0.38]) { if (a[1]) w.box('wood', x + 0.5, y, z + 0.475, 0.5, 0.075, 0.05, c); if (a[3]) w.box('wood', x, y, z + 0.475, 0.5, 0.075, 0.05, c); if (a[0]) w.box('wood', x + 0.475, y, z, 0.05, 0.075, 0.5, c); if (a[2]) w.box('wood', x + 0.475, y, z + 0.5, 0.05, 0.075, 0.5, c); } }
       else if (k === 'bridgeH' || k === 'bridgeV') {
         const up = k === 'bridgeV', rail = (o: number) => { if (up) { w.box('wood', x + o, 0.34, z, 0.07, 0.06, 1, 0xb98a5e); w.box('wood', x + o, 0.15, z, 0.05, 0.05, 1, 0xa67a50); w.box('wood', x + o - 0.02, -0.4, z + 0.42, 0.12, 0.86, 0.12, 0x9a6a48); } else { w.box('wood', x, 0.34, z + o, 1, 0.06, 0.07, 0xb98a5e); w.box('wood', x, 0.15, z + o, 1, 0.05, 0.05, 0xa67a50); w.box('wood', x + 0.42, -0.4, z + o - 0.02, 0.12, 0.86, 0.12, 0x9a6a48); } };
@@ -157,22 +165,23 @@ export class Town3D {
     });
 
     // ---- the word signs, each a board on the floor across the three squares where the original has its letters
-    const words: [number, number, string][] = []; eachCell((x, z) => { const s = kind(x, z) === 'sign' && wordAt(tile(x, z)); if (s) words.push([x, z, s]); });
-    /** Would something of this width, standing here between these heights, hide the letters of a word from the camera, which looks down at half a right angle? */
-    const veils = (x: number, z: number, wide: number, low: number, high: number) => words.some(([a, b]) => x + wide > a + 0.35 && x < a + 2.65 && z - high * 1.1 < b + 0.75 && z - low * 0.9 > b + 0.25);
+    /** Would something of this width hide the letters of a word? The camera looks down at half a right angle, so a thing hides the ground as far behind it as it is high: here from the foot of its front edge to the foot of its top. */
+    const veils = (x: number, wide: number, near: [z: number, y: number], top: [z: number, y: number]) => words.some(([a, b]) => x + wide > a + 0.35 && x < a + 2.65 && top[0] - top[1] * 1.1 < b + 0.72 && near[0] - near[1] * 0.9 > b + 0.28);
     if (words.length) this.boards(w, words.map(([x, z, s]) => { // a wall or a counter just in front would hide the foot of the letters, so there the board lies a little further back
       const most = (j: number, f: (k: Kind) => number) => Math.max(...[0, 1, 2].map((i) => f(kind(x + i, z + j)))), front = most(1, (k) => (k === 'wall' || k === 'block' || k === 'pillar' ? 0.32 : k === 'counter' ? 0.17 : 0)), back = most(-1, (k) => (k === 'counter' || k === 'pillar' || k === 'water' || k === 'tree' || k === 'sign' ? 0.24 : k === 'wall' || k === 'block' ? 0.14 : 0)); return [x, z - Math.max(0, Math.min(front, 0.34 - back)), s]; }));
 
     // ---- shop signs on poles beside the ways in, and awnings over stalls that stand in the open
     const posted = new Set<number>(), types = Object.keys(SIGNS).map(Number), board = (x: number, y: number, z: number, type: number) => { const i = types.indexOf(type); if (i < 0) return; const s = 0.5; w.box('paint', x - 0.03, 0, z - 0.03, 0.06, y + s + 0.08, 0.06, st.trim); w.box('paint', x - s / 2 - 0.03, y - 0.03, z + 0.03, s + 0.06, s + 0.06, 0.04, st.trim); w.face('board', [[x - s / 2, y, z + 0.075], [x + s / 2, y, z + 0.075], [x + s / 2, y + s, z + 0.075], [x - s / 2, y + s, z + 0.075]], [0, 0, 1], [[i / 16, 0], [(i + 1) / 16, 0], [(i + 1) / 16, 1], [i / 16, 1]]); };
     const doors: [number, number, number][] = []; eachCell((x, z) => { if (isWall(x, z)) for (const [i, j] of WAYS) if (paved(x + i, z + j)) { const out = WAYS.some(([a, b]) => (a || b) && a * i + b * j === 0 && !paved(x + i + a, z + j + b) && !isWall(x + i + a, z + j + b) && kind(x + i + a, z + j + b) !== 'counter'); if (out) { doors.push([x, z, regionOf.get(key(x + i, z + j)) ?? -1]); break; } } });
-    const blind = (d: [number, number, number]) => (veils(d[0] + 0.2, d[1] + 0.5, 0.6, 1, 1.6) ? 4 : 0); // a post that would stand before a word gives way to another
+    // where a sign on a pole can go: how high it must hang to show over a roof in front of it, and how poor the place is. One that would hide a word moves along the wall, or gives way to another
+    const posts = doors.flatMap(([x, z, home]) => [0, 1, -1].filter((i) => isWall(x + i, z)).map((i) => { const X = x + i, y = [1, 2, 3].every((n) => roofed(X, z + n) || roofed(X + 1, z + n) || roofed(X - 1, z + n)) ? 1.75 : 1.02; return { X, z, home, y, poor: Math.abs(i) * 0.9 - z * 0.2 + (veils(X + 0.2, 0.6, [z + 0.5, y], [z + 0.5, y + 0.58]) ? 4 : 0) }; }));
     if (!ruin) for (const q of plan.shops) {
       const home = regionOf.get(key(q.kx, q.ky)) ?? -1;
-      if (home >= 0) { const near = doors.filter((d) => d[2] === home && !posted.has(key(d[0], d[1]))).sort((a, b) => Math.hypot(a[0] - q.kx, a[1] - q.ky) - a[1] * 0.2 + blind(a) - Math.hypot(b[0] - q.kx, b[1] - q.ky) + b[1] * 0.2 - blind(b))[0]; if (near) { posted.add(key(near[0], near[1])); board(near[0] + 0.5, [1, 2, 3].every((n) => roofed(near[0], near[1] + n) || roofed(near[0] + 1, near[1] + n) || roofed(near[0] - 1, near[1] + n)) ? 1.75 : 1.02, near[1] + 0.5, q.type); } }
+      if (home >= 0) { const cost = (p: (typeof posts)[number]) => Math.hypot(p.X - q.kx, p.z - q.ky) + p.poor, near = posts.filter((p) => p.home === home && !posted.has(key(p.X, p.z))).sort((a, b) => cost(a) - cost(b))[0]; if (near) { posted.add(key(near.X, near.z)); board(near.X + 0.5, near.y, near.z + 0.5, q.type); } }
       else if (!paved(q.kx, q.ky) || floorAt(q.kx, q.ky) >= 0) { // a stall: poles, and striped cloth set back so that the keeper shows
         let x0 = q.kx, x1 = q.kx; while (isCounter(x0 - 1, q.ky) || (x0 > q.kx - 2 && [-1, 1].some((j) => isCounter(x0 - 1, q.ky + j)))) x0--; while (isCounter(x1 + 1, q.ky) || (x1 < q.kx + 2 && [-1, 1].some((j) => isCounter(x1 + 1, q.ky + j)))) x1++; if (x1 === x0) { x0 -= 0.6; x1 += 0.6; }
-        const X = x0 + 0.08, X2 = x1 + 0.92, hung = veils(X, q.ky - 0.4, X2 - X, 1.2, 1.5), bare = hung || (isCounter(q.kx, q.ky - 1) && !isCounter(q.kx, q.ky + 1)), zb = q.ky - 0.92, zf = q.ky + 0.16, yb = 1.5, yf = 1.24, n = Math.round((X2 - X) / 0.25), l = Math.hypot(zf - zb, yb - yf); if (!bare) for (const [a, b, h] of [[X + 0.02, zb + 0.05, yb], [X2 - 0.07, zb + 0.05, yb], [X + 0.02, zf - 0.1, yf], [X2 - 0.07, zf - 0.1, yf]]) w.box('wood', a, 0, b, 0.055, h - 0.02, 0.055, 0xb98a5e);
+        const X = x0 + 0.08, X2 = x1 + 0.92, zb = q.ky - 0.92, zf = q.ky + 0.16, yb = 1.5, yf = 1.24, hung = veils(X, X2 - X, [zf, yf - 0.15], [zb, yb]), bare = hung || (isCounter(q.kx, q.ky - 1) && !isCounter(q.kx, q.ky + 1)), n = Math.round((X2 - X) / 0.25), l = Math.hypot(zf - zb, yb - yf); if (!bare) for (const [a, b, h] of [[X + 0.02, zb + 0.05, yb], [X2 - 0.07, zb + 0.05, yb], [X + 0.02, zf - 0.1, yf], [X2 - 0.07, zf - 0.1, yf]]) w.box('wood', a, 0, b, 0.055, h - 0.02, 0.055, 0xb98a5e);
+        if (!bare) for (let a = Math.floor(x0); a <= x1; a++) dry.cover(a, q.ky - 1, 1, 1.2);
         if (!bare) for (let i = 0; i < n; i++) { const a = X + ((X2 - X) * i) / n, b = X + ((X2 - X) * (i + 1)) / n, c = i % 2 ? st.cloth[1] : st.cloth[0]; w.face('cloth', [[a, yb, zb], [b, yb, zb], [b, yf, zf], [a, yf, zf]], [0, (zf - zb) / l, (yb - yf) / l], [[a, 0], [b, 0], [b, l], [a, l]], c); w.face('cloth', [[a, yf, zf + 0.004], [b, yf, zf + 0.004], [b, yf - 0.1, zf + 0.004], [(a + b) / 2, yf - 0.15, zf + 0.004], [a, yf - 0.1, zf + 0.004]], [0, 0, 1], [[a, 0], [b, 0], [b, 0.1], [(a + b) / 2, 0.15], [a, 0.1]], c); }
         if (hung) for (let i = 0; i < n; i++) { const a = X + ((X2 - X) * i) / n, b = X + ((X2 - X) * (i + 1)) / n, c = i % 2 ? st.cloth[1] : st.cloth[0], z = q.ky + 1.93; if (isCounter(Math.floor((a + b) / 2), q.ky + 1)) w.face('cloth', [[a, 0.44, z], [b, 0.44, z], [b, 0.2, z], [(a + b) / 2, 0.13, z], [a, 0.2, z]], [0, 0, 1], [[a, 0], [b, 0], [b, 0.24], [(a + b) / 2, 0.31], [a, 0.24]], c); } // an awning would hang before the word on the floor, so the cloth is on the front of the counter
         board(bare ? X2 - 0.1 : X2 - 0.25, bare ? 1.02 : 1.5, bare ? q.ky + 0.95 : q.ky - 0.8, q.type); lights.push({ x: q.kx + 0.5, z: q.ky + 0.9, r: 5, c: WARM }); if (!bare) w.box('glass', X + 0.1, 0.98, zf - 0.1, 0.1, 0.14, 0.1, 0xffffff); this.lamps.push({ x: q.kx + 0.5, z: q.ky + 1.2 });
@@ -194,14 +203,14 @@ export class Town3D {
       for (const k of q.floor) { const x = k % 1000, z = Math.floor(k / 1000); if (kind(x, z) === 'counter') continue; for (const [a, b] of WAYS) { if (q.set.has(key(x + a, z + b)) || isWall(x + a, z + b)) continue; if (a) h.box('wood', x + (a > 0 ? 0.86 : 0), H - 0.1, z, 0.14, 0.15, 1, st.trim); else h.box('wood', x, H - 0.1, z + (b > 0 ? 0.72 : 0.14), 1, 0.15, 0.14, st.trim); } }
       const spots = q.cells.filter(([x, z]) => top(x + 0.5, z + 0.5) > 0.35).sort((a, b) => a[1] - b[1] || r(a[0], a[1], 50) - r(b[0], b[1], 50)); if (spots.length) { const [x, z] = spots[Math.floor(spots.length * 0.3)]; this.chimney(h, x + 0.5, z + 0.35, H + top(x + 0.5, z + 0.5) - 0.3, smoke); }
       const south = q.cells.filter(([x, z]) => q.set.has(key(x, z + 1)) && !q.set.has(key(x, z + 2)) && [-1, 1].every((s) => q.set.has(key(x + s, z + 1)) && !q.set.has(key(x + s, z + 2)) && q.set.has(key(x + s, z)) && q.set.has(key(x + s, z - 1)))); for (const [x, z] of south) if ((x + z + i) % 3 === 0) this.dormer(h, x + 0.5, z + 1.45, H + 0.5, tint);
-      for (const d of ways) if (d.home === i) this.porch(h, w, d);
-      this.house(h, q.floor, false);
+      const under: [number, number, number][] = q.cells.map(([x, z]) => [x, z, 1]); for (const d of ways) if (d.home === i) { this.porch(h, w, d); const wide = Math.min(d.n, 4), from = (d.n - wide) / 2; for (let k = 0; k < d.n; k++) under.push([d.x + d.i + (d.j ? k : 0), d.z + d.j + (d.i ? k : 0), Math.max(0, Math.min(k + 1, from + wide) - Math.max(k, from))]); }
+      this.house(h, q.floor, false, dry.roof(under));
     });
     { const seen = new Set<number>(), h = new Works<Stuff>(); eachCell((x, z) => {
       if (kind(x, z) !== 'block' || seen.has(key(x, z))) return; let x1 = x, z1 = z; while (kind(x1 + 1, z) === 'block') x1++; while (kind(x, z1 + 1) === 'block' && kind(x1, z1 + 1) === 'block') z1++; for (let b = z; b <= z1; b++) for (let a = x; a <= x1; a++) seen.add(key(a, b));
       const penned = [...Array(4).keys()].some((n) => kind(x - 1 - n, z) === 'fence') && [...Array(5).keys()].some((n) => kind(x1 + 1 + n, z) === 'fence'), wide = x1 - x + 1, deep = z1 - z + 1, along = wide >= deep, long = Math.max(wide, deep), parts = penned ? 1 : Math.max(1, Math.round(long / 3.2)); let from = 0;
       for (let i = 0; i < parts; i++) { const to = Math.round((long * (i + 1)) / parts), a = along ? x + from : x, b = along ? z : z + from, wd = along ? to - from : wide, dp = along ? deep : to - from; from = to; this.cottage(h, a, b, wd, dp, penned, plan.id * 97 + a * 13 + b, smoke, window, flowers, ruin); }
-    }); if (h.piles.size) this.house(h, new Set(), true); }
+    }); if (h.piles.size) this.house(h, new Set(), true, []); }
 
     // ---- put it together
     for (const m of w.piles.keys()) { const mesh = new T.Mesh(w.geometry(m), this.cover(m, undefined, m === 'cloth' ? 0.85 : 0)); mesh.receiveShadow = true; mesh.castShadow = m !== 'glass' && m !== 'board' && m !== 'word'; mesh.frustumCulled = false; this.group.add(mesh); }
@@ -287,8 +296,8 @@ export class Town3D {
     const door = Math.floor(hash(k, 5, 540) * wide); for (let i = 0; i < wide; i++) { const X = x + i + 0.5; if (i === door) { h.box('paint', X - 0.2, 0, Z, 0.4, 0.66, 0.035, st.trim); h.box('wood', X - 0.155, 0, Z + 0.02, 0.31, 0.61, 0.03, 0x9a6038); h.box('paint', X + 0.08, 0.3, Z + 0.05, 0.03, 0.03, 0.02, 0xf2c14a); h.box('stone', X - 0.22, 0, Z + 0.03, 0.44, 0.05, 0.16, 0xc0b8b4); h.box('glass', X + 0.25, 0.5, Z + 0.02, 0.07, 0.1, 0.07, 0xffffff); } else { window(h, X, high * 0.42, Z, 0.32, 0.32); if (hash(k, i, 541) < 0.6) flowers(h, X, high * 0.42 - 0.13, Z + 0.02, k + i); } }
     if (hash(k, 6, 540) < 0.75) this.chimney(h, x + 0.5 + Math.floor(hash(k, 7, 540) * wide), z + deep / 2 - 0.2, high + top(x + wide / 2, z + deep / 2) - 0.34, smoke); if (deep > 1 && wide > 2 && hash(k, 8, 540) < 0.7) this.dormer(h, x + wide / 2, z + deep - 0.42, high + 0.5, tint);
   }
-  private house(h: Works<Stuff>, cells: Set<number>, solid: boolean) {
-    const mesh = new T.Group(), fade = { value: 0 }; for (const m of h.piles.keys()) { const q = new T.Mesh(h.geometry(m), this.cover(m, fade, 0.85)); q.userData.clear = m === 'glass'; q.castShadow = m !== 'glass'; q.receiveShadow = true; mesh.add(q); } this.group.add(mesh); this.houses.push({ cells, mesh, fade, now: 0, solid });
+  private house(h: Works<Stuff>, cells: Set<number>, solid: boolean, dry: number[]) {
+    const mesh = new T.Group(), fade = { value: 0 }; for (const m of h.piles.keys()) { const q = new T.Mesh(h.geometry(m), this.cover(m, fade, 0.85)); q.userData.clear = m === 'glass'; q.castShadow = m !== 'glass'; q.receiveShadow = true; mesh.add(q); } this.group.add(mesh); this.houses.push({ cells, mesh, fade, now: 0, solid, dry });
   }
 
   /** The word signs: one sheet of lettering for the town, and a low slab for each board. In a ruin every board is burnt in its own way, and some have snapped. */
@@ -437,6 +446,7 @@ export class Town3D {
     const dt = clamp((at - this.last) / 1000, 0, 0.1); this.last = at; this.hero.value.set(x, 0, z); let busy = false, under = 0; const X = Math.floor(x), Z = Math.floor(z + 0.2);
     this.glow.glowMap.value = this.lamp; this.glow.glowSize.value.copy(this.lampSize);
     for (const h of this.houses) { if (h.solid) continue; let to = 0; if (h.cells.has(Z * 1000 + X)) { to = 1; under = 1; } else for (const [a, b] of WAYS) if (h.cells.has((Z + b) * 1000 + X + a)) to = 1; if (first) h.now = to; if (h.now !== to) { h.now = to > h.now ? Math.min(to, h.now + dt * 3.2) : Math.max(to, h.now - dt * 2.4); busy = true; } h.fade.value = h.now; h.mesh.visible = h.now < 1; const cast = h.now < 0.5; for (const m of h.mesh.children) m.castShadow = cast && !m.userData.clear; }
+    if (busy || first) this.shelter.lift(this.houses);
     this.under = first ? under : this.under + (under - this.under) * Math.min(1, dt * 5); this.indoor.value = this.under; this.dusk.value = air.dusk; this.glow.indoors.value = Math.max((this.plan.style.ruined ? 0.5 : 0.22) + air.dusk * 0.85, this.under * 0.62);
     const U = this.seaU; if (U) { U.time.value = time; U.night.value = air.night; U.rain.value = air.rain; U.amb.value.copy(air.amb); U.glow.value.copy(air.glow); U.sunward.value.copy(air.sunward); } return busy || first;
   }
@@ -445,5 +455,5 @@ export class Town3D {
     const out: Critter[] = []; this.pens.forEach((p, i) => { if (Math.abs(p.x - x) > 11 || Math.abs(p.z - z) > 13) return; const beat = time / (p.wet ? 5 : 3.2) + i * 7.3, n = Math.floor(beat), f = beat - n, spot = (k: number) => [p.x + (hash(i, k, 580) - 0.5) * 2 * p.r, p.z + (hash(i, k, 581) - 0.5) * 2 * p.r] as const, a = spot(n), b = spot(n + 1), walk = p.wet ? f : clamp(f * 2.6), X = a[0] + (b[0] - a[0]) * walk, Z = a[1] + (b[1] - a[1]) * walk, going = walk > 0 && walk < 1; if (p.wet && this.wet(X, Z) < 0.25) return;
       out.push({ kind: p.k === 0 && !going && Math.sin(time * 5 + i) > 0 ? 1 : p.k, x: X - 0.5, y: Z - 0.78, flip: b[0] > a[0], high: p.wet ? BLUE - 0.13 + Math.sin(time * 1.7 + i) * 0.015 : going ? Math.abs(Math.sin(time * 14 + i)) * 0.03 : 0, size: p.k === 3 ? 0.72 : 0.62 }); }); return out;
   }
-  free() { this.group.traverse((o) => { (o as T.Mesh).geometry?.dispose(); }); for (const m of this.mats) m.dispose(); for (const c of this.chunks.values()) c.free(); this.lamp.dispose(); (this.seaU?.shoreMap.value as T.Texture | undefined)?.dispose(); this.words?.dispose(); this.words = null; }
+  free() { this.shelter.map.dispose(); this.group.traverse((o) => { (o as T.Mesh).geometry?.dispose(); }); for (const m of this.mats) m.dispose(); for (const c of this.chunks.values()) c.free(); this.lamp.dispose(); (this.seaU?.shoreMap.value as T.Texture | undefined)?.dispose(); this.words?.dispose(); this.words = null; }
 }

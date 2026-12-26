@@ -104,7 +104,7 @@ Run `npm install`, then `npm test`, `npm run check` and `npm run build`. Serve `
   - Kept from 1988: five cards without going over win outright, a hand stops at 21, and the dealer stands on 17 or on five cards.
   - With perfect play the player gains about 3.7% of the first bet a hand, worked out for an endless deck. The 1988 rules gave 8.3%.
 -  The look, the dealer's words and the list of cards already out of the deck are invented, and so is the court: Simon is the jack, King Kelfar the king, and the queen comes from her own picture (`tools/queen.py`).
-- `node test/casino.mjs desktop /tmp/shots` (or `phone`, `browser`, `small`, `wide`, `tablet`) plays all three with pictures and checks the gold and the layout; `node test/hands.mjs` plays them by keys and by a stand-in controller.
+- `node test/casino.mjs desktop /tmp/shots` (or `phone`, `browser`, `small`, `wide`, `tablet`) plays all three with pictures and checks the gold and the layout; `node test/hands.mjs` plays them by keys and by a stand-in controller. `node test/blackjack.mjs phone` checks what known hands pay, and `node test/shapes.mjs /tmp/shots` lays the tables out on 20 shapes of screen, the iPhone Duo's among them: the cards must stay large and nothing may lie over them.
 
 ## On a home server
 

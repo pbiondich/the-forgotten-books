@@ -18,16 +18,16 @@ export interface Board { w: number; h: number; /** Colours, four to a dot. */ co
 const OAK: RGB[] = [[52, 31, 20], [96, 60, 34], [134, 88, 50], [168, 116, 68], [204, 152, 98]], GILT: RGB[] = [[255, 243, 190], [252, 222, 128], [243, 196, 84], [222, 160, 54], [150, 92, 26]];
 const mix = (a: RGB, b: RGB, t: number): RGB => [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t, a[2] + (b[2] - a[2]) * t], light = (c: RGB) => c[0] * 0.3 + c[1] * 0.59 + c[2] * 0.11;
 
-/** Where the letters are, 0 to 1 at every dot. They are drawn wide, because the camera looks along the floor and squeezes what lies on it. */
-function shape(word: string, w: number, h: number, s: number): Float32Array {
+/** Where the letters are, 0 to 1 at every dot. `wide` stretches them, for a camera that looks along the floor and squeezes what lies on it. */
+function shape(word: string, w: number, h: number, s: number, wide: number): Float32Array {
   const c = document.createElement('canvas'); c.width = w; c.height = h; const g = c.getContext('2d', { willReadFrequently: true })!, cap = 0.53 * s, px = cap / 0.775; g.font = FONT(px); g.textAlign = 'left'; g.textBaseline = 'alphabetic';
-  const m = g.measureText(word), wide = m.actualBoundingBoxLeft + m.actualBoundingBoxRight, deep = m.actualBoundingBoxDescent > px * 0.1, k = Math.min(1.32, (w - 0.5 * s) / wide); g.setTransform(k, 0, 0, 1, w / 2, h / 2 + cap / 2 - (deep ? 0.045 * s : 0)); g.fillText(word, m.actualBoundingBoxLeft - wide / 2, 0);
+  const m = g.measureText(word), long = m.actualBoundingBoxLeft + m.actualBoundingBoxRight, deep = m.actualBoundingBoxDescent > px * 0.1, k = Math.min(wide, (w - 0.5 * s) / long); g.setTransform(k, 0, 0, 1, w / 2, h / 2 + cap / 2 - (deep ? 0.045 * s : 0)); g.fillText(word, m.actualBoundingBoxLeft - long / 2, 0);
   const d = g.getImageData(0, 0, w, h).data, a = new Float32Array(w * h); for (let i = 0; i < a.length; i++) a[i] = d[i * 4 + 3] / 255; return a;
 }
 
-/** One board of w by h dots, at s dots to a square. `ruin`, 0 to 1, burns and cracks it. */
-export function carve(word: string, w: number, h: number, s: number, cloth: number, ruin = 0, k = 0): Board {
-  const a = shape(word, w, h, s), col = new Uint8ClampedArray(w * h * 4), high = new Uint8Array(w * h), u = s / 96, rail = Math.round(8 * u), line = rail + Math.round(5 * u), thin = Math.max(1, Math.round(1.6 * u)), out = Math.max(1, Math.round(2.4 * u)), edge = Math.max(1, Math.round(1.5 * u)), drop = Math.max(1, Math.round(4 * u));
+/** One board of w by h dots, at s dots to a square. `ruin`, 0 to 1, burns and cracks it, each `k` in its own way. */
+export function carve(word: string, w: number, h: number, s: number, cloth: number, ruin = 0, k = 0, wide = 1.32): Board {
+  const a = shape(word, w, h, s, wide), col = new Uint8ClampedArray(w * h * 4), high = new Uint8Array(w * h), u = s / 96, rail = Math.round(8 * u), line = rail + Math.round(5 * u), thin = Math.max(1, Math.round(1.6 * u)), out = Math.max(1, Math.round(2.4 * u)), edge = Math.max(1, Math.round(1.5 * u)), drop = Math.max(1, Math.round(4 * u));
   const raw: RGB = [(cloth >> 16) & 255, (cloth >> 8) & 255, cloth & 255], paint = raw.map((v) => (v * 46) / Math.max(30, light(raw))) as unknown as RGB, deep = mix(paint, [8, 5, 8], 0.62), at = (x: number, y: number) => (x < 0 || y < 0 || x >= w || y >= h ? 0 : a[y * w + x]);
   const near = (x: number, y: number, r: number) => { let v = 0; for (let j = -r; j <= r && v < 1; j++) for (let i = -r; i <= r; i++) if (i * i + j * j <= r * r + 1) v = Math.max(v, at(x + i, y + j)); return v; };
   for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) {
@@ -51,4 +51,14 @@ export function carve(word: string, w: number, h: number, s: number, cloth: numb
     const p = (y * w + x) * 4; col[p] = c[0]; col[p + 1] = c[1]; col[p + 2] = c[2]; col[p + 3] = 255; high[y * w + x] = up;
   }
   return { w, h, col, high };
+}
+
+const plates = new Map<string, Board>(), laid = new Map<string, HTMLCanvasElement>();
+/** A board that fills its three squares, seen from straight above: for the redrawn look, which has no depth. */
+export function plate(word: string, s: number, cloth: number, ruin = 0, k = 0): Board {
+  const key = [word, s, cloth, ruin, k, lettered()].join(), had = plates.get(key) ?? carve(word, s * 3, s, s, cloth, ruin, k, 1.12); plates.set(key, had); return had;
+}
+/** The same as a picture, to lay over the original's tiles. */
+export function signboard(...at: Parameters<typeof plate>): HTMLCanvasElement {
+  const key = [...at, lettered()].join(), had = laid.get(key); if (had) return had; const b = plate(...at), c = document.createElement('canvas'); c.width = b.w; c.height = b.h; c.getContext('2d')!.putImageData(new ImageData(b.col, b.w, b.h), 0, 0); laid.set(key, c); return c;
 }

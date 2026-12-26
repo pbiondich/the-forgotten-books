@@ -784,7 +784,7 @@ const WARM = [1.0, 0.66, 0.34] as const, FIRE = [1.0, 0.5, 0.18] as const, COOL 
 function relight(now: number, zoom: number, moving: boolean) {
   const s = game.s, town = game.townDef, m = town?.map ?? ISLE, img = ground(), stuff = once('stuff' + nameOf(img), () => (tiled() ? bare() : readStuff(img, !!town))), l = lamp!, P = px * zoom, D = cellOf(), Z = D / 16, u = P / D;
   const cx = Math.round(cam.x * D) / D, cy = Math.round(cam.y * D) / D, ox = Math.round(vw / 2 - P / 2 - cx * P), oy = Math.round(vh / 2 - P / 2 - lift - cy * P), x0 = Math.floor(-ox / P), y0 = Math.floor(-oy / P) - 1;
-  const cols = Math.ceil(vw / P) + 1, rows = Math.ceil(vh / P) + 2, air = siege.sky(climate.now(calm), !!usurper(), now, calm), t = calm ? 40 : now / 1000; l.begin(cols * D, rows * D);
+  const cols = Math.ceil(vw / P) + 1, rows = Math.ceil(vh / P) + 2, air = siege.sky(climate.now(calm), !!usurper(), now, calm), t = calm ? 40 : now / 1000; if (town?.kind) air.rain = 0; l.begin(cols * D, rows * D);
   const cellAt = (x: number, y: number) => { const t = town && inside(m, x, y) ? game.cell(x, y) : tileAt(m, x, y); return town?.kind === 'tomb' ? rock(x, y, t) : t; };
   if (drawn() && tiled()) { const raw = once('raw' + nameOf(img), () => calmed(triple(img))); for (let j = 0; j < rows; j++) for (let i = 0; i < cols; i++) { const c = cellAt(x0 + i, y0 + j); l.pen.drawImage(raw, (c % 16) * A, (c >> 4) * A, A, A, i * A, j * A, A, A); l.mark.fillStyle = '#000'; l.mark.fillRect(i * A, j * A, A, A); } }
   else if (drawn()) paint(l, x0, y0, cols, rows, town?.id ?? -s.land, m, img, stuff, cellAt, now);
@@ -1065,7 +1065,7 @@ function crumble(x: number, y: number, t: number, now: number) {
   sparks.add(dots.length, (n) => { const i = dots[n], px = i % 16, py = i >> 4; return { x: x + px, y: y + py, vx: 6 + (px - 8) * 1.6 + spread(9), vy: -8 + spread(12), g: 34, born: now + py * 9 + Math.random() * 90, life: 380 + Math.random() * 260, color: `rgb(${d[i * 4]},${d[i * 4 + 1]},${d[i * 4 + 2]})` }; }, now);
 }
 function footfall(x: number, y: number) {
-  const s = game.s, wet = s.riding === 2; if (s.riding === 1) return; if (!wet && (climate.raining || (s.town && s.town.id))) { if (!climate.raining) return; }
+  const s = game.s, wet = s.riding === 2, d = game.townDef; if (s.riding === 1 || (d && !wet && (!climate.raining || (!d.ruined && (d.kind || ['floor', 'sign', 'counter', 'person', 'pillar'].includes(townLook(game.cell(x, y)))))))) return; // it is dry indoors
   motes.add(wet ? 7 : 3, () => ({ x: x * 16 + 8 + spread(5), y: y * 16 + 14 + spread(1), vx: spread(wet ? 16 : 7), vy: -4 - Math.random() * 7, g: 20, life: wet ? 620 : 380, color: wet || climate.raining ? '#cfe6ee' : any(['#b99a72', '#a98a63']) }));
 }
 let puff = 0;

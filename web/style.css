@@ -159,6 +159,7 @@ button { font: inherit; color: inherit; }
 
 /* the buttons that are always there, and the quest under the name of the place */
 .icon { width: 22px; height: 22px; flex: none; fill: none; stroke: currentColor; stroke-width: 1.9; stroke-linecap: round; stroke-linejoin: round; }
+.badge { width: 24px; height: 24px; margin: -1px; flex: none; shape-rendering: crispEdges; } .leaves button:not([aria-selected="true"], :hover) .badge { opacity: .72; } /* the pixel pictures: a dot to a point, in the room of an .icon */
 .tool, .pill { display: inline-flex; align-items: center; gap: 8px; }
 .pill { display: none; pointer-events: auto; min-height: 44px; margin-top: 6px; padding: 4px 12px 4px 8px; font: 700 16px/1.15 var(--body); text-shadow: none; color: #ffe6a6; background: #140f2cd9; border-radius: 22px; }
 .shutter { position: sticky; top: -14px; z-index: 1; justify-content: flex-end; margin: -6px 0 0; float: right; }

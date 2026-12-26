@@ -5,7 +5,7 @@ import * as T from 'three';
 import { lawn as sow } from './sprout.ts';
 import { clamp, hash, noise } from './redraw.ts';
 import { NOISE, brick, loop, step, swatch, type Ink, type V } from './mason.ts';
-import { GLOW, Works, bake, chest, fires, type GlowUniforms, type IndoorAir, type Inside, type Rooms } from './keep3d.ts';
+import { GLOW, Works, bake, chest, daylight, fires, gloom, type GlowUniforms, type IndoorAir, type Inside, type Rooms } from './keep3d.ts';
 import { DOOR_EW, DOOR_NS, STAIR, inside, tileAt, type Grid } from './world.ts';
 
 const H = 0.72, THICK = 0.62; // the same walls as in the castle and the towns
@@ -18,13 +18,13 @@ const plank: Ink = (x, y) => step(['8a6a50', 'a88464', 'c8a27c', 'e0bc94'], clam
 const WHITE = ['c8c8c8', 'dedede', 'f0f0f0', 'ffffff'];
 
 /** A surface lit by the standing lamps as well as the world's own lights. `tail` is more of the shader, run on the finished colour. */
-function surface(name: string, map: T.Texture, scale: number, glow: GlowUniforms, more: Record<string, T.IUniform> = {}, head = '', tail = '', flat = false): T.MeshLambertMaterial {
+function surface(name: string, map: T.Texture, scale: number, glow: GlowUniforms, more: Record<string, T.IUniform> = {}, head = '', tail = '', flat = false, dim = ''): T.MeshLambertMaterial {
   map.repeat.set(scale, scale); const mat = new T.MeshLambertMaterial({ map, vertexColors: true, side: T.DoubleSide, polygonOffset: flat, polygonOffsetFactor: -1, polygonOffsetUnits: -2 });
   mat.onBeforeCompile = (p) => {
     Object.assign(p.uniforms, glow, more);
     p.vertexShader = p.vertexShader.replace('#include <common>', '#include <common>\nvarying vec3 vAt, vN;').replace('#include <begin_vertex>', '#include <begin_vertex>\nvAt = (modelMatrix * vec4(position, 1.)).xyz; vN = mat3(modelMatrix) * normal;');
     p.fragmentShader = p.fragmentShader.replace('#include <common>', `#include <common>\nvarying vec3 vAt, vN; ${GLOW} ${head}`).replace('#include <emissivemap_fragment>', `#include <emissivemap_fragment>
-      { vec3 n = normalize(vN); float up = step(.5, n.y), high = smoothstep(.6, .95, vAt.y); vec4 lamp = glowAt(vAt.xz + n.xz * .3); diffuseColor.rgb *= mix(1., lamp.a, up * (1. - smoothstep(0., .3, vAt.y))); totalEmissiveRadiance += diffuseColor.rgb * lamp.rgb * (up > .5 ? mix(1., .34, high) : 1.05 - .5 * min(1., abs(vAt.y - .5))); }`).replace('#include <opaque_fragment>', `#include <opaque_fragment>\n${tail}`);
+      { vec3 n = normalize(vN); float up = step(.5, n.y), high = smoothstep(.6, .95, vAt.y); vec4 lamp = glowAt(vAt.xz + n.xz * .3); diffuseColor.rgb *= mix(1., lamp.a, up * (1. - smoothstep(0., .3, vAt.y))); totalEmissiveRadiance += diffuseColor.rgb * lamp.rgb * (up > .5 ? mix(1., .34, high) : 1.05 - .5 * min(1., abs(vAt.y - .5))); } ${dim}`).replace('#include <opaque_fragment>', `#include <opaque_fragment>\n${tail}`);
   }; mat.customProgramCacheKey = () => name; return mat;
 }
 const GLASS = { transparent: true, blending: T.AdditiveBlending, depthWrite: false } as const;
@@ -143,7 +143,8 @@ export class Cathedral3D implements Inside {
     // ---- the strange force that keeps you from the Holy One
     { const gaps: Record<number, [number, number]> = { 13: [12, 21], 14: [8, 6], 15: [18, 8], 25: [11, 20] }, q = gaps[rooms.id]; if (q) { const [x, z] = q, along = solid(x - 1, z) || solid(x + 1, z), s = new Sheets(); if (along) s.add([[x - 0.02, 0, z + 0.5], [x + 1.02, 0, z + 0.5], [x + 1.02, 1.05, z + 0.5], [x - 0.02, 1.05, z + 0.5]]); else s.add([[x + 0.5, 0, z - 0.02], [x + 0.5, 0, z + 1.02], [x + 0.5, 1.05, z + 1.02], [x + 0.5, 1.05, z - 0.02]]); this.veil = new T.Mesh(s.geometry(), new T.ShaderMaterial({ uniforms: { beat: glow.beat, bar: this.bar }, vertexShader: PLAIN_V, fragmentShader: `varying vec2 uv0; uniform float beat, bar; ${NOISE} void main() { vec2 p = floor(uv0 * vec2(26., 28.)) / vec2(26., 28.); float n = noise2(vec2(p.x * 5., p.y * 3. - beat * .8)) * .6 + noise2(vec2(p.x * 11. + 5., p.y * 6. - beat * 1.4)) * .4; float e = smoothstep(.95, .3, p.y); gl_FragColor = vec4((vec3(.25, .4, 1.2) * smoothstep(.3, .8, n) + vec3(.7, .6, 1.3) * step(.72, n)) * e * bar, 1.); }`, side: T.DoubleSide, ...GLASS })); this.veil.renderOrder = 4; this.group.add(this.veil); lights.push({ x: x + 0.5, z: z + 0.5, r: 1.8, c: [0.14, 0.2, 0.6] }); } }
     this.group.add(trees((add) => { for (let z = -9; z < g.h + 8; z++) for (let x = -13; x < g.w + 12; x++) { let near = false; for (let j = -1; j <= 1 && !near; j++) for (let i = -1; i <= 1; i++) if (!out(x + i, z + j)) { near = true; break; } if (near) continue; const [dx, dz] = [x - g.x, z - g.y]; if (Math.abs(dx) < 2.2 && dz > 0 && rooms.id !== 13 && rooms.id !== 25) continue; if ((rooms.id === 13 && dx < 0 && Math.abs(dz) < 2.2) || (rooms.id === 25 && dx > 0 && Math.abs(dz) < 2.2)) continue; if (hash(x, z, 360) < 0.72) add(x + hash(x, z, 361), z + hash(x, z, 362), -0.02, 1.35 + hash(x, z, 363) * 0.5, Math.floor(hash(x, z, 364) * 18)); } }));
-    bake(glow, g, (x, z) => solid(x, z) || (inside(g, x, z) && gateIn(at(x, z))), lights);
+    daylight(this.group, glow, g, (x, z) => !out(x, z) && at(x, z) >= g.walk && !crypt(at(x, z)) && !gateIn(at(x, z)), lights, look.glass, look.day);
+    bake(glow, g, (x, z) => solid(x, z) || (inside(g, x, z) && gateIn(at(x, z))), lights, THICK, 6, true);
   }
   private stuff(m: Fabric): T.Material {
     const had = this.mats.get(m); if (had) return had; const L = this.look, big = 96;
@@ -156,7 +157,7 @@ export class Cathedral3D implements Inside {
       rug: () => [swatch(48, (x, y) => step(['b8b8b8', 'd4d4d4', 'eeeeee', 'ffffff'], clamp(0.6 + ((x + y) % 4 === 0 ? -0.2 : 0) + (Math.abs((x % 16) - 8) + Math.abs((y % 16) - 8) === 4 ? 0.4 : 0) + (loop(x, y, 48, 5, 4, 385) - 0.5) * 0.5), x, y)), 1],
       grass: () => [swatch(192, (x, y) => step(this.look === FAITH[25] ? (loop(x, y, 192, 34, 26, 381) * 0.7 + loop(x, y, 192, 9, 7, 382) * 0.3 > 0.55 ? ['4a3258', '5c406c', '704f80', '876494', 'a27fac'] : ['2c4a4a', '385a56', '476c62', '5a806f', '749682']) : ['2f5f3a', '3a7044', '46824c', '549456', '66a662'], clamp(0.45 + (loop(x, y, 192, 41, 35, 378) - 0.5) * 0.9 + (loop(x, y, 192, 2, 6, 379) - 0.5) * 0.36), x, y, 0.9)), 0.25],
     };
-    const [map, scale] = ink[m](), mat = surface('hall', map, scale, this.glow, {}, '', '', m === 'rug'); this.mats.set(m, mat); return mat;
+    const [map, scale] = ink[m](), mat = surface(m === 'grass' ? 'hallgrass' : 'hall', map, scale, this.glow, {}, '', '', m === 'rug', m === 'grass' ? '' : gloom('.4, .43, .56', '.7, .72, .82')); this.mats.set(m, mat); return mat;
   }
   weather(night: number, rain: number) { this.day.value = clamp(1 - night * 0.86 - rain * 0.45); }
   update(rooms: Rooms, x: number, z: number, _time: number, now: number, first: boolean): boolean {

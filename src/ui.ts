@@ -9,7 +9,7 @@ import { CASTLE, ENTRANCES, ISLE, LANDS, RUINS, SEACREST, findPath, findRoute, i
 import { Climate, Lamp, Motes, newSky, readStuff, silhouette, type Hour, type Light, type Sky, type Weather } from './light.ts';
 import { A, Painter, SPAN, model, triple } from './redraw.ts';
 import { World3D, roomed, type Figure3D, type Mood } from './world3d.ts';
-import { townLook, creatures, type Plan } from './town3d.ts'; import { STYLES, styleOf } from './townstyle.ts';
+import { townLook, creatures, type Plan } from './town3d.ts'; import { STYLES, styleOf } from './townstyle.ts'; import { signboard, wordAt } from './signs.ts';
 import { Siege } from './siege.ts'; import { Voyage } from './voyage.ts'; import { Skirmish } from './skirmish.ts'; import { Brush, settledHere, type Foe, type Meet } from './brush.ts'; import { Spectacle, condense, weaponSheet, type Cue, type Layout, type Pace } from './spectacle.ts'; import { carrying, lookOf, wearing, fists, grasp } from './outfit.ts'; import outfits48 from '../web/art/outfits48.png'; import outfits96 from '../web/art/outfits96.png';
 import isleArt from '../web/art/isle.png'; import townArt from '../web/art/town.png'; import heroArt from '../web/art/hero.png'; import new48 from '../web/art/new48.png'; import new96 from '../web/art/new96.png'; import { NEW_ART, BULK } from './newart.ts';
 import castleArt from '../web/art/castle.png'; import cast48 from '../web/art/cast48.png'; import cast96 from '../web/art/cast96.png'; import { figure, member, TOMB_KEYS, FAR_KEYS, portraitOf, keeperOf, type Beast, type Who } from './cast.ts';
@@ -786,7 +786,8 @@ function relight(now: number, zoom: number, moving: boolean) {
   const cx = Math.round(cam.x * D) / D, cy = Math.round(cam.y * D) / D, ox = Math.round(vw / 2 - P / 2 - cx * P), oy = Math.round(vh / 2 - P / 2 - lift - cy * P), x0 = Math.floor(-ox / P), y0 = Math.floor(-oy / P) - 1;
   const cols = Math.ceil(vw / P) + 1, rows = Math.ceil(vh / P) + 2, air = siege.sky(climate.now(calm), !!usurper(), now, calm), t = calm ? 40 : now / 1000; if (town?.kind) air.rain = 0; l.begin(cols * D, rows * D);
   const cellAt = (x: number, y: number) => { const t = town && inside(m, x, y) ? game.cell(x, y) : tileAt(m, x, y); return town?.kind === 'tomb' ? rock(x, y, t) : t; };
-  if (drawn() && tiled()) { const raw = once('raw' + nameOf(img), () => calmed(triple(img))); for (let j = 0; j < rows; j++) for (let i = 0; i < cols; i++) { const c = cellAt(x0 + i, y0 + j); l.pen.drawImage(raw, (c % 16) * A, (c >> 4) * A, A, A, i * A, j * A, A, A); l.mark.fillStyle = '#000'; l.mark.fillRect(i * A, j * A, A, A); } }
+  if (drawn() && tiled()) { const raw = once('raw' + nameOf(img), () => calmed(triple(img))); for (let j = 0; j < rows; j++) for (let i = 0; i < cols; i++) { const c = cellAt(x0 + i, y0 + j); l.pen.drawImage(raw, (c % 16) * A, (c >> 4) * A, A, A, i * A, j * A, A, A); l.mark.fillStyle = '#000'; l.mark.fillRect(i * A, j * A, A, A); }
+    if (town?.ruined) for (let j = 0; j < rows; j++) for (let i = -2; i < cols; i++) { const x = x0 + i, y = y0 + j, word = inside(m, x, y) && wordAt(cellAt(x, y)); if (word) l.pen.drawImage(signboard(word, A, styleOf(town.id).cloth[0], styleOf(town.id).ruined, x * 7 + y), i * A, j * A); } }
   else if (drawn()) paint(l, x0, y0, cols, rows, town?.id ?? -s.land, m, img, stuff, cellAt, now);
   else for (let j = 0; j < rows; j++) for (let i = 0; i < cols; i++) {
     const x = x0 + i, y = y0 + j, on = inside(m, x, y), c = cellAt(x, y), sx = (c % 16) * 16, sy = (c >> 4) * 16;

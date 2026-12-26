@@ -3,6 +3,8 @@
 // original map and tiles, so every shore and wall stays where the original put it.
 import { ENTRANCES, ISLE, LAND, TOWNS, inside, tileAt, type Grid } from './world.ts';
 import { FOREST, MOUNTAIN, SWAMP, terrainOf } from './rules.ts';
+import { lettered, letters, plate, wordAt, type Board } from './signs.ts';
+import { styleOf } from './townstyle.ts';
 
 export const A = 48, SPAN = 6, SIDE = A * SPAN; // dots per tile, tiles per chunk, dots per chunk
 export type RGB = readonly [number, number, number];
@@ -231,6 +233,7 @@ export const FLOOR: Record<number, [RGB[], RGB]> = { 86: [ramp('4f8f86', '5b9e94
 function paintTown(s: Slab, id: number, m: Grid, cell: (x: number, y: number) => number, water: Mask, ink: Ink) {
   let art = towns.get(id); const brown = (t: number, x: number, y: number) => { const c = ink(t, x * 3 + 1, y * 3 + 1); return c[0] > 130 && c[1] < 125 && c[2] < 90; };
   if (!art) towns.set(id, (art = { water: fieldOf(m, (t, x, y) => water(t, x, y) > 127, 2, false), dirt: fieldOf(m, (t, x, y) => has(t, [160, 163]) || (has(t, [98, 119]) && brown(t, x, y)), 3, false) }));
+  const signs = new Map<number, [Board, number] | null>(); // the board on a square, and how far along it the square begins
   const wallish = (x: number, y: number) => { const a = Math.floor(x / A), b = Math.floor(y / A); if (!inside(m, a, b)) return false; const t = cell(a, b); if (!has(t, [0, 15], [51, 56], [57, 64], [67, 68], [71, 78], [84, 85])) return false; const c = ink(t, x - a * A, y - b * A); return !(c[1] > c[0] && c[1] > c[2]) && c[0] > 90; };
   for (let y = s.y0; y < s.y0 + SIDE; y++) for (let x = s.x0; x < s.x0 + SIDE; x++) {
     const cx = Math.floor(x / A), cy = Math.floor(y / A), on = inside(m, cx, cy), t = on ? cell(cx, cy) : 124, lx = x - cx * A, ly = y - cy * A, c = ink(t, lx, ly), green = c[1] > c[0] && c[1] > c[2]; let lit = true;
@@ -244,8 +247,9 @@ function paintTown(s: Slab, id: number, m: Grid, cell: (x: number, y: number) =>
       const v = c[0] < 60 ? 0 : c[0] < 165 ? 1 : 2, row = Math.floor(y / 8), joint = y % 8 === 0 || (x + (row % 2) * 8) % 16 === 0; s.put(x, y, v ? pick(STONE, clamp((v === 2 ? 0.78 : 0.42) - (joint ? 0.22 : 0) + (hash(Math.floor((x + (row % 2) * 8) / 16), row, 86) - 0.5) * 0.24), x, y, 0.3) : hex('37303c'), v === 2 ? 190 : v ? 150 : 60);
     } else if (has(t, [51, 56], [67, 68], [84, 85])) { // counters
       const v = c[0] < 60 && c[1] < 60 ? 0 : c[2] > c[1] + 12 ? 2 : 1; s.put(x, y, v === 2 ? pick(ramp('8a5a38', '9a6842', 'a9774e'), clamp(0.5 + (noise(x / 17, y / 2, 87) - 0.5) * 1.2), x, y, 0.3) : v ? WOOD[1] : hex('2c1c14'), v === 2 ? 130 : v ? 160 : 40, INDOORS);
-    } else if (has(t, [126, 159], [170, 173], [175, 181])) { // the painted signs keep their lettering
-      const gold = c[0] > 200 && c[1] > 120, black = c[0] < 60; s.put(x, y, gold ? (c[1] > 170 ? hex('f6cf63') : hex('d79a2e')) : black ? hex('2e1c12') : pick(WOOD, clamp(0.55 + (noise(x / 19, y / 2.2, 88) - 0.5) * 0.9 + (c[0] > 160 ? 0.12 : -0.12)), x, y, 0.3), gold ? 150 : black ? 60 : 100, INDOORS);
+    } else if (has(t, [126, 159], [170, 173], [175, 181])) { // the word signs, each a board across three squares
+      let b = signs.get(cy * m.w + cx); if (b === undefined) { b = null; for (let i = 0; i < 3 && !b; i++) { const word = cx >= i && wordAt(cell(cx - i, cy)); if (word) b = [plate(word, A, styleOf(id).cloth[0]), i * A]; } signs.set(cy * m.w + cx, b); }
+      if (b) { const p = ly * b[0].w + b[1] + lx; s.put(x, y, [b[0].col[p * 4], b[0].col[p * 4 + 1], b[0].col[p * 4 + 2]], b[0].high[p], INDOORS); } else s.put(x, y, c, 100, INDOORS);
     } else if (t < 0 || has(t, [16, 48], [28], [49, 50], [57, 66], [79], [98, 125], [160, 169], [174])) {
       const w = art.water.get(x, y) + (noise(x / 7, y / 7, 89) - 0.5) * 1.1, e = art.dirt.get(x, y) + (noise(x / 8, y / 8, 90) - 0.5) * 2.4;
       if (on && has(t, [57, 64]) && !green && !(c[0] > 100 && c[2] < 100)) { const v = c[0] < 60 ? 0 : c[0] > 200 ? 2 : 1; s.put(x, y, v ? pick(STONE, v === 2 ? 0.95 : 0.55, x, y, 0.3) : hex('2c3a24'), v ? 170 : 40); continue; }
@@ -280,7 +284,7 @@ export function model(c: HTMLCanvasElement): HTMLCanvasElement {
 
 // ---- keeping finished squares -------------------------------------------------------------------------
 export const isleMask = (stuff: HTMLCanvasElement): Mask => { const d = stuff.getContext('2d')!.getImageData(0, 0, stuff.width, stuff.height).data; return (n, x, y) => d[(((n >> 4) * 16 + y) * 256 + (n % 16) * 16 + x) * 4]; };
-export interface Square { col: HTMLCanvasElement; mat: HTMLCanvasElement; used: number }
+export interface Square { col: HTMLCanvasElement; mat: HTMLCanvasElement; used: number; /** A town painted before the lettering of its signs had come. */ plain: boolean }
 /** The colours of a square of bare ground, for the 3D look to stand things on. A few rows at each call. */
 export function* ground(cx: number, cy: number): Generator<void, Uint8ClampedArray> {
   const s = new Slab(cx, cy), f = coast(), mine = PAINTS[LAND], work = (go: () => void) => { P = mine; go(); P = LANDOR; };
@@ -290,13 +294,13 @@ export class Painter {
   private done = new Map<string, Square>(); private water: { isle: Mask; town: Mask }; private ink: Ink;
   constructor(isleStuff: HTMLCanvasElement, townStuff: HTMLCanvasElement, townBig: HTMLCanvasElement) {
     const read = (c: HTMLCanvasElement) => c.getContext('2d')!.getImageData(0, 0, c.width, c.height).data, a = read(isleStuff), b = read(townStuff), t = read(townBig), red = (d: Uint8ClampedArray): Mask => (n, x, y) => d[(((n >> 4) * 16 + y) * 256 + (n % 16) * 16 + x) * 4];
-    this.water = { isle: red(a), town: red(b) }; this.ink = (n, x, y) => { const i = (((n >> 4) * A + y) * 768 + (n % 16) * A + x) * 4; return [t[i], t[i + 1], t[i + 2]]; };
+    void letters(); this.water = { isle: red(a), town: red(b) }; this.ink = (n, x, y) => { const i = (((n >> 4) * A + y) * 768 + (n % 16) * A + x) * 4; return [t[i], t[i + 1], t[i + 2]]; };
   }
   /** A finished square, or null if there is no time left to paint one this frame. */
   get(town: number, cx: number, cy: number, until: number, m: Grid, cell: (x: number, y: number) => number): Square | null {
-    const key = `${town},${cx},${cy}`, had = this.done.get(key); if (had) { had.used = performance.now(); return had; } if (performance.now() > until) return null;
+    const key = `${town},${cx},${cy}`, had = this.done.get(key); if (had && !(had.plain && lettered())) { had.used = performance.now(); return had; } if (performance.now() > until) return had ?? null;
     const s = new Slab(cx, cy); if (town > 0) paintTown(s, town, m, cell, this.water.town, this.ink); else paintLand(s, this.water.isle);
-    const make = (d: Uint8ClampedArray) => { const c = document.createElement('canvas'); c.width = c.height = SIDE; c.getContext('2d')!.putImageData(new ImageData(d as Uint8ClampedArray<ArrayBuffer>, SIDE, SIDE), 0, 0); return c; }, sq = { col: make(s.col), mat: make(s.mat), used: performance.now() }; this.done.set(key, sq);
+    const make = (d: Uint8ClampedArray) => { const c = document.createElement('canvas'); c.width = c.height = SIDE; c.getContext('2d')!.putImageData(new ImageData(d as Uint8ClampedArray<ArrayBuffer>, SIDE, SIDE), 0, 0); return c; }, sq = { col: make(s.col), mat: make(s.mat), used: performance.now(), plain: town > 0 && !lettered() }; this.done.set(key, sq);
     if (this.done.size > 64) { const old = [...this.done].sort((p, q) => p[1].used - q[1].used)[0]; this.done.delete(old[0]); } return sq;
   }
 }

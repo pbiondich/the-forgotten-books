@@ -11,6 +11,7 @@ import { NOISE, brick, finish, loop, step, swatch, type Ink, type V } from './ma
 import { FLAME_F, FLAME_V, GLOW, Works, type GlowUniforms } from './keep3d.ts';
 import { inside, type Grid, type Shop } from './world.ts';
 import type { Style } from './townstyle.ts';
+import { carve, lettered, letters, wordAt } from './signs.ts';
 
 export type Kind = 'wall' | 'pillar' | 'counter' | 'fence' | 'block' | 'tree' | 'water' | 'bridgeH' | 'bridgeV' | 'floor' | 'sign' | 'road' | 'person' | 'land';
 const within = (t: number, ...r: [number, number][]) => r.some(([a, b]) => t >= a && t <= b);
@@ -20,13 +21,14 @@ export const townLook = (t: number): Kind =>
     : within(t, [70, 78]) ? 'block' : within(t, [80, 83], [91, 91]) ? 'person' : within(t, [86, 90], [96, 97]) ? 'floor' : within(t, [92, 93]) ? 'bridgeH' : within(t, [94, 95]) ? 'bridgeV' : within(t, [126, 159], [170, 173], [175, 181]) ? 'sign' : within(t, [182, 186]) ? 'road' : 'land';
 
 export interface Plan { id: number; grid: Grid; shops: readonly Shop[]; look: (tile: number) => Kind; style: Style }
-/** The town's own tiles: at 16 dots marked for water, and enlarged to 48 for the lettering and paths. */
+/** The town's own tiles: at 16 dots marked for water, and enlarged to 48 for the paths. */
 export interface TownArt { stuff: HTMLCanvasElement; big: HTMLCanvasElement }
 export interface Critter { kind: number; x: number; y: number; flip: boolean; high: number; size: number }
 
 const H = 0.72, THICK = 0.62, FINE = 6, EDGE = 2, PAD = 8, BLUE = -0.13; // wall height (the same as in the castle) and thickness, light dots a tile, margin of the light map, margin of the ground, level of the water
+const BOARD = [2.92, 0.92, 0.04], INK = 96; // a word sign's length, depth and height, and its dots to a square: as fine as the figures
 const N = 1, E = 2, S = 4, W = 8, ARMS = [E, E | W, W, S, N | S, N, 0, 15, 15, 15, W | E | S, N | E | W, E | S, N | W, W | S, N | E], WAYS = [[0, -1, N, S], [1, 0, E, W], [0, 1, S, N], [-1, 0, W, E]] as const;
-type Stuff = 'wall' | 'cap' | 'wood' | 'stone' | 'paint' | 'cloth' | 'roof' | 'glass' | 'board' | 'house';
+type Stuff = 'wall' | 'cap' | 'wood' | 'stone' | 'paint' | 'cloth' | 'roof' | 'glass' | 'board' | 'word' | 'house';
 interface House { cells: Set<number>; mesh: T.Group; fade: { value: number }; now: number; solid: boolean }
 
 // ---- small pictures drawn here: shop signs and creatures ------------------------------------------------
@@ -154,16 +156,25 @@ export class Town3D {
       }
     });
 
+    // ---- the word signs, each a board on the floor across the three squares where the original has its letters
+    const words: [number, number, string][] = []; eachCell((x, z) => { const s = kind(x, z) === 'sign' && wordAt(tile(x, z)); if (s) words.push([x, z, s]); });
+    /** Would something of this width, standing here between these heights, hide the letters of a word from the camera, which looks down at half a right angle? */
+    const veils = (x: number, z: number, wide: number, low: number, high: number) => words.some(([a, b]) => x + wide > a + 0.35 && x < a + 2.65 && z - high * 1.1 < b + 0.75 && z - low * 0.9 > b + 0.25);
+    if (words.length) this.boards(w, words.map(([x, z, s]) => { // a wall or a counter just in front would hide the foot of the letters, so there the board lies a little further back
+      const most = (j: number, f: (k: Kind) => number) => Math.max(...[0, 1, 2].map((i) => f(kind(x + i, z + j)))), front = most(1, (k) => (k === 'wall' || k === 'block' || k === 'pillar' ? 0.32 : k === 'counter' ? 0.17 : 0)), back = most(-1, (k) => (k === 'counter' || k === 'pillar' || k === 'water' || k === 'tree' || k === 'sign' ? 0.24 : k === 'wall' || k === 'block' ? 0.14 : 0)); return [x, z - Math.max(0, Math.min(front, 0.34 - back)), s]; }));
+
     // ---- shop signs on poles beside the ways in, and awnings over stalls that stand in the open
     const posted = new Set<number>(), types = Object.keys(SIGNS).map(Number), board = (x: number, y: number, z: number, type: number) => { const i = types.indexOf(type); if (i < 0) return; const s = 0.5; w.box('paint', x - 0.03, 0, z - 0.03, 0.06, y + s + 0.08, 0.06, st.trim); w.box('paint', x - s / 2 - 0.03, y - 0.03, z + 0.03, s + 0.06, s + 0.06, 0.04, st.trim); w.face('board', [[x - s / 2, y, z + 0.075], [x + s / 2, y, z + 0.075], [x + s / 2, y + s, z + 0.075], [x - s / 2, y + s, z + 0.075]], [0, 0, 1], [[i / 16, 0], [(i + 1) / 16, 0], [(i + 1) / 16, 1], [i / 16, 1]]); };
     const doors: [number, number, number][] = []; eachCell((x, z) => { if (isWall(x, z)) for (const [i, j] of WAYS) if (paved(x + i, z + j)) { const out = WAYS.some(([a, b]) => (a || b) && a * i + b * j === 0 && !paved(x + i + a, z + j + b) && !isWall(x + i + a, z + j + b) && kind(x + i + a, z + j + b) !== 'counter'); if (out) { doors.push([x, z, regionOf.get(key(x + i, z + j)) ?? -1]); break; } } });
+    const blind = (d: [number, number, number]) => (veils(d[0] + 0.2, d[1] + 0.5, 0.6, 1, 1.6) ? 4 : 0); // a post that would stand before a word gives way to another
     if (!ruin) for (const q of plan.shops) {
       const home = regionOf.get(key(q.kx, q.ky)) ?? -1;
-      if (home >= 0) { const near = doors.filter((d) => d[2] === home && !posted.has(key(d[0], d[1]))).sort((a, b) => Math.hypot(a[0] - q.kx, a[1] - q.ky) - a[1] * 0.2 - Math.hypot(b[0] - q.kx, b[1] - q.ky) + b[1] * 0.2)[0]; if (near) { posted.add(key(near[0], near[1])); board(near[0] + 0.5, [1, 2, 3].every((n) => roofed(near[0], near[1] + n) || roofed(near[0] + 1, near[1] + n) || roofed(near[0] - 1, near[1] + n)) ? 1.75 : 1.02, near[1] + 0.5, q.type); } }
+      if (home >= 0) { const near = doors.filter((d) => d[2] === home && !posted.has(key(d[0], d[1]))).sort((a, b) => Math.hypot(a[0] - q.kx, a[1] - q.ky) - a[1] * 0.2 + blind(a) - Math.hypot(b[0] - q.kx, b[1] - q.ky) + b[1] * 0.2 - blind(b))[0]; if (near) { posted.add(key(near[0], near[1])); board(near[0] + 0.5, [1, 2, 3].every((n) => roofed(near[0], near[1] + n) || roofed(near[0] + 1, near[1] + n) || roofed(near[0] - 1, near[1] + n)) ? 1.75 : 1.02, near[1] + 0.5, q.type); } }
       else if (!paved(q.kx, q.ky) || floorAt(q.kx, q.ky) >= 0) { // a stall: poles, and striped cloth set back so that the keeper shows
         let x0 = q.kx, x1 = q.kx; while (isCounter(x0 - 1, q.ky) || (x0 > q.kx - 2 && [-1, 1].some((j) => isCounter(x0 - 1, q.ky + j)))) x0--; while (isCounter(x1 + 1, q.ky) || (x1 < q.kx + 2 && [-1, 1].some((j) => isCounter(x1 + 1, q.ky + j)))) x1++; if (x1 === x0) { x0 -= 0.6; x1 += 0.6; }
-        const bare = isCounter(q.kx, q.ky - 1) && !isCounter(q.kx, q.ky + 1), X = x0 + 0.08, X2 = x1 + 0.92, zb = q.ky - 0.92, zf = q.ky + 0.16, yb = 1.5, yf = 1.24, n = Math.round((X2 - X) / 0.25), l = Math.hypot(zf - zb, yb - yf); if (!bare) for (const [a, b, h] of [[X + 0.02, zb + 0.05, yb], [X2 - 0.07, zb + 0.05, yb], [X + 0.02, zf - 0.1, yf], [X2 - 0.07, zf - 0.1, yf]]) w.box('wood', a, 0, b, 0.055, h - 0.02, 0.055, 0xb98a5e);
+        const X = x0 + 0.08, X2 = x1 + 0.92, hung = veils(X, q.ky - 0.4, X2 - X, 1.2, 1.5), bare = hung || (isCounter(q.kx, q.ky - 1) && !isCounter(q.kx, q.ky + 1)), zb = q.ky - 0.92, zf = q.ky + 0.16, yb = 1.5, yf = 1.24, n = Math.round((X2 - X) / 0.25), l = Math.hypot(zf - zb, yb - yf); if (!bare) for (const [a, b, h] of [[X + 0.02, zb + 0.05, yb], [X2 - 0.07, zb + 0.05, yb], [X + 0.02, zf - 0.1, yf], [X2 - 0.07, zf - 0.1, yf]]) w.box('wood', a, 0, b, 0.055, h - 0.02, 0.055, 0xb98a5e);
         if (!bare) for (let i = 0; i < n; i++) { const a = X + ((X2 - X) * i) / n, b = X + ((X2 - X) * (i + 1)) / n, c = i % 2 ? st.cloth[1] : st.cloth[0]; w.face('cloth', [[a, yb, zb], [b, yb, zb], [b, yf, zf], [a, yf, zf]], [0, (zf - zb) / l, (yb - yf) / l], [[a, 0], [b, 0], [b, l], [a, l]], c); w.face('cloth', [[a, yf, zf + 0.004], [b, yf, zf + 0.004], [b, yf - 0.1, zf + 0.004], [(a + b) / 2, yf - 0.15, zf + 0.004], [a, yf - 0.1, zf + 0.004]], [0, 0, 1], [[a, 0], [b, 0], [b, 0.1], [(a + b) / 2, 0.15], [a, 0.1]], c); }
+        if (hung) for (let i = 0; i < n; i++) { const a = X + ((X2 - X) * i) / n, b = X + ((X2 - X) * (i + 1)) / n, c = i % 2 ? st.cloth[1] : st.cloth[0], z = q.ky + 1.93; if (isCounter(Math.floor((a + b) / 2), q.ky + 1)) w.face('cloth', [[a, 0.44, z], [b, 0.44, z], [b, 0.2, z], [(a + b) / 2, 0.13, z], [a, 0.2, z]], [0, 0, 1], [[a, 0], [b, 0], [b, 0.24], [(a + b) / 2, 0.31], [a, 0.24]], c); } // an awning would hang before the word on the floor, so the cloth is on the front of the counter
         board(bare ? X2 - 0.1 : X2 - 0.25, bare ? 1.02 : 1.5, bare ? q.ky + 0.95 : q.ky - 0.8, q.type); lights.push({ x: q.kx + 0.5, z: q.ky + 0.9, r: 5, c: WARM }); if (!bare) w.box('glass', X + 0.1, 0.98, zf - 0.1, 0.1, 0.14, 0.1, 0xffffff); this.lamps.push({ x: q.kx + 0.5, z: q.ky + 1.2 });
       }
       lights.push({ x: q.kx + 0.5, z: q.ky + 0.7, r: 4.4, c: [0.95, 0.6, 0.3] });
@@ -193,7 +204,7 @@ export class Town3D {
     }); if (h.piles.size) this.house(h, new Set(), true); }
 
     // ---- put it together
-    for (const m of w.piles.keys()) { const mesh = new T.Mesh(w.geometry(m), this.cover(m, undefined, m === 'cloth' ? 0.85 : 0)); mesh.receiveShadow = true; mesh.castShadow = m !== 'glass' && m !== 'board'; mesh.frustumCulled = false; this.group.add(mesh); }
+    for (const m of w.piles.keys()) { const mesh = new T.Mesh(w.geometry(m), this.cover(m, undefined, m === 'cloth' ? 0.85 : 0)); mesh.receiveShadow = true; mesh.castShadow = m !== 'glass' && m !== 'board' && m !== 'word'; mesh.frustumCulled = false; this.group.add(mesh); }
     eachCell((x, z) => { const t = tile(x, z); if (t === 91 && !ruin) this.bones.push({ x, z }); });
     this.fires(flames); if (smoke.length) this.smoke(smoke); this.flutter();
     if (this.water) {
@@ -280,10 +291,25 @@ export class Town3D {
     const mesh = new T.Group(), fade = { value: 0 }; for (const m of h.piles.keys()) { const q = new T.Mesh(h.geometry(m), this.cover(m, fade, 0.85)); q.userData.clear = m === 'glass'; q.castShadow = m !== 'glass'; q.receiveShadow = true; mesh.add(q); } this.group.add(mesh); this.houses.push({ cells, mesh, fade, now: 0, solid });
   }
 
+  /** The word signs: one sheet of lettering for the town, and a low slab for each board. In a ruin every board is burnt in its own way, and some have snapped. */
+  private words: T.CanvasTexture | null = null;
+  private boards(w: Works<Stuff>, at: [number, number, string][]) {
+    const st = this.plan.style, ruin = st.ruined ?? 0, W2 = Math.round(BOARD[0] * INK), H2 = Math.round(BOARD[1] * INK), row = H2 + 8, names = ruin ? at.map((a) => a[2]) : [...new Set(at.map((a) => a[2]))], c = document.createElement('canvas'), g = c.getContext('2d')!; c.width = W2; c.height = names.length * row;
+    const draw = () => { g.fillStyle = '#341f14'; g.fillRect(0, 0, c.width, c.height); names.forEach((n, i) => g.putImageData(new ImageData(carve(n, W2, H2, INK, st.cloth[0], ruin, i).col, W2, H2), 0, i * row + 4)); }; draw(); const tex = (this.words = finish(new T.CanvasTexture(c), false)); if (!lettered()) void letters().then(() => { if (this.words !== tex) return; draw(); tex.needsUpdate = true; });
+    at.forEach(([x, z, s], n) => {
+      const i = ruin ? n : names.indexOf(s), r = (k: number) => hash(x + this.plan.id * 71, z, 600 + k), snapped = ruin && r(0) < 0.5, cut = 0.34 + r(1) * 0.3, slant = snapped ? 0.03 + r(2) * 0.05 : 0;
+      for (const [u0, u1] of snapped ? [[0, cut], [cut, 1]] : [[0, 1]]) { // corners in the board's own measure, turned and set down
+        const turn = ruin ? (r(3 + u0) - 0.5) * 0.16 : 0, lift = ruin ? r(5 + u0) * 0.05 : 0, mid = (u0 + u1) / 2, X = x + 1.5 + (mid - 0.5) * BOARD[0] + (snapped ? (u0 ? 0.05 : -0.03) : 0), Z = z + 0.5 + (snapped ? (r(7 + u0) - 0.5) * 0.12 : 0), cos = Math.cos(turn), sin = Math.sin(turn), a = u0 ? slant : 0, b = u1 < 1 ? slant : 0;
+        const ends: [number, number][] = [[u0 + a, 0], [u1 + b, 0], [u1 - b, 1], [u0 - a, 1]], place = ([u, v]: [number, number], y: number): V => { const p = (u - mid) * BOARD[0], q = (v - 0.5) * BOARD[1]; return [X + p * cos - q * sin, y + (u > mid ? lift : 0), Z + p * sin + q * cos]; }, top = 1 - (i * row + 4) / c.height, tall = H2 / c.height;
+        w.face('word', ends.map((e) => place(e, BOARD[2])), [0, 1, 0], ends.map(([u, v]) => [u, top - v * tall])); ends.forEach((e, k) => { const f = ends[(k + 1) % 4], p = place(e, 0), q = place(f, 0), l = Math.hypot(q[0] - p[0], q[2] - p[2]); w.face('wood', [p, q, place(f, BOARD[2]), place(e, BOARD[2])], [-(q[2] - p[2]) / l, 0, (q[0] - p[0]) / l].map((v) => -v) as V, [[0, 0], [l, 0], [l, BOARD[2]], [0, BOARD[2]]], ruin ? 0x4a3a32 : 0x9a6a48); });
+      }
+    });
+  }
+
   // ---- materials ---------------------------------------------------------------------------------------
   /** A material that catches lamplight, and can fade away, or open a hole where it would hide the hero. */
   private cover(m: Stuff, fade = { value: 0 }, peek = 0): T.Material {
-    const st = this.plan.style, ink: Record<Exclude<Stuff, 'house'>, () => T.Texture | null> = { wall: () => skin('wall' + st.wall, () => swatch(48, WALLS[st.wall]())), roof: () => skin('roof' + st.roof, () => swatch(48, ROOFS[st.roof]())), wood: () => skin('wood', () => swatch(48, plank)), stone: () => skin('stone', () => swatch(48, speck(['8c8890', 'a6a2a8', 'c0bcc0', 'd6d2d4'], 7, 5, 420))), cap: () => skin('cap', () => swatch(48, speck(['a8a8a8', 'c4c4c4', 'dcdcdc', 'f0f0f0'], 6, 6, 421))), paint: () => skin('paint', () => swatch(48, speck(['c8c8c8', 'dedede', 'f0f0f0', 'ffffff'], 5, 4, 422))), cloth: () => skin('cloth', () => swatch(48, (x, y) => step(['c4c4c4', 'dadada', 'f0f0f0', 'ffffff'], clamp(0.6 + ((x + y) % 4 === 0 ? -0.2 : 0) + (loop(x, y, 48, 5, 4, 423) - 0.5) * 0.5), x, y))), board: () => skin('board', signboards), glass: () => null };
+    const st = this.plan.style, ink: Record<Exclude<Stuff, 'house'>, () => T.Texture | null> = { wall: () => skin('wall' + st.wall, () => swatch(48, WALLS[st.wall]())), roof: () => skin('roof' + st.roof, () => swatch(48, ROOFS[st.roof]())), wood: () => skin('wood', () => swatch(48, plank)), stone: () => skin('stone', () => swatch(48, speck(['8c8890', 'a6a2a8', 'c0bcc0', 'd6d2d4'], 7, 5, 420))), cap: () => skin('cap', () => swatch(48, speck(['a8a8a8', 'c4c4c4', 'dcdcdc', 'f0f0f0'], 6, 6, 421))), paint: () => skin('paint', () => swatch(48, speck(['c8c8c8', 'dedede', 'f0f0f0', 'ffffff'], 5, 4, 422))), cloth: () => skin('cloth', () => swatch(48, (x, y) => step(['c4c4c4', 'dadada', 'f0f0f0', 'ffffff'], clamp(0.6 + ((x + y) % 4 === 0 ? -0.2 : 0) + (loop(x, y, 48, 5, 4, 423) - 0.5) * 0.5), x, y))), board: () => skin('board', signboards), word: () => this.words, glass: () => null };
     const mat = new T.MeshLambertMaterial({ map: ink[m as 'wall'](), vertexColors: true, side: T.DoubleSide }); this.mats.push(mat);
     mat.onBeforeCompile = (p) => {
       Object.assign(p.uniforms, this.glow, { hero: this.hero, dusk: this.dusk, fade, peek: { value: peek } });
@@ -345,12 +371,11 @@ export class Town3D {
   private under_(x: number, z: number): number { const g = this.g; if (x < 0 || z < 0 || x >= g.w || z >= g.h) { const a = this.lay[clamp(Math.floor(z * 2), 0, g.h * 2 - 1) * g.w * 2 + clamp(Math.floor(x * 2), 0, g.w * 2 - 1)]; return a === 999 ? a : -1; } return this.lay[Math.floor(z * 2) * g.w * 2 + Math.floor(x * 2)]; }
   /** Some rows of dots of the ground. */
   private rows(s: Slab, from: number, to: number) {
-    const g = this.g, side = SPAN * A, ruin = this.plan.style.ruined ?? 0, ROAD = ramp(...this.plan.style.road), WOOD = ramp('4b2f1d', '66422a', '825737', '9c6d47'), far = -99, open = (t: number) => t === 999 || t === -1; let last = [far, far, 0, 0] as [number, number, number, number], halfX = far, halfZ = far, torn = false, dry = 0, clean = 0;
+    const g = this.g, side = SPAN * A, ruin = this.plan.style.ruined ?? 0, ROAD = ramp(...this.plan.style.road), far = -99, open = (t: number) => t === 999 || t === -1; let halfX = far, halfZ = far, torn = false, dry = 0, clean = 0;
     // most dots are nowhere near an edge, a shore or a path, and a look at those would change nothing: `torn` says whether this half square borders on another kind of open ground, `dry` and `clean` how far along the row there can be no water and no path
     for (let y = from; y < to; y++) for (let x = s.x0; x < s.x0 + side; x++) {
       if (x === s.x0) dry = clean = x;
-      const X = (x + 0.5) / A, Z = (y + 0.5) / A, cx = Math.floor(X), cz = Math.floor(Z); if (last[0] !== cx || last[1] !== cz) { const on = inside(g, cx, cz), t = on ? g.cells[cz * g.w + cx] : -1; last = [cx, cz, t, on && this.plan.look(t) === 'sign' ? 1 : 0]; }
-      if (last[3] && !(ruin && hash(x >> 2, y >> 2, 430) < ruin * 0.4)) { const c = this.ink(last[2], x - cx * A, y - cz * A), gold = c[0] > 200 && c[1] > 120, black = c[0] < 60; s.put(x, y, gold ? (c[1] > 170 ? hex('f6cf63') : hex('d79a2e')) : black ? hex('2e1c12') : pick(WOOD, clamp(0.55 + (noise(x / 19, y / 2.2, 88) - 0.5) * 0.9 + (c[0] > 160 ? 0.12 : -0.12)), x, y, 0.3)); continue; }
+      const X = (x + 0.5) / A, Z = (y + 0.5) / A;
       let t = this.under_(X, Z); { const i = Math.floor(X * 2), j = Math.floor(Z * 2); if (i !== halfX || j !== halfZ) { halfX = i; halfZ = j; torn = open(t) && AROUND.some(([a, b]) => { const q = this.under_((i + a + 0.5) / 2, (j + b + 0.5) / 2); return q !== t && open(q); }); } } if (torn) { const q = this.under_(X + (noise(x / 5, y / 5, 431) - 0.5) * 0.22, Z + (noise(x / 5, y / 5, 432) - 0.5) * 0.22); if (q === 999 || q === -1) t = q; } if (ruin && t >= 0 && noise(x / 26, y / 22, 433) + (noise(x / 6, y / 6, 434) - 0.5) * 0.4 < ruin * 0.55) t = -1;
       if (t === 999) { const row = Math.floor(y / 9), gx = x + (((row % 2) + 2) % 2) * 6 + Math.floor(noise(row, 3, 80) * 3), sx = ((gx % 12) + 12) % 12, sy = ((y % 9) + 9) % 9, gap = sx < 1 || sy < 1, id = hash(Math.floor(gx / 12), row, 81), rim = Math.min(sx - 1, 11 - sx, (sy - 1) * 1.3, (8 - sy) * 1.3); s.put(x, y, gap ? (noise(x / 9, y / 9, 435) > 0.76 ? GRASS[1] : ROAD[0]) : pick(ROAD, clamp(0.3 + id * 0.55 + (rim < 1 ? -0.14 : 0.04) + (noise(x / 3, y / 3, 82) - 0.5) * 0.3), x, y, 0.3)); }
       else if (t >= 0) {
@@ -420,5 +445,5 @@ export class Town3D {
     const out: Critter[] = []; this.pens.forEach((p, i) => { if (Math.abs(p.x - x) > 11 || Math.abs(p.z - z) > 13) return; const beat = time / (p.wet ? 5 : 3.2) + i * 7.3, n = Math.floor(beat), f = beat - n, spot = (k: number) => [p.x + (hash(i, k, 580) - 0.5) * 2 * p.r, p.z + (hash(i, k, 581) - 0.5) * 2 * p.r] as const, a = spot(n), b = spot(n + 1), walk = p.wet ? f : clamp(f * 2.6), X = a[0] + (b[0] - a[0]) * walk, Z = a[1] + (b[1] - a[1]) * walk, going = walk > 0 && walk < 1; if (p.wet && this.wet(X, Z) < 0.25) return;
       out.push({ kind: p.k === 0 && !going && Math.sin(time * 5 + i) > 0 ? 1 : p.k, x: X - 0.5, y: Z - 0.78, flip: b[0] > a[0], high: p.wet ? BLUE - 0.13 + Math.sin(time * 1.7 + i) * 0.015 : going ? Math.abs(Math.sin(time * 14 + i)) * 0.03 : 0, size: p.k === 3 ? 0.72 : 0.62 }); }); return out;
   }
-  free() { this.group.traverse((o) => { (o as T.Mesh).geometry?.dispose(); }); for (const m of this.mats) m.dispose(); for (const c of this.chunks.values()) c.free(); this.lamp.dispose(); (this.seaU?.shoreMap.value as T.Texture | undefined)?.dispose(); }
+  free() { this.group.traverse((o) => { (o as T.Mesh).geometry?.dispose(); }); for (const m of this.mats) m.dispose(); for (const c of this.chunks.values()) c.free(); this.lamp.dispose(); (this.seaU?.shoreMap.value as T.Texture | undefined)?.dispose(); this.words?.dispose(); this.words = null; }
 }

@@ -43,7 +43,7 @@ export const INKS: Record<number, Ink> = {
   27: { stone: [rgb(0x221a3c), rgb(0x584a7e), rgb(0xa696c4)], flag: [rgb(0x1a1428), rgb(0x4a4064), rgb(0x857a9e)], moss: rgb(0x2c6a5e), bloom: rgb(0xa8789a), wet: 0.45 },
 };
 /** The one material. `still` is for things that stand in the world; a thing that moves uses it too, for its grain is fixed to itself. */
-export function stuff(ink: Ink): T.MeshStandardMaterial {
+export function stuff(ink: Ink, dots = 56): T.MeshStandardMaterial {
   const m = new T.MeshStandardMaterial({ roughness: 0.85, metalness: 0 }), v = (p: Pt) => ({ value: new T.Vector3(...p) }), u = { s0: v(ink.stone[0]), s1: v(ink.stone[1]), s2: v(ink.stone[2]), f0: v(ink.flag[0]), f1: v(ink.flag[1]), f2: v(ink.flag[2]), moss: v(ink.moss), bloom: v(ink.bloom), wet: { value: ink.wet } };
   m.onBeforeCompile = (p) => {
     Object.assign(p.uniforms, u);
@@ -52,7 +52,7 @@ export function stuff(ink: Ink): T.MeshStandardMaterial {
       vec3 three(vec3 a, vec3 b, vec3 c, float t) { return t < .5 ? mix(a, b, t * 2.) : mix(b, c, t * 2. - 1.); }
       float grain(vec2 q, float k) { return noise2(q * .06 + k) * .42 + noise2(q * .17 + k * 3.) * .26 + noise2(q * .5 + k * 5.) * .2 + hash2(q + k) * .12; }`)
       .replace('#include <color_fragment>', `
-      vec3 un = normalize(vUp), an = abs(un); vec2 onp = an.y > .55 ? vOn.xz : an.x > an.z ? vOn.zy : vOn.xy; vec2 dot_ = floor(onp * 56.); float kind = floor(vMake.y + .5), seed = vMake.z; vec2 flow = kind > 4.5 && kind < 5.5 ? vec2(2.6, .22) : vec2(1.);
+      vec3 un = normalize(vUp), an = abs(un); vec2 onp = an.y > .55 ? vOn.xz : an.x > an.z ? vOn.zy : vOn.xy; vec2 dot_ = floor(onp * ${dots.toFixed(1)}); float kind = floor(vMake.y + .5), seed = vMake.z; vec2 flow = kind > 4.5 && kind < 5.5 ? vec2(2.6, .22) : vec2(1.);
       float g0 = grain(dot_ * flow, seed), gx = grain((dot_ + vec2(1., 0.)) * flow, seed), gy = grain((dot_ + vec2(0., 1.)) * flow, seed), own = hash2(vec2(seed, 7.)), t = clamp((g0 - .5) * (kind < 2.5 ? .72 : 1.25) + .42 + (own - .5) * (kind < 2.5 ? .42 : .3), 0., 1.), rough = .86, metal = 0.; t = floor(t * 9. + hash2(dot_ + 5.) * .5) / 9.;
       vec3 col; float grown = 0.;
       if (kind < 2.5 || kind > 6.5) {
@@ -70,5 +70,5 @@ export function stuff(ink: Ink): T.MeshStandardMaterial {
       .replace('#include <roughnessmap_fragment>', 'float roughnessFactor = rough;').replace('#include <metalnessmap_fragment>', 'float metalnessFactor = metal;')
       .replace('#include <normal_fragment_maps>', `{ vec3 e1 = an.y > .55 ? vec3(1., 0., 0.) : an.x > an.z ? vec3(0., 0., 1.) : vec3(1., 0., 0.), e2 = an.y > .55 ? vec3(0., 0., 1.) : vec3(0., 1., 0.); vec3 bent = normalize(un - (e1 * (gx - g0) + e2 * (gy - g0)) * (roughnessFactor < .4 ? .25 : .95)); normal = normalize(vTurn * bent); }`);
   };
-  m.customProgramCacheKey = () => 'dungeon-stuff'; return m;
+  m.customProgramCacheKey = () => 'dungeon-stuff' + dots; return m;
 }

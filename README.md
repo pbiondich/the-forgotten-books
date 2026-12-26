@@ -96,6 +96,7 @@ Run `npm install`, then `npm test`, `npm run check` and `npm run build`. Serve `
 ## The shops
 
 - `src/counter.ts` is the window that every shop, bank, healer, inn, barber, mystic and tavern opens when you come to rest at the counter (the casino has its own, `src/casino.ts`). It opens once a visit; the side panel has a button to open it again. Prices, stock, rank limits and what is said for your gold are the original's, all from `game.ts` and `rules.ts`. The pictures of the wares (`src/wares.ts`, drawn in code), the bars that compare a weapon or armour with yours, and the keepers' greetings are invented.
+- `src/badges.ts` draws the four pixel pictures on the Map, Journal, Satchel and Menu buttons, which the menu's tabs and the task on a phone use too. The other small pictures on buttons are line drawings in `src/comforts.ts`. All invented.
 
 ## The casino
 

@@ -1,6 +1,6 @@
 """Take every returned sheet into the game.
 
-  python3 tools/adopt.py /mnt/project-files/art-guide/returns/
+  python3 tools/adopt.py sources/art/returns/
 
 Reads files named after their sheet (01-hero.jpg, 03-creatures-a.png), cuts them with intake.py and
 writes web/art/new48.png, web/art/new96.png (one square per figure) and src/newart.ts (which original

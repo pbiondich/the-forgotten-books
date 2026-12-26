@@ -1,0 +1,49 @@
+// Makes the rough starting pictures for sheets 36 and 37: node make.mjs <repo> (after npm install there).
+// It takes the stand-ins of src/relics.ts at the size the new art should have (56 dots, six dots of the sheet to one), and gives each key a head of its own.
+import { readFileSync, writeFileSync, mkdtempSync, symlinkSync } from 'node:fs'; import { join } from 'node:path'; import { createRequire } from 'node:module'; import { tmpdir } from 'node:os';
+const repo = process.argv[2], out = 'sources/art/treasures/start-from/', need = createRequire(join(repo, 'package.json')), esbuild = need('esbuild'), { chromium } = createRequire(import.meta.url)(process.env.PW ?? 'playwright');
+const tmp = mkdtempSync(join(tmpdir(), 'keys-')); symlinkSync(join(repo, 'src'), join(tmp, 'src'));
+const wares = readFileSync(join(repo, 'src/wares.ts'), 'utf8'), relics = readFileSync(join(repo, 'src/relics.ts'), 'utf8'), S = 1.75;
+const pic = `const N = 60, O = 2, S = ${S};
+export class Pic { readonly c = document.createElement('canvas'); g: any; constructor() { this.c.width = this.c.height = N; this.g = this.c.getContext('2d'); }
+ px(x: number, y: number, c: any) { this.g.fillStyle = c; this.g.fillRect(x, y, 1, 1); }
+ dot(x: number, y: number, c: any) { return this.box(x, y, 1, 1, c); }
+ box(x: number, y: number, w: number, h: number, c: any) { const a = Math.round(x * S) + O, b = Math.round(y * S) + O; this.g.fillStyle = c; this.g.fillRect(a, b, Math.max(1, Math.round((x + w) * S) + O - a), Math.max(1, Math.round((y + h) * S) + O - b)); return this; }
+ poly(p: any[], c: any) { for (let j = 0; j < N; j++) for (let i = 0; i < N; i++) { const x = (i + .5 - O) / S, y = (j + .5 - O) / S; let on = false; for (let a = 0, b = p.length - 1; a < p.length; b = a++) { const [X, Y] = p[a], [U, V] = p[b]; if ((Y > y) !== (V > y) && x < ((U - X) * (y - Y)) / (V - Y) + X) on = !on; } if (on) { const k = typeof c === 'string' ? c : c(Math.floor(x), Math.floor(y)); if (k) this.px(i, j, k); } } return this; }
+ disc(x: number, y: number, r: number, c: any) { for (let j = 0; j < N; j++) for (let i = 0; i < N; i++) { const X = (i + .5 - O) / S, Y = (j + .5 - O) / S; if (Math.hypot(X - x, Y - y) <= r) { const k = typeof c === 'string' ? c : c(X - .5, Y - .5); if (k) this.px(i, j, k); } } return this; }
+ line(a: any, b: any, c: any) { const n = Math.ceil(Math.max(Math.abs(b[0] - a[0]), Math.abs(b[1] - a[1])) * S) || 1; for (let i = 0; i <= n; i++) this.dot(a[0] + ((b[0] - a[0]) * i) / n, a[1] + ((b[1] - a[1]) * i) / n, c); return this; }
+ cut(p: any[]) { this.g.globalCompositeOperation = 'destination-out'; this.poly(p, '#000'); this.g.globalCompositeOperation = 'source-over'; return this; }
+ done() { const d = this.g.getImageData(0, 0, N, N).data, on = (x: number, y: number) => x >= 0 && y >= 0 && x < N && y < N && d[(y * N + x) * 4 + 3] > 0; for (let y = 0; y < N; y++) for (let x = 0; x < N; x++) if (!on(x, y) && (on(x - 1, y) || on(x + 1, y) || on(x, y - 1) || on(x, y + 1))) this.px(x, y, EDGE); return this.c; }
+`;
+const from = wares.indexOf('  // things held slantwise'), body = wares.slice(from).replaceAll(/\b(o\.width = o\.height = )N/g, '$160');
+writeFileSync(join(tmp, 'wares2.ts'), `export type P = [number, number]; export type C = string; const EDGE = '#150d1c';\n${pic}${body}`);
+writeFileSync(join(tmp, 'relics2.ts'), relics.replace("'./wares.ts'", "'./wares2.ts'").replace("'./story.ts'", "'./src/story.ts'").replace('const DRAW', 'export const DRAW').replace(/ for \(const \[x, y\] of \[\[16, 2\][^;]*;/, ''));
+writeFileSync(join(tmp, 'main.ts'), `import { DRAW } from './relics2.ts'; import { Pic, ware } from './wares2.ts'; import * as Q from './src/story.ts';
+const G = ['#ffe07a', '#c08a26'], I = ['#8f9bb2', '#4f5a72'], B = ['#d9bd62', '#86692c'], C = ['#f0a070', '#a3552f'], V = ['#f6fbff', '#9fb0c8'], K = ['#6a5f86', '#2c2440'], cx = 7.8, cy = 24.2;
+const ring = (n: number, r: number, turn = 0, y = 1) => Array.from({ length: n }, (_, i) => [cx + Math.cos(turn + i * 6.2832 / n) * r, cy + Math.sin(turn + i * 6.2832 / n) * r * y]);
+const lit = (m: string[]) => (x: number, y: number) => (x + y < cx + cy - 1 ? m[0] : m[1]);
+const stem = (p: any, m: string[], teeth: number[][]) => { p.rod(8, 32, 1.6, m).rod(11.5, 13.5, 2.7, m); for (const [a, b, l] of teeth) p.slant([[a, 0], [b, 0], [b, l], [a, l]], m[1]); };
+const T2 = [[23, 26, 6.5], [28, 31.5, 5]], T3 = [[21, 23, 5], [24.6, 26.6, 6.5], [28.4, 31.6, 5]], T1 = [[25, 31.5, 6]];
+const gem = (p: any, q: any[], c: string[]) => p.poly(q, (x: number, y: number) => (x + y < cx + cy - 3 ? c[0] : x + y < cx + cy + 2 ? c[1] : c[2]));
+const head: any = {
+ [Q.GOLD]: (p: any) => { stem(p, G, T3); p.disc(cx, cy, 7.3, lit(G)); p.poly([[2, 24.2], [5, 21], [10.5, 21], [13.6, 24.2], [10.5, 27.4], [5, 27.4]], '#7a4c12').disc(cx, cy, 2.6, G[0]).disc(cx, cy, 1.1, '#5a3208'); },
+ [Q.SILVER]: (p: any) => { stem(p, V, T3); p.poly([[0.8, 17.6], [4.2, 20.6], [7.8, 16.4], [11.4, 20.6], [14.8, 17.6], [13.4, 27], [2.2, 27]], lit(V)).box(2.2, 27, 11.4, 3.4, V[1]).box(2.2, 27, 11.4, 1, V[0]); p.cut([[5.2, 23], [10.4, 23], [10.4, 25.6], [5.2, 25.6]]); },
+ [Q.IRON]: (p: any) => { stem(p, I, T1); p.poly(ring(4, 9.2, 0), lit(I)); p.cut(ring(4, 4.6, 0)); p.dot(3.2, 23, '#9a5a3a').dot(9, 29, '#9a5a3a').dot(20, 13, '#9a5a3a'); },
+ [Q.BRASS]: (p: any) => { stem(p, B, T2); for (const [x, y] of [[4, 21.2], [4.8, 27.6], [11.2, 28]]) p.disc(x, y, 4, lit(B)); p.disc(cx, cy, 3.4, B[0]); for (const [x, y] of [[4, 21.2], [4.8, 27.6], [11.2, 28]]) p.cut(Array.from({ length: 8 }, (_, i) => [x + Math.cos(i * .785) * 1.8, y + Math.sin(i * .785) * 1.8])); },
+ [Q.COPPER]: (p: any) => { stem(p, C, T2); p.disc(cx, cy, 7.3, lit(C)); p.cut(ring(16, 5)); p.disc(cx, cy, 3, lit(C)).line([cx - 5, cy + 5], [cx - 2, cy + 2], C[1]).line([cx + 2, cy - 2], [cx + 4, cy - 4], C[0]); },
+ [Q.BLACK]: (p: any) => { stem(p, K, T3); p.disc(cx, cy - 1, 6.6, lit(K)).box(4.4, 27, 7, 4, K[1]); for (const x of [5.8, 7.8, 9.8]) p.box(x, 28.4, .6, 2.6, '#150d1c'); for (const x of [5.2, 10.6]) p.disc(x, 23.6, 1.8, '#7c0e22').disc(x, 23.6, 1.1, '#ff3a3a'); p.box(7.4, 25.4, 1, 1.4, '#150d1c'); },
+ [Q.OPAL]: (p: any) => { stem(p, ['#fff3d6', '#c9ab72'], T3); for (const [x, y] of ring(8, 7)) p.disc(x, y, 1.5, G[0]); p.disc(cx, cy, 6.6, lit(G)); p.disc(cx, cy, 5, '#eef4ff'); for (const [x, y, c] of [[6, 22, '#8fe0ff'], [9.6, 22.8, '#9ff0b8'], [8, 26.4, '#ffc58a'], [5.4, 25.4, '#9fc0ff'], [10.4, 25.8, '#7fd8e8']] as const) p.disc(x, y, 1.2, c); },
+ [Q.EMERALD]: (p: any) => { stem(p, G, T2); p.poly([[1.4, 19], [3, 17.4], [12.600, 17.4], [14.2, 19], [14.2, 29.4], [12.6, 31], [3, 31], [1.4, 29.4]], lit(G)); gem(p, [[3.6, 21], [5, 19.6], [10.6, 19.6], [12, 21], [12, 27.4], [10.6, 28.8], [5, 28.8], [3.6, 27.4]], ['#d8ffe6', '#2fd06c', '#0d7a3c']); },
+ [Q.RUBY]: (p: any) => { stem(p, G, T3); p.poly([[7.8, 14.6], [12, 19.6], [14.6, 24], [13, 29], [7.8, 31.4], [2.6, 29], [1, 24], [3.6, 19.6]], lit(G)); gem(p, [[7.8, 18], [10.6, 21.8], [11.8, 25], [10.4, 28], [7.8, 29], [5.2, 28], [3.8, 25], [5, 21.8]], ['#ffd2d2', '#f03348', '#8d1026']); },
+ [Q.AGATE]: (p: any) => { stem(p, B, T1); p.disc(cx, cy, 7.3, lit(B)); for (const [r, c] of [[5.6, '#7d3b1c'], [4.5, '#e08a48'], [3.4, '#ffe9c9'], [2.4, '#c4632c'], [1.2, '#5a2412']] as const) p.disc(cx, cy, r, c); },
+ [Q.SAPPHIRE]: (p: any) => { stem(p, V, T2); const s = Array.from({ length: 12 }, (_, i) => [cx + Math.cos(i * .5236 - 1.571) * (i % 2 ? 5.6 : 8.4), cy + Math.sin(i * .5236 - 1.571) * (i % 2 ? 5.6 : 8.4)]); p.poly(s, lit(V)); gem(p, ring(6, 4.2, .5236), ['#dbe8ff', '#3468f0', '#132c92']); },
+ [Q.ONYX]: (p: any) => { stem(p, V, T1); p.disc(cx, cy, 7.4, lit(V)); p.cut(Array.from({ length: 20 }, (_, i) => [6 + Math.cos(i * .314) * 5.2, 22.4 + Math.sin(i * .314) * 5.2])); p.disc(5.8, 22.6, 3.9, V[1]).disc(5.8, 22.6, 3.1, '#23202f').disc(4.8, 21.6, .9, '#c8d0e8'); } };
+const blue = (p: any) => { p.poly([[5, 4], [24, 3], [27, 6], [27, 28], [8, 29], [5, 26]], '#efe3c4').poly([[5, 3], [23, 2], [23, 25], [5, 26]], (x: number) => (x < 8 ? '#1b2f70' : '#2c4aa0')).box(8, 27, 18, 1, '#bfae86').box(24, 7, 2, 20, '#cdbd95'); for (const [x, y] of [[9, 5], [20, 4], [9, 21], [20, 21]]) p.box(x, y, 3, 3, G[0]); p.disc(15.5, 14, 4.6, G[1]).disc(15.5, 14, 3.4, G[0]).disc(15.5, 14, 1.8, '#fff6d0'); };
+const LOOK = { 36: [Q.WAND, Q.BOOK, Q.AMULET, Q.ORB, Q.FLAME, Q.HORN, Q.GOBLET, Q.CHALICE, Q.SCROLL, Q.DIAMOND, Q.ROPE, Q.BREAD], 37: [Q.GOLD, Q.SILVER, Q.IRON, Q.BRASS, Q.COPPER, Q.BLACK, Q.OPAL, Q.EMERALD, Q.RUBY, Q.AGATE, Q.SAPPHIRE, Q.ONYX] };
+(window as any).sheet = (n: 36 | 37) => { const o = document.createElement('canvas'); o.width = 1728; o.height = 1152; const g = o.getContext('2d')!; g.imageSmoothingEnabled = false; g.fillStyle = '#f0f'; g.fillRect(0, 0, 1728, 1152);
+ LOOK[n].forEach((q, i) => { let c: HTMLCanvasElement; if (q === Q.ROPE) c = ware('rope', 0); else { const p = new Pic(); (q === Q.BOOK ? blue : head[q] ?? DRAW[q])(p); c = p.done(); }
+  const d = c.getContext('2d')!.getImageData(0, 0, 60, 60).data; let a = 60, b = 0, u = 60, v = 0; for (let k = 0; k < 3600; k++) if (d[k * 4 + 3]) { const x = k % 60, y = Math.floor(k / 60); a = Math.min(a, x); b = Math.max(b, x); u = Math.min(u, y); v = Math.max(v, y); }
+  g.drawImage(c, i % 4 * 432 + 216 - Math.round((a + b + 1) / 2) * 6, Math.floor(i / 4) * 384 + 192 - Math.round((u + v + 1) / 2) * 6, 360, 360); }); return o.toDataURL(); };`);
+const js = esbuild.buildSync({ entryPoints: [join(tmp, 'main.ts')], bundle: true, write: false, format: 'iife', preserveSymlinks: true }).outputFiles[0].text;
+const b = await chromium.launch(), page = await b.newPage(); await page.setContent('<body></body>'); await page.addScriptTag({ content: js });
+for (const [n, f] of [[36, '36-treasures.png'], [37, '37-keys.png']]) writeFileSync(out + f, Buffer.from((await page.evaluate((k) => window.sheet(k), n)).split(',')[1], 'base64')); await b.close();

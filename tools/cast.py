@@ -1,6 +1,6 @@
 """Take the pictures of the cast into the game: portraits and pixel figures of named people.
 
-  python3 tools/cast.py /mnt/project-files/art-guide/returns/
+  python3 tools/cast.py sources/art/returns/
 
 Reads files named after their sheet (15-mesron.png, 16-figures-main.png). Portraits go to
 web/art/cast/<person>.webp, figures to web/art/cast96.png and cast48.png, and src/castart.ts lists what there is.

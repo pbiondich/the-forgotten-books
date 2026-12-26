@@ -1,6 +1,6 @@
 # Working on The Book of Landor
 
-For any bot or person who changes this code. `README.md` says what each file does and what comes from the 1988 original; read the part you are about to change.
+For any bot or person who changes this code. `docs/how-it-works.md` says what each file does and what comes from the 1988 original; read the part you are about to change. `README.md` is only the short introduction, so keep working details out of it.
 
 This repository is private and must stay so: it holds text, maps and pictures taken from a commercial game.
 
@@ -28,9 +28,10 @@ Serve `web/` with any static server to play. `node test/page.mjs desktop 50 /tmp
 
 - Paul's saved games must keep working. Add fields with a default; never rename or drop one. The keys called `questron2-...` keep their old name on purpose.
 - Never commit saved games, or a `landor-home.sh` that was packed with some.
-- Numbers for fights, prices and ranks are the original's. Do not rebalance by feel. `docs/original-rules.md` has what was recovered. Say in the README what is invented.
-- Paul copy edited all the text. Read the style line in the README before writing any, and do not reword what is there.
-- `src/words.ts`, `src/data.ts`, `src/data2.ts` and `src/dungeon-data.ts` are written by tools from the original disk, which is not in this repository. Neither are the full-size art, the sound recordings or anything else under `/mnt/project-files/`, so the tools that read those cannot be run from a plain clone.
+- Numbers for fights, prices and ranks are the original's. Do not rebalance by feel. `docs/original-rules.md` has what was recovered. Say in `docs/how-it-works.md` what is invented.
+- Paul copy edited all the text. Read the style line in `docs/how-it-works.md` before writing any, and do not reword what is there.
+- `src/words.ts`, `src/data.ts`, `src/data2.ts` and `src/dungeon-data.ts` are written by tools from the original disk, which is not in this repository, so those tools cannot be run from a plain clone. Never add the disk image or its files.
+- The full-size art and the sound recordings are in `sources/`; its `README.md` says which tool takes each into the game. The game never reads that folder. Do not add zips or screenshots to it, because every clone carries its size (about 120 MB).
 - In the 3D world, walls keep one height as you approach, and ground you cannot walk on must look plainly different from ground you can.
 
 ## Putting a new version out

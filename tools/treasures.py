@@ -1,6 +1,6 @@
 """Take the pictures of the keys and treasures into the game.
 
-  python3 tools/treasures.py /mnt/project-files/art-guide/returns/
+  python3 tools/treasures.py sources/art/returns/
 
 Reads 36-treasures and 37-keys, each four across and three down, and writes web/art/relics.png: 24 squares of 96 dots in the
 original's order of items (src/story.ts). Both sheets must be there. Then run tools/pack.py and build.

@@ -1,4 +1,4 @@
-"""The queen of the playing cards: python3 tools/queen.py /mnt/project-files/art-guide/returns/30-card-queen.jpg
+"""The queen of the playing cards: python3 tools/queen.py sources/art/returns/30-card-queen.jpg
 Reads the picture dot by dot, so its JPEG noise goes, cuts her out of the magenta, closes the small holes in her hair and gives
 dots the backdrop has tinted the colour of the clean dots beside them. Writes web/art/cast/queen.webp, sized like the king's."""
 import sys, os

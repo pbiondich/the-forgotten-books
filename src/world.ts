@@ -84,9 +84,9 @@ export function findPath(w: number, h: number, sx: number, sy: number, tx: numbe
   return null;
 }
 
-/** How many steps a square of rough ground is worth going round. More creatures live there, and worse ones: in 300 walks from Santor to the castle by a new hero, the straight way cost 118 hit points and this one 69. */
-export const roughness = (x: number, y: number) => [1, 1, 2, 4, 4, 1][isleTerrain(x, y)] ?? 1;
-/** The way over open country that a sensible walker takes: short, but round the forests and swamps where that is not far. `cost` is a whole number from 1 to 4. */
+/** How many steps a square of rough ground is worth going round. More creatures live there, and worse ones: in 300 walks from Santor to the castle by a new hero, the straight way cost 118 hit points and one that goes round 69. Swamps count for 8 because at 4 the way from Santor to the castle still crossed six squares of them (84 hit points in 250 walks, against 71). */
+export const roughness = (x: number, y: number) => [1, 1, 2, 8, 4, 1][isleTerrain(x, y)] ?? 1;
+/** The way over open country that a sensible walker takes: short, but round the forests and swamps where that is not far. `cost` is a whole number, 1 or more. */
 export function findRoute(w: number, h: number, sx: number, sy: number, tx: number, ty: number, open: (x: number, y: number) => boolean, cost: (x: number, y: number) => number): { path: [number, number][]; cost: number } | null {
   const best = new Int32Array(w * h).fill(-1), prev = new Int32Array(w * h), start = sy * w + sx, end = ty * w + tx, shelf: number[][] = [[start]]; best[start] = 0; prev[start] = start;
   for (let far = 0; far < shelf.length; far++) for (const at of shelf[far] ?? []) {

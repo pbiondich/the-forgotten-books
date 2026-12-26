@@ -169,10 +169,10 @@ def busts(im, cols, rows, reach=False):
             p = row[:, a:b]; ys, xs = np.nonzero(p[..., 3]); out.append(p[ys.min():ys.max() + 1, xs.min():xs.max() + 1])
             deep = np.nonzero((p[..., 3] > 0).mean(1) > .3)[0]; out[-1] = out[-1][:deep.max() + 1 - ys.min()] # nothing hangs below the chest
     return out
-def alone(im, dots=72, up=7):
+def alone(im, dots=128, up=4):
     """A single pixel portrait, which may run off the foot of the picture. Models draw these finer than sheet 14, so it is brought down to
     `dots` high with a small palette (settle keeps rare vivid colours, such as the green eye on Mesron's hat), then enlarged in whole steps."""
-    p = keyed(im); ys, xs = np.nonzero(p[..., 3]); p = p[ys.min():ys.max() + 1, xs.min():xs.max() + 1]; q = shrink(p, dots / max(p.shape[:2])); settle({0: q}, 40)
+    p = keyed(im); ys, xs = np.nonzero(p[..., 3]); p = p[ys.min():ys.max() + 1, xs.min():xs.max() + 1]; q = shrink(p, dots / max(p.shape[:2])); settle({0: q}, 64)
     W = Image.new('RGBA', (dots, dots)); i = Image.fromarray(q); W.paste(i, ((dots - i.width) // 2, dots - i.height)); return W.resize((dots * up, dots * up), Image.NEAREST)
 def square(p):
     w, h = p.size; s = min(w, h); return p.crop(((w - s) // 2, 0, (w - s) // 2 + s, s)).resize((SIDE, SIDE), Image.LANCZOS) # keep the top: hats matter more than chests

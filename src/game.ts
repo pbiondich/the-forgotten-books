@@ -9,7 +9,7 @@ import * as Q from './story.ts';
 import { after as delveTurn, cast as delveCast, danger, enterDungeon, inSight, mobsHere, type Deed, type Delve } from './dungeon.ts';
 import { terms, type Ease } from './ease.ts';
 import type { Mark } from './tale.ts';
-import { dreadKnown, journal, pointer, tell, type Guide, type Heard } from './rumours.ts';
+import { unheard } from './folk.ts'; import { dreadKnown, journal, pointer, tell, type Guide, type Heard } from './rumours.ts';
 import { chestAsk } from './warn.ts';
 import { RULES, beastName, type Ahead, type Here, type PlaceRules } from './places.ts';
 
@@ -44,6 +44,7 @@ export interface State {
   met?: number[]; // kinds of creature met on the road
   wares?: Record<number, number[]>; // the prices last seen at each town's magic shop, by spell; 0 for one it never sells
   heard?: Heard[]; idle?: number; guide?: Guide; // rumours heard (src/rumours.ts), whether the last one was no help, and how much the journal says
+  folk?: number[]; // which of Folman’s townsfolk have had their say (src/folk.ts)
   deck: number[]; over: 'dead' | null; quest: Q.Quest;
   falls?: number; // times you have gone back to the Conclave's edge, on the Casual setting
   sea?: number; // squares of the open sea between the lands already behind you, if something has stopped you there
@@ -346,7 +347,7 @@ export class Game {
     const s = this.s; if (!s.town) return; const up = s.town.above;
     if (up) { this.say(`You climb back up to ${TOWNS[up.id].name}.`); this.enterPlace(up.id, up); return; }
     if (s.town.hostile && s.town.id !== CASTLE) s.wanted = { town: s.town.id, until: s.hero.day + 40 };
-    this.say(`You leave ${called(this.townDef!.name)}.`); s.town = null; s.x = s.back.x; s.y = s.back.y; s.dir = 2; this.events.push({ e: 'leave' }); this.look();
+    this.say(`You leave ${called(this.townDef!.name)}.`); s.town = null; s.x = s.back.x; s.y = s.back.y; const door = DIRS.findIndex(([x, y]) => entranceAt(s.x + x, s.y + y)); s.dir = door < 0 ? 2 : (door + 2) % 4; /* with your back to the door */ this.events.push({ e: 'leave' }); this.look();
   }
   private townStep(x: number, y: number): 'moved' | 'turned' | 'stopped' {
     const s = this.s, m = this.townDef!.map;
@@ -434,10 +435,13 @@ export class Game {
     if (key === 'gloom') this.say('The dark comes apart like smoke. Something small and black is left lying in the chest.', 'good');
   }
   wait() { const s = this.s; if (this.busy) return; if (s.delve) { delveTurn(this); return; } this.tire(s.town ? this.rules?.pace?.(this) ?? 1 : 3); if (s.town && !s.over) this.townTurn(); }
+  /** One of the townsfolk right beside you, someone with something to say first. */
+  get company(): Person | null { const s = this.s, near = s.town && !s.town.hostile ? s.town.people.filter((p) => p.kind === 'folk' && Math.abs(p.x - s.x) + Math.abs(p.y - s.y) === 1) : []; return near.find((p) => unheard(s, p.id)) ?? near[0] ?? null; }
+  chat() { const p = this.company; if (p) this.greet(p); }
   private greet(p: Person) {
     if (p.cast && p.cast !== 'guard' && this.rules) this.say({ priest: 'The priest bows his head.', blindpriest: 'His eyes are white. He turns to the sound of you.', ghost: 'You can see the wall through him.', fortguard: 'The guard of the fortress watches you pass.', simon: 'He grins at you, and then at the wall.' }[p.cast as string] ?? 'They wait for you to speak.', 'dim');
     else if (p.kind === 'guard') this.say('The guard watches you pass.', 'dim');
-    else if (p.kind === 'folk' && pointer(this.s, p.id)) this.say(`“${pointer(this.s, p.id)}”`);
+    else if (p.kind === 'folk' && pointer(this.s, p.id)) { this.say(`“${pointer(this.s, p.id)}”`); if (!this.s.folk?.includes(p.id)) (this.s.folk ??= []).push(p.id); }
     else if (p.kind === 'folk') this.say(`“Good day to you, ${R.RANKS[this.s.hero.rank]}.”`, 'dim');
     else if (this.s.town!.id === CASTLE) this.say(p.y === 33 ? 'You see a stout man flashing a smile of gold-capped teeth.' : 'The keeper of the maps looks up from a chart.', 'dim');
     else { const sh = this.townDef!.shops.find((q) => q.kx === p.x && q.ky === p.y); if (sh) this.say(`“Welcome to ${sh.name}. Step up to the counter.”`, 'dim'); }
@@ -490,7 +494,7 @@ export class Game {
     if (t.frozen > 0) { t.frozen--; if (!t.frozen) this.say('The guards shake off the freeze!', 'dim'); return; }
     const { watch, swift } = terms(s); let press = terms(s).press;
     for (const p of [...t.people]) {
-      if (p.still) continue; if (p.kind === 'folk') { if (this.r() % 4 === 0) { const [dx, dy] = DIRS[this.r() & 3]; if (this.free(p.x + dx, p.y + dy)) { p.x += dx; p.y += dy; } } continue; }
+      if (p.still) continue; if (p.kind === 'folk') { if (Math.abs(p.x - s.x) + Math.abs(p.y - s.y) < 4 && unheard(s, p.id)) continue; /* waits for you to come up */ if (this.r() % 4 === 0) { const [dx, dy] = DIRS[this.r() & 3]; if (this.free(p.x + dx, p.y + dy)) { p.x += dx; p.y += dy; } } continue; }
       if (p.kind !== 'guard' || !t.hostile) continue;
       const dx = s.x - p.x, dy = s.y - p.y, beside = () => reach(s, p, swift), was = beside();
       if (!was && Math.abs(dx) <= watch[0] && Math.abs(dy) <= watch[1]) {
@@ -599,7 +603,7 @@ export class Game {
     const s = this.s, f = s.fight; if (!f || f.stranger || f.offer) return; const n = f.foes.length, who = n > 1 ? `${n} ${plural(foeName(f).slice(4))}` : foeName(f), up = () => f.foes.filter((q) => q.hp > 0).length, standing = up(), was = f.tale && this.telling(f, who);
     f.tale ??= { rounds: 0, dealt: 0, taken: 0 }; const last = s.log.at(-1); if (last && last.t === was) s.log.pop();
     for (let k = 0; k < rounds && s.fight === f; k++) { this.brisk = true; this.attack(i); this.brisk = false; if (s.hero.hp < floor || up() < standing) break; }
-    const t = f.tale, lost = t.taken ? `, losing ${t.taken} hit points` : ' without a scratch';
+    const t = f.tale, lost = t.taken ? `, losing ${R.count(t.taken, 'hit point')}` : ' without a scratch';
     if (s.over) this.say(`${upper(who)} ${n > 1 ? 'were' : 'was'} too much for you.`, 'bad'); else if (!s.fight) { const e = this.events.find((q) => q.e === 'win'); this.say(`You beat ${who} in ${t.rounds === 1 ? 'one round' : `${t.rounds} rounds`}${lost}. You find ${e?.e === 'win' ? e.gold : 0} gold.`, 'gold'); } else this.say(this.telling(f, who));
   }
   private telling(f: Fight, who: string) { const t = f.tale!; return commas(`You trade ${t.rounds === 1 ? 'a blow' : 'blows'} with ${who}: ${t.dealt} dealt, ${t.taken} taken.`); }

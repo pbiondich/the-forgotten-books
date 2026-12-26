@@ -83,7 +83,7 @@ export function tell(s: State, r: R.Rand, from: string): Rumour & { fresh: boole
 /** What the six townsfolk of Folman tell a newcomer, by the number each has on the map. INVENTED, and Paul's choice: in the original they only wish you a good day. */
 const FOLMAN: Record<number, string> = {
   1109: 'Looking for a weapon? Nobody sells them here. Try Bay View, to the west. They have more than daggers.',
-  1909: 'The nearest inn is in Ontaga, to the south. They have gossip there. We have trees.',
+  1909: 'Taverns have the best gossip. The nearest one is in Bay View, to the west. We have trees.',
   714: 'Ontaga has a magic shop. One good spell beats an hour of poking at something with a dagger.',
   206: 'Walk around the swamps if you can. Nothing nice lives in one.',
   1324: 'We don’t have a healer. The nearest one is in Santor, a long walk southwest, so try not to need it.',
@@ -91,6 +91,9 @@ const FOLMAN: Record<number, string> = {
 };
 /** A word of direction from one of them, until the hero is a Scout. */
 export const pointer = (s: State, id: number): string | null => (s.town?.id === 4 && s.hero.rank < 2 ? FOLMAN[id] ?? null : null);
+
+/** What they have told this hero, for the journal. Not rumours: they mark nothing on the map. */
+export const directions = (s: State): string[] => (s.folk ?? []).map((id) => FOLMAN[id]).filter(Boolean);
 
 // ---- the journal ---------------------------------------------------------------------------------------------
 /** What Mesron said last, without the greeting. */

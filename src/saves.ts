@@ -58,7 +58,8 @@ export async function connect(mayReplace: () => boolean) {
         if (k === 'auto' && !mayReplace()) keep('before', s, card, false); else { if (k === 'auto' && near) keep('before', near.state, near, false); keep(k, s, card, false); }
       }
     }));
-    shelf = at; cloud = own ? 'home' : 'on'; for (const k of all) { const n = saved(k); if (n) { const snap = await at(k).get(); if (!snap.exists || snap.data().at < n.at || !n.at) { if (!n.at) write(note(k), { at: Date.now(), place: n.place, pic: n.pic }); void push(k); } } }
+    tell(); shelf = at; cloud = own ? 'home' : 'on'; for (const k of all) { const n = saved(k); if (n) { const snap = await at(k).get(); if (!snap.exists || snap.data().at < n.at || !n.at) { if (!n.at) write(note(k), { at: Date.now(), place: n.place, pic: n.pic }); void push(k); } } }
   } catch { cloud = 'off'; } tell();
 }
 const tell = () => { for (const f of listeners) f(); };
+addEventListener('storage', (e) => { if (e.key === SAVE) tell(); }); // the same game went on in another tab

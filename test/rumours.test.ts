@@ -1,6 +1,7 @@
 import test from 'node:test'; import assert from 'node:assert/strict';
 import { Game, type State } from '../src/game.ts'; import * as Q from '../src/story.ts'; import { DATA } from '../src/data.ts';
 import { DREADS, RUMOURS, dreadKnown, guideOf, heard, journal, knows, mesronSaid, tell, toldOf, wanting } from '../src/rumours.ts';
+import { anyUnheard, unheard } from '../src/folk.ts'; import { directions } from '../src/rumours.ts';
 const lcg = (a: number) => () => { a = (a + 0x6d2b79f5) | 0; let t = Math.imul(a ^ (a >>> 15), 1 | a); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return (t ^ (t >>> 14)) >>> 0; };
 const at = (stage: number, has: number[] = [], more: Partial<Q.Quest> = {}, land = 0): State => { const s = Game.fresh('Told'); s.guide = 'journal'; s.land = land; Object.assign(s.quest, { stage }, more); Q.gives(s.quest, ...has); return s; };
 /** Every step of the story at which the hero could be left wondering. */
@@ -53,6 +54,8 @@ test('a magic shop\'s prices are remembered once the hero has stood at its count
 });
 test('each of the townsfolk of Folman points a newcomer somewhere, and nobody does it elsewhere or for a Scout', () => {
   const said = (town: number, rank: number) => { const g = new Game(lcg(5)); g.begin(); g.s.hero.rank = rank; g.enterPlace(town); return g.s.town!.people.filter((p) => p.kind === 'folk').map((p) => { g.s.x = p.x - 1; g.s.y = p.y; g.s.log.length = 0; g.step(1, 0); return g.s.log.at(-1)?.t ?? ''; }); };
-  const lines = said(4, 0); assert.equal(new Set(lines).size, 6); assert.ok(lines.every((l) => /^“.*”$/.test(l) && !/Good day/.test(l)), lines.join('\n')); assert.ok(lines.some((l) => /Bay View/.test(l)) && lines.some((l) => /inn is in Ontaga/.test(l)));
+  const lines = said(4, 0); assert.equal(new Set(lines).size, 6); assert.ok(lines.every((l) => /^“.*”$/.test(l) && !/Good day/.test(l)), lines.join('\n')); assert.ok(lines.some((l) => /weapon.*Bay View/.test(l)) && lines.some((l) => /Taverns.*Bay View/.test(l)));
+  { const g = new Game(lcg(5)); g.begin(); g.enterPlace(4); const all = g.s.town!.people.filter((p) => p.kind === 'folk'), p = all[0]; assert.ok(all.every((q) => unheard(g.s, q.id))); g.s.x = p.x - 1; g.s.y = p.y; g.step(1, 0); assert.ok(!unheard(g.s, p.id) && anyUnheard(g.s)); g.leave(); g.enterPlace(4); assert.ok(!unheard(g.s, p.id), 'the mark does not come back'); assert.equal(directions(g.s).length, 1);
+    const n = g.s.town!.people.find((q) => q.kind === 'folk' && q.id !== p.id)!; g.s.x = n.x - 1; g.s.y = n.y; const at = [n.x, n.y]; for (let i = 0; i < 40; i++) g.wait(); assert.deepEqual([n.x, n.y], at, 'someone with something to say waits for you'); assert.equal(g.company, n); g.chat(); assert.equal(directions(g.s).length, 2); }
   assert.ok(said(4, 2).every((l) => /Good day/.test(l))); assert.ok(!said(7, 0).some((l) => /Bay View|Ontaga/.test(l)));
 });

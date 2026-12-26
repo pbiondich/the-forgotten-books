@@ -85,7 +85,7 @@ export class DungeonPage {
   // ---- drawing -------------------------------------------------------------------------------------------
   render(now: number) {
     const g = this.p.game(), d = g.s.delve; if (!d) return; if (!this.inside) this.settle(); const { pen } = this.p, [w, h] = this.p.size(), s3 = this.solid;
-    if (s3 && !s3.lost) { if (!s3.ready) return; pen.imageSmoothingEnabled = true; pen.drawImage(s3.draw(d, w, h), 0, 0, w, h); pen.imageSmoothingEnabled = false; } else { const k = Math.min(w, h) * 0.8; pen.save(); pen.translate((w - k) / 2, (h - k) / 2); this.plan(pen, k, true); pen.restore(); }
+    if (s3 && !s3.lost) { if (!s3.ready) return; pen.imageSmoothingEnabled = true; pen.drawImage(s3.draw(d, w, h, g.s.hero.weapon), 0, 0, w, h); pen.imageSmoothingEnabled = false; } else { const k = Math.min(w, h) * 0.8; pen.save(); pen.translate((w - k) / 2, (h - k) / 2); this.plan(pen, k, true); pen.restore(); }
     const u = Math.max(22, Math.min(w, h) * 0.055); pen.textAlign = 'center'; pen.font = `700 ${Math.round(u)}px "Alegreya Sans", sans-serif`; pen.lineWidth = u / 5; pen.lineJoin = 'round'; pen.strokeStyle = '#1b0709'; const n: Record<number, number> = {};
     for (let i = this.words.length - 1; i >= 0; i--) { const f = this.words[i], q = (now - f.t) / 900; if (q >= 1) { this.words.splice(i, 1); continue; } const k = (n[f.id] = (n[f.id] ?? -1) + 1), x = f.x * w, y = f.y * h - k * u - (this.p.calm ? 0 : q * u * 1.4); pen.globalAlpha = Math.min(1, 2.4 * (1 - q)); pen.strokeText(f.text, x, y); pen.fillStyle = f.color; pen.fillText(f.text, x, y); pen.globalAlpha = 1; }
     if (d.frozen) { pen.globalCompositeOperation = 'color'; pen.fillStyle = '#7db4ff50'; pen.fillRect(0, 0, w, h); pen.globalCompositeOperation = 'source-over'; }

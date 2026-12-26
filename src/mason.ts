@@ -44,3 +44,14 @@ export class Mason {
 // ---- shaders
 export const NOISE = `float hash2(vec2 p) { vec3 q = fract(vec3(p.xyx) * .1031); q += dot(q, q.yzx + 33.33); return fract((q.x + q.y) * q.z); }
 float noise2(vec2 p) { vec2 i = floor(p), f = fract(p); f = f * f * (3. - 2. * f); return mix(mix(hash2(i), hash2(i + vec2(1, 0)), f.x), mix(hash2(i + vec2(0, 1)), hash2(i + 1.), f.x), f.y); }`;
+
+/** How much new snow lies on the buildings of the open country. */
+export const SETTLED: T.IUniform<number> = { value: 0 };
+/** Lets new snow settle on roofs and ledges. */
+export function snowy<M extends T.MeshLambertMaterial>(m: M): M {
+  m.onBeforeCompile = (p) => {
+    p.uniforms.settled = SETTLED;
+    p.vertexShader = p.vertexShader.replace('#include <common>', '#include <common>\nvarying vec3 vLie, vOn;').replace('#include <begin_vertex>', '#include <begin_vertex>\nvLie = position; vOn = normal;');
+    p.fragmentShader = p.fragmentShader.replace('#include <common>', `#include <common>\nvarying vec3 vLie, vOn; uniform float settled; ${NOISE}`).replace('#include <map_fragment>', '#include <map_fragment>\nif (settled > .02) { vec3 w = floor(vLie * 48.) / 48.; float lie = normalize(vOn).y - 1.05 + settled * .8 + (noise2(w.xz * 7. + w.y * 5.) - .5) * .5; if (lie > 0.) diffuseColor.rgb = mix(vec3(.4, .48, .62), vec3(.62, .67, .75), smoothstep(0., .2, lie)); }');
+  }; m.customProgramCacheKey = () => 'snowy'; return m;
+}

@@ -563,7 +563,7 @@ const stop = () => { path = []; after = null; held = tapped = -1; };
 function go(dir: number) {
   const s = game.s, ox = s.x, oy = s.y; let res = ''; const place = s.town;
   act(() => { res = game.step(dir); });
-  if (game.s.town === place && (s.x !== ox || s.y !== oy)) { from.x = ox; from.y = oy; stepAt = performance.now(); stepNo++; }
+  if (game.s.town === place && (s.x !== ox || s.y !== oy)) { from.x = ox; from.y = oy; const t = performance.now(), due = stepAt + STEP; stepAt = t >= due && t - due < 40 ? due : t; /* one step runs straight into the next, with no hitch between them */ stepNo++; }
   if (res === 'moved') { climate.step(); game.s.hour = climate.sky.clock; tread(game, STEP); if (lit() && !calm) footfall(ox, oy); }
   if (res !== 'moved') { path = []; after = null; if (res === 'turned' && game.ahead) { held = -1; reach(); } else if (res === 'stopped' && game.horizon) { held = -1; sail(); } }
 }

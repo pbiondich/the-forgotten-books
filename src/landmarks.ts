@@ -4,7 +4,7 @@
 import * as T from 'three';
 import { clamp, hash } from './redraw.ts';
 import { LANDS, TOWNS, type ENTRANCES } from './world.ts';
-import { Mason, brick, loop, step, swatch, tiles, type Ink, type Stuff } from './mason.ts';
+import { Mason, brick, loop, snowy, step, swatch, tiles, type Ink, type Stuff } from './mason.ts';
 import type { Drift } from './weather3d.ts';
 
 export const PLAIN = 0.42; // height of the plain above the sea
@@ -19,7 +19,6 @@ export const DRESS: Dress[] = [
     inks: { stone: ['4a4660', '5d5874', '746e8a', '8d86a0', 'a49cb2'], plaster: ['8a8496', 'a49daf', 'beb7c6', 'd6d0da'], roof: ['1c3e48', '295662', '3b727c', '579298'], lead: ['362a50', '4a3a66', '624f80', '80699c'], wood: ['231a24', '35272f', '4a383c', '62504e'], glass: [0x2b2634, 0xffb45a], cloth: 0x7a4ac8 } },
 ];
 const strata = (r: string[], k: number, sx: number, sy: number): Ink => (x, y) => step(r, clamp(0.5 + (loop(x, y, 96, sx, sy, k) - 0.5) * 1.15 + (loop(x, y, 96, 5, 3, k + 1) - 0.5) * 0.7), x, y);
-export const soils = (land: number) => ({ rock: swatch(96, strata(DRESS[land].rock, 220, 9, 17)), clay: swatch(96, strata(DRESS[land].clay, 224, 7, 22)) });
 /** The big places need more room than their squares on the map, so nothing grows close behind them. */
 export const crowded = (i: number, j: number, gates: Gate[]) => gates.some((e) => (e.id === 28 || !TOWNS[e.id]) && i >= e.x - 1 && i <= e.x + e.w && j >= e.y - 2 && j <= e.y + e.h);
 
@@ -61,7 +60,7 @@ function shaped(b: Mason, inks: Inks, rough: boolean, group: T.Group, lit: T.Mes
   const ink = (m: Stuff): T.Texture | null => m === 'stone' ? swatch(rough ? 96 : 48, rough ? strata(inks.stone, 226, 9, 15) : brick(inks.stone, 8, 4, 230)) : m === 'plaster' ? swatch(48, (x, y) => step(inks.plaster, clamp(0.55 + (loop(x, y, 48, 9, 7, 231) - 0.5) * 0.9 - (x % 24 < 2 || y % 24 < 2 ? 0.5 : 0)), x, y)) : m === 'roof' ? swatch(48, tiles(inks.roof, 232)) : m === 'lead' ? swatch(48, tiles(inks.lead, 233)) : m === 'wood' && !rough ? swatch(48, (x, y) => step(inks.wood, clamp(0.5 - (x % 6 === 0 ? 0.4 : 0) + (loop(x, y, 48, 3, 19, 234) - 0.5) * 0.7), x, y)) : null;
   for (const [m, o] of b.parts) {
     for (let i = 1; i < o.p.length; i += 3) o.p[i] = PLAIN + (o.p[i] - PLAIN) * 0.84; const g = new T.BufferGeometry(); g.setAttribute('position', new T.Float32BufferAttribute(o.p, 3)); g.setAttribute('normal', new T.Float32BufferAttribute(o.n, 3)); g.setAttribute('uv', new T.Float32BufferAttribute(o.u, 2));
-    const map = ink(m), mat = new T.MeshLambertMaterial(map ? { map } : m === 'glass' ? { color: inks.glass[0], emissive: inks.glass[1] } : { color: m === 'wood' ? 0x040306 : inks.cloth }); if (m === 'glass') lit.push(mat); const mesh = new T.Mesh(g, mat); mesh.castShadow = m !== 'glass'; mesh.receiveShadow = true; group.add(mesh);
+    const map = ink(m), mat = new T.MeshLambertMaterial(map ? { map } : m === 'glass' ? { color: inks.glass[0], emissive: inks.glass[1] } : { color: m === 'wood' ? 0x040306 : inks.cloth }); if (m === 'glass') lit.push(mat); else snowy(mat); const mesh = new T.Mesh(g, mat); mesh.castShadow = m !== 'glass'; mesh.receiveShadow = true; group.add(mesh);
   }
 }
 /** Everything built on one land. `lit` are the windows, which glow after dark; `fires` burn by day as well. */

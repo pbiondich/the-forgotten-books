@@ -27,8 +27,12 @@ void main() {
   for (int i = 1; i < 18; i++) { float a = float(i) * 2.39996, r = sqrt(float(i) / 17.); vec2 q = uv0 + vec2(cos(a), sin(a)) * r * blur / size; float zq = zAt(q), k = zq < z - .6 ? coc(zq) : c; k = smoothstep(r - .25, r + .05, k * 1.05); sum += min(texture2D(pic, q).rgb, vec3(3.)) * k; n += k; }
   vec3 col = sum / n; if (z < far * .9) col *= mix(hollow(uv0, z), 1., c * .7);
   ${SKY_BODY}
-  col = mix(col, haze, vault > .5 ? clamp((z - focus * 1.5) / (focus * 4.2), 0., .85) : clamp((z - focus * 1.25) / (focus * 1.9), 0., .75));
+  col = mix(col, haze, vault > .5 ? clamp((z - focus * 1.6) / (focus * 5.5), 0., .66) : clamp((z - focus * 1.25) / (focus * 1.9), 0., .75));
   if (vault > .5 && z > far * .97) col = heaven(uv0);
+  if (vault > .5) { // grass and leaves close to the glass, dark and out of focus, stand in the two near corners
+    vec2 p = vec2((uv0.x - .5) * size.x / size.y, uv0.y); float side = abs(p.x) / (.5 * size.x / size.y), tall = smoothstep(.45, 1.02, side) * .36, shut = 0.; if (tall > .01) { p.x += sin(time * .8 + p.x * 3.) * .012 * p.y;
+    for (int i = 0; i < 2; i++) { float I = float(i), lean_ = sign(p.x) * -.35 * (I - .4), u = (p.x + p.y * lean_) * (15. + I * 9.) + I * 7.3 + omen, id = floor(u), f = abs(fract(u) - .5) * 2., high = tall * (.35 + .75 * hash2(vec2(id, I + 3.))); shut = max(shut, smoothstep(high, high - .1, p.y + f * f * .07) * smoothstep(1.05, .35, f + p.y / max(high, .01) * .5)); }
+    shut = max(shut, smoothstep(tall * .75, -tall * .15, p.y) * .85); col = mix(col, vec3(.012, .03, .012) + haze * vec3(.035, .06, .04), shut * .9); } }
   if (rain > .02) for (int i = 0; i < 2; i++) { float s = 1. + float(i) * .6; vec2 p = uv0 * size / size.y * 26. * s; p.x += p.y * .16; vec2 cell = vec2(floor(p.x * 2.2), 0.); float h = hash2(cell + float(i) * 17.), y = p.y * .16 + time * (2.1 + h) + h * 40.; if (hash2(vec2(cell.x, floor(y))) > .72 && fract(y) < .32 && fract(p.x * 2.2) < .16) col += (haze * .5 + .05) * rain * .5 * air; }
   col += (bright(uv0, 2., 5.) * .3 + bright(uv0, 4., 20.) * .42 + bright(uv0, 6., 72.) * .4) * (.34 + night * .75) * (vault > .5 && z > far * .97 ? .3 + night * .6 : 1.); // light spills over from what is bright
   vec2 v = uv0 - .5; col *= 1. - dot(v, v) * .62; float l = dot(col, vec3(.3, .6, .1)); col = mix(vec3(l), col, 1.02); col = mix(col, wash.rgb * (l * 1.5 + .04), wash.a) + burst;

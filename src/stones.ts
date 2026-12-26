@@ -50,16 +50,17 @@ export function stuff(ink: Ink): T.MeshStandardMaterial {
     p.vertexShader = p.vertexShader.replace('#include <common>', '#include <common>\nattribute vec3 make; varying vec3 vMake, vOn, vUp; varying mat3 vTurn;').replace('#include <begin_vertex>', '#include <begin_vertex>\nvTurn = mat3(modelViewMatrix); vMake = make; vOn = position; vUp = normal;');
     p.fragmentShader = p.fragmentShader.replace('#include <common>', `#include <common>\nvarying vec3 vMake, vOn, vUp; varying mat3 vTurn; uniform vec3 s0, s1, s2, f0, f1, f2, moss, bloom; uniform float wet; ${NOISE}
       vec3 three(vec3 a, vec3 b, vec3 c, float t) { return t < .5 ? mix(a, b, t * 2.) : mix(b, c, t * 2. - 1.); }
-      float grain(vec2 q, float k) { return noise2(q * .11 + k) * .5 + noise2(q * .31 + k * 3.) * .3 + hash2(q + k) * .2; }`)
+      float grain(vec2 q, float k) { return noise2(q * .06 + k) * .42 + noise2(q * .17 + k * 3.) * .26 + noise2(q * .5 + k * 5.) * .2 + hash2(q + k) * .12; }`)
       .replace('#include <color_fragment>', `
       vec3 un = normalize(vUp), an = abs(un); vec2 onp = an.y > .55 ? vOn.xz : an.x > an.z ? vOn.zy : vOn.xy; vec2 dot_ = floor(onp * 56.); float kind = floor(vMake.y + .5), seed = vMake.z; vec2 flow = kind > 4.5 && kind < 5.5 ? vec2(2.6, .22) : vec2(1.);
-      float g0 = grain(dot_ * flow, seed), gx = grain((dot_ + vec2(1., 0.)) * flow, seed), gy = grain((dot_ + vec2(0., 1.)) * flow, seed), t = clamp((g0 - .5) * 1.25 + .42 + (hash2(vec2(seed, 7.)) - .5) * .3, 0., 1.), rough = .86, metal = 0.; t = floor(t * 6. + hash2(dot_ + 5.) * .55) / 6.;
+      float g0 = grain(dot_ * flow, seed), gx = grain((dot_ + vec2(1., 0.)) * flow, seed), gy = grain((dot_ + vec2(0., 1.)) * flow, seed), own = hash2(vec2(seed, 7.)), t = clamp((g0 - .5) * (kind < 2.5 ? .72 : 1.25) + .42 + (own - .5) * (kind < 2.5 ? .42 : .3), 0., 1.), rough = .86, metal = 0.; t = floor(t * 9. + hash2(dot_ + 5.) * .5) / 9.;
       vec3 col; float grown = 0.;
       if (kind < 2.5 || kind > 6.5) {
         bool under = kind > .5 && kind < 1.5; col = under ? three(f0, f1, f2, t) : three(s0, s1, s2, t * (kind > 1.5 ? .8 : 1.)); if (kind > 6.5) col = (s0 * .5 + f0 * .3) * (.5 + g0 * .5);
+        { float pit = noise2(dot_ * .42 + seed * 3.); if (pit > .83) col *= .72; else if (noise2((dot_ + vec2(0., 1.)) * .42 + seed * 3.) > .83) col *= 1.16; col *= mix(vec3(1.), own > .5 ? vec3(1.06, 1., .93) : vec3(.95, 1., 1.05), .8); } // chips, each with a lit lip, and stone from more than one bed
         float crack = abs(noise2(dot_ * .085 + seed * 7.) - .5); if (crack < .013 && hash2(vec2(seed, 3.)) > .62) col *= .42;
-        float damp = noise2(vOn.xz * .9 + vOn.y * .35 + 4.), low = 1. - smoothstep(.05, .75, vOn.y); grown = smoothstep(.62, .84, damp * .6 + noise2(dot_ * .16) * .36 + low * .2 + max(un.y, 0.) * .1 + (kind > 6.5 ? .1 : 0.)); if (hash2(dot_ + 9.) < grown * .92) col = mix(col, moss * (.3 + g0 * 1.), .78); else grown = 0.;
-        float lich = noise2(vOn.xy * 2.1 + vOn.zz * 1.7 + 30.); if (grown < .5 && !under && hash2(dot_ + 11.) < smoothstep(.7, .86, noise2(dot_ * .17 + 40.) * .6 + lich * .42)) col = mix(col, bloom * (.35 + g0 * .5), .6);
+        float damp = noise2(vOn.xz * .9 + vOn.y * .35 + 4.), low = 1. - smoothstep(.05, .75, vOn.y); grown = smoothstep(.6, .8, damp * .5 + noise2(dot_ * .16) * .3 + low * .3 + max(un.y, 0.) * .1 + (kind > 6.5 ? .1 : 0.)); grown = step(.3 + hash2(dot_ + 9.) * .4, grown); col = mix(col, moss * (.35 + g0 * .95) * (.8 + .4 * hash2(dot_ + 2.)), .72 * grown);
+        float lich = noise2(vOn.xy * 2.1 + vOn.zz * 1.7 + 30.); if (grown < .5 && !under && hash2(dot_ + 11.) < smoothstep(.76, .9, noise2(dot_ * .17 + 40.) * .6 + lich * .42)) col = mix(col, bloom * (.35 + g0 * .5), .32);
         float pool = under ? smoothstep(.56, .66, noise2(vOn.xz * .85 + 9.)) * wet : wet * .35 * smoothstep(.6, .8, damp); rough = mix(.88, .22, pool * (1. - grown * .8)); col *= 1. - pool * .35;
       } else if (kind < 3.5) { col = mix(vec3(.13, .075, .03), vec3(.42, .25, .09), t); float ver = smoothstep(.42, .62, noise2(dot_ * .07 + seed) * .7 + g0 * .4); col = mix(col, s1 * (.7 + g0 * .7) + vec3(0., .035, .03), ver * .8); metal = .55 * (1. - ver); rough = .48 + ver * .3; }
       else if (kind < 4.5) { col = mix(vec3(.2, .06, .02), vec3(.85, .36, .1), t); metal = .6; rough = .4; }

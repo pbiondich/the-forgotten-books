@@ -1,0 +1,8 @@
+// Prints tools/desk/prints.html, the one sheet of posters, badges, keys and labels in the room of the disk scene, and where each thing is on it.
+//   node tools/desk/prints.mjs <folder with fonts/ and the box's letters.png> <folder to write desk-print.png and prints.json to>
+import { createServer } from 'node:http'; import { readFile, writeFile } from 'node:fs/promises'; import { join, extname } from 'node:path'; import { createRequire } from 'node:module';
+const { chromium } = createRequire(import.meta.url)('playwright'), root = new URL('../..', import.meta.url).pathname, [from, to] = process.argv.slice(2);
+const TYPES = { '.html': 'text/html', '.webp': 'image/webp', '.png': 'image/png', '.woff2': 'font/woff2' };
+const server = createServer(async (q, r) => { const p = decodeURIComponent(q.url); for (const f of p === '/' ? [join(root, 'tools/desk/prints.html')] : p.startsWith('/web/') ? [join(root, p)] : [join(from, p), join(from, '../box', p)]) try { const b = await readFile(f); r.writeHead(200, { 'content-type': TYPES[extname(f)] ?? 'text/plain' }); return r.end(b); } catch {} r.writeHead(404); r.end(); }); await new Promise((y) => server.listen(0, y));
+const browser = await chromium.launch(), page = await browser.newPage({ viewport: { width: 2048, height: 2048 } }); page.on('pageerror', (e) => console.log(e.message)); await page.goto(`http://localhost:${server.address().port}/`); const rects = await page.evaluate(() => window.ready); await page.waitForTimeout(300);
+await page.screenshot({ path: join(to, 'desk-print.png') }); await writeFile(join(to, 'prints.json'), JSON.stringify(rects)); await browser.close(); server.close();

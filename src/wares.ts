@@ -56,7 +56,6 @@ const SPELL: ((p: Pic) => void)[] = [
   (p) => { for (const [r, c] of [[14, '#7a35c8'], [10, '#b06bff'], [6, '#e3c4ff']] as const) for (let a = -1; a <= 1; a += 0.03) { p.dot(6 + Math.cos(a) * r * 1.5, 16 + Math.sin(a) * r, c).dot(5 + Math.cos(a) * r * 1.5, 16 + Math.sin(a) * r, c); } p.poly([[2, 12], [6, 12], [10, 8], [10, 24], [6, 20], [2, 20]], (x) => (x < 6 ? '#ffdc7a' : '#b9822a')); },
   (p) => p.box(7, 2, 18, 3, GOLD[0]).box(7, 27, 18, 3, GOLD[1]).poly([[9, 5], [23, 5], [23, 9], [17, 16], [23, 23], [23, 27], [9, 27], [9, 23], [15, 16], [9, 9]], '#bfe6f2').poly([[11, 9], [21, 9], [16, 15]], '#ffc86a').poly([[10, 27], [22, 27], [16, 20]], '#ffc86a').box(16, 14, 1, 8, '#ffc86a').box(10, 6, 1, 3, '#ffffff'),
 ];
-const ROPE = (p: Pic) => { for (const [r, y] of [[9, 19], [7, 18], [9, 23]]) for (let a = 0; a < 6.3; a += 0.05) { const x = 14 + Math.cos(a) * r, Y = y + Math.sin(a) * r * 0.55; p.dot(x, Y, Math.floor(a * 5) % 2 ? '#d9b478' : '#a87c45').dot(x, Y + 1, '#8a6133'); } p.line([22, 18], [24, 8], '#d9b478').rod(0, 0, 0, STEEL); p.box(23, 4, 2, 6, STEEL[0]); for (const s of [-1, 1]) p.line([24, 9], [24 + s * 5, 7], STEEL[1]).line([24 + s * 5, 7], [24 + s * 6, 3], STEEL[0]); };
 const coin = (p: Pic, x: number, y: number) => p.poly([[x - 4, y], [x - 2, y - 2], [x + 3, y - 2], [x + 5, y], [x + 3, y + 2], [x - 2, y + 2]], '#ffdc7a').box(x - 3, y + 1, 7, 1, '#d79a2e').box(x - 3, y + 2, 7, 1, '#8f5c16');
 const SCENE = {
   coin: (p: Pic) => { p.disc(16, 16, 13, '#b9822a').disc(16, 15.500, 12, '#ffcf55').disc(16, 16, 9, '#e0a638'); p.poly([[16, 8], [18, 14], [24, 14], [19, 18], [21, 24], [16, 20], [11, 24], [13, 18], [8, 14], [14, 14]], '#fff0b4'); },
@@ -68,10 +67,10 @@ const SCENE = {
   tavern: (p: Pic) => { for (let a = -1.500; a < 1.6; a += 0.05) p.dot(22 + Math.cos(a) * 6, 18 + Math.sin(a) * 6, WOOD[0]).dot(22 + Math.cos(a) * 5, 18 + Math.sin(a) * 5, WOOD[1]); p.box(6, 9, 17, 20, WOOD[1]).box(7, 9, 5, 20, WOOD[0]).box(12, 9, 1, 20, '#523019').box(17, 9, 1, 20, '#523019').box(6, 13, 17, 2, IRON[0]).box(6, 24, 17, 2, IRON[0]); for (const [x, y, r] of [[8, 8, 3.500], [13, 6, 4], [19, 7, 3.500], [22, 9, 2.500], [7, 11, 2]]) p.disc(x, y, r, '#fff6e2'); },
 };
 export type Scene = keyof typeof SCENE;
-export type Kind = 'spell' | 'weapon' | 'armor' | 'rope';
+export type Kind = 'spell' | 'weapon' | 'armor';
 const made = new Map<string, HTMLCanvasElement>();
 export function keep(key: string, draw: (p: Pic) => void) { let c = made.get(key); if (!c) { const p = new Pic(); draw(p); made.set(key, (c = p.done())); } const o = document.createElement('canvas'); o.width = o.height = N; o.getContext('2d')!.drawImage(c, 0, 0); return o; }
-export const ware = (k: Kind, i: number) => keep(k + i, (p) => (k === 'spell' ? SPELL[i]?.(p) : k === 'weapon' ? ARM[i]?.(p) : k === 'armor' ? p.poly(COAT, MAIL[i] ?? MAIL[0]) : ROPE(p)));
+export const ware = (k: Kind, i: number) => keep(k + i, (p) => (k === 'spell' ? SPELL[i]?.(p) : k === 'weapon' ? ARM[i]?.(p) : p.poly(COAT, MAIL[i] ?? MAIL[0])));
 export const scene = (k: Scene) => keep(k, SCENE[k]);
 /** A heap of coins that grows with the sum. */
 export function heap(sum: number) {

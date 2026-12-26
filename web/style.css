@@ -224,13 +224,14 @@ button { font: inherit; color: inherit; }
 #card i { display: block; width: min(320px, 56%); height: 2px; margin: 12px auto 9px; background: linear-gradient(90deg, #f2c14e00, var(--gilt), #f2c14e00); }
 /* a thing of the story, held up as you find it, and its picture in the satchel: src/relics.ts */
 #find { position: absolute; left: 0; right: 0; top: 7%; display: none; justify-items: center; text-align: center; pointer-events: none; padding: 0 16px; color: #fff6dc; text-shadow: 0 2px 0 #000, 0 0 16px #000, 0 0 30px #000; }
+@media (max-height: 560px) { #find > .relic { width: 96px; height: 96px; } }
 #find.on { display: grid; animation: card var(--long) ease both; }
 #find::before { content: ""; position: absolute; inset: 70px 6% -16px; background: radial-gradient(closest-side, #0b0919b3 30%, #0b091900); }
-#find > .relic, #find > i { grid-area: 1 / 1; place-self: center; } #find > .relic { position: relative; width: 128px; height: 128px; image-rendering: pixelated; filter: drop-shadow(0 0 16px rgb(var(--shine) / .75)); animation: lift .8s cubic-bezier(.2, 1.5, .4, 1) both; }
+#find > .relic, #find > i { grid-area: 1 / 1; place-self: center; } #find > .relic { position: relative; width: 192px; height: 192px; image-rendering: pixelated; filter: drop-shadow(0 0 16px rgb(var(--shine) / .75)); animation: lift .8s cubic-bezier(.2, 1.5, .4, 1) both; }
 #find > i { width: 330px; height: 330px; margin: -90px; border-radius: 50%; background: repeating-conic-gradient(rgb(var(--shine) / .5) 0 8deg, transparent 8deg 30deg), radial-gradient(rgb(var(--shine) / .5), transparent 60%); mask: radial-gradient(#000 8%, transparent 66%); animation: turn 24s linear infinite; }
 #find b { position: relative; font: 400 clamp(32px, 5vw, 58px)/1.05 var(--title); margin-top: 6px; } #find small { position: relative; font: 500 clamp(16px, 1.6vw, 20px)/1.3 var(--body); text-wrap: balance; } #find.calm, #find.calm > * { animation: none; }
 @keyframes lift { from { opacity: 0; transform: translateY(70px) scale(.4); } } @keyframes turn { to { transform: rotate(1turn); } }
-.wares .thing { grid-template-columns: 40px 1fr auto; } .thing .relic { width: 32px; height: 32px; image-rendering: pixelated; justify-self: center; }
+.wares .thing { grid-template-columns: 48px 1fr auto; } .thing .relic { width: 48px; height: 48px; justify-self: center; } .pic .relic { image-rendering: auto; }
 @keyframes card { 0% { opacity: 0; transform: translateY(8px); } 14%, 72% { opacity: 1; transform: none; } 100% { opacity: 0; } }
 .pill.home { display: inline-flex; }
 /* A phone on its side: foes side by side and Run beside Keep attacking, so nothing in a fight needs scrolling to. */

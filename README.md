@@ -66,4 +66,4 @@ Normal difficulty uses the numbers of 1988. Casual is quicker and kinder. The fu
 
 ---
 
-Working on the code? Start with [AGENTS.md](AGENTS.md), then [how the game works](docs/how-it-works.md). What was recovered from the original is in [the original's rules](docs/original-rules.md) and [its endgame](docs/original-endgame.md).
+Working on the code? Start with [AGENTS.md](AGENTS.md), then [how the game works](docs/how-it-works.md). The full-size art and sounds are in [sources](sources/README.md). What was recovered from the original is in [the original's rules](docs/original-rules.md) and [its endgame](docs/original-endgame.md).

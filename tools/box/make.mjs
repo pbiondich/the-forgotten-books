@@ -1,5 +1,5 @@
 // Prints the faces of the title's box: web/art/box-*.webp. Needs Playwright with Chromium, like test/page.mjs.
-// Paul's copies are in /mnt/project-files/art-guide/box/.
+// Paul's copies are in sources/art/box/.
 //   node tools/box/make.mjs <folder with letters.png (tools/box/lettering.py), logo.png (Paul's plain logo, cropped), back-land.png, back-fight.png, back-cards.png and back-pit.png, and fonts/ with Barlow Condensed, Cinzel and Libre Baskerville>
 import { createServer } from 'node:http'; import { readFile, writeFile } from 'node:fs/promises'; import { extname, join } from 'node:path'; import { createRequire } from 'node:module';
 const { chromium } = createRequire(import.meta.url)('playwright'), root = new URL('../..', import.meta.url).pathname, from = process.argv[2];

@@ -1,6 +1,6 @@
 """Take the hero's armor sheets into the game: the hero of sheet 01 in other clothes, in the same 12 places.
 
-  python3 tools/outfits.py /mnt/project-files/art-guide/returns/ [folder for the next starting picture]
+  python3 tools/outfits.py sources/art/returns/ [folder for the next starting picture]
 
 Reads 40-hero-leather, 41-hero-mail, 42-hero-plate and 43-hero-winged (whichever are there) and writes web/art/outfits48.png and
 outfits96.png, one row for each look in that order, its pictures in the order of sheet 01. The thirteenth is the hero beaten to his

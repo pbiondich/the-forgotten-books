@@ -5,7 +5,7 @@ Writes src/sound/takes.mp3 and src/sound/takes.json. A layer is 'FOLDER/file' wi
 seconds, p pitch, lp/hp filters in Hz, len seconds kept, skip seconds dropped first."""
 import sys, os, json, glob, shutil, subprocess, tempfile, numpy as np
 HERE = os.path.dirname(os.path.dirname(os.path.abspath(__file__))); SR = 44100
-SRC = sys.argv[1] if len(sys.argv) > 1 else '/mnt/project-files/sound-recordings'
+SRC = sys.argv[1] if len(sys.argv) > 1 else os.path.join(os.path.dirname(os.path.abspath(__file__)), '../sources/sounds')
 L = lambda f, **k: (f, k)
 one = lambda fs, **k: [[L(f, **k)] for f in fs]
 n = lambda f, *r: [f'{f}{i}' for i in r]

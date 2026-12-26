@@ -4,6 +4,8 @@
 @font-face { font-family: Pirata; src: url(/web/fonts/pirata-one-latin-400-normal.woff2); }
 @font-face { font-family: Ale; font-weight: 500; src: url(/web/fonts/alegreya-sans-latin-500-normal.woff2); }
 @font-face { font-family: Ale; font-weight: 700; src: url(/web/fonts/alegreya-sans-latin-700-normal.woff2); }
+@font-face { font-family: Barlow; font-weight: 500; src: url(/fonts/barlow-condensed-latin-500-normal.woff2); } @font-face { font-family: Barlow; font-weight: 600; src: url(/fonts/barlow-condensed-latin-600-normal.woff2); } @font-face { font-family: Barlow; font-weight: 700; src: url(/fonts/barlow-condensed-latin-700-normal.woff2); } @font-face { font-family: Barlow; font-weight: 600; font-style: italic; src: url(/fonts/barlow-condensed-latin-600-italic.woff2); }
+@font-face { font-family: Cinzel; font-weight: 900; src: url(/fonts/cinzel-latin-900-normal.woff2); } @font-face { font-family: Baskerville; src: url(/fonts/libre-baskerville-latin-400-normal.woff2); }
 * { box-sizing: border-box; margin: 0; } body { background: #555; font: 500 28px/1.3 Ale; color: #f3ead4; }
 .face { position: relative; overflow: hidden; margin-bottom: 20px; background: linear-gradient(#241c55, #15102f); }
 #front, #back { width: 1024px; height: 1536px; } #side { width: 1536px; height: 200px; } #top { width: 1024px; height: 200px; }
@@ -12,9 +14,13 @@
 .maker { height: 90px; width: 250px; } #back .maker { height: 112px; width: 311px; } #side .maker { height: 132px; width: 367px; }
 .strip p { text-align: right; font-size: 25px; line-height: 1.2; } .strip b { display: block; font-size: 30px; color: #f2c14e; }
 .price { position: absolute; right: 30px; bottom: 140px; width: 232px; height: 158px; transform: rotate(-11deg); }
-#back { padding: 40px 50px; } #back .name { display: block; width: 430px; margin: 0 auto 22px; } #back .blurb { font: 500 49px/1.12 Ale; } #back .blurb p + p { margin-top: 20px; }
-#back .cols { position: absolute; left: 50px; right: 50px; bottom: 164px; display: grid; grid-template-columns: 1fr 1fr; gap: 24px; } #back .shot { height: 236px; border: 5px solid #f3ead4; }
-#back .foot { position: absolute; left: 50px; right: 50px; bottom: 36px; display: flex; justify-content: space-between; align-items: center; } #back .bars { width: 176px; height: 104px; background: #f6f1e4; padding: 10px 12px; }
+#back { background: #e8dcc0; color: #1d1733; display: flex; flex-direction: column; font-family: Barlow; } #back .head { background: #1d1733; border-bottom: 5px solid #b98a2c; padding: 20px 0 16px; text-align: center; } #back .name { height: 128px; vertical-align: top; }
+#back .page { flex: 1; padding: 18px 44px 16px; display: flex; flex-direction: column; justify-content: space-between; } #back h1 { font: 900 43px/1.1 Cinzel; letter-spacing: -.01em; white-space: nowrap; text-align: center; }
+#back .blurb { font: 400 25.900px/1.44 Baskerville; } #back .blurb p + p { margin-top: 12px; }
+#back .shots { display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px; } #back figure img { display: block; width: 100%; aspect-ratio: 1; object-fit: cover; border: 3px solid #1d1733; } #back figcaption { font: italic 600 27px/1.12 Barlow; margin-top: 7px; }
+#back .facts { display: grid; grid-template-columns: 1fr 400px; gap: 26px; } #back ul { padding-left: 26px; font: 600 29px/1.16 Barlow; display: flex; flex-direction: column; justify-content: space-between; } #back .glance { border: 3px solid #1d1733; font-size: 27px; line-height: 1.1; padding-bottom: 10px; } #back h2 { font: 700 23px/1.1 Barlow; letter-spacing: .12em; text-transform: uppercase; } #back .glance h2 { background: #1d1733; color: #f1e7cc; padding: 7px 14px; margin-bottom: 8px; } #back .glance p { display: flex; justify-content: space-between; padding: 3px 14px; font-weight: 600; } #back .glance b { text-transform: uppercase; letter-spacing: .04em; }
+#back .needs { border: 3px solid #1d1733; padding: 9px 14px 11px; font: 500 28px/1.18 Barlow; display: grid; grid-template-columns: 170px 1fr; gap: 14px; }
+#back .foot { background: #1d1733; color: #f1e7cc; border-top: 5px solid #b98a2c; padding: 14px 44px 20px; display: grid; grid-template-columns: 300px 1fr 220px; gap: 24px; align-items: center; font: 500 25px/1.2 Barlow; } #back .bars { background: #fbf7ec; color: #111; padding: 9px 12px 3px; text-align: center; font: 600 21px/1.15 Barlow; letter-spacing: .1em; } #back .bars svg { display: block; }
 #side { display: flex; align-items: center; justify-content: space-between; padding: 0 60px; border: 0; } #side .name { height: 158px; } #side .sys { font: 700 30px/1.15 Ale; color: #f2c14e; text-align: right; }
 #top { display: grid; place-items: center; } #top .name { height: 164px; }
 #disk { width: 640px; height: 640px; background: radial-gradient(circle at 50% 50%, #0000 0 74px, #3b3a40 75px 84px, #17161a 85px); border-radius: 12px; -webkit-mask: radial-gradient(circle at 50% 50%, #0000 73px, #000 74px), radial-gradient(circle at 626px 150px, #0000 0, #000 0); -webkit-mask-composite: source-in; }
@@ -33,12 +39,17 @@
       <path d="M136 114L131 72Q133 66 140 66L184 66Z" fill="#3a1503" opacity=".6" filter="url(#soft)"/></g>
     <path d="M140 112Q134 92 137 79Q138 73 145 73Q162 74 180 70Q166 90 140 112Z" fill="url(#under)"/><path d="M180 70Q166 90 140 112" fill="none" stroke="#fff3dc" stroke-width="1.4" opacity=".7"/></svg>
   <div class="strip"><svg class="maker" viewBox="0 -58 722 260"><use href="#lockup"/></svg><p><b>For your web browser</b>5¼″ disk. Colour monitor. One player.</p></div></div>
-<div class="face" id="back"><img class="name" src="/letters.png">
-  <!-- Paul's own words, 25 December 2026: do not reword. As large as they will go, because the box is small on a phone. -->
-  <div class="blurb"><p>You already defeated the evil sorcerer Mantor once, but his indestructible Book of Evil Magic refuses to stay gone. Sent back in time to the distant planet Landor with no title, no allies and barely a coin to your name, you have one impossible mission: stop six twisted sorcerers from ever creating the book in the first place.</p>
-  <p>Raid royal castles, brave monster-filled tombs and dungeons, gamble your hard-earned gold at shady tables, and race across two worlds before Mantor burns Landor to the ground. A lovingly rebuilt edition of the 1988 classic Questron II, packed with classic RPG adventure, modern comforts and just enough danger to remind you to save often.</p></div>
-  <div class="cols"><div class="shot" style="background: url(/fight.png) 8% 32% / 175%"></div><div class="shot" style="background: url(/fortress.png) 45% 12% / 190%"></div></div>
-  <div class="foot"><svg class="maker" viewBox="0 -58 722 260"><use href="#lockup"/></svg><div class="bars"><svg viewBox="0 0 152 84" width="152" height="84" id="code"></svg></div></div></div>
+<div class="face" id="back">
+  <!-- Paul's design, 26 December 2026 (a canvas, "Book of Landor box back"), with larger type for phones. The two paragraphs are Paul's own words: do not reword. -->
+  <div class="head"><img class="name" src="/letters.png"></div>
+  <div class="page"><h1>One hero. Two worlds. Six sorcerers.</h1>
+    <div class="blurb"><p>You already defeated the evil sorcerer Mantor once, but his indestructible Book of Evil Magic refuses to disappear. Sent back in time to the distant planet Landor with no title, no allies and barely a coin to your name, you have one impossible mission: stop six twisted sorcerers from creating the book in the first place.</p>
+    <p>Raid royal castles, brave monster-filled tombs and dungeons, gamble your hard-earned gold at shady tables, and race across two worlds before Mantor burns Landor to the ground. A lovingly rebuilt edition of the 1988 classic Questron II, packed with classic RPG adventure, modern comforts and just enough danger to remind you to save often.</p></div>
+    <div class="shots"><figure><img src="/back-land.png"><figcaption>Landor, seen from above.</figcaption></figure><figure><img src="/back-fight.png"><figcaption>Three Trolls block the road outside Folman.</figcaption></figure><figure><img src="/back-cards.png"><figcaption>Blackjack at the Friendly Card in Ontaga.</figcaption></figure><figure><img src="/back-pit.png"><figcaption>A Hell Hulk waits in the Nameless Dungeon.</figcaption></figure></div>
+    <div class="facts"><ul><li>Three casino games: Blackjack, High-Low and Wizard’s Squares</li><li>24 keys and treasures to find</li><li>Two difficulty levels for players of all skills</li><li>Keyboard, mouse, touch screen or controller</li></ul>
+      <div class="glance"><h2>At a glance</h2><p><b>Level</b>Intermediate</p><p><b>Playing time</b>Until sunrise</p><p><b>Players</b>One</p><p><b>Type</b>Fantasy role-playing</p></div></div>
+    <div class="needs"><h2>System requirements</h2><p>A web browser. Colour monitor recommended. Saves as you play. <b>Screens shown: your web browser. Commodore 64 version may vary.</b></p></div></div>
+  <div class="foot"><svg class="maker" viewBox="0 -58 722 260"><use href="#lockup"/></svg><p>© 2026 Healthy Appreciation.<br>Product no. HA-1988.<br>Based on Questron II (1988).</p><div class="bars"><svg viewBox="0 0 152 84" width="196" height="74" preserveAspectRatio="none" id="code"></svg><span>0 01988 00200 5</span></div></div></div>
 <div class="face" id="side"><img class="name" src="/letters.png"><div class="sys">For your<br>web browser</div><svg class="maker" viewBox="0 -58 722 260"><use href="#lockup"/></svg></div>
 <div class="face" id="top"><img class="name" src="/letters.png"></div>
 <div class="face" id="disk"><div class="slot"></div><div class="index"></div><div class="notch"></div><svg class="maker" viewBox="0 -58 722 260"><use href="#lockup"/></svg><div class="label"><img src="/logo.png"><p>LOAD<br>"LANDOR",8,1</p><canvas class="hero" width="96" height="96"></canvas></div></div>
@@ -46,8 +57,8 @@
 let r = 7; const rnd = () => (r = (r * 16807) % 2147483647) / 2147483647; let x = 0, s = ''; while (x < 150) { const w = 1.6 + Math.floor(rnd() * 3) * 1.6; s += `<rect x="${x}" width="${w}" height="${x < 6 || x > 142 ? 84 : 74}"/>`; x += w + 1.6 + Math.floor(rnd() * 3) * 1.6; } document.getElementById('code').innerHTML = s;
 const hero = new Image(); hero.onload = () => { document.querySelector('.hero').getContext('2d').drawImage(hero, 3 * 96, 0, 96, 96, 0, 0, 96, 96); }; hero.src = '/web/art/new96.png';
 /** Thirty years on a shelf: ink still deep (Paul found faded ink dusty), white edges, scuffed corners and fine scratches. */
-window.wear = (img, w, h, seed, much = 1) => {
-  const c = document.createElement('canvas'); c.width = w; c.height = h; const g = c.getContext('2d'); g.drawImage(img, 0, 0, w, h); r = seed; rnd(); rnd();
+window.wear = (img, w, h, seed, much = 1, fine = 1) => {
+  const c = document.createElement('canvas'); c.width = w * fine; c.height = h * fine; const g = c.getContext('2d'); g.scale(fine, fine); g.drawImage(img, 0, 0, w, h); r = seed; rnd(); rnd();
   if (much) { g.globalCompositeOperation = 'multiply'; g.fillStyle = '#fff1d8'; g.fillRect(0, 0, w, h); g.globalCompositeOperation = 'source-over';
     const card = (a) => `rgba(${224 + rnd() * 20 | 0},${210 + rnd() * 18 | 0},${182 + rnd() * 20 | 0},${a})`;
     for (const [len, at] of [[w, (i, d) => [i, d]], [w, (i, d) => [i, h - 1 - d]], [h, (i, d) => [d, i]], [h, (i, d) => [w - 1 - d, i]]]) { let deep = 2; for (let i = 0; i < len; i++) { const near = Math.min(i, len - i); deep += (rnd() - 0.5) * 1.5; deep = Math.max(0.4, Math.min(near < 60 ? 9 : 5, deep + (near < 40 ? 0.15 : -0.03))); for (let d = 0; d < deep * 1.6; d++) if (rnd() < 1.05 - d / (deep * 1.6)) { const [X, Y] = at(i, d); g.fillStyle = card(0.8 * (1 - d / (deep * 2.2))); g.fillRect(X, Y, 1, 1); } } }

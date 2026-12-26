@@ -1110,8 +1110,8 @@ function opening() {
     if (was) { const near = (v.width * reach) / (before.width * reach3d()), tile = before.width / (reach * CLOSE.near); slide = { near, x: -(before.left + before.width / 2 - v.left - v.width / 2) / tile, z: -(before.top + before.height / 2 - v.top - v.height / 2) / tile / Math.sin(PITCH + CLOSE.pitch) }; }
     landfall = performance.now(); curtain = -1e9; newest = ''; draw(); view.focus({ preventScroll: true }); if (!prefs.taught) teach(coach, true);
   };
-  const play = (shown?: () => void) => { try { finale = new Prologue({ name: game.s.hero.name, calm, cue: (c) => TOLL[c](), done: over, record: [], pics: { hero: cutout('mesron', 9, art.hero, '', true) }, wake: () => { waking = true; curtain = -1e9; document.body.dataset.opening = 'true'; size(); }, ready: () => waking && !unbuilt && (!solid() || land3d!.ready > 0.98), spot: () => (waking ? heroAt() : null), shown }); draw(); } catch { finale = null; shown?.(); over(); } };
-  stop(); if (finale) return; const tall = innerWidth / innerHeight < 0.9, disk = crate.open((shown) => { finale = null; play(shown); }, `art/prologue-1-${tall ? 'tall' : 'wide'}.webp`, tall);
+  const play = (shown?: () => void, how?: 'seen' | 'skip' | 'all') => { try { finale = new Prologue({ name: game.s.hero.name, calm, cue: (c) => TOLL[c](), done: over, record: [], pics: { hero: cutout('mesron', 9, art.hero, '', true) }, wake: () => { waking = true; curtain = -1e9; document.body.dataset.opening = 'true'; size(); }, ready: () => waking && !unbuilt && (!solid() || land3d!.ready > 0.98), spot: () => (waking ? heroAt() : null), shown, how }); draw(); } catch { finale = null; shown?.(); over(); } };
+  stop(); if (finale) return; const tall = innerWidth / innerHeight < 0.9, disk = crate.open((shown, how) => { finale = null; play(shown, how); }, `art/prologue-1-${tall ? 'tall' : 'wide'}.webp`, tall);
   if (disk) { finale = { close: () => disk.skip() } as unknown as Finale; sound.music(null); sound.air({}); draw(); } else play();
 }
 /** A character's figure cut out on its own, tinted if there is no picture of them yet. */

@@ -9,7 +9,7 @@ import * as Q from './story.ts';
 import { after as delveTurn, cast as delveCast, danger, enterDungeon, inSight, mobsHere, type Deed, type Delve } from './dungeon.ts';
 import { terms, type Ease } from './ease.ts';
 import type { Mark } from './tale.ts';
-import { dreadKnown, journal, tell, type Guide, type Heard } from './rumours.ts';
+import { dreadKnown, journal, pointer, tell, type Guide, type Heard } from './rumours.ts';
 import { chestAsk } from './warn.ts';
 import { RULES, beastName, type Ahead, type Here, type PlaceRules } from './places.ts';
 
@@ -437,6 +437,7 @@ export class Game {
   private greet(p: Person) {
     if (p.cast && p.cast !== 'guard' && this.rules) this.say({ priest: 'The priest bows his head.', blindpriest: 'His eyes are white. He turns to the sound of you.', ghost: 'You can see the wall through him.', fortguard: 'The guard of the fortress watches you pass.', simon: 'He grins at you, and then at the wall.' }[p.cast as string] ?? 'They wait for you to speak.', 'dim');
     else if (p.kind === 'guard') this.say('The guard watches you pass.', 'dim');
+    else if (p.kind === 'folk' && pointer(this.s, p.id)) this.say(`“${pointer(this.s, p.id)}”`);
     else if (p.kind === 'folk') this.say(`“Good day to you, ${R.RANKS[this.s.hero.rank]}.”`, 'dim');
     else if (this.s.town!.id === CASTLE) this.say(p.y === 33 ? 'You see a stout man flashing a smile of gold-capped teeth.' : 'The keeper of the maps looks up from a chart.', 'dim');
     else { const sh = this.townDef!.shops.find((q) => q.kx === p.x && q.ky === p.y); if (sh) this.say(`“Welcome to ${sh.name}. Step up to the counter.”`, 'dim'); }

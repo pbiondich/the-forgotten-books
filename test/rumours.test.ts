@@ -51,3 +51,8 @@ test('a magic shop\'s prices are remembered once the hero has stood at its count
   for (let y = q.y1; y <= q.y2 && !g.s.wares; y++) for (let x = q.x1; x <= q.x2 && !g.s.wares; x++) for (const d of [0, 1, 2, 3]) { g.s.x = x; g.s.y = y; g.step(d); if (g.s.wares) break; }
   assert.equal(g.s.wares![7].length, 4); assert.ok(g.s.wares![7].every((n) => n > 0));
 });
+test('each of the townsfolk of Folman points a newcomer somewhere, and nobody does it elsewhere or for a Scout', () => {
+  const said = (town: number, rank: number) => { const g = new Game(lcg(5)); g.begin(); g.s.hero.rank = rank; g.enterPlace(town); return g.s.town!.people.filter((p) => p.kind === 'folk').map((p) => { g.s.x = p.x - 1; g.s.y = p.y; g.s.log.length = 0; g.step(1, 0); return g.s.log.at(-1)?.t ?? ''; }); };
+  const lines = said(4, 0); assert.equal(new Set(lines).size, 6); assert.ok(lines.every((l) => /^“.*”$/.test(l) && !/Good day/.test(l)), lines.join('\n')); assert.ok(lines.some((l) => /Bay View/.test(l)) && lines.some((l) => /inn is in Ontaga/.test(l)));
+  assert.ok(said(4, 2).every((l) => /Good day/.test(l))); assert.ok(!said(7, 0).some((l) => /Bay View|Ontaga/.test(l)));
+});

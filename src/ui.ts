@@ -1,5 +1,6 @@
 // The browser side: draws the world on a canvas and the panels in HTML.
 import * as R from './rules.ts';
+import { wayOut } from './wayout.ts';
 import { clearCard, placard } from './placard.ts';
 import { wonder } from './wonders.ts';
 import { acclaim, behold, relic, unhold } from './relics.ts';
@@ -589,20 +590,25 @@ function walkToShop(q: Shop) {
 }
 const dist = (p: [number, number][], q: Shop) => { const [x, y] = p[p.length - 1] ?? [game.s.x, game.s.y]; return 3 * Math.abs(Math.abs(x - q.kx) + Math.abs(y - q.ky) - 2); }; // two squares off is across the counter
 function walkOut() {
-  const m = game.townDef!.map, s = game.s; let best: [number, number][] | null = null, out = 0;
-  for (let i = 0; i < m.w; i++) for (const [x, y, d] of [[i, 0, 0], [m.w - 1, i, 1], [i, m.h - 1, 2], [0, i, 3]]) if (inside(m, x, y) && (game.townOpen(x, y) || (x === s.x && y === s.y))) {
-    const p = findPath(m.w, m.h, s.x, s.y, x, y, (a, b) => game.open(a, b)); if (p && (!best || p.length < best.length)) { best = p; out = d; }
-  }
+  const m = game.townDef!.map, s = game.s; let best: [number, number][] | null = null;
   const rule = game.rules; if (rule?.out) { // the way out may be a stair or the grass by the door, not the edge of the map
-    best = null; for (let y = 0; y < m.h; y++) for (let x = 0; x < m.w; x++) if (rule.out(game, x, y) && Math.abs(x - s.x) + Math.abs(y - s.y) < (best ? best.length + 1 : 999)) { const p = findPath(m.w, m.h, s.x, s.y, x, y, (a, b) => game.open(a, b), 40000); if (p?.length && (!best || p.length < best.length)) best = p; }
+    for (let y = 0; y < m.h; y++) for (let x = 0; x < m.w; x++) if (rule.out(game, x, y) && Math.abs(x - s.x) + Math.abs(y - s.y) < (best ? best.length + 1 : 999)) { const p = findPath(m.w, m.h, s.x, s.y, x, y, (a, b) => game.open(a, b), 40000); if (p?.length && (!best || p.length < best.length)) best = p; }
     if (best) { path = best; after = null; return; }
   }
-  if (!best) { act(() => game.say('No clear way out.', 'bad')); return; }
-  path = best; const d = out; after = () => go(d); if (!best.length) { after = null; go(d); }
+  patience = 5; stroll();
+}
+/** Head for the gate, and look again whenever someone steps in the way. If they shut you in, let a few turns pass, then take any gap in the trees. */
+let patience = 0, outside: (() => void) | null = null;
+function stroll() {
+  if (!game.s.town) return; const w = wayOut(game) ?? (patience > 0 && !game.s.town.hostile ? null : wayOut(game, true)); path = []; after = null;
+  if (!w && patience-- > 0 && !game.s.town.hostile) { stepAt = performance.now(); act(() => game.wait()); pending = stroll; return; }
+  if (!w) { act(() => game.say('No clear way out.', 'bad')); return; }
+  path = w.path; after = outside = () => go(w.dir); if (!path.length) { after = null; go(w.dir); }
 }
 /** Someone wandered into the way of a planned walk: find another route rather than bump into them. */
-const blocked = () => !!game.s.town && path.length > 1 && !!game.personAt(...path[0]);
+const blocked = () => !!game.s.town && path.length > (after && after === outside ? 0 : 1) && !!game.personAt(...path[0]);
 function detour() {
+  if (after && after === outside) { stroll(); return; }
   const m = game.townDef!.map, [x, y] = path[path.length - 1], p = findPath(m.w, m.h, game.s.x, game.s.y, x, y, (a, b) => game.open(a, b));
   path = p ?? []; if (!p) { after = null; act(() => game.say('Someone is in the way.', 'dim')); }
 }

@@ -36,7 +36,7 @@ Dungeons:
 
 Towns:
 
-24. **A killing is forgotten in jail.** Whoever kills a merchant and is not found out yet (V8 counts his steps), then robs the bank or the mint and is overwhelmed, sits in jail with the count still running. The jailer does not answer while it runs, and when it is up the alarm goes, and he does not answer because of that. No guard can reach into the cell, nothing can be struck through the bars, LEAVE is refused: in the original the game is over there and then, without saying so. Here the count stops with the jail. Besides the last fortune, which Paul has mended, it is the only rule of the towns that differs from the original; `test/town.test.ts` names both.
+24. **A killing is forgotten in jail.** Whoever kills a merchant and is not found out yet (V8 counts his steps), then robs the bank or the mint and is overwhelmed, sits in jail with the count still running. The jailer does not answer while it runs, and when it is up the alarm goes, and he does not answer because of that. No guard can reach into the cell, nothing can be struck through the bars, LEAVE is refused: in the original the game is over there and then, without saying so. Here the count stops with the jail. Besides what Paul has had mended (below), it is the only rule of the towns that differs from the original; `test/town.test.ts` names both. **Settled by Paul, 26 December 2026: it stays so.**
 25. **Remembered and in debt.** When the guards remember you, the original does not look whether the lender is waiting (154:25100 jumps over it) and leaves in that variable what the open country last kept there, the number of creatures of the last meeting. So after a stay in jail the shops might or might not serve you. Here they do.
 26. **The spell last chosen** is an item's number here (call 6 above). The town's menu still shows flame, bolt and nothing, had or not, and stands on the flame unless the bolt was last.
 27. **Lists.** A shop's list is the choices of its question, with prices. Where the original had a heading over a part of the list (“dungeon use only”) or a note beside an entry (“not needed”), it stands in brackets behind the name. “Gold: 123”, “Items” and “Prices” over the lists and “Press key to continue” are left to the page.
@@ -47,11 +47,13 @@ Towns:
 
 ## Settled by Paul: slips that are not kept
 
-All of his decisions are in [decisions.md](decisions.md). The first two concern the open country, the third the towns. The comparison runs the original with the line as he wants it (`MENDED` in `test/original/basic.ts`), and one more test holds that line to the original's wherever they should agree.
+All of his decisions are in [decisions.md](decisions.md). The first two concern the open country, the next three the towns. The comparison runs the original with the line as he wants it (`MENDED` in `test/original/basic.ts`), and one more test holds that line to the original's wherever they should agree.
 
 - **Food from a friendly stranger.** The original has `.45+.2*(FO<50)`, and yes is -1, so somebody with under 50 days of food was offered it 25 times in 100 and everybody else 45. Now it is 65 and 45. [14E:4100] Mended by Paul, 26 December 2026.
 - **The bandits after the fortress.** They take the Compendium from anybody of level 3 to 6 at the next meeting in the open, and now and then from a lower one. Whoever put off the Caretaker's call for level 7 came out of the fortress at level 6 and could be robbed on the way back to Pegasus, or later on Tarmalon if he carried it out of the museum again. The fortress is rubble by then, so the game was lost for good. Now nobody is robbed while story number 18 (`story.guardians`) is 4. Only one line ever sets that: leaving the fortress alive with the Compendium in hand [122:1850], and it is the very test that says "Only rubble is left" [14E:1204]. The Compendium can only be won back inside the fortress, so whoever has it at 0 to 3 has never lost it yet, and for him the bandits are the original's to the last throw. The throw for the ambush is made as before, so nothing after it shifts. [14E:1304] Closed by Paul, 26 December 2026.
 - **The last fortune.** The original's count turns back after the thirty-sixth, so nobody ever heard the last of the 37. Now all are told in turn. [154:8570] Mended by Paul, 26 December 2026.
+- **The bank's interest.** The original adds it before anything else, but noted the day it was reckoned to only when it told the balance [154:5070]. Whoever asked for nothing, or had nothing to deposit, was paid the same interest again the next time. Now the day is noted in the line that adds the interest [154:5008]. Nothing else about the bank is changed. Mended by Paul, 26 December 2026.
+- **The raft in Alanville.** With more than three rafts bought, the original took the raft you had longest before it asked whether you wanted another [154:5201]. Now it goes once the new one is paid for, before that is put in the water (after 5220). Mended by Paul, 26 December 2026.
 
 Put right on the same day, from the list "Found while porting the museum" below: `data/tables/levels.json` (in `tools/make_tables.py`), `test/words.test.ts`, and the remark on the turquoise coin.
 
@@ -105,8 +107,6 @@ Dungeons:
 
 Towns:
 
-- The bank adds the interest before anything else, but writes down the day it was reckoned to only when it tells the balance. Whoever then asks for nothing, or has nothing to deposit, is paid the same interest again the next time, as often as he likes. The disk has the same. [154:5008, 5030, 5070]
-- With more than three rafts bought, asking for one in Alanville takes away the raft you had longest, also if you then do not buy. [154:5201]
 - Of spells you may carry 100, of Kill Flash 20. But somebody with gold for only one of them is sold it without a question and past that number. [154:4960]
 - A robber whose hands are full loses his poorest weapon or armour for the new one. If it was the one in use, the new one is in use and goes on counting as the old, until he chooses again. [154:4791]
 - A counter goes on serving after its merchant is dead, once the alarm is over (which only jail brings about). [154:4100]
@@ -165,8 +165,4 @@ Towns:
 
 ## For Paul, some day
 
-Call 5, and from the towns:
-
-- Call 24: whether it is right that jail ends a killing that was not found out yet. The original locks the hero in for ever.
-- The bank’s interest for nothing. It is the only slip here that makes gold without end. Kept.
-- Whether the raft in Alanville should go only when a new one is bought. Kept.
+Nothing at the moment. Call 5 is decided, in [decisions.md](decisions.md).

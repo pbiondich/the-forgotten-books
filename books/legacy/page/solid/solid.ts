@@ -18,7 +18,8 @@ import { Land3D } from './land3d.ts';
 import { drawn, standing } from './beasts.ts';
 import { HALF, weapon } from './weapons.ts';
 import { Mark3D } from './mark3d.ts';
-import { Fight3D } from './fight3d.ts';
+import { Fight3D, Motes } from './fight3d.ts';
+import { Brawl } from './brawl.ts';
 import type { Staged } from '../show.ts';
 import { DAY, Outdoors, PACE } from './outdoors.ts';
 import { Museum3D } from './museum3d.ts';
@@ -128,10 +129,10 @@ export class Solid {
     const c = v.fight!, from = v.card?.from ?? null, full = drawn(c.kind) && !this.host.staged(c.kind); f.begin(full, from); if (full) { const [x, z] = this.pitch(v.you.x + 1, v.you.y + 1, v.aboard, f); if (this.land?.lie?.marks.some((m) => Math.hypot(m.x + 1 - x, (m.y + 1 - z) * 0.8) < 6)) f.begin(false, from); else this.host.staged(c.kind, true); } this.title(c.count, c.name, f.full);
   }
   /** A blow is to be seen. Null when nothing is staged, and the page then does it in its own way. */
-  staged(s: Staged): Promise<void> | null { const f = this.fray; if (!f || this.host.motion.calm || (!f.live && s.what !== 'open')) return null; if (!f.live) { const v = this.host.seen(); if (!v.fight) return null; this.opens(v, f); } return new Promise((ok) => setTimeout(ok, f.play(s, Math.min(1.6, this.host.pace())))); }
+  staged(s: Staged): Promise<void> | null { if (this.host.seen().place === 'town') { const v = this.host.seen(); if (this.host.motion.calm || s.what === 'open') return null; const ms = this.brawl.play(s, { ...v.you, face: this.stride.face }, v.guards, this.host.pace()); return new Promise((ok) => setTimeout(ok, ms)); } const f = this.fray; if (!f || this.host.motion.calm || (!f.live && s.what !== 'open')) return null; if (!f.live) { const v = this.host.seen(); if (!v.fight) return null; this.opens(v, f); } return new Promise((ok) => setTimeout(ok, f.play(s, Math.min(1.6, this.host.pace())))); }
   private inTown(v: Seen, m: Motion, dt: number, blank: number) {
     const air = (this.street ??= this.made(new Outdoors(0x1c5a2c))); let fresh = false; if (this.town?.id !== v.which) { if (this.town) air.scene.remove(this.town.group); this.town = new Town3D(v.which, air); air.scene.add(this.town.group); fresh = true; } const g = this.stride, w = this.canvas.width, h = this.canvas.height, jump = fresh || Math.hypot(v.you.x - g.x, v.you.y - g.y) > 2.7, pace = PACE.town * this.host.pace(); g.run(dt, m.calm ? 1e4 : pace, this.rules); if (!m.calm) air.time.value += dt;
-    const x = g.x + 1, z = g.y + 1.35; if (jump) this.came = [x, z]; { const [cx, cz] = this.came, far = 1 - ease(0, 6, Math.hypot(x - cx, z - cz)), ox = 40 - cx, oz = 20 - cz, l = Math.hypot(ox, oz) || 1; air.follow(x, 0, z, w, h, dt, { calm: m.calm, jump, shift: [(ox / l) * 3.4 * far, 0, (oz / l) * 1.6 * far] }); } const all = this.town.update(v, { dt, calm: m.calm, pace, jump }); all.push({ ...posed(heroIn(this.host.state()), g.face, g.moving && !m.calm ? g.gone : null), x, y: 0, z, hidden: this.veil(this.town.hides(x, z), dt) }); air.cast.show(all, air.k, air.unit, 0.96, w, h);
+    const x = g.x + 1, z = g.y + 1.35; if (jump) this.came = [x, z]; { const [cx, cz] = this.came, far = 1 - ease(0, 6, Math.hypot(x - cx, z - cz)), ox = 40 - cx, oz = 20 - cz, l = Math.hypot(ox, oz) || 1; air.follow(x, 0, z, w, h, dt, { calm: m.calm, jump, shift: [(ox / l) * 3.4 * far, 0, (oz / l) * 1.6 * far] }); } const b = this.brawl, landed = b.run(dt, this.host.pace()), all = this.town.update(v, { dt, calm: m.calm, pace, jump, brawl: b }), [bx, bz] = b.off(-1), sparks = (this.sparks ??= (() => { const q = new Motes(); air.scene.add(q.mesh); return q; })()); if (landed && b.act?.hit) { const a = b.act, at = new T.Vector3(x + a.dx * (a.mine ? 1 : 0) + Math.sign(a.dx) * 0.5 * (a.mine ? 1 : 0), 1.1, z + a.dy * (a.mine ? 1 : 0)); sparks.burst(at, 18, a.mine ? [1.4, 1.05, 0.5] : [1.3, 0.24, 0.1], { speed: 3, size: 2 }); } sparks.run(dt, air.k); { const h = b.hand, c = h && weapon(h.with, h.turn); if (h && c) all.push({ name: 'pixie', card: c, x: x + bx, y: 0, z: z + bz + 0.3, flip: h.left, off: [(h.turn > 4 ? 1 : h.turn > 1 ? 9 : 12) * (h.left ? -1 : 1), (h.turn > 4 ? 34 : h.turn > 1 ? 29 : 21) - HALF], noShade: true }); } all.push({ ...posed(heroIn(this.host.state()), b.act?.mine ? (Math.abs(b.act.dx) > Math.abs(b.act.dy) ? (b.act.dx > 0 ? 1 : 3) : b.act.dy > 0 ? 2 : 0) : g.face, g.moving && !m.calm ? g.gone : null), x: x + bx, y: 0, z: z + bz, wash: b.red * 0.55, tint: [1.3, 0.12, 0.06], hidden: this.veil(this.town.hides(x, z), dt) }); air.cast.show(all, air.k, air.unit, 0.96, w, h);
     this.gl.setRenderTarget(this.lens.target); this.gl.clear(); this.gl.render(air.scene, air.eye); this.lens.print(this.gl, air.eye, DAY, blank, 0, [0, 0, 0]);
   }
   private beenTo = new Set<number>(); private held: { canvas: HTMLCanvasElement; age: number } | null = null; private wantsHold = false;
@@ -139,6 +140,7 @@ export class Solid {
   into(d: number): Promise<void> | null { const q = this.museum; if (!q || this.host.motion.calm) return null; q.takes = this.beenTo.has(d) ? 0.42 : 1; this.beenTo.add(d); return new Promise((ok) => setTimeout(() => { this.wantsHold = true; const wait = () => (this.wantsHold ? setTimeout(wait, 8) : ok()); wait(); }, q.takes * 1000)); }
   private hold() { this.wantsHold = false; this.held?.canvas.remove(); const c = document.createElement('canvas'); c.id = 'through'; c.width = this.canvas.width; c.height = this.canvas.height; c.style.width = this.canvas.style.width; c.style.height = this.canvas.style.height; c.getContext('2d')!.drawImage(this.canvas, 0, 0); this.canvas.after(c); this.held = { canvas: c, age: 0 }; }
   /** Where he came into the town: until he has walked on from there the camera looks a little further in. */ private came: [number, number] = [0, 0];
+  private brawl = new Brawl(); private sparks: Motes | null = null;
   private veiled = 0; /** His outline comes and goes in a moment, so that it never flickers at an edge. */
   private veil(is: boolean, dt: number) { return (this.veiled = towards(this.veiled, is ? 1 : 0, dt * 7)); }
   /** A small copy of the picture, for the list of saved games. */

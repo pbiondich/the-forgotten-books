@@ -14,7 +14,7 @@ import type { Seen } from './seen.ts';
 
 export type Tone = '' | 'dim' | 'good' | 'bad' | 'gold' | 'page';
 /** What a fight's own scene may play: its beginning, the hero's blow, the creature's. */
-export type Staged = { what: 'open' } | { what: 'blow'; hit: boolean; with: number; spell: boolean } | { what: 'lunge'; hit: boolean };
+export type Staged = { what: 'open' } | { what: 'blow'; hit: boolean; with: number; spell: boolean; /** Which of the guards. */ at?: number } | { what: 'lunge'; hit: boolean; at?: number };
 export interface Stage {
   seen: Seen; motion: Motion; noise: Noise; slower(): number; calm(): boolean;
   /** Put a line where the words are. `spell` spells it out; it comes back once that is done. */ say(text: string, o: { tone: Tone; step: boolean; spell: boolean; /** The picture shows it too, so the journal does without it. */ told: boolean }): Promise<void>;
@@ -86,8 +86,8 @@ export class Show {
         case 'walks': { if (seen.place === 'dungeon') { seen.apply(e, g); break; } const guards = this.guards(events, i - 1, seen, g); if (guards.size) { m.guards = guards; await this.run(STEP * slow * 0.8, (q) => { m.step = q; }); m.guards = new Map(); m.step = 1; } break; }
         case 'turned': seen.apply(e, g); m.since = 0; await this.wait(TURN * slow * 0.55); break;
         case 'met': this.o.other(e); seen.apply(e, g); m.card = [0, 0]; m.fall = 0; await this.run((this.o.sweeps?.() ? 260 : 150) * slow, (q) => { m.fall = q; }); break;
-        case 'struck': await this.near(slow); await (this.o.staged?.({ what: 'blow', hit: e.hit, with: e.with, spell: e.spell }) ?? this.blow(e.hit, e.at < 0 && e.spell)); break;
-        case 'attacked': if (e.by === 'trap' || e.by === 'gas') { this.o.glow('hurt'); await this.wait(BLOW * slow); } else { if (e.by === 'beast') await this.near(slow); await (this.o.staged?.({ what: 'lunge', hit: e.total > 0 }) ?? this.lunge(e.total > 0)); } break;
+        case 'struck': await this.near(slow); await (this.o.staged?.({ what: 'blow', hit: e.hit, with: e.with, spell: e.spell, at: e.at }) ?? this.blow(e.hit, e.at < 0 && e.spell)); break;
+        case 'attacked': if (e.by === 'trap' || e.by === 'gas') { this.o.glow('hurt'); await this.wait(BLOW * slow); } else { if (e.by === 'beast') await this.near(slow); await (this.o.staged?.({ what: 'lunge', hit: e.total > 0, at: e.by === 'guard' ? e.blows[0]?.at : undefined }) ?? this.lunge(e.total > 0)); } break;
         case 'slain': if (seen.place === 'overworld') { const last = g.s.road.meeting === null || events.slice(i).some((x) => x.e === 'parted'); await this.run((last ? 200 : 110) * slow, (q) => { m.fall = last ? 1 - q : Math.abs(1 - 2 * q); }); } else if (seen.place === 'dungeon') await this.run(240 * slow, (q) => { m.fall = 1 - q; }); else await this.wait(BLOW * slow); seen.apply(e, g); if (seen.place === 'dungeon') m.fall = 1; break;
         case 'parted': if (seen.fight) { await this.wait(STAGING.linger * slow); const sweeps = this.o.sweeps?.() ?? false; if (!sweeps) await this.o.dark(true, STAGING.close); seen.apply(e, g); m.fall = 1; m.card = [0, 0]; if (!sweeps) await this.o.dark(false, STAGING.close); break; } seen.apply(e, g); m.fall = 1; m.card = [0, 0]; break;
         case 'roof': seen.apply(e, g); await this.wait(ROOF * slow * 0.5); break;

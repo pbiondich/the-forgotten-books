@@ -25,11 +25,11 @@ const AXE = 7, GUARD_ARMOR = 12, GOOD = 2;
 export const others = { wizard, baron, casandra };
 
 const here = (g: Game) => g.s.castle!, inFortress = (s: State) => s.place === 'fortress', floorOf = (s: State) => FLOORS[inFortress(s) ? 'fortress' : 'castle'][s.castle!.floor - 1];
-/** What is on a square now. The original counts straight on from the end of a row into the next one. */
-const cell = (s: State, x: number, y: number) => { const f = floorOf(s), c = x + y * f.width; return s.castle!.changed[c] ?? f.tiles[c] ?? 0; };
-/** The floor the hero is on, for guards.ts. */
-const ground = (s: State): Ground => { const f = floorOf(s); return { kind: inFortress(s) ? 'fortress' : 'castle', width: f.width, height: f.height, tile: (x, y) => cell(s, x, y), put: (x, y, tile) => { s.castle!.changed[x + y * f.width] = tile; } }; };
-const standingOn = (g: Game) => under(ground(g.s), here(g).x, here(g).y);
+/** What is on a square now; a page draws from this. The original counts straight on from the end of a row into the next one. */
+export const tileOf = (s: State, x: number, y: number): number => { const f = floorOf(s), c = x + y * f.width; return s.castle!.changed[c] ?? f.tiles[c] ?? 0; };
+/** The floor the hero is on as a Ground, for walking, guards and blows (guards.ts). */
+export const groundOf = (s: State): Ground => { const f = floorOf(s); return { kind: inFortress(s) ? 'fortress' : 'castle', width: f.width, height: f.height, tile: (x, y) => tileOf(s, x, y), put: (x, y, tile) => { s.castle!.changed[x + y * f.width] = tile; } }; };
+const standingOn = (g: Game) => under(groundOf(g.s), here(g).x, here(g).y);
 
 export const castle: PlaceModule = {
   commands: ['armor', 'fight', 'hold', 'magic', 'open', 'pass', 'speak', 'take', 'use', 'weapon', 'xamine'], // 230
@@ -88,7 +88,7 @@ const reach = (a: number, b: number) => Math.abs(a - b) <= 2;
 const beside = (v: CastleVisit, to: Spot) => v.guards.flatMap((p, i) => (i < v.acting && p.x !== GONE && reach(p.x, to.x) && reach(p.y, to.y) ? [i] : []));
 /** Everybody near enough takes a step toward a square. Who could reach it already is counted, and is given back. SYS 6157 */
 function guardsMove(g: Game, to: Spot, closing: boolean): number[] {
-  const v = here(g), near = beside(v, to), was = v.guards.map((p) => ({ x: p.x, y: p.y })); v.close = guardsStep(g.dice, ground(g.s), v.guards, v.acting, { x: to.x, y: to.y }, closing);
+  const v = here(g), near = beside(v, to), was = v.guards.map((p) => ({ x: p.x, y: p.y })); v.close = guardsStep(g.dice, groundOf(g.s), v.guards, v.acting, { x: to.x, y: to.y }, closing);
   v.guards.forEach((p, at) => { if (p.x !== was[at].x || p.y !== was[at].y) g.tell({ e: 'walks', at, x: p.x, y: p.y }); }); return near;
 }
 function alarm(g: Game, on: boolean) { const v = here(g); if (v.alarm === on) return; v.alarm = on; g.tell({ e: 'alarm', on }); }
@@ -126,7 +126,7 @@ function warlordAttacks(g: Game) { const amount = R.int(80 + g.dice.rnd() * 99);
 // ---- walking, and what the floor does -------------------------------------------------------------------
 /** 420-440 */
 function walk(g: Game, way: Dir) {
-  const v = here(g), t = tryStep(ground(g.s), v.guards, v.acting, v.x, v.y, way); if (t.x !== v.x || t.y !== v.y) { v.x = t.x; v.y = t.y; g.tell({ e: 'moved', x: v.x, y: v.y, how: 'step' }); }
+  const v = here(g), t = tryStep(groundOf(g.s), v.guards, v.acting, v.x, v.y, way); if (t.x !== v.x || t.y !== v.y) { v.x = t.x; v.y = t.y; g.tell({ e: 'moved', x: v.x, y: v.y, how: 'step' }); }
   if (t.tread === TREAD.fine) return g.told('castle.walk', { way: COMPASS[way] }); if (t.tread === TREAD.out) goOut(g); if (t.tread < TREAD.out) { g.tell({ e: 'bump' }); g.told('castle.nowhere'); return g.sound(30); } tread(g, t.tread);
 }
 /** 1602-1610, 2100, 2360. The numbers are the original's for what was stepped on: 4 to 7 in the castle, 8 to 19 in the fortress. */
@@ -180,8 +180,8 @@ function eyed(g: Game) { const v = here(g); if (v.alarm || v.suspicion || v.guar
 /** 700-705 */
 function* command(g: Game, what: Command): Turn {
   switch (what) {
-    case 'armor': case 'weapon': return yield* g.chooseArm(what); // 1200-1240
-    case 'hold': return yield* g.chooseHeld();
+    case 'armor': case 'weapon': g.sort(); return yield* g.chooseArm(what); // 1200-1240
+    case 'hold': g.sort(); return yield* g.chooseHeld();
     case 'fight': g.told('castle.fightWith', { weapon: PACK.arms[g.s.weapon.kind] }); return yield* aim(g); // 2400
     case 'magic': return yield* magic(g);
     case 'open': return open(g);
@@ -198,19 +198,20 @@ const spellName = (spell: number) => SPELL_NAMES[spell - ITEM.flame];
 function* aim(g: Game, shot?: Shot): Turn {
   const s = g.s, v = here(g), fortress = inFortress(s), bow = R.isBow(s.weapon.kind), way = yield* g.way('castle.whichWay'); g.told('castle.toward', { way: COMPASS[way] });
   if (fortress && bow && !shot) { g.sound(13); return g.say('castle.arrowDrops'); }
-  const met = trace(ground(s), v.guards, v.acting, v.x, v.y, way, 1 + (bow ? 9 : 0) + (shot ? 9 : 0)); if (met.what === 'guard') { if (fortress && v.floor === 1 && met.at === JAILER) return killJailer(g); return strikeGuard(g, met.at, met.away, shot); }
+  const range = 1 + (bow ? 9 : 0) + (shot ? 9 : 0), met = trace(groundOf(s), v.guards, v.acting, v.x, v.y, way, range); g.tell({ e: 'aimed', way, with: shot?.spell ?? s.weapon.kind, spell: !!shot, range, away: met.away, met: met.what });
+  if (met.what === 'guard') { if (fortress && v.floor === 1 && met.at === JAILER) return killJailer(g); return strikeGuard(g, met.at, met.away, shot); }
   const tile = met.what === 'wall' ? met.tile : 0; if (fortress ? tile === 79 || tile === 80 : tile > 164 && tile < 172) { g.say('castle.doorHolds'); return g.sound(30); }
-  if (fortress && tile > 159 && tile < 164) return g.say('castle.compendiumMissed'); if (shot) { g.sound(shot.spell + 9, 0); g.tell({ e: 'struck', at: -1, with: shot.spell, spell: true, hit: false, amount: 0, left: 0 }); } g.say('castle.nothingHit');
+  if (fortress && tile > 159 && tile < 164) return g.say('castle.compendiumMissed'); if (shot) g.sound(shot.spell + 9, 0); g.say('castle.nothingHit');
 }
 /** 2500-2600, 2700. While the Warlord fights, every blow that lands on anybody is his; and he falls only with the one who is struck down after his strength is gone. Kept. */
 function strikeGuard(g: Game, at: number, away: number, shot?: Shot) {
   const s = g.s, v = here(g), h = s.hero, d = g.dice, p = v.guards[at], him = v.warlord > 0, what = { at, with: shot?.spell ?? s.weapon.kind, spell: !!shot };
   if (!R.hitsCastleGuard(d, !!shot, h.agility, s.weapon.kind, h.intelligence, inFortress(s) ? h.agility / 26 : 1)) {
-    alarm(g, true); g.tell({ e: 'struck', ...what, hit: false, amount: 0, left: him ? v.warlord : p.hp }); if (shot) { g.sound(shot.spell + 9); return g.told('castle.fizzles', { spell: spellName(shot.spell) }); } g.told(him ? 'castle.warlordMissed' : 'castle.guardMissed'); return g.sound(13);
+    alarm(g, true); g.tell({ e: 'struck', ...what, hit: false, amount: 0, left: Math.max(0, him ? v.warlord : p.hp) }); if (shot) { g.sound(shot.spell + 9); return g.told('castle.fizzles', { spell: spellName(shot.spell) }); } g.told(him ? 'castle.warlordMissed' : 'castle.guardMissed'); return g.sound(13);
   }
   guise(g, 'none'); alarm(g, true); const amount = shot ? R.int(shot.power / away) : R.strikesCastleGuard(d, h.strength, s.weapon.kind); if (shot) g.sound(shot.spell + 7, R.int(away / 3)); else g.sound(11);
   p.hp -= amount; if (him) v.warlord += (v.warlord === amount ? 1 : 0) - amount; // never exactly 0, which would mean that he is not there
-  g.tell({ e: 'struck', ...what, hit: true, amount, left: him ? v.warlord : p.hp }); g.told(him ? 'castle.warlordStruck' : 'castle.guardStruck', { amount }); if ((him && v.warlord > 0) || p.hp > 0) return;
+  g.tell({ e: 'struck', ...what, hit: true, amount, left: Math.max(0, him ? v.warlord : p.hp) }); g.told(him ? 'castle.warlordStruck' : 'castle.guardStruck', { amount }); if ((him && v.warlord > 0) || p.hp > 0) return;
   if (shot) { g.sound(2); if (v.grabbed) g.sound(10); } g.told(him ? 'castle.warlordKilled' : 'castle.guardKilled'); g.sound(15); v.guardsLeft--; takeOff(g, at, 'slain'); if (v.close > 0) v.close--; if (v.warlord < 0) warlordFalls(g);
 }
 /** 2800-2850 */
@@ -231,10 +232,10 @@ const JAIL_DOOR = [25, 26, 27] as const, CELL = [[25, 29], [45, 49]] as const, j
 function callJailer(g: Game) {
   const v = here(g); g.tell({ e: 'scene', id: 'jailer' }); g.say('castle.walksOver'); for (let i = 0; i < 12; i++) guardsMove(g, { x: 26, y: 48 }, true); jailDoor(g, 0); guardsMove(g, { x: 26, y: v.y }, true); jailDoor(g, 79); guardsMove(g, { x: 26, y: 48 }, true); g.say('castle.shutTrap'); lay(g, ...CELL, 210);
 }
-/** 4500-4580. Any blow that meets him, from inside or out. He is not counted among the fallen. The axe takes the first place of the pack, whatever was there. */
+/** 4500-4580. Any blow that meets him, from inside or out. He is not counted among the fallen. The axe takes the first place of the pack, whatever was there, and the pack is sorted when something is next chosen. */
 function killJailer(g: Game) {
   const s = g.s, v = here(g); jailDoor(g, 0); g.say('castle.surprise'); alarm(g, true); v.close = 0; g.sound(15); takeOff(g, JAILER, 'slain'); g.say('castle.findRod'); g.say('castle.unlocks'); g.sound(36); g.say('castle.findWeapon', { weapon: PACK.arms[AXE] }); g.sound(36);
-  s.arms[0].kind = AXE; s.weapon = { slot: 0, kind: AXE }; g.sort(); lay(g, ...CELL, 0);
+  s.arms[0].kind = AXE; s.weapon = { slot: 0, kind: AXE }; g.tell({ e: 'packs' }); lay(g, ...CELL, 0);
 }
 
 /** 5000-5220. The Warlord walks in, talks, and walks off with the scroll. You have 28 hit points then, however many you had, and cannot take a step until you eat a herb. */
@@ -294,7 +295,7 @@ function open(g: Game) {
 /** The chest beside the hero is opened, if one is there and shut: which one it is, or how it is not. SYS 6211 */
 function tryChest(g: Game): number | 'none' | 'open' | 'far' {
   const v = here(g), t = standingOn(g), base = CHEST_SIDES.find((b) => t >= b && t < b + 5); if (base === undefined) return 'none'; if (t === base) return 'far'; const [dx, dy] = [[-1, 2], [-3, -1], [-1, -2], [1, -1]][t - base - 1], cells: [number, number, number][] = []; let which = 0, open = false;
-  look: for (let y = v.y + dy; y < v.y + dy + 4; y++) for (let x = v.x + dx + 3; x >= v.x + dx; x--) { const c = cell(g.s, x, y); if (c > 158 && c < 165) { open = true; break look; } if (c < 153 || c > 158) continue; if (c === 153) which = CHESTS.findIndex((p) => p.x === x && p.y === y); cells.push([x, y, c + 6]); }
+  look: for (let y = v.y + dy; y < v.y + dy + 4; y++) for (let x = v.x + dx + 3; x >= v.x + dx; x--) { const c = tileOf(g.s, x, y); if (c > 158 && c < 165) { open = true; break look; } if (c < 153 || c > 158) continue; if (c === 153) which = CHESTS.findIndex((p) => p.x === x && p.y === y); cells.push([x, y, c + 6]); }
   if (cells.length) put(g, cells); return open ? 'open' : Math.max(0, which);
 }
 /** 11300-11350 */
@@ -319,7 +320,7 @@ const PASSWORD = 8;
 const LOCKS: Record<number, { key: number; floor: number }> = { 192: { key: ITEM.ironKey, floor: 2 }, 193: { key: ITEM.stoneKey, floor: 2 }, 218: { key: ITEM.stoneKey, floor: 6 }, 203: { key: PASSWORD, floor: 3 }, 230: { key: ITEM.copperKey, floor: 2 }, 231: { key: ITEM.brassKey, floor: 3 } };
 function tryKey(g: Game, key: number): boolean {
   const v = here(g), lock = LOCKS[standingOn(g)]; if (lock?.key !== key) return false; const cells: [number, number, number][] = [];
-  for (let y = v.y - 1; y < v.y + 4; y++) for (let x = v.x - 1; x < v.x + 5; x++) { const c = cell(g.s, x, y); if (c > 164 && c < 172) cells.push([x, y, lock.floor]); } if (cells.length) put(g, cells); return true;
+  for (let y = v.y - 1; y < v.y + 4; y++) for (let x = v.x - 1; x < v.x + 5; x++) { const c = tileOf(g.s, x, y); if (c > 164 && c < 172) cells.push([x, y, lock.floor]); } if (cells.length) put(g, cells); return true;
 }
 /** 20100-20140 */
 function useKey(g: Game, key: number) { if (!tryKey(g, key)) return g.say('castle.wrongKey'); g.tone(249, 5, 2, 7); g.say('castle.unlock'); }

@@ -45,8 +45,7 @@ export type Event =
   | { e: 'vanished'; at: number } // a beast is no longer here, and was not killed
   | { e: 'spoiled'; what: 'weapon' | 'armor'; kind: number } // a beast has broken what you held, or eaten what you wore
   | { e: 'cast'; spell: number; worked: boolean } // a spell without a target, by its item; false if it was wasted or turned on you
-  // the castle and the fortress. Squares in `altered` count x + y * width of the floor the hero is on
-  | { e: 'alarm'; on: boolean } // the guards are after you, or have lost you
+  // the castle and the fortress, besides what they share with towns (`alarm`, `aimed`). Squares in `altered` count x + y * width of the floor the hero is on, and after `floor` that map begins afresh
   | { e: 'guise'; guise: 'none' | 'invisible' | 'uniform' } // how you look to them
   | { e: 'siren'; level: 0 | 1 | 2 } // the fortress's lights: not yet, yellow, red
   | { e: 'beyond'; tile: number } // what lies past the edge of the map is drawn otherwise from now on

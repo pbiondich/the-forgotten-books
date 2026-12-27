@@ -61,7 +61,6 @@ export class CastleBeside extends Beside {
     v(s).guards.forEach((p, i) => { if (m[AT.x + i] !== p.x || m[AT.y + i] !== p.y) differ(`guard ${i}: ${m[AT.x + i]},${m[AT.y + i]} there, ${p.x},${p.y} here`); same(`AH%(${i})`, b.item('AH%', i), p.hp); });
   }
   override compare(s: State, events: Event[], moved: boolean): string[] {
-    super.sys(this.b, 49260, { count: 0, n: () => 0, text: () => '' }); // the jailer's axe: the original sorts the pack when next somebody chooses, the port at once
     const out = super.compare(s, events, moved).filter((d) => !d.startsWith('MT: ')); // here MT is a place in a menu: `the spell`, in `own`
     const tones = once(events.flatMap((e) => (e.e === 'tone' ? [e.tone.join()] : []))).join(' '), theirs = once(this.tones).join(' '); if (tones !== theirs) out.push(`tones: ${theirs} there, ${tones} here`); return out;
   }

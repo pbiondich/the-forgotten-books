@@ -18,6 +18,8 @@ Also: the stray write in file 10F is left out.
 
 ## Chance
 
+- **Flip-Flop and Stones of Wisdom were checked against the raw original files by an independent auditor** at Paul's asking (27 December 2026; `research/audits/flip-flop-and-stones/report.md`). Both play as the original: Flip-Flop is a game of skill by its own words (“as much skill as chance”), and the Stones dealer never sees your dice and is beatable by a player who listens to his bids. One error was found in the port and is to be put right: the ball in Flip-Flop fell about a quarter too slowly. The exact length of the fall depends on the real machine's interrupts and should be measured on an emulator of the whole machine.
+
 - The gaming houses use truly random numbers, with the original's ranges (26 December 2026). A builder extended one even source of chance to shop shelves and guards (`docs/OPEN.md`, call 5); Paul has not been asked about that yet.
 - Rules of the games of chance are not changed without asking. “I want the ability to nudge the rules a bit, but I really want to honor what made each game distinctive.”
 
@@ -35,7 +37,9 @@ Paul went through the list of slips a player could notice. The rule is: **keep t
 | Closed | A hero jailed after a killing that has not been found out yet is locked in for ever: the jailer never answers and no guard can reach him | Jail forgets such a killing | `docs/OPEN.md` 24 |
 | Mended | The bank adds interest before anything else but notes the day only when it tells the balance, so whoever then asks for nothing is paid the same interest again, as often as he likes | Interest is paid once for the days that have passed. The cap of 5,000 stays | 154:5008, 5030, 5070 |
 | Mended | Asking for a raft in Alanville with more than three bought takes the oldest away even if you then decline | The oldest raft goes only when a new one is really bought | 154 |
-| To decide when the castle is built | The gas trap writes its door cells into the great hall, not the gas room | Kept until it can be seen in play | 122:1730 |
+| Kept, by Paul's word (27 December) | The gas trap writes its three door squares into the great hall, not at the gas room | As the original: the gas hurts, the way back stays open, and the stray doors in the great hall are walked round | 122:1730 |
+| Closed (27 December) | The Warlord's spell leaves you 28 hit points and unable to step; without a healing herb and with nobody after you, you stand there for ever and cannot even die | A held hero without a herb is not stuck for ever; the narrowest condition that does it, the spell otherwise as it was | 122:410, 20420 |
+| Closed (27 December) | In the fortress, if the alarm is up when the trap room catches you, the jailer can be stuck behind the wall and never come, and there is no other way out | The alarm ends when you wake in the fortress jail, as in the towns | 122:4400 |
 
 Kept on purpose, by Paul's word (added on the same evening: a coin paid for a journey is lost if you then say no; taking Thornberry's journey before the knife loses the knife for good): mountains by the sea cost 2; the creature lists of grassland and mixed ground as the original has them; getting off a raft onto any neighbouring square; a weapon lost in a faint still counting; fighting on with less than one hit point; the strider at the castle's door; a stranger's weapon praised a step too high; the storm starting afresh when you choose arms at sea; the sixth raft; guards and people on a map who never appear.
 

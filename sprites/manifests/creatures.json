@@ -1,0 +1,1073 @@
+[
+  {
+    "id": "pixie",
+    "name": "Pixie",
+    "original": "creature-00-pixie",
+    "size_class": "upright",
+    "master": "creature_goblin",
+    "what": "A knee-high, barrel-chested goblin of a salesman facing us, two blunt upright ears like jug handles, a wide wedge of a face, an enormous confident grin, fists on hips, bare feet turned out, a satchel behind one hip.",
+    "silhouette": "Short and very broad, symmetrical: two blunt ears straight up, elbows out, legs apart, as wide as it is high.",
+    "main_colour": "Pale ice-blue, in darker and lighter tones of itself, over nearly the whole body.",
+    "stance": "Stands still and calm, not attacking.",
+    "exclusions": [
+      "no bone",
+      "no raised arm",
+      "no loincloth",
+      "no fangs",
+      "no ground",
+      "no shadow"
+    ],
+    "chroma_key": "magenta",
+    "post_process": {
+      "outline_target_luma": 30
+    }
+  },
+  {
+    "id": "strider",
+    "name": "Strider",
+    "original": "creature-01-strider",
+    "size_class": "upright",
+    "master": "creature_robed",
+    "what": "A gaunt, very tall wanderer in a grey hooded cloak, seen from the side walking left, hooked nose, long stride, one long arm swung back.",
+    "silhouette": "A tall narrow stride seen from the side, walking LEFT: hood and hooked nose at the upper left, one long arm swung back to the right, legs far apart.",
+    "main_colour": "Light grey, in darker and lighter tones of itself, over nearly the whole body.",
+    "stance": "Stands still and calm, not attacking.",
+    "exclusions": [
+      "no blue",
+      "no hands in the sleeves",
+      "no face hidden in black",
+      "no ground",
+      "no shadow"
+    ],
+    "chroma_key": "magenta",
+    "post_process": {
+      "outline_target_luma": 30
+    }
+  },
+  {
+    "id": "farmer",
+    "name": "Farmer",
+    "original": "creature-02-farmer",
+    "size_class": "upright",
+    "master": "creature_shopkeeper",
+    "what": "A broad old countryman facing us in a light green smock and square trousers, a flat-brimmed straw hat shading his face, a basket of roots hugged to one side, the other hand held out low, palm up.",
+    "silhouette": "A square, heavy man from the front: flat hat brim, a bulge under one arm, the other hand low at the right, two straight trouser legs.",
+    "main_colour": "Light green, in darker and lighter tones of itself, over nearly the whole body.",
+    "stance": "Stands still and calm, not attacking.",
+    "exclusions": [
+      "no apron",
+      "no red shirt",
+      "no white",
+      "no ground",
+      "no shadow"
+    ],
+    "chroma_key": "magenta",
+    "post_process": {
+      "outline_target_luma": 30
+    }
+  },
+  {
+    "id": "eaton_warrior",
+    "name": "Eaton Warrior",
+    "original": "creature-03-eaton-warrior",
+    "size_class": "upright",
+    "master": "creature_knight",
+    "what": "A huge mercenary in tarnished yellow scale armour and a closed helmet with a T-shaped slit, walking straight at us, arms hanging heavy, a long spear held point down across his legs, from the hip at the left of the picture to the ankle at the right.",
+    "silhouette": "Shoulders wider than anything else on him, arms hanging away from the body, one leg across the other, a long diagonal from the hip at the left down to the ankle at the right.",
+    "main_colour": "Yellow, in darker and lighter tones of itself, over nearly the whole body.",
+    "stance": "Stands still and calm, not attacking.",
+    "exclusions": [
+      "no shield",
+      "no plume",
+      "no blue",
+      "no raised sword",
+      "no ground",
+      "no shadow"
+    ],
+    "chroma_key": "magenta",
+    "post_process": {
+      "outline_target_luma": 30
+    }
+  },
+  {
+    "id": "bandit",
+    "name": "Bandit",
+    "original": "creature-04-bandit",
+    "size_class": "upright",
+    "master": "creature_clubman",
+    "what": "A wiry, underfed young man in bleached white rags, white kerchief with flying ends, one fist on his hip, the other raised with a short cudgel, grinning.",
+    "silhouette": "A thin man from the front: one elbow out with the fist on the hip at the left, the other arm raised at the right, legs apart, cloth flying from the head.",
+    "main_colour": "White, in darker and lighter tones of itself, over nearly the whole body.",
+    "stance": "Stands still and calm, not attacking.",
+    "exclusions": [
+      "no red robe",
+      "no blue hood",
+      "no beard",
+      "no ground",
+      "no shadow"
+    ],
+    "chroma_key": "magenta",
+    "post_process": {
+      "outline_target_luma": 30
+    }
+  },
+  {
+    "id": "shadow_wisp",
+    "name": "Shadow Wisp",
+    "original": "creature-05-shadow-wisp",
+    "size_class": "upright",
+    "master": "creature_flame",
+    "what": "A small narrow ghost face, half fox and half skull, in a wisp of burning blue vapour, two licks of flame for ears, torn scraps of blue light streaming to the upper left. More than half of it is empty.",
+    "silhouette": "A small narrow face low in the middle with two pointed licks above it, scraps trailing off to the upper left. Broken, with much empty space between the pieces.",
+    "main_colour": "Bright blue, in darker and lighter tones of itself, over nearly the whole body.",
+    "stance": "Stands still and calm, not attacking.",
+    "exclusions": [
+      "no orange",
+      "no body",
+      "no arms",
+      "no feet",
+      "no ground",
+      "no shadow"
+    ],
+    "chroma_key": "magenta",
+    "post_process": {
+      "outline_target_luma": 30
+    }
+  },
+  {
+    "id": "huggyn",
+    "name": "Huggyn",
+    "original": "creature-06-huggyn",
+    "size_class": "upright",
+    "master": "creature_ape",
+    "what": "A shaggy white man-beast, half as wide again as a man, wool in ropes, no neck, small dark eyes; one huge arm trailing on the ground at the left, the other flung up and back at the right, about to embrace someone.",
+    "silhouette": "A massive block of a body without a neck; one huge arm hanging to the ground at the left, the other flung up and back at the right.",
+    "main_colour": "White, in darker and lighter tones of itself, over nearly the whole body.",
+    "stance": "Stands still and calm, not attacking.",
+    "exclusions": [
+      "no brown",
+      "no tail",
+      "no bared fangs",
+      "no ground",
+      "no shadow"
+    ],
+    "chroma_key": "magenta",
+    "post_process": {
+      "outline_target_luma": 30
+    }
+  },
+  {
+    "id": "wind_stalker",
+    "name": "Wind Stalker",
+    "original": "creature-11-wind-stalker",
+    "size_class": "wide",
+    "master": "creature_eagle",
+    "what": "A long-winged bird of prey sweeping low from right to left in one long S-curve, one long wing raised at the right, the other short and bent at the upper left, hooked beak open at the left, feathers fraying into streaks at the tips.",
+    "silhouette": "One long S-curve flying LEFT: a hooked head low at the left, one long wing up to the right corner, a short bent wing at the upper left, small talons beneath.",
+    "main_colour": "Dark blue, in darker and lighter tones of itself, over nearly the whole body.",
+    "stance": "Stands still and calm, not attacking.",
+    "exclusions": [
+      "no white head",
+      "no brown",
+      "no ground",
+      "no shadow"
+    ],
+    "chroma_key": "magenta",
+    "post_process": {
+      "outline_target_luma": 30
+    }
+  },
+  {
+    "id": "scorpod",
+    "name": "Scorpod",
+    "original": "creature-12-scorpod",
+    "size_class": "upright",
+    "master": "creature_crab",
+    "what": "A pony-sized glossy scorpion, low, facing left, two ring-shaped claws raised at different heights, a fat tail standing up at the right and bending forward, eight stubby feet. The colour of boiled lobster.",
+    "silhouette": "Low at the left, high at the right: two ring-shaped claws raised at different heights at the left, a fat tail standing up at the right and bending forward over the back.",
+    "main_colour": "Salmon pink, in darker and lighter tones of itself, over nearly the whole body.",
+    "stance": "Stands still and calm, not attacking.",
+    "exclusions": [
+      "no crab shell",
+      "no eyes on stalks",
+      "no ground",
+      "no shadow"
+    ],
+    "chroma_key": "magenta",
+    "post_process": {
+      "outline_target_luma": 30
+    }
+  },
+  {
+    "id": "bone_dweller",
+    "name": "Bone Dweller",
+    "original": "creature-13-bone-dweller",
+    "size_class": "upright",
+    "master": "creature_bones",
+    "what": "A soft pale creature low in the middle that has built itself a coat and stilts from old yellowed bones: a long forked thighbone held up at the left, ribs as spines at the right. At first one sees only a scaffold of bones, then two eyes in it.",
+    "silhouette": "A tangle that stands: a long forked bone up to the left, a rounded body low in the middle, ribs sticking out at the right.",
+    "main_colour": "Straw yellow, in darker and lighter tones of itself, over nearly the whole body.",
+    "stance": "Stands still and calm, not attacking.",
+    "exclusions": [
+      "no heap lying on the ground",
+      "no skull",
+      "no ground",
+      "no shadow"
+    ],
+    "chroma_key": "magenta",
+    "post_process": {
+      "outline_target_luma": 30
+    }
+  },
+  {
+    "id": "practon_piercer",
+    "name": "Practon Piercer",
+    "original": "creature-14-practon-piercer",
+    "size_class": "upright",
+    "master": "creature_ant",
+    "what": "A slender insect-like stalker facing us, a small round mask of a face with one single dark eye, a straight horn as long as its body slanting up to the left, one curved foreleg like a sickle at the right, thin broken legs below.",
+    "silhouette": "A long needle from the middle to the upper left corner, a small round face where it starts, one long curve like a sickle at the right, thin broken legs below.",
+    "main_colour": "Azure blue, in darker and lighter tones of itself, over nearly the whole body.",
+    "stance": "Stands still and calm, not attacking.",
+    "exclusions": [
+      "no red",
+      "no mandibles",
+      "only one eye",
+      "no ground",
+      "no shadow"
+    ],
+    "chroma_key": "magenta",
+    "post_process": {
+      "outline_target_luma": 30
+    }
+  },
+  {
+    "id": "carrion_mangler",
+    "name": "Carrion Mangler",
+    "original": "creature-15-carrion-mangler",
+    "size_class": "upright",
+    "master": "creature_bird",
+    "what": "A great scavenger, part vulture and part hyena, hunched over with a ragged ruff of greasy feathers higher than its head, bald neck curling down, one clawed foot pinning a round skull. Dull grey sheen so that the black can be read.",
+    "silhouette": "A heavy ragged mass above, higher at the right, a hooked neck curling down in the middle, two feet apart below, a round thing under the left one.",
+    "main_colour": "Soot black, in darker and lighter tones of itself, over nearly the whole body.",
+    "stance": "Stands still and calm, not attacking.",
+    "exclusions": [
+      "no orange beak",
+      "no white feathers",
+      "no spread wings",
+      "no ground",
+      "no shadow"
+    ],
+    "chroma_key": "magenta",
+    "post_process": {
+      "outline_target_luma": 30
+    }
+  },
+  {
+    "id": "ventro_flailer",
+    "name": "Ventro Flailer",
+    "original": "creature-16-ventro-flailer",
+    "size_class": "upright",
+    "master": "creature_tentacles",
+    "what": "A boneless animal like an octopus that has learned to stand on one thick foot, two close-set eyes, six or seven rubbery arms in loops, each ending in a curl.",
+    "silhouette": "A rounded body on one thick foot with loops of arms to all sides, each ending in a curl.",
+    "main_colour": "Pale blue, in darker and lighter tones of itself, over nearly the whole body.",
+    "stance": "Stands still and calm, not attacking.",
+    "exclusions": [
+      "no turtle shell on the head",
+      "no teeth",
+      "no skull face",
+      "no ground",
+      "no shadow"
+    ],
+    "chroma_key": "magenta",
+    "post_process": {
+      "outline_target_luma": 30
+    }
+  },
+  {
+    "id": "stinging_rakish",
+    "name": "Stinging Rakish",
+    "original": "creature-17-stinging-rakish",
+    "size_class": "upright",
+    "master": "creature_ant",
+    "what": "An upright insect thin as a rake, two branching feelers like open hands, arms held straight out with drooping pincers, narrow waist, two tails curling inwards. Elegant and brittle.",
+    "silhouette": "Upright, thin and nearly symmetrical: two branching feelers above, two arms straight out with drooping ends, a narrow waist, two tails curling inwards below.",
+    "main_colour": "Pale blue-white, in darker and lighter tones of itself, over nearly the whole body.",
+    "stance": "Stands still and calm, not attacking.",
+    "exclusions": [
+      "no red",
+      "no wings",
+      "no six walking legs",
+      "no ground",
+      "no shadow"
+    ],
+    "chroma_key": "magenta",
+    "post_process": {
+      "outline_target_luma": 30
+    }
+  },
+  {
+    "id": "blistopod",
+    "name": "Blistopod",
+    "original": "creature-18-blistopod",
+    "size_class": "large",
+    "master": "creature_mound",
+    "what": "A great domed walker whose blistered mantle falls in heavy lobes to the ground on both sides like a cloak held shut; from the dark hollow in front a small sour face with slanting eyes and a round mouth looks out.",
+    "silhouette": "A bell or tent with a small knob on top, long flaps to the ground on both sides, and a dark hollow at the front with a small face in it.",
+    "main_colour": "Moss green, in darker and lighter tones of itself, over nearly the whole body.",
+    "stance": "Stands still and calm, not attacking.",
+    "exclusions": [
+      "no large open red mouth",
+      "no tongue",
+      "no brown rock",
+      "no ground",
+      "no shadow"
+    ],
+    "chroma_key": "magenta",
+    "post_process": {
+      "outline_target_luma": 30
+    }
+  },
+  {
+    "id": "pit_striker",
+    "name": "Pit Striker",
+    "original": "creature-19-pit-striker",
+    "size_class": "large",
+    "master": "creature_snake",
+    "what": "A viper thick as a barrel, its broad arrow-shaped head facing us at eye level, one tight coil below it and a straight heavy tail along the ground to the left.",
+    "silhouette": "A broad round head facing us above one tight coil, a straight heavy tail along the ground to the LEFT.",
+    "main_colour": "Salmon pink with near-black scales, in darker and lighter tones of itself, over nearly the whole body.",
+    "stance": "Stands still and calm, not attacking.",
+    "exclusions": [
+      "no gold",
+      "no slim raised neck",
+      "no forked tongue out",
+      "no ground",
+      "no shadow"
+    ],
+    "chroma_key": "magenta",
+    "post_process": {
+      "outline_target_luma": 30
+    }
+  },
+  {
+    "id": "slash_nettle",
+    "name": "Slash Nettle",
+    "original": "creature-20-slash-nettle",
+    "size_class": "upright",
+    "master": "creature_star",
+    "what": "A fighting plant, serrated leaves long and stiff as saw blades thrown out in a rough X round a hollow dark middle where a flower should be, fine glassy hairs, flat tangled roots. No eyes, no mouth.",
+    "silhouette": "A rough X of long stiff toothed leaves round a hollow dark middle, tangled roots at the bottom.",
+    "main_colour": "Iron grey, in darker and lighter tones of itself, over nearly the whole body.",
+    "stance": "Stands still and calm, not attacking.",
+    "exclusions": [
+      "no ice",
+      "no blue",
+      "no red centre",
+      "no eyes",
+      "no ground",
+      "no shadow"
+    ],
+    "chroma_key": "magenta",
+    "post_process": {
+      "outline_target_luma": 30
+    }
+  },
+  {
+    "id": "venom_floater",
+    "name": "Venom Floater",
+    "original": "creature-21-venom-floater",
+    "size_class": "upright",
+    "master": "creature_tentacles",
+    "what": "A drifting jellyfish of the marsh, a broad flat cap the colour of strong tea with paler blisters, seven long leathery tendrils all swaying to the lower left, beaded with drops.",
+    "silhouette": "A broad flat cap above, seven long tendrils below it, all swaying to the lower LEFT.",
+    "main_colour": "Brown, in darker and lighter tones of itself, over nearly the whole body.",
+    "stance": "Stands still and calm, not attacking.",
+    "exclusions": [
+      "no face",
+      "no eyes",
+      "no teeth",
+      "no white tentacles",
+      "no ground",
+      "no shadow"
+    ],
+    "chroma_key": "magenta",
+    "post_process": {
+      "outline_target_luma": 30
+    }
+  },
+  {
+    "id": "pulp_crawler",
+    "name": "Pulp Crawler",
+    "original": "creature-22-pulp-crawler",
+    "size_class": "wide",
+    "master": "creature_lump",
+    "what": "A low, wide, creeping heap of rotten stalks, burst fruit and slime. No face, no legs; the front edge reaches out in fibres.",
+    "silhouette": "Low and wide, twice as wide as it is high, its front edge reaching out in fibres.",
+    "main_colour": "Bright lime green, in darker and lighter tones of itself, over nearly the whole body.",
+    "stance": "Stands still and calm, not attacking.",
+    "exclusions": [
+      "no eyes",
+      "no face",
+      "no legs",
+      "no smooth surface",
+      "no ground",
+      "no shadow"
+    ],
+    "chroma_key": "magenta",
+    "post_process": {
+      "outline_target_luma": 30
+    }
+  },
+  {
+    "id": "thrust_creeper",
+    "name": "Thrust Creeper",
+    "original": "creature-23-thrust-creeper",
+    "size_class": "upright",
+    "master": "creature_worm",
+    "what": "A swamp centipede reared up in a slanting S, small square head with two branching feelers at the top, thick coil at the lower right.",
+    "silhouette": "A slanting S: small square head with two branching feelers at the upper left, thick coil at the lower right, dark gaps between the plates.",
+    "main_colour": "Sulphur yellow with black between the plates, in darker and lighter tones of itself, over nearly the whole body.",
+    "stance": "Stands still and calm, not attacking.",
+    "exclusions": [
+      "no snake's head",
+      "no forked tongue",
+      "no ground",
+      "no shadow"
+    ],
+    "chroma_key": "magenta",
+    "post_process": {
+      "outline_target_luma": 30
+    }
+  },
+  {
+    "id": "slime_weird",
+    "name": "Slime Weird",
+    "original": "creature-24-slime-weird",
+    "size_class": "wide",
+    "master": "creature_ribbon",
+    "what": "Slanting ribbons and drops of ooze hanging in the air like a reflection in broken water, half of it empty; a long face can almost be made out in the gaps.",
+    "silhouette": "Slanting ribbons and drops that do not touch each other, half of it empty space.",
+    "main_colour": "Luminous lime green, in darker and lighter tones of itself, over nearly the whole body.",
+    "stance": "Stands still and calm, not attacking.",
+    "exclusions": [
+      "no blue",
+      "no snake's head",
+      "no eyes",
+      "no single unbroken body",
+      "no ground",
+      "no shadow"
+    ],
+    "chroma_key": "magenta",
+    "post_process": {
+      "outline_target_luma": 30
+    }
+  },
+  {
+    "id": "scrabbler",
+    "name": "Scrabbler",
+    "original": "creature-25-scrabbler",
+    "size_class": "upright",
+    "master": "creature_ghoul",
+    "what": "A tall crook-backed digger, its spine one hard arc of plates at the right, six long thin clawed limbs combing towards the left, a small wedge of a head low at the upper left.",
+    "silhouette": "One hard arc of plates down the right side, six long thin clawed limbs combing to the LEFT, a small wedge of a head at the upper left.",
+    "main_colour": "Pale blue, in darker and lighter tones of itself, over nearly the whole body.",
+    "stance": "Stands still and calm, not attacking.",
+    "exclusions": [
+      "no skull face",
+      "no red eyes",
+      "no human hands",
+      "no ground",
+      "no shadow"
+    ],
+    "chroma_key": "magenta",
+    "post_process": {
+      "outline_target_luma": 30
+    }
+  },
+  {
+    "id": "neural_cloud",
+    "name": "Neural Cloud",
+    "original": "creature-26-neural-cloud",
+    "size_class": "large",
+    "master": "creature_cloud",
+    "what": "A rounded bank of dense yellow dust, lit from within like a lamp behind paper, in which three dark blue bristling arches float, two above and one below, like brows and a mouth. Fine threads run between them. The yellow is the creature.",
+    "silhouette": "A rounded bank with three dark blue bristling arches in it, two above and one below.",
+    "main_colour": "Bright yellow, in darker and lighter tones of itself, over nearly the whole body.",
+    "stance": "Stands still and calm, not attacking.",
+    "exclusions": [
+      "no grey",
+      "no angry face",
+      "no red eyes",
+      "no teeth",
+      "no ground",
+      "no shadow"
+    ],
+    "chroma_key": "magenta",
+    "post_process": {
+      "outline_target_luma": 30
+    }
+  },
+  {
+    "id": "churler",
+    "name": "Churler",
+    "original": "creature-27-churler",
+    "size_class": "upright",
+    "master": "creature_golem",
+    "what": "A squat, sullen thing like a pile of green boulders with dry black seams, two short horns, a mean little head sunk in the middle between the shoulders, a boulder of an arm on either side, set a little apart from the body, no feet to be seen.",
+    "silhouette": "A squat pile, broad at the bottom, two short horns above, a small head sunk in the middle, a separate lump on either side.",
+    "main_colour": "Light jade green, in darker and lighter tones of itself, over nearly the whole body.",
+    "stance": "Stands still and calm, not attacking.",
+    "exclusions": [
+      "no orange cracks",
+      "no legs",
+      "no raised arms",
+      "no ground",
+      "no shadow"
+    ],
+    "chroma_key": "magenta",
+    "post_process": {
+      "outline_target_luma": 30
+    }
+  },
+  {
+    "id": "sprayfish",
+    "name": "Sprayfish",
+    "original": "creature-07-sprayfish",
+    "size_class": "upright",
+    "master": "creature_fish",
+    "what": "A great thick-skinned fish standing on its tail in a high crescent, blunt snout and open jaw to the upper left, a fan of spray behind the head.",
+    "silhouette": "A high crescent standing on its tail: blunt snout and open jaw at the upper left, back curved to the right, a fan behind the head.",
+    "main_colour": "Grey, in darker and lighter tones of itself, over nearly the whole body.",
+    "stance": "Stands still and calm, not attacking.",
+    "exclusions": [
+      "no gold",
+      "no big round eye",
+      "no water",
+      "no ground",
+      "no shadow"
+    ],
+    "chroma_key": "magenta",
+    "post_process": {
+      "outline_target_luma": 30
+    }
+  },
+  {
+    "id": "wave_skimmer",
+    "name": "Wave Skimmer",
+    "original": "creature-08-wave-skimmer",
+    "size_class": "upright",
+    "master": "creature_ant",
+    "what": "A giant water-strider seen lying slantwise from upper left to lower right, body a broad wedge like wet green glass with a row of four dark spots down the spine, hair-thin legs, two curled feelers, a split tail.",
+    "silhouette": "Slantwise from the upper left to the lower right: two curled feelers, a broad wedge of a body with a row of four dark spots, hair-thin legs to both sides, a split tail.",
+    "main_colour": "Light green, in darker and lighter tones of itself, over nearly the whole body.",
+    "stance": "Stands still and calm, not attacking.",
+    "exclusions": [
+      "no red",
+      "no ant's waist",
+      "no mandibles",
+      "no water",
+      "no ground",
+      "no shadow"
+    ],
+    "chroma_key": "magenta",
+    "post_process": {
+      "outline_target_luma": 30
+    }
+  },
+  {
+    "id": "sea_swallow",
+    "name": "Sea Swallow",
+    "original": "creature-09-sea-swallow",
+    "size_class": "large",
+    "master": "creature_mound",
+    "what": "A living sack of the deep, a wide round fringed mouth gaping upwards, black inside, and below it a soft body with rows of dark pores narrowing to the lower right. No eyes.",
+    "silhouette": "A funnel: a wide round mouth at the top, open upwards, and below it a body narrowing to the lower RIGHT, with rows of dark holes.",
+    "main_colour": "Brilliant blue, in darker and lighter tones of itself, over nearly the whole body.",
+    "stance": "Stands still and calm, not attacking.",
+    "exclusions": [
+      "no eyes",
+      "no tongue",
+      "no brown",
+      "no feet",
+      "no water",
+      "no ground",
+      "no shadow"
+    ],
+    "chroma_key": "magenta",
+    "post_process": {
+      "outline_target_luma": 30
+    }
+  },
+  {
+    "id": "giant_mantray",
+    "name": "Giant Mantray",
+    "original": "creature-10-giant-mantray",
+    "size_class": "wide",
+    "master": "creature_manta",
+    "what": "A manta ray head on, two great ribbed wings swept straight up in a wide V, a flat wide mouth and two small eyes low in the middle, two short tails. Majestic, nearly symmetrical.",
+    "silhouette": "A wide V, nearly symmetrical, head on: two ribbed wings straight up, a flat wide mouth low in the middle, two short tails.",
+    "main_colour": "Pale ice-blue, in darker and lighter tones of itself, over nearly the whole body.",
+    "stance": "Stands still and calm, not attacking.",
+    "exclusions": [
+      "no dark blue",
+      "no horns",
+      "no long tail",
+      "no water",
+      "no ground",
+      "no shadow"
+    ],
+    "chroma_key": "magenta",
+    "post_process": {
+      "outline_target_luma": 30
+    }
+  },
+  {
+    "id": "rock_beetle",
+    "name": "Rock Beetle",
+    "original": "creature-28-rock-beetle",
+    "size_class": "upright",
+    "master": "creature_beetle",
+    "what": "A wide low beetle with six splayed legs; from its brow one jointed antler three times its height climbs in zigzags up the right side, with a single spur. The space beside the antler stays empty.",
+    "silhouette": "Low and wide at the bottom, and from its brow one thin jointed antler three times its height, climbing in zigzags up the RIGHT side. Empty space beside the antler.",
+    "main_colour": "Granite pink, in darker and lighter tones of itself, over nearly the whole body.",
+    "stance": "Stands still and calm, not attacking.",
+    "exclusions": [
+      "no red",
+      "not seen from above",
+      "no two feelers",
+      "no rock",
+      "no ground",
+      "no shadow"
+    ],
+    "chroma_key": "magenta",
+    "post_process": {
+      "outline_target_luma": 30
+    }
+  },
+  {
+    "id": "mammoth_screecher",
+    "name": "Mammoth Screecher",
+    "original": "creature-29-mammoth-screecher",
+    "size_class": "large",
+    "master": "creature_eye_monster",
+    "what": "Seen so close that only the square shaggy head and two pillars of forelegs show; small ears at the corners, tiny eyes set wide, and a vast black mouth wide open with a thick tongue. The mouth is the largest shape.",
+    "silhouette": "A square block that fills the picture: small ears at the upper corners, a vast open black mouth in the middle, two pillars of forelegs below.",
+    "main_colour": "Dark umber brown, in darker and lighter tones of itself, over nearly the whole body.",
+    "stance": "Stands still and calm, not attacking.",
+    "exclusions": [
+      "no eyes on stalks",
+      "no long red tongue hanging out",
+      "no claws",
+      "no ground",
+      "no shadow"
+    ],
+    "chroma_key": "magenta",
+    "post_process": {
+      "outline_target_luma": 30
+    }
+  },
+  {
+    "id": "mime_ghoul",
+    "name": "Mime Ghoul",
+    "original": "creature-30-mime-ghoul",
+    "size_class": "upright",
+    "master": "creature_ghoul",
+    "what": "A starved hairless ghoul with a white painted face and closed lips, bending in a slow bow to the left, one long arm hanging, the other raised in an elegant arch at the right. Silent.",
+    "silhouette": "A slow bow to the LEFT: head low at the upper left, one long arm hanging, the other raised in an arch at the right, legs apart.",
+    "main_colour": "Milk-pale blue, in darker and lighter tones of itself, over nearly the whole body.",
+    "stance": "Stands still and calm, not attacking.",
+    "exclusions": [
+      "no skull face",
+      "no red eyes",
+      "no open mouth",
+      "no claws",
+      "no ground",
+      "no shadow"
+    ],
+    "chroma_key": "magenta",
+    "post_process": {
+      "outline_target_luma": 30
+    }
+  },
+  {
+    "id": "maston_leaper",
+    "name": "Maston Leaper",
+    "original": "creature-31-maston-leaper",
+    "size_class": "upright",
+    "master": "creature_lizard",
+    "what": "A long-jawed leaping beast reared up to the left on giant hare’s haunches, lizard hide, spiky crest, forepaws off the ground, a great round thigh at the lower right.",
+    "silhouette": "Reared up to the LEFT: long jaws at the upper left, a spiky back, forepaws in the air, one great round thigh at the lower right.",
+    "main_colour": "Bracken green, in darker and lighter tones of itself, over nearly the whole body.",
+    "stance": "Stands still and calm, not attacking.",
+    "exclusions": [
+      "no red",
+      "no horns",
+      "no small wings",
+      "no ground",
+      "no shadow"
+    ],
+    "chroma_key": "magenta",
+    "post_process": {
+      "outline_target_luma": 30
+    }
+  },
+  {
+    "id": "nerve_streaker",
+    "name": "Nerve Streaker",
+    "original": "dungeon-creature-00-nerve-streaker",
+    "size_class": "large",
+    "master": "creature_coil",
+    "what": "A raw, hairless, boneless thing crouched under the high arch of its own brown back. Burn-pink skin finely hatched with brown. A thick limb comes down to the floor at the right; a shorter one with a brown claw hangs at the left; one ragged tuft of pale yellow stands behind the shoulder at the upper left. Low in front, at the left, a small blunt brown head with two green eyes and two thin yellow feelers. One can see through under the arch. It stands on the floor and does not float.",
+    "silhouette": "A high dark arch above, a low body under it with a gap to see through, a thick limb down to the floor at the right, a short one at the left, a small head low at the left.",
+    "main_colour": "Burn-pink hatched with brown; the arch brown; one tuft and two feelers pale yellow; green eyes.",
+    "stance": "Stands still in a dark corridor and looks at us.",
+    "exclusions": [
+      "no orange",
+      "no spikes on the back",
+      "no scales",
+      "no ground",
+      "no shadow"
+    ],
+    "chroma_key": "magenta",
+    "post_process": {
+      "outline_target_luma": 30
+    }
+  },
+  {
+    "id": "gnasher_turtle",
+    "name": "Gnasher Turtle",
+    "original": "dungeon-creature-01-gnasher-turtle",
+    "size_class": "wide",
+    "master": "creature_toad",
+    "what": "A tortoise as wide as the corridor, shell of weathered light grey stone plates with green moss in the seams, a crown of white upward-curving horns with the tallest in the middle; low in front a flat, furious grey-green face with a long, slanting dark red gash of a mouth; squat clawed feet.",
+    "silhouette": "A dome as wide as the picture, spiked all round with horns that curve upwards, the tallest in the middle; low in front a flat face; two squat feet.",
+    "main_colour": "Light grey shell, white horns, green seams and paws, a dark red mouth.",
+    "stance": "Stands still in a dark corridor and looks at us.",
+    "exclusions": [
+      "no blue",
+      "no toad's eyes",
+      "no smooth skin",
+      "no ground",
+      "no shadow"
+    ],
+    "chroma_key": "magenta",
+    "post_process": {
+      "outline_target_luma": 30
+    }
+  },
+  {
+    "id": "tendro_snapper",
+    "name": "Tendro Snapper",
+    "original": "dungeon-creature-02-tendro-snapper",
+    "size_class": "upright",
+    "master": "creature_vine",
+    "what": "A climbing plant, a pale green stem in the middle and a dozen long shoots, light and dark green, looping out to all sides and curling at the tips; near the top one closed, glossy, dark red bud. Much empty space between the shoots.",
+    "silhouette": "An upright stem with a dozen long shoots looping out to all sides, much empty space between them, one small bud high up, a little right of the middle.",
+    "main_colour": "Light green and dark green, the one bud dark red.",
+    "stance": "Stands still in a dark corridor and looks at us.",
+    "exclusions": [
+      "no eyes",
+      "no glowing bulbs",
+      "no second bud",
+      "no ground",
+      "no shadow"
+    ],
+    "chroma_key": "magenta",
+    "post_process": {
+      "outline_target_luma": 30
+    }
+  },
+  {
+    "id": "night_stalker",
+    "name": "Night Stalker",
+    "original": "dungeon-creature-03-night-stalker",
+    "size_class": "large",
+    "master": null,
+    "manner": "creature_cloud",
+    "note": "Nothing in Landor is near a hole in the dark with one eye. The first image only shows the manner. Make more candidates than usual (--candidates 6), keep the one with a torn outline, one eye and nothing else, and copy its out_6x sheet to master/night_stalker.png: from then on it is its own master, and the next try is an edit of it (set \"master\": \"night_stalker\" and drop \"manner\").",
+    "what": "A torn shape of pure black with ragged, creeping edges, one tall peak at the upper left, and in it nothing but one single large eye: dark red iris, black pupil with a white glint, a thin white line under it. No mouth, no limbs, no teeth. Give the black a barely lighter edge so that it can be read.",
+    "silhouette": "A torn black shape with one tall peak at the upper left, jagged along the left, a low heavy mass below, and one single large eye in the middle.",
+    "main_colour": "Pure black, its outline barely lighter; the eye dark red with a white glint and a thin white line under it.",
+    "stance": "Stands still in a dark corridor and looks at us.",
+    "exclusions": [
+      "no mouth",
+      "no teeth",
+      "no limbs",
+      "no claws",
+      "no second eye",
+      "no grey cloud",
+      "no ground",
+      "no shadow"
+    ],
+    "chroma_key": "magenta",
+    "post_process": {
+      "outline_target_luma": 30
+    }
+  },
+  {
+    "id": "grappler",
+    "name": "Grappler",
+    "original": "dungeon-creature-04-grappler",
+    "size_class": "upright",
+    "master": "creature_grey_worm",
+    "what": "A green lamprey thick as a pillar, reared up at the right and bending to the left at the top, bands of light and dark green, a row of rust-brown hooks down its inner side; the head is only a round sucker ringed with small blue teeth; its swollen tail lies in front at the lower left.",
+    "silhouette": "A thick pillar reared up at the RIGHT, bending over to the LEFT at the top, a round ring of a mouth at its end, a fat tail end lying in front at the lower left.",
+    "main_colour": "Bands of light and dark green, rust-brown hooks, blue teeth in the mouth and blue nowhere else.",
+    "stance": "Stands still in a dark corridor and looks at us.",
+    "exclusions": [
+      "no beak",
+      "no eyes",
+      "no ring of stones",
+      "no grey",
+      "no ground",
+      "no shadow"
+    ],
+    "chroma_key": "magenta",
+    "post_process": {
+      "outline_target_luma": 30
+    }
+  },
+  {
+    "id": "knuckles",
+    "name": "Knuckles",
+    "original": "dungeon-creature-05-knuckles",
+    "size_class": "upright",
+    "master": "creature_horned",
+    "what": "A horned brute facing us, strictly symmetrical: orange-tan skin with brown hair over chest and shoulders; long yellow horns that sweep out sideways and up, together half as wide again as his head, and a straight stub between them; ragged pointed ears; tiny yellow eyes, heavy black brows, black marks round nose and mouth like a bull’s muzzle; no neck. His arms are so long that both hands lie open and flat on the floor beside his feet, thick fingers spread, with grey claws. No fists. Ragged brown breeches.",
+    "silhouette": "Broad, heavy and strictly symmetrical: horns sweeping out past the ears, no neck, arms like pillars straight down to the floor, both hands flat.",
+    "main_colour": "Orange-tan skin with brown hair, yellow horns, grey claws, brown breeches.",
+    "stance": "Stands still in a dark corridor and looks at us.",
+    "exclusions": [
+      "no fists",
+      "no tail",
+      "no club",
+      "no spikes on the shoulders",
+      "no ground",
+      "no shadow"
+    ],
+    "chroma_key": "magenta",
+    "post_process": {
+      "outline_target_luma": 30
+    }
+  },
+  {
+    "id": "dangler",
+    "name": "Dangler",
+    "original": "dungeon-creature-06-dangler",
+    "size_class": "upright",
+    "master": null,
+    "manner": "creature_lizard",
+    "note": "Nothing in Landor hangs head down. The first image only shows the manner. Make more candidates than usual (--candidates 6), keep one whose face is the right way up, and copy its out_6x sheet to master/dangler.png: from then on it is its own master (set \"master\": \"dangler\" and drop \"manner\"). The game hangs it from the top of the view, so that its lowest row is the head.",
+    "what": "A long soft green lizard hanging head down from above, a black stripe winding down its spine; six or seven soft, thick limbs, like a gecko’s, with splayed toes and black claws, groping to both sides. Nearest to us, at the bottom, a broad flat head, bent up so that the face looks at us the right way round: two pale eyes above, below them a wide black smile with a little red tongue at one corner. Do not turn the face upside down. The body is cut off by the top of the figure; nothing touches the floor.",
+    "silhouette": "A long body winding down from the top edge of the figure, limbs to both sides, a broad flat head at the very bottom, face the right way up.",
+    "main_colour": "Green, a black stripe along the spine, black claws, pale eyes, a little red tongue.",
+    "stance": "Hangs still, looking at us.",
+    "exclusions": [
+      "no ground",
+      "no standing pose",
+      "no face upside down",
+      "no rope",
+      "no tail tip",
+      "no ground",
+      "no shadow"
+    ],
+    "chroma_key": "magenta",
+    "post_process": {
+      "outline_target_luma": 30
+    }
+  },
+  {
+    "id": "mr_potato",
+    "name": "Mr Potato",
+    "original": "dungeon-creature-07-mr-potato",
+    "size_class": "large",
+    "master": "creature_eye_monster",
+    "what": "A potato grown monstrous, a lumpy earth-brown body on three or four thick crooked roots, one round pale grey eye and a wide crack of a mouth with small square grey teeth at the left, a second round orange-tan tuber swelling just above and beside the eye, pink along its edge; from its rump a long pale sprout rises and ends in five blunt shoots like an open hand. Painted in dead earnest. No clothes and no human face.",
+    "silhouette": "Low and wide at the bottom on three or four crooked roots, a face at the left with a round bulb above it, one long stalk up at the right that ends in five fingers.",
+    "main_colour": "Earth-brown and orange-tan, pink along the edges, a pale grey eye and grey teeth.",
+    "stance": "Stands still in a dark corridor and looks at us.",
+    "exclusions": [
+      "no eyes on stalks",
+      "no hat",
+      "no moustache",
+      "no glasses",
+      "no clothes",
+      "no red tongue",
+      "no ground",
+      "no shadow"
+    ],
+    "chroma_key": "magenta",
+    "post_process": {
+      "outline_target_luma": 30
+    }
+  },
+  {
+    "id": "raker_brute",
+    "name": "Raker Brute",
+    "original": "dungeon-creature-08-raker-brute",
+    "size_class": "upright",
+    "master": "creature_ogre",
+    "what": "A hulk with pale blue and blue skin, standing square to us with his head turned to the right in profile: a hawk’s yellow beak, two short crests. A belly like a kettle-drum, legs braced wide, yellow claws. A brass-yellow sword as long as he is tall, notched into teeth along one edge, slants up from its hilt at his belly to the upper right corner; beside it, at the right, a clenched empty fist.",
+    "silhouette": "Square to us, legs braced wide, a great round belly, the head turned to the RIGHT with a beak; a long blade from the belly up to the upper right corner; a fist at the right.",
+    "main_colour": "Ice-blue and strong blue, with yellow beak, claws and sword. No other colour.",
+    "stance": "Stands still in a dark corridor and looks at us.",
+    "exclusions": [
+      "no club",
+      "no green or yellow skin",
+      "no loincloth",
+      "no wings",
+      "no ground",
+      "no shadow"
+    ],
+    "chroma_key": "magenta",
+    "post_process": {
+      "outline_target_luma": 30
+    }
+  },
+  {
+    "id": "blue_lion",
+    "name": "Blue Lion",
+    "original": "dungeon-creature-09-blue-lion",
+    "size_class": "upright",
+    "master": "creature_baboon",
+    "what": "A great lion sitting upright and facing us, coat deep lapis to cobalt blue, darker mane swept straight back, white brows spreading to both sides like wings over narrow pale eyes, a white blaze down the nose, black lips just parted. One white foreleg is planted on the floor before him, the other is laid across his chest; blood-red claws, each one shown. A thin orange light on one side. Calm: it has not decided yet.",
+    "silhouette": "A big cat sitting upright, facing us: white brows spread like wings, one foreleg straight down, the other across the chest, broad white haunches on both sides.",
+    "main_colour": "Strong deep blue; brows, blaze and paws white; claws dark red.",
+    "stance": "Stands still in a dark corridor and looks at us.",
+    "exclusions": [
+      "no brown",
+      "no bared teeth",
+      "no roar",
+      "no standing pose",
+      "no ground",
+      "no shadow"
+    ],
+    "chroma_key": "magenta",
+    "post_process": {
+      "outline_target_luma": 30
+    }
+  },
+  {
+    "id": "giant_slug",
+    "name": "Giant Slug",
+    "original": "dungeon-creature-10-giant-slug",
+    "size_class": "large",
+    "master": "creature_mound_green",
+    "chroma_key": "green",
+    "what": "A mountain of strong purple pebbled flesh, wide at the floor and narrow at the top, a wet orange-ochre frill round the foot and along the outline, two short stalks with staring eyes at the very top, and in the middle a round black mouth ringed with white teeth pointing inwards. Purple to plum, as strong as in the old picture.",
+    "silhouette": "A mountain, wide at the floor and narrow at the top, two short stalks with eyes at the very top, a round black mouth in the middle ringed with white teeth.",
+    "main_colour": "Strong purple, stippled and rimmed with orange.",
+    "stance": "Stands still in a dark corridor and looks at us.",
+    "exclusions": [
+      "no green",
+      "no brown rock",
+      "no tongue",
+      "no legs",
+      "no ground",
+      "no shadow"
+    ],
+    "post_process": {
+      "outline_target_luma": 30
+    }
+  },
+  {
+    "id": "slime_wart",
+    "name": "Slime Wart",
+    "original": "dungeon-creature-11-slime-wart",
+    "size_class": "large",
+    "master": "creature_ogre_bare",
+    "what": "A dripping green giant from the waist up, a long-jawed skull of a head with slanting burning orange eyes, the same orange glowing in its open throat, immense sloping shoulders, arms like melting ropes that curl inwards at the ends without hands, pale yellow seams down the belly, the body narrowing below them and turning aside to the right like the tail of a genie.",
+    "silhouette": "Immense sloping shoulders, a long skull of a head, two arms like ropes that curl inwards without hands, a body that narrows below and turns aside to the RIGHT.",
+    "main_colour": "Dark green with light green where it is wet; eyes and throat burning orange; pale yellow seams down the belly.",
+    "stance": "Stands still in a dark corridor and looks at us.",
+    "exclusions": [
+      "no legs",
+      "no feet",
+      "no hands",
+      "no loincloth",
+      "no teeth",
+      "no ground",
+      "no shadow"
+    ],
+    "chroma_key": "magenta",
+    "post_process": {
+      "outline_target_luma": 30
+    }
+  },
+  {
+    "id": "pegasus_level",
+    "name": "Pegasus with the hero, wings level",
+    "original": "pegasus-flying",
+    "size_class": "wide",
+    "master": "creature_horse",
+    "original_frame": 4,
+    "what": "A heavy, muscular white winged horse in flight, seen from the side, going right; frost in mane and tail, wings longer than its body. The man crouched on its back is the hero of the game: large head, sandy hair tied back, white tunic, gold band on the right wrist, both hands in the mane.",
+    "silhouette": "Long and flat: wings level and spread, forelegs stretched ahead, hind legs behind.",
+    "main_colour": "White with cold blue shadows.",
+    "stance": "Flies to the right.",
+    "exclusions": [
+      "no saddle",
+      "no bridle",
+      "no brown",
+      "no cloud",
+      "no ground",
+      "no shadow"
+    ],
+    "chroma_key": "magenta",
+    "post_process": {
+      "outline_target_luma": 30
+    }
+  },
+  {
+    "id": "pegasus_up",
+    "name": "Pegasus with the hero, wings up",
+    "original": "pegasus-flying",
+    "size_class": "wide",
+    "master": null,
+    "original_frame": 3,
+    "edit_of": "pegasus_level",
+    "what": "The same winged horse and the same rider. Only the wings and legs move.",
+    "silhouette": "Wings high and together above the back, legs drawn up.",
+    "main_colour": "White with cold blue shadows.",
+    "stance": "Flies to the right.",
+    "exclusions": [
+      "no saddle",
+      "no bridle",
+      "no brown",
+      "no cloud",
+      "no ground",
+      "no shadow"
+    ],
+    "chroma_key": "magenta",
+    "post_process": {
+      "outline_target_luma": 30
+    }
+  },
+  {
+    "id": "pegasus_down",
+    "name": "Pegasus with the hero, wings down",
+    "original": "pegasus-flying",
+    "size_class": "wide",
+    "master": null,
+    "original_frame": 5,
+    "edit_of": "pegasus_level",
+    "what": "The same winged horse and the same rider. Only the wings and legs move.",
+    "silhouette": "Wings swept down below the belly, body at full stretch.",
+    "main_colour": "White with cold blue shadows.",
+    "stance": "Flies to the right.",
+    "exclusions": [
+      "no saddle",
+      "no bridle",
+      "no brown",
+      "no cloud",
+      "no ground",
+      "no shadow"
+    ],
+    "chroma_key": "magenta",
+    "post_process": {
+      "outline_target_luma": 30
+    }
+  }
+]

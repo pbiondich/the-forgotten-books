@@ -1,4 +1,4 @@
-// The solid world: the look a player meets (docs/how-it-works.md, "The solid world"). It owns a picture of its own, drawn by the graphics chip, in which the
+// The solid world: the look a player meets (docs/page.md, "The solid world"). It owns a picture of its own, drawn by the graphics chip, in which the
 // original's maps stand as built things and Paul's flat figures walk. This file keeps the parts together: which place is shown, how the hero glides through it, what a press on the
 // picture means. What it cannot show yet it says (`shows`), and the page then draws the original's picture instead.
 import * as T from 'three';

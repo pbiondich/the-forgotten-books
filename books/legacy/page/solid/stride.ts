@@ -1,7 +1,7 @@
 // Walking in the solid world. The rules move by squares and this does not change that: a step is asked of them for every square, one after another, and nothing
 // is walked that they have not granted. What is new is only how it looks in between. The hero glides at an even pace, half his own width to a square, and
 // while a direction is held the next step is asked for in the very picture in which the last one ends, so that he walks on without a stop. Two directions
-// held together are two steps, one each way, seen as one slant (docs/how-it-works.md, "The solid world"). No drawing and no clock here: test/solid.test.ts drives it.
+// held together are two steps, one each way, seen as one slant (docs/page.md, "The solid world"). No drawing and no clock here: test/solid.test.ts drives it.
 import type { Dir } from '../../src/state.ts';
 
 /** What the rules say to a walker. */

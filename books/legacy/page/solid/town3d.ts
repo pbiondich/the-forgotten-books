@@ -9,7 +9,7 @@ import { Flora, LEAVES, type Tree } from './flora.ts';
 import { M, Mason, masonry, mesh } from './mason.ts';
 import type { Outdoors } from './outdoors.ts';
 import { flag } from './places3d.ts';
-import { outdoors, rooms, soils, trees, type Rooms, type Soil } from './town-plan.ts';
+import { outdoors, rooms, soils, stands, trees, type Rooms, type Soil } from './town-plan.ts';
 import { STYLES, styled, type Style, type Wing } from './town-style.ts';
 
 export const HIGH = 2.3, OUTER = 1.9; void flag;
@@ -50,7 +50,7 @@ export class Town3D {
   /** A small square tower with a white cap, as at the corners of the healers’ house. */
   private turret(b: Mason, x: number, y: number) { b.colours(0xf0ead8, 0xc9c2b4); b.box(x + 0.1, 0, y + 0.1, 1.8, HIGH + 1.2, 1.8, M.ashlar, 4, 1, { low: 0.7 }); b.colours(0x1c1418); b.box(x + 0.8, HIGH + 0.2, y + 1.88, 0.4, 0.6, 0.04, M.flat, 2); const lo = HIGH + 1.15, hi = lo + 1.4, m: V3 = [x + 1, hi, y + 1], e = 0.2; b.colours(0xf0ead8, 0xf0ead8); b.slope([[x - e, lo, y - e], [x + 2 + e, lo, y - e]], [m, m], M.slate, 1, 1.05); b.slope([[x - e, lo, y - e], [x - e, lo, y + 2 + e]], [m, m], M.slate, 2, 1); b.colours(0x8a8792, 0x6d6a76); b.slope([[x - e, lo, y + 2 + e], [x + 2 + e, lo, y + 2 + e]], [m, m], M.slate, 3, 1.05); b.slope([[x + 2 + e, lo, y - e], [x + 2 + e, lo, y + 2 + e]], [m, m], M.slate, 4, 0.9); }
   private ground() {
-    const px = new Uint8Array(WIDTH * HEIGHT * 4), all = soils(this.id), under = new Set<number>(); for (const r of this.plan) for (const [c, v] of r.tiles) if (r.cover.has(c) || (v < 45 && this.within(r, c))) under.add(c); all.forEach((s, c) => { px[c * 4] = SOILS.indexOf(under.has(c) && s !== 'mat' && s !== 'sill' ? 'boards' : s); px[c * 4 + 3] = 255; });
+    const px = new Uint8Array(WIDTH * HEIGHT * 4), all = soils(this.id), under = new Set<number>(); for (const r of this.plan) for (const [c, v] of r.tiles) if (r.cover.has(c) || (!stands(v) && this.within(r, c))) under.add(c); all.forEach((s, c) => { px[c * 4] = SOILS.indexOf(under.has(c) && s !== 'mat' && s !== 'sill' ? 'boards' : s); px[c * 4 + 3] = 255; });
     const t = new T.DataTexture(px, WIDTH, HEIGHT, T.RGBAFormat); t.magFilter = t.minFilter = T.NearestFilter; t.wrapS = t.wrapT = T.ClampToEdgeWrapping; t.needsUpdate = true; const m = new T.MeshLambertMaterial(); m.onBeforeCompile = (p) => { p.uniforms.soil = { value: t }; p.uniforms.time = this.rig.time; p.vertexShader = p.vertexShader.replace('#include <common>', '#include <common>\nvarying vec3 vPlace;').replace('#include <begin_vertex>', '#include <begin_vertex>\nvPlace = (modelMatrix * vec4(position, 1.)).xyz;'); p.fragmentShader = p.fragmentShader.replace('#include <common>', `#include <common>\nvarying vec3 vPlace; uniform sampler2D soil; uniform float time; ${NOISE}`).replace('#include <color_fragment>', GROUND); }; m.customProgramCacheKey = () => 'town-ground'; const g = new T.Mesh(new T.PlaneGeometry(220, 180).rotateX(-Math.PI / 2), m); g.position.set(WIDTH / 2, 0, HEIGHT / 2); g.receiveShadow = true; this.group.add(g);
   }
   /** Whether a square of a house's store is within its walls, and not the street that was stored with it. */

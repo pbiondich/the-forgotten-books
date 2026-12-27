@@ -41,7 +41,7 @@ export interface Room { menu: { open: boolean; show(p: 'map' | 'journal' | 'satc
 export class Page {
   memory = new Memory(); game!: Game; seen!: Seen; lines: Line[] = []; playing = false; busy = false; last: Command = 'pass';
   private look: Look; private motion: Motion = { ...STILL, guards: new Map() }; private show: Show; private room: Room; private feed: Said[] = []; private turn = 0; private fresh = 0;
-  private view = $<HTMLCanvasElement>('#view'); private g = this.view.getContext('2d')!; private image: ImageData | null = null; private blank = 1; private blanking = 0; private next: (() => void) | null = null; private held: Dir | -1 = -1; private heldKey = ''; private typing: (() => void) | null = null; private waiting: (() => void) | null = null; private asked = 0; private idle = 0; private shop: { at: string; name: string } | null = null; private pad: Pad; private group = 1; private dealtFrom = 0; private pic = ''; private picAt = 0;
+  private view = $<HTMLCanvasElement>('#view'); private g = this.view.getContext('2d')!; private image: ImageData | null = null; private blank = 1; private blanking = 0; private next: (() => void) | null = null; private held: Dir | -1 = -1; private heldKey = ''; private typing: (() => void) | null = null; private waiting: (() => void) | null = null; private asked = 0; private idle = 0; private shop: { at: string; name: string } | null = null; private pad: Pad; private group = 1; private dealtFrom = 0; private offered: { can: readonly Command[]; note: Partial<Record<Command, string>> } | null = null; private pic = ''; private picAt = 0;
   readonly arts: Arts;
   constructor(arts: Arts, room: Room) {
     this.arts = arts; this.room = room; this.look = new Flat(arts); const self = this;
@@ -58,7 +58,7 @@ export class Page {
   // ---- a game begins, or goes on ---------------------------------------------------------------------------
   /** Take up a game. What it has just told (a new one has been told nothing yet) is shown. */
   async begin(g: Game, card: Card | null) {
-    this.show.stop(); this.typing = this.waiting = this.next = null; this.game = g; this.seen = new Seen(g.s); if (g.question && g.s.place === 'museum' && g.s.museum.stale) this.seen.plaque = g.s.museum.display; this.memory = new Memory(card?.memory); this.lines = card?.lines ?? []; this.feed = []; this.fresh = 0; this.shop = null; this.group = g.s.road.meeting?.count ?? 1; this.playing = true; this.busy = true; this.last = 'pass'; Object.assign(this.motion, STILL, { guards: new Map(), calm: calmly() }); for (const l of this.lines.slice(-4)) this.feed.push({ t: l.t, tone: 'dim', step: false, n: l.n ?? 1, turn: 0 });
+    this.show.stop(); this.typing = this.waiting = this.next = null; this.game = g; this.seen = new Seen(g.s); if (g.question && g.s.place === 'museum' && g.s.museum.stale) this.seen.plaque = g.s.museum.display; this.memory = new Memory(card?.memory); this.lines = card?.lines ?? []; this.feed = []; this.fresh = 0; this.shop = null; this.offered = null; this.group = g.s.road.meeting?.count ?? 1; this.playing = true; this.busy = true; this.last = 'pass'; Object.assign(this.motion, STILL, { guards: new Map(), calm: calmly() }); for (const l of this.lines.slice(-4)) this.feed.push({ t: l.t, tone: 'dim', step: false, n: l.n ?? 1, turn: 0 });
     document.body.dataset.playing = 'true'; this.blank = 1; this.fit(); this.draw(); this.words(); this.memory.look(this.seen, g.s); const e = g.take(); await this.dark(false); if (g !== this.game) return; if (e.length) await this.shown(e); this.busy = false; if (g.question) this.put(g.question); this.idle = performance.now(); this.draw(); this.save();
   }
   leave() { this.show.stop(); this.playing = false; this.hold(-1); document.body.dataset.playing = 'false'; this.typing = this.waiting = null; }
@@ -142,7 +142,9 @@ export class Page {
   private glow(k: string) { const f = $('#frame'); f.dataset.glow = ''; void f.offsetWidth; f.dataset.glow = k; }
   /** The picture as large as whole dots allow. */
   private fit() {
-    if (!this.playing) return; const s = $('#stage'), v = this.view, r = devicePixelRatio || 1, f = $('#frame'), pad = f.offsetWidth - f.clientWidth, w = (s.clientWidth - pad) * r, t = (s.clientHeight - pad) * r, across = 200, n = Math.max(1, Math.floor(Math.min(w / (document.body.clientWidth <= 820 ? v.width : across), t / v.height))); v.style.width = `${(v.width * n) / r}px`; v.style.height = `${(v.height * n) / r}px`;
+    if (!this.playing) return; const s = $('#stage'), v = this.view, r = devicePixelRatio || 1, f = $('#frame'), pad = f.offsetWidth - f.clientWidth, small = innerWidth <= 820;
+    // A tall window gives the picture what the words and commands leave: its row is as high as the picture, so it cannot be asked.
+    const w = (s.clientWidth - pad) * r, t = ((small && innerHeight > innerWidth ? innerHeight - 330 : s.clientHeight) - pad) * r, n = Math.max(1, Math.floor(Math.min(w / (small ? v.width : 200), t / v.height))); v.style.width = `${(v.width * n) / r}px`; v.style.height = `${(v.height * n) / r}px`;
   }
 
   // ---- words ----------------------------------------------------------------------------------------------------
@@ -173,7 +175,7 @@ export class Page {
     const v = this.seen, s = this.game.s, hp = v.hero, low = hp.hp <= PLACES[s.place].lowAt(s), n = (x: number) => Math.max(0, Math.floor(x)).toLocaleString('en');
     patch($('#status'), [h('h1', {}, h('b', {}, s.name), h('span', {}, W.level(hp.level))), h('p', { cls: 'where' }, this.placeName()), h('div', { cls: `bar ${low ? 'low' : ''}`, role: 'img', 'aria-label': `${W.hitPoints} ${n(hp.hp)}` }, h('i', { style: `width:${Math.max(0, Math.min(100, (100 * hp.hp) / hp.maxHp))}%` })),
       h('div', { cls: 'purse' }, h('span', { cls: low ? 'low' : '' }, W.hitPoints, ' ', h('b', {}, n(hp.hp))), h('span', { cls: hp.food < 15 ? 'low' : '' }, W.food, ' ', h('b', {}, n(hp.food))), h('span', { cls: 'g' }, W.gold, ' ', h('b', {}, n(hp.gold))))]);
-    const f = $('#frame'); f.dataset.place = v.place; f.dataset.alarm = String(v.alarm); f.dataset.water = v.water; f.dataset.siren = String(v.siren);
+    document.body.dataset.flying = String(v.flying); const f = $('#frame'); f.dataset.place = v.place; f.dataset.alarm = String(v.alarm); f.dataset.water = v.water; f.dataset.siren = String(v.siren);
   }
   /** Everything beside the picture, from what is so now. */
   draw() {
@@ -192,7 +194,7 @@ export class Page {
   /** Where the open question stands. */
   private box() { return this.dealt ? $('#counter') : $('#panel'); }
   private commands() {
-    const s = this.game.s, can = PLACES[s.place].commands, arm = (w: 'weapon' | 'armor') => { const o = s[w]; return o.kind ? PACK.arms[o.kind] : w === 'weapon' ? W.bareHands : W.noArmour; }, note: Partial<Record<Command, string>> = { armor: arm('armor'), weapon: arm('weapon'), hold: s.held ? PACK.items[s.held] : W.nothing.toLowerCase(), use: '' };
+    const s = this.game.s; if (!this.busy || !this.offered) { const arm = (w: 'weapon' | 'armor') => { const o = s[w]; return o.kind ? PACK.arms[o.kind] : w === 'weapon' ? W.bareHands : W.noArmour; }; this.offered = { can: PLACES[s.place].commands, note: { armor: arm('armor'), weapon: arm('weapon'), hold: s.held ? PACK.items[s.held] : W.nothing.toLowerCase() } }; } const { can, note } = this.offered; // not before the turn has been shown
     const one = (label: string, on: () => void, k: string, o: { note?: string; last?: boolean; page?: boolean } = {}) => { const b = h('button', { type: 'button', cls: `cmd ${o.last ? 'last' : ''} ${o.page ? 'page' : ''}`.trim(), on, 'data-k': k, title: o.last ? W.repeats : undefined, 'aria-keyshortcuts': label[0] }, h('span', {}, h('b', {}, label[0]), label.slice(1)), o.note ? h('small', {}, o.note) : null); return b; };
     const own: [string, () => void, string, string?][] = [[W.end, () => this.room.menu.show('saves'), 'c-end', W.endNote], [W.gamespeed, () => this.speed(), 'c-speed', String(prefs.speed)], [W.inventory, () => this.room.menu.show('satchel'), 'c-inventory']];
     const all = [...ORDER.filter((c) => can.includes(c)).map((c) => ({ label: name(c), el: one(name(c), () => this.command(c), 'c-' + c, { note: note[c], last: c === this.last }) })), ...own.filter(([, , k]) => k !== 'c-end' || this.saves()).map(([label, on, k, n]) => ({ label, el: one(label, on, k, { note: n, page: true }) }))].sort((a, b) => (a.label < b.label ? -1 : 1));
@@ -200,13 +202,13 @@ export class Page {
   }
 
   // ---- questions ------------------------------------------------------------------------------------------------------
-  private put(q: Question) { const t = q.text; if (this.feed.at(-1)?.t !== t) { this.line(t, 'gold', false, true); } this.words(); this.draw(); const box = this.box(); (box.querySelector<HTMLElement>('input') ?? box.querySelector<HTMLElement>('.main') ?? box.querySelector<HTMLElement>('button'))?.focus({ preventScroll: true }); }
+  private put(q: Question) { const t = q.text; if (!LISTS.has(q.id) && this.feed.at(-1)?.t !== t) { this.line(t, 'gold', false, true); } this.words(); this.draw(); const box = this.box(); (box.querySelector<HTMLElement>('input') ?? box.querySelector<HTMLElement>('.main') ?? box.querySelector<HTMLElement>('button'))?.focus({ preventScroll: true }); }
   private questions(q: Question): HTMLElement[] {
-    const list = q.id === 'common.chooseAbove' || q.id === 'common.selectAbove', head = h('h2', {}, list ? name(this.last) : q.text); // the original's list stood above its question; here it has the name of the command for a heading
+    const head = h('h2', {}, LISTS.has(q.id) ? name(this.last) : q.text); // the original's list stood above its question; here it has the name of the command for a heading
     switch (q.ask) {
       case 'yes': return [h('div', { cls: 'asks' }, head, button(W.yes, () => this.answer(true), { k: 'yes', key: 'Y', cls: q.usual ? 'main' : '' }), button(W.no, () => this.answer(false), { k: 'no', key: 'N', cls: q.usual ? '' : 'main' }))];
       case 'way': return [h('div', { cls: 'asks ways' }, head, ...(['north', 'west', 'east', 'south'] as const).map((k) => button(icon({ north: 'up', west: 'left', east: 'right', south: 'down' }[k]) as unknown as Node, () => this.answer(['north', 'east', 'south', 'west'].indexOf(k)), { k, cls: `way ${k}`, label: W[k], note: W[k] })))];
-      case 'pick': return [h('div', { cls: 'asks picks' }, head, ...listed(q).map((c) => { const b = button(c.label, () => this.answer(c.id), { k: 'pick' + c.id, key: c.key, note: [c.count !== undefined ? `×${c.count}` : '', c.price !== undefined ? c.price.toLocaleString('en') : ''].filter(Boolean).join(' ') || undefined, cls: c.id === q.usual ? 'main' : '' }); return b; }))];
+      case 'pick': return [h('div', { cls: 'asks picks' }, head, ...listed(q).map((c) => { const b = button(c.label, () => this.answer(c.id), { k: 'pick' + c.id, key: c.key, note: [c.count !== undefined && c.count !== 1 ? `×${c.count}` : '', c.price !== undefined ? c.price.toLocaleString('en') : ''].filter(Boolean).join(' ') || undefined, cls: c.id === q.usual ? 'main' : '' }); return b; }))];
       case 'amount': return [this.amount(q, head)];
       case 'contest': return [contest(q, this.game, (a) => this.answer(a))];
     }
@@ -217,6 +219,8 @@ export class Page {
     return h('div', { cls: 'asks amount' }, head, h('div', { cls: 'count' }, button('−', () => by(-1), { k: 'less', label: W.less }), box, button('+', () => by(1), { k: 'more', label: W.more })), h('div', { cls: 'row' }, button(W.all(q.most), () => { box.value = String(q.most); }, { k: 'all' }), button(W.none, () => { box.value = '0'; send(); }, { k: 'none' })), button(W.done, send, { k: 'done', cls: 'main', key: 'Enter' }));
   }
 }
+/** “– choose above”: the original's list stood above these words. Here it stands beside them, under the name of the command, and they would only mislead. */
+const LISTS = new Set<string>(['common.chooseAbove', 'common.selectAbove']);
 /** Who starves in a dungeon dies there, and again in the open after the next turn: `woke` comes only then. The rules keep both deaths and the page shows one (Paul, 26 December 2026), so it lets that turn go by at once. */
 const starved = (e: Event[]) => { let at = -1; e.forEach((x, i) => { if (x.e === 'fell' && x.how === 'died') at = i; }); return at >= 0 && !e.slice(at).some((x) => x.e === 'woke'); };
 /** Take dots away in the order of a small table, so that a picture goes in grains and not in greys. */

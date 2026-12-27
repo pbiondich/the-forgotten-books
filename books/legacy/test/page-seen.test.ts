@@ -1,0 +1,15 @@
+// What the page shows, held to the state: whole games by the bot, and after every turn the picture that was made from the events alone must be the state's own.
+import assert from 'node:assert/strict'; import test from 'node:test'; import { Game } from '../src/game.ts'; import { Seen } from '../page/seen.ts'; import type { Dir } from '../src/state.ts'; import type { Answer } from '../src/turn.ts';
+import { TOWNS } from '../src/pack/town.ts';
+const FULL = !!process.env.FULL;
+/** Somebody who does anything at all, and mostly walks. */
+function play(seed: number, turns: number, change: (g: Game) => void) {
+  let r = seed; const rnd = () => ((r = (Math.imul(r, 1664525) + 1013904223) >>> 0) / 2 ** 32), g = Game.begin('Test', seed); change(g); g.take(); let seen = new Seen(g.s), places = new Set<string>();
+  for (let n = 0; n < turns; n++) {
+    const was = g.s.place, what = rnd(); if (g.question) { const q = g.question, a: Answer = q.ask === 'yes' ? rnd() < 0.6 : q.ask === 'way' ? Math.floor(rnd() * 4) : q.ask === 'pick' ? q.choices[Math.floor(rnd() * q.choices.length)].id : q.ask === 'amount' ? Math.floor(rnd() * Math.min(q.most, 5)) : q.contest === 'flipflop' ? { ticks: 0, bucket: 6 } : { hits: 0 }; g.answer(a); } else if (what < 0.72) g.move(((rnd() < 0.7 ? n >> 3 : Math.floor(rnd() * 4)) & 3) as Dir); else { const c = g.commands[Math.floor(rnd() * g.commands.length)]; g.do(c); }
+    const e = g.take(); for (const x of e) { seen.apply(x, g); } places.add(g.s.place); if (g.question) continue; const wrong = seen.agrees(g.s); assert.deepEqual(wrong, [], `seed ${seed}, turn ${n}, ${was} to ${g.s.place}: ${e.map((x) => x.e).join(' ')}`); seen.settle(g.s); if (g.s.hero.hp < 50 && !g.question) { g.s.hero.hp = 200; seen = new Seen(g.s); }
+  } return places;
+}
+test('the museum and the open country', () => { for (let s = 1; s <= (FULL ? 60 : 8); s++) play(s, 900, (g) => { Object.assign(g.s.hero, { hp: 900, maxHp: 900, food: 900, gold: 900 }); if (s & 1) Object.assign(g.s, { place: 'overworld' }); g.s.items[17] = 3; }); });
+test('towns, with thieves in them', () => { for (let id = 0; id < 12; id++) play(id + 50, FULL ? 3000 : 500, (g) => { Object.assign(g.s.hero, { hp: 900, maxHp: 900, food: 900, gold: 9000 }); g.s.place = 'overworld'; Object.assign(g.s.road, { land: id === 11 ? 1 : 0 }); g.take(); (g as unknown as { play(c: unknown, a: unknown[]): void }).play({ do: 'arrive', at: 'town', how: { which: id } }, []); assert.equal(g.s.town!.x, TOWNS[id].entry.x); }); });
+test('the dungeons', () => { for (const id of [1, 2, 3]) for (let s = 0; s < (FULL ? 8 : 2); s++) play(id * 10 + s, 900, (g) => { Object.assign(g.s.hero, { hp: 900, maxHp: 900, food: 900 }); g.s.items[11] = 1; (g as unknown as { play(c: unknown, a: unknown[]): void }).play({ do: 'arrive', at: 'dungeon', how: { which: id } }, []); }); });

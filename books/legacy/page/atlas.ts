@@ -10,7 +10,7 @@ import type { Arts } from './art.ts';
 import { h } from './dom.ts';
 import { STONE } from './flat.ts';
 import type { Memory } from './memory.ts';
-import { Screen, WHITE, type Art } from './screen.ts';
+import { PALETTE, Screen, WHITE, type Art } from './screen.ts';
 import type { Seen } from './seen.ts';
 import { W } from './words.ts';
 
@@ -41,11 +41,11 @@ function streets(a: Arts, m: Memory, v: Seen): Sheet {
 }
 /** One level, a square of it nine dots wide: floor where he has seen floor, rock where he has not. */
 function below(m: Memory, v: Seen, st: State, floor: number): Sheet {
-  const title = `${W.dungeons[v.which]}, ${W.floor(floor)}`; if (!st.items[ITEM.compass]) return { title, note: W.map.noCompass, view: null }; const b = m.dungeon(v.which), C = 9, s = new Screen(16 * C, 16 * C), base = (floor - 1) * 256, rock = v.which === 2 ? 9 : 6; s.fill(0);
+  const title = `${W.dungeons[v.which]}, ${W.floor(floor)}`; if (!st.items[ITEM.compass]) return { title, note: W.map.noCompass, view: null }; const b = m.dungeon(v.which), C = 9, s = new Screen(16 * C, 16 * C), base = (floor - 1) * 256, rock = v.which === 2 ? 9 : 6; const there = new Set<number>(); s.fill(0);
   const box = (x: number, y: number, w: number, t: number, c: number) => { for (let j = 0; j < t; j++) for (let i = 0; i < w; i++) s.dots[(y + j) * s.w + x + i] = c; };
-  for (let y = 0; y < 16; y++) for (let x = 0; x < 16; x++) { if (!b.has(base + x + y * 16)) continue; const X = x * C, Y = y * C; box(X, Y, C, C, 11); const wall = (i: number, j: number) => MAPS[v.which - 1][base + ((x + i) & 15) + ((y + j) & 15) * 16] === 255; if (wall(0, -1)) box(X, Y, C, 1, rock); if (wall(0, 1)) box(X, Y + C - 1, C, 1, rock); if (wall(-1, 0)) box(X, Y, 1, C, rock); if (wall(1, 0)) box(X + C - 1, Y, 1, C, rock); const t = v.corridor[base + x + y * 16]; if (t >= 9 && t <= 15) box(X + 3, Y + 3, 3, 3, THING[t - 9]); }
+  for (let y = 0; y < 16; y++) for (let x = 0; x < 16; x++) { if (!b.has(base + x + y * 16)) continue; const X = x * C, Y = y * C; box(X, Y, C, C, 11); const wall = (i: number, j: number) => MAPS[v.which - 1][base + ((x + i) & 15) + ((y + j) & 15) * 16] === 255; if (wall(0, -1)) box(X, Y, C, 1, rock); if (wall(0, 1)) box(X, Y + C - 1, C, 1, rock); if (wall(-1, 0)) box(X, Y, 1, C, rock); if (wall(1, 0)) box(X + C - 1, Y, 1, C, rock); const t = v.corridor[base + x + y * 16]; if (t >= 9 && t <= 15) { there.add(t - 9); box(X + 3, Y + 3, 3, 3, THING[t - 9]); } }
   if (floor === v.floor) for (let i = 0; i < 4; i++) { const { x, y, face } = v.you, cx = x * C + 4, cy = y * C + 4, [dx, dy] = [[0, -1], [1, 0], [0, 1], [-1, 0]][face], k = i - 1; for (let w = -(2 - i); w <= 2 - i; w++) if (i < 3) s.dots[(cy + dy * k + (dx ? w : 0)) * s.w + cx + dx * k + (dx ? 0 : w)] = WHITE; }
-  return { title, note: '', view: frame(canvas(s, 'map deep'), []) };
+  return { title, note: '', view: h('div', { cls: 'deepmap' }, frame(canvas(s, 'map deep'), []), there.size ? h('p', { cls: 'legend' }, ...[...there].sort().map((t) => h('span', {}, h('i', { style: `background:#${PALETTE[THING[t]].toString(16).padStart(6, '0')}` }), W.map.things[t]))) : null) };
 }
 /** Vent, hole down, slime, wire, hole up, chest, box. */
-const THING = [5, 0, 13, 15, 3, 2, 7];
+const THING = [5, 1, 13, 15, 3, 8, 7];

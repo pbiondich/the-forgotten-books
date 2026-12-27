@@ -41,7 +41,8 @@ export class Flat implements Look {
   private walks(f: Figure, m: Motion, moving: boolean) { return moving && m.step < 1 ? STEPS[f.face][Math.min(3, Math.floor(m.step * 2) + ((f.x + f.y) & 1) * 2)] : STANDS[f.face]; }
   private land(v: Seen, m: Motion) {
     const s = this.narrow, map = Math.min(v.land, 2), y = v.you; if (!m.calm) this.sea.run(m.clock, v, map); const [sx, sy] = this.tiles(s, this.a.overworld, v, m, (x, y) => this.sea.on(map, x, y));
-    for (const r of v.rafts) if (r) this.figure(s, this.a.figures, RAFT[Math.floor(m.clock / (3 * PACE[v.water].every)) % 3], (r.x - y.x + LEFT) * CELL + sx, (r.y - y.y + ABOVE) * CELL + sy, WHITE);
+    const waits = v.land === 2 ? this.a.pegasus : this.a.figures; // on the Warlord's island every raft is Pegasus
+    for (const r of v.rafts) if (r) this.figure(s, waits, RAFT[Math.floor(m.clock / (3 * PACE[v.water].every)) % 3], (r.x - y.x + LEFT) * CELL + sx, (r.y - y.y + ABOVE) * CELL + sy, WHITE);
     if (v.fight) { fightView(this.near, this.a, v.fight, s, v.aboard ? SAIL[y.face][0] : STANDS[1], m); return this.near; }
     const boat = v.flying ? this.a.pegasus : this.a.figures; if (v.aboard || v.flying) this.figure(s, boat, SAIL[y.face][Math.floor(m.clock / 8) & 3], LEFT * CELL, ABOVE * CELL, WHITE); else this.figure(s, this.a.figures, this.walks(y, m, !!(m.dx || m.dy)), LEFT * CELL, ABOVE * CELL, WHITE);
     if (v.card) { const [x, up] = CARD_AT[v.card.from ?? 3], k = v.card.kind, h = Math.max(0, Math.round(CARD.h * m.fall)); s.put(x + m.card[0], up + m.card[1] + CARD.h - h, this.a.creatures, undefined, { x: (k % 8) * CARD.w, y: Math.floor(k / 8) * CARD.h, w: CARD.w, h }); }

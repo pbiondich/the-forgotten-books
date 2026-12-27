@@ -78,7 +78,7 @@ export class Show {
         case 'fell': fallen = true; seen.apply(e, g); await this.wait(300); await this.o.dark(true); break;
         case 'woke': fallen = false; seen.all(g.s); this.o.numbers(); await this.wait(500); await this.o.dark(false); if (e.where === 'museum') this.o.glow('museum'); break;
         case 'left': seen.apply(e, g); await this.o.dark(true); break;
-        case 'entered': seen.apply(e, g); noise.hush(); if (flight || fallen) break; if (!events.slice(i).some((x) => x.e === 'fell' || x.e === 'left')) await this.o.dark(false); break;
+        case 'entered': seen.apply(e, g); this.o.numbers(); noise.hush(); if (flight || fallen) break; if (!events.slice(i).some((x) => x.e === 'fell' || x.e === 'left')) await this.o.dark(false); break;
         case 'floor': await this.o.dark(true); seen.apply(e, g); await this.wait(180); await this.o.dark(false); break;
         case 'scene': if (e.id === 'pegasus') await this.fly(events, g); this.o.other(e); break;
         case 'packs': break;
@@ -98,7 +98,7 @@ export class Show {
   private async lunge(hit: boolean) { const m = this.o.motion, from = this.o.seen.card?.from ?? 3, [dx, dy] = this.o.seen.fight ? [-7, 5] : [[0, 5], [-5, 0], [0, -5], [5, 0]][from]; m.card = [dx, dy]; await this.wait(70); if (hit) this.o.glow('hurt'); m.card = [0, 0]; if (this.o.seen.fight && hit) { m.hero = [-5, 2]; await this.wait(60); m.hero = [0, 0]; } await this.wait(Math.max(0, BLOW * this.o.slower() - 70)); }
   /** Pegasus. Five legs, and between them he hangs in the air. Nothing can be done, and nothing is said until he sets you down [14E:3000-3450]. */
   private async fly(events: Event[], g: Game) {
-    const { seen, motion: m, noise } = this.o, mine = this.cut, back = !events.some((e) => e.e === 'say' && e.id === 'overworld.pegasus'), legs = journeys.flight.legs, order = back ? [...legs].reverse() : legs, start = seen.land; seen.land = 2; seen.card = null; seen.flying = true; seen.aboard = true;
+    const { seen, motion: m, noise } = this.o, mine = this.cut, back = !events.some((e) => e.e === 'say' && e.id === 'overworld.pegasus'), legs = journeys.flight.legs, order = back ? [...legs].reverse() : legs, start = seen.land; seen.land = 2; seen.card = null; seen.flying = true; seen.aboard = true; this.o.numbers();
     await this.o.dark(false);
     for (const [n, l] of order.entries()) {
       const [a, b] = back ? [l.x[1], l.x[0]] : [l.x[0], l.x[1]], way = back ? -1 : 1; seen.water = l.water === 'storm' ? 'storm' : 'calm'; noise.play(3, l.water === 'storm' ? 3 : 2); seen.you = { x: a, y: l.y, face: back ? 3 : 1 };

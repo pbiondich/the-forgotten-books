@@ -8,13 +8,20 @@
     "test:data": "node --test test/data.test.mjs",
     "test:rebuild": "python3 tools/build.py --check",
     "data": "python3 tools/build.py",
-    "play": "node --experimental-strip-types --disable-warning=ExperimentalWarning test/playthrough.ts"
+    "play": "node --experimental-strip-types --disable-warning=ExperimentalWarning test/playthrough.ts",
+    "sleeve": "esbuild page/sleeve-demo.ts --bundle --minify --format=esm --charset=utf8 --outfile=web/sleeve.js",
+    "sleeve:faces": "python3 tools/sleeve/make.py"
   },
   "engines": {
     "node": ">=22"
   },
   "devDependencies": {
     "@types/node": "^22.10.0",
+    "@types/three": "^0.188.0",
+    "esbuild": "^0.28.2",
     "typescript": "^5.7.0"
+  },
+  "dependencies": {
+    "three": "^0.188.0"
   }
 }

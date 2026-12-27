@@ -3,7 +3,7 @@
 It takes Paul's painting (sources/art/title/sleeve-front.jpg, square, any size), lays what is printed and stuck on it over the top from faces.html,
 and ages the result with wear.py. The painting itself is only read. Needs Python 3 with numpy, scipy, pillow and opencv, and Google Chrome (CHROME names another).
 Writes web/art/sleeve-<face>.webp, and for the front and the back sleeve-<face>-form.webp: three grey pictures side by side, of how the surface leans
-across, how it leans down, and how much varnish it has left. src/sleeve.ts puts those three together again."""
+across, how it leans down, and how much varnish it has left. page/sleeve.ts puts those three together again."""
 import argparse
 import os
 import subprocess

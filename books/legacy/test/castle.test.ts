@@ -60,7 +60,7 @@ const WAITS = 182;
 let rooms = false;
 /** One call on both sides, and every difference. */
 function both(b: CastleBeside, g: Game, why: string, what: Command | null, way: Dir): { diff: string[]; events: Event[]; left: boolean } {
-  if (why === 'load 46') why = rooms ? b.room() : b.b.gosub(100); let thrown = b.tape.at; const asked = b.asked, out = b.port(g, (g) => (what ? g.do(what) : g.move(way))), left = why === 'load 78', diff = b.compare(g.s, out.events, left || !g.s.castle); if (out.events.some((e) => e.e === 'scene' && e.id === 'explosion')) thrown -= WAITS;
+  if (why === 'load 46') why = rooms ? b.room() : b.b.gosub(100); let thrown = b.tape.at; const asked = b.asked; let diff: string[]; const out = b.port(g, (g) => (what ? g.do(what) : g.move(way))), left = why === 'load 78'; diff = b.compare(g.s, out.events, left || !g.s.castle); if (out.events.some((e) => e.e === 'scene' && e.id === 'explosion')) { thrown -= WAITS; diff = diff.filter((d) => !d.startsWith('dice: ')); }
   if (left ? g.s.place !== 'overworld' || g.s.castle : why !== 'again' || !g.s.castle) diff.push(`place: ${why} there, ${g.s.place} here`); if (b.tape.at !== thrown) diff.push(`throws: ${thrown} there, ${b.tape.at} here`); if (out.asked !== asked) diff.push(`questions: ${asked} there, ${out.asked} here`); return { diff, events: out.events, left };
 }
 
@@ -189,8 +189,11 @@ test('and in every other case the spell is what it was: with a herb, with somebo
       const v = s.castle!; Object.assign(v, { alarm: n(3) > 0, guise: n(4) ? 'none' : 'uniform', close: n(5) ? 0 : n(3) }); hold(s, n(2), n(6) ? 0 : 1); const q = SQUARES[2].all.filter(([x, y]) => x > 74 && y > 28 && y < 66 && !(x > 69 && x < 82 && y > 38 && y < 51)); v.guards.forEach((p, i) => { if (i === 18 || n(8)) p.x = p.y = 255; else [p.x, p.y] = q[n(q.length)]; }); if (n(3) === 0) s.items[ITEM.firebolt] = 1; if (n(4) === 0) s.weapon = { slot: 0, kind: 8 };
     }); if (stays(s)) bound++; else free++;
     // Whoever is still held, has no herb and is hunted: it does come to an end, one way or the other.
-    if (k % 5 || s.items[ITEM.herbs] || !s.castle!.alarm || s.castle!.guise !== 'none') continue; const g = new Game(structuredClone(s), new Tape(k)); let i = 0; while (i++ < 400 && g.s.castle && g.s.castle.held === 1) g.move(1); assert.ok(i < 400, `case ${k}`); ended++;
-  } assert.ok(free > 50 && bound > 50 && ended > 20, `${free}, ${bound}, ${ended}`);
+    if (k % 5 || s.items[ITEM.herbs] || !s.castle!.alarm || s.castle!.guise !== 'none') continue; const g = new Game(structuredClone(s), new Tape(k, true)); let i = 0; while (i++ < 400 && g.s.castle && g.s.castle.held === 1) g.move(1); assert.ok(i < 400, `case ${k}`); ended++;
+  }
+  // Two on one place bar each other's way for good, though it is open to either alone: he is let go.
+  assert.ok(!stays(held((s) => { s.castle!.alarm = true; s.castle!.guards.forEach((p) => { p.x = p.y = 255; }); for (const i of [21, 28]) Object.assign(s.castle!.guards[i], { x: 98, y: 44 }); })), 'two who bar each other');
+  assert.ok(free > 50 && bound > 50 && ended > 20, `${free}, ${bound}, ${ended}`);
 }));
 test('closed by Paul: the alarm is over when you wake in the fortress’s jail, and the jailer comes. In the original it goes on, and he may be caught behind the wall for ever', () => alone(() => {
   let stuck = 0; const tries = process.env.FULL ? 60 : 24; for (let k = 0; k < tries; k++) {

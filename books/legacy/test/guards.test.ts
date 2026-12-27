@@ -1,6 +1,6 @@
 // Walking and guards beside the original's own machine code, on its own maps.
 import test from 'node:test'; import assert from 'node:assert/strict';
-import * as G from '../src/guards.ts'; import { byte } from '../src/dice.ts'; import type { Dir, Spot } from '../src/state.ts';
+import * as G from '../src/guards.ts'; import { commodore, CommodoreDice } from '../src/dice.ts'; import { smallFrom } from '../src/commodore.ts'; import type { Dir, Spot } from '../src/state.ts';
 import { file, Machine64 } from './original/cpu.ts'; import { Tape } from './original/beside.ts';
 
 const X = 0x178a, Y = 0x17ca, KIND = { town: 0, castle: 1, fortress: 2 } as const, TIMES = process.env.FULL ? 6000 : 300;
@@ -27,9 +27,9 @@ for (const [kind, map, people] of MAPS) test(`${kind} ${map}: guards come after 
   const p = place(kind, map, people), { m, g } = p, t = new Tape(parseInt(map, 16) + 1); let moved = 0;
   for (let k = 0; k < TIMES / 10; k++) {
     let you = { x: 12 + Math.floor(t.rnd() * (g.width - 14)), y: 13 + Math.floor(t.rnd() * (g.height - 15)) }; const guards = p.guards.map((v) => ({ ...v })); for (let i = 0; i < p.acting; i++) if (t.rnd() < 0.15) guards[i] = { x: G.GONE, y: G.GONE }; else if (t.rnd() < 0.3) guards[i] = { x: Math.max(0, Math.min(g.width - 2, you.x + Math.floor(t.rnd() * 13) - 6)), y: Math.max(0, Math.min(g.height - 2, you.y + Math.floor(t.rnd() * 13) - 6)) }; for (const v of guards) if (v.y < 7 || v.x < 7) v.x = v.y = G.GONE; // away from the top and left, where the original lets them walk off the map
-    guards.forEach((v, i) => { m.m[X + i] = v.x; m.m[Y + i] = v.y; }); const tape = new Tape(k + 99), mine = new Tape(k + 99); m.hooks.set(0x3a6, (c) => { const b = byte(tape); c.m[0x393] = b; c.gives(b); });
+    guards.forEach((v, i) => { m.m[X + i] = v.x; m.m[Y + i] = v.y; }); m.m[0xa2] = Math.floor(t.rnd() * 256); m.call(0x396); const mine = new CommodoreDice({ commodore: { ...commodore(0), small: smallFrom(m.m[0xa2]) } }); // the original's own generator runs, begun as a town begins it
     for (let step = 0; step < 6; step++) { const closing = t.rnd() < 0.5; m.sys(6157, you.x, you.y, closing ? 1 : 0, 1); const theirs = m.v[15], was = JSON.stringify(guards), close = G.guardsStep(mine, g, guards, p.acting, you, closing);
-      assert.deepEqual(guards, guardsOf(m), `guards, ${k}.${step}`); assert.equal(close, theirs, `how many are close, ${k}.${step}`); assert.equal(mine.at, tape.at, 'throws'); if (JSON.stringify(guards) !== was) moved++; you = { x: Math.max(0, Math.min(g.width - 2, you.x + Math.floor(t.rnd() * 3) - 1)), y: you.y }; }
+      assert.deepEqual(guards, guardsOf(m), `guards, ${k}.${step}`); assert.equal(close, theirs, `how many are close, ${k}.${step}`); assert.deepEqual(mine.s.commodore.small.slice(0, 3), [...m.m.slice(0x393, 0x396)], 'where the generator stands'); if (JSON.stringify(guards) !== was) moved++; you = { x: Math.max(0, Math.min(g.width - 2, you.x + Math.floor(t.rnd() * 3) - 1)), y: you.y }; }
   }
   assert.ok(moved > TIMES / 10, 'they did move');
 });

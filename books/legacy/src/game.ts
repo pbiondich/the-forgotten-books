@@ -1,6 +1,6 @@
 // The running game: one plain state, the calls that change it, and what happened. No drawing, no clock, no browser, so a program can play it.
 //
-//   const g = Game.begin('Paul', 1987);     a new game (the number is where the dice start)
+//   const g = Game.begin('Paul', 1987);     a new game (from this number all its chances follow; left out, it is a new one by true chance)
 //   g.move(1); g.do('speak'); g.pass();     what the player can do; false if it cannot be done now
 //   g.question                              set when the game waits for an answer: then g.answer(true)
 //   g.do('disembark', 2)                    answers can be given along with the call
@@ -9,7 +9,7 @@
 //
 // The rules of a place are in a module of its own (overworld.ts, town.ts ...), entered in places.ts. What modules share is here: telling what
 // happened, asking, changing the hero, going elsewhere. Put nothing here that one place alone needs.
-import { StateDice, type Dice } from './dice.ts';
+import { chance, CommodoreDice, StateDice, type Dice } from './dice.ts';
 import type { Event, Measure } from './events.ts';
 import { PACK } from './pack.ts';
 import { PLACES } from './places.ts';
@@ -33,11 +33,11 @@ export interface PlaceModule {
 export interface Open { call: Call; answers: Answer[] }
 
 export class Game {
-  s: State; dice: Dice; events: Event[] = []; question: Question | null = null;
+  s: State; dice: Dice; fair: Dice; events: Event[] = []; question: Question | null = null;
   private turn: Turn | null = null; private before: State | null = null; private open: Open | null = null;
-  /** Dice may be given for a test; otherwise they are the state's own. */
-  constructor(s: State, dice?: Dice) { this.s = s; this.dice = dice ?? new StateDice(s); }
-  static begin(name: string, seed: number): Game { const g = new Game(newState(name, seed)); g.play({ do: 'arrive', at: g.s.place }, []); return g; }
+  /** `dice` are the Commodore's, `fair` the even ones of the gaming houses. One kind may be given for a test, and is both then; otherwise they are the state's own. */
+  constructor(s: State, dice?: Dice) { this.s = s; this.dice = dice ?? new CommodoreDice(s); this.fair = dice ?? new StateDice(s); }
+  static begin(name: string, seed = chance()): Game { const g = new Game(newState(name, seed)); g.play({ do: 'arrive', at: g.s.place }, []); return g; }
 
   // ---- what the player does ----
   get commands(): readonly Command[] { return this.question || this.s.over ? [] : PLACES[this.s.place].commands; }
@@ -64,7 +64,7 @@ export class Game {
       try { step = this.turn!.next(input as Answer); } catch (e) {
         if (e instanceof Elsewhere) { this.turn = this.arriving(e.to, e.how); input = undefined; continue; }
         if (e instanceof Enough) return this.finish();
-        this.s = this.before!; if (this.dice instanceof StateDice) this.dice.s = this.s; this.finish(); throw e; // a fault in the rules: the game stands as it was before the turn
+        this.s = this.before!; for (const d of [this.dice, this.fair]) if (d instanceof StateDice || d instanceof CommodoreDice) d.s = this.s; this.finish(); throw e; // a fault in the rules: the game stands as it was before the turn
       }
       if (step.done) return this.finish(); this.question = step.value; const a = more[0];
       if (a === undefined || !fits(this.question, a)) return; more = more.slice(1); this.question = null; this.open!.answers.push(a); input = a;

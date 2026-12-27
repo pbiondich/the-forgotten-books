@@ -12,7 +12,7 @@ const INDOORS: Field[] = [['X', (s) => s.museum.x], ['Y', (s) => s.museum.y], ['
 export const picture = (e: Event) => (e.e === 'case' && e.open ? [61 + e.display + +(e.display > 1) + +(e.display === 1 && e.second), ...(e.display === 0 && e.second ? [117] : [])] : []);
 
 export class MuseumBeside extends Beside {
-  readonly program = '13A'; protected override readonly ignore = { there: new RegExp(`^(?:${COMMAND_NAMES.slice(0, 16).join('|')}|WEAPON|XAMINE)|SELECTABOVE|PRESSTOCONT`, 'g'), here: /CHOOSEABOVE|SELECTABOVE|THATPLACEISNOTBUILTYET/g };
+  readonly program = '13A'; constructor(seed: number) { super(seed, true); } protected override readonly ignore = { there: new RegExp(`^(?:${COMMAND_NAMES.slice(0, 16).join('|')}|WEAPON|XAMINE)|SELECTABOVE|PRESSTOCONT`, 'g'), here: /CHOOSEABOVE|SELECTABOVE|THATPLACEISNOTBUILTYET/g };
   /** What the machine code keeps for itself: the map, whether a case is open, the light; the pictures it was asked for; the text being read. */
   map = MAP.slice(); private close = false; private light = 8; pictures: number[] = []; private text: number[] = []; private last = 0; records: number[] = [];
   private next: Input | null = null;

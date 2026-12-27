@@ -7,6 +7,7 @@
 // the other floor begins afresh each time, guards and locked doors and all, but for the chests, which stay empty for good.
 // The original's V% (1 the castle, 2 the fortress) is `g.s.place`. Neither time nor food passes in here.
 import type { Game, PlaceModule } from './game.ts';
+import { restart, rndZero, StateDice } from './dice.ts';
 import { anyoneNear, GONE, guardsStep, howMany, trace, TREAD, tryStep, under, type Ground } from './guards.ts';
 import { BEYOND, CHESTS, FLOORS, SPELL_NAMES, UPPER_CHESTS } from './pack/castle.ts';
 import { PACK } from './pack.ts';
@@ -48,7 +49,7 @@ export const castle: PlaceModule = {
 // ---- coming in, and the floors --------------------------------------------------------------------------
 /** 100-160, 25000-25990 */
 function arrive(g: Game) {
-  const s = g.s, fortress = inFortress(s); s.magic = ITEM.nothing; const f = FLOORS[fortress ? 'fortress' : 'castle'][0], acting = howMany(f.people as Spot[]), beyond = fortress ? BEYOND.fortress : BEYOND.castle;
+  const s = g.s, fortress = inFortress(s); s.magic = ITEM.nothing; const f = FLOORS[fortress ? 'fortress' : 'castle'][0], acting = howMany(f.people as Spot[]), beyond = fortress ? BEYOND.fortress : BEYOND.castle; restart(g.dice); /* SYS 6154 */
   s.castle = {
     floor: 1, x: fortress ? 4 : 39, y: fortress ? 34 : 87, alarm: false, guards: f.people.map((p) => ({ ...p, hp: 0 })), acting, guardsLeft: acting, close: 0, changed: {}, guise: 'none', seedsLeft: true, gas: 0, suspicion: false, box: 0, frozen: false,
     held: 0, attack: 0, herbsAtRisk: 0, warlord: 0, grabbed: false, siren: 0, alarmLevel: 0, beyond,
@@ -71,7 +72,7 @@ function stairs(g: Game) {
 }
 /** 2300-2340. The way back closes. Unlike the castle's stairs it counts the guards and does not give them new hit points: each has what the one of his number on the floor
  *  above was left with, so where one was killed there his namesake here falls at the first blow. Kept. */
-function lowerFortress(g: Game) { const v = here(g); toFloor(g, 2, 11, 7); v.acting = v.guardsLeft = howMany(v.guards); put(g, [[10, 7, 54], [10, 8, 55]]); g.sound(20); }
+function lowerFortress(g: Game) { const v = here(g); toFloor(g, 2, 11, 7); v.acting = v.guardsLeft = howMany(v.guards); restart(g.dice); put(g, [[10, 7, 54], [10, 8, 55]]); g.sound(20); }
 function beyond(g: Game, tile: number) { here(g).beyond = tile; g.tell({ e: 'beyond', tile }); } // SYS 6190
 
 // ---- the map as it changes ------------------------------------------------------------------------------
@@ -117,8 +118,8 @@ function breathe(g: Game) { const v = here(g), t = standingOn(g); if (t < GAS ||
 /** 5500-5597. The first time it only wakes. It also burns herbs of somebody who has more than 24. */
 function compendiumAttacks(g: Game) {
   const s = g.s, v = here(g), d = g.dice, had = s.items[ITEM.herbs]; if (s.items[ITEM.compendium] > 0) return; if (!v.attack) { v.attack = COMPENDIUM_MIGHT; v.herbsAtRisk = R.int(had / 9); return g.sound(2); }
-  const amount = R.int(v.attack / 2 + (d.rnd() * v.attack) / 2); g.tell({ e: 'attacked', by: 'compendium', blows: [], total: amount }); g.told('castle.compendiumAttack', { amount }); g.sound(32, 0);
-  const burnt = had > 24 ? R.int(v.herbsAtRisk / 2 + (d.rnd() * v.herbsAtRisk) / 2) : 0; if (burnt > 0) { g.give(ITEM.herbs, -burnt); g.say('castle.herbsDestroyed', { count: burnt, thing: PACK.items[ITEM.herbs] }); } hurt(g, amount);
+  const amount = R.int(v.attack / 2 + (rndZero(d) * v.attack) / 2); g.tell({ e: 'attacked', by: 'compendium', blows: [], total: amount }); g.told('castle.compendiumAttack', { amount }); g.sound(32, 0);
+  const burnt = had > 24 ? R.int(v.herbsAtRisk / 2 + (rndZero(d) * v.herbsAtRisk) / 2) : 0; if (burnt > 0) { g.give(ITEM.herbs, -burnt); g.say('castle.herbsDestroyed', { count: burnt, thing: PACK.items[ITEM.herbs] }); } hurt(g, amount);
 }
 /** 5700-5740. Wherever he stands. */
 function warlordAttacks(g: Game) { const amount = R.int(80 + g.dice.rnd() * 99); g.tell({ e: 'attacked', by: 'warlord', blows: [{ at: WARLORD, amount }], total: amount }); g.told('castle.warlordAttack', { amount }); g.sound(31, 1); hurt(g, amount); }
@@ -250,7 +251,13 @@ function warlordScene(g: Game) {
  *  nobody to rouse them, or because none of them would find the way to him. He keeps the 28 hit points. In every other case it holds him as it always did. */
 export function lostForGood(s: State): boolean {
   const v = s.castle!, it = s.items; if (it[ITEM.herbs] > 0 || (v.alarm && v.close > 0)) return false; const bow = R.isBow(s.weapon.kind), reach = [...(bow ? [] : [1]), ...(it[ITEM.flame] + it[ITEM.firebolt] > 0 ? [bow ? 19 : 10] : [])];
-  const after = (v.alarm && v.guise === 'none') || reach.some((range) => ([0, 1, 2, 3] as const).some((way) => trace(groundOf(s), v.guards, v.acting, v.x, v.y, way, range).what === 'guard')); return !after || !v.guards.some((p, i) => i < v.acting && p.x !== GONE && comes(s, p));
+  const after = (v.alarm && v.guise === 'none') || reach.some((range) => ([0, 1, 2, 3] as const).some((way) => trace(groundOf(s), v.guards, v.acting, v.x, v.y, way, range).what === 'guard')); return !after || !v.guards.some((p, i) => i < v.acting && p.x !== GONE && comes(s, p)) || !arrives(s);
+}
+/** Whether any of them really gets there. A way that is open to each alone can be barred by the others, for no two may stand on one place: so the guards are let go, on copies and with dice that are not the game's,
+ *  several times over, and it is seen whether one ever comes near. */
+function arrives(s: State): boolean {
+  const v = s.castle!, ground = groundOf(s), d = new StateDice({ dice: 1 });
+  for (let run = 0; run < 12; run++) { const people = v.guards.map((p) => ({ ...p })); for (let i = 0; i < 100; i++) if (guardsStep(d, ground, people, v.acting, v, true) > 0) return true; } return false;
 }
 /** Whether a guard, going as guards go (SYS 6157: a step nearer, by the longer way first, by the other if that is barred, and to either side if he is straight before you), comes near enough to strike. */
 function comes(s: State, from: Spot): boolean {
@@ -303,7 +310,7 @@ function grab(g: Game) {
 function open(g: Game) {
   const s = g.s, v = here(g), t = standingOn(g), fortress = inFortress(s); if ((!fortress && t > 191 && t < 195) || t === 203 || t === 204 || t === 218) return g.say('castle.doorsLocked'); if (fortress && t === 195) return openBox(g);
   const lid = fortress ? 'none' : tryChest(g); if (lid === 'none') return g.say('castle.nothingOpens'); g.told('castle.chest'); if (lid === 'open') return g.say('castle.alreadyOpen'); if (lid === 'far') return g.say('castle.tooFar');
-  g.sound(23); if (v.guise === 'invisible') guise(g, 'none'); const d = g.dice, holds = s.chests[lid], lucky = d.rnd() < 0.15 && holds > 99 ? g.nextCoin() : 0; // a coin somebody wants, instead of the gold
+  g.sound(23); if (v.guise === 'invisible') guise(g, 'none'); const d = g.dice, holds = s.chests[lid], lucky = rndZero(d) < 0.15 && holds > 99 ? g.nextCoin() : 0; // a coin somebody wants, instead of the gold
   if (!lucky && holds > 25) { g.tell({ e: 'opened', what: 14, holds: 'gold', kind: 0 }); g.told('castle.findGold', { gold: holds }); g.change('gold', holds); g.sound(25); }
   else { const item = lucky || (holds === ITEM.copperKey && s.items[ITEM.copperKey] > 0 ? ITEM.brassKey : holds); g.tell({ e: 'opened', what: 14, holds: 'item', kind: item }); g.told('castle.findItem', { thing: PACK.items[item] }); g.sound(39); g.give(item, 1 - s.items[item]); } // one, however many you had: kept
   s.chests[lid] = -holds; alarm(g, true);

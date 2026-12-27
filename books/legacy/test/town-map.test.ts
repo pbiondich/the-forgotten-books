@@ -1,7 +1,7 @@
 // The map of a town, its houses and its shelves beside the original's files and machine code.
 import test from 'node:test'; import assert from 'node:assert/strict';
 import { HEIGHT, TOWNS, WIDTH } from '../src/pack/town.ts'; import { shelves } from '../src/town/shops.ts'; import { thinStock } from '../src/town.ts'; import { clear, find, houseAt, healerGone, swapRoof, tileOf } from '../src/town/ground.ts';
-import { GONE, howMany } from '../src/guards.ts'; import type { TownVisit } from '../src/state.ts'; import { byte } from '../src/dice.ts'; import { bestInStock } from '../src/rules.ts';
+import { GONE, howMany } from '../src/guards.ts'; import type { TownVisit } from '../src/state.ts'; import { commodore, CommodoreDice } from '../src/dice.ts'; import { bestInStock } from '../src/rules.ts';
 import { Tape } from './original/beside.ts'; import { file } from './original/cpu.ts'; import { putVisit, townMachine, unlike } from './original/town.ts';
 
 const TIMES = process.env.FULL ? 400 : 40;
@@ -24,7 +24,7 @@ test('at the few floors where there is no house to open, nothing happens in the 
 } } assert.equal(none, 7); });
 test('the jail is there to be found once its house is open, in every town that has one', () => { for (let id = 0; id < 12; id++) { const v = fresh(id), j = TOWNS[id].jail; assert.equal(find(v, 215), null, 'under its roof at first'); if (!j) continue; swapRoof(v, j.x, j.y, true); assert.ok(find(v, 215), `town ${id}`); } });
 test('what is on the shelves', () => { for (let id = 0; id < 12; id++) for (let k = 0; k < TIMES; k++) {
-  const m = townMachine(id), tape = new Tape(k + 100 * id), mine = new Tape(k + 100 * id); m.hooks.set(0x3a6, (c) => { const b = byte(tape); c.m[0x393] = b; c.gives(b); }); m.sys(6223); const stock = thinStock(mine, TOWNS[id].stock); assert.equal(tape.at, 55); assert.equal(mine.at, 55); assert.deepEqual(stock.slice(1), [...m.m.slice(0x8ec3, 0x8ed0)]); const turns = Math.floor(new Tape(k).rnd() * 25000);
+  const m = townMachine(id), mine = new CommodoreDice({ commodore: commodore(k + 100 * id) }), before = structuredClone(mine.s); mine.restart(); m.m[0xa2] = mine.s.commodore.small[0]; mine.s = before; m.p &= 0xfe; /* loading the town's file, just before, leaves the carry clear [$F7C4] */ m.sys(6223); const stock = thinStock(mine, TOWNS[id].stock); assert.deepEqual(mine.s.commodore.small.slice(0, 3), [...m.m.slice(0x393, 0x396)], 'the generator itself ran, and stands in the same place'); assert.deepEqual(stock.slice(1), [...m.m.slice(0x8ec3, 0x8ed0)]); const turns = Math.floor(new Tape(k).rnd() * 25000);
   for (const armor of [false, true]) { const best = bestInStock(armor, turns), theirs: number[][] = []; m.sys(6217, armor ? 8 : 0, best.kind, best.quality); for (let n = 0; n < 9; n++) { const s = m.sys(6220); if (!s[1]) break; theirs.push([s[1], s[2]]); } assert.deepEqual(shelves(stock, armor, turns).map((a) => [a.kind, a.quality]), theirs); assert.ok(theirs.length, 'never empty: the original could not cope with that'); }
 } });
 test('the healer who has vanished leaves no trace but the walls', () => { for (const id of [4, 9, 10]) { const v = fresh(id); assert.ok(v); healerGone(v); for (const d of TOWNS[id].doors) if (!v.lifted.includes(d.house)) swapRoof(v, d.x, d.y, true); assert.equal(find(v, 206), null); const w = fresh(id); for (const d of TOWNS[id].doors) if (!w.lifted.includes(d.house)) swapRoof(w, d.x, d.y, true); assert.ok(find(w, 206)); } });

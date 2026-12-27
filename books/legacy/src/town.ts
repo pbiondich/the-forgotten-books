@@ -4,7 +4,7 @@
 import { blackjack } from './contests/blackjack.ts';
 import { flipflop } from './contests/flipflop.ts';
 import { stadium } from './contests/stadium.ts';
-import { byte, type Dice } from './dice.ts';
+import { byte, restart, type Dice } from './dice.ts';
 import type { Game, PlaceModule } from './game.ts';
 import { anyoneNear, GONE, guardsStep, howMany, trace, TREAD, tryStep, under } from './guards.ts';
 import { townAt } from './land.ts';
@@ -42,14 +42,20 @@ export const town: PlaceModule = {
 // ---- coming in ------------------------------------------------------------------------------------------
 /** A town as it is each time you come: roofs on, everybody at his post, the shelves full but for what chance has taken off them. 25010-25080, 25300-25330 */
 function visit(g: Game, id: number): TownVisit {
-  const t = TOWNS[id], stock = thinStock(g.dice, t.stock), people = t.people.map((p) => ({ x: p?.x ?? GONE, y: p?.y ?? GONE, hp: t.guardHp })), acting = howMany(people);
+  const t = TOWNS[id], stock = thinStock(g.dice, t.stock), people = t.people.map((p) => ({ x: p?.x ?? GONE, y: p?.y ?? GONE, hp: t.guardHp })), acting = howMany(people); restart(g.dice); // counting them begins the numbers again, SYS 6154
   return {
     id, x: t.entry.x, y: t.entry.y, alarm: false, guards: people, acting, guardsLeft: acting, close: 0, indoors: false, changed: {}, opened: [], lifted: [], house: null, behind: {}, stock,
     cell: !!t.jail, theft: 0, mailOnArrival: g.s.dealings.mailTo, fortunes: 0, taken: { food: 0, bank: 0, weapons: 0, armor: 0, other: 0, mint: false }, lenderWaits: false,
   };
 }
-/** Each quality of each kind is off the shelf 65 times in 256, but knives and studded hide are always there. [SYS 6223] */
-export function thinStock(d: Dice, full: readonly number[]): number[] { const stock = [...full]; for (let kind = 13; kind > 1; kind--) if (kind !== R.FIRST_ARMOR) for (let q = 4; q >= 0; q--) if (byte(d) >= 0xbf) stock[kind] &= ~(1 << q); return stock; }
+/** Each quality of each kind is off the shelf 65 times in 256, but knives and studded hide are always there. [SYS 6223]
+ *  The numbers begin again from the clock each time, so there are only 256 ways a town's shelves can look. The carry each number is made with is what is left of the last
+ *  comparison: with 191 for the number before, or with 9 for the kind. */
+export function thinStock(d: Dice, full: readonly number[]): number[] {
+  const stock = [...full]; restart(d); let carry = 0;
+  for (let kind = 13; kind > 1; kind--) { if (kind === R.FIRST_ARMOR) continue; if (kind < 13) carry = +(kind >= R.FIRST_ARMOR - 1); for (let q = 4; q >= 0; q--) { const off = byte(d, carry) >= 0xbf; carry = +off; if (off) stock[kind] &= ~(1 << q); } }
+  return stock;
+}
 /** The towns where nobody minds what you owe: those without a lender. 25110 */
 const NO_LENDER = [3, 4, 8, 9, 11];
 /** Guards remember who left with the alarm up; otherwise the lender may be waiting, and then the shops will not serve you. 25100-25140 */

@@ -133,7 +133,7 @@ function* readPlaque(g: Game): Turn {
 function lookIn(g: Game, d: number, used: number) {
   const m = g.s.museum; if (m.close || used < -1) return; m.close = true; g.tell({ e: 'case', display: d, open: true, second: d === EXHIBIT.artifact ? used > 0 : d === EXHIBIT.weaponry && used === 2 }); g.sound(2);
 }
-/** 4190-4202. A coin that is paid is spent, and the display counts as used, also if you then say no to what it offers; four of them take the count back, but never the coin. */
+/** 4190-4202. A coin that is paid is spent, and the display counts as used, also if you then say no to what it offers; three of them take the count back, none the coin. */
 function* useDisplay(g: Game, d: number): Turn { const ex = g.s.story.exhibits, used = ex[d] + 1; lookIn(g, d, used); ex[d] = yield* display[d](g, used); settle(g); }
 
 /** What each display does once it is lit. `used` counts this time too; what is given back is the new count. */

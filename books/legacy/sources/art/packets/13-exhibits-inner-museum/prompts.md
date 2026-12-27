@@ -1,15 +1,15 @@
 # 13 The inner museum and the last exhibit
 
-Six paintings for the later game. 5 and 6 are one room, before and after: make 5 first, then edit it into 6 rather than painting 6 anew. For 4, ask for a second version without the ice. If a result is nearly right, do not start again. Send it back to the model with one correction at a time from the table in `../README.md`.
+Six paintings for the later game. 5 and 6 are one room, before and after, so 6 is made by changing 5; for 6 you need the Compendium of packet 19. For 4, ask for a second version without the ice. If a result is nearly right, do not start again. Send it back to the model with one correction at a time from the table in `../README.md`.
 
 ## 1. The lost displays
 
-Send `../00-style/upload.png` first, then `upload-01.png`. Save as `returns/13-1-lost-displays.png`.
+Send `../00-style/style-painting.png` first, then `upload-01.png`. Save as `returns/13-1-lost-displays.png`.
 
 ```text
 You are painting one picture for a private remake of a fantasy role-playing game from 1987. It will be seen behind the glass of a display case in a museum.
 
-The first image is a style sheet; take from it only the painting of the blue beast in the orange arch: rich oil colour, deep blacks, dramatic light, the manner of a fine fantasy book cover of the 1980s. The strip along its bottom shows this game’s colours: use the lower row.
+The first image shows the manner: rich oil colour, deep blacks, dramatic light, a fine fantasy book cover of the 1980s. Take its manner and not its orange. The strip below it shows this game’s colours, the old machine’s above and ours below: yours may be stronger than ours, never duller.
 
 The second image is the original picture from 1987, enlarged. Paint the same picture. Keep its viewpoint, its large shapes and where they stand, and its main colours, so that someone who knew it recognises it at once. Give it the depth, material and light it had no room for.
 
@@ -18,17 +18,17 @@ Rules:
 - No frame, border, glass, lettering, signature or logo. No people or creatures except those named below.
 - A real painting, not pixel art and not a photograph.
 
-The picture: a skeleton hangs in chains before a wall of dark tumbled stone blocks, black behind. A clean white skull a little turned, two thin arms stretched up and out to shackles on chains of blued steel, a white cage of ribs cut off by the lower edge. It wears a broad black hat with one jaunty white plume. A splintered orange timber has fallen aslant across the picture above its head and over the right-hand chain. Horrid and funny in equal parts.
+The picture: a skeleton hangs in chains before a wall of dark tumbled stone blocks, black behind. A clean white skull a little turned, two thin arms stretched up and out to shackles on chains of blued steel, a white cage of ribs cut off by the lower edge. It wears a tall, narrow black hat with one jaunty white plume. A splintered orange rafter, broken in two, has come down over it: its peak is just above the hat, a short arm slopes down to the left, a long one to the right over the chain. Horrid and funny in equal parts.
 ```
 
 ## 2. The guardian
 
-Send `../00-style/upload.png` first, then `upload-02.png`. Save as `returns/13-2-guardian.png`.
+Send `../00-style/style-painting.png` first, then `upload-02.png`. Save as `returns/13-2-guardian.png`.
 
 ```text
 You are painting one picture for a private remake of a fantasy role-playing game from 1987. It will be seen behind the glass of a display case in a museum.
 
-The first image is a style sheet; take from it only the painting of the blue beast in the orange arch: rich oil colour, deep blacks, dramatic light, the manner of a fine fantasy book cover of the 1980s. The strip along its bottom shows this game’s colours: use the lower row.
+The first image shows the manner: rich oil colour, deep blacks, dramatic light, a fine fantasy book cover of the 1980s. Take its manner and not its orange. The strip below it shows this game’s colours, the old machine’s above and ours below: yours may be stronger than ours, never duller.
 
 The second image is the original picture from 1987, enlarged. Paint the same picture. Keep its viewpoint, its large shapes and where they stand, and its main colours, so that someone who knew it recognises it at once. Give it the depth, material and light it had no room for.
 
@@ -42,12 +42,12 @@ The picture: a very good waxwork of a wizard, from the waist up, in profile faci
 
 ## 3. The four jewels
 
-Send `../00-style/upload.png` first, then `upload-03.png`. Save as `returns/13-3-four-jewels.png`.
+Send `../00-style/style-painting.png` first, then `upload-03.png`. Save as `returns/13-3-four-jewels.png`.
 
 ```text
 You are painting one picture for a private remake of a fantasy role-playing game from 1987. It will be seen behind the glass of a display case in a museum.
 
-The first image is a style sheet; take from it only the painting of the blue beast in the orange arch: rich oil colour, deep blacks, dramatic light, the manner of a fine fantasy book cover of the 1980s. The strip along its bottom shows this game’s colours: use the lower row.
+The first image shows the manner: rich oil colour, deep blacks, dramatic light, a fine fantasy book cover of the 1980s. Take its manner and not its orange. The strip below it shows this game’s colours, the old machine’s above and ours below: yours may be stronger than ours, never duller.
 
 The second image is the original picture from 1987, enlarged. Paint the same picture. Keep its viewpoint, its large shapes and where they stand, and its main colours, so that someone who knew it recognises it at once. Give it the depth, material and light it had no room for.
 
@@ -61,12 +61,12 @@ The picture: almost everything is black mountainside. At the upper left, in a no
 
 ## 4. Pegasus in the ice
 
-Send `../00-style/upload.png` first, then `upload-04.png`. Save as `returns/13-4-pegasus.png`.
+Send `../00-style/style-painting.png` first, then `upload-04.png`. Save as `returns/13-4-pegasus.png`.
 
 ```text
 You are painting one picture for a private remake of a fantasy role-playing game from 1987. It will be seen behind the glass of a display case in a museum.
 
-The first image is a style sheet; take from it only the painting of the blue beast in the orange arch: rich oil colour, deep blacks, dramatic light, the manner of a fine fantasy book cover of the 1980s. The strip along its bottom shows this game’s colours: use the lower row.
+The first image shows the manner: rich oil colour, deep blacks, dramatic light, a fine fantasy book cover of the 1980s. Take its manner and not its orange. The strip below it shows this game’s colours, the old machine’s above and ours below: yours may be stronger than ours, never duller.
 
 The second image is the original picture from 1987, enlarged. Paint the same picture. Keep its viewpoint, its large shapes and where they stand, and its main colours, so that someone who knew it recognises it at once. Give it the depth, material and light it had no room for.
 
@@ -80,12 +80,12 @@ The picture: a life-size white winged horse, sealed in clear ice in the middle o
 
 ## 5. The empty pedestal
 
-Send `../00-style/upload.png` first, then `upload-05.png`. Save as `returns/13-5-pedestal.png`.
+Send `../00-style/style-painting.png` first, then `upload-05.png`. Save as `returns/13-5-pedestal.png`.
 
 ```text
 You are painting one picture for a private remake of a fantasy role-playing game from 1987. It will be seen behind the glass of a display case in a museum.
 
-The first image is a style sheet; take from it only the painting of the blue beast in the orange arch: rich oil colour, deep blacks, dramatic light, the manner of a fine fantasy book cover of the 1980s. The strip along its bottom shows this game’s colours: use the lower row.
+The first image shows the manner: rich oil colour, deep blacks, dramatic light, a fine fantasy book cover of the 1980s. Take its manner and not its orange. The strip below it shows this game’s colours, the old machine’s above and ours below: yours may be stronger than ours, never duller.
 
 The second image is the original picture from 1987, enlarged. Paint the same picture. Keep its viewpoint, its large shapes and where they stand, and its main colours, so that someone who knew it recognises it at once. Give it the depth, material and light it had no room for.
 
@@ -99,19 +99,16 @@ The picture: an empty stage. A black room whose corners are only thin grey lines
 
 ## 6. The Compendium and its guards
 
-Send `../00-style/upload.png` first, then `upload-06.png`. Save as `returns/13-6-compendium.png`.
+Send your finished `returns/13-5-pedestal.png` first, then `upload-06.png`, then `returns/19-compendium.png`. Save as `returns/13-6-artifact.png`.
 
 ```text
-You are painting one picture for a private remake of a fantasy role-playing game from 1987. It will be seen behind the glass of a display case in a museum.
+This is an edit of a finished painting. The first image shows the empty pedestal in its dark room. Keep the room, the light, the floor, the pedestal and the manner of painting exactly as they are, and add only what I list.
 
-The first image is a style sheet; take from it only the painting of the blue beast in the orange arch: rich oil colour, deep blacks, dramatic light, the manner of a fine fantasy book cover of the 1980s. The strip along its bottom shows this game’s colours: use the lower row.
+The second image is the original picture from 1987, enlarged: it shows where the new things stand. The third image shows the Wizards’ Compendium, finished: take the open one.
 
-The second image is the original picture from 1987, enlarged. Paint the same picture. Keep its viewpoint, its large shapes and where they stand, and its main colours, so that someone who knew it recognises it at once. Give it the depth, material and light it had no room for.
+Add:
+- On the pedestal, in the light, the Compendium lies open, seen a little from the side: the hide lies flat as a cover, dark on the inside, and bound into it is a block of heavy cream-coloured leaves, covered with tiny dark signs that are no known alphabet, a few initials glowing orange like coals. The leaves lift slightly at the edges as if it breathed.
+- In the dark at head height, two to the left and two to the right, four cut jewels the size of a fist float without support: green, then blue at the left; red, then violet at the right; each with a small cold light under it.
 
-Rules:
-- Landscape, 1536 x 1024 or larger. The original is a little wider than that: do not stretch it, but continue the picture somewhat above and below. We cut those strips off again, so nothing important may lie in the top or bottom tenth.
-- No frame, border, glass, lettering, signature or logo. No people or creatures except those named below.
-- A real painting, not pixel art and not a photograph.
-
-The picture: exactly the room, pedestal and lamp of the second image. Now a thick old scroll of yellow hide lies unrolled on the pedestal like an open book, its creamy pages lifting slightly at the edges, covered in rows of tiny dark signs that are no known alphabet. In the black at head height hang four cut jewels, two on each side: emerald and sapphire at the left, ruby and amethyst at the right, each with a drop of pale light under it. Their colours touch the edges of the pages. A prison, and beautiful.
+Landscape, the same size as the first image. No frame, no glass, no people. The signs on the leaves are no real letters.
 ```

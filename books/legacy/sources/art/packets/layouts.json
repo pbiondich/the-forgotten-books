@@ -1,0 +1,426 @@
+{
+ "00-museum": {
+  "kind": "place"
+ },
+ "00-town": {
+  "kind": "place"
+ },
+ "00-land": {
+  "kind": "place"
+ },
+ "00-castle": {
+  "kind": "place"
+ },
+ "01-1-standing": {
+  "kind": "figures",
+  "columns": 3,
+  "rows": 1,
+  "ground": "#FF00FF",
+  "dots": 96,
+  "cells": [
+   "hero-side-standing",
+   "hero-front-standing",
+   "hero-back-standing"
+  ]
+ },
+ "01-2-near-leg": {
+  "kind": "figures",
+  "columns": 3,
+  "rows": 1,
+  "ground": "#FF00FF",
+  "dots": 96,
+  "cells": [
+   "hero-side-near-leg",
+   "hero-front-step",
+   "hero-back-step"
+  ],
+  "mirrored": {
+   "hero-front-step": "hero-front-step-2",
+   "hero-back-step": "hero-back-step-2"
+  }
+ },
+ "01-3-far-leg": {
+  "kind": "figures",
+  "columns": 3,
+  "rows": 1,
+  "ground": "#FF00FF",
+  "dots": 96,
+  "cells": [
+   "hero-side-far-leg",
+   null,
+   null
+  ]
+ },
+ "01-4-passing": {
+  "kind": "figures",
+  "columns": 3,
+  "rows": 1,
+  "ground": "#FF00FF",
+  "dots": 96,
+  "cells": [
+   "hero-side-passing",
+   null,
+   null
+  ]
+ },
+ "02-1-welcome": {
+  "kind": "painting"
+ },
+ "02-2-caretaker": {
+  "kind": "painting"
+ },
+ "02-3-stone-knife": {
+  "kind": "painting"
+ },
+ "02-4-staff": {
+  "kind": "painting"
+ },
+ "02-5-thornberry": {
+  "kind": "painting"
+ },
+ "02-6-fountain": {
+  "kind": "painting"
+ },
+ "03-1-standing": {
+  "kind": "figures",
+  "columns": 3,
+  "rows": 1,
+  "ground": "#FF00FF",
+  "dots": 96,
+  "cells": [
+   "guard-side-standing",
+   "guard-front-standing",
+   "guard-back-standing"
+  ]
+ },
+ "03-2-near-leg": {
+  "kind": "figures",
+  "columns": 3,
+  "rows": 1,
+  "ground": "#FF00FF",
+  "dots": 96,
+  "cells": [
+   "guard-side-near-leg",
+   "guard-front-step",
+   "guard-back-step"
+  ],
+  "mirrored": {
+   "guard-front-step": "guard-front-step-2",
+   "guard-back-step": "guard-back-step-2"
+  }
+ },
+ "03-3-far-leg": {
+  "kind": "figures",
+  "columns": 3,
+  "rows": 1,
+  "ground": "#FF00FF",
+  "dots": 96,
+  "cells": [
+   "guard-side-far-leg",
+   null,
+   null
+  ]
+ },
+ "03-4-passing": {
+  "kind": "figures",
+  "columns": 3,
+  "rows": 1,
+  "ground": "#FF00FF",
+  "dots": 96,
+  "cells": [
+   "guard-side-passing",
+   null,
+   null
+  ]
+ },
+ "04-1-keeper": {
+  "kind": "figures",
+  "columns": 1,
+  "rows": 1,
+  "ground": "#FF00FF",
+  "dots": 96,
+  "cells": [
+   "keeper"
+  ]
+ },
+ "04-2-keepers": {
+  "kind": "figures",
+  "columns": 4,
+  "rows": 2,
+  "ground": "#FF00FF",
+  "dots": 96,
+  "cells": [
+   "keeper-food-seller",
+   "keeper-weapon-seller",
+   "keeper-magic-seller",
+   "keeper-healer",
+   "keeper-fortune-teller",
+   "keeper-schoolmaster",
+   "keeper-card-dealer",
+   "keeper-jailer"
+  ]
+ },
+ "04-3-people": {
+  "kind": "figures",
+  "columns": 2,
+  "rows": 2,
+  "ground": "#FF00FF",
+  "dots": 96,
+  "cells": [
+   "casandra",
+   "sick-nobleman",
+   "potion-wizard",
+   "warlord"
+  ]
+ },
+ "05-creatures-road": {
+  "kind": "figures",
+  "columns": 4,
+  "rows": 2,
+  "ground": "#FF00FF",
+  "dots": 96,
+  "cells": [
+   "creature-00-pixie",
+   "creature-01-strider",
+   "creature-02-farmer",
+   "creature-03-eaton-warrior",
+   "creature-04-bandit",
+   "creature-05-shadow-wisp",
+   "creature-06-huggyn",
+   "creature-11-wind-stalker"
+  ]
+ },
+ "06-creatures-grass-and-forest": {
+  "kind": "figures",
+  "columns": 4,
+  "rows": 2,
+  "ground": "#FF00FF",
+  "dots": 96,
+  "cells": [
+   "creature-12-scorpod",
+   "creature-13-bone-dweller",
+   "creature-14-practon-piercer",
+   "creature-15-carrion-mangler",
+   "creature-16-ventro-flailer",
+   "creature-17-stinging-rakish",
+   "creature-18-blistopod",
+   "creature-19-pit-striker"
+  ]
+ },
+ "07-creatures-swamp-and-desert": {
+  "kind": "figures",
+  "columns": 4,
+  "rows": 2,
+  "ground": "#FF00FF",
+  "dots": 96,
+  "cells": [
+   "creature-20-slash-nettle",
+   "creature-21-venom-floater",
+   "creature-22-pulp-crawler",
+   "creature-23-thrust-creeper",
+   "creature-24-slime-weird",
+   "creature-25-scrabbler",
+   "creature-26-neural-cloud",
+   "creature-27-churler"
+  ]
+ },
+ "08-creatures-sea-and-mountains": {
+  "kind": "figures",
+  "columns": 4,
+  "rows": 2,
+  "ground": "#FF00FF",
+  "dots": 96,
+  "cells": [
+   "creature-07-sprayfish",
+   "creature-08-wave-skimmer",
+   "creature-09-sea-swallow",
+   "creature-10-giant-mantray",
+   "creature-28-rock-beetle",
+   "creature-29-mammoth-screecher",
+   "creature-30-mime-ghoul",
+   "creature-31-maston-leaper"
+  ]
+ },
+ "09-raft-and-pegasus": {
+  "kind": "figures",
+  "columns": 3,
+  "rows": 3,
+  "ground": "#FF00FF",
+  "dots": 96,
+  "cells": [
+   "raft-sail-slack",
+   "raft-sail-filling",
+   "raft-sail-full",
+   "raft-waiting-1",
+   "raft-waiting-2",
+   "raft-waiting-3",
+   "pegasus-wings-up",
+   "pegasus-wings-level",
+   "pegasus-wings-down"
+  ]
+ },
+ "10-dungeon-upper": {
+  "kind": "figures",
+  "columns": 3,
+  "rows": 2,
+  "ground": "#FF00FF",
+  "dots": 140,
+  "cells": [
+   "dungeon-creature-00-nerve-streaker",
+   "dungeon-creature-01-gnasher-turtle",
+   "dungeon-creature-02-tendro-snapper",
+   "dungeon-creature-03-night-stalker",
+   "dungeon-creature-04-grappler",
+   "dungeon-creature-05-knuckles"
+  ]
+ },
+ "11-dungeon-lower": {
+  "kind": "figures",
+  "columns": 3,
+  "rows": 2,
+  "ground": "#FF00FF",
+  "dots": 140,
+  "cells": [
+   "dungeon-creature-06-dangler",
+   "dungeon-creature-07-mr-potato",
+   "dungeon-creature-08-raker-brute",
+   "dungeon-creature-09-blue-lion",
+   "dungeon-creature-11-slime-wart",
+   null
+  ]
+ },
+ "12-1-herb": {
+  "kind": "painting"
+ },
+ "12-2-pirate-cave": {
+  "kind": "painting"
+ },
+ "12-3-currency": {
+  "kind": "painting"
+ },
+ "12-4-scales": {
+  "kind": "painting"
+ },
+ "12-5-tapestry": {
+  "kind": "painting"
+ },
+ "12-6-test": {
+  "kind": "painting"
+ },
+ "13-1-lost-displays": {
+  "kind": "painting"
+ },
+ "13-2-guardian": {
+  "kind": "painting"
+ },
+ "13-3-four-jewels": {
+  "kind": "painting"
+ },
+ "13-4-pegasus": {
+  "kind": "painting"
+ },
+ "13-5-pedestal": {
+  "kind": "painting"
+ },
+ "13-6-artifact": {
+  "kind": "painting"
+ },
+ "14-castle-curiosities": {
+  "kind": "figures",
+  "columns": 4,
+  "rows": 2,
+  "ground": "#FF00FF",
+  "dots": 96,
+  "cells": [
+   "stuffed-head-dark",
+   "stuffed-head-yellow",
+   "stuffed-head-pale",
+   "stuffed-head-green",
+   "stuffed-head-horned",
+   "wall-thing-pale",
+   "strange-plant",
+   "compendium"
+  ]
+ },
+ "15-games": {
+  "kind": "figures",
+  "columns": 3,
+  "rows": 2,
+  "ground": "#FF00FF",
+  "dots": 96,
+  "cells": [
+   "card-blank",
+   "stone-blank",
+   "ball",
+   "bumper-left",
+   "bucket-white",
+   "bucket-red"
+  ]
+ },
+ "16-1-shield": {
+  "kind": "figures",
+  "columns": 3,
+  "rows": 1,
+  "ground": "#FF00FF",
+  "dots": 96,
+  "cells": [
+   "trainee-shield-side",
+   "trainee-shield-front",
+   "trainee-shield-back"
+  ]
+ },
+ "16-2-bow": {
+  "kind": "figures",
+  "columns": 3,
+  "rows": 1,
+  "ground": "#FF00FF",
+  "dots": 96,
+  "cells": [
+   "trainee-bow-side",
+   "trainee-bow-front",
+   "trainee-bow-back"
+  ]
+ },
+ "16-3-firebolts": {
+  "kind": "figures",
+  "columns": 2,
+  "rows": 2,
+  "ground": "#FF00FF",
+  "dots": 96,
+  "cells": [
+   "firebolt-side-1",
+   "firebolt-side-2",
+   "firebolt-front-1",
+   "firebolt-front-2"
+  ]
+ },
+ "17-1-title": {
+  "kind": "painting"
+ },
+ "17-2-ending-book": {
+  "kind": "painting"
+ },
+ "17-3-ending-burning": {
+  "kind": "painting"
+ },
+ "17-4-ending-peasant": {
+  "kind": "painting"
+ },
+ "17-5-ending-warlord": {
+  "kind": "painting"
+ },
+ "18-purple-things": {
+  "kind": "figures",
+  "columns": 2,
+  "rows": 1,
+  "ground": "#00FF00",
+  "dots": 140,
+  "cells": [
+   "dungeon-creature-10-giant-slug",
+   "bumper-right"
+  ]
+ },
+ "19-compendium": {
+  "kind": "reference"
+ }
+}

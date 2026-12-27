@@ -4,12 +4,12 @@ Six paintings for the middle of the game. If a result is nearly right, do not st
 
 ## 1. The herb of life
 
-Send `../00-style/upload.png` first, then `upload-01.png`. Save as `returns/12-1-herb.png`.
+Send `../00-style/style-painting.png` first, then `upload-01.png`. Save as `returns/12-1-herb.png`.
 
 ```text
 You are painting one picture for a private remake of a fantasy role-playing game from 1987. It will be seen behind the glass of a display case in a museum.
 
-The first image is a style sheet; take from it only the painting of the blue beast in the orange arch: rich oil colour, deep blacks, dramatic light, the manner of a fine fantasy book cover of the 1980s. The strip along its bottom shows this game’s colours: use the lower row.
+The first image shows the manner: rich oil colour, deep blacks, dramatic light, a fine fantasy book cover of the 1980s. Take its manner and not its orange. The strip below it shows this game’s colours, the old machine’s above and ours below: yours may be stronger than ours, never duller.
 
 The second image is the original picture from 1987, enlarged. Paint the same picture. Keep its viewpoint, its large shapes and where they stand, and its main colours, so that someone who knew it recognises it at once. Give it the depth, material and light it had no room for.
 
@@ -23,12 +23,12 @@ The picture: a botanical specimen floating in pure black, like a plate in an old
 
 ## 2. Pirate treasure
 
-Send `../00-style/upload.png` first, then `upload-02.png`. Save as `returns/12-2-pirate-cave.png`.
+Send `../00-style/style-painting.png` first, then `upload-02.png`. Save as `returns/12-2-pirate-cave.png`.
 
 ```text
 You are painting one picture for a private remake of a fantasy role-playing game from 1987. It will be seen behind the glass of a display case in a museum.
 
-The first image is a style sheet; take from it only the painting of the blue beast in the orange arch: rich oil colour, deep blacks, dramatic light, the manner of a fine fantasy book cover of the 1980s. The strip along its bottom shows this game’s colours: use the lower row.
+The first image shows the manner: rich oil colour, deep blacks, dramatic light, a fine fantasy book cover of the 1980s. Take its manner and not its orange. The strip below it shows this game’s colours, the old machine’s above and ours below: yours may be stronger than ours, never duller.
 
 The second image is the original picture from 1987, enlarged. Paint the same picture. Keep its viewpoint, its large shapes and where they stand, and its main colours, so that someone who knew it recognises it at once. Give it the depth, material and light it had no room for.
 
@@ -42,12 +42,12 @@ The picture: a sea cave seen from a boat about to go in. Wet charcoal-grey cliff
 
 ## 3. Native currency
 
-Send `../00-style/upload.png` first, then `upload-03.png`. Save as `returns/12-3-currency.png`.
+Send `../00-style/style-painting.png` first, then `upload-03.png`. Save as `returns/12-3-currency.png`.
 
 ```text
 You are painting one picture for a private remake of a fantasy role-playing game from 1987. It will be seen behind the glass of a display case in a museum.
 
-The first image is a style sheet; take from it only the painting of the blue beast in the orange arch: rich oil colour, deep blacks, dramatic light, the manner of a fine fantasy book cover of the 1980s. The strip along its bottom shows this game’s colours: use the lower row.
+The first image shows the manner: rich oil colour, deep blacks, dramatic light, a fine fantasy book cover of the 1980s. Take its manner and not its orange. The strip below it shows this game’s colours, the old machine’s above and ours below: yours may be stronger than ours, never duller.
 
 The second image is the original picture from 1987, enlarged. Paint the same picture. Keep its viewpoint, its large shapes and where they stand, and its main colours, so that someone who knew it recognises it at once. Give it the depth, material and light it had no room for.
 
@@ -61,12 +61,12 @@ The picture: a hill of gold coins against black, filling the lower two thirds. T
 
 ## 4. Stones of Wisdom
 
-Send `../00-style/upload.png` first, then `upload-04.png`. Save as `returns/12-4-scales.png`.
+Send `../00-style/style-painting.png` first, then `upload-04.png`. Save as `returns/12-4-scales.png`.
 
 ```text
 You are painting one picture for a private remake of a fantasy role-playing game from 1987. It will be seen behind the glass of a display case in a museum.
 
-The first image is a style sheet; take from it only the painting of the blue beast in the orange arch: rich oil colour, deep blacks, dramatic light, the manner of a fine fantasy book cover of the 1980s. The strip along its bottom shows this game’s colours: use the lower row.
+The first image shows the manner: rich oil colour, deep blacks, dramatic light, a fine fantasy book cover of the 1980s. Take its manner and not its orange. The strip below it shows this game’s colours, the old machine’s above and ours below: yours may be stronger than ours, never duller.
 
 The second image is the original picture from 1987, enlarged. Paint the same picture. Keep its viewpoint, its large shapes and where they stand, and its main colours, so that someone who knew it recognises it at once. Give it the depth, material and light it had no room for.
 
@@ -80,12 +80,12 @@ The picture: a pair of scales on black, perfectly symmetrical, facing us. A flut
 
 ## 5. A tapestry
 
-Send `../00-style/upload.png` first, then `upload-05.png`. Save as `returns/12-5-tapestry.png`.
+Send `../00-style/style-painting.png` first, then `upload-05.png`. Save as `returns/12-5-tapestry.png`.
 
 ```text
 You are painting one picture for a private remake of a fantasy role-playing game from 1987. It will be seen behind the glass of a display case in a museum.
 
-The first image is a style sheet; take from it only the painting of the blue beast in the orange arch: rich oil colour, deep blacks, dramatic light, the manner of a fine fantasy book cover of the 1980s. The strip along its bottom shows this game’s colours: use the lower row.
+The first image shows the manner: rich oil colour, deep blacks, dramatic light, a fine fantasy book cover of the 1980s. Take its manner and not its orange. The strip below it shows this game’s colours, the old machine’s above and ours below: yours may be stronger than ours, never duller.
 
 The second image is the original picture from 1987, enlarged. Paint the same picture. Keep its viewpoint, its large shapes and where they stand, and its main colours, so that someone who knew it recognises it at once. Give it the depth, material and light it had no room for.
 
@@ -99,12 +99,12 @@ The picture: an old woven tapestry hanging flat and filling the whole view. A bo
 
 ## 6. The test
 
-Send `../00-style/upload.png` first, then `upload-06.png`. Save as `returns/12-6-test.png`.
+Send `../00-style/style-painting.png` first, then `upload-06.png`. Save as `returns/12-6-test.png`.
 
 ```text
 You are painting one picture for a private remake of a fantasy role-playing game from 1987. It will be seen behind the glass of a display case in a museum.
 
-The first image is a style sheet; take from it only the painting of the blue beast in the orange arch: rich oil colour, deep blacks, dramatic light, the manner of a fine fantasy book cover of the 1980s. The strip along its bottom shows this game’s colours: use the lower row.
+The first image shows the manner: rich oil colour, deep blacks, dramatic light, a fine fantasy book cover of the 1980s. Take its manner and not its orange. The strip below it shows this game’s colours, the old machine’s above and ours below: yours may be stronger than ours, never duller.
 
 The second image is the original picture from 1987, enlarged. Paint the same picture. Keep its viewpoint, its large shapes and where they stand, and its main colours, so that someone who knew it recognises it at once. Give it the depth, material and light it had no room for.
 
@@ -113,5 +113,5 @@ Rules:
 - No frame, border, glass, lettering, signature or logo. No people or creatures except those named below.
 - A real painting, not pixel art and not a photograph.
 
-The picture: a cellar door left ajar on nothing. A wall of warm, sweating red and orange brick, lit by us. In the middle a black opening with a rough pointed arch; a heavy door of studded black oak stands half open into it at the left; a wedge of light lies on the stone floor and gives up after a pace. Far inside, at knee height, one short curved green gleam, unexplained. Nothing else.
+The picture: a cellar door left ajar on nothing. A wall of warm, sweating red and orange brick, lit by us. In the middle a black opening with a rough pointed arch; a heavy door of studded black oak stands half open into it at the left; a wedge of light lies on the stone floor and gives up after a pace. Far inside, a little below the middle of the opening, one short curved green gleam, unexplained. Nothing else.
 ```

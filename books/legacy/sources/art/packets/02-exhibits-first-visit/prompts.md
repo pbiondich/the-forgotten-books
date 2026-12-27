@@ -1,15 +1,15 @@
 # 02 The exhibits of the first visit
 
-What a new player sees behind glass in the first half hour. Six paintings, 15 to 8, each made by itself. `upload.png` has all six on one sheet, should you want to try them together. If a result is nearly right, do not start again. Send it back to the model with one correction at a time from the table in `../README.md`.
+What a new player sees behind glass in the first half hour. Six paintings, 15 to 8, each made by itself. If a result is nearly right, do not start again. Send it back to the model with one correction at a time from the table in `../README.md`.
 
 ## 1. Welcome
 
-Send `../00-style/upload.png` first, then `upload-01.png`. Save as `returns/02-1-welcome.png`.
+Send `../00-style/style-painting.png` first, then `upload-01.png`. Save as `returns/02-1-welcome.png`.
 
 ```text
 You are painting one picture for a private remake of a fantasy role-playing game from 1987. It will be seen behind the glass of a display case in a museum.
 
-The first image is a style sheet; take from it only the painting of the blue beast in the orange arch: rich oil colour, deep blacks, dramatic light, the manner of a fine fantasy book cover of the 1980s. The strip along its bottom shows this game’s colours: use the lower row.
+The first image shows the manner: rich oil colour, deep blacks, dramatic light, a fine fantasy book cover of the 1980s. Take its manner and not its orange. The strip below it shows this game’s colours, the old machine’s above and ours below: yours may be stronger than ours, never duller.
 
 The second image is the original picture from 1987, enlarged. Paint the same picture. Keep its viewpoint, its large shapes and where they stand, and its main colours, so that someone who knew it recognises it at once. Give it the depth, material and light it had no room for.
 
@@ -23,12 +23,12 @@ The picture: open space. In the lower left corner the edge of a huge blue planet
 
 ## 2. The caretaker
 
-Send `../00-style/upload.png` first, then `upload-02.png`. Save as `returns/02-2-caretaker.png`.
+Send `../00-style/style-painting.png` first, then `upload-02.png`. Save as `returns/02-2-caretaker.png`.
 
 ```text
 You are painting one picture for a private remake of a fantasy role-playing game from 1987. It will be seen behind the glass of a display case in a museum.
 
-The first image is a style sheet; take from it only the painting of the blue beast in the orange arch: rich oil colour, deep blacks, dramatic light, the manner of a fine fantasy book cover of the 1980s. The strip along its bottom shows this game’s colours: use the lower row.
+The first image shows the manner: rich oil colour, deep blacks, dramatic light, a fine fantasy book cover of the 1980s. Take its manner and not its orange. The strip below it shows this game’s colours, the old machine’s above and ours below: yours may be stronger than ours, never duller.
 
 The second image is the original picture from 1987, enlarged. Paint the same picture. Keep its viewpoint, its large shapes and where they stand, and its main colours, so that someone who knew it recognises it at once. Give it the depth, material and light it had no room for.
 
@@ -42,12 +42,12 @@ The picture: a stooped old custodian holds up a stump of green candle to see who
 
 ## 3. The stone knife
 
-Send `../00-style/upload.png` first, then `upload-03.png`. Save as `returns/02-3-stone-knife.png`.
+Send `../00-style/style-painting.png` first, then `upload-03.png`. Save as `returns/02-3-stone-knife.png`.
 
 ```text
 You are painting one picture for a private remake of a fantasy role-playing game from 1987. It will be seen behind the glass of a display case in a museum.
 
-The first image is a style sheet; take from it only the painting of the blue beast in the orange arch: rich oil colour, deep blacks, dramatic light, the manner of a fine fantasy book cover of the 1980s. The strip along its bottom shows this game’s colours: use the lower row.
+The first image shows the manner: rich oil colour, deep blacks, dramatic light, a fine fantasy book cover of the 1980s. Take its manner and not its orange. The strip below it shows this game’s colours, the old machine’s above and ours below: yours may be stronger than ours, never duller.
 
 The second image is the original picture from 1987, enlarged. Paint the same picture. Keep its viewpoint, its large shapes and where they stand, and its main colours, so that someone who knew it recognises it at once. Give it the depth, material and light it had no room for.
 
@@ -61,12 +61,12 @@ The picture: one small object on a dark wall of close-laid stone, lit as a relic
 
 ## 4. The Staff of Sacrifice
 
-Send `../00-style/upload.png` first, then `upload-04.png`. Save as `returns/02-4-staff.png`.
+Send `../00-style/style-painting.png` first, then `upload-04.png`. Save as `returns/02-4-staff.png`.
 
 ```text
 You are painting one picture for a private remake of a fantasy role-playing game from 1987. It will be seen behind the glass of a display case in a museum.
 
-The first image is a style sheet; take from it only the painting of the blue beast in the orange arch: rich oil colour, deep blacks, dramatic light, the manner of a fine fantasy book cover of the 1980s. The strip along its bottom shows this game’s colours: use the lower row.
+The first image shows the manner: rich oil colour, deep blacks, dramatic light, a fine fantasy book cover of the 1980s. Take its manner and not its orange. The strip below it shows this game’s colours, the old machine’s above and ours below: yours may be stronger than ours, never duller.
 
 The second image is the original picture from 1987, enlarged. Paint the same picture. Keep its viewpoint, its large shapes and where they stand, and its main colours, so that someone who knew it recognises it at once. Give it the depth, material and light it had no room for.
 
@@ -80,12 +80,12 @@ The picture: the same dark stone wall and the same light as a museum would give 
 
 ## 5. Thornberry
 
-Send `../00-style/upload.png` first, then `upload-05.png`. Save as `returns/02-5-thornberry.png`.
+Send `../00-style/style-painting.png` first, then `upload-05.png`. Save as `returns/02-5-thornberry.png`.
 
 ```text
 You are painting one picture for a private remake of a fantasy role-playing game from 1987. It will be seen behind the glass of a display case in a museum.
 
-The first image is a style sheet; take from it only the painting of the blue beast in the orange arch: rich oil colour, deep blacks, dramatic light, the manner of a fine fantasy book cover of the 1980s. The strip along its bottom shows this game’s colours: use the lower row.
+The first image shows the manner: rich oil colour, deep blacks, dramatic light, a fine fantasy book cover of the 1980s. Take its manner and not its orange. The strip below it shows this game’s colours, the old machine’s above and ours below: yours may be stronger than ours, never duller.
 
 The second image is the original picture from 1987, enlarged. Paint the same picture. Keep its viewpoint, its large shapes and where they stand, and its main colours, so that someone who knew it recognises it at once. Give it the depth, material and light it had no room for.
 
@@ -99,12 +99,12 @@ The picture: an empty street in a small town under a clear pale blue sky, late l
 
 ## 6. The fountain
 
-Send `../00-style/upload.png` first, then `upload-06.png`. Save as `returns/02-6-fountain.png`.
+Send `../00-style/style-painting.png` first, then `upload-06.png`. Save as `returns/02-6-fountain.png`.
 
 ```text
 You are painting one picture for a private remake of a fantasy role-playing game from 1987. It will be seen behind the glass of a display case in a museum.
 
-The first image is a style sheet; take from it only the painting of the blue beast in the orange arch: rich oil colour, deep blacks, dramatic light, the manner of a fine fantasy book cover of the 1980s. The strip along its bottom shows this game’s colours: use the lower row.
+The first image shows the manner: rich oil colour, deep blacks, dramatic light, a fine fantasy book cover of the 1980s. Take its manner and not its orange. The strip below it shows this game’s colours, the old machine’s above and ours below: yours may be stronger than ours, never duller.
 
 The second image is the original picture from 1987, enlarged. Paint the same picture. Keep its viewpoint, its large shapes and where they stand, and its main colours, so that someone who knew it recognises it at once. Give it the depth, material and light it had no room for.
 

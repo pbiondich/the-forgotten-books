@@ -1,31 +1,45 @@
-# 03 The guard, walking
+# 03 The guard
 
-One sheet for two uses: every guard in the game, and the hero in stolen guard’s armour. In the original the two cannot be told apart, and that is the point. Send the finished `returns/01-hero.png` along as a third picture if the model takes three, so that both are the same height. If a result is nearly right, do not start again. Send it back to the model with one correction at a time from the table in `../README.md`.
+One figure for two uses: every guard in the game, and the hero in stolen armour. In the original the two cannot be told apart, and that is the point. So the guard is your finished hero in other clothes, picture by picture. If a result is nearly right, do not start again. Send it back to the model with one correction at a time from the table in `../README.md`.
 
-## The sheet
+## 1. Standing
 
-Send `../00-style/upload.png` first, then `upload.png`. Save as `returns/03-guard.png`.
+Send `returns/01-1-standing.png` first, then `upload.png`. Save as `returns/03-1-standing.png`.
 
 ```text
-You are drawing pixel art figures for a private remake of a fantasy role-playing game from 1987. The finished game shows flat pixel art figures standing in a solid, lit 3D world seen from a tilted camera.
+This is an edit, not a new drawing. The first image is finished pixel art from my game: the same man three times, from the side, from the front and from behind. Keep everything about how it is drawn: the size of the pixels, the outline, the colours, the proportions, the size and the place of every figure, and the flat magenta background, #FF00FF. Change only what I list, in the same simple style. No new detail, no shadow, no text.
 
-The first image is a style sheet. Its two pink pictures are finished figures from the sister game: draw exactly in that manner, with the same size of pixel, the same proportions, the same thin dark outline and clean shading. The painting of the blue beast shows the mood of this game. The strip along the bottom shows its colours: use the lower row. Do not copy any object from the style sheet.
+The second image is the guard of the original game, for his colour only.
 
-The second image is the sheet to redraw. It holds the original’s own tiny pictures, enlarged. Redraw every one of them as a finished figure.
+Change only the clothes, the same on all three figures: he is now a bored garrison soldier. Everything he wears is brass-yellow: a rounded breastplate, broad square shoulder plates, an open helmet like an upturned bowl with a bar over the nose, a quilted yellow skirt to mid-thigh. Dark brown boots and gloves; the glove covers the gold band. His face lies in the shade of the helmet and no hair shows. A short sword hangs at his left side in its sheath; the hands are empty. The helmet sits close, so that he is no taller than before. From far away he must read as one yellow shape with a dark face.
+```
 
-Rules:
-- Keep exactly the same grid: same columns, same rows, each object in the centre of its own cell, in the same order.
-- The whole background is one flat pure magenta, #FF00FF. No scenery, ground, shadows, borders, lines, numbers or text.
-- Leave a wide magenta gap around every object. Nothing touches a neighbour or the edge.
-- No magenta or hot pink inside the figures.
-- Keep each object’s outline, pose, direction and main colour, so that someone who knew the original recognises it at once. Add what the original had no room for: face, hands, cloth, skin, weight.
-- True pixel art: crisp square pixels, about 96 of them from head to foot, a limited palette, no blur, no soft gradients.
-- Draw straight on, at eye level, never from above.
-- Even, soft light from the upper left. The game adds its own strong light and shadow.
-- One landscape image in the proportions of the second image, as large as you can make it.
+## 2. The leg nearer to us in front
 
-The figures: one and the same person in all 12 cells, walking. Row 1: seen from the side, facing right. Row 2: facing the viewer. Row 3: seen from behind. Column 1: standing still. Columns 2, 3, 4: three steps of a walk, in which left and right legs change places. In rows 2 and 3 the standing figure has both fists on the hips with a clear gap between arm and body; this pose is the most important thing on the sheet.
-Size, face, clothes and colours are identical in all 12 cells, and the feet of each row stand on one line.
+Send `returns/01-2-near-leg.png` first, then your finished `returns/03-1-standing.png`. Save as `returns/03-2-near-leg.png`.
 
-Who: a stocky garrison soldier, bored and solid. Everything he wears is brass-yellow: a rounded breastplate, broad square shoulder plates, an open helmet like an upturned bowl with a bar over the nose, a quilted yellow skirt. Dark brown boots and gloves. His face lies in the shade of the helmet. A short sword hangs at his side in its sheath; the hands are empty. From far away he must read as one yellow shape with a dark face.
+```text
+This is an edit, not a new drawing. The first image is finished pixel art from my game: the same man three times, from the side, from the front and from behind, walking. Keep everything about how it is drawn: the size of the pixels, the outline, the colours, the proportions, the size and the place of every figure, and the flat magenta background, #FF00FF. Change only what I list, in the same simple style. No new detail, no shadow, no text.
+
+The second image shows the same man, finished, in the yellow armour of a guard. Dress all three figures in the first image in exactly that armour, helmet, gloves, boots and sheathed sword. Keep the legs and arms of the first image where they are.
+```
+
+## 3. The leg farther from us in front
+
+Send `returns/01-3-far-leg.png` first, then your finished `returns/03-1-standing.png`. Save as `returns/03-3-far-leg.png`.
+
+```text
+This is an edit, not a new drawing. The first image is finished pixel art from my game: the same man three times, from the side, from the front and from behind; the left one is walking. Keep everything about how it is drawn: the size of the pixels, the outline, the colours, the proportions, the size and the place of every figure, and the flat magenta background, #FF00FF. Change only what I list, in the same simple style. No new detail, no shadow, no text.
+
+The second image shows the same man, finished, in the yellow armour of a guard. Dress the left figure in the first image in exactly that armour, helmet, gloves, boots and sheathed sword. Keep the legs and arms of the first image where they are.
+```
+
+## 4. The legs passing
+
+Send `returns/01-4-passing.png` first, then your finished `returns/03-1-standing.png`. Save as `returns/03-4-passing.png`.
+
+```text
+This is an edit, not a new drawing. The first image is finished pixel art from my game: the same man three times, from the side, from the front and from behind; the left one is walking. Keep everything about how it is drawn: the size of the pixels, the outline, the colours, the proportions, the size and the place of every figure, and the flat magenta background, #FF00FF. Change only what I list, in the same simple style. No new detail, no shadow, no text.
+
+The second image shows the same man, finished, in the yellow armour of a guard. Dress the left figure in the first image in exactly that armour, helmet, gloves, boots and sheathed sword. Keep the legs and arms of the first image where they are.
 ```

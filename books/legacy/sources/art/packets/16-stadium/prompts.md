@@ -1,31 +1,55 @@
 # 16 The stadium
 
-The hero in training, turning on the spot in the middle of the ring. In the original one looks straight down on his head; here he is seen as in packet 01. Send the finished `returns/01-hero.png` along as a third picture: it is the same man. If a result is nearly right, do not start again. Send it back to the model with one correction at a time from the table in `../README.md`.
+The hero in training, turning on the spot in the middle of the ring. In the original one looks straight down on his head; here he is your finished hero, changed. He faces left by mirroring, as in the original. If a result is nearly right, do not start again. Send it back to the model with one correction at a time from the table in `../README.md`.
 
-## The sheet
+## 1. With the shield
 
-Send `../00-style/upload.png` first, then `upload.png`. Save as `returns/16-stadium.png`.
+Send `returns/01-1-standing.png` first, then `upload-1-shield.png`. Save as `returns/16-1-shield.png`.
 
 ```text
-You are drawing pixel art figures for a private remake of a fantasy role-playing game from 1987. The finished game shows flat pixel art figures standing in a solid, lit 3D world seen from a tilted camera.
+This is an edit, not a new drawing. The first image is finished pixel art from my game: the same man three times, from the side, from the front and from behind. Keep everything about how it is drawn: the size of the pixels, the outline, the colours, the proportions, the size and the place of every figure, and the flat magenta background, #FF00FF. Change only what I list, in the same simple style. No new detail, no shadow, no text.
 
-The first image is a style sheet. Its two pink pictures are finished figures from the sister game: draw exactly in that manner, with the same size of pixel, the same proportions, the same thin dark outline and clean shading. The painting of the blue beast shows the mood of this game. The strip along the bottom shows its colours: use the lower row. Do not copy any object from the style sheet.
+The second image shows the original’s tiny pictures of the same man in training, seen from straight above. Take from it only the colours and where he holds the shield. Draw him standing, as in the first image.
 
-The second image is the sheet to redraw. It holds the original’s own tiny pictures, enlarged. Redraw every one of them as a finished figure.
+Change, on all three figures alike:
+- Clothes: bare chest and a white headcloth instead of the tunic; the rawhide leggings and the gold armband on the right wrist stay.
+- Stance: a slight crouch, knees bent, feet where they are.
+- He holds a large round shield of light blue steel up before him with both arms. Left figure: the shield is at the right, seen from its edge. Middle figure: it covers him from chin to knee, his eyes above it. Right figure, from behind: it shows as a blue crescent on both sides of him.
+```
+
+## 2. With the bow
+
+Send your finished `returns/16-1-shield.png` first, then `upload-2-bow.png`. Save as `returns/16-2-bow.png`.
+
+```text
+This is an edit, not a new drawing. The first image is finished pixel art from my game: the same man three times in training, with a shield, from the side, from the front and from behind. Keep everything about how it is drawn: the size of the pixels, the outline, the colours, the proportions, the size and the place of every figure, and the flat magenta background, #FF00FF. Change only what I list, in the same simple style. No new detail, no shadow, no text.
+
+The second image shows the original’s tiny pictures of the same man with a bow, seen from straight above, for the colours only.
+
+Change only what he holds: instead of the shield a bow of light blue wood with a white string, at full draw. Left figure: he aims to the right. Middle figure: he aims straight at us. Right figure: he aims away from us. Everything else stays.
+```
+
+## 3. The firebolts
+
+Send `../00-style/style-figures.png` first, then `upload-3-firebolts.png`. Save as `returns/16-3-firebolts.png`.
+
+```text
+You are drawing pixel art for a private remake of a fantasy role-playing game from 1987. In the finished game flat pixel art figures stand in a solid, lit 3D world.
+
+The first image shows finished figures from the sister game, people above and creatures below, not to one scale. Draw in exactly that manner: the same size of pixel, the same dark outline, clean shading in few flat tones. Copy none of them.
+
+The second image holds the original’s own tiny pictures, enlarged. Redraw every one of them as a finished object.
 
 Rules:
-- Keep exactly the same grid: same columns, same rows, each object in the centre of its own cell, in the same order.
-- The whole background is one flat pure magenta, #FF00FF. No scenery, ground, shadows, borders, lines, numbers or text.
-- Leave a wide magenta gap around every object. Nothing touches a neighbour or the edge.
-- No magenta or hot pink inside the figures.
-- Keep each object’s outline, pose, direction and main colour, so that someone who knew the original recognises it at once. Add what the original had no room for: face, hands, cloth, skin, weight.
-- True pixel art: crisp square pixels, about 96 of them from head to foot, a limited palette, no blur, no soft gradients.
-- Draw straight on, at eye level, although the second image looks down from above.
-- Even, soft light from the upper left. The game adds its own strong light and shadow.
-- One landscape image in the proportions of the second image, as large as you can make it.
+- Keep the grid of the second image: same columns, same rows, one object in the middle of each cell, same order.
+- The whole background is one flat pure magenta, #FF00FF, right into the corners. No scenery, ground, shadow, border, line, number or text.
+- A wide gap round every object. Nothing touches a neighbour or the edge.
+- No magenta, violet or hot pink inside the objects.
+- Keep each one’s outline, direction and main colours, as strong as they are there.
+- True pixel art: crisp square pixels, about 48 of them across each object, few colours, no blur.
+- Seen from the side or straight from the front, as I say below.
+- Soft, even light from the upper left. The game adds its own light and shadow.
+- One landscape image, 1536 x 1024 or larger.
 
-The figures. Rows 1 and 2 show one and the same man eight times: the hero of the attached walking sheet if there is one, a lean, broad-shouldered man of 25. For training he wears a white headcloth, bare chest, rawhide leggings and the broad gold armband on his left wrist. He stands crouched on the same spot with the same footprint in all eight. In the second image he is seen from straight above; draw him standing, at eye level.
-Row 1, behind a large round shield of light blue steel held up before him in both hands: 1. from behind, the shield showing as a blue crescent on both sides of him. 2. facing right. 3. facing us. 4. facing left.
-Row 2, at full draw with a bow of light blue wood and a white string: 5. from behind. 6. facing right. 7. facing us. 8. facing left.
-Row 3, balls of magic fire without any man: 9 and 10. a fist-sized firebolt of white and yellow with a torn orange tail flying to the right, two moments. 11 and 12. the same firebolt coming straight at us, round and swelling, small orange flames above it, two moments.
+Balls of magic fire, in 2 columns and 2 rows, nobody with them. Row 1: a fist-sized firebolt of white and yellow with a dark blue streak along its middle and a torn orange tail, flying to the right, two moments. Row 2: the same firebolt coming straight at us, round and swelling, white at the heart, small orange flames above it, two moments.
 ```

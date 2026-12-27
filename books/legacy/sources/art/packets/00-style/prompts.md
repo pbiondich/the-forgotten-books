@@ -1,17 +1,15 @@
 # 00 The style of this book
 
-Four pictures of places. They settle the look, and later they go to the image models with everything else, so they matter more than any other sheet. Make A first. If only one succeeds, let it be A.
-
-`sheet.png` is for you to read; `upload.png` is the same without words. If a result is nearly right, do not start again. Send it back to the model with one correction at a time from the table in `../README.md`.
+Four pictures of places. They settle the look, so they matter more than any other sheet. Make A first. If only one succeeds, let it be A. When all four are approved we rebuild `style-place.png` from them, and `style-figures.png` from your hero; wait for that before 03. `sheet.png` is for you to read. If a result is nearly right, do not start again. Send it back to the model with one correction at a time from the table in `../README.md`.
 
 ## A. Inside the museum
 
-Send `upload.png` first, then `upload-museum.png`. Save as `returns/00-museum.png`.
+Send `style-place.png` first, then `style-painting.png`, then `upload-museum.png`. Save as `returns/00-museum.png`.
 
 ```text
-This is for a private remake of a fantasy role-playing game from 1987. The first image is a style sheet. Its upper left picture shows the world of the sister game: your picture belongs to the same family, detailed pixel art of a solid, lit 3D world. The painting of the blue beast shows this game’s own mood: glowing middle, black edges, warm light on cold things. The strip along the bottom shows its colours: use the lower row.
+This is for a private remake of a fantasy role-playing game from 1987. The first image shows the world of the sister game: your picture belongs to the same family, detailed pixel art of a solid, lit 3D world. Take its manner from there, not its trees or its castle. The second image, a painting, shows this game’s own mood: glowing middle, black edges, warm light on cold things. The strip below it shows this game’s colours, the old machine’s above and ours below: yours may be stronger than ours, never duller.
 
-The second image is the original screen from 1987, enlarged. Show the same place as it would look in the finished game. Keep where everything stands, keep the big flat colours strong and side by side, and make every surface a real material with real light on it.
+The last image is the original screen from 1987, enlarged. Show the same place as it would look in the finished game. Keep where everything stands, keep the big flat colours strong and side by side, and make every surface a real material with real light on it.
 
 One landscape image, 1536 x 1024 or larger. No people, no creatures, no text, no interface, no frame.
 
@@ -22,44 +20,44 @@ A dark side passage opens on the right behind the torch. No other lamps, no furn
 
 ## B. A town
 
-Send `upload.png` first, then `upload-town.png`. Save as `returns/00-town.png`.
+Send `style-place.png` first, then `upload-town.png`. Save as `returns/00-town.png`.
 
 ```text
-This is for a private remake of a fantasy role-playing game from 1987. The first image is a style sheet. Its upper left picture shows the world of the sister game: your picture belongs to the same family, detailed pixel art of a solid, lit 3D world. The painting of the blue beast shows this game’s own mood: glowing middle, black edges, warm light on cold things. The strip along the bottom shows its colours: use the lower row.
+This is for a private remake of a fantasy role-playing game from 1987. The first image shows the world of the sister game: your picture belongs to the same family, detailed pixel art of a solid, lit 3D world. Take its manner from there, not its trees or its castle. The strip below it shows this game’s colours, the old machine’s above and ours below: yours may be stronger than ours, never duller.
 
-The second image is the original screen from 1987, enlarged. Show the same place as it would look in the finished game. Keep where everything stands, keep the big flat colours strong and side by side, and make every surface a real material with real light on it.
+The last image is the original screen from 1987, enlarged. Show the same place as it would look in the finished game. Keep where everything stands, keep the big flat colours strong and side by side, and make every surface a real material with real light on it.
 
 One landscape image, 1536 x 1024 or larger. No people, no creatures, no text, no interface, no frame.
 
-The place: a town seen from above through a camera tilted steeply down. The houses are low, so what one sees is roofs, each in its own bold colours and pattern. Top middle: a hipped roof of royal blue tiles. Centre: a guildhall in three parts under sharply folded roofs of white lead, brilliant on the upper left faces and slate grey on the lower right ones, with a white stair on its left side. Upper right corner: part of a roof of big fish-scale tiles, yellow above and orange below. Round shade trees, yellow-green on the upper left and deep blue on the lower right. Right of the centre a clipped green hedge frames a bed of orange, yellow and purple flowers. The ground is red brick paving, with bare orange earth round the houses and trees and a bright lawn by the flowers.
-The sun is low in the upper left. Every house, tree and wall throws a long, dark, blue-black shadow to the lower right.
+The place: a town seen from above through a camera tilted steeply down. The houses are low, so what one sees is roofs, each in its own bold colours and pattern. On the left, large, a guildhall in three parts under sharply folded roofs of white lead, brilliant on the upper left faces and slate grey on the lower right ones, with a white stair on its left side. At the top, part of a hipped roof of royal blue tiles. At the upper right a roof of big fish-scale tiles, yellow above and orange below. At the lower right the corner of a slate grey and dark blue roof. Round shade trees, yellow-green on the upper left and deep blue on the lower right. In the middle a clipped green hedge frames a bed of orange, yellow and purple flowers on a bright lawn; below it a small square basin of pale blue water. The ground is red brick paving, with bare orange earth round the houses and trees.
+The sun is low in the upper left. Every house, tree and wall throws a long, dark, blue-black shadow to the lower right. The walls that face us are in soft reflected light, darker than the roofs but plain to see.
 No signboards, no awnings, no chimneys here, no people.
 ```
 
 ## C. The open land
 
-Send `upload.png` first, then `upload-land.png`. Save as `returns/00-land.png`.
+Send `style-place.png` first, then `upload-land.png`. Save as `returns/00-land.png`.
 
 ```text
-This is for a private remake of a fantasy role-playing game from 1987. The first image is a style sheet. Its upper left picture shows the world of the sister game: your picture belongs to the same family, detailed pixel art of a solid, lit 3D world. The painting of the blue beast shows this game’s own mood: glowing middle, black edges, warm light on cold things. The strip along the bottom shows its colours: use the lower row.
+This is for a private remake of a fantasy role-playing game from 1987. The first image shows the world of the sister game: your picture belongs to the same family, detailed pixel art of a solid, lit 3D world. Take its manner from there, not its trees or its castle. The strip below it shows this game’s colours, the old machine’s above and ours below: yours may be stronger than ours, never duller.
 
-The second image is the original screen from 1987, enlarged. Show the same place as it would look in the finished game. Keep where everything stands, keep the big flat colours strong and side by side, and make every surface a real material with real light on it.
+The last image is the original screen from 1987, enlarged. Show the same place as it would look in the finished game. Keep where everything stands, keep the big flat colours strong and side by side, and make every surface a real material with real light on it.
 
 One landscape image, 1536 x 1024 or larger. No people, no creatures, no text, no interface, no frame.
 
-The place: open country seen from above through a tilted camera, very wide, everything small. A plain of bare, strong green grass like baize, without flowers or paths. A dense dark forest, black-green and brown, one closed mass. Mountains as a broad broken upland of burnt umber rock, black in the clefts, without a trace of snow. A pale yellow desert with brown ripples. Dark ultramarine water, the land breaking off above it in a low lip of dark earth, without beach or foam. Keep all of these where the second image has them.
+The place: open country seen from above through a tilted camera, very wide, everything small. A plain of bare, strong green grass like baize, without flowers or paths. A dense dark forest, black-green and brown, one closed mass. At the lower right, and in a patch at the top, right of the middle, a swamp: bright grass pricked all over with small slits of blue water. Mountains as a broad broken upland of burnt umber rock, black in the clefts, without a trace of snow. A pale yellow desert with brown ripples. Dark ultramarine water, the land breaking off above it in a low lip of dark earth, without beach or foam. Keep all of these where the original has them.
 In the green stands one building, small and alone, the whitest thing in the land: a long, low museum of polished white stone with a grey tiled roof, a porch in the middle, blue-carpeted steps, four tiny pennants.
 Low sun from the upper left, long shadows to the lower right.
 ```
 
 ## D. The castle
 
-Send `upload.png` first, then `upload-castle.png`. Save as `returns/00-castle.png`.
+Send `style-place.png` first, then `upload-castle.png`. Save as `returns/00-castle.png`.
 
 ```text
-This is for a private remake of a fantasy role-playing game from 1987. The first image is a style sheet. Its upper left picture shows the world of the sister game: your picture belongs to the same family, detailed pixel art of a solid, lit 3D world. The painting of the blue beast shows this game’s own mood: glowing middle, black edges, warm light on cold things. The strip along the bottom shows its colours: use the lower row.
+This is for a private remake of a fantasy role-playing game from 1987. The first image shows the world of the sister game: your picture belongs to the same family, detailed pixel art of a solid, lit 3D world. Take its manner from there, not its trees or its castle. The strip below it shows this game’s colours, the old machine’s above and ours below: yours may be stronger than ours, never duller.
 
-The second image is the original screen from 1987, enlarged. Show the same place as it would look in the finished game. Keep where everything stands, keep the big flat colours strong and side by side, and make every surface a real material with real light on it.
+The last image is the original screen from 1987, enlarged. Show the same place as it would look in the finished game. Keep where everything stands, keep the big flat colours strong and side by side, and make every surface a real material with real light on it.
 
 One landscape image, 1536 x 1024 or larger. No people, no creatures, no text, no interface, no frame.
 

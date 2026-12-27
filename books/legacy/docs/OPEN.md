@@ -16,6 +16,15 @@ What concerns the maps, tables, words and pictures is in [data/OPEN.md](../data/
 10. **Pegasus waiting to take you home** is a raft at (175, 76), as in the original, which draws it as something else. A page must do the same: on `road.land` 2 every raft is Pegasus.
 11. **A fault in the rules** puts the game back to where it was before the turn and throws, so that a page can say so and go on.
 
+Museum:
+
+12. **The hero comes in with fresh eyes.** Two of the original's variables keep what the last program left in them. One (V3) makes the first bump into a wall play the torches' sound once more when it happens to be 1; here it starts at 0. The other (V2) is the display last read; no case is open on coming in, so it cannot matter, and here it is 0.
+13. **Looking at the inventory changes nothing.** In the original it also turned the light up in the dark part and closed an open case, because it drew the view anew (13A:2100, 30500). Inventory is the page's here (3).
+14. **The Caretaker's own count at the end.** Spoken to with S when the medal is due, the original writes a left-over number into EX%(14) as it loads the ending. Here the count stays as it is. Nothing reads it afterwards.
+15. **After Stones of Wisdom** the original loads the museum anew, so the inner doors shut again if they were not open for good, the knife's case opens again, and the hero stands turned as he was. The same here, in one turn: `stones` is played inside the turn that paid the coin, then the museum begins again (`entered` is told).
+16. **While the ending is not built**, the hero comes back into the museum after the medal. The line goes when `ending` sets `over`.
+17. **Titles and questions.** "WOULD YOU LIKE TO GO TO" and "DO YOU WANT TO" are put together from pieces in the original; here each question is a whole line, for the copy edit. Hyphens that only broke a line are gone ("PASS-WORD"); "north-east" keeps its own.
+
 ## Slips of the original that are kept
 
 What a player might notice, and might be asked about one day:
@@ -34,6 +43,21 @@ What a player might notice, and might be asked about one day:
 - No more than three guards ever stand in one row near you: that was all the machine could draw. [SYS 6157]
 - Two towns, Thornberry and Laingsburg, have guards on their map who never appear. [SYS 6154]
 
+Museum:
+
+- A coin is gone and the display counts as used even if you then say no to the journey; only the herb, the pirates and the fountain take the count back, and none gives the coin back. [13A:4185, 4421, 4440, 4484]
+- The knife or the staff is put in the fifth place of the pack whatever is there, so a fifth weapon is lost, and if it was in hand its kind still counts for blows until another is chosen. [13A:4350]
+- Taking Thornberry's journey before the knife loses the knife for good, and the weapons' case gives the staff at once. [13A:4402]
+- Reading the currency's text again, or not, pays each time a topaz coin is put in. [13A:4500]
+- The light goes when you turn towards the dark at its edge, not when you walk into it, and stays gone if you leave the dark straight ahead, until you turn at an edge again. Walking backwards it goes when the square behind you is dark. [13A:1010, 1070]
+- After the lost displays have opened the way south, the square you stand on counts as a plain one, not as one before a case, until you step. [13A:4580]
+- The fountain's case counts as a torch when you look about you, because its number ends in 3. [13A:4015]
+- Within one talk the Caretaker keeps his bad news back, so a hero who goes through a level in one visit never hears it, and the healer there stays. The healer of Big Rapids is lost after news of "a merchant". [13A:4251, 4256]
+- From level 8 on the Caretaker's plain answer is "please look at the ancient artifact exhibit", whether or not the scroll is there. [13A:4456]
+- The minimum of 500 gold in the currency room can never be needed: the least it pays is 700. [13A:4501]
+- With the Compendium in hand from level 6 on, Pegasus is closed for good, also after it has gone home. [13A:30031]
+- `learned` for Pegasus (bit 4096) is asked for when coins are offered and set by nothing, so diamond coins stay on offer from the last stage but one on. [14E:1276]
+
 ## Wrong in the research files
 
 Found by running the original's own lines. Nobody has changed the files.
@@ -44,6 +68,13 @@ Found by running the original's own lines. Nobody has changed the files.
 - The builder of the data came to the same readings of Psycho Strength, the hidden hole and the creatures by ground without having seen this list.
 - `interface-ledger/legacy_low_2C00_misc.json` is right to the last case that was tried.
 
+Found while porting the museum:
+
+- `data/tables/levels.json` has the hit points of the levels from 6 on too high (1800, 2400, 3100, 3900, 4800): line 13A:9004 adds 100 times a yes, which is -1, so 100 comes off. Right are 1600, 2200, 2900 for 6 to 8 and 4600 for 10, as `maxHpAt` in `rules.ts` has them. The game does not read the table. Not changed; it wants a line in `tools/make_tables.py`.
+- `test/words.test.ts` compares nothing: its inner loop stands behind a `//` on the same line. With the loop put on a line of its own, every line of the core passes; the museum's long texts do not, because they are in no BASIC line but in the store (`message:37` to `message:75`), so the test must learn to leave out `museum.message*`. `test/museum.test.ts` holds those to the store and the rest to the program.
+- `test/overworld.test.ts` went on into whatever place the hero entered, which was harmless while all of them were empty. It now keeps the others still (`test/original/still.ts`).
+- A remark in `rules.ts` (`coinWanted`) calls the coin that is never sold the ruby coin. It is the turquoise one (stage 4, item 21); the ruby coin is on offer from stage 5 on. The rule itself is right.
+
 ## Uncertain
 
 - ST%(32) is set to -99 at a death and in a new hero, and never read. EX%(16) exists and is never used.
@@ -53,7 +84,12 @@ Found by running the original's own lines. Nobody has changed the files.
 - What opens the fortress's doors, if anything (the ledger's own question). For whoever ports the castle.
 - Rules that were not compared with the original's lines yet are only the formulas for places not ported; each was held against its own line in `test/rules.test.ts`, but not in the course of a turn.
 
+- Museum: the pauses and colours inside the long texts are left to the page (`marked` in `data/text/messages.json`).
+- Museum: that the texts in `data/text/messages.json` are cut and ended as in file EFF was taken from the data's builder; the comparison reads them from there.
+
 ## For Paul, some day
+
+- **A game can be lost for good after the fortress.** The bandits take the Compendium from anybody of level 3 to 6 at the next meeting in the open, and now and then from a lower one [14E:1304]. Whoever did not go to the Caretaker for level 7 before flying to the fortress comes out of it at level 6, and can be robbed on the way back to Pegasus, when the fortress is already rubble. Then nothing can end the game. It is in `overworld.ts` as in the original. It could be left out by not robbing anybody once the Guardians are at 4 (`story.guardians > 3`). Found while following the museum's ladder; nothing was changed.
 
 - The food offer the wrong way round, and the strider at the castle's door: kept, because everything is. Say if either should go.
 - Whether a page should let time pass by itself, as the original did.

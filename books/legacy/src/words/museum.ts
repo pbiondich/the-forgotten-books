@@ -24,7 +24,7 @@ export const MUSEUM = book({
   tingling: ['13A:4442', 'You feel a tingling sensation.'], gold: ['13A:4502', 'Gold: +{gold}'], acceptOffer: ['13A:4467', 'Do you accept the Caretaker’s offer?'],
 
   working: ['13A:5010', 'Working…'], nothingHappens: ['13A:5020', 'Nothing happens.'], hums: ['13A:5025', 'The {item} hums softly.'],
-  doorStays: ['13A:5110', 'The door does not budge.'], nothingToFight: ['13A:5200', 'There is nothing to fight.'], nothingToRob: ['13A:5200', 'There is nothing to rob.'], nothingToTake: ['13A:5200', 'There is nothing to take.'],
+  doorStays: ['13A:5110', 'The door does not budge.'], nothingTo: ['13A:5200', 'There is nothing to {what}.'],
   forceField: ['13A:5230', 'The display case force field stops you.'], noReply: ['13A:5310', 'There is no reply.'],
 
   doneWell: ['13A:9000', 'You have done well since I last saw you.'], byMyPower: ['13A:9002', 'By my power as Caretaker…'], levelNow: ['13A:9003', 'Your level is now {level}!!'], wantsYou: ['13A:30083', 'The Caretaker wants to see you!'],

@@ -2,16 +2,14 @@
 import test from 'node:test'; import assert from 'node:assert/strict'; import { readFileSync } from 'node:fs';
 import { Game } from '../src/game.ts'; import type { PlaceModule } from '../src/game.ts'; import { museum, others } from '../src/museum.ts'; import { MAP } from '../src/pack/museum.ts'; import { PLACES } from '../src/places.ts';
 import { EXHIBIT, ITEM, newState, type Dir, type Place, type State } from '../src/state.ts'; import { COMMANDS, type Command } from '../src/turn.ts'; import { load, save } from '../src/save.ts'; import { MUSEUM } from '../src/words/museum.ts'; import type { Event } from '../src/events.ts';
-import { squeeze, Tape, type Input } from './original/beside.ts'; import { Bot, townsOnFoot } from './bot.ts'; import { MuseumBeside } from './original/museum.ts'; import { Machine64 } from './original/cpu.ts'; import { listing } from './original/basic.ts';
+import { squeeze, Tape, type Input } from './original/beside.ts'; import { Bot, townsOnFoot } from './bot.ts'; import { MuseumBeside } from './original/museum.ts'; import { still } from './original/still.ts'; import { Machine64 } from './original/cpu.ts'; import { listing } from './original/basic.ts';
 
-const MANY = process.env.FULL ? 100000 : 10000;
+const MANY = process.env.FULL ? 150000 : 12000;
 const at = (x: number, y: number) => x + y * 24, STEP = [[0, -1], [1, 0], [0, 1], [-1, 0]];
 
 /** The other programs stand still, so that what is compared ends where the original loads them. */
 function alone<T>(play: () => T): T {
-  const was = { ...PLACES }, them = { ...others }, still: PlaceModule = { commands: ['leave'], lowAt: () => 0, *arrive() {}, *turn(g) { g.go('museum'); } };
-  for (const p of Object.keys(PLACES) as Place[]) if (p !== 'museum') PLACES[p] = still; others.stones = function* (g) { g.enough(); }; others.ending = function* (g) { g.enough(); };
-  try { return play(); } finally { Object.assign(PLACES, was); Object.assign(others, them); }
+  const back = still('museum'), them = { ...others }; others.stones = others.ending = function* (g) { g.enough(); }; try { return play(); } finally { back(); Object.assign(others, them); }
 }
 /** The squares a hero can stand on, and those right before a display, facing it. */
 const FREE = [...MAP].flatMap((v, i) => (v < 128 ? [[i % 24, Math.floor(i / 24)]] : [])), CASES = [...MAP].flatMap((v, i) => { if (v < 224) return []; const x = i % 24, y = Math.floor(i / 24); return STEP.flatMap(([a, b], f) => { const c = MAP[at(x - a, y - b)]; return (c & 240) === 64 ? [{ x: x - a, y: y - b, facing: f as Dir, d: v - 224 }] : []; }); });
@@ -19,7 +17,7 @@ const FREE = [...MAP].flatMap((v, i) => (v < 128 ? [[i % 24, Math.floor(i / 24)]
 /** A hero somewhere in the museum, in the middle of a game, with anything the rules allow and a good deal they do not. */
 function anywhere(t: Tape): State {
   const n = (k: number) => Math.floor(t.rnd() * k), one = <T>(a: readonly T[]) => a[n(a.length)], s = newState('T', 0), h = s.hero, y = s.story, m = s.museum, ex = y.exhibits;
-  Object.assign(h, { level: one([1, 1, 2, 3, 4, 5, 6, 7, 7, 8, 10]), hp: 1 + t.rnd() * 900, food: one([5, 149.5, 40 + t.rnd() * 400]), gold: one([0, t.rnd() * 6000, 60000]), charm: 15 + n(30) }); h.maxHp = 200 + n(1000);
+  Object.assign(h, { level: one([1, 1, 2, 3, 4, 5, 6, 7, 7, 8, 10]), hp: 1 + t.rnd() * 900, food: one([5, 149.5, 40 + t.rnd() * 400]), gold: one([0, t.rnd() * 6000, 45000, 60000]), charm: 15 + n(30) }); h.maxHp = 200 + n(1000);
   s.turns = one([n(500), n(12000) / 2, n(50000) / 2]); s.days = n(2000); s.items = s.items.map((_, i) => (i > 16 ? (t.rnd() < 0.7 ? 1 + n(3) : 0) : t.rnd() < 0.4 ? 1 : 0)); s.items[0] = 0; s.items[ITEM.armband] = 1; if (t.rnd() < 0.3) s.items[ITEM.herbs] = 2; s.held = one([0, ITEM.armband, ITEM.armband, ITEM.armband, ITEM.herbs, ITEM.compass, ITEM.climbingGear, ITEM.tulip]); if (s.held) s.items[s.held] ||= 1;
   if (t.rnd() < 0.5) s.items[ITEM.crown] = s.items[ITEM.sceptor] = 0;
   s.arms = [0, 1, 2, 3, 4, 5, 6, 7].map((i) => ({ kind: t.rnd() < 0.6 ? (i < 5 ? 1 + n(8) : 9 + n(5)) : 0, quality: n(5) })); const rank = (k: number) => (s.arms[k].kind || 255) * 8 + s.arms[k].quality; s.arms = [...[0, 1, 2, 3, 4].sort((a, b) => rank(a) - rank(b)), ...[5, 6, 7].sort((a, b) => rank(a) - rank(b))].map((i) => s.arms[i]);
@@ -28,7 +26,7 @@ function anywhere(t: Tape): State {
   y.coinStage = n(8); const told = n(8); y.accepted = !!(told & 1); y.toldOfCrown = !!(told & 2); y.toldOfSceptor = !!(told & 4); if (t.rnd() < 0.4) y.accepted = y.toldOfCrown = y.toldOfSceptor = false; y.caretakerTales = n(4); y.caretakerLast = one([32000, -3000, n(20000)]); y.guardians = n(5); y.beenBelow = t.rnd() < 0.6; for (const i of [4, 9, 10]) y.healerGone[i] = t.rnd() < 0.5;
   for (let i = 0; i < 5; i++) if (t.rnd() < 0.4) s.road.rafts[i] = { x: 64 + n(120), y: 64 + n(120) };
   if (ex[15] < 2) { m.changed[at(12, 13)] = 126; m.changed[at(4, 1)] = 128; if (!ex[15]) m.changed[at(3, 10)] = 128; } else if (t.rnd() < 0.3) { m.changed[at(4, 1)] = 2; m.changed[at(12, 13)] = 32; } if (ex[10] > 0) { for (let i = 3; i < 10; i++) m.changed[at(i, 15)] = 2; m.changed[at(6, 16)] = 3; }
-  if (t.rnd() < 0.55) { const c = one(CASES); Object.assign(m, { x: c.x, y: c.y, facing: c.facing }); if (t.rnd() < 0.5) { m.display = c.d; m.stale = true; m.close = t.rnd() < 0.8; } if (t.rnd() < 0.1) m.facing = n(4) as Dir; }
+  if (t.rnd() < 0.55) { const c = t.rnd() < 0.2 ? CASES.find((c) => c.d === EXHIBIT.caretaker)! : one(CASES); Object.assign(m, { x: c.x, y: c.y, facing: c.facing }); if (t.rnd() < 0.5) { m.display = c.d; m.stale = true; m.close = t.rnd() < 0.8; } if (t.rnd() < 0.1) m.facing = n(4) as Dir; }
   else { let p = one(FREE); if (t.rnd() < 0.15) p = one([[8, 1], [21, 7], [12, 28]]); else if (t.rnd() < 0.15) p = one([[12, 12], [11, 13], [3, 9], [3, 1]]); else if (t.rnd() < 0.2) p = one(FREE.filter(([x, y]) => [8, 9].includes(MAP[at(x, y)]))); if ((m.changed[at(p[0], p[1])] ?? 0) > 127) p = [2, 1]; Object.assign(m, { x: p[0], y: p[1], facing: n(4) }); m.stale = t.rnd() < 0.2; m.display = n(16); }
   m.here = m.changed[at(m.x, m.y)] ?? MAP[at(m.x, m.y)]; if (m.here === 126) m.here = 0; m.dim = t.rnd() < 0.3; m.call = one([-10, -10, 2, 3, 4, 5, 6, 7, 8, 59, 60, 61, 62, 63, 64, 65, 66, 67, 68]); return s;
 }
@@ -38,7 +36,7 @@ const which = (events: Event[]) => events.flatMap((e) => (e.e === 'entered' ? [`
 test('any turn, from anywhere in the museum: the same as in the original', () => alone(() => {
   const seen: Record<string, number> = {}, bad: string[] = [], went: Record<string, number> = {};
   for (let k = 0; k < MANY; k++) {
-    const t = new Tape(k * 7919 + 13), start = anywhere(t), b = new MuseumBeside(k + 1), way = Math.floor(t.rnd() * 4) as Dir, cmds = museum.commands, what: Command | null = t.rnd() < 0.3 ? null : t.rnd() < 0.55 ? 'xamine' : cmds[Math.floor(t.rnd() * cmds.length)];
+    const t = new Tape(k * 7919 + 13), start = anywhere(t), b = new MuseumBeside(k + 1), way = Math.floor(t.rnd() * 4) as Dir, cmds = museum.commands, what: Command | null = start.museum.close && start.museum.display === EXHIBIT.caretaker && t.rnd() < 0.5 ? 'speak' : t.rnd() < 0.3 ? null : t.rnd() < 0.55 ? 'xamine' : cmds[Math.floor(t.rnd() * cmds.length)];
     const basic = b.original(start, what ? { command: COMMANDS[what] } : { way }); let why: string; try { why = basic.gosub(400); } catch (e) { throw new Error(`case ${k}, the original (${what ?? way}): ${(e as Error).message}`); }
     const thrown = b.tape.at, asked = b.asked, g = new Game(structuredClone(start), b.tape); let out; try { out = b.port(g, (g) => (what ? g.do(what) : g.move(way))); } catch (e) { throw new Error(`case ${k}, the port (${what ?? way}): ${(e as Error).stack}`); }
     const left = why.startsWith('load '), to = why.slice(5), diff = b.compare(g.s, out.events, left);
@@ -55,7 +53,7 @@ test('any turn, from anywhere in the museum: the same as in the original', () =>
 test('coming in: from anywhere, at any stage of the story', () => alone(() => {
   const seen: Record<string, number> = {};
   for (let k = 0; k < MANY / 2; k++) {
-    const t = new Tape(k * 104729 + 5), start = anywhere(t), b = new MuseumBeside(k + 9); start.place = 'town'; start.museum.changed = {}; start.museum.stale = false; /* what the last program left in V3 is not looked at: docs/OPEN.md */ if (t.rnd() < 0.3) Object.assign(start.museum, { x: 8, y: 1, facing: 0 }); start.road.x = start.road.y = 100;
+    const t = new Tape(k * 104729 + 5), start = anywhere(t), b = new MuseumBeside(k + 9); start.place = 'town'; start.museum.stale = false; /* what the last program left in V3 is not looked at: docs/OPEN.md */ if (t.rnd() < 0.3) Object.assign(start.museum, { x: 8, y: 1, facing: 0 }); start.museum.changed[at(9, 2)] = 128; /* from an earlier visit */ start.road.x = start.road.y = 100;
     const basic = b.original(start, null), why = basic.gosub(100); assert.equal(why, 'again'); const thrown = b.tape.at, g = new Game(structuredClone(start), b.tape), out = b.port(g, (g) => g.do('leave'));
     const diff = b.compare(g.s, out.events, false); if (b.tape.at !== thrown) diff.push(`throws: ${thrown} there, ${b.tape.at} here`); assert.deepEqual(diff, [], `case ${k}`); assert.equal(thrown, 1); for (const e of out.events) if (e.e === 'say') seen[e.id] = (seen[e.id] ?? 0) + 1;
     assert.deepEqual([g.s.road.x, g.s.road.y, g.s.museum.close, g.s.museum.display], [178, 106, false, 0]);
@@ -147,5 +145,12 @@ test('words: every page is its record’s, and every line is what the program sa
   const records: { record: number; saidAt: string | null; pages?: string[] }[] = JSON.parse(readFileSync(new URL('../data/text/messages.json', import.meta.url), 'utf8')).messages.filter((m: { record: number }) => m.record >= 37 && m.record <= 75); assert.equal(records.length, 39);
   const mine = Object.entries(MUSEUM).filter(([k]) => k.startsWith('message')); assert.equal(mine.length, records.reduce((n, r) => n + r.pages!.length, 0));
   for (const r of records) r.pages!.forEach((p, i) => { const [where, text] = MUSEUM[`message${r.record}_${i + 1}` as keyof typeof MUSEUM]; assert.equal(squeeze(text), squeeze(p), `${r.record}, page ${i + 1}`); for (const c of '!?.,:-()') if (c !== '-') assert.equal(text.replace(/…/g, '...').split(c).length, p.split(c).length, `${r.record}, page ${i + 1}: ${c}`); assert.equal((text.match(/[“”]/g) ?? []).length, (p.match(/"/g) ?? []).length); assert.ok(r.saidAt!.includes(where.split(' ')[0]) || where.includes(r.saidAt!.split(', ')[0].split(':')[1]), `${r.record}: ${where}`); });
-  const source = listing('13A'); for (const [k, [where, text]] of Object.entries(MUSEUM)) { if (k.startsWith('message')) continue; const said = squeeze(where.slice(4).split(' ').map((n) => [...source.get(+n)!.matchAll(/"([^"]*)"?/g)].map((m) => m[1]).join(' ')).join(' ').replace(/\\x[0-9A-F]{2}/g, ' ')); for (const w of text.replace(/\{\w+\}/g, ' ').split(/\s+/)) if (!/^nothingTo/.test(k) || !/fight|rob|take/.test(w)) assert.ok(said.includes(squeeze(w)), `${k}: ${w} is not at ${where}`); }
+  const source = listing('13A'); for (const [k, [where, text]] of Object.entries(MUSEUM)) { if (k.startsWith('message')) continue; const said = squeeze(where.slice(4).split(' ').map((n) => [...source.get(+n)!.matchAll(/"([^"]*)"?/g)].map((m) => m[1]).join(' ')).join(' ').replace(/\\x[0-9A-F]{2}/g, ' ')); for (const w of text.replace(/\{\w+\}/g, ' ').split(/\s+/)) assert.ok(said.includes(squeeze(w)), `${k}: ${w} is not at ${where}`); }
+});
+
+test('a save made in the museum, in the middle of a question: loads, is answered, and plays on', () => {
+  const text = readFileSync(new URL('saves/museum.json', import.meta.url), 'utf8'), g = load(text)!; assert.ok(g); assert.equal(g.s.name, 'Second'); assert.equal(g.question?.id, 'museum.helpSearch'); assert.equal(g.s.museum.display, 3); const gold = g.s.hero.gold;
+  assert.ok(g.answer(true)); assert.equal(g.question, null); assert.equal(g.s.hero.gold, gold + 100); assert.equal(g.s.story.exhibits[3], 1); const b = new Bot(g, townsOnFoot()); let i = 0; while (i++ < 300 && b.tick()); assert.equal(g.s.place, 'overworld');
+  // One from before the museum was built lacks its two new fields.
+  const old = JSON.parse(text); delete old.state.museum.dim; delete old.state.museum.stale; delete old.open; const h = load(JSON.stringify(old))!; assert.deepEqual([h.s.museum.dim, h.s.museum.stale], [false, false]);
 });

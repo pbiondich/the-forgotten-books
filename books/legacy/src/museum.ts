@@ -100,7 +100,7 @@ const atCase = (g: Game) => (g.s.museum.here & 240) === 64;
 /** 5100-5230 */
 function grab(g: Game, what: 'fight' | 'rob' | 'take') {
   if (what === 'fight' && g.s.museum.here === THRESHOLD) { g.sound(11); return g.say('museum.doorStays'); }
-  if (!atCase(g)) return g.say(what === 'fight' ? 'museum.nothingToFight' : what === 'rob' ? 'museum.nothingToRob' : 'museum.nothingToTake');
+  if (!atCase(g)) return g.say('museum.nothingTo', { what });
   look(g); g.sound(16); g.say('museum.forceField');
 }
 /** 5300-5310 */

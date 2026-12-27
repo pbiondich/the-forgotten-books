@@ -118,6 +118,15 @@ Paul had a music tool re-orchestrate the 1987 theme (his prompt: melody by "brig
 - First step, for his ears: the theme transcribed from the original's sound data, the recording's instruments as synthesizer recipes fitted to the stems, and the theme played by them, with short pairs to compare against his recording. No pieces for the places before he has heard that.
 - Not decided: whether the title of the new look plays the synthesized theme or his recording itself; the 1987 look keeps the chip theme.
 
+### Music, after Paul listened (27 December, half past one)
+
+Paul heard the theme played by the synthesized band beside his recording: "It does sound like a cheap cousin, and it's because the instruments don't sound authentic. In particular, the lute, the harp, and the drums. But all of them could benefit from some improvement." Asked whether the instruments may then play from small real recordings, as Landor's sound effects do, he said: "Sure".
+
+- The music stays written as a score, as in Landor. The instruments play from a small set of real recorded notes, public domain or CC0 only, each with its source written down.
+- Lute, harp and drums first, then the rest.
+- The first round's recipes stay as what plays if the recorded notes cannot be loaded.
+- His own recording and stems remain reference only; no note is cut from them.
+
 ## Not yet decided
 
 See “For Paul” on the progress board.

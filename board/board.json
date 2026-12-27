@@ -1,6 +1,6 @@
 {
- "updated": "2026-12-27T13:13:00-05:00",
- "now": "Nothing is running; two things wait for Paul. The look: four target pictures (land, town, museum, dungeon) beside Landor wait for his yes before anything is rolled out. The music: the 1987 theme is written out as notes, a synthesized band is fitted to the instruments of his orchestral recording, and the theme played by that band is with him as thirteen listening files. Nothing of either is in the game yet.",
+ "updated": "2026-12-27T13:40:00-05:00",
+ "now": "The music builder is on its second round: Paul found the synthesized band “a cheap cousin” of his recording, so the instruments will play from a small set of real, free-to-use recorded notes, with the music still written as a score. Lute, harp and drums first. It stops when there is a new set of files for his ears. The look: four target pictures still wait for his yes.",
  "books": [
   {
    "id": "questron",
@@ -320,8 +320,8 @@
     {
      "t": "Music: Landor’s method, the sound of Paul’s orchestral recording",
      "s": "doing",
-     "who": "Paul to listen",
-     "note": "First step made 27 December, on its own branch, not merged and not in the game. The theme as 1,157 notes, each held to the original’s sound data by a test. Nine instruments fitted to his stems. By measurement the whole is close to his recording in harmony and balance but duller (lute, harp, low strings, recorder), and every repeated note sounds identical. Nobody has heard it yet: his ears decide. Pieces for the places come after."
+     "who": "Opus (music builder)",
+     "note": "Round 1 (the theme by a synthesized band) heard by Paul 27 December: “a cheap cousin”, the instruments not authentic, above all lute, harp and drums. Round 2, running: the same score played from real recorded notes, CC0 only, sources written down. Then his ears again. Pieces for the places come after."
     },
     {
      "t": "The fight scene: full staging for a first meeting, a short one after",
@@ -355,6 +355,10 @@
   }
  ],
  "calls": [
+  {
+   "when": "27 December, half past one (Paul)",
+   "call": "Paul listened to the synthesized theme: “It does sound like a cheap cousin, and it’s because the instruments don’t sound authentic. In particular, the lute, the harp, and the drums.” He agreed that the band may play from small real recordings, as Landor’s sound effects do; the music stays a written score."
+  },
   {
    "when": "27 December, early afternoon",
    "call": "The music builder handed back the first step and stopped. Checked here: types clean, its four new tests pass, no recording of Paul’s is in the branch, and an independent measurement agrees with its own (harmony likeness to his recording 0.90 in place, 0.60 out of place; ours duller). Held unmerged until Paul has listened."

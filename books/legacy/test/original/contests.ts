@@ -5,7 +5,7 @@
 // and `StadiumMachine` below).
 import type { Event } from '../../src/events.ts'; import { Game, type PlaceModule } from '../../src/game.ts'; import { PLACES } from '../../src/places.ts'; import type { Dice } from '../../src/dice.ts';
 import type { State } from '../../src/state.ts'; import type { Answer, Question, Turn } from '../../src/turn.ts'; import { still } from './still.ts';
-import type { Args, Basic } from './basic.ts'; import { Beside, squeeze } from './beside.ts'; import { file, Machine64 } from './cpu.ts';
+import type { Args, Basic } from './basic.ts'; import { Beside, squeeze } from './beside.ts'; import { file, Machine64, OPS, type Cpu } from './cpu.ts';
 
 export type Contest = Question & { ask: 'contest' };
 /** How a contest is played in a test: the answer, and for a ball at which look at the keys the original is to see the button go down (null for never). */
@@ -75,6 +75,16 @@ export class ContestBeside extends Beside {
 export { squeeze };
 
 // ---- the machine code -----------------------------------------------------------------------------------
+const LONGER = new Set(['ASL', 'LSR', 'ROL', 'ROR', 'INC', 'DEC']), STORES = new Set(['STA', 'STX', 'STY']), BRANCHES: Record<string, [flag: number, set: number]> = { BPL: [128, 0], BMI: [128, 128], BVC: [64, 0], BVS: [64, 64], BCC: [1, 0], BCS: [1, 1], BNE: [2, 0], BEQ: [2, 2] }, ONE: Record<string, number> = { PHA: 3, PHP: 3, PLA: 4, PLP: 4, RTS: 6, RTI: 6, BRK: 7 };
+/** How many cycles the instruction that comes next will take, by the 6502's own table; written apart from the research's processor, with which the tools count. */
+export function cyclesOf(c: Cpu): number {
+  const m = c.m, [name, mode] = OPS[m[c.pc]]!, lo = m[c.pc + 1], more = LONGER.has(name) ? 2 : 0, stores = STORES.has(name);
+  switch (mode) {
+    case 'imp': return ONE[name] ?? 2; case 'acc': case 'imm': return 2; case 'zp': return 3 + more; case 'zpx': case 'zpy': return 4 + more; case 'abs': return name === 'JMP' ? 3 : name === 'JSR' ? 6 : 4 + more; case 'ind': return 5; case 'izx': return 6;
+    case 'abx': case 'aby': return more ? 7 : stores ? 5 : 4 + +(lo + (mode === 'abx' ? c.x : c.y) > 255); case 'izy': return stores ? 6 : 5 + +(m[lo] + c.y > 255);
+    default: { const [flag, set] = BRANCHES[name], next = c.pc + 2; return (c.p & flag) !== set ? 2 : 3 + +(((next + (lo > 127 ? lo - 256 : lo)) ^ next) > 255); }
+  }
+}
 /** File 171: the board of Flip-Flop, its bumpers in the cells of the screen, bit 0 for the way they point. */
 export class BallMachine extends Machine64 {
   dice: Dice | null = null; private at: number[];
@@ -84,6 +94,12 @@ export class BallMachine extends Machine64 {
   }
   get bumpers() { return this.at.map((c) => !!(this.m[c] & 1)); } set bumpers(b: boolean[]) { b.forEach((v, i) => { this.m[this.at[i]] = this.m[this.at[i] + 1] = 0x58 + +v; }); }
   interval(n: number) { this.sys(20489, n); } tick() { this.call(0x5152); }
+  /** Lets a ball fall with every wait in it, and no interrupts, and counts: the cycles to each of the eight rows and to the bottom, and for how many no interrupt would be let through at a row. */
+  timed(): { rows: number[]; down: number; held: number[]; bucket: number; red: boolean } {
+    const waits = this.hooks.get(0x559d); this.hooks.delete(0x559d); let cycles = 0; const rows: number[] = [], held: number[] = [], self = this as unknown as { step(): void }, step = self.step; let from = 0, down = 0;
+    self.step = () => { const at = this.pc; if (this.hooks.has(at)) { if (at === 0xc066) down = cycles; cycles += 6; /* its own return */ } else { if (at === 0x54ed) rows.push(cycles); if (at === 0x5550) { if (rows.length === held.length) rows.push(cycles - 47); /* at a wall no bumper is read */ from = cycles; } if (at === 0x558b) held.push(cycles - from); cycles += cyclesOf(this); } step.call(this); };
+    try { return { ...this.drop(), rows: rows.slice(0, 8), down, held }; } finally { self.step = step; this.hooks.set(0x559d, waits!); }
+  }
   drop() { const s = this.sys(20495); return { bucket: s[1], red: s[0] === 1 }; }
 }
 

@@ -2,13 +2,13 @@
 // data/listings/16F-flip-flop.bas. Its machine code is file 171.
 //
 // WHAT IT ASKS OF THE PLAYER: to read the board. Every bumper shows which way it will send the ball, so whoever follows the line from the top knows where
-// a ball dropped now would land. But one of them turns over every so often (four times while the ball falls when the house is easy, nine when it is
+// a ball dropped now would land. But one of them turns over every so often (three times while the ball falls when the house is easy, seven when it is
 // hard), and there are only seven seconds to choose at the easiest level and four at the hardest. An outer bucket pays five times; the board has to offer it first.
 //
 // The board is a small machine of its own, `Board`, that runs in ticks of a sixtieth of a second and knows no clock. The page runs one to show it; the rules
 // run their own from the same start for as many ticks as the page says have gone by, and so decide for themselves where the ball falls.
 import type { Game } from '../game.ts';
-import { HOUSE, PAYS } from '../pack/contests.ts';
+import { AT_ROW, FALL, HOUSE, PAYS } from '../pack/contests.ts';
 import { int } from '../rules.ts';
 import type { Question, Turn } from '../turn.ts';
 import { machine, seedOf } from './chance.ts';
@@ -16,8 +16,6 @@ import { machine, seedOf } from './chance.ts';
 export const BUMPERS = 32;
 /** The first bumper of each row of the board: rows of 1, 2, 3, 4, 5, 6, 5 and 6. The seventh stands between two walls. */
 const ROWS = [0, 1, 3, 6, 10, 15, 20, 26];
-/** When the ball is at each row, in ticks from its release, and when it is down. Each bumper is read at that moment. [SYS 20495] */
-export const AT_ROW = [16, 50, 84, 118, 152, 187, 221, 255], FALL = 286;
 /** The bucket under each of the twelve slots; every other one is red. */
 const BUCKETS = [6, 5, 4, 3, 2, 1, 1, 2, 3, 4, 5, 6];
 
@@ -35,7 +33,7 @@ export class Board {
 /** A board that goes on from how one stood: from `table` in the state, or from `terms` and `seed` of the question. */
 export const boardAt = (t: { seed: number; bumpers: number; since: number; interval: number }) => new Board(t.seed, t.interval, t.bumpers, t.since);
 
-/** Lets a ball fall, while the bumpers go on turning. `way` is where each row sent it: 1 right, 0 left. [SYS 20495, run in all 256 cases by the research and again in test/contests.test.ts] */
+/** Lets a ball fall, while the bumpers go on turning; each is read at the moment the ball meets it. `way` is where each row sent it: 1 right, 0 left. [SYS 20495, run in all 256 cases by the research and again in test/contests.test.ts] */
 export function drop(b: Board): { way: number[]; bucket: number; red: boolean } {
   const way: number[] = []; let at = 0, t = 0;
   AT_ROW.forEach((when, row) => {
@@ -47,7 +45,7 @@ export function drop(b: Board): { way: number[]; bucket: number; red: boolean } 
 
 // ---- time -----------------------------------------------------------------------------------------------
 // The original waits in BASIC loops, so its times are not written anywhere. These are reckoned from the usual speed of Commodore BASIC (an empty loop of a
-// thousand takes 1.2 seconds, a look at the keys here about 30 thousandths) and may be a tenth out. Everything the machine code times is exact.
+// thousand takes 1.2 seconds, a look at the keys here about 30 thousandths) and may be a tenth out. When the ball meets the rows is counted on the machine code, but for the machine's own load: src/pack/contests.ts.
 /** Before each ball one bumper after another flies round, at an interval of 2. 2180 */
 export const SCRAMBLE = 108;
 const EASY = 2, LOOP = 14.5, LOOK = 1.8, INTRO = 72, AFTER_LOSS = 90, AFTER_WIN = 130, HASTE = 8;

@@ -28,6 +28,13 @@ MASTER_HEAD_CX = [278.5, 764.5, 1277.5]  # Middle of the top 20 sprite rows; for
 HEAD_ROWS = 20
 
 
+def is_ground(r: int, g: int, b: int, key: str) -> bool:
+    """A sampled cell of the chroma-key background. Purple things stand on green."""
+    if key == "green":
+        return g > 135 and (g - max(r, b)) >= 75
+    return r > 150 and b > 135 and (min(r, b) - g) >= 75
+
+
 def luma(c: tuple[int, int, int]) -> float:
     return 0.299 * c[0] + 0.587 * c[1] + 0.114 * c[2]
 
@@ -85,7 +92,7 @@ def detect_pitch(img: Image.Image) -> tuple[float, float, float, float]:
     return px_p, phase_x, py_p, phase_y
 
 
-def extract_clean_grid(img: Image.Image) -> tuple[list[list[tuple[int, int, int]]], dict]:
+def extract_clean_grid(img: Image.Image, key: str = "magenta") -> tuple[list[list[tuple[int, int, int]]], dict]:
     w, h = img.size
     px = img.load()
     pitch_x, phase_x, pitch_y, phase_y = detect_pitch(img)
@@ -107,7 +114,7 @@ def extract_clean_grid(img: Image.Image) -> tuple[list[list[tuple[int, int, int]
             r = int(statistics.median(rs))
             g = int(statistics.median(gs))
             b = int(statistics.median(bs))
-            if r > 150 and b > 135 and (min(r, b) - g) >= 75:
+            if is_ground(r, g, b, key):
                 grid[gy][gx] = (255, 0, 255)
             else:
                 grid[gy][gx] = (r, g, b)
@@ -123,6 +130,19 @@ def extract_clean_grid(img: Image.Image) -> tuple[list[list[tuple[int, int, int]
                 0 <= gy + dy < gh and 0 <= gx + dx < gw and grid[gy + dy][gx + dx] == (255, 0, 255)
                 for dy in (-1, 0, 1) for dx in (-1, 0, 1)
             )
+            if key == "green":
+                # The same for green: more green than either neighbor color is bleed
+                if touches_bg and g > max(r, b) + 10:
+                    t = max(0.0, min(0.6, (g - max(r, b)) / 255.0))
+                    if t >= 0.38:
+                        grid[gy][gx] = (255, 0, 255)
+                    else:
+                        inv = 1.0 / (1.0 - t)
+                        rn = max(0, min(255, int(round(r * inv))))
+                        bn = max(0, min(255, int(round(b * inv))))
+                        gn = max(0, min(255, int(round((g - 255.0 * t) * inv))))
+                        grid[gy][gx] = (rn, min(gn, max(rn, bn)), bn)
+                continue
             if touches_bg and b > g + 4 and r > g + 10:
                 t = max(0.0, min(0.6, (b - g + 4) / 255.0))
                 if t >= 0.38:
@@ -293,11 +313,12 @@ def main() -> None:
     parser.add_argument("--align", choices=["feet", "head"], default="feet", help="head: for steps, where a foot is off the ground")
     parser.add_argument("--standing", type=Path, help="With --align head: the finished 6x standing sheet the step was made from")
     parser.add_argument("--views", type=int, choices=[1, 3], default=3, help="1: one creature or thing alone on the sheet")
+    parser.add_argument("--key", choices=["magenta", "green"], default="magenta", help="Background of the input. The output is always on magenta")
     parser.add_argument("--normalize-outlines", action="store_true", default=True)
     args = parser.parse_args()
 
     img = Image.open(args.input_image).convert("RGB")
-    grid, meta = extract_clean_grid(img)
+    grid, meta = extract_clean_grid(img, args.key)
     if args.normalize_outlines:
         normalize_outlines(grid, target_luma=30.0)
     out_6x, out_1x, report = render_aligned(grid, args.align, args.standing, args.views)

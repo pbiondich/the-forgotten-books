@@ -1,6 +1,6 @@
 {
- "updated": "2026-12-27T10:56:00-05:00",
- "now": "Paul found the new look not cohesive, and Landor clean beside it. Measured: Landor keeps strong colour for its figures (3 to 5% of a picture); the Ancients’ new look had it everywhere (46 to 77%). The colour rule is rewritten at his word: a quiet, natural world in Landor’s manner, strong colour for figures and a few accents. One builder is making four target pictures (land, town, museum, dungeon) for him to approve; nothing else is running and nothing is rolled out before he has seen them.",
+ "updated": "2026-12-27T13:40:00-05:00",
+ "now": "The music builder is on its second round: Paul found the synthesized band “a cheap cousin” of his recording, so the instruments will play from a small set of real, free-to-use recorded notes, with the music still written as a score. Lute, harp and drums first. It stops when there is a new set of files for his ears. The look: four target pictures still wait for his yes.",
  "books": [
   {
    "id": "questron",
@@ -233,8 +233,8 @@
     {
      "t": "A cohesive look: four target pictures beside Landor, for Paul to approve",
      "s": "doing",
-     "who": "Opus (world builder)",
-     "note": "Consistency, and pleasing to the eye. The museum’s bricks quieter. Then, on his yes, the same treatment across every place already built."
+     "who": "Paul to judge",
+     "note": "Made 27 December: strong colour down from 41 to 55% of each picture to 0 to 12% (Landor: 3 to 5%); soft tinted shadows; figures take the light; a translucent sea. Not merged. On his yes: roll out, and repaint town water, the storm, the brown dungeon, some roofs, the other cases."
     },
     {
      "t": "The solid world, first hour: museum, the land round it, one town, fights; gliding, open movement",
@@ -318,10 +318,10 @@
      "note": "Done for the first hour of the new look. The same round comes again with each place added."
     },
     {
-     "t": "New music in the manner of the 1987 theme, for the lands, towns, museum, dungeons, castle, fortress and fights",
-     "s": "todo",
-     "who": "Opus",
-     "note": "Paul’s decision. The original theme stays at the title and the ending."
+     "t": "Music: Landor’s method, the sound of Paul’s orchestral recording",
+     "s": "doing",
+     "who": "Opus (music builder)",
+     "note": "Round 1 (the theme by a synthesized band) heard by Paul 27 December: “a cheap cousin”, the instruments not authentic, above all lute, harp and drums. Round 2, running: the same score played from real recorded notes, CC0 only, sources written down. Then his ears again. Pieces for the places come after."
     },
     {
      "t": "The fight scene: full staging for a first meeting, a short one after",
@@ -355,6 +355,18 @@
   }
  ],
  "calls": [
+  {
+   "when": "27 December, half past one (Paul)",
+   "call": "Paul listened to the synthesized theme: “It does sound like a cheap cousin, and it’s because the instruments don’t sound authentic. In particular, the lute, the harp, and the drums.” He agreed that the band may play from small real recordings, as Landor’s sound effects do; the music stays a written score."
+  },
+  {
+   "when": "27 December, early afternoon",
+   "call": "The music builder handed back the first step and stopped. Checked here: types clean, its four new tests pass, no recording of Paul’s is in the branch, and an independent measurement agrees with its own (harmony likeness to his recording 0.90 in place, 0.60 out of place; ours duller). Held unmerged until Paul has listened."
+  },
+  {
+   "when": "27 December, half past noon (Paul)",
+   "call": "Paul sent an orchestral recording of the theme with its stems and the prompt that made it, and decided the music’s method: notes played by a synthesizer in the page, as in Landor, with that recording’s instruments. A music builder started on the first step."
+  },
   {
    "when": "27 December, 11 in the morning (Paul)",
    "call": "Paul: the 2.5D look is not cohesive; Landor looks clean beside it. The “loud flat colours” rule and the black shadows are overturned for the new look. He approved a trial: four target pictures."

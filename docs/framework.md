@@ -87,7 +87,7 @@ Landor's own recovery notes stay inside `books/landor/docs/`.
 
 ## Open questions
 
-- The names of the three other books.
+- Whether each book carries a subtitle in the manner of a 1980s game box. The names themselves are settled: The Book of Questron, The Book of Landor, The Book of the Ancients, The Book of Blacksilver.
 - Where the site is served from, and whether the home server and the page on claude.ai both carry the whole shelf.
 - Whether Legacy and Blacksilver take Landor's 3D world as their main look, or begin with a flat look and gain the world later.
 - Which version of Questron to recover.

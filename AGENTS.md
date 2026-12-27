@@ -11,7 +11,7 @@ This repository is private and must stay so: it holds text, maps, pictures and s
 - **Rules and running game have no drawing in them.** Every book keeps the pattern Landor proved: `rules.ts` (the original's arithmetic), `game.ts` (the running game, driven by calls, telling what happened as events), and the page on top. A book must be playable from start to ending by a program with no screen. That is how it is tested.
 - **Saved games keep working.** A book's saved state has a version. Add fields with a default; never rename or drop one. Each book keeps its own save keys; Landor's are called `questron2-...` on purpose.
 - **One look.** The collection shares one aesthetic, set by Landor. Shared pieces live in `shared/` and are changed there, not copied into a book. Do not move a piece into `shared/` until a second book needs it.
-- **Original media stay out.** No disk or cartridge images in the repository. Files generated from them are committed, with the tool that made them and a note that the tool cannot be run from a plain clone.
+- **Original media.** No disk or cartridge images in the repository. Under `research/`, the files taken out of those images are committed, because the research tools and anyone continuing that work need them; Paul allowed this on 26 December 2026 on the understanding that the repository is never made public. A book commits what its tools write from the original, with a note on which tool wrote it; Landor keeps its own stricter rule (see `books/landor/AGENTS.md` once it is here).
 - **Text.** Paul copy edits all text a player reads. Do not reword what he has edited. Style, from Landor: curly quotes and apostrophes, `…` as one character, no em-dashes, British spelling in prose.
 
 ## Sharing the code

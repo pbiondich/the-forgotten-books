@@ -1,6 +1,6 @@
 {
- "updated": "2026-12-27T06:32:00-05:00",
- "now": "The modern 2.5D look has had both its passes and is in your private copy: the museum in the first person, the open land, Thornberry and Holy Point, and fights, with your figures. The world builder has gone on to five more towns (Cobbleton, Alanville, Grand Ledge, Mazelton, Laingsburg) and then the dungeons. Everything else still shows the 1987 look in a frame.",
+ "updated": "2026-12-27T07:42:00-05:00",
+ "now": "In the modern 2.5D look now: the museum, the open land and sea, seven towns (Thornberry, Holy Point, Cobbleton, Alanville, Grand Ledge, Mazelton, Laingsburg), the three dungeons, and fights, all in your private copy. A critic is going through the new towns and the dungeons; the builder then takes another full pass. Still in the 1987 look: the castle, the fortress, five stone-built towns, the gaming tables and the ending.",
  "books": [
   {
    "id": "questron",
@@ -49,8 +49,8 @@
    "note": "The Commodore’s random numbers go round in a loop, and about one start in six lands in a short one of only 724 numbers. The original escaped it whenever a saved game was loaded, because it restarted its generator then; ours does not yet. I recommend yes: it is what the original did, and it is one line."
   },
   {
-   "what": "Sprites for tomorrow",
-   "note": "In the builder’s order of need: creatures not yet drawn, first those near the museum (Scorpod, Ventro Flailer, Pulp Crawler); steps for the other four armours; three more keepers (boats and rafts, used goods and armour, the bank and lender; others stand in for them now); the bandit a little smaller (99 dots, the limit is 96); paintings for the museum’s cases."
+   "what": "Sprites wanted, in the builder’s order",
+   "note": "1. The twelve dungeon creatures (Nerve Streaker, Gnasher Turtle, Tendro Snapper, Night Stalker, Grappler, Knuckles, Dangler, Mr Potato, Raker Brute, Blue Lion, Giant Slug, Slime Wart). 2. Creatures near the museum (Scorpod, Ventro Flailer, Pulp Crawler) and at sea (Sprayfish, Wave Skimmer, Sea Swallow). 3. Steps for the four better armours. 4. Three keepers: boats and rafts, used goods and armour, bank and lender. 5. Weapons. 6. The bandit a little smaller (99 dots; the limit is 96). 7. Paintings for the museum’s cases."
   },
   {
    "what": "Your sprites: committed and in the game’s sheet",
@@ -236,7 +236,7 @@
      "t": "The solid world, next: five more towns, then the three dungeons",
      "s": "doing",
      "who": "Opus (world builder)",
-     "note": "Started 27 December at half past 6. The castle, the fortress, the five stone-built towns, the gaming tables and the ending come after."
+     "note": "First pass merged 27 December (287 of 287). Robbing, the alarm, guards, death and jail were played in the new look. The twelve dungeon creatures are the original’s pictures until Paul draws them. A critic’s round follows."
     },
     {
      "t": "Study the references: the original's screens and Landor's world",
@@ -329,6 +329,10 @@
   }
  ],
  "calls": [
+  {
+   "when": "27 December, a quarter past 8 in the morning",
+   "call": "Merged five more towns and the three dungeons in the new look (287 of 287) and updated Paul’s private copy before the critic’s round, as with the first hour."
+  },
   {
    "when": "27 December, half past 6 in the morning",
    "call": "Merged the solid world’s second pass (281 of 281) and updated Paul’s private copy. Ruled for the builder: creatures Paul has not drawn get the short fight with the original’s card until he draws them; his figures are not cut up to fake walking legs."

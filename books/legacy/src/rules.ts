@@ -131,7 +131,7 @@ export function coinWanted(d: Dice, stage: number, story: Story, tulip: boolean,
     case 3: return short(9, 10);
     case 5: return short(12) || 'taken';
     case 6: return short(13) || 'taken';
-    default: return 'taken'; // the ruby coin (4) is never sold: 13A and the Guardians give it
+    default: return 'taken'; // the turquoise coin (4) is never sold or dropped: it lies in the castle's last chest. 7 is no coin
   }
 }
 /** The three coins people may sell or creatures drop until you next go into a place, the first one first. 14E:1250-1257 */
@@ -147,11 +147,11 @@ export function coinsOnOffer(d: Dice, story: Story, items: number[], intelligenc
 /** What a stranger asks for a coin. 14E:4300. In a town it is the same, but half of it from somebody who has not got that much (154:9010). */
 export const coinPrice = (d: Dice, level: number) => int(50 + d.rnd() * level * 20);
 
-/** Potions and food from people on the road. 14E:4025-4040, 4100-4110. The second test is the wrong way round in the original: somebody
- *  short of food is offered it less often, not more. Kept. */
+/** Potions and food from people on the road. 14E:4025-4040, 4100-4110. MENDED BY PAUL, 26 December 2026: somebody short
+ *  of food is offered it more often, 65 times in 100. The original has the sign wrong, .45+.2*(FO<50), and offers it 25 times in 100. */
 export const potionOffered = (d: Dice, hp: number) => d.rnd() <= 0.3 + 0.2 * n(hp < 100);
 export function potion(d: Dice, hp: number, maxHp: number) { let heals = int(d.rnd() * 40 + 30); if (hp + heals > maxHp) heals = int(maxHp - hp); return { heals, price: int((heals / 3) * (2 + d.rnd())) }; }
-export const foodOffered = (d: Dice, food: number) => d.rnd() <= 0.45 - 0.2 * n(food < 50);
+export const foodOffered = (d: Dice, food: number) => d.rnd() <= 0.45 + 0.2 * n(food < 50);
 export function rations(d: Dice) { const days = int(d.rnd() * 30 + 25); return { days, price: int((days / 2) * (1.5 + d.rnd())) }; }
 /** A weapon (or armour) from the road: better ones come with `turns`. 14E:4700-4724 */
 export function wayside(d: Dice, armor: boolean, turns: number): { kind: number; quality: number; price: number } {

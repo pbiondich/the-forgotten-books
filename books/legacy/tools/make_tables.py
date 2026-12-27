@@ -244,7 +244,7 @@ def level_table():
         s, step = 200, 0
         for _ in range(level):
             s, step = s + step, step + 100
-        rows.append({"level": level, "hitPoints": s + (100 if level > 5 else 0)})
+        rows.append({"level": level, "hitPoints": s - (100 if level > 5 else 0)})
     stages = [
         {"stage": 0, "done": "ST%(11) AND 3, or EX%(3)<>0", "means": "exhibit 1 or 2 read, or 3 visited", "coin": 17, "coinWhile": "exhibits 1 and 2 not both read, or 3 not visited, or you carry the tulip", "at": "13A:4210, 14E:1258"},
         {"stage": 1, "done": "ST%(11) AND 43 = 43, EX%(3)<>0, ST%(37)<>0", "means": "exhibits 1, 2, 4, 6 used, 3 visited, a dungeon entered", "coin": 18, "coinWhile": "exhibits 4, 5, 6 (56) not all done", "at": "13A:4212, 14E:1259"},
@@ -256,7 +256,7 @@ def level_table():
         {"stage": 7, "done": "never", "means": "the end of the ladder", "coin": 24, "coinWhile": "never", "at": "13A:4224, 14E:1268"}]
     write_json("tables/levels.json", {
         "what": "Levels, and the ladder of deeds behind them.",
-        "levels": rows, "hitPointsAt": "13A:9003-9004: 200, and 100, 200, 300 ... more each level, and 100 on top from level 6. The new most is written at once; HP itself is not filled up",
+        "levels": rows, "hitPointsAt": "13A:9003-9004: 200, and 100, 200, 300 ... more each level, and 100 less in all from level 6 (S+100*(LV>5), and true is -1). The new most is written at once; HP itself is not filled up",
         "stage": "ST%(10). In the museum, when the stage's deed is done it goes up by one. The level you have earned is ST%(10)+1, or ST%(10) while exhibits 1 and 2 are not both read or exhibit 3 not visited (13A:4203-4206). When that is above LV the caretaker wants to see you, and gives it",
         "lastLevel": "10, when the Compendium is brought home (13A:4460), with HP 3000 and at least 50000 gold given just before",
         "stages": stages,

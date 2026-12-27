@@ -213,7 +213,7 @@ test("the tables are whole", () => {
   assert.equal(table("equipment").kinds.length, 14);
   for (const k of table("equipment").kinds.slice(1)) assert.ok(k.price.every((p, i) => i === 0 || p > k.price[i - 1]), k.name);
   assert.equal(table("items").items.length, 30);
-  assert.deepEqual(table("levels").levels.map((l) => l.hitPoints), [200, 300, 500, 800, 1200, 1800, 2400, 3100, 3900, 4800]);
+  assert.deepEqual(table("levels").levels.map((l) => l.hitPoints), [200, 300, 500, 800, 1200, 1600, 2200, 2900, 3700, 4600]);
   assert.equal(table("commands").commands.length, 19);
   assert.equal(new Set(table("commands").commands.map((c) => c.key)).size, 19);
   assert.equal(table("gaming").training.engine.levels.length, 8);

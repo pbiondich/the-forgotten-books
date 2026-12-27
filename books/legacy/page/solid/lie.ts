@@ -38,9 +38,9 @@ export class Lie {
     return h;
   }
   /** Whoever stands on the very squares of a small building is drawn before its door, not inside it: the rules let the two overlap. A picture only. */
-  before(x: number, z: number): number { for (const m of this.marks) { const a = Math.abs(x - m.x - 1), d = z - m.y - 1; const out = m.kind === 'museum' ? 1.75 : 1.15; if (a > 1.5 || d < -1 || d > out) continue; const k = clamp((1.5 - a) / 0.8), s = clamp(d + 1); return z + k * (d < 0 ? out * s * s * (3 - 2 * s) : out - d); } return z; }
+  before(x: number, z: number): number { for (const m of this.marks) { const a = Math.abs(x - m.x - 1), d = z - m.y - 1; const out = m.kind === 'museum' ? 1.75 : m.kind === 'town' ? 1.6 : 1.15; if (a > 1.5 || d < -1 || d > out) continue; const k = clamp((1.5 - a) / 0.8), s = clamp(d + 1); return z + k * (d < 0 ? out * s * s * (3 - 2 * s) : out - d); } return z; }
   /** Where feet stand: never lower than the water's edge. */
-  floor(x: number, z: number) { return Math.max(-0.12, Math.min(0.6, this.height(x, z))); }
+  floor(x: number, z: number) { const h = this.height(x, z), core = ease(0.3, 0.6, this.at(this.core, x, z)); if (core <= 0) return Math.max(-0.12, Math.min(0.6, h)); /* with climbing gear he goes over the mountains: on the rock, and not up to his neck in it */ const top = Math.max(h, this.height(x - 0.45, z + 0.25), this.height(x + 0.45, z + 0.25), this.height(x, z + 0.6)); return lerp(Math.max(-0.12, Math.min(0.6, h)), top + 0.04, core); }
 }
 /** Broken rock: slabs of uneven size, each tilted its own way, with clefts between. */
 function slab(x: number, z: number, size: number, k: number): { high: number; tilt: number; cleft: number } {

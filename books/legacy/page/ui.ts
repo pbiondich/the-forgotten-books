@@ -28,16 +28,18 @@ import { Show, type Tone } from './show.ts';
 import { counterCard, priceList, titleOf, TRADES } from './counter.ts';
 import { choiceName, coins, itemName } from './names.ts';
 import { Solid } from './solid/solid.ts';
-import { plain, startles, tell } from './solid/quick.ts';
+import { chase, inSight, nearer, plain, startles, tell } from './solid/quick.ts';
 import { thumb } from './thumb.ts';
 import { W } from './words.ts';
 
 const $ = <E extends HTMLElement = HTMLElement>(q: string) => document.querySelector(q) as E;
+/** The sound with which something is first seen below: the original's own for a creature that comes near out of doors. */
+const GROWL = 24;
 const ORDER: Command[] = ['armor', 'climb', 'disembark', 'fight', 'hold', 'leave', 'magic', 'open', 'pass', 'rob', 'speak', 'take', 'use', 'weapon', 'xamine'];
 const name = (c: string) => c[0].toUpperCase() + c.slice(1);
 /** The original's own keys for walking [101 $AB0D], beside the arrows. */
 /** Under a thumb the three that are wanted most come first: what one reads with, speaks with and uses things with. */
-const firstBy = (e: HTMLElement) => ['c-use', 'c-speak', 'c-xamine'].indexOf(e.dataset.k ?? '') + 1;
+const firstBy = (e: HTMLElement, below: boolean) => (below ? ['c-xamine', 'c-climb', 'c-open', 'c-fight'] : ['c-use', 'c-speak', 'c-xamine']).indexOf(e.dataset.k ?? '') + 1;
 const WALK: Record<string, Dir> = { ArrowUp: 0, ArrowRight: 1, ArrowDown: 2, ArrowLeft: 3, '@': 0, ';': 1, '/': 2, ':': 3, '8': 0, '6': 1, '2': 2, '4': 3 };
 interface Said { t: string; tone: Tone; step: boolean; n: number; turn: number; /** A question: what is answered is put behind it. */ asked?: boolean; }
 /** What the menu and the title need of the page. */
@@ -52,7 +54,7 @@ export class Page {
   constructor(arts: Arts, room: Room) {
     this.arts = arts; this.room = room; this.look = new Flat(arts); const self = this; this.choose();
     this.contest = new Contest({ noise: room.noise, answer: (a) => this.answer(a), draw: () => this.draw(), late: (on) => { $('#frame').dataset.late = String(on); }, hurt: () => this.glow('hurt'), gold: () => this.seen.hero.gold, told: () => { const t = this.seen.table; return this.tall && t?.game === 'flipflop' ? h('p', { cls: 'stake' }, t.bet ? W.contest.stands(t.bet.toLocaleString('en'), t.red) : W.contest.practice) : null; } });
-    this.show = new Show({ get seen() { return self.seen; }, motion: this.motion, noise: room.noise, slower: () => (this.inSolid ? 1 + (prefs.speed - 1) / 4 : slower()), calm: calmly, say: (t, o) => this.say(t, o), ask: () => this.ask(), full: () => this.fresh >= this.room_(), numbers: () => this.status(), ball: (way) => this.contest.fall(way), glow: (k) => this.glow(k), dark: (on, ms) => this.dark(on, ms), fight: () => this.fight(), through: (d) => (this.inSolid ? this.solid!.into(d) : null), sweeps: () => this.inSolid && !calmly(), staged: (s) => (this.inSolid ? this.solid!.staged(s) : null), other: (e) => this.other(e) });
+    this.show = new Show({ get seen() { return self.seen; }, motion: this.motion, noise: room.noise, slower: () => (this.inSolid ? 1 + (prefs.speed - 1) / 4 : slower()), calm: calmly, say: (t, o) => this.say(t, o), ask: () => this.ask(), full: () => this.fresh >= this.room_(), numbers: () => this.status(), ball: (way) => this.contest.fall(way), glow: (k) => this.glow(k), dark: (on, ms) => this.dark(on, ms), fight: () => this.fight(), through: (d) => (this.inSolid ? this.solid!.into(d) : null), sweeps: () => this.inSolid && !calmly(), staged: (s) => (this.inSolid ? this.solid!.staged(s) : null), travels: (how, swap) => { const t = this.inSolid ? this.solid!.travels(how, swap) : null; if (t && how === 'in') { this.words_([this.placeName()], true); void t.then(() => this.words_(null)); } return t; }, opened: (e) => (this.inSolid ? this.solid!.opened(e) : 0), falls: (how) => (this.inSolid ? this.solid!.falls(how) : null), curtain: (l) => this.words_(l), wakes: (where) => this.solid?.wakes(where), other: (e) => this.other(e) });
     const frame = (now: number) => { this.frame(now); requestAnimationFrame(frame); }; requestAnimationFrame(frame);
     new ResizeObserver(() => this.fit()).observe($('#stage')); addEventListener('resize', () => this.fit());
     addEventListener('keydown', (e) => this.key(e)); addEventListener('keyup', (e) => { if (e.key in WALK) this.solid?.release(WALK[e.key]); if (e.key === this.heldKey && !this.inSolid) this.hold(-1); this.unplay(e); }); addEventListener('blur', () => { this.hold(-1); this.keys = []; this.contest.hands(null, false); }); document.addEventListener('visibilitychange', () => { this.idle = performance.now(); if (document.hidden) this.hold(-1); });
@@ -76,7 +78,16 @@ export class Page {
   /** One step of a walk in the solid world: a whole turn of the rules. When it was nothing but walking it is taken in at once and the walk goes on; anything else is shown as every turn is. */
   private stride(way: Dir): boolean {
     if (!this.free()) return false; const g = this.game; this.turn++; this.fresh = 0; try { if (!g.move(way)) return false; } catch (x) { console.error(x); g.take(); this.seen.all(g.s); return false; }
-    if (g.question || !plain(g.events)) { const stop = !!g.question || startles(g.events); if (stop) this.solid!.halt(); void this.run(() => true).then(() => { if (stop) this.solid?.halt(); }); return false; } tell(g.take(), g, this.seen, this.room.noise); this.memory.look(this.seen, g.s); this.idle = performance.now(); const said = this.feed.length; this.after(g); if (this.feed.length !== said) this.words(); this.status(); const now = performance.now(); if (now - this.keptAt > 900) { this.keptAt = now; this.save(); } return true;
+    const place = this.seen.place, eyes = place === 'dungeon' ? inSight(this.seen) : null; if (!this.seen.alarm || place !== 'town') this.chased = false;
+    if (this.chased && !g.question && chase(g.events) && g.s.hero.hp > 0) return this.runs(g); if (place === 'town' && g.events.some((e) => e.e === 'attacked')) this.chased = true;
+    if (g.question || !plain(g.events)) { const stop = !!g.question || startles(g.events); if (stop) this.solid!.halt(); void this.run(() => true).then(() => { if (stop) this.solid?.halt(); }); return false; } tell(g.take(), g, this.seen, this.room.noise); this.memory.look(this.seen, g.s); this.idle = performance.now(); const said = this.feed.length; this.after(g); if (this.feed.length !== said) this.words(); this.status(); const now = performance.now(); if (now - this.keptAt > 900) { this.keptAt = now; this.save(); }
+    if (eyes && this.seen.place === 'dungeon' && nearer(eyes, inSight(this.seen))) { if (inSight(this.seen).some((d, i) => d < 99 && (eyes[i] ?? 99) > 90)) this.room.noise.play(GROWL); this.solid!.halt(); return false; } return true;
+  }
+  /** The first blow of a chase has been seen. After it a held key goes on until he is truly stopped. */ private chased = false;
+  /** Blows that fall while he runs: they are seen, heard and counted, and he runs on. */
+  private runs(g: Game): boolean {
+    for (const e of g.take()) { if (e.e === 'sound') this.room.noise.play(e.id, e.level); else if (e.e === 'tone') this.room.noise.tone(e.tone); else if (e.e === 'say') { if (!e.told || /blow/.test(e.id)) this.line(e.text, 'bad', false, !!e.told); } else { this.seen.apply(e, g); if (e.e === 'attacked') void this.solid!.staged({ what: 'lunge', hit: e.total > 0, at: e.blows[0]?.at }); if (e.e === 'change' && e.what === 'hp') this.glow('hurt'); } }
+    this.seen.settle(g.s); this.memory.look(this.seen, g.s); this.idle = performance.now(); this.words(); this.status(); return true;
   }
 
   // ---- a game begins, or goes on ---------------------------------------------------------------------------
@@ -236,6 +247,8 @@ export class Page {
       .map((l, i, a) => h('p', { cls: `${l.tone} ${l.turn < now ? 'old' : ''} ${i === a.length - 1 ? 'latest' : ''}`.trim() }, l.t, l.n > 1 ? h('span', { cls: 'times' }, ` ×${l.n}`) : null))); f.scrollTop = f.scrollHeight;
     const d = this.did; patch($('#did'), d ? [d.t, d.n > 1 ? h('span', { cls: 'times' }, ` ×${d.n}`) : ''].map((x) => (typeof x === 'string' ? document.createTextNode(x) : x)) : []);
   }
+  /** Words large on the black, or the name of a place as one comes down to it. */
+  private words_(lines: readonly string[] | null, name = false) { document.querySelector('#black')?.remove(); if (!lines) return; const b = h('div', { id: 'black', cls: name ? 'name' : '' }, ...lines.map((t) => h('p', {}, t))); $('#frame').append(b); }
   private other(e: Event) { if (e.e === 'counter') { this.dealtFrom = this.turn; this.shop = { at: e.at, name: e.name }; this.memory.served(this.seen, this.game.s, this.shop); this.dealing(); } if (e.e === 'met') this.group = e.count; if (e.e === 'slain') this.group--; if (e.e === 'alarm') $('#frame').dataset.alarm = String(e.on); }
 
   // ---- beside the picture -------------------------------------------------------------------------------------------
@@ -268,9 +281,9 @@ export class Page {
   private box() { return this.dealt ? $('#counter') : $('#panel'); }
   private commands() {
     const s = this.game.s; if (!this.busy || !this.offered) { const arm = (w: 'weapon' | 'armor') => { const o = s[w]; return o.kind ? PACK.arms[o.kind] : w === 'weapon' ? W.bareHands : W.noArmour; }; this.offered = { can: PLACES[s.place].commands, note: { armor: arm('armor'), weapon: arm('weapon'), hold: s.held ? itemName(s, s.held) : W.nothing.toLowerCase() } }; } const { can, note } = this.offered; // not before the turn has been shown
-    const one = (label: string, on: () => void, k: string, o: { note?: string; last?: boolean; page?: boolean } = {}) => { const b = h('button', { type: 'button', cls: `cmd ${o.last ? 'last' : ''} ${o.page ? 'page' : ''}`.trim(), on, 'data-k': k, title: o.last ? W.repeats : undefined, 'aria-keyshortcuts': label[0] }, h('span', {}, h('b', {}, label[0]), label.slice(1)), o.note ? h('small', {}, o.note) : null); return b; };
+    const here = s.place === 'dungeon' && !this.busy ? s.dungeon?.here : 0, apt = here === 10 || here === 13 ? 'c-climb' : here === 14 || here === 15 ? 'c-open' : ''; const one = (label: string, on: () => void, k: string, o: { note?: string; last?: boolean; page?: boolean } = {}) => { const b = h('button', { type: 'button', cls: `cmd ${o.last ? 'last' : ''} ${o.page ? 'page' : ''} ${k === apt ? 'apt' : ''}`.replace(/ +/g, ' ').trim(), on, 'data-k': k, title: o.last ? W.repeats : undefined, 'aria-keyshortcuts': label[0] }, h('span', {}, h('b', {}, label[0]), label.slice(1)), o.note ? h('small', {}, o.note) : null); return b; };
     const own: [string, () => void, string, string?][] = [[W.end, () => this.room.menu.show('saves'), 'c-end', W.endNote], [W.gamespeed, () => this.speed(), 'c-speed', String(prefs.speed)], [W.inventory, () => this.room.menu.show('satchel'), 'c-inventory', W.satchel.toLowerCase()]];
-    const all = [...ORDER.filter((c) => can.includes(c)).map((c) => ({ label: name(c), el: one(name(c), () => this.command(c), 'c-' + c, { note: note[c], last: c === this.last }) })), ...own.filter(([, , k]) => k !== 'c-end' || this.saves()).map(([label, on, k, n]) => ({ label, el: one(label, on, k, { note: n, page: true }) }))].sort((a, b) => (handsNow() === 'touch' ? firstBy(b.el) - firstBy(a.el) : 0) || (a.label < b.label ? -1 : 1));
+    const all = [...ORDER.filter((c) => can.includes(c)).map((c) => ({ label: name(c), el: one(name(c), () => this.command(c), 'c-' + c, { note: note[c], last: c === this.last }) })), ...own.filter(([, , k]) => k !== 'c-end' || this.saves()).map(([label, on, k, n]) => ({ label, el: one(label, on, k, { note: n, page: true }) }))].sort((a, b) => (handsNow() === 'touch' ? firstBy(b.el, s.place === 'dungeon') - firstBy(a.el, s.place === 'dungeon') : 0) || (a.label < b.label ? -1 : 1));
     return h('div', { cls: 'cmds', role: 'toolbar', 'aria-label': W.commands }, ...all.map((a) => a.el));
   }
 

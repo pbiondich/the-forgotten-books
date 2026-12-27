@@ -24,3 +24,15 @@ export function weapon(kind: number, turn: number): Card | null {
   const flip = new Uint8Array(px.length); for (let y = 0; y < S; y++) flip.set(px.subarray((S - 1 - y) * S * 4, (S - y) * S * 4), y * S * 4); const card: Card = { map: dotted(new T.DataTexture(flip, S, S, T.RGBAFormat)), w: S, h: S }; kept.set(key, card); return card;
 }
 export const HALF = S / 2;
+
+/** The hand that holds it below ground: a forearm from the foot of the picture and a fist, bare or in the armour he wears. A stand-in of the page's own, like the weapons. The fist is 12 dots under the head of the picture. */
+const SLEEVE: Record<number, readonly [number, number, number]> = { 0: [0xe8a878, 0xc07a4c, 0x8a4c30], 9: [0xa87240, 0x7c4c26, 0x4e2e18], 10: [0xb4bac4, 0x7e8692, 0x4c525e], 11: [0xa2aab8, 0x6c7686, 0x3e4656], 12: [0xe2e8ee, 0x9aa6b4, 0x5a6676], 13: [0xbfe4f0, 0x6fa8c4, 0x3c6a88] };
+export const ARM = { w: 30, h: 60, fist: 12 }; const arms = new Map<number, Card>();
+export function forearm(armor: number): Card {
+  const had = arms.get(armor); if (had) return had; const [light, mid, dark] = SLEEVE[armor] ?? SLEEVE[0], { w, h, fist } = ARM, skin = SLEEVE[0], bare = !(armor in SLEEVE) || armor === 0, at = (x: number, y: number): number | null => {
+    const X = x - w / 2 + 0.5; if (y < 3) return null; if (y < fist + 9) { const half = y < 6 ? 5.5 : 7.5, k = bare ? skin : [light, mid, dark]; if (Math.abs(X) > half) return null; if (y > 6 && y < fist + 6 && (y - 6) % 4 === 3 && X < 4) return k[2]; return X < -half + 3 ? k[0] : X > half - 3 ? k[2] : k[1]; } // four fingers round the haft
+    const wide = 5.2 + (y - fist - 9) * 0.13, cuff = !bare && y < fist + 14; if (Math.abs(X) > wide + (cuff ? 2.4 : 0)) return null; if (cuff) return y === fist + 9 ? dark : X < 0 ? light : mid; if (!bare && armor > 9 && armor < 12 && (x + y) % 3 === 0) return dark; if (!bare && armor > 11 && (y - fist) % 11 === 0) return dark; return X < -wide + 3.2 ? light : X > wide - 3.4 ? dark : mid; };
+  const px = new Uint8Array(w * h * 4); for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) { const o = ((h - 1 - y) * w + x) * 4, q = at(x, y); if (q !== null) px.set([q >> 16, (q >> 8) & 255, q & 255, 255], o); else if ([[1, 0], [-1, 0], [0, 1], [0, -1]].some(([a, b]) => at(x + a, y + b) !== null)) px.set([24, 14, 20, 255], o); } const card: Card = { map: dotted(new T.DataTexture(px, w, h, T.RGBAFormat)), w, h }; arms.set(armor, card); return card;
+}
+/** A coin as it leaves the chest, seven dots across. */
+export function coin(): Card { const rows = ['.xxxxx.', 'xLLGGGx', 'xLGDGGx', 'xLGDGGx', 'xGGDGOx', 'xGGGOOx', '.xxxxx.'], ink: Record<string, number> = { x: 0x5a3208, L: 0xfff2a8, G: 0xf2c23a, D: 0xa86a14, O: 0xc88a20 }, px = new Uint8Array(7 * 7 * 4); rows.forEach((r, y) => [...r].forEach((c, x) => { if (c !== '.') px.set([ink[c] >> 16, (ink[c] >> 8) & 255, ink[c] & 255, 255], ((6 - y) * 7 + x) * 4); })); return { map: dotted(new T.DataTexture(px, 7, 7, T.RGBAFormat)), w: 7, h: 7 }; }

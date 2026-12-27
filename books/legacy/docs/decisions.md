@@ -65,6 +65,7 @@ Misprints in the words (“Sceptor”, “Millenia”, “Whenver”, “Fowards
 - **Studded Hide**, which he wears from the start, is the approved man with a few hide pieces added; the plain tunic is what he wears with no armour at all.
 - **The Caretaker** is not quite human, and the game never says what he is.
 - **The disk** carries no makers' names for now, like the back of the sleeve; the mark on its paper sleeve is all white.
+- **Walking steps, creatures with one view, and things join the sprite pipeline** as `sprites/PROPOSAL.md` proposed: “yes to all three sprite proposals” (27 December 2026). Paintings (exhibits, title, ending) stay outside it.
 - **Figures are made by Paul's sprite pipeline** (`sprites/sprite_pipeline_handover.md`): every three-view figure is an edit of the master sheet, described in a manifest, and brought onto the master's exact grid by a tool.
 - **The Compendium is a roll of hide that opens into bound leaves.** One object everywhere it is shown (the exhibit, the castle, the ending), so that the game's word “scroll” and its pictures of an open book are both true.
 - The box is a record-style sleeve with Paul's painting on the front; its drawing is never altered.

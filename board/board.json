@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-27T00:30:00-05:00",
+ "updated": "2026-12-27T00:34:00-05:00",
  "now": "All seven places are ported; the castle and fortress are being joined to the rest so a whole game plays with nothing stood in. An independent audit of Flip-Flop and Stones of Wisdom against the raw original files found both true to the original, and one error in the port, now being fixed. Also at work: the first playable page and the Commodore’s own number generators.",
  "books": [
   {
@@ -34,7 +34,7 @@
  "for_paul": [
   {
    "what": "Your sprite pipeline is in the repository: sprites/",
-   "note": "Take sprites/master/master_reference.png as your master (it has the flat mouth). characters.json holds 22 characters in your schema, with one added field: which master each is edited from. Three small changes were made to your scripts, each in its own commit with the reason. sprites/PROPOSAL.md proposes how walking steps, one-view creatures and things could join the pipeline, for you to accept or change. Nothing but the hero has been drawn yet."
+   "note": "On your Mac now, in sprites/. You accepted the three proposals (walking steps, one-view creatures, things); the art builder is building them into the pipeline: manifests for all 44 creatures and the things, one-view masters from Landor, and the normaliser’s new modes. Nothing but the hero has been drawn yet."
   },
   {
    "what": "One number needs the real machine: how long Flip-Flop’s ball takes to fall",

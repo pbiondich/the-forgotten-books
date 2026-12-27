@@ -9,6 +9,11 @@ import type { Dir, State } from '../../src/state.ts';
 import type { Command } from '../../src/turn.ts';
 import { clamp } from './kit.ts';
 import { Lens, type Grade } from './lens.ts';
+import { mapOf, STEP, tryStep as landStep, WAYS as ROADS } from '../../src/land.ts';
+import { ITEM } from '../../src/state.ts';
+import { heroIn, posed, type Standing } from './figures.ts';
+import { Land3D } from './land3d.ts';
+import { DAY, Outdoors, PACE } from './outdoors.ts';
 import { Museum3D } from './museum3d.ts';
 import { tileOf, WAYS } from './museum-plan.ts';
 import { Gait, Stride, type Rules } from './stride.ts';
@@ -19,14 +24,14 @@ const MUSEUM: Grade = { shade: 0.45, reach: 0.12, spill: 0.55, floor: 0.42, edge
 
 export class Solid {
   readonly canvas: HTMLCanvasElement; lost = false; /** Milliseconds between pictures, lately. */ beat = 16;
-  private gl: T.WebGLRenderer; private lens = new Lens(); private a: Arts; private host: Host; private museum: Museum3D | null = null; readonly gait = new Gait(); readonly stride = new Stride(); private last = 0; private place = ''; private css = [1, 1]; private pic: string | null = null; private picAt = 0; private wantsPic = false; private fine = 1; private slow = 0; private time = 0;
+  private gl: T.WebGLRenderer; private lens = new Lens(); private a: Arts; private host: Host; private museum: Museum3D | null = null; private air: Outdoors | null = null; private land: Land3D | null = null; readonly gait = new Gait(); readonly stride = new Stride(); private last = 0; private place = ''; private css = [1, 1]; private pic: string | null = null; private picAt = 0; private wantsPic = false; private fine = 1; private slow = 0; private time = 0;
   static make(a: Arts, host: Host): Solid | null { try { return new Solid(a, host); } catch (e) { console.warn('No solid world here:', e); return null; } }
   private constructor(a: Arts, host: Host) {
     this.a = a; this.host = host; this.gl = new T.WebGLRenderer({ antialias: false, alpha: false, powerPreference: 'high-performance' }); this.gl.toneMapping = T.NoToneMapping; this.gl.setPixelRatio(1); this.gl.shadowMap.enabled = true; this.gl.shadowMap.type = T.PCFShadowMap; this.gl.autoClear = true; this.canvas = this.gl.domElement; this.canvas.id = 'solid';
     this.canvas.addEventListener('webglcontextlost', (e) => { e.preventDefault(); this.lost = true; }); this.canvas.addEventListener('webglcontextrestored', () => { this.lost = false; });
   }
   /** Whether this place has been built. */
-  shows(v: Seen) { return !this.lost && !v.table && v.place === 'museum'; }
+  shows(v: Seen) { return !this.lost && !v.table && (v.place === 'museum' || (v.place === 'overworld' && !v.fight)); }
 
   // ---- the page's hands ----
   private get walker() { return this.host.seen().above ? this.stride : this.gait; }
@@ -59,13 +64,19 @@ export class Solid {
   /** Draw what is seen. `blank` is how far darkness has come over it. */
   draw(now: number, blank: number) {
     const v = this.host.seen(), m = this.host.motion, dt = Math.min(0.05, (now - this.last) / 1000 || 0.016); this.beat = this.beat * 0.95 + Math.min(200, now - this.last) * 0.05; this.last = now; this.time += dt; const [w, h] = this.css, key = v.place + v.which; if (key !== this.place) { this.place = key; this.gait.put(v.you.x, v.you.y, v.you.face); this.stride.put(v.you.x, v.you.y); this.halt(); }
-    if (v.place === 'museum') this.inMuseum(v, m, dt, blank, w / h); if (this.wantsPic) this.snapNow();
+    if (v.place === 'museum') this.inMuseum(v, m, dt, blank, w / h); else if (v.place === 'overworld') this.onLand(v, m, dt, blank); if (this.wantsPic) this.snapNow();
   }
-  private rules: Rules & { facing(): Dir } = { free: () => this.host.free(), at: () => this.host.seen().you, facing: () => this.host.seen().you.face, step: (d) => this.host.stride(d), open: (d) => { const v = this.host.seen(), y = v.you, f = v.above ? d : (((y.face + (d === 2 ? 2 : 0)) & 3) as Dir); return tileOf(v.corridor, y.x + WAYS[f][0], y.y + WAYS[f][1]) < 128; } };
+  private rules: Rules & { facing(): Dir } = { free: () => this.host.free(), at: () => this.host.seen().you, facing: () => this.host.seen().you.face, step: (d) => this.host.stride(d), open: (d) => { const v = this.host.seen(), y = v.you, s = this.host.state(); if (v.place === 'overworld') { const [a, b] = ROADS[d]; return landStep(s.road, y.x + a, y.y + b, s.held === ITEM.climbingGear ? 'climb' : 'walk').step !== STEP.blocked; } const f = v.above ? d : (((y.face + (d === 2 ? 2 : 0)) & 3) as Dir); return tileOf(v.corridor, y.x + WAYS[f][0], y.y + WAYS[f][1]) < 128; } };
   private inMuseum(v: Seen, m: Motion, dt: number, blank: number, aspect: number) {
     const q = (this.museum ??= new Museum3D(this.a)), g = this.gait; if (m.calm) { g.run(dt, 1e4, 1e4, this.rules); g.turn = v.you.face; } else g.run(dt, 2.7 * this.host.pace(), 5.2 * this.host.pace(), this.rules);
     const soft = m.calm ? 1 : 1 - Math.exp(-dt * 16), X = g.x * 2 + 1, Z = g.y * 2 + 1; if (Math.hypot(X - q.at.x, Z - q.at.z) > 5) { q.at.x = X; q.at.z = Z; q.at.yaw = (g.turn * Math.PI) / 2; } q.at.x += (X - q.at.x) * soft; q.at.z += (Z - q.at.z) * soft; q.at.yaw = (g.turn * Math.PI) / 2; if (!this.looking || g.moving || g.turning) { const k = 1 - Math.exp(-dt * (g.moving || g.turning ? 9 : 0.0)); q.look.yaw -= q.look.yaw * k; q.look.pitch -= q.look.pitch * k; }
     q.update(v, this.host.state(), { time: this.time, clock: m.clock, dt, calm: m.calm, reveal: 1, gate: 1, moving: g.moving, aspect, tall: this.canvas.height }); q.before(this.gl, this.canvas.width, this.canvas.height); this.gl.setRenderTarget(this.lens.target); this.gl.clear(); this.gl.render(q.scene, q.eye); this.lens.print(this.gl, q.eye, MUSEUM, blank, 0, [0, 0, 0]);
+  }
+  private onLand(v: Seen, m: Motion, dt: number, blank: number) {
+    const air = (this.air ??= new Outdoors()), new_ = !this.land, land = (this.land ??= new Land3D(this.a.overworld, air)), g = this.stride, w = this.canvas.width, h = this.canvas.height, far = Math.hypot(v.you.x - g.x, v.you.y - g.y) > 2.7; if (new_) air.scene.add(land.group); g.run(dt, m.calm ? 1e4 : PACE.land * this.host.pace() * (v.aboard ? 0.8 : 1), this.rules); if (!m.calm) air.time.value += dt; void mapOf;
+    const x = g.x + 1, z = g.y + 1, y = v.aboard ? land.deck : land.lie ? land.lie.floor(x, z) : 0; air.follow(x, 0, z, w, h, dt, { calm: m.calm, jump: far || new_ }); land.update(v, { dt, calm: m.calm, jump: far || new_, water: v.water, at: g, heading: g.face });
+    const s = this.host.state(), p = posed(heroIn(s), g.face, g.moving && !v.aboard && !m.calm ? g.gone : null), all: Standing[] = [{ ...p, x, y, z, ghost: 0xffffff }]; air.cast.show(all, air.k, air.unit, 0.96, w, h);
+    this.gl.setRenderTarget(this.lens.target); this.gl.clear(); this.gl.render(air.scene, air.eye); this.lens.print(this.gl, air.eye, DAY, blank, 0, [0, 0, 0]);
   }
   /** A small copy of the picture, for the list of saved games. */
   snap(): string { if (!this.pic || performance.now() - this.picAt > 1500) { this.wantsPic = true; if (!this.pic) this.draw(performance.now(), 0); } return this.pic ?? ''; }

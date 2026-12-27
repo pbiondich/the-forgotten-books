@@ -3,6 +3,7 @@
 //
 // It reads events, the state and the maps, and never the inside of a module, so a place that is ported later is shown without a change here.
 import { tableOf, type Table } from './table.ts';
+import type { ArenaNow, BoardNow } from './boards.ts';
 import type { Fight } from './fight.ts';
 import type { Event } from '../src/events.ts';
 import type { Game } from '../src/game.ts';
@@ -28,14 +29,14 @@ const lay = (tiles: Uint8Array, changed: Changes) => { const t = tiles.slice(); 
 
 export class Seen {
   place: Place = 'museum'; land = 0; hero: Hero; level = 0; you: Figure = { x: 0, y: 0, face: 2 };
-  /** Outdoors. */ aboard = false; flying = false; rafts: (Spot | null)[] = []; water: Water = 'calm'; card: Card | null = null; /** The picture has drawn near for a fight. */ fight: Fight | null = null; /** What lies on a gaming table. */ table: Table | null = null; name = '';
+  /** Outdoors. */ aboard = false; flying = false; rafts: (Spot | null)[] = []; water: Water = 'calm'; card: Card | null = null; /** The picture has drawn near for a fight. */ fight: Fight | null = null; /** What lies on a gaming table. */ table: Table | null = null; /** How the two games played by hand stand at this moment; page/contest.ts puts it here. */ board: BoardNow | null = null; arena: ArenaNow | null = null; /** Which of the ending's five pictures hangs before you. */ ending: number | null = null; name = '';
   /** In a town, the castle or the fortress. */ which = 0; ground: Ground | null = null; guards: Figure[] = []; alarm = false; siren = 0; guise: 'none' | 'invisible' | 'uniform' = 'none';
   /** In the first person: the map of the museum, or of the level of the dungeon. */ corridor: Uint8Array = MUSEUM; floor = 1; beasts: ({ x: number; y: number; kind: number } | null)[] = []; dim = false;
   /** The display whose plaque is before you, and what is behind the glass once it opens. */ plaque: number | null = null; open: { display: number; second: boolean } | null = null;
   constructor(s: State) { this.hero = { ...s.hero }; this.all(s); }
   /** Everything as the state has it now. */
   all(s: State) {
-    this.hero = { ...s.hero }; this.name = s.name; this.table = tableOf(s); this.place = s.place; this.land = s.road.land; const [v, m, d, c] = [s.town, s.museum, s.dungeon, s.castle], face = this.you.face; this.card = null; this.fight = null; this.plaque = null; this.open = null; this.guards = []; this.alarm = false; this.beasts = []; this.ground = null; this.dim = false;
+    this.ending = s.over === 'won' ? (this.ending ?? 5) : null; this.hero = { ...s.hero }; this.name = s.name; this.table = tableOf(s); this.place = s.place; this.land = s.road.land; const [v, m, d, c] = [s.town, s.museum, s.dungeon, s.castle], face = this.you.face; this.card = null; this.fight = null; this.plaque = null; this.open = null; this.guards = []; this.alarm = false; this.beasts = []; this.ground = null; this.dim = false;
     switch (s.place) {
       case 'overworld': { const r = s.road; this.you = { x: r.x, y: r.y, face }; this.aboard = r.aboard; this.rafts = r.rafts.map((p) => p && { ...p }); this.look(s); const q = r.meeting; if (q && q.stage !== 'coming') this.card = { kind: q.kind, from: q.from }; break; }
       case 'town': if (v) { this.which = v.id; this.you = { x: v.x, y: v.y, face }; const t = TOWNS[v.id]; this.ground = { kind: 'town', width: 80, height: 40, tiles: lay(t.tiles, v.changed), outside: t.outside }; this.guards = v.guards.map((o, i) => (i < v.acting ? { x: o.x, y: o.y, face: 2 as Dir } : { x: 255, y: 255, face: 2 as Dir })); this.alarm = v.alarm; } break;
@@ -74,9 +75,9 @@ export class Seen {
   /** How the water is about a raft: the original makes it quicker and fuller of light as the storm rises. */
   private look(s: State) { this.water = this.aboard ? (['calm', 'storm', 'outer'] as const)[seaZone(s.road.land, this.you.x, this.you.y)] : 'calm'; }
   /** Things that places not ported yet will tell; by name, so that this file needs no change when they come. */
-  private more(e: { e: string } & Record<string, any>) { const t = this.table; if (e.e === 'game') this.table = !e.on || (e.game !== 'blackjack' && e.game !== 'stones') ? null : e.game === 'blackjack' ? { game: 'blackjack', bet: 0, hero: [], dealer: [] } : { game: 'stones', hero: [], dealer: [], bid: null };
+  private more(e: { e: string } & Record<string, any>) { const t = this.table; if (e.e === 'game') this.table = e.on ? BEGINS[e.game as Table['game']]() : null; if (e.e === 'wave' && t?.game === 'stadium') Object.assign(t, { level: e.level, wave: e.wave, hits: e.hits });
     if (e.e === 'card' && t?.game === 'blackjack') (e.to === 'hero' ? t.hero : t.dealer)[e.place] = e.card; if (e.e === 'dice' && t?.game === 'stones') { t.hero = [...e.hero]; t.dealer = e.dealer ? [...e.dealer] : t.dealer.map(() => null); } if (e.e === 'bid' && t?.game === 'stones') t.bid = { by: e.by, count: e.count, value: e.value };
-    if (e.e === 'guise') this.guise = e.guise; if (e.e === 'siren') this.siren = e.level; if (e.e === 'beyond' && this.ground) this.ground.outside = e.tile; }
+    if (e.e === 'scene' && /^ending\d$/.test(e.id)) this.ending = +e.id.slice(6); if (e.e === 'guise') this.guise = e.guise; if (e.e === 'siren') this.siren = e.level; if (e.e === 'beyond' && this.ground) this.ground.outside = e.tile; }
   /** A visit begins as the map has it: what else the same turn does there is told after `entered`. */
   private start(p: Place, s: State) { if (p === 'overworld') this.card = null; if (p === 'dungeon') this.beasts = this.beasts.map(() => null); }
   private base(c: number) { return this.place === 'museum' ? MUSEUM[c] : this.place === 'dungeon' ? DUNGEONS[this.which - 1][c] : this.place === 'town' ? TOWNS[this.which].tiles[c] : keep(this.place as 'castle' | 'fortress', this.floor as 1 | 2).tiles[c]; }
@@ -89,6 +90,8 @@ export class Seen {
     if (!this.above) { same('facing', this.you.face, other.you.face); if (this.corridor.some((t, i) => t !== other.corridor[i])) out.push('the corridor'); } if (this.ground?.tiles.some((t, i) => t !== other.ground?.tiles[i])) out.push('the ground'); if (this.place === 'overworld') { same('rafts', this.rafts, other.rafts); same('aboard', this.aboard, other.aboard); } return out;
   }
 }
+/** How a table looks as you sit down, before the rules have laid anything on it. */
+const BEGINS: Record<Table['game'], () => Table> = { blackjack: () => ({ game: 'blackjack', bet: 0, hero: [], dealer: [] }), stones: () => ({ game: 'stones', hero: [], dealer: [], bid: null }), flipflop: () => ({ game: 'flipflop', bet: 0, red: true, bucket: 1, seed: 1, bumpers: 0xffffffff, since: 0, interval: 0 }), stadium: () => ({ game: 'stadium', school: 'armor', level: 0, wave: 0, hits: 0 }) };
 const wayTo = (a: Spot, b: Spot): Dir => (b.x > a.x ? 1 : b.x < a.x ? 3 : b.y < a.y ? 0 : 2);
 /** What the display holds: the staff and not the knife, the Compendium and not the bare pedestal. As src/museum.ts tells it when a case opens. */
 const secondOf = (s: State, d: number) => (d === 0 ? s.story.exhibits[0] > 0 : d === 1 && s.story.exhibits[1] === -1);

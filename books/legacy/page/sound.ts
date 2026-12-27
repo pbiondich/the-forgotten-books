@@ -4,6 +4,7 @@ import table from '../data/sounds.json' with { type: 'json' };
 import type { Noise, Where } from './noise.ts';
 import { prefs } from './prefs.ts';
 import { Engine, type Order, type Part } from './sound/engine.ts';
+import type { Pokes } from './sound/made.ts';
 
 interface Take { file: string; subtune: number; ticks: number; ends: boolean }
 const LEAD = 30, TICK = 1000 / 60, FILES = ['legacy_music.sid', 'legacy_sfx_1.sid', 'legacy_sfx_2.sid', 'legacy_sfx_3.sid'];
@@ -35,6 +36,7 @@ export class Sound implements Noise {
     this.start(part, s.take, goes, LEAD); return part === 'near' || goes ? 0 : s.take.ticks * TICK;
   }
   tone(t: readonly number[]) { const s = calls.get(`SYSQ3,${t.join(',')}`); if (!s) return 0; this.start('deed', s.take, s.holds, LEAD); return s.take.ticks * TICK; }
+  poke(pokes: Pokes) { this.tell?.({ pokes }); }
   hush() { this.near = ''; this.tell?.({ stop: 'near' }); this.tell?.({ stop: 'deed' }); }
   private piece: unknown = null;
   where(w: Where | null) { const p = w && pieceFor(w); if (p === this.piece) return; this.piece = p; if (!p) { if (!this.playing) this.tell?.({ stop: 'theme' }); return; } this.start('theme', { ...p, ends: false }, true, 0); }

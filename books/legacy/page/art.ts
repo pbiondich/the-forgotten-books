@@ -2,6 +2,8 @@
 import type { Art } from './screen.ts';
 import { CLEAR, PALETTE } from './screen.ts';
 import torches from './art/torches.png';
+import moving from './art/moving.png';
+import games from './art/games.png';
 import brick from '../data/pictures/sheets/tiles-town-brick.png';
 import stone from '../data/pictures/sheets/tiles-town-stone.png';
 import castle from '../data/pictures/sheets/tiles-castle.png';
@@ -12,10 +14,11 @@ import pegasus from '../data/pictures/sheets/figures-pegasus.png';
 import creatures from '../data/pictures/sheets/creatures.png';
 import beasts from '../data/pictures/sheets/dungeon-creatures.png';
 import exhibits from '../data/pictures/sheets/exhibits.png';
+import ending from '../data/pictures/sheets/ending.png';
 import cards from '../data/pictures/sheets/cards.png';
 import dice from '../data/pictures/sheets/dice.png';
 
-const FILES = { torches, 'town-brick': brick, 'town-stone': stone, castle, fortress, overworld, figures, pegasus, creatures, beasts, exhibits, cards, dice };
+const FILES = { torches, moving, games, ending, 'town-brick': brick, 'town-stone': stone, castle, fortress, overworld, figures, pegasus, creatures, beasts, exhibits, cards, dice };
 export type Arts = Record<keyof typeof FILES, Art>;
 const NUMBER = new Map<number, number>(PALETTE.map((c, i) => [c, i] as const));
 async function read(src: string): Promise<Art> {

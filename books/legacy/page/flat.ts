@@ -5,12 +5,14 @@
 // Not the original's: the ground slides from square to square by whole dots where it used to jump, and so do guards; a card gives way when it is struck and sinks
 // when it falls. With less motion asked for, none of it does.
 import { shown } from '../src/land.ts';
+import views from './pack/views.json' with { type: 'json' };
 import meanings from '../data/maps/meanings.json' with { type: 'json' };
 import type { Arts } from './art.ts';
 import { displayView, dungeonView, flicker, H, museumView, sight, W, WINDOW, type Lurker } from './corridor.ts';
 import { fightView } from './fight.ts';
 import type { Look, Motion } from './look.ts';
 import { Screen, WHITE, YELLOW, type Art } from './screen.ts';
+import { ARENA, arenaView, BOARD, boardView } from './boards.ts';
 import { tableView } from './table.ts';
 import type { Figure, Seen } from './seen.ts';
 
@@ -27,15 +29,15 @@ const CARD_AT = [[80, 34], [96, 52], [80, 69], [64, 52]], CARD = { w: 26, h: 23 
 const GUISE = { none: WHITE, invisible: 11, uniform: YELLOW };
 
 export class Flat implements Look {
-  private a: Arts; private wide = new Screen(25 * CELL, HIGH * CELL); private narrow = new Screen(W, H); private near = new Screen(W, H); private sea = new Sea();
+  private a: Arts; private wide = new Screen(25 * CELL, HIGH * CELL); private narrow = new Screen(W, H); private near = new Screen(W, H); private board = new Screen(BOARD.w, BOARD.h); private arena = new Screen(ARENA.w, ARENA.h); private sea = new Sea();
   constructor(a: Arts) { this.a = a; }
-  draw(v: Seen, m: Motion) { if (v.table) { tableView(this.wide, this.a, v.table, v.name); return this.wide; } switch (v.place) { case 'overworld': return this.land(v, m); case 'museum': return this.museum(v, m); case 'dungeon': return this.dungeon(v); default: return this.town(v, m); } }
+  draw(v: Seen, m: Motion) { if (v.table?.game === 'flipflop' && v.board) { boardView(this.board, this.a, v.board); return this.board; } if (v.table?.game === 'stadium' && v.arena) { arenaView(this.arena, this.a, v.arena); return this.arena; } if (v.table) { tableView(this.wide, this.a, v.table, v.name); return this.wide; } switch (v.place) { case 'overworld': return this.land(v, m); case 'museum': return this.museum(v, m); case 'dungeon': return this.dungeon(v); default: return this.town(v, m); } }
   under(v: Seen, x: number, y: number) { return v.above ? { x: v.you.x - LEFT + Math.floor(x / CELL), y: v.you.y - ABOVE + Math.floor(y / CELL) } : null; }
 
   // ---- from above ----
   private tiles(s: Screen, sheet: Art, v: Seen, m: Motion, tile: (x: number, y: number) => number) {
-    const sx = Math.round(m.dx * (1 - m.step) * CELL), sy = Math.round(m.dy * (1 - m.step) * CELL), cols = s.w / CELL; // the ground lags behind the hero, who has arrived already
-    for (let j = -1; j <= HIGH; j++) for (let i = -1; i <= cols; i++) { const n = tile(v.you.x - LEFT + i, v.you.y - ABOVE + j); s.put(i * CELL + sx, j * CELL + sy, sheet, undefined, { x: (n & 15) * CELL, y: (n >> 4) * CELL, w: CELL, h: CELL }); }
+    const sx = Math.round(m.dx * (1 - m.step) * CELL), sy = Math.round(m.dy * (1 - m.step) * CELL), cols = s.w / CELL, lively = m.calm ? undefined : FLOORS[v.place]; // the ground lags behind the hero, who has arrived already
+    for (let j = -1; j <= HIGH; j++) for (let i = -1; i <= cols; i++) { const n = tile(v.you.x - LEFT + i, v.you.y - ABOVE + j), o = lively?.[n]; if (o) s.put(i * CELL + sx, j * CELL + sy, this.a.moving, undefined, { x: (Math.floor(m.clock / o.every) & 15) * CELL, y: DOWN + o.row * CELL, w: CELL, h: CELL }); else s.put(i * CELL + sx, j * CELL + sy, sheet, undefined, { x: (n & 15) * CELL, y: (n >> 4) * CELL, w: CELL, h: CELL }); }
     return [sx, sy];
   }
   private figure(s: Screen, sheet: Art, n: number, x: number, y: number, colour: number) { s.put(x, y + FIGURE.down, sheet, colour, { x: (n % 10) * FIGURE.w, y: Math.floor(n / 10) * FIGURE.h, w: FIGURE.w, h: FIGURE.h }); }
@@ -59,8 +61,9 @@ export class Flat implements Look {
   // ---- through the hero's eyes ----
   private museum(v: Seen, m: Motion) {
     const s = this.narrow, at = (x: number, y: number) => v.corridor[x + ((y + 32) & 31) * 24] ?? 128, f = m.calm ? flicker(0) : flicker(Math.floor(m.clock), Math.floor(m.since)); museumView(s, sight(v.you.x, v.you.y, v.you.face, at), v.dim, f, this.a.torches);
-    if (v.plaque !== null) displayView(s, v.plaque, v.dim, f, v.open && exhibit(this.a.exhibits, v.open.display, v.open.second)); return s;
+    if (v.ending) displayView(s, v.plaque ?? 0, false, f, cell(this.a.ending, 'ending', v.ending - 1)); else if (v.plaque !== null) displayView(s, v.plaque, v.dim, f, v.open && this.behind(v.open.display, v.open.second, m)); return s;
   }
+  private behind(d: number, second: boolean, m: Motion): Art { const o = SHOWS[d ? String(d) : second ? '0b' : '']; return !o || m.calm ? exhibit(this.a.exhibits, d, second) : cell(this.a.moving, 'moving', o.frames[Math.floor(m.clock / o.every) % o.frames.length]); }
   private dungeon(v: Seen) {
     const s = this.narrow, at = (x: number, y: number) => { const t = v.corridor[(x & 15) + (y & 15) * 16 + (v.floor - 1) * 256]; return t > 0 && t < 8 ? 0 : t; }; // what is hidden is not drawn
     const see = sight(v.you.x, v.you.y, v.you.face, at); dungeonView(s, see, v.which === 2, lurker(v, see.on), this.a.beasts); return s;
@@ -70,9 +73,13 @@ export class Flat implements Look {
 function lurker(v: Seen, on: number[]): Lurker | null {
   const [dx, dy] = [[0, -1], [1, 0], [0, 1], [-1, 0]][v.you.face]; for (let away = 1; away <= 5; away++) { if (on[away] === 255) return null; const b = v.beasts.find((o) => o && o.x === ((v.you.x + dx * away) & 15) && o.y === ((v.you.y + dy * away) & 15)); if (b) return { kind: b.kind, away }; } return null;
 }
-/** The pictures behind the glass, in the order of the sheet: 0 twice, 1 twice, then one each. */
-const drawers = new Map<number, Art>();
-export function exhibit(sheet: Art, d: number, second: boolean): Art { const n = (d > 1 ? d + 2 : d * 2 + (second ? 1 : 0)), had = drawers.get(n); if (had) return had; const { w, h } = WINDOW, x = (n % 6) * w, y = Math.floor(n / 6) * h, dots = new Uint8Array(w * h); for (let j = 0; j < h; j++) dots.set(sheet.dots.subarray((y + j) * sheet.w + x, (y + j) * sheet.w + x + w), j * w); const a = { w, h, dots }; drawers.set(n, a); return a; }
+/** One picture out of a sheet of them, six to a row or as many as are in it. */
+const cells = new Map<string, Art>();
+function cell(sheet: Art, name: string, n: number): Art { const k = name + n, had = cells.get(k); if (had) return had; const { w, h } = WINDOW, row = Math.floor(sheet.w / w), x = (n % row) * w, y = Math.floor(n / row) * h, dots = new Uint8Array(w * h); for (let j = 0; j < h; j++) dots.set(sheet.dots.subarray((y + j) * sheet.w + x, (y + j) * sheet.w + x + w), j * w); const a = { w, h, dots }; cells.set(k, a); return a; }
+/** What is behind the glass, in the order of the sheet: 0 twice, 1 twice, then one each. */
+const exhibit = (sheet: Art, d: number, second: boolean) => cell(sheet, 'exhibit', d > 1 ? d + 2 : d * 2 + (second ? 1 : 0));
+/** Six of the pictures move (the Compendium's lights, Thornberry's smoke, the fountain...), and so do some tiles of the castle and the fortress: water, gas, floors [13B $75CD; file 123]. */
+const SHOWS = views.moving.shows as Record<string, { every: number; frames: number[] }>, FLOORS = views.moving.floors as Record<string, Record<string, { every: number; row: number }>>, DOWN = views.moving.down;
 
 // ---- the sea ----
 /** How the water moves in each weather: how many of its squares in 256 take a glint at a time, and sixtieths between two times [SYS 11285]. */

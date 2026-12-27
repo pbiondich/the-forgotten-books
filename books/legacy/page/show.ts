@@ -19,12 +19,17 @@ export interface Stage {
   /** Wait until the player has read this far. */ ask(): Promise<void>;
   /** Lines that a press is still to clear. */ full(): boolean;
   /** The creature before you, for the scene of a fight. */ fight(): Fight | null;
+  /** A ball of Flip-Flop falls the way it went. */ ball(way: number[]): Promise<void>;
   /** The numbers beside the picture. */ numbers(): void;
   /** The light at the picture's edge: hurt, healed, or the museum's. */ glow(kind: 'hurt' | 'good' | 'museum'): void;
   /** Take the picture away, or give it back. */ dark(on: boolean, ms?: number): Promise<void>;
   /** A letter of a speech, or a game's cards on the table: for what is drawn elsewhere. */ other(e: Event): void;
 }
 const STEP = 160, TURN = 220, BLOW = 175, ROOF = 400, HANG = 1400, CELL = 95;
+/** A card is laid down [16D:1000]. */
+const CARD = [99, 15, 1, 4] as const;
+/** What the eight knocks before the ending's fourth picture wait for each other, reckoned from the original's loops [131:205]. */
+const KNOCKS = [1120, 1120, 490, 130, 130, 130, 520, 520];
 /** Who robs you stands there at once, in the north, and nothing says so [14E:12000]. No scene of a fight: there is none to be had. */
 const BANDIT = { kind: 4, from: 0 as const };
 /** Long texts, read out rather than told: they are spelled, and each page waits. */
@@ -49,7 +54,7 @@ export class Show {
     return new Promise<void>((ok) => { const go = () => { const q = Math.min(1, (performance.now() - t0) / ms); f(q); if (q < 1) requestAnimationFrame(go); else ok(); }; go(); });
   }
   async play(events: Event[], g: Game) {
-    const mine = this.cut, { seen, motion: m, noise } = this.o, slow = this.o.slower(); let said = 0, fallen = false;
+    const mine = this.cut, { seen, motion: m, noise } = this.o, slow = this.o.slower(); let said = 0, fallen = false, ending = false, knocks = 0;
     const flight = events.some((e) => e.e === 'scene' && e.id === 'pegasus');
     for (let i = 0; i < events.length; i++) {
       const e = events[i]; if (mine !== this.cut) return;
@@ -60,9 +65,9 @@ export class Show {
           if (spell) { await this.o.ask(); said = 0; } else said++; break;
         }
         case 'sound': {
-          if (flight && e.id === 3) break; const now = performance.now(); if (now < this.ends && e.id !== 1 && e.id !== 2) await this.wait(Math.min(this.ends - now, 420)); const long = noise.play(e.id, e.level); this.ends = performance.now() + Math.min(long, 900); break;
+          if (flight && e.id === 3) break; if (ending && (e.id === 11 || e.id === 12)) { noise.music(e.id === 11 ? 'title' : 'ending'); break; } const now = performance.now(); if (now < this.ends && e.id !== 1 && e.id !== 2) await this.wait(Math.min(this.ends - now, 420)); const long = noise.play(e.id, e.level); this.ends = performance.now() + Math.min(long, 900); break;
         }
-        case 'tone': this.ends = performance.now() + noise.tone(e.tone); break;
+        case 'tone': if (seen.ending) { if (!knocks++) noise.music(null); noise.tone(e.tone); await this.wait(KNOCKS[knocks - 1] ?? 300); break; } this.ends = performance.now() + noise.tone(e.tone); break;
         case 'change': seen.apply(e, g); this.o.numbers(); if (e.what === 'hp') this.o.glow(e.by < 0 ? 'hurt' : 'good'); break;
         case 'moved': {
           const from = { ...seen.you }, far = Math.abs(e.x - from.x) + Math.abs(e.y - from.y); seen.apply(e, g);
@@ -82,8 +87,12 @@ export class Show {
         case 'left': seen.apply(e, g); await this.o.dark(true); break;
         case 'entered': seen.apply(e, g); this.o.numbers(); noise.hush(); if (flight || fallen) break; if (!events.slice(i).some((x) => x.e === 'fell' || x.e === 'left')) await this.o.dark(false); break;
         case 'floor': await this.o.dark(true); seen.apply(e, g); await this.wait(180); await this.o.dark(false); break;
-        case 'scene': if (e.id === 'ambush') { seen.card = { ...BANDIT }; m.fall = 1; await this.wait(700 * slow); } if (e.id === 'pegasus') await this.fly(events, g); this.o.other(e); break;
+        case 'scene': if (e.id === 'ending') ending = true; seen.apply(e, g); if (e.id === 'ambush') { seen.card = { ...BANDIT }; m.fall = 1; await this.wait(700 * slow); } if (e.id === 'pegasus') await this.fly(events, g); this.o.other(e); break;
         case 'packs': break;
+        case 'ball': await this.o.ball(e.way); break;
+        case 'card': seen.apply(e, g); noise.tone(CARD); await this.wait(330 * slow); break; // one at a time, each with its knock [16D:1000]
+        case 'dice': seen.apply(e, g); await this.wait((e.dealer ? 700 : 350) * slow); break;
+        case 'bid': seen.apply(e, g); await this.wait(350 * slow); break;
         default: seen.apply(e, g); this.o.other(e); break;
       }
     }

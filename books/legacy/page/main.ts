@@ -56,6 +56,6 @@ function load(k: Key) { const v = take(k); if (!v) return; const was = page.play
 
 // ---- begin ----
 async function start() {
-  dress(); try { page = new Page(await loadArts(), { menu, noise: sound }); } catch (e) { console.error(e); sheet.replaceChildren(h('p', {}, W.broken)); return; } Object.assign(window, { page, menu, sleeve, sound, text: () => saveGame(page.game), take: async (t: string) => { await new Promise<void>((ok) => sleeve.leave(ok)); cover.hidden = true; at = 'game'; return page.begin(loadGame(t)!, null); } }); open(); // the last for whoever tests the page
+  dress(); try { page = new Page(await loadArts(), { menu, noise: sound, home: () => { page.leave(); open(); } }); } catch (e) { console.error(e); sheet.replaceChildren(h('p', {}, W.broken)); return; } Object.assign(window, { page, menu, sleeve, sound, text: () => saveGame(page.game), take: async (t: string) => { await new Promise<void>((ok) => sleeve.leave(ok)); cover.hidden = true; at = 'game'; return page.begin(loadGame(t)!, null); } }); open(); // the last for whoever tests the page
 }
 void start();

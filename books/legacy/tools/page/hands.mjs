@@ -19,7 +19,9 @@ export async function hands(out, { w = 1280, h = 800, dpr = 1, mobile = false, c
     /** Where the game is just now. */ state: () => c.js(`(() => { const p = window.page, g = p.game, s = g?.s; if (!s) return null; const q = g.question; return { playing: p.playing, busy: p.busy, waiting: !!p.waiting, typing: !!p.typing, q: q && { ask: q.ask, id: q.id, text: q.text, choices: q.choices, most: q.most }, place: s.place, hp: s.hero.hp, gold: s.hero.gold, food: s.hero.food, x: s[s.place === 'overworld' ? 'road' : s.place]?.x, y: s[s.place === 'overworld' ? 'road' : s.place]?.y, facing: s[s.place]?.facing, meeting: s.road.meeting && s.road.meeting.stage, town: s.town && s.town.id, turns: s.turns, over: s.over }; })()`),
     /** Until the turn has been shown, pressing on whenever the page waits to be read. */ async settle(most = 60000) { const t0 = Date.now(); for (;;) { const q = await me.state(); if (q && q.playing && !q.busy) return q; if (q?.waiting || q?.typing) await me.key('Enter'); await rest(40); if (Date.now() - t0 > most) throw new Error('never settled: ' + JSON.stringify(q)); } },
     async close() { const h = [...new Set(c.heard)]; if (h.length) console.log(h.join('\n').slice(0, 3000)); await c.close(); s.close(); },
-  }; return me;
+  };
+  process.once('uncaughtException', async (e) => { console.error(e); await c.close(); process.exit(1); }); // this browser goes with a script that fails; other people's stay
+  return me;
 }
 /** Past the title and the opening's words to the first step. */
 export async function begin(me, name = 'Paul') { await me.press('New game'); await rest(700); await me.c.js(`document.querySelector('#heroname').value = ''`); await me.type(name); await me.press('Begin'); for (let i = 0; i < 400; i++) { if (await me.js('page.playing')) break; await me.key('Enter'); await rest(120); } return me.settle(); }

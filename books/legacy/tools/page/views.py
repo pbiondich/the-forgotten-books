@@ -1,5 +1,5 @@
 """What the page needs to draw the museum and the dungeons as the original did, taken out of the original's own files.
-Writes page/pack/views.json, page/art/torches.png and page/art/moving.png. Run:  python3 tools/page/views.py
+Writes page/pack/views.json, page/art/torches.png, page/art/moving.png and page/art/games.png. Run:  python3 tools/page/views.py
 
 The original puts a view together from pieces: runs of characters laid over one another from near to far (file 119 for the dungeons,
 13B for the museum). page/corridor.ts does the same with these pieces, and test/page-views.test.ts holds it against the original's
@@ -179,10 +179,11 @@ def moving():
                 cells.append(picture)
             order.append(cells.index(picture))
         shows[number] = {"every": m[0x0AD7], "frames": order}
-    sheet = d.blank(120 * 6, 64 * -(-len(cells) // 6))
+    down = 64 * -(-len(cells) // 6)
+    sheet = d.blank(120 * 6, down + 8 * 22)
     for i, c in enumerate(cells):
         d.paste(sheet, c, i % 6 * 120, i // 6 * 64)
-    d.write_png(PAGE / "art/moving.png", sheet)
+    row = 0
     for name, file_id, entry, tiles in (("castle", "12C", 0xBA00, [8, 10, 11, 12, 116, 117, 118, 119, 120, 23, 24, 25]), ("fortress", "12D", 0xBA03, [26, 116, 117, 118, 119, 120, 23, 24, 25])):
         machine, out = d.Machine(file_id, ("123", 0xBA00)), {}
         for n in tiles:
@@ -194,11 +195,86 @@ def moving():
                     out[n]["shapes"].append(shape)
                     out[n]["changes"].append(tick)
             machine.call(entry)
-        floors[name] = {n: {"every": round(599 / max(1, len(o["shapes"]) - 1), 2), "shapes": b64(b"".join(o["shapes"][1:17]))} for n, o in out.items() if len(o["shapes"]) > 1}
-    return {"shows": shows, "floors": floors}
+        tiles, floors[name] = pics.SETS[name], {}
+        for n, o in out.items():
+            for i, shape in enumerate(o["shapes"][1:17]):
+                d.paste(sheet, d.glyph(shape, tiles.colours[n], 0, tiles.first, tiles.second), 8 * i, down + 8 * row)
+            floors[name][n] = {"every": round(599 / (len(o["shapes"]) - 1), 2), "row": row}
+            row += 1
+    d.write_png(PAGE / "art/moving.png", sheet)
+    return {"down": down, "shows": shows, "floors": floors}
+
+
+def games():
+    """The two games played by hand: Flip-Flop's board with its bumpers, ball and windows (files 170 and 171), and the stadium with what moves in it (173 and 176). One sheet; where each lies is GAMES in page/boards.ts."""
+    machine = d.Machine()
+    m = machine.m
+    machine.load("170", 0x6000)
+    machine.load("171")
+    machine.copy(0x6000, 0x62E8, 0x0A00)
+    machine.copy(0x62E8, 0x6344, 0x1000)
+    m[0xD021:0xD024] = bytes([0, 1, 11])
+    for i in range(1000):
+        m[0x0400 + i], m[0xD800 + i] = 32, 1
+    machine.call(0x5000)
+    shot = lambda: machine.screen(show=("characters",))
+    sheet = d.blank(320, 512)
+    d.paste(sheet, d.crop(shot(), 0, 0, 320, 160), 0, 0)
+    at = m[0x5112] | m[0x5113] << 8
+    x, y = (at - 0x0400) % 40 * 8, (at - 0x0400) // 40 * 8
+    m[0x0314:0x0316] = bytes([0x31, 0xEA])  # the interrupt goes on to the system's own
+    machine.call(0x5003, 0)
+    faces = {}
+    while len(faces) < 4:  # right and left at rest, then as they have just turned: white for one sixtieth
+        machine.call(0x5152)
+        turned = m[at + 0xD400] & 15 == 9
+        faces.setdefault((1 if m[at] & 1 else 0) + (2 if turned else 0), d.crop(shot(), x, y, 16, 8))
+    for n, f in faces.items():
+        d.paste(sheet, f, n * 16, 360)
+    machine.call(0x5012)
+    d.paste(sheet, d.sprite(m[0x3400:0x343F], 7), 64, 360)
+    for n in range(6):  # the number of the bucket, 230
+        c = 60 + (n + 1) * 4
+        machine.print([159, 18, c, c + 1, 17, 157, 157, c + 2, c + 3, 5, 146], at=(3, 12))
+        d.paste(sheet, d.crop(shot(), 24, 96, 16, 16), 96 + 16 * n, 360)
+    machine.print([28, 18, 88, 89, 90, 91, 92, 5, 146], at=(2, 17))  # its colour, 221
+    d.paste(sheet, d.crop(shot(), 16, 136, 40, 8), 200, 360)
+
+    # the stadium: make_pictures.py says how it is started
+    class Ready(Exception):
+        pass
+
+    def ready(cpu):
+        raise Ready
+
+    for mode in (0, 1):
+        machine = d.Machine("173", "176")
+        m = machine.m
+        machine.copy(0x6500, 0x6830, 0x0D60)
+        machine.call(0x7050)
+        machine.cpu.hooks |= {0x79A5: machine.cpu.hooks[0xC0AF], 0x71BD: ready}
+        machine.arguments = [20, 4, 2, 0, mode]
+        try:
+            machine.cpu.call(0x7053, 20_000_000)
+        except Ready:
+            pass
+        machine.cpu.sp = 0xF0
+        for face in range(4):
+            m[0x7E37] = face
+            machine.call(0x7831)
+            d.paste(sheet, d.crop(shot(), 152, 88, 16, 24), (mode * 4 + face) * 16, 384)
+        for k in (0x5CB, 0x5CC, 0x5F3, 0x5F4, 0x61B, 0x61C):
+            m[k] = 32
+        for k in (19, 20, 21, 30):  # the two counts
+            m[0x0428 + k] = 32
+        d.paste(sheet, shot(), 0, 160)
+    for n in range(22):  # always white, orange and yellow: the byte behind each shape, which says blue for half of them, is never read
+        d.paste(sheet, d.sprite(m[0x6500 + 64 * n:0x653F + 64 * n], 1, (8, 7)), n % 13 * 24, 416 + n // 13 * 24)
+    d.write_png(PAGE / "art/games.png", sheet)
 
 
 if __name__ == "__main__":
+    games()
     (PAGE / "pack").mkdir(exist_ok=True)
     pack = {"what": "Pieces of the original's corridors, for page/corridor.ts. Written by tools/page/views.py; never edit it.", "dungeon": dungeon(), "museum": museum(), "moving": moving(), "letters": b64(original("108")[:512])}
     (PAGE / "pack/views.json").write_text(json.dumps(pack, separators=(",", ":")) + "\n")

@@ -22,7 +22,7 @@ export const W = {
   /** The three of the original's commands that take no turn here. Their first letters are their keys, like the others’. */
   gamespeed: 'Gamespeed', inventory: 'Inventory', end: 'End', endNote: 'save',
   nothing: 'Nothing', bareHands: 'bare hands', noArmour: 'none', none: 'Nothing',
-  yes: 'Yes', no: 'No', north: 'North', east: 'East', south: 'South', west: 'West', ahead: 'Ahead', right: 'Turn right', behind: 'Step back', left: 'Turn left', done: 'Done', all: (n: number) => `All ${n}`, howMany: 'How many', less: 'Fewer', more: 'More',
+  yes: 'Yes', no: 'No', north: 'North', east: 'East', south: 'South', west: 'West', ahead: 'Ahead', right: 'Turn right', behind: 'Step back', left: 'Turn left', done: 'Done', all: (n: number) => `All ${n}`, most: (n: number) => `The most, ${n}`, howMany: 'How many', less: 'Fewer', more: 'More',
   items: 'Items', prices: 'Prices', goldIs: 'Gold', free: '',
 
   // ---- places ----
@@ -35,6 +35,7 @@ export const W = {
   mapName: 'Map', trades: { food: 'Food', weapons: 'Weapons', armor: 'Armour', travel: 'Travel', magic: 'Magic', healer: 'Healer', bank: 'Bank', lender: 'Lender', buyback: 'Buys used arms', fortune: 'Fortunes', school: 'School', blackjack: 'Blackjack', flipflop: 'Flip-Flop', mint: 'Mint', jailer: 'Jail' },
   map: { unseen: 'You have seen nothing of it yet.', none: 'There is no map of this place.', noCompass: 'Without a compass you could not say which way is which.', houses: 'Houses are named once somebody in them has served you.', things: ['Gas vent', 'Hole in the floor', 'Slime', 'Trip wire', 'Hole in the ceiling', 'Chest', 'Box'], up: 'One level up', down: 'One level down' },
   // ---- the menu ----
+  over: { title: 'The end', text: 'Your name stays in the museum. The game is kept as it stands.' },
   resume: 'Back to the game', saveOrLoad: 'Save or load', saveNote: 'Saves after every turn', settingsNote: 'Speed, sound and text size', helpNote: 'Keyboard, touch and controller', aboutNote: 'Where this book comes from', toTitle: 'Return to the title', toTitleNote: 'Your game is saved', day: (n: number) => `Day ${n}`, shut: 'Back to the game',
   saves: { lead: 'Your game is saved after every turn. Keep a copy here before you try something rash.', choose: 'Choose a saved game to go on with.', auto: 'After every turn', latest: 'Your latest game', slot: (n: number) => `Save ${n}`, before: 'Previous game', empty: 'Empty', none: 'No game yet.', here: 'Save here', load: 'Load', drop: 'Delete', yesLoad: 'Yes, load it', yesSave: 'Yes, replace it', yesDrop: 'Yes, delete it', no: 'No', saved: (n: string) => `Saved in ${n}.`, dropped: (n: string) => `${n} has been cleared.`, failed: 'Your browser would not keep the game. Private browsing or a full disk can cause that. It goes on for as long as this page is open.', where: 'Your saves are kept in this browser, on this device.', memory: 'This browser keeps nothing for this page. Your saves last for as long as it is open.', card: (name: string, level: number, day: number) => `${name}, level ${level}, day ${day}` },
   settingsPage: {
@@ -55,7 +56,7 @@ export const W = {
   // ---- satchel and journal ----
   bag: { weapons: 'Weapons', armour: 'Armour', things: 'Things', coins: 'Coins', spells: 'Spells', you: 'You', inHand: 'in use', worn: 'worn', held: 'in hand', wield: 'Use', wear: 'Wear', hold: 'Hold', empty: 'Nothing', scroll: 'Leather scroll', bank: 'In the bank', strength: 'Strength', agility: 'Agility', endurance: 'Endurance', charm: 'Charm', intelligence: 'Intelligence', mailFor: (t: string) => `Mail for ${t}`, turn: 'Changing what you use takes a turn.', not: 'You can change it once this is settled.' },
   diary: { places: 'Houses you know', lead: 'What has been said to you, the latest first.', empty: 'Nothing yet.' },
-  // ---- a stand-in ----
-  contest: { title: 'This game is not drawn yet', text: 'The rules are here, but the board you play it on is still to come. You lose this one.', go: 'Get up' },
+  // ---- the games played by hand ----
+  contest: { go: 'Begin', pays: (n: number) => (n === 1 ? 'pays your bet' : n === 2 ? 'pays double' : 'pays five times'), block: 'Face each firebolt as it reaches you.', shoot: 'Turn to a firebolt and shoot it before it arrives.', blockKeys: 'The arrow keys turn you.', shootKeys: 'The arrow keys turn you and space shoots.', touch: 'Press the side it comes from.' },
   fault: 'Something went wrong, and your last move was taken back.',
 } as const;

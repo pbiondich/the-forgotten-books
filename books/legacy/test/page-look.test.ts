@@ -1,9 +1,7 @@
 // The original look from above, held to the pack's own pictures of the towns and lands and to what the original's code draws.
 import assert from 'node:assert/strict'; import { readFileSync } from 'node:fs'; import test from 'node:test';
-import { Flat } from '../page/flat.ts'; import { STILL } from '../page/look.ts'; import { PALETTE } from '../page/screen.ts'; import { Seen } from '../page/seen.ts'; import type { Arts } from '../page/art.ts';
+import { Flat } from '../page/flat.ts'; import { STILL } from '../page/look.ts'; import { PALETTE } from '../page/screen.ts'; import { Seen } from '../page/seen.ts'; import { arts, at } from './page/arts.ts';
 import { Game } from '../src/game.ts'; import { TOWNS } from '../src/pack/town.ts'; import { swapRoof } from '../src/town/ground.ts'; import { readArt } from './page/png.ts'; import { town } from '../src/town.ts';
-const at = (p: string) => new URL(`../data/pictures/${p}`, import.meta.url), sheet = (n: string) => readArt(at(`sheets/${n}.png`));
-export const arts: Arts = { torches: readArt(new URL('../page/art/torches.png', import.meta.url)), 'town-brick': sheet('tiles-town-brick'), 'town-stone': sheet('tiles-town-stone'), castle: sheet('tiles-castle'), fortress: sheet('tiles-fortress'), overworld: sheet('tiles-overworld'), figures: sheet('figures'), pegasus: sheet('figures-pegasus'), creatures: sheet('creatures'), beasts: sheet('dungeon-creatures'), exhibits: sheet('exhibits'), cards: sheet('cards'), dice: sheet('dice') };
 const flat = new Flat(arts), NAMES = ['isle-city', 'cobbleton', 'alanville', 'grand-ledge', 'big-rapids', 'thornberry', 'mazelton', 'thompson-crossing', 'merchant-square', 'laingsburg', 'holy-point', 'eagle-hollow'];
 
 test('the palette is the pack’s', () => { const p = JSON.parse(readFileSync(at('index.json'), 'utf8')).palette as { rgb: string }[]; assert.deepEqual(p.map((c) => parseInt(c.rgb.slice(1), 16)), [...PALETTE]); });

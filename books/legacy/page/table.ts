@@ -1,13 +1,13 @@
 // The gaming table in the original look: the cards of Blackjack and the stones of Stones of Wisdom, from the original's own pictures. It draws what the state says lies there
-// (`table`, which comes with src/contests/), so it lights up by itself when those rules are in. The cards have no suits and no faces, and the dealer's hidden one is a card without
-// a number. Flip-Flop's board and the stadium are played by hand and wait for page/contest.ts.
+// (`table`, in src/state.ts). The cards have no suits and no faces, and the dealer's hidden one is a card without
+// a number. Flip-Flop's board and the stadium are played by hand: page/contest.ts runs them and page/boards.ts draws them.
+import type { State, Table } from '../src/state.ts';
 import type { Arts } from './art.ts';
 import { letters } from './corridor.ts';
 import { WHITE, type Screen } from './screen.ts';
 
-/** As src/state.ts will have it. */
-export type Table = { game: 'blackjack'; bet: number; hero: number[]; dealer: (number | null)[] } | { game: 'stones'; hero: number[]; dealer: (number | null)[]; bid: { by: 'hero' | 'dealer'; count: number; value: number } | null } | { game: 'flipflop' | 'stadium' };
-export const tableOf = (s: object): Table | null => { const t = (s as { table?: Table | null }).table ?? null; return t && (t.game === 'blackjack' || t.game === 'stones') ? structuredClone(t) : null; };
+export type { Table };
+export const tableOf = (s: State): Table | null => (s.table ? structuredClone(s.table) : null);
 const CLOTH = 5, CARD = 32, STONE = { w: 40, h: 32 }, HIDDEN = 10;
 const total = (cards: number[]) => { const sum = cards.reduce((a, b) => a + b, 0); return cards.includes(1) && sum < 12 ? sum + 10 : sum; };
 const middle = (s: Screen, y: number, t: string, c: number) => letters(s, Math.max(0, ((s.w - t.length * 8) >> 4) * 8), y, t, c);

@@ -98,6 +98,16 @@ test('the stadium, beat by beat, beside the machine code', () => {
   }
   if (process.env.SHOW) console.log('the stadium:', beats, 'beats', n); assert.ok(n.shot > 100 && n.hit > 50 && n.blocked > 50, JSON.stringify(n));
 });
+test('the stadium: arrow upon arrow, where it matters which strikes first and at which line of the screen', () => {
+  // Found by looking for games in which a port with one of the two broken goes another way: with the older arrow looked at last (the first three), with the figures a line too high (the rest).
+  for (const [k, beats] of [[11751, 460], [16749, 960], [22011, 410], [3, 820], [4, 620], [5, 40], [6, 170]]) {
+    const at = { dice: k * 7 }, m = new StadiumMachine(new StateDice(at)), t: ArenaTerms = { attackers: 40, limit: 200, speed: 4 + (k % 4), hits: 0, weapon: 1, last: 0 }, a = new Arena(at.dice, t); m.start(40, 200, t.speed, 0, 1); let to: Dir = 1, d = k;
+    for (let i = 0; i < beats && !a.over; i++) { if (i % (5 + (k % 17)) === 0) { d = (Math.imul(d, 1103515245) + 12345) >>> 0; const near = a.bolts.filter((b) => b && !b.burst); if (near.length) to = near[(d >>> 9) % near.length]!.from; } m.beat(to, true); a.step(to, true); assert.deepEqual(a.arrows.map((b) => b && [b.to, b.beats]), m.arrows().map((b) => b && [b.to, b.beats]), `game ${k}, beat ${i}`); assert.equal(a.hits, m.hits); }
+  }
+});
+test('every throw of the contests goes through one place', () => {
+  for (const f of ['blackjack', 'flipflop', 'stones', 'stadium']) { const text = readFileSync(new URL(`../src/contests/${f}.ts`, import.meta.url), 'utf8'); assert.doesNotMatch(text, /g\.dice|StateDice|newSeed/, f); assert.match(text, /from '\.\/chance\.ts'/, f); }
+});
 test('the stadium: standing still is five hits, and facing the next one in time is none', () => {
   for (const speed of [1, 4, 7]) { const t: ArenaTerms = { attackers: 25, limit: 4, speed, hits: 0, weapon: 0, last: 0 }, idle = new Arena(3, t), sharp = new Arena(3, t); while (!idle.over) idle.step(null, false); assert.equal(idle.hits, 6); while (!sharp.over) { const b = sharp.bolts.reduce((b, v) => (v && !v.burst && (!b || v.steps > b.steps) ? v : b), null); sharp.step(b?.from ?? null, false); } assert.equal(sharp.hits, 0); assert.ok(sharp.beats > 60 && sharp.beats < 100); }
 });

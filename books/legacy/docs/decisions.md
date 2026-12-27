@@ -1,5 +1,7 @@
 # Paul's decisions for The Book of the Ancients
 
+Last gone through with him on 26 December 2026, late evening.
+
 What Paul has decided, in one place. A decision here outranks the original and every builder's call. Do not extend one to another case by analogy: ask. The orchestrator keeps this file; a builder who needs a decision writes the question in `docs/OPEN.md` and reports it.
 
 ## Which release to follow (26 December 2026)
@@ -29,20 +31,37 @@ Paul went through the list of slips a player could notice. The rule is: **keep t
 | Mended | The fortune teller's counter turns back after 36, so the last fortune in the store (“You may find the evil fortress. Don't get trapped.”) is never told | All 37 are told in turn | 154:8570 |
 | Left out | After a spell in a town, asking for magic outdoors with no spells left could throw away the gold armband, and the museum's door then never opens again | Cannot happen | `docs/OPEN.md`, call 6 |
 | Closed | Bandits take the Compendium from anyone of level 3 to 6. A hero who skipped the Caretaker's call for level 7 can be robbed again after the fortress has fallen, and then cannot finish | Nobody is robbed of it once it has been won back from the fortress; the first ambush, which the story needs, is as it was. The condition: nobody is robbed once `story.guardians > 3`, which only leaving the fortress alive with the Compendium sets [122:1850] | 14E:1304 |
+| Closed | Bringing the crown out of the Pirate's Lair without the sapphire coin and then trading crown and Sceptor for the Magic Ice: the crown's chest never holds the crown again and the game cannot be won | The crown stays to be had until crown and coin have come out together | 118:4592; `docs/OPEN.md` 18 |
+| Closed | A hero jailed after a killing that has not been found out yet is locked in for ever: the jailer never answers and no guard can reach him | Jail forgets such a killing | `docs/OPEN.md` 24 |
+| Mended | The bank adds interest before anything else but notes the day only when it tells the balance, so whoever then asks for nothing is paid the same interest again, as often as he likes | Interest is paid once for the days that have passed. The cap of 5,000 stays | 154:5008, 5030, 5070 |
+| Mended | Asking for a raft in Alanville with more than three bought takes the oldest away even if you then decline | The oldest raft goes only when a new one is really bought | 154 |
 | To decide when the castle is built | The gas trap writes its door cells into the great hall, not the gas room | Kept until it can be seen in play | 122:1730 |
 
-Kept on purpose, by Paul's word: mountains by the sea cost 2; the creature lists of grassland and mixed ground as the original has them; getting off a raft onto any neighbouring square; a weapon lost in a faint still counting; fighting on with less than one hit point; the strider at the castle's door; a stranger's weapon praised a step too high; the storm starting afresh when you choose arms at sea; the sixth raft; guards and people on a map who never appear.
+Kept on purpose, by Paul's word (27 December additions: a coin paid for a journey is lost if you then say no; taking Thornberry's journey before the knife loses the knife for good): mountains by the sea cost 2; the creature lists of grassland and mixed ground as the original has them; getting off a raft onto any neighbouring square; a weapon lost in a faint still counting; fighting on with less than one hit point; the strider at the castle's door; a stranger's weapon praised a step too high; the storm starting afresh when you choose arms at sea; the sixth raft; guards and people on a map who never appear.
 
 Misprints in the words (“Sceptor”, “Millenia”, “Whenver”, “Fowards”) wait for Paul's complete modern copy edit. Until then the original's spelling stays.
 
 ## How it plays (26 December 2026)
+
+- **The game saves as you play**, after every turn, and has six slots for saves made on purpose, as Landor. The original saved only by a command, in the open country and the dungeons.
+- **Starving in a dungeon** stays a double death in the rules, as in the original; the page shows one.
+- **Chance.** In the gaming houses, truly random numbers with the original's ranges. **Everywhere else, the Commodore's own number generators are reproduced** (BASIC's RND and the machine code's small generator), seeded afresh for each new game. This replaces the builder's call 5 (one even source for everything).
+- **Fights have a scene of their own**, a departure from the original, where a creature is a card laid beside you on the map. Paul's shape for it: the first battle is staged in full, as Landor stages a fight; later ones are shorter, the creature painted large on the ground you stand on. The original's lead-in stays: first only words, a sound and a direction. The rules of a fight do not change. (The exact rule for which fights get the full staging is being settled with him.)
+- **Dungeons have a map once you have the compass**: blank until it is found, then it fills in as you walk. The original has none.
+- **No shop signs** in towns, as in the original; the map and the journal remember the houses you have visited.
+- **Music plays widely**: in the open lands, the towns, the museum and dungeons, the castle, the fortress and fights, as well as at the title and the ending. The original has one theme, at the title and ending only; the rest are **new pieces in its manner**.
 
 - **Rafts stay when you enter the museum**, as on the disk; the cartridge threw away those bought since the last save (`docs/OPEN.md`, call 1). Confirmed by Paul.
 - **Time passes by itself.** As in the original, a player who waits too long loses the turn. The rules offer `pass()`; the page calls it, pacing it by the original's game speed. With reduced motion or the game paused it does not.
 
 ## The look (26 December 2026)
 
-- **The hero is a man**: a young country man in a white tunic, hair tied back, the gold armband on his wrist.
+- **The hero is a man**: a young country man in a white tunic, hair tied back, the gold armband on his wrist. His standing figure is approved: `sources/art/returns/01-1-standing.png` (side, front, back), with a flat mouth, not a smile. Every other picture of him, and the other figures of the book, are made as edits of that picture.
+- **The hero's look changes with his armour**, one look for each of the five (Studded Hide, Ring Mail, Double Mail, Plated Mail, Mythan Plate): “that's a way of showing progress”. The original has one white figure throughout, so this is the family's manner, from Landor. White stays his colour: the armour shows at shoulders, arms, legs and head, with the white tunic or a white surcoat kept over it. The two changes the original itself makes stay: yellow in the guards' disguise, grey with the magic seeds. Each look is an edit of the approved hero.
+- **Studded Hide**, which he wears from the start, is the approved man with a few hide pieces added; the plain tunic is what he wears with no armour at all.
+- **The Caretaker** is not quite human, and the game never says what he is.
+- **The disk** carries no makers' names for now, like the back of the sleeve; the mark on its paper sleeve is all white.
+- **Figures are made by Paul's sprite pipeline** (`sprites/sprite_pipeline_handover.md`): every three-view figure is an edit of the master sheet, described in a manifest, and brought onto the master's exact grid by a tool.
 - **The Compendium is a roll of hide that opens into bound leaves.** One object everywhere it is shown (the exhibit, the castle, the ending), so that the game's word “scroll” and its pictures of an open book are both true.
 - The box is a record-style sleeve with Paul's painting on the front; its drawing is never altered.
 

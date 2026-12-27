@@ -12,6 +12,7 @@ import { int } from '../rules.ts';
 import type { Table } from '../state.ts';
 import type { Turn } from '../turn.ts';
 import type { WordId } from '../words.ts';
+import { fair } from './chance.ts';
 
 const DEALER = 1, HERO = 2, BID = 5, CHALLENGE = 6;
 /** Where each list begins [S1 to S7]: the odds; the dice, his and yours by turns; how many each has left; who first bid on a value this round (1 he, 2 you); how
@@ -28,7 +29,6 @@ class Sitting {
   bidder = 0; doubter = 0; // what is told by V3: 1 after a bid of his, so that you are the doubter; 2 when he doubts you
   second = false; // he had a bid ready and thought better of it [VC]
   bluffed = false; opening = 0; // [S9, SC]
-  best = 2; // the last bid he found likeliest [SA]. 2 is what the museum leaves in it
   constructor(g: Game) { this.g = g; }
   get his() { return this.m[LEFT + DEALER]; } get yours() { return this.m[LEFT + HERO]; }
   dice(who: number) { return Array.from({ length: this.m[LEFT + who] }, (_, i) => this.m[DICE + i * 2 + who]); }
@@ -38,7 +38,7 @@ class Sitting {
   matchBegins() { this.m[LEFT + DEALER] = this.m[LEFT + HERO] = 5; this.roundBegins(); }
   roundBegins() { this.count = 1; this.value = 0; for (let i = 1; i < 7; i++) this.m[YOURS + i] = 0; this.yourCount = this.yourValue = this.lastCount = this.lastValue = 0; }
   /** Ten dice, also those that are lost and lie under nobody's hand. 1110-1120 */
-  throwDice() { for (const who of [DEALER, HERO]) for (let i = 0; i < 5; i++) this.m[DICE + i * 2 + who] = int(this.g.dice.rnd() * 6 + 1); this.free = 1; this.bluffed = false; this.opening = this.bids = 0; this.lastCount = this.lastValue = 0; for (let i = 1; i < 7; i++) this.m[FIRST + i] = 0; }
+  throwDice() { for (const who of [DEALER, HERO]) for (let i = 0; i < 5; i++) this.m[DICE + i * 2 + who] = int(fair(this.g).rnd() * 6 + 1); this.free = 1; this.bluffed = false; this.opening = this.bids = 0; this.lastCount = this.lastValue = 0; for (let i = 1; i < 7; i++) this.m[FIRST + i] = 0; }
 
   // ---- the dealer ----
   /** The chance in 100 that `more` dice of a value are among `among` that he cannot see. 8610-8630 */
@@ -47,7 +47,7 @@ class Sitting {
   credits(value: number) { return +(this.m[FIRST + value] === HERO && (value !== 6 || (this.bids <= 2 && this.yours >= 3))); }
   /** Makes his bid, and says whether it is one; false is a challenge. 7501-7916 */
   dealerBids(): boolean {
-    const { m, g } = this, d = g.dice; this.lastCount = this.count; this.lastValue = this.value; this.bids++; this.second = false; const q = this.his, n = this.yours, nerve = () => g.s.dealings.stonesNerve;
+    const { m, g } = this, d = fair(g); this.lastCount = this.count; this.lastValue = this.value; this.bids++; this.second = false; const q = this.his, n = this.yours, nerve = () => g.s.dealings.stonesNerve;
     if (this.bids === 1 && q === 1) { this.count = 1; this.value = int(d.rnd() * 6 + 1); return this.settled(); } // 8310
     for (;;) { // 7710
       for (let i = 1; i < 7; i++) m[HIS + i] = 0; let die = 0; for (const v of this.dice(DEALER)) { die = v; m[HIS + v]++; }
@@ -69,11 +69,12 @@ class Sitting {
     }
   }
   private doubts() { this.doubter = DEALER; return false; }
-  /** Of the six bids just above the one that stands, the one that seems likeliest. If none is possible, the one he found the last time. 7610-7680 */
+  /** Of the six bids just above the one that stands, the one that seems likeliest. 7610-7680. There always is one: he has just let your bid pass, and one more of the same value
+   *  asks no more of your covered dice than that did, because each bid of yours on a value counts as one die of it. So what the original would do without one, with a number left over from elsewhere, never comes up. */
   private likeliest() {
-    const { m } = this, from = this.count * 6 + this.value; let most = 0;
-    for (let j = from; j < from + 6; j++) { const count = int(j / 6), value = j - count * 6 + 1; this.free = this.credits(value); const among = this.yours - this.free; let p = this.odds(count - m[HIS + value] - m[YOURS + value] - this.free, among); if (m[YOURS + among] !== 0) p *= 0.9; /* by the number of dice and not by the value: the same variable was used for both */ if (p > most) { most = p; this.best = j; } }
-    this.count = int(this.best / 6); this.value = int(this.best - this.count * 6 + 1);
+    const { m } = this, from = this.count * 6 + this.value; let most = 0, best = from;
+    for (let j = from; j < from + 6; j++) { const count = int(j / 6), value = j - count * 6 + 1; this.free = this.credits(value); const among = this.yours - this.free; let p = this.odds(count - m[HIS + value] - m[YOURS + value] - this.free, among); if (m[YOURS + among] !== 0) p *= 0.9; /* by the number of dice and not by the value: the same variable was used for both */ if (p > most) { most = p; best = j; } }
+    this.count = int(best / 6); this.value = best - this.count * 6 + 1;
   }
   /** Whole numbers, and higher than the bid before. 7910-7916 */
   private settled(): boolean {

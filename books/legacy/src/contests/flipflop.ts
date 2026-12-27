@@ -7,11 +7,11 @@
 //
 // The board is a small machine of its own, `Board`, that runs in ticks of a sixtieth of a second and knows no clock. The page runs one to show it; the rules
 // run their own from the same start for as many ticks as the page says have gone by, and so decide for themselves where the ball falls.
-import { StateDice, newSeed } from '../dice.ts';
 import type { Game } from '../game.ts';
 import { HOUSE, PAYS } from '../pack/contests.ts';
 import { int } from '../rules.ts';
 import type { Question, Turn } from '../turn.ts';
+import { machine, seedOf } from './chance.ts';
 
 export const BUMPERS = 32;
 /** The first bumper of each row of the board: rows of 1, 2, 3, 4, 5, 6, 5 and 6. The seventh stands between two walls. */
@@ -23,14 +23,14 @@ const BUCKETS = [6, 5, 4, 3, 2, 1, 1, 2, 3, 4, 5, 6];
 
 /** The board. A bumper is true when it sends the ball to the right (purple) and false to the left (green). */
 export class Board {
-  bumpers: boolean[]; interval: number; since: number; private s: { dice: number }; private d: StateDice;
+  bumpers: boolean[]; interval: number; since: number; private d;
   /** `interval` + 1 ticks go by between two turns; 0 is a board at rest. `standing` has a bit for each bumper: all to the right to begin with. `since` is how long the last turn is ago. */
-  constructor(seed: number, interval: number, standing = 0xffffffff, since = 0) { this.s = { dice: seed }; this.d = new StateDice(this.s); this.interval = interval; this.since = since; this.bumpers = Array.from({ length: BUMPERS }, (_, i) => !!((standing >>> i) & 1)); }
+  constructor(seed: number, interval: number, standing = 0xffffffff, since = 0) { this.d = machine(seed); this.interval = interval; this.since = since; this.bumpers = Array.from({ length: BUMPERS }, (_, i) => !!((standing >>> i) & 1)); }
   /** A sixtieth of a second. Gives back the bumper that turned over, if one did. [$5152] */
-  tick(): number | null { if (!this.interval || ++this.since <= this.interval) return null; this.since = 0; const i = Math.floor(this.d.rnd() * BUMPERS); this.bumpers[i] = !this.bumpers[i]; return i; }
+  tick(): number | null { if (!this.interval || ++this.since <= this.interval) return null; this.since = 0; const i = Math.floor(this.d.dice.rnd() * BUMPERS); this.bumpers[i] = !this.bumpers[i]; return i; }
   run(ticks: number, interval = this.interval) { const was = this.interval; this.interval = interval; for (let i = 0; i < ticks; i++) this.tick(); this.interval = was; }
   /** How it stands, for the state and for a question: another board can go on from there. */
-  get now() { return { seed: this.s.dice, bumpers: this.bumpers.reduce((n, b, i) => n + (b ? 2 ** i : 0), 0), since: this.since, interval: this.interval }; }
+  get now() { return { seed: this.d.at.dice, bumpers: this.bumpers.reduce((n, b, i) => n + (b ? 2 ** i : 0), 0), since: this.since, interval: this.interval }; }
 }
 /** A board that goes on from how one stood: from `table` in the state, or from `terms` and `seed` of the question. */
 export const boardAt = (t: { seed: number; bumpers: number; since: number; interval: number }) => new Board(t.seed, t.interval, t.bumpers, t.since);
@@ -58,7 +58,7 @@ export const patience = (level: number, practice: boolean) => { const h = HOUSE[
 
 /** Play until the hero leaves. True if the house has closed because the hero won too much: then the town's guards come. */
 export function* flipflop(g: Game): Turn<boolean> {
-  const s = g.s, h = s.hero, house = s.dealings.flipFlop, came = h.gold, board = new Board(newSeed(g.dice), 0);
+  const s = g.s, h = s.hero, house = s.dealings.flipFlop, came = h.gold, board = new Board(seedOf(g), 0);
   let bet = 0, red = true, bucket = 1, ahead = 0, practice = false; // [S3, S4, S5, S9, SB]
   const show = () => { s.table = { game: 'flipflop', bet, red, bucket, ...board.now }; };
   g.tell({ e: 'game', game: 'flipflop', on: true }); meetHouse(house); g.say('contests.parlour'); board.run(INTRO, EASY); show(); // 1000-1040

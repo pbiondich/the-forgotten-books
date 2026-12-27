@@ -7,12 +7,13 @@
 //
 // The arena is a small machine of its own, `Arena`, that runs in beats and knows no clock. The page runs it with what the player presses and tells the rules
 // how many hits it came to; a program can run it as fast as it likes. test/contests.test.ts runs it beside the original's own machine code, beat by beat.
-import { StateDice, byte, newSeed, type Dice } from '../dice.ts';
+import { byte, type Dice } from '../dice.ts';
 import type { Game } from '../game.ts';
 import { PATHS, SHAPES, SPEEDS } from '../pack/contests.ts';
 import { int } from '../rules.ts';
 import type { Dir } from '../state.ts';
 import type { Question, Turn } from '../turn.ts';
+import { machine, seedOf } from './chance.ts';
 
 /** Steps to the middle; beats that an arrow flies; steps that each of the two pictures of a burst stays, less one; the lines of the old screen, and of one of its figures; bolts at once. */
 const REACH = 70, FLIGHT = 34, BURST = 5, LINES = 262, TALL = 21, PLACES = 6;
@@ -31,7 +32,7 @@ export class Arena {
   private d: Dice; private speed; private limit: number; private weapon: boolean; private free = [0, 1, 2, 3, 4, 5]; private pause: number; private misses = 0; private wait: number; private held: number; private lock = 0;
   private from = 0; private line = 0; private sum: number; // the lines of the screen at which this beat began and the last one did, and the counter they come from
   constructor(seed: number, { attackers, limit, speed, hits, weapon, last }: ArenaTerms) {
-    this.d = new StateDice({ dice: seed }); this.speed = SPEEDS[speed]; this.waiting = attackers; this.limit = limit; this.hits = hits; this.weapon = !!weapon; this.last = last;
+    this.d = machine(seed).dice; this.speed = SPEEDS[speed]; this.waiting = attackers; this.limit = limit; this.hits = hits; this.weapon = !!weapon; this.last = last;
     this.held = this.speed.fireHeld; /* the button is up as it begins: the original looks once more before the first beat, and is up to three beats quicker with whoever holds it down already */ this.pause = this.between(); this.wait = this.speed.divider; this.sum = this.speed.rasterStep;
   }
   /** How many beats make a second, about: 98 at first and 68 when it gets hard. The old screen drew 15,734 lines a second. */
@@ -96,7 +97,7 @@ export const arenaOf = (q: Question & { ask: 'contest' }) => new Arena(q.seed, q
 type School = 'armor' | 'weapon';
 /** The page plays a wave by hand: `arenaOf` makes it from `seed` and `terms`, and the answer is what stands in it when it is over, `hits` and `last`. 550-560, 9310 */
 function* wave(g: Game, id: 'contests.wave' | 'contests.practice', said: { level: number; wave: number } | undefined, terms: ArenaTerms): Turn {
-  const a = (yield { ask: 'contest', id, text: g.text(id, said), contest: 'stadium', seed: newSeed(g.dice), terms: { ...terms } }) as Record<string, number>, most = Math.min(terms.hits + terms.attackers, terms.limit + 2);
+  const a = (yield { ask: 'contest', id, text: g.text(id, said), contest: 'stadium', seed: seedOf(g), terms: { ...terms } }) as Record<string, number>, most = Math.min(terms.hits + terms.attackers, terms.limit + 2);
   terms.hits = Math.max(terms.hits, Math.min(most, Math.floor(a.hits || 0))); if ([0, 1, 2, 3].includes(a.last)) terms.last = a.last;
 }
 /** The mark you get for how far you came: a point for each wave, and up to three more. 2000 */

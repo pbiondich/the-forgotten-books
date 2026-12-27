@@ -8,14 +8,14 @@ export function seated(s: State, play: (g: Game) => Turn<unknown>): Game { const
 seated.put = (play: (g: Game) => Turn<unknown>) => { const was = PLACES.town; PLACES.town = { commands: ['speak'], lowAt: () => 0, *arrive() {}, *turn(g) { yield* play(g); } } satisfies PlaceModule; return () => { PLACES.town = was; }; };
 
 /** What somebody has set out to do at the tables: how much he brings himself to bet, the gold he came with, and how many games he has patience for. `goal` is what he means to win: he gets up when he has it,
- *  before the house takes it ill, and until then bets more as he has more. */
-export interface Purse { bet: number; came: number; games: number; goal?: number }
+ *  before the house takes it ill, and until then bets more as he has more. `limit` is where the house would close: he never bets what could take him past it. */
+export interface Purse { bet: number; came: number; games: number; goal?: number; limit?: number }
 /** The answer to a question of any of the four games. Null if it is not one of theirs. `r` is the player's own chance, not the game's. */
 export function atTheTable(q: Question, table: Table | null, gold: number, p: Purse, r: () => number): Answer | null {
-  if (!table) return null; if (q.ask === 'contest') return q.contest === 'flipflop' ? watchBall(q, r) : train(q, r); const enough = p.games <= 0 || gold < p.came / 2 || (p.goal !== undefined && gold - p.came >= p.goal); if (p.goal !== undefined && gold / 6 > p.bet * 1.5) p.bet = Math.floor(Math.min(gold / 6, 250));
+  if (!table) return null; if (q.ask === 'contest') return q.contest === 'flipflop' ? watchBall(q, r) : train(q, r); const enough = p.games <= 0 || gold < p.came / 2 || (p.goal !== undefined && gold - p.came >= p.goal); if (p.goal !== undefined && gold / 6 > p.bet * 1.5) p.bet = Math.floor(Math.min(gold / 6, 250)); if (p.limit !== undefined && table.game === 'flipflop') p.bet = Math.max(1, Math.min(p.bet, Math.floor((p.limit - 1 - (gold - p.came)) / 7.5)));
   switch (q.id) {
     case 'contests.enterBet': case 'contests.enterBetOrQuit': p.games--; return enough ? 0 : Math.max(0, Math.min(500, p.bet, Math.floor(gold)));
-    case 'contests.betAgain': case 'contests.betOnAgain': p.games--; return !enough && Number(/\d+/.exec(q.text)![0]) >= Math.min(p.bet, 500);
+    case 'contests.betAgain': case 'contests.betOnAgain': p.games--; { const bet = Number(/\d+/.exec(q.text)![0]); return !enough && bet >= Math.min(p.bet, 500) && (p.limit === undefined || bet <= p.bet); }
     case 'contests.total': { const t = table as Table & { game: 'blackjack' }, his = t.dealer[1] ?? 10, sum = Number(/\d+/.exec(q.text)![0]); return sum < (his > 6 || his === 1 ? 17 : 13) || (t.hero.includes(1) && sum < 18) ? 5 : 6; }
     case 'contests.yourMove': case 'contests.howManyDice': case 'contests.ofWhatValue': return stonesMove(q as Question & { ask: 'pick' }, table as Table & { game: 'stones' }, r);
     case 'contests.again50': case 'contests.trainMore': p.games--; return p.games > 0 && gold >= 50; case 'contests.wantToQuit': case 'contests.readyToQuit': return true;

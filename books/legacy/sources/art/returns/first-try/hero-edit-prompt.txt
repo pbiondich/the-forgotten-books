@@ -1,0 +1,29 @@
+HOW TO USE
+Give the image model ONE picture, "hero edit start.png", and paste the words below.
+It is the finished hero of The Book of Landor in three views. The model is asked to change who he is, not how he is drawn.
+Ask for a PNG if the tool lets you; a JPG smears the magenta and the pixels.
+
+
+THE WORDS
+
+Edit this picture. It shows one pixel art game figure three times: from the side, from the front and from behind.
+
+Keep exactly: the size of the three figures and where they stand, the size of the square pixels, the large head (about a third of the figure's height), the short sturdy body, the thin dark outline, the simple shading, and the flat pure magenta background (#FF00FF) with nothing else in the picture.
+
+Change only who it is. The same person in all three views:
+- A man of about 25 with a plain, open, weathered face. No cap. Sandy hair pulled back and tied in a short tail at the nape of the neck.
+- An undyed white tunic with short sleeves, down to mid-thigh, belted with a piece of cord. White is his colour: the tunic is the largest and brightest thing on him.
+- Tan rawhide leggings, and feet wrapped in hide. No boots, no buckles, no studs, no bracers.
+- One broad, plain gold band on his right wrist, and nothing on the left.
+- In the front and back views both fists are on his hips, with the elbows out and a clear gap of magenta between each arm and the body. In the side view the arms hang.
+- He is a poor country man, lean and not muscular. No weapon, no cloak, no armour.
+
+Do not add detail, do not make the figures taller or more realistic, and do not smooth the pixels.
+
+
+IF IT IS NEARLY RIGHT
+Send the result back with one correction at a time, for example:
+- "Keep everything. Only make the head as large as in the first picture."
+- "Keep everything. Only remove the band from the left wrist."
+- "Keep everything. Only open a clear gap between each arm and the body in the front and back views."
+- "Keep everything. Only make the tunic whiter; it must be the brightest thing on him."

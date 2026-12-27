@@ -22,27 +22,48 @@ Museum:
 13. **Looking at the inventory changes nothing.** In the original it also turned the light up in the dark part and closed an open case, because it drew the view anew (13A:2100, 30500). Inventory is the page's here (3).
 14. **The Caretaker's own count at the end.** Spoken to with S when the medal is due, the original writes a left-over number into EX%(14) as it loads the ending. Here the count stays as it is. Nothing reads it afterwards.
 15. **After Stones of Wisdom** the original loads the museum anew, so the inner doors shut again if they were not open for good, the knife's case opens again, and the hero stands turned as he was. The same here, in one turn: `stones` is played inside the turn that paid the coin, then the museum begins again (`entered` is told).
-16. **While the ending is not built**, the hero comes back into the museum after the medal. The line goes when `ending` sets `over`. **It does now**, so that line in `museum.ts` (`medal`) is never reached and can go.
+16. **While the ending was not built** the hero came back into the museum after the medal. It is built, and nobody comes back.
 17. **Titles and questions.** "WOULD YOU LIKE TO GO TO" and "DO YOU WANT TO" are put together from pieces in the original; here each question is a whole line, for the copy edit. Hyphens that only broke a line are gone ("PASS-WORD"); "north-east" keeps its own.
+
+Dungeons:
+
+18. **The crown is not lost for good.** In the original the crown's chest is an ordinary one for anybody who has the Caretaker's Magic Ice [118:4592]. Somebody who comes out of the Pirate's Lair with the crown but without the sapphire coin has not done what display 5 is for [118:3250]; if he then gives crown and Sceptor for the ice, he can never have both again, display 5 is never done, the story stands still at its third stage [13A:4214], and the game cannot be won. Left out: until the two were once brought out together, the crown lies in its chest for him too. A second crown does nothing else: the Caretaker asks for it only together with the Sceptor. For Paul to confirm.
+19. **Coming in.** The gold after which chests are empty is what you have on coming in and 17,000, 26,000 or 35,000 more. Both programs that lead here clear what was left of it, so nothing is carried over from place to place.
+20. **"You avoid the ..."** [118:1130] is not in the words. It stands behind a test that can never be true: only a hidden thing gets there, and it is asked for one in plain sight.
+21. **Inventory, game speed and saving** cost a turn below as elsewhere in the original, so the beasts came nearer. Here they are the page's (3).
+22. **Starved below.** The original says "You died!", and then puts you in the open with hit points left and no food, where the next turn is your death a second time. Kept as it is, so `fell` is told twice, and `woke` only after the second. A page may pass over the first when `woke` does not follow.
+23. **A game saved in the stand-in** that was here before has no visit. It begins the dungeon anew; which one, the land and the display last read tell.
+
+Towns:
+
+24. **A killing is forgotten in jail.** Whoever kills a merchant and is not found out yet (V8 counts his steps), then robs the bank or the mint and is overwhelmed, sits in jail with the count still running. The jailer does not answer while it runs, and when it is up the alarm goes, and he does not answer because of that. No guard can reach into the cell, nothing can be struck through the bars, LEAVE is refused: in the original the game is over there and then, without saying so. Here the count stops with the jail. Besides the last fortune, which Paul has mended, it is the only rule of the towns that differs from the original; `test/town.test.ts` names both.
+25. **Remembered and in debt.** When the guards remember you, the original does not look whether the lender is waiting (154:25100 jumps over it) and leaves in that variable what the open country last kept there, the number of creatures of the last meeting. So after a stay in jail the shops might or might not serve you. Here they do.
+26. **The spell last chosen** is an item's number here (call 6 above). The town's menu still shows flame, bolt and nothing, had or not, and stands on the flame unless the bolt was last.
+27. **Lists.** A shop's list is the choices of its question, with prices. Where the original had a heading over a part of the list (“dungeon use only”) or a note beside an entry (“not needed”), it stands in brackets behind the name. “Gold: 123”, “Items” and “Prices” over the lists and “Press key to continue” are left to the page.
+28. **The fortunes** are in `src/words/town.ts` as `fortune0` to `fortune36`, which are `fortune:0` to `fortune:36` in `data/text/messages.json`. They come from no BASIC line, so their place is empty there, and a test holds them to that file.
+29. **A letter’s name.** The original renames the mail in your pack after the town it is for (“Thornberry Mail”, 154:4398). Here the pack says Mail and `dealings.mailTo` says where; the page can put it together.
+30. **Less than no gold.** A shop can be made to end up with a negative offer (see below), and somebody who takes it owes gold. The fortune teller’s price is then reckoned as for no gold; the original stops with an error on the root of a negative number.
+31. **A game saved in a town before the towns were built** has no visit in it. LEAVE leaves; anything else begins the visit.
 
 Contests and story:
 
-18. **A bid that nobody can top.** When the dealer at Stones has bid all the dice there are and in sixes, or more than there are, the original still offers you a bid, asks for one of no numbers, writes its list over its own program [SYS 49200, $AF03] and is lost for good. Here only the challenge is offered then. It happens about once in two thousand rounds. [177:230]
-19. **The Baron and the fallen fortress.** Spoken to again, he marks you again and sets story number 18 back to 1 [12E:300]. Kept while the Compendium is still to be won. But once the fortress is rubble (4) it stays 4: otherwise the bandits could take the Compendium from a hero who has brought it home that far, which Paul has closed, and from level 6 on Pegasus will not fly a second time.
-20. **How long Flip-Flop waits** is reckoned, not read: the original counts BASIC loops (seven passes at the easiest level and five at the hardest, with 28 to 21 looks at the keys in each). Taken as 14.5 sixtieths for the empty loop and 1.8 for a look, which makes 7.6 seconds at the first level and 4.4 at the last, and 108 sixtieths for the quick turning before each ball. A tenth more or less would not surprise. The bumpers and the ball go by the machine's own clock and are exact.
-21. **One throw for a seed** is made where the original's machine code used a source of its own: one for a visit to Flip-Flop, one for a wave in the stadium. The random numbers inside are even ones in the original's ranges, by Paul's decision.
-22. **The button in the stadium is up as a wave begins.** The original looks at it once more before the first beat, so somebody who holds it down already shoots up to three beats earlier, some hundredths of a second.
-23. **What touches what in the stadium** is reckoned from the original's own figures, dot by dot, in the lines that the screen drew since the last beat, because it left that to the video chip. The chip's lines are taken to begin where the interrupt was asked for; the real machine is a few lines later.
-24. **The bumpers' haste.** They turn quickly (8) while the house pays or gloats, for as long as the original's waits come to; in practice they turned at 50 while you were asked whether to go on, which is left to the page (`before`).
-25. **Instructions, briefing and practice** are asked for at each visit, as in the original. A page may answer for a player who knows the game.
-26. **The credits** are said once. The original goes round with them for ever.
+32. **A bid that nobody can top.** When the dealer at Stones has bid all the dice there are and in sixes, or more than there are, the original still offers you a bid, asks for one of no numbers, writes its list over its own program [SYS 49200, $AF03] and is lost for good. Here only the challenge is offered then. It happens about once in two thousand rounds. [177:230]
+33. **The Baron and the fallen fortress.** Spoken to again, he marks you again and sets story number 18 back to 1 [12E:300]. Kept while the Compendium is still to be won. But once the fortress is rubble (4) it stays 4: otherwise the bandits could take the Compendium from a hero who has brought it home that far, which Paul has closed, and from level 6 on Pegasus will not fly a second time.
+34. **How long Flip-Flop waits** is reckoned, not read: the original counts BASIC loops (seven passes at the easiest level and five at the hardest, with 28 to 21 looks at the keys in each). Taken as 14.5 sixtieths for the empty loop and 1.8 for a look, which makes 7.6 seconds at the first level and 4.4 at the last, and 108 sixtieths for the quick turning before each ball. A tenth more or less would not surprise. The bumpers and the ball go by the machine's own clock and are exact.
+35. **One throw for a seed** is made where the original's machine code used a source of its own: one for a visit to Flip-Flop, one for a wave in the stadium. The random numbers inside are even ones in the original's ranges, by Paul's decision.
+36. **The button in the stadium is up as a wave begins.** The original looks at it once more before the first beat, so somebody who holds it down already shoots up to three beats earlier, some hundredths of a second.
+37. **What touches what in the stadium** is reckoned from the original's own figures, dot by dot, in the lines that the screen drew since the last beat, because it left that to the video chip. The chip's lines are taken to begin where the interrupt was asked for; the real machine is a few lines later.
+38. **The bumpers' haste.** They turn quickly (8) while the house pays or gloats, for as long as the original's waits come to; in practice they turned at 50 while you were asked whether to go on, which is left to the page (`before`).
+39. **Instructions, briefing and practice** are asked for at each visit, as in the original. A page may answer for a player who knows the game.
+40. **The credits** are said once. The original goes round with them for ever.
 
 ## Settled by Paul: slips that are not kept
 
-All of his decisions are in [decisions.md](decisions.md). These two concern the open country. The comparison runs the original with the line as he wants it (`MENDED` in `test/original/basic.ts`), and one more test holds that line to the original's wherever they should agree.
+All of his decisions are in [decisions.md](decisions.md). The first two concern the open country, the third the towns. The comparison runs the original with the line as he wants it (`MENDED` in `test/original/basic.ts`), and one more test holds that line to the original's wherever they should agree.
 
 - **Food from a friendly stranger.** The original has `.45+.2*(FO<50)`, and yes is -1, so somebody with under 50 days of food was offered it 25 times in 100 and everybody else 45. Now it is 65 and 45. [14E:4100] Mended by Paul, 26 December 2026.
 - **The bandits after the fortress.** They take the Compendium from anybody of level 3 to 6 at the next meeting in the open, and now and then from a lower one. Whoever put off the Caretaker's call for level 7 came out of the fortress at level 6 and could be robbed on the way back to Pegasus, or later on Tarmalon if he carried it out of the museum again. The fortress is rubble by then, so the game was lost for good. Now nobody is robbed while story number 18 (`story.guardians`) is 4. Only one line ever sets that: leaving the fortress alive with the Compendium in hand [122:1850], and it is the very test that says "Only rubble is left" [14E:1204]. The Compendium can only be won back inside the fortress, so whoever has it at 0 to 3 has never lost it yet, and for him the bandits are the original's to the last throw. The throw for the ambush is made as before, so nothing after it shifts. [14E:1304] Closed by Paul, 26 December 2026.
+- **The last fortune.** The original's count turns back after the thirty-sixth, so nobody ever heard the last of the 37. Now all are told in turn. [154:8570] Mended by Paul, 26 December 2026.
 
 Put right on the same day, from the list "Found while porting the museum" below: `data/tables/levels.json` (in `tools/make_tables.py`), `test/words.test.ts`, and the remark on the turquoise coin.
 
@@ -78,6 +99,36 @@ Museum:
 - With the Compendium in hand from level 6 on, Pegasus is closed for good, also after it has gone home. [13A:30031]
 - `learned` for Pegasus (bit 4096) is asked for when coins are offered and set by nothing, so diamond coins stay on offer from the last stage but one on. [14E:1276]
 
+Dungeons:
+
+- Traps harm only while they are hidden. Seen, a vent, a slime splotch, a trip wire and even a hole in the floor are walked over without a word. [118:1070]
+- Xamine says you are "standing next to" whatever you stand on, and of several things it names the first and says nothing of the others. With a beast in sight it speaks only of the beast. [118:4050]
+- A beast one square beyond what you can otherwise see is found, by Xamine, by bows and by spells. [118:4230]
+- Knuckles breaks your weapon and the Giant Slug eats your armour only if the second place of the pack is filled, so nobody loses the last one. [118:6210, 6220]
+- The Dangler takes only endurance that was won in training, while there is 3 or more of it, and can take one's share down to 0. [118:6230]
+- The beasts' weapons and tricks work only from in front; from the side and behind they only strike. [118:6025]
+- Psycho Strength is counted in blows that hit, not in turns, and a second spell while it lasts is given back. The line that says it works is missing after its last blow. [118:7030, 7036, 8200]
+- A spell shot where nobody is, is spent. [118:8040]
+- With hit points over the most you can have, a box takes the difference away and says you find nothing. [118:4610]
+- A booby trapped chest has nothing else in it, and an empty one is gone too: whoever has too much gold loses the chest. [118:4570]
+- Beasts give nothing: no gold, no food. [118:7080]
+- A compass lies in no box on the first level. [118:4600]
+- The chest of the sapphire coin has it on every visit. [118:4591]
+
+Towns:
+
+- The bank adds the interest before anything else, but writes down the day it was reckoned to only when it tells the balance. Whoever then asks for nothing, or has nothing to deposit, is paid the same interest again the next time, as often as he likes. The disk has the same. [154:5008, 5030, 5070]
+- With more than three rafts bought, asking for one in Alanville takes away the raft you had longest, also if you then do not buy. [154:5201]
+- Of spells you may carry 100, of Kill Flash 20. But somebody with gold for only one of them is sold it without a question and past that number. [154:4960]
+- A robber whose hands are full loses his poorest weapon or armour for the new one. If it was the one in use, the new one is in use and goes on counting as the old, until he chooses again. [154:4791]
+- A counter goes on serving after its merchant is dead, once the alarm is over (which only jail brings about). [154:4100]
+- A merchant who will not let you rob him may offer you a museum coin in the same breath. [154:6565, 9000]
+- In haggling, somebody who asks much more than the last time is sent away only half the time. The other half the shop’s own offer falls, also below nothing, and may be taken. [154:7400-7470]
+- An overdue debtor without any gold gets 14 more days, every time. [154:8060]
+- The jailer has your name put down as wanted, and leaving the town with the alarm down strikes it off again. So the guards remember only those who leave with the alarm up. [154:8980, 1730]
+- Someone overwhelmed in the house of a mint he has just robbed leaves its roof off. It goes on over him when he next goes in, and off as he comes out. He can always get out again. [154:903, 8820]
+- “Purchase how many Healing Herbss?”: an S is put behind every name. Kept for the copy edit. [154:6155]
+
 Contests and story:
 
 - An ace that the dealer may not have, because his hidden card is one too, still counts as a card, so the ten that he always gets as his fifth comes one card early. [16D:315, 950]
@@ -92,8 +143,8 @@ Contests and story:
 - The first bolt of a visit to the stadium never comes from above. [$72F9]
 - Only whoever listens to the briefing is offered practice. [172:200, 9300]
 - The wizard makes the lesser of agility and endurance 36, also when it was more. [12E:250]
-- The Baron marks you again whenever you ask, and the Guardians then begin again with their coin. See call 19. [12E:300]
-- Somebody with five guard jewels would be congratulated and never told of the fortress. Nobody can have five, unless the dungeons are ported wrongly. [174:220]
+- The Baron marks you again whenever you ask, and the Guardians then begin again with their coin. See call 33. [12E:300]
+- Somebody with five guard jewels would be congratulated and never told of the fortress. Nobody can have five: the chests of the third dungeon stop at four. [174:220]
 
 ## Wrong in the research files
 
@@ -111,6 +162,16 @@ Found while porting the museum:
 - `test/words.test.ts` compares nothing: its inner loop stands behind a `//` on the same line. With the loop put on a line of its own, every line of the core passes; the museum's long texts do not, because they are in no BASIC line but in the store (`message:37` to `message:75`), so the test must learn to leave out `museum.message*`. `test/museum.test.ts` holds those to the store and the rest to the program.
 - `test/overworld.test.ts` went on into whatever place the hero entered, which was harmless while all of them were empty. It now keeps the others still (`test/original/still.ts`).
 - A remark in `rules.ts` (`coinWanted`) calls the coin that is never sold the ruby coin. It is the turquoise one (stage 4, item 21); the ruby coin is on offer from stage 5 on. The rule itself is right.
+
+Found while porting the dungeons:
+
+- `data/maps/meanings.json`, `afterClimbing`, says that the square you come out on becomes 16 when you came by 13. It becomes 10, a hole in the floor: 118:3080 is `13+3*(TC=13)`, and yes is -1. The game does not read it. Not changed; it wants a word in `tools/make_meanings.py`.
+- `routines.json` is right about the beasts' machine code to the last case that was tried, and leaves out one thing: a beast that steps to x = 15 would be taken for an empty place. No map lets one do it.
+- Every hole and ladder in the three maps has its other end where it should be, so climbing never destroys anything.
+
+Found while porting the towns:
+
+- `maps/meanings.json` says of tile 219 that the three cells after it are cleared. It is the cell itself and the two after it: SYS 49269 gives the place of the tile it finds, not of the next one. The port map said the same and is put right.
 
 Found while porting the contests:
 
@@ -130,9 +191,19 @@ Found while porting the contests:
 - Museum: the pauses and colours inside the long texts are left to the page (`marked` in `data/text/messages.json`).
 - Museum: that the texts in `data/text/messages.json` are cut and ended as in file EFF was taken from the data's builder; the comparison reads them from there.
 
+- Dungeons: how the hidden things are searched for by a page that shows more than the corridor ahead. The rules look only straight ahead, and tell only that.
+
+Towns:
+
+- Whether the store of the houses in the original also loses anything else when every 206 in it is made 0 (154:971). In the three towns where it happens it does not: compared byte for byte.
+- The contests and the Guardians were not there yet. The tests put a guest in their place who does nothing, or says that the house has closed. What the town does before and after them was compared; what they do to the town’s own state (nothing, by the listing) must be looked at once more when they are in.
+
 ## For Paul, some day
 
 - Call 5.
+- Call 24: whether it is right that jail ends a killing that was not found out yet. The original locks the hero in for ever.
+- The bank’s interest for nothing. It is the only slip here that makes gold without end. Kept.
+- Whether the raft in Alanville should go only when a new one is bought. Kept.
 - **Flip-Flop pays whoever can read it.** A player who follows the line and waits for one to an outer bucket wins about seven balls in ten at the easy level and makes one and a half times his bet on each, until the house grows harder and in the end closes at 800 gold and more (`test/contest-player.ts` plays so). That is the original's own rule, and its instructions say so ("as much skill as chance"). Ported as it is.
 - **The Stones dealer is strong.** A careful player who only reckons wins about one match in four against him, and loses intelligence with each he loses. As the original.
-- Stones that cannot be topped (call 18) and the Baron (call 19) are the two places where the original was not followed.
+- Stones that cannot be topped (call 32) and the Baron (call 33) are the two places where the original was not followed.

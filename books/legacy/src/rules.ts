@@ -226,3 +226,12 @@ export const strikesBeast = (d: Dice, strength: number, weapon: number, strong: 
 /** 118:8035-8045. Both throws are always made. */
 export function spellBelow(d: Dice, spell: number, away: number, intelligence: number) { const a = d.rnd() * 45 > intelligence + 15, b = d.rnd() < 0.05; if (a || b) return { hit: false, damage: 0 }; return { hit: true, damage: int((1 / away + 0.3) * 45 * (1 + d.rnd()) * (1 + n(spell === ITEM.firebolt))) }; }
 export const chestGold = (d: Dice, dungeon: number, level: number) => int((level + dungeon * 10) * 20 * d.rnd() + 60); // 118:4545
+/** The two halves of `spellBelow`, for a spell that is shot where nobody stands: then the second is not thrown. 118:8035, 8045 */
+export function fizzlesBelow(d: Dice, intelligence: number) { const a = d.rnd() * 45 > intelligence + 15, b = d.rnd() < 0.05; return a || b; }
+export const burnsBelow = (d: Dice, spell: number, away: number) => int((1 / away + 0.3) * 45 * (1 + d.rnd()) * (1 + n(spell === ITEM.firebolt)));
+/** A weapon or armour out of a chest, better as `turns` go by; from a third of the best there can be yet up to all of it. Any quality. 118:4560-4564 */
+export function findBelow(d: Dice, armor: boolean, turns: number): Arm {
+  const best = Math.min(armor ? 4 : 8, ((armor ? 6 : 10) + turns / (armor ? 1133 : 600)) / 5), kind = Math.max(1, best - (2 / 3) * d.rnd() * best); return { kind: int(kind) + (armor ? 9 : 0), quality: int(d.rnd() * 5) };
+}
+/** What a box does for you, before your most is looked at. 118:4610 */
+export const boxHeals = (d: Dice, level: number) => int((0.5 + d.rnd()) * level * 50 + 20);

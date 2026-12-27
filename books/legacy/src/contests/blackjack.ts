@@ -7,6 +7,7 @@ import type { Game } from '../game.ts';
 import { int } from '../rules.ts';
 import type { Table } from '../state.ts';
 import type { Turn } from '../turn.ts';
+import { fair } from './chance.ts';
 
 /** One side of the table: what the cards come to, how many of the aces in it still count 11, how many cards. [J, S7, S3 and I, S6, S2] */
 interface Hand { sum: number; aces: number; cards: number }
@@ -31,21 +32,21 @@ export function* blackjack(g: Game): Turn<boolean> {
 }
 
 /** 900 */
-const card = (g: Game) => Math.min(10, int(g.dice.rnd() * 13 + 1));
+const card = (g: Game) => Math.min(10, int(fair(g).rnd() * 13 + 1));
 const worth = (c: number) => (c === 1 ? 11 : c);
 
 /** The dealer takes a card, and has it changed: his fifth is a ten if he has under 17, and one that would leave him between 17 and 21 and ahead of you is
  *  thrown back three times in ten, unless it is an ace. 950-956 */
 function dealerTakes(g: Game, d: Hand, hero: number): number {
   let c = card(g);
-  for (;;) { d.cards++; if (d.cards === 5 && d.sum < 17) c = 10; const sum = d.sum + worth(c), kind = g.dice.rnd() < 0.3; if (!(sum < 22 && sum > 16 && sum > hero && kind && c !== 1)) break; d.cards--; c = card(g); }
+  for (;;) { d.cards++; if (d.cards === 5 && d.sum < 17) c = 10; const sum = d.sum + worth(c), kind = fair(g).rnd() < 0.3; if (!(sum < 22 && sum > 16 && sum > hero && kind && c !== 1)) break; d.cards--; c = card(g); }
   if (c === 1) d.aces++; d.sum += worth(c); while (d.sum > 21 && d.aces) { d.aces--; d.sum -= 10; } return c;
 }
 /** You take a card. If it puts you over and there is no ace to count as 1, it is changed 35 times in 100, before you see it. 980-987 */
 function heroTakes(g: Game, m: Hand): number {
   m.cards++; for (let c = card(g); ; c = card(g)) {
     if (c === 1) m.aces++; m.sum += worth(c); let changed = false;
-    while (m.sum > 21) { const kind = g.dice.rnd() < 0.35; if (!m.aces) { changed = kind; break; } m.aces--; m.sum -= 10; }
+    while (m.sum > 21) { const kind = fair(g).rnd() < 0.35; if (!m.aces) { changed = kind; break; } m.aces--; m.sum -= 10; }
     if (!changed) return c; m.sum -= c;
   }
 }
@@ -57,7 +58,7 @@ function* hand(g: Game, bet: number): Turn {
   const lose = () => { g.sound(29); g.change('gold', -bet); }, win = (times = 1) => g.change('gold', bet * times);
   let hidden = dealerTakes(g, d, 0), open: number; deal('dealer', null); // 310
   do { open = dealerTakes(g, d, 0); if (open === 1 && hidden === 1) d.sum = 11; } while (open === 1 && hidden === 1); // 315: never two aces. The one thrown back still counts as a card, so his fifth, the ten, may come early
-  deal('dealer', open); const stands = g.dice.rnd() < 0.5;
+  deal('dealer', open); const stands = fair(g).rnd() < 0.5;
   if (d.sum >= 21 && !stands) { d.cards = 1; d.sum -= hidden; if (hidden === 1) { d.aces = 0; d.sum -= 10; } hidden = dealerTakes(g, d, 0); } // 320-340: half of his naturals are undone. Nobody sees it
   deal('hero', heroTakes(g, m));
   for (;;) { // 355-368

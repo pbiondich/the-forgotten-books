@@ -10,7 +10,7 @@ import type { Place } from './state.ts';
 import type { Said, WordId } from './words.ts';
 
 /** What can go up and down. */
-export type Measure = 'hp' | 'food' | 'gold' | 'maxHp' | 'level' | 'strength' | 'agility' | 'endurance' | 'charm' | 'intelligence';
+export type Measure = 'hp' | 'food' | 'gold' | 'bank' | 'maxHp' | 'level' | 'strength' | 'agility' | 'endurance' | 'charm' | 'intelligence';
 export type Event =
   | { e: 'say'; id: WordId; with?: Said; text: string; told?: true }
   /** One of the original's effects, by its number (research/extraction/media/, sfx). `level` is the number some of them are played with. */
@@ -27,7 +27,7 @@ export type Event =
   | { e: 'near'; count: number; from: number } // something not made out yet, on that side
   | { e: 'met'; kind: number; count: number; friendly: boolean; from: number | null }
   | { e: 'parted'; why: 'left' | 'avoided' | 'dealt' | 'refused' | 'asleep' } // nobody stands before you any more
-  | { e: 'struck'; at: number; with: number; spell: boolean; hit: boolean; amount: number; left: number } // the hero's blow. `with` is a weapon's kind, or a spell's item
+  | { e: 'struck'; at: number; with: number; spell: boolean; hit: boolean; amount: number; left: number } // the hero's blow. `with` is a weapon's kind, or a spell's item; `at` is -1 for a spell that met nobody
   | { e: 'slain'; at: number }
   | { e: 'attacked'; by: 'beast' | 'guard' | 'compendium' | 'warlord' | 'trap' | 'gas' | 'bandit'; blows: { at: number; amount: number }[]; total: number } // 0 is a miss. The change of `hp` follows
   | { e: 'arrives'; at: number; x: number; y: number } | { e: 'walks'; at: number; x: number; y: number } // guards and beasts in places with a map
@@ -38,6 +38,13 @@ export type Event =
   | { e: 'case'; display: number; open: boolean; second: boolean }
   | { e: 'light'; dim: boolean } // the light goes, or comes back
   | { e: 'altered'; cells: number[] } // squares of the map here that are not what they were: see the visit's `changed`
+  // the dungeons. Squares in `altered` count through all eight levels: x + y * 16 + (level - 1) * 256
+  | { e: 'floor'; floor: number; how: 'climb' | 'fall' } // another level of the same place, on the same square. Beasts go along where they stood, but for those that vanish
+  | { e: 'sprung'; what: number } // a trap, by its number on the map when it is seen: 9 gas, 10 a hole, 11 slime, 12 a wire, 14 a chest. The harm follows as `attacked` by a trap
+  | { e: 'opened'; what: number; holds: 'nothing' | 'trap' | 'gold' | 'arm' | 'item' | 'health'; kind: number } // a chest (14) or a box (15). `kind` is the weapon's or armour's, or the item's, else 0. What it gives follows
+  | { e: 'vanished'; at: number } // a beast is no longer here, and was not killed
+  | { e: 'spoiled'; what: 'weapon' | 'armor'; kind: number } // a beast has broken what you held, or eaten what you wore
+  | { e: 'cast'; spell: number; worked: boolean } // a spell without a target, by its item; false if it was wasted or turned on you
   // the gaming houses, the schools and the Stones (src/contests/). What lies on the table at any moment is `table` in the state; these say what moves
   | { e: 'game'; game: 'blackjack' | 'flipflop' | 'stones' | 'stadium'; on: boolean } // you sit down, or get up again
   | { e: 'card'; to: 'hero' | 'dealer'; place: number; card: number | null } // 1 to 10, null for one that lies face down. The dealer's first is told again, in its place, when he turns it up
@@ -47,4 +54,10 @@ export type Event =
   | { e: 'challenge'; by: 'hero' | 'dealer'; count: number; value: number; there: number; won: boolean } // the bid, how many there really were, and whether it went your way
   | { e: 'wave'; level: number; wave: number; hits: number } // a wave of the stadium is over; `hits` in this session so far
   | { e: 'scene'; id: string } // the page may stop and show something: 'ambush', 'pegasus', 'warlord'... The names are listed in docs/port-map.md
+  // towns
+  | { e: 'roof'; house: number; off: boolean; cells: number[] } // a house opens before you or closes behind you: the squares are the map's (`changed`), and `altered` is not told as well
+  | { e: 'alarm'; on: boolean } // the guards are after you, or no longer
+  | { e: 'aimed'; way: 0 | 1 | 2 | 3; with: number; spell: boolean; range: number; away: number; met: 'guard' | 'merchant' | 'wall' | 'nothing' } // a blow, an arrow or a spell sets out, and what it comes to, so many squares off. What it does follows
+  | { e: 'merchantSlain'; x: number; y: number } // the one who stood about there. `altered` follows with his squares
+  | { e: 'counter'; at: string; name: string } // somebody serves you, or stands helpless while you rob: `at` as in src/town/counter.ts, `name` over the door, or empty
   | { e: 'won' };

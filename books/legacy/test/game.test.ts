@@ -38,7 +38,8 @@ test('a fault in the rules leaves the game as it was', () => { const g = out(6),
 
 test('the bot goes in at every town that can be walked to, through its deaths, and home again', () => {
   const towns = townsOnFoot(); assert.equal(towns.length, 11, 'all of Tarmalon’s; the twelfth is on the Three Sisters');
-  for (const seed of [1, 2, 3, 4]) { const g = Game.begin('Bot', seed), b = new Bot(g, [...towns, { x: 178, y: 106 }]); while (b.tally.turns < 20000 && b.tick()); assert.equal(b.done, 'every goal reached', `seed ${seed}`); const went = new Set(b.tally.entered); for (const t of towns) assert.ok(went.has(`town${townAt(t.x, t.y)}`)); assert.ok(b.tally.entered.at(-1)!.startsWith('museum')); assert.equal(b.tally.robbed, 1, 'the Compendium is always taken, once'); assert.equal(g.s.items[ITEM.compendium], 0); }
+  let robbed = 0; for (const seed of [1, 2, 3, 4]) { const g = Game.begin('Bot', seed), b = new Bot(g, [...towns, { x: 178, y: 106 }]); while (b.tally.turns < 20000 && b.tick()); assert.equal(b.done, 'every goal reached', `seed ${seed}`); const went = new Set(b.tally.entered); for (const t of towns) assert.ok(went.has(`town${townAt(t.x, t.y)}`)); assert.ok(b.tally.entered.at(-1)!.startsWith('museum')); robbed += b.tally.robbed; assert.equal(g.s.items[ITEM.compendium], 1 - b.tally.robbed, 'the Compendium is taken once at most'); }
+  assert.ok(robbed > 1, 'and mostly it is: at level 1 it takes a meeting in seventeen, so a short life may keep it');
 });
 test('by raft to the castle on its island, and by Pegasus to the fortress', () => {
   const g = out(8), r = g.s.road; Object.assign(g.s.hero, { food: 500, hp: 5000, maxHp: 5000 }); g.s.items[ITEM.compendium] = 0;

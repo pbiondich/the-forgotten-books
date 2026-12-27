@@ -256,7 +256,7 @@ function compendiumHome(g: Game) {
   const s = g.s; g.tell({ e: 'scene', id: 'compendiumHome' }); s.story.exhibits[EXHIBIT.artifact] = 1; g.give(ITEM.compendium, -s.items[ITEM.compendium]); g.put('hp', 3000); if (s.hero.gold < 50000) g.put('gold', 50000); g.sound(39); tellText(g, 74); toLevel(g, 10); tellText(g, 75);
 }
 /** The Galactic Medal of Honor, and the end. 4454-4455 */
-function* medal(g: Game, used: number | null): Turn { g.tell({ e: 'scene', id: 'medal' }); tellText(g, 71); g.sound(36); tellText(g, 72); leave(g, used, true); yield* others.ending(g); if (!g.s.over) back(g); /* only until the ending is built: the original never comes back */ g.enough(); }
+function* medal(g: Game, used: number | null): Turn { g.tell({ e: 'scene', id: 'medal' }); tellText(g, 71); g.sound(36); tellText(g, 72); leave(g, used, true); yield* others.ending(g); g.enough(); }
 
 // ---- going ----------------------------------------------------------------------------------------------
 /** What is settled on the way out: the display you leave by counts as used, and where you stand is kept, but that whoever goes from Thornberry's

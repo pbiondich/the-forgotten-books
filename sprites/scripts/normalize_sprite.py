@@ -23,6 +23,7 @@ FOOT_BOTTOM_Y = 799       # bottom-most pixel row = 794..799
 GRID_X_MOD = 0            # unified global x%6 == 0
 GRID_Y_MOD = 2            # unified global y%6 == 2
 MASTER_FOOT_CX = [284.5, 764.5, 1277.5]  # Side, Front, Back
+CENTRE_Y = 511.5                         # Things without a floor (a card, a coin) are centered on the canvas
 ONE_VIEW_CX = 764.5                      # A creature alone on its sheet stands where the front view stands
 MASTER_HEAD_CX = [278.5, 764.5, 1277.5]  # Middle of the top 20 sprite rows; for steps, where a foot is lifted
 HEAD_ROWS = 20
@@ -217,7 +218,8 @@ def render_aligned(
     views: int = 3,
 ) -> tuple[Image.Image, Image.Image, dict]:
     """align "feet": foot centers on the master's. "head": head centers on those of the standing sheet (or the master).
-    views 1: one creature, the middle of its whole width on ONE_VIEW_CX, since its feet may stand anywhere under it."""
+    views 1: one creature, the middle of its whole width on ONE_VIEW_CX, since its feet may stand anywhere under it.
+    align "centre": the same, and the middle of its height on CENTRE_Y, for things that do not stand on a floor."""
     gh, gw = len(grid), len(grid[0])
     bands = [(0, gw // 3), (gw // 3, 2 * gw // 3), (2 * gw // 3, gw)] if views == 3 else [(0, gw)]
 
@@ -246,6 +248,9 @@ def render_aligned(
             fcx, target_cx = (minx + maxx + 1) / 2.0, [ONE_VIEW_CX]
 
         oy = (FOOT_BOTTOM_Y - (CELL - 1)) - maxy * CELL  # ensures bottom row covers 794..799 (y%6==2)
+        if align == "centre":
+            oy_ideal = CENTRE_Y - (miny + maxy + 1) / 2.0 * CELL
+            oy = round((oy_ideal - GRID_Y_MOD) / CELL) * CELL + GRID_Y_MOD
         ox_ideal = target_cx[fi] - fcx * CELL
         ox = round((ox_ideal - GRID_X_MOD) / CELL) * CELL + GRID_X_MOD
 
@@ -278,7 +283,7 @@ def render_aligned(
     # A creature may be low or narrow, but its longer side fills most of a 96-cell square.
     flags += [
         f"{f['cells_w']} x {f['cells_h']} cells. The longer side should be 60 to 96: re-roll, do not resize"
-        for f in fig_reports if views == 1 and not 60 <= max(f["cells_w"], f["cells_h"]) <= 96
+        for f in fig_reports if views == 1 and align != "centre" and not 60 <= max(f["cells_w"], f["cells_h"]) <= 96
     ]
     if standing_h:
         flags += [
@@ -310,7 +315,7 @@ def main() -> None:
     parser.add_argument("--out-1x", type=Path, required=True)
     parser.add_argument("--master", type=Path, default=Path("master/master_reference.png"))
     parser.add_argument("--qa-dir", type=Path, default=Path("qa"))
-    parser.add_argument("--align", choices=["feet", "head"], default="feet", help="head: for steps, where a foot is off the ground")
+    parser.add_argument("--align", choices=["feet", "head", "centre"], default="feet", help="head: for steps, where a foot is off the ground. centre: for things without a floor, with --views 1")
     parser.add_argument("--standing", type=Path, help="With --align head: the finished 6x standing sheet the step was made from")
     parser.add_argument("--views", type=int, choices=[1, 3], default=3, help="1: one creature or thing alone on the sheet")
     parser.add_argument("--key", choices=["magenta", "green"], default="magenta", help="Background of the input. The output is always on magenta")

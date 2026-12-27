@@ -36,7 +36,7 @@ export class Seen {
   constructor(s: State) { this.hero = { ...s.hero }; this.all(s); }
   /** Everything as the state has it now. */
   all(s: State) {
-    this.ending = s.over === 'won' ? (this.ending ?? 5) : null; this.hero = { ...s.hero }; this.name = s.name; this.table = tableOf(s); this.place = s.place; this.land = s.road.land; const [v, m, d, c] = [s.town, s.museum, s.dungeon, s.castle], face = this.you.face; this.card = null; this.fight = null; this.plaque = null; this.open = null; this.guards = []; this.alarm = false; this.beasts = []; this.ground = null; this.dim = false;
+    this.ending = s.over === 'won' ? (this.ending ?? 5) : null; this.hero = { ...s.hero }; this.name = s.name; this.table = tableOf(s); this.place = s.place; this.land = s.road.land; const [v, m, d, c] = [s.town, s.museum, s.dungeon, s.castle], face = this.you.face; this.card = null; this.fight = null; this.plaque = null; this.open = null; this.guards = []; this.alarm = false; this.beasts = []; this.ground = null; this.dim = false; this.siren = 0; this.guise = 'none';
     switch (s.place) {
       case 'overworld': { const r = s.road; this.you = { x: r.x, y: r.y, face }; this.aboard = r.aboard; this.rafts = r.rafts.map((p) => p && { ...p }); this.look(s); const q = r.meeting; if (q && q.stage !== 'coming') this.card = { kind: q.kind, from: q.from }; break; }
       case 'town': if (v) { this.which = v.id; this.you = { x: v.x, y: v.y, face }; const t = TOWNS[v.id]; this.ground = { kind: 'town', width: 80, height: 40, tiles: lay(t.tiles, v.changed), outside: t.outside }; this.guards = v.guards.map((o, i) => (i < v.acting ? { x: o.x, y: o.y, face: 2 as Dir } : { x: 255, y: 255, face: 2 as Dir })); this.alarm = v.alarm; } break;

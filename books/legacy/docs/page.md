@@ -41,7 +41,6 @@ A third book will want all of this. `press.ts`, `patch.ts`, `thumb.ts`, `badges.
 
 ## Stand-ins
 
-- **The castle and the fortress** have no rules on this branch yet. The page was tried with them in a trial merge and shows them without a change, the moving water, gas and floors too; those tiles have only been seen on their sheet.
 - **The fight's scene** is the land under you, three times as large, with the creature's card and your figure. The full staging of a first fight waits for its art; `Fight.first` says when it is one, and the save remembers who has been met.
 - **Music**: `PIECES` in `sound.ts` is empty. It says which piece belongs where, for the pieces still to be written.
 
@@ -58,34 +57,36 @@ Look and arrangement:
 7. The satchel calls the Compendium "Leather scroll" until the hero has been told what it is.
 8. The ambush stays on the map with the Bandit's card. Fights below stay in the corridor; you are close enough there.
 9. The fight's scene opens with the first blow, not with the creature, so that it does not give away who is a friend.
-10. The ending's title under the pictures is that of the display you stand at. When all is said the five pictures go round, as in the original; the credits do not.
+10. The castle and the fortress have no map: Paul gave one to lands, towns and dungeons and has not been asked about these. In the tunnel the ground runs under you for its 199 squares, about seven seconds.
+11. What people say at the turns of the story is spelled out, like the museum's long texts, but a page waits only when the window is full.
+12. The ending's title under the pictures is that of the display you stand at. When all is said the five pictures go round, as in the original; the credits do not.
 
 Time:
 
-11. Game speed is 2 of 5 by default; the original's own is 4, which is slow today. A step takes 160 thousandths of a second at speed 1. You lose a turn after 2.7 seconds times the speed, measured from the original's loop (SYS 49194), never while something is told, asked or open, out of sight, or with reduced motion.
-12. A dungeon's second death by starvation is passed over, so that one is shown.
-13. The knocks before the ending's fourth picture wait as the original's loops did, reckoned.
+13. Game speed is 2 of 5 by default; the original's own is 4, which is slow today. A step takes 160 thousandths of a second at speed 1. You lose a turn after 2.7 seconds times the speed, measured from the original's loop (SYS 49194), never while something is told, asked or open, out of sight, or with reduced motion.
+14. A dungeon's second death by starvation is passed over, so that one is shown.
+15. The knocks before the ending's fourth picture wait as the original's loops did, reckoned.
 
 The two games played by hand:
 
-14. Nothing starts without the player: the stadium has a button before each wave, and so does a ball that was waiting in a saved game. Both stand still while the menu is open.
-15. Flip-Flop's bumpers go on turning while you think about your bet, as in the original, but not with reduced motion.
-16. A bar shows the time that is left, for whoever plays without sound. The original only ticked.
-17. In the stadium a press on a side turns you there, and shoots with the bow, for as long as it lasts. On a controller, A shoots once a press.
-18. The bet starts empty, so that nobody bets all he has by leaning on Enter.
-19. Leaving in the middle of a wave and coming back plays the wave again. The rules keep it so.
-20. BASIC's own waiting times are reckoned, as in `src/contests/flipflop.ts`. When the ball is where, the page takes from `SEEN_AT_ROW` and `SEEN_DOWN` in `src/pack/contests.ts`, for the picture and for the whistle.
+16. Nothing starts without the player: the stadium has a button before each wave, and so does a ball that was waiting in a saved game. Both stand still while the menu is open.
+17. Flip-Flop's bumpers go on turning while you think about your bet, as in the original, but not with reduced motion.
+18. A bar shows the time that is left, for whoever plays without sound. The original only ticked.
+19. In the stadium a press on a side turns you there, and shoots with the bow, for as long as it lasts. On a controller, A shoots once a press.
+20. The bet starts empty, so that nobody bets all he has by leaning on Enter.
+21. Leaving in the middle of a wave and coming back plays the wave again. The rules keep it so.
+22. BASIC's own waiting times are reckoned, as in `src/contests/flipflop.ts`. When the ball is where, the page takes from `SEEN_AT_ROW` and `SEEN_DOWN` in `src/pack/contests.ts`, for the picture and for the whistle.
 
 Sound:
 
-21. What goes on (a torch, a hum, the surf), what happens, and the theme each have a chip of their own, so that a step does not cut off a torch. The original had one chip.
-22. A level of a sound that was never recorded is played by the nearest one that was.
-23. The theme starts by a button at the title, because browsers forbid sound before a touch and nobody likes to be startled.
+23. What goes on (a torch, a hum, the surf), what happens, and the theme each have a chip of their own, so that a step does not cut off a torch. The original had one chip.
+24. A level of a sound that was never recorded is played by the nearest one that was.
+25. The theme starts by a button at the title, because browsers forbid sound before a touch and nobody likes to be startled.
 
 Saves:
 
-24. A new game sets the last one aside ("before") until another is begun.
-25. Saves stay in this browser. Landor's way to an account or a home server is not here yet.
+26. A new game sets the last one aside ("before") until another is begun.
+27. Saves stay in this browser. Landor's way to an account or a home server is not here yet.
 
 ## Weak, or not checked
 

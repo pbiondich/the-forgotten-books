@@ -17,3 +17,9 @@ test('the three lands', () => {
   const g = Game.begin('Test', 5); g.s.place = 'overworld';
   for (const [land, name] of ['tarmalon', 'three-sisters', 'flight'].entries()) { g.s.road.land = land as 0; const whole = readArt(at(`places/${name}.png`)), seen = new Seen(g.s); seen.rafts = []; for (let y = 71; y < 180; y += 15) for (let x = 75; x < 176; x += 19) { seen.you = { x, y, face: 2 }; const s = flat.draw(seen, STILL); for (let j = 0; j < 136; j++) for (let i = 0; i < 184; i++) { if (i >= 88 && i < 104 && j >= 56 && j < 72) continue; const px = (x - 75) * 8 + i, py = (y - 71) * 8 + j; assert.equal(s.dots[j * 184 + i], whole.dots[py * whole.w + px], `${name} ${x},${y} at ${i},${j}`); } } }
 });
+test('the castle and the fortress, both floors of each', () => {
+  for (const [place, w, h] of [['castle', 90, 91], ['fortress', 112, 73]] as const) for (const floor of [1, 2] as const) {
+    const g = Game.begin('Test', 5); (g as unknown as { play(c: unknown, a: unknown[]): void }).play({ do: 'arrive', at: place }, []); g.s.castle!.floor = floor; g.s.castle!.changed = {}; const whole = readArt(at(`places/${place}-${floor}.png`)), seen = new Seen(g.s); seen.guards = []; let wrong = 0;
+    for (let y = 7; y < h - 10; y += 9) for (let x = 11; x < w - 14; x += 13) { seen.you = { x, y, face: 2 }; const s = flat.draw(seen, STILL); for (let j = 0; j < 136; j++) for (let i = 0; i < 200; i++) if (!(i >= 88 && i < 104 && j >= 56 && j < 72) && s.dots[j * 200 + i] !== whole.dots[((y - 7) * 8 + j) * whole.w + (x - 11) * 8 + i]) wrong++; } assert.equal(wrong, 0, `${place} ${floor}: ${wrong}`);
+  }
+});

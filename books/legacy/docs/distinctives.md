@@ -253,7 +253,7 @@ All of them play by the original’s rules (`tables/gaming.json`); this is about
 
 - The world holds its breath between your steps. Idle movement in the picture (flames, water, flags, a swaying stalk) must never look like something taking its turn.
 - A turn that passes by itself (Paul, 26 December 2026; see `decisions.md`) is told in words, like any other. No countdown is shown.
-- A practised player never waits. At game speed 1 a step outdoors, in a town or in a castle takes 160 milliseconds, a step or quarter-turn in the museum and the dungeons 220, a blow with its answer 350, a roof 400. A key pressed before that is kept and done next. Each slower game speed adds half as much again. (These numbers are ours. The original’s fastest speed adds no wait of its own, `118:925`; what remained was the time its programs took, which nobody has measured here.)
+- A practised player never waits. At game speed 1 a step outdoors, in a town or in a castle takes 105 milliseconds, a step or quarter-turn in the museum and the dungeons 72, a blow 115, a roof 110 (shortened on 27 December 2026: Paul found 160, 220, 350 and 400 at the second speed too slow). A key pressed before that is kept and done next. Each slower game speed adds half as much again. (These numbers are ours. The original’s fastest speed adds no wait of its own, `118:925`; what remained was the time its programs took, which nobody has measured here.)
 
 ## 16. The thing you carry
 

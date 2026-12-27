@@ -85,7 +85,7 @@ export class Page {
   }
   private async shown(e: Event[]) {
     const g = this.game; this.busy = true; this.draw(); await this.show.play(e, g); if (g !== this.game || !this.playing) return; this.memory.look(this.seen, g.s); this.contest.sync(this.seen.table); this.busy = this.speaks = false; if (!g.question) this.after(g); this.idle = performance.now(); if (g.question) this.put(g.question); else this.shop = null; this.draw(); this.words(); this.save();
-    const n = this.next; this.next = null; if (n && !g.question) n(); else if (this.held >= 0) this.walk(this.held as Dir);
+    const n = this.next; this.next = null; if (n && !g.question) n(); else if (this.held >= 0) { const left = (this.seen.above ? 140 : 210) - (performance.now() - this.heldAt); if (left > 0) setTimeout(() => { if (this.held >= 0) this.walk(this.held as Dir); }, left); else this.walk(this.held as Dir); } // a step is quicker than a tap of the finger, and one tap is one step
   }
   move(way: Dir) { this.act(() => this.game.move(way)); }
   command(c: Command | null, ...answers: Answer[]) { if (!c) return; this.act(() => { if (!this.game.commands.includes(c)) return false; this.last = c; this.changing = c === 'hold' || c === 'weapon' || c === 'armor' ? c : null; if (c === 'xamine') this.memory.told.add('case'); this.name(c); return this.game.do(c, ...answers); }); }
@@ -105,7 +105,8 @@ export class Page {
   /** A new game: what the manual of 1987 told its reader before he began. It stays until there is something else to read. */
   private first(g: Game) { if (g.s.turns > 0 || g.s.place !== 'museum') return; const have = coins(g.s); for (const t of W.first(handsNow() === 'touch', have.reduce((n, c) => n + c.count, 0), have[0]?.name ?? '')) this.line(t, 'page', false, true); }
   private walk(d: Dir) { if (this.free()) this.move(d); }
-  private hold(d: Dir | -1) { this.held = d; if (d >= 0) this.awake = true; if (d < 0) this.heldKey = ''; else if (this.free()) this.walk(d as Dir); else if (this.playing && this.busy && !this.waiting && !this.typing && !this.room.menu.open) this.next = () => this.walk(d as Dir); }
+  private heldAt = 0;
+  private hold(d: Dir | -1) { if (d !== this.held) this.heldAt = performance.now(); this.held = d; if (d >= 0) this.awake = true; if (d < 0) this.heldKey = ''; else if (this.free()) this.walk(d as Dir); else if (this.playing && this.busy && !this.waiting && !this.typing && !this.room.menu.open) this.next = () => this.walk(d as Dir); }
   /** A press on the picture: one step that way, or a turn. */
   private tap(e: PointerEvent) {
     if (!this.playing) return; this.awake = true; if (this.waiting || this.typing) return this.goOn(); if (this.game.question?.ask === 'contest') return this.point(e); const r = this.view.getBoundingClientRect(), x = (e.clientX - r.left) / r.width, y = (e.clientY - r.top) / r.height; if (x < 0 || y < 0 || x > 1 || y > 1) return; let d: Dir;
@@ -169,7 +170,7 @@ export class Page {
     const out = new Uint32Array(this.image.data.buffer); if (this.blank >= 1) out.fill(0xff000000); else { (p as Screen).paint(out); if (this.blank > 0) shade(out, p.w, this.blank); } this.g.putImageData(this.image, 0, 0);
   }
   /** Black comes over the picture and goes again in the machine's own way, by whole dots. */
-  private dark(on: boolean, ms = 220): Promise<void> {
+  private dark(on: boolean, ms = 120): Promise<void> {
     const to = on ? 1 : 0, from = this.blank, mine = ++this.blanking; if (from === to) return Promise.resolve(); if (calmly()) { this.blank = to; return Promise.resolve(); } const t0 = performance.now();
     return new Promise((ok) => { const go = () => { if (mine !== this.blanking) return ok(); const q = Math.min(1, (performance.now() - t0) / ms); this.blank = from + (to - from) * q; if (q < 1) requestAnimationFrame(go); else ok(); }; go(); });
   }
@@ -199,7 +200,7 @@ export class Page {
   }
   private async say(text: string, o: { tone: Tone; step: boolean; spell: boolean; told: boolean }) {
     const s = this.line(text, o.tone, o.step, o.told); if (!o.step && !o.told) this.fresh += 1 + Math.floor(text.length / 90); this.words(); if (o.spell) this.speak(); if (!o.spell || calmly() || prefs.speech === 'pages') return;
-    const el = $('#feed').lastElementChild as HTMLElement; let done = false; this.typing = () => { done = true; }; el.setAttribute('aria-label', text); const full = text; let i = 0; const pace = 17 * slower();
+    const el = $('#feed').lastElementChild as HTMLElement; let done = false; this.typing = () => { done = true; }; el.setAttribute('aria-label', text); const full = text; let i = 0; const pace = 8 * slower();
     while (i < full.length && !done && this.playing) { i++; el.innerHTML = ''; el.append(full.slice(0, i), h('i', { cls: 'ahead' }, full.slice(i))); const c = full[i - 1]; await new Promise((r) => setTimeout(r, /[.!?…]/.test(c) && full[i] === ' ' ? pace * 14 : c === ',' ? pace * 6 : pace)); }
     el.textContent = full; this.typing = null; void s;
   }
@@ -207,7 +208,7 @@ export class Page {
   private speak() { this.speaks = true; document.body.dataset.panel = 'wait'; }
   private ask() { this.speaks = true; this.asked = performance.now(); return new Promise<void>((ok) => { const was = this.game; this.waiting = () => { this.waiting = null; this.fresh = 0; this.draw(); if (was === this.game) ok(); }; this.draw(); }); }
   /** Finish the speech that is being spelled out, or go on from one that has been read. Not in the same breath as it appeared. */
-  private goOn() { if (this.typing) return this.typing(); if (this.waiting && performance.now() - this.asked > 250) this.waiting(); }
+  private goOn() { if (this.typing) return this.typing(); if (this.waiting && performance.now() - this.asked > 150) this.waiting(); }
   private words() {
     const now = this.turn, f = $('#feed'); patch(f, this.feed.filter((l) => !this.dealt || l.turn < this.dealtFrom).slice(-24) /* what is said in a shop is read in the shop, and here afterwards */
       .map((l, i, a) => h('p', { cls: `${l.tone} ${l.turn < now ? 'old' : ''} ${i === a.length - 1 ? 'latest' : ''}`.trim() }, l.t, l.n > 1 ? h('span', { cls: 'times' }, ` ×${l.n}`) : null))); f.scrollTop = f.scrollHeight;

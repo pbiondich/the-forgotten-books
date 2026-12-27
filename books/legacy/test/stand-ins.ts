@@ -4,7 +4,7 @@
 // and the dungeons. A stand-in has no map, no guards and no beasts; it gives what the place would give, by the original's prices where src/rules.ts has them, and takes some blows for it.
 // Each one goes when its module is there: leave it out of `standIn`, and teach the bot (campaign.ts) to walk there instead.
 import { blackjack } from '../src/contests/blackjack.ts'; import { flipflop } from '../src/contests/flipflop.ts'; import { stadium } from '../src/contests/stadium.ts'; import type { Game, PlaceModule } from '../src/game.ts'; import { leaveRaft } from '../src/land.ts'; import { PACK } from '../src/pack.ts'; import { PLACES } from '../src/places.ts';
-import * as R from '../src/rules.ts'; import { EXHIBIT, ITEM, type Place } from '../src/state.ts'; import { baron, casandra, guardians, wizard } from '../src/story.ts'; import type { Turn } from '../src/turn.ts';
+import * as R from '../src/rules.ts'; import { EXHIBIT, ITEM, type Place, type TownVisit } from '../src/state.ts'; import { baron, casandra, guardians, wizard } from '../src/story.ts'; import type { Turn } from '../src/turn.ts';
 import table from '../data/tables/towns.json' with { type: 'json' };
 
 const houses = (town: number): string[] => table.towns[town].houses;
@@ -22,7 +22,7 @@ const hardship = (g: Game, share: number) => { const h = g.s.hero; g.put('hp', M
 
 const town: PlaceModule = {
   commands: ['leave', 'speak'], lowAt: () => 25,
-  *arrive(g, _from, how) { g.s.town = { id: how.which ?? 0, x: 0, y: 0, alarm: false, guards: [], acting: 0, guardsLeft: 0, close: 0, indoors: false, changed: {}, opened: [], stock: [], cell: false, theft: 0, mailOnArrival: null, fortunes: 0, taken: { food: 0, bank: 0, weapons: 0, armor: 0, other: 0, mint: false }, lenderWaits: false }; g.s.hero.gold = Math.floor(g.s.hero.gold); },
+  *arrive(g, _from, how) { g.s.town = { id: how.which ?? 0, x: 0, y: 0, alarm: false, guards: [], acting: 0, guardsLeft: 0, close: 0, indoors: false, changed: {}, opened: [], stock: [], cell: false, theft: 0, mailOnArrival: null, fortunes: 0, taken: { food: 0, bank: 0, weapons: 0, armor: 0, other: 0, mint: false }, lenderWaits: false } as Partial<TownVisit> as TownVisit; g.s.hero.gold = Math.floor(g.s.hero.gold); },
   *turn(g, call) {
     const s = g.s, h = s.hero, id = s.town!.id; if (call.do === 'leave') return void g.go('overworld'); if (call.do !== 'speak') return; const what = yield* ask(g, counters(g));
     if (what === COUNTER.cure) { if (h.hp < h.maxHp && pay(g, R.curePrice(h.hp, h.maxHp, 1))) g.put('hp', h.maxHp); if (pay(g, R.herbPrice(h.maxHp, 1))) g.give(ITEM.herbs); }

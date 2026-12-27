@@ -1,12 +1,48 @@
 // What the towns' houses wear: the shape, colours and pattern of every roof, one line to a wing. They belong to the house and identify it, because no sign ever says what it is
 // (docs/distinctives.md, 2; sources/art/descriptions/06-town-houses.md). Read off the original's roofs: the upper left plane is the bright one, the lower right in shade.
 import { M } from './mason.ts';
-export interface Wing { x: number; y: number; w: number; d: number; /** `hip`: four planes; `x`, `z`: two, by the way the ridge runs. */ shape: 'hip' | 'x' | 'z'; rise: number; /** Where the ridge lies across the wing, 0 to 1; the middle if not said. */ ridge?: number; /** It runs into another wing at this end, where that one's ridge is. */ joins?: 'n' | 'e' | 's' | 'w'; /** So much higher than the others, on a square tower of its own. */ lift?: number; /** Colours of the bright planes (north and west) and of the shaded ones (south and east), two to each. */ up: readonly [number, number]; down: readonly [number, number]; kind: number; kind2?: number }
+export interface Wing { x: number; y: number; w: number; d: number; /** `hip`: four planes; `x`, `z`: two, by the way the ridge runs. */ shape: 'hip' | 'x' | 'z' | /** A deck with a kerb round it. */ 'flat' | /** Four steep skirts and a flat top. */ 'mansard'; rise: number; /** Where the ridge lies across the wing, 0 to 1; the middle if not said. */ ridge?: number; /** It runs into another wing at this end, where that one's ridge is. */ joins?: 'n' | 'e' | 's' | 'w'; /** So much higher than the others, on a square tower of its own. */ lift?: number; /** What that tower is painted. */ base?: readonly [number, number]; /** Colours of the bright planes (north and west) and of the shaded ones (south and east), two to each. */ up: readonly [number, number]; down: readonly [number, number]; kind: number; kind2?: number }
 export interface Roof { wings: readonly Wing[]; chimneys: readonly (readonly [number, number, number?])[] }
-export interface Style { /** By the number of the tile its walls are drawn with: two colours and what they are made of. */ walls: Record<number, readonly [number, number, number]>; roofs: readonly Roof[] }
+export interface Style { /** By the number of the tile its walls are drawn with: two colours and what they are made of. */ walls: Record<number, readonly [number, number, number]>; roofs: readonly Roof[]; /** Walls of a town, brown and red: two colours each. */ brown?: readonly [number, number]; red?: readonly [number, number]; /** It stands in a lake: water goes on beyond the map, and no way leads out by land. */ lake?: boolean }
 const YELLOW = 0xf0c552, ORANGE = 0xd8762f, BLUE = 0x2c3fc4, NAVY = 0x18236e, RUST = 0xb0552a, RED = 0x9a2a1c, OX = 0x5e1712, WHITE = 0xf0ead8, PURPLE = 0xa653bd, PLUM = 0x4e2160, CYAN = 0xaee6dc, STRAW = 0xe9c873, ASH = 0x9c958c, BLACK = 0x2a1f1a, GREY = 0x8a8792;
 export const WALLS: Style['walls'] = { 169: [0x8e2c1e, 0x6f5f62, M.brick], 72: [0xf0dfae, 0xd8893f, M.ashlar], 168: [0x9c3526, 0x7a6a6c, M.brick], 47: [0xd27a30, 0x8f4a1c, M.brick], 165: [0x9a8f88, 0xb3764a, M.ashlar], 91: [0x8a1f18, 0x4a120f, M.brick], 177: [0x4a55a8, 0xb87848, M.brick], 167: [0x8d5fa0, 0xb0714a, M.brick], 164: [0x3f4fae, 0x9a7a62, M.brick], 78: [0x8f8b93, 0x4e4a55, M.ashlar], 79: [0xb9b5b8, 0x8d8a92, M.ashlar] };
+/** The stone set's walls. */
+const HEWN: Style['walls'] = { 91: [0x7c1f16, 0x6f6266, M.brick], 92: [0x8a1a14, 0x8a7f82, M.brick], 112: [0xe9e4d6, 0xa8a49c, M.ashlar], 106: [0xa8dcd6, 0xc8743a, M.chequer], 166: [0x33479e, 0x7f8390, M.brick], 137: [0x86604a, 0x5b4034, M.ashlar], 58: [0xd9b23c, 0x4a3a1c, M.slats], 76: [0xb8703c, 0x8a7a6e, M.ashlar], 131: [0xe6c065, 0xcf8840, M.ashlar], 151: [0xb27a55, 0x8d8078, M.ashlar], 71: [0xc8562c, 0x8f2a1c, M.brick], 95: [0xd98444, 0x9a5426, M.slats], 96: [0xd98444, 0x9a5426, M.slats] };
+const ORCHID = 0xb457c6, HEATHER = 0x8a4a9c, TAN = 0xb98b66, BARK = 0x5c3a24, TEAK = 0x94572f, SEAGREEN = 0x1f7a4c, LEAFGREEN = 0x6ccf6a;
 export const STYLES: Record<number, Style> = {
+  0: { walls: HEWN, lake: true, roofs: [
+    { wings: [{ x: 1, y: 1, w: 12, d: 9, shape: 'hip', rise: 3.4, up: [YELLOW, 0xe6a63c], down: [0xc9962e, 0x6a4a18], kind: M.tile }], chimneys: [] },
+    { wings: [{ x: 34, y: 1, w: 21, d: 5, shape: 'flat', rise: 0.5, up: [0xd8794a, CYAN], down: [WHITE, ASH], kind: M.chequer }], chimneys: [] },
+    { wings: [{ x: 73, y: 1, w: 7, d: 16, shape: 'z', ridge: 0.93, rise: 3.6, up: [LEAFGREEN, 0x4aa85a], down: [SEAGREEN, 0x125236], kind: M.slats }], chimneys: [] },
+    { wings: [{ x: 2, y: 24, w: 12, d: 12, shape: 'hip', rise: 3.8, up: [0xfbf8ee, 0xe4e0d6], down: [0x9c9aa2, 0x7e7c86], kind: M.slate }], chimneys: [] },
+    { wings: [{ x: 34, y: 19, w: 9, d: 13, shape: 'flat', rise: 0.45, up: [0xe2c64c, 0x4a4020], down: [0x8a7a3a, 0x3a2f18], kind: M.slats }], chimneys: [] },
+    { wings: [{ x: 62, y: 29, w: 15, d: 8, shape: 'hip', rise: 2.6, up: [RED, 0x861f16], down: [OX, 0x3e0e0a], kind: M.tile }, { x: 62, y: 26, w: 8, d: 6, joins: 's', shape: 'z', rise: 2.2, up: [ORANGE, RED], down: [RED, OX], kind: M.tile }], chimneys: [] },
+  ] },
+  4: { walls: HEWN, brown: [0x8d6a52, 0x5d4538], roofs: [
+    { wings: [{ x: 7, y: 5, w: 12, d: 14, shape: 'x', rise: 3.2, up: [0xa98e78, 0x86694f], down: [0x6e4c36, BARK], kind: M.tile }], chimneys: [] },
+    { wings: [{ x: 28, y: 3, w: 12, d: 11, shape: 'z', rise: 3, up: [0x4a5cb8, 0x35448e], down: [NAVY, 0x101848], kind: M.boards }], chimneys: [] },
+    { wings: [{ x: 57, y: 14, w: 13, d: 14, shape: 'z', rise: 3, up: [RED, 0x861f16], down: [OX, 0x4a120e], kind: M.slats }, ...([[52, 10], [69, 10], [52, 26], [69, 26]] as const).map(([x, y]) => ({ x, y, w: 6, d: 6, shape: 'hip' as const, rise: 2.4, lift: 1.5, base: [0xb9b2a6, 0x8d867c] as const, up: [0xfbf8ee, 0xe4e0d6] as const, down: [0xa3a1a8, 0x83818a] as const, kind: M.slate }))], chimneys: [] },
+    { wings: [{ x: 26, y: 28, w: 18, d: 8, shape: 'hip', rise: 2.8, up: [ORCHID, 0x9e52b0], down: [HEATHER, PLUM], kind: M.tile }], chimneys: [] },
+    { wings: [{ x: 2, y: 34, w: 10, d: 5, shape: 'flat', rise: 0.5, up: [0xd8794a, CYAN], down: [WHITE, ASH], kind: M.chequer }], chimneys: [] },
+    { wings: [{ x: 11, y: 34, w: 8, d: 5, shape: 'flat', rise: 0.5, up: [0xd8794a, CYAN], down: [WHITE, ASH], kind: M.chequer }], chimneys: [] },
+  ] },
+  7: { walls: HEWN, red: [0x9a2018, 0x5e1712], brown: [0x9a7458, 0x5d4538], roofs: [
+    { wings: [{ x: 5, y: 3, w: 24, d: 10, shape: 'x', rise: 3, up: [TAN, 0x9c7354], down: [TEAK, BARK], kind: M.tile }], chimneys: [] },
+    { wings: [{ x: 35, y: 6, w: 12, d: 9, shape: 'x', rise: 2.4, up: [HEATHER, 0x74398a], down: [ORCHID, 0x9e4cb2], kind: M.slats }], chimneys: [] },
+    { wings: [{ x: 52, y: 4, w: 25, d: 10, shape: 'hip', rise: 2.9, up: [0xe08a48, 0xc8733a], down: [0xb0602c, 0x7a3e1c], kind: M.tile }, { x: 52, y: 24, w: 25, d: 10, shape: 'hip', rise: 2.9, up: [0xe08a48, 0xc8733a], down: [0xb0602c, 0x7a3e1c], kind: M.tile }, ...[7, 15, 23].map((y) => ({ x: 60, y, w: 9, d: 8, shape: 'hip' as const, rise: 2.4, lift: 1.9, base: [HEATHER, PLUM] as const, up: [ORCHID, 0x9e52b0] as const, down: [HEATHER, PLUM] as const, kind: M.tile }))], chimneys: [] },
+    { wings: [{ x: 19, y: 23, w: 25, d: 13, shape: 'mansard', rise: 2, up: [ORANGE, RED], down: [OX, 0x43100c], kind: M.tile }], chimneys: [] },
+    { wings: [{ x: 1, y: 30, w: 13, d: 8, shape: 'flat', rise: 0.45, up: [0xe2c64c, 0x4a4020], down: [0x8a7a3a, 0x3a2f18], kind: M.slats }], chimneys: [] },
+  ] },
+  8: { walls: HEWN, red: [0x9a2018, 0x5e1712], brown: [0x86796c, 0x564a42], roofs: [
+    { wings: [{ x: 34, y: 10, w: 33, d: 16, shape: 'hip', rise: 3.4, up: [0xfbf8ee, 0xe4e0d6], down: [0x9c9aa2, 0x7e7c86], kind: M.slate }, { x: 37, y: 14, w: 9, d: 8, shape: 'hip', rise: 2.5, lift: 3.3, base: [0xe9e4d6, 0xb9b4aa], up: [0xb0402a, RED], down: [OX, 0x43100c], kind: M.tile }, { x: 55, y: 14, w: 9, d: 8, shape: 'hip', rise: 2.5, lift: 3.3, base: [0xe9e4d6, 0xb9b4aa], up: [ORCHID, 0x9e52b0], down: [HEATHER, PLUM], kind: M.tile }], chimneys: [] },
+  ] },
+  11: { walls: HEWN, brown: [0x9a7458, 0x5d4538], roofs: [
+    { wings: [{ x: 5, y: 4, w: 10, d: 10, shape: 'flat', rise: 0.45, up: [0xe2c64c, 0x4a4020], down: [0x8a7a3a, 0x3a2f18], kind: M.slats }], chimneys: [] },
+    { wings: [{ x: 43, y: 2, w: 14, d: 8, shape: 'x', rise: 2.5, up: [0xc8502e, 0xa83a22], down: [RED, OX], kind: M.tile }], chimneys: [] },
+    { wings: [{ x: 40, y: 19, w: 12, d: 10, shape: 'hip', rise: 3.2, up: [ORCHID, 0x9e52b0], down: [HEATHER, PLUM], kind: M.tile }], chimneys: [] },
+    { wings: [{ x: 59, y: 22, w: 17, d: 10, shape: 'hip', rise: 3, up: [0xe08a48, 0xc8733a], down: [0xb0602c, 0x7a3e1c], kind: M.tile }], chimneys: [] },
+    { wings: [{ x: 9, y: 29, w: 13, d: 8, shape: 'hip', rise: 2.8, up: [YELLOW, 0xe6a63c], down: [0xc9962e, 0x6a4a18], kind: M.tile }], chimneys: [] },
+  ] },
   5: { walls: WALLS, roofs: [
     { wings: [{ x: 5, y: 4, w: 20, d: 10, shape: 'hip', rise: 3.1, up: [YELLOW, 0xe6a63c], down: [ORANGE, 0xc0601f], kind: M.tile }], chimneys: [[10.9, 9], [18.9, 9]] },
     { wings: [{ x: 5, y: 25, w: 21, d: 10, shape: 'hip', rise: 3.1, up: [BLUE, 0x3a55dd], down: [0x4a4fb4, RUST], kind: M.slate, kind2: M.chequer }], chimneys: [[6, 30], [16, 25.6, 0.7], [19, 34.2, 0.7]] },

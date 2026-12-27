@@ -182,8 +182,9 @@ def main() -> None:
     for cid, images, prompt in jobs:
         for k in range(1, args.candidates + 1):
             out_path = out_dir / f"{cid}_c{k}.png"
-            if out_path.exists():
-                print(f"[skip] {out_path}")
+            there = next(out_dir.glob(f"{cid}_c{k}.*"), None)  # also one that was saved as .jpg
+            if there:
+                print(f"[skip] {there}")
                 continue
             print(f"[gen]  {cid} candidate {k}/{args.candidates} ...")
             resp = client.models.generate_content(

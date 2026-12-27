@@ -1,6 +1,6 @@
 // What the page shows, held to the state: whole games by the bot, and after every turn the picture that was made from the events alone must be the state's own.
 import assert from 'node:assert/strict'; import test from 'node:test'; import { Game } from '../src/game.ts'; import { Seen } from '../page/seen.ts'; import type { Dir } from '../src/state.ts'; import type { Answer } from '../src/turn.ts';
-import { TOWNS } from '../src/pack/town.ts';  import type { Event } from '../src/events.ts'; import { Campaign } from './campaign.ts'; import { standIn } from './stand-ins.ts';
+import { TOWNS } from '../src/pack/town.ts';  import type { Event } from '../src/events.ts'; import { Campaign } from './campaign.ts';
 const FULL = !!process.env.FULL;
 /** Somebody who does anything at all, and mostly walks. */
 function play(seed: number, turns: number, change: (g: Game) => void) {
@@ -16,13 +16,13 @@ test('towns, with thieves in them', () => { for (let id = 0; id < 12; id++) play
 test('the dungeons', () => { for (const id of [1, 2, 3]) for (let s = 0; s < (FULL ? 8 : 2); s++) play(id * 10 + s, 900, (g) => { Object.assign(g.s.hero, { hp: 900, maxHp: 900, food: 900 }); g.s.items[11] = 1; (g as unknown as { play(c: unknown, a: unknown[]): void }).play({ do: 'arrive', at: 'dungeon', how: { which: id } }, []); }); });
 class Watched extends Campaign { told: Event[] = []; protected override note(e: Event) { this.told.push(e); super.note(e); } }
 test('a whole game, from the first step to the ending: the cards and the stones too, while a question is still open', () => {
-  const back = standIn(); try {
+  {
     const g = Game.begin('Hero', 3), b = new Watched(g), seen = new Seen(g.s); let i = 0, tables = 0; const pictures = new Set<number>();
     while (b.tick()) {
       assert.ok(++i < 60000); const s = b.g.s, e = b.told.splice(0); for (const x of e) { seen.apply(x, b.g); if (seen.ending) pictures.add(seen.ending); }
       const t = s.table; if (b.g.question && t && seen.table && (t.game === 'blackjack' || t.game === 'stones')) { tables++; const bare = (o: object) => JSON.stringify({ ...o, bet: 0 }); assert.equal(bare(seen.table), bare(t), `at the table, ${b.g.question.id}: ${e.map((x) => x.e).join(' ')}`); }
-      if (!b.g.question && !s.over) { const wrong = seen.agrees(s).filter((w) => s.place !== 'castle' && s.place !== 'fortress' || !/^(you|the ground)/.test(w)); assert.deepEqual(wrong, [], `turn ${i}, ${s.place}: ${e.map((x) => x.e).join(' ')}`); seen.settle(s); }
+      if (!b.g.question && !s.over) { const wrong = seen.agrees(s); assert.deepEqual(wrong, [], `turn ${i}, ${s.place}: ${e.map((x) => x.e).join(' ')}`); seen.settle(s); }
     }
     assert.equal(b.done, 'won'); assert.ok(tables > 5, `${tables}`); assert.deepEqual([...pictures], [1, 2, 3, 4, 5]); assert.equal(new Seen(b.g.s).ending, 5);
-  } finally { back(); }
+  }
 });

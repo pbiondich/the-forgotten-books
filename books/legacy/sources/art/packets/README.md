@@ -9,7 +9,7 @@ The idea is the same in both. The model gets one finished picture, is told what 
 
 ## The pipeline
 
-In `sprites/`, once: `pip install -r scripts/requirements.txt`, and your `GEMINI_API_KEY` in the environment. The key is never written into a file here.
+In `sprites/`, once: `pip install -r scripts/requirements.txt`, and your `GEMINI_API_KEY` or `OPENROUTER_API_KEY` in the environment. With both there Gemini is used; `--provider openrouter` chooses the other, for every kind. The key is never written into a file here.
 
 | Kind | Make candidates | Bring them onto the grid |
 | --- | --- | --- |

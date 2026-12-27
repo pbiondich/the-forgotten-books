@@ -10,7 +10,7 @@ Program numbers are the original's file numbers ("14E"). `14E:1070` is line 1070
 | --- | --- | --- | --- |
 | Overworld (done) | the three lands, meetings, death | 14E | `src/overworld.ts`, `src/land.ts`, `src/words/overworld.ts` |
 | Towns (done) | twelve towns | 154 | `src/town.ts`, `src/town/*.ts`, `src/words/town.ts`, `src/pack/town.ts` |
-| Castle and fortress | both, on one set of rules | 122 | `src/castle.ts`, `src/words/castle.ts`, `src/pack/castle.ts` |
+| Castle and fortress (done) | both, on one set of rules | 122 | `src/castle.ts`, `src/words/castle.ts`, `src/pack/castle.ts` |
 | Museum (done) | sixteen displays, the Caretaker, levels | 13A | `src/museum.ts`, `src/words/museum.ts`, `src/pack/museum.ts` |
 | Dungeons (done) | three | 118 | `src/dungeon.ts`, `src/words/dungeon.ts`, `src/pack/dungeon.ts` |
 | Contests (done) | Blackjack, Flip-Flop, Stones of Wisdom, the training schools | 16D, 16F, 177, 172 | `src/contests/*.ts`, `src/words/contests.ts`, `src/pack/contests.ts` |
@@ -36,7 +36,7 @@ All paths are under `data/`. Read `data/README.md` ("What a rule writer must kno
 | --- | --- | --- |
 | Overworld (done) | through `src/pack.ts`: `maps/tarmalon.json`, `maps/three-sisters.json`, `maps/flight.json`, `maps/expansion.json`, `tables/creatures.json`, `tables/towns.json`, `text/names.json` | `listings/14E-overworld.bas`, `tables/terrain.json` |
 | Towns (done) | `maps/towns/*.json` (map, houses, doors, people, stock, prices, entrance), `maps/meanings.json` (kind `town`) | `listings/154-town.bas`, `tables/towns.json`, `tables/services.json`, `tables/equipment.json`; the 37 fortunes in `text/messages.json` |
-| Castle and fortress | `maps/castle-1.json`, `maps/castle-2.json`, `maps/fortress-1.json`, `maps/fortress-2.json` (with guards, chests and `changes`), `maps/meanings.json` (kinds `castle` and `fortress`) | `listings/122-castle.bas`, `tables/chests.json` (the same numbers as `chests` in `newState`) |
+| Castle and fortress (done) | `maps/castle-1.json`, `maps/castle-2.json`, `maps/fortress-1.json`, `maps/fortress-2.json` (with guards, chests and `changes`), `maps/meanings.json` (kinds `castle` and `fortress`) | `listings/122-castle.bas`, `tables/chests.json` (the same numbers as `chests` in `newState`) |
 | Museum | `maps/museum.json`, `maps/meanings.json` | `listings/13A-museum.bas`, `tables/levels.json`, `tables/journeys.json`; what is said in `text/messages.json`, the displays' titles in `text/machine.json` |
 | Dungeons | `maps/dungeon-1.json` to `maps/dungeon-3.json`, `maps/meanings.json`, names in `tables/dungeon-creatures.json` | `listings/118-dungeon.bas`, `tables/journeys.json` |
 | Contests | `tables/gaming.json` | `listings/16D-blackjack.bas`, `16F-flip-flop.bas`, `177-stones.bas`, `172-training.bas`, `134-stones-help.bas` |
@@ -121,7 +121,9 @@ The town's program begins again after each of them [154:100]: the town makes its
 | `wizard(g)`, `baron(g)`, `casandra(g)` | castle | tiles 210, 204, 211 [122:4010] |
 | `ending(g)` | museum | [13A:4455] |
 
-**Scenes** (`{ e: 'scene', id }`), for a page that wants to stage them: `ambush`, `pegasus` (overworld, there and back); `warlord` [122:5000], `warlordFalls` [122:2900], `explosion` [122:1880], `trapRoom` [122:1920], `gasTrap` [122:1700], `jailer` [122:4400] (castle); `caretaker` [13A:4451], `level` [13A:9000], `medal` [13A:4454], `compendiumHome` [13A:4459] (museum); `jail` [154:8800] (town); `prize` [118:4590-4598] (dungeon: the coin, the crown or a jewel out of a chest at the bottom); `guardians` [174], `wizard`, `baron`, `casandra` [12E], `ending` [131] and with it `ending1` to `ending5`, its five pictures (story). The facts and words follow them in the list as for anything else.
+The castle's program goes on after each of the three as after any command: the guards have their turn [122:100, 720]. `others` in `src/castle.ts` is where it calls them, and where a test may put others in their place.
+
+**Scenes** (`{ e: 'scene', id }`), for a page that wants to stage them: `ambush`, `pegasus` (overworld, there and back); `warlord` [122:5000], `warlordFalls` [122:2900], `warlordFights` [122:7240], `explosion` [122:1880], `trapRoom` [122:1920], `gasTrap` [122:1700], `tunnel` [122:2000], `jailer` [122:4400] (castle); `caretaker` [13A:4451], `level` [13A:9000], `medal` [13A:4454], `compendiumHome` [13A:4459] (museum); `jail` [154:8800] (town); `prize` [118:4590-4598] (dungeon: the coin, the crown or a jewel out of a chest at the bottom); `guardians` [174], `wizard`, `baron`, `casandra` [12E], `ending` [131] and with it `ending1` to `ending5`, its five pictures (story). The facts and words follow them in the list as for anything else.
 
 ## The variables
 
@@ -242,6 +244,7 @@ Every variable that outlives a turn, and the field it became. Shared ones first;
 | 122 | V3, V4, V9, VA, V2, I | `castle.guise` (1, 11, 7), `seedsLeft`, `box`, `frozen`, `gas`, `suspicion` |
 | 122 | VC, VD, V0%, V1%, V0, S0%, the border's colour | `castle.held`, `attack`, `herbsAtRisk`, `warlord`, `grabbed`, `siren`, `alarmLevel` |
 | 122 | V5, V6, V7, VE | 1 or agility / 26; 1 or 3.5; unused; the map's width: work them out |
+| 122 | the second number of SYS 6190 | `castle.beyond` |
 | 118 | V2, V5, X, Y, V6, TC | `dungeon.id`, `level`, `x`, `y`, `facing`, `here` |
 | 118 | V0, V1, V1%, V3, VE, VF, AH% | `dungeon.close`, `confused`, `befuddled`, the number of `beasts`, `strong`, `richAt`, `beasts[].hp` |
 | 118 | VC, VD, V0% | reckoned on arriving, on choosing and on losing arms, and at each level (118:2050): nothing between makes a difference, so `reckon` works them out |
@@ -365,7 +368,7 @@ Every variable that outlives a turn, and the field it became. Shared ones first;
 | 154 25000-25140 | `arrive`, `visit`, `greeting` | |
 | 154 25300-25330 | `visit`, `thinStock` | V0% is not set back here, see `docs/OPEN.md` |
 
-### 122, castle and fortress: `src/castle.ts`
+### 122, castle and fortress: `src/castle.ts` (done)
 
 | Lines | Becomes | |
 | --- | --- | --- |
@@ -373,24 +376,24 @@ Every variable that outlives a turn, and the field it became. Shared ones first;
 | 122 100-160 | `arrive` | |
 | 122 230 | `commands` | |
 | 122 310-350 | left out | windows, figures, flashes |
-| 122 360-381 | `makeFloor` | guards' hit points: 30 in the castle, 50 on its private level, 140 and 160 in the fortress. Each throws once, for a fraction that is then dropped |
+| 122 360-381 | `makeFloor` | guards' hit points: 30 in the castle, 50 on its private level, 140 in the fortress, and below it whatever the floor above left. Each throws once, for a fraction that is then dropped |
 | 122 390 | left out | windows |
-| 122 400-500 | `turn`, `walk` | |
+| 122 400-500 | `turn`, `lostForGood`, `walk`, `siren` | at 410 whoever would be held for ever is let go: Paul's decision |
 | 122 700-800 | `turn`, `command` | |
 | 122 1000-1020 | left out | windows |
 | 122 1200-1240 | core `chooseArm`, `chooseHeld` | |
 | 122 1300-1520 | left out | pass; the page's |
-| 122 1600-1610 | `tread` | what special tiles do |
+| 122 1600-1610 | `walk`, `tread` | what special tiles do |
 | 122 1620-1690 | `stairs` | |
 | 122 1700-1730 | `gasTrap` | |
 | 122 1800-1891 | `goOut` | dead or alive |
 | 122 1900-1910 | `secretWay` | |
-| 122 1920-1995 | `trapRoom` | |
+| 122 1920-1995 | `trapRoom` | the alarm is over at 1970: Paul's decision |
 | 122 2000-2030 | `tunnel` | |
 | 122 2100 | `tread` | |
 | 122 2200-2210 | `eyed` | |
 | 122 2300-2340 | `lowerFortress` | |
-| 122 2360 | left out | what is drawn beyond the edge |
+| 122 2360 | `tread`, `beyond` | what is drawn beyond the edge: `castle.beyond` |
 | 122 2400-2480 | `aim` | |
 | 122 2500-2600 | `strikeGuard`, rules `hitsCastleGuard`, `strikesCastleGuard`, `spellInCastle` | |
 | 122 2700-2701 | `strikeGuard` | |
@@ -407,12 +410,12 @@ Every variable that outlives a turn, and the field it became. Shared ones first;
 | 122 5500-5597 | `compendiumAttacks` | |
 | 122 5700-5740 | `warlordAttacks` | |
 | 122 6000-6810 | `xamine` | |
-| 122 7000-7250 | `take` | |
+| 122 7000-7250 | `take`, `grab` | |
 | 122 7900 | left out | figure |
-| 122 11000-11200 | `open` | |
+| 122 11000-11200 | `open`, `tryChest` | |
 | 122 11300-11350 | `openBox` | |
 | 122 20000-20096 | `use` | |
-| 122 20100-20140 | `useKey` | |
+| 122 20100-20140 | `useKey`, `tryKey` | the password goes the same way |
 | 122 20200-20295 | `useIce`, `fill` | |
 | 122 20300-20302 | `useSeeds` | |
 | 122 20400-20430 | `useHerb` | also breaks the paralysis |
@@ -636,8 +639,8 @@ Every address the BASIC uses, by its number. "Drawing" and "loading" carry no ru
 | SYS 6199 | `tryStep` in `src/guards.ts`: blocked, out, special tiles | done |
 | SYS 6202 | `under` in `src/guards.ts` | done |
 | SYS 6205 | `anyoneNear` in `src/guards.ts` | done |
-| SYS 6208 | castle `useKey` | |
-| SYS 6211, SYS 6214 | castle `open`, `makeFloor` | |
+| SYS 6208 | castle `tryKey` | done |
+| SYS 6211, SYS 6214 | castle `tryChest`, `makeFloor` | done |
 | SYS 6217, SYS 6220 | town `shelves` | done |
 | SYS 6223 | town `thinStock` | done. 55 throws of a byte |
 | SYS 11264 | `tryStep` in `src/land.ts` | done |

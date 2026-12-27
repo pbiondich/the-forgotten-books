@@ -77,6 +77,40 @@ CHANGE ONLY THE LEGS AND ARMS. {step['what']}
 """
 
 
+GROUND = {"magenta": "pure magenta background (#FF00FF)", "green": "pure green background (#00FF00)"}
+
+
+def build_single_prompt(entry: dict, start: str, has_original: bool) -> str:
+    """One creature or thing. start "edit": the first image is changed into it. "manner": it only shows how to draw."""
+    key = GROUND[entry.get("chroma_key", "magenta")]
+    exclusions = ", ".join(entry.get("exclusions", [])) or "none"
+    where = "standing on the same line" if entry.get("anchor") != "centre" else "in the middle of the picture"
+    if start == "edit":
+        first = f"""Edit the first image (pixel art, aspect ratio 3:2, 1536x1024). It shows one finished figure of a game.
+
+KEEP EXACTLY FROM THE FIRST IMAGE:
+- One figure alone, in the same place, {where}, at about the same size."""
+    else:
+        first = f"""Draw one new pixel art figure (aspect ratio 3:2, 1536x1024) in the manner of the first image, which shows a finished figure of the same game. Take NOTHING of what the first image shows, only how it is drawn.
+
+KEEP EXACTLY FROM THE FIRST IMAGE:
+- One figure alone, {where}, at about the same size."""
+    second = "" if not has_original else """
+
+THE SECOND IMAGE is the same subject in an old game, enlarged. Use it for silhouette, direction and colour ONLY. Do not copy its few coarse blocks as detail."""
+    lines = [("What it is", "what"), ("Silhouette", "silhouette"), ("Main colour", "main_colour"), ("Stance", "stance")]
+    body = "\n".join(f"- {label}: {entry[field]}" for label, field in lines if entry.get(field))
+    return f"""{first}
+- The exact pixel art style: large crisp square pixels (same pixel block size), thin dark outline, crisp simple pixel shading in few flat tones, high contrast.
+- A completely flat {key} with nothing else in the image (no shadow, no ground, no text, no artifacts).
+- Do NOT make it more realistic, do NOT add extra detail, and do NOT smooth or anti-alias the pixels.{second}
+
+{"CHANGE WHAT IT IS" if start == "edit" else "DRAW THIS"}:
+{body}
+- Strictly Exclude: {exclusions}
+"""
+
+
 def needs(path: Path, why: str) -> Path:
     if not path.exists():
         raise SystemExit(f"{path} does not exist yet. {why}")
@@ -97,6 +131,23 @@ def list_jobs(args: argparse.Namespace) -> list[tuple[str, list[Path], str]]:
                     sheet = needs(Path(args.done_dir) / f"{cid}.png", f"A step is made from the finished standing sheet: finish {cid} first, or choose others with --only.")
                     jobs.append((f"{cid}__{step['id']}", [sheet], build_step_prompt(step)))
         return jobs
+    if args.kind in ("creatures", "things"):
+        for entry in manifest:
+            if chosen and entry["id"] not in chosen:
+                continue
+            cid, start = entry["id"], "edit"
+            if entry.get("edit_of"):  # made from another finished one of its kind
+                first = needs(Path(args.done_dir) / f"{entry['edit_of']}.png", f"{cid} is made from it: finish {entry['edit_of']} first, or choose others with --only.")
+                if entry.get("chroma_key") == "green":
+                    raise SystemExit(f"{cid}: finished sheets are on magenta, so an edit_of cannot be on green.")
+            elif entry.get("master"):
+                first = needs(Path(args.master_dir) / f"{entry['master']}.png", "Masters are made by books/legacy/tools/make_sprite_inputs.py.")
+            else:  # nothing in the family is near: the first good one becomes the master of its kind
+                first, start = needs(Path(args.master_dir) / f"{entry['manner']}.png", "It shows the manner of drawing."), "manner"
+            original = Path(args.originals_dir) / f"{cid}.png"
+            images = [first, original] if original.exists() else [first]
+            jobs.append((cid, images, build_single_prompt(entry, start, original.exists())))
+        return jobs
     for entry in manifest:
         if chosen and entry["id"] not in chosen:
             continue
@@ -107,9 +158,10 @@ def list_jobs(args: argparse.Namespace) -> list[tuple[str, list[Path], str]]:
 
 def main() -> None:
     parser = argparse.ArgumentParser()
-    parser.add_argument("--kind", choices=["characters", "steps"], default="characters")
+    parser.add_argument("--kind", choices=["characters", "steps", "creatures", "things"], default="characters")
     parser.add_argument("--manifest", help="Default: manifests/<kind>.json")
-    parser.add_argument("--done-dir", default="out_6x", help="Finished 6x sheets, from which steps are made")
+    parser.add_argument("--originals-dir", default="originals", help="The old game's pictures of creatures and things, enlarged")
+    parser.add_argument("--done-dir", default="out_6x", help="Finished 6x sheets, from which steps, and entries with \"edit_of\", are made")
     parser.add_argument("--master-dir", default="master", help="Holds the anchors an entry names in its \"master\" field")
     parser.add_argument("--master", help="Use this one sheet for every entry instead")
     parser.add_argument("--out-dir", default="raw")

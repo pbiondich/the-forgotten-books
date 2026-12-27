@@ -1,0 +1,271 @@
+{
+ "what": "Possessions, PI%(number) = how many. HOLD chooses one (IT), USE prints verb and name and does it.",
+ "verb": "OP$(n), only for items you can hold in the hand; 16 (CROWN) is the last",
+ "names": "sceptor is the original's spelling",
+ "source": "file 112 IT$, OP$, PI%; lines as given",
+ "items": [
+  {"number": 0, "name": "NOTHING", "does": "nothing in hand"},
+  {
+   "number": 1,
+   "name": "GOLD ARMBAND",
+   "verb": "TWIST",
+   "start": 1,
+   "does": "USE it in front of a museum door and you are outside; elsewhere in the museum it HUMS SOFTLY",
+   "from": "carried from the start",
+   "at": "13A:5025-5050"
+  },
+  {
+   "number": 2,
+   "name": "CLIMBING GEAR",
+   "verb": "READY",
+   "start": 0,
+   "does": "hold it (READY) and you can cross mountains",
+   "from": "travel shops, 30*V0; your first dungeon through the museum gives one if you have none",
+   "at": "14E:1012, 154:5270, 13A:8013"
+  },
+  {
+   "number": 3,
+   "name": "HEALING HERBS",
+   "verb": "EAT",
+   "start": 0,
+   "does": "EAT: gives back half your full hit points",
+   "from": "healers, once exhibit 4 has been visited; at most 40",
+   "at": "154:5380-5395, 14E:5005"
+  },
+  {
+   "number": 4,
+   "name": "IRON KEY",
+   "verb": "USE",
+   "start": 0,
+   "does": "opens the castle doors at code 192",
+   "from": "the caretaker, when you accept his offer",
+   "at": "13A:4469, 122:20100"
+  },
+  {
+   "number": 5,
+   "name": "COPPER KEY",
+   "verb": "USE",
+   "start": 0,
+   "does": "opens the castle door at code 230",
+   "from": "chests 37 and 40, both on castle level 2",
+   "at": "122:11105"
+  },
+  {
+   "number": 6,
+   "name": "BRASS KEY",
+   "verb": "USE",
+   "start": 0,
+   "does": "opens the castle door at code 231",
+   "from": "the second chest that would hold a COPPER KEY gives it instead",
+   "at": "122:11110"
+  },
+  {
+   "number": 7,
+   "name": "STONE KEY",
+   "verb": "USE",
+   "start": 0,
+   "does": "opens the castle doors at codes 193 and 218",
+   "from": "chest 0, castle ground level",
+   "at": "122:11105"
+  },
+  {
+   "number": 8,
+   "name": "MAGIC SEEDS",
+   "verb": "EAT",
+   "start": 0,
+   "does": "EAT in the castle: you are invisible to guards until you fight or open a chest; nothing in the fortress",
+   "from": "the strange plant: 3 to 5 at once, when you have none, once a visit",
+   "at": "122:7100, 122:20300"
+  },
+  {
+   "number": 9,
+   "name": "MAIL",
+   "verb": "READ",
+   "start": 0,
+   "does": "bring it to the town it is for",
+   "from": "a food shop asks you; pays 95, 110 or 125",
+   "at": "154:4301, 4390"
+  },
+  {
+   "number": 10,
+   "name": "TULIP",
+   "verb": "SMELL",
+   "start": 0,
+   "does": "bring it back to exhibit 3: charm +10",
+   "from": "chest 28, castle ground level",
+   "at": "13A:4495"
+  },
+  {
+   "number": 11,
+   "name": "COMPASS",
+   "verb": "LOOK AT",
+   "start": 0,
+   "does": "shows the directions in a dungeon; READ it outdoors: WORKING",
+   "from": "a box from level 2 of a dungeon down, 4 in 10",
+   "at": "118:4600, 118:1100"
+  },
+  {
+   "number": 12,
+   "name": "MAGIC ICE",
+   "verb": "THROW",
+   "start": 0,
+   "does": "THROW on water in castle or fortress: ice to walk on; it is not used up",
+   "from": "the caretaker, for crown and sceptor",
+   "at": "13A:4465, 122:20200"
+  },
+  {
+   "number": 13,
+   "name": "SCEPTOR",
+   "verb": "TAP",
+   "start": 0,
+   "does": "bring it to the caretaker with the crown",
+   "from": "chest 4, castle ground level",
+   "at": "13A:4251"
+  },
+  {
+   "number": 14,
+   "name": "GUARD JEWEL",
+   "verb": "USE",
+   "start": 0,
+   "does": "four are wanted; in the fortress each use near the stand weakens the Compendium, at the stand it stops it. Not used up",
+   "from": "the bottom of dungeon 3",
+   "at": "118:4597, 122:20500"
+  },
+  {
+   "number": 15,
+   "name": "COMPENDIUM",
+   "verb": "READ",
+   "start": 1,
+   "does": "you have it at the start and lose it to bandits outdoors; the Warlord's stand has it again; bring it to exhibit 14",
+   "from": "start; the fortress",
+   "at": "14E:12000, 122:7210, 13A:4459"
+  },
+  {
+   "number": 16,
+   "name": "CROWN",
+   "verb": "USE",
+   "start": 0,
+   "does": "bring it to the caretaker with the sceptor",
+   "from": "the bottom of dungeon 1",
+   "at": "118:4593"
+  },
+  {
+   "number": 17,
+   "name": "JADE COIN",
+   "verb": null,
+   "start": 2,
+   "does": "opens exhibits 1, 2, 3",
+   "from": "two at the start; on offer from people and in chests",
+   "at": "13A:4120"
+  },
+  {
+   "number": 18,
+   "name": "TOPAZ COIN",
+   "verb": null,
+   "start": 0,
+   "does": "opens exhibits 4, 5, 6",
+   "from": "on offer, in chests",
+   "at": "13A:4120"
+  },
+  {
+   "number": 19,
+   "name": "AMETHYST COIN",
+   "verb": null,
+   "start": 0,
+   "does": "opens exhibits 7, 8",
+   "from": "on offer, in chests",
+   "at": "13A:4120"
+  },
+  {
+   "number": 20,
+   "name": "SAPPHIRE COIN",
+   "verb": null,
+   "start": 0,
+   "does": "opens exhibits 9, 10",
+   "from": "the bottom of dungeon 1; on offer, in chests",
+   "at": "13A:4120, 118:4591"
+  },
+  {
+   "number": 21,
+   "name": "TURQUOISE COIN",
+   "verb": null,
+   "start": 0,
+   "does": "opens exhibit 11",
+   "from": "chest 41, castle level 2; once you carry one, sometimes on offer too",
+   "at": "13A:4120"
+  },
+  {
+   "number": 22,
+   "name": "RUBY COIN",
+   "verb": null,
+   "start": 0,
+   "does": "opens exhibit 12",
+   "from": "the Guardians, in town 11; later on offer too",
+   "at": "13A:4120, 174:392"
+  },
+  {
+   "number": 23,
+   "name": "DIAMOND COIN",
+   "verb": null,
+   "start": 0,
+   "does": "opens exhibit 13",
+   "from": "on offer, in chests",
+   "at": "13A:4120"
+  },
+  {
+   "number": 24,
+   "name": "MAGIC FLAME",
+   "verb": null,
+   "start": 0,
+   "does": "magic, thrown",
+   "from": "magic shops, 25*V0",
+   "at": "154:4910"
+  },
+  {
+   "number": 25,
+   "name": "FIREBOLT",
+   "verb": null,
+   "start": 0,
+   "does": "magic, stronger: twice the harm in a dungeon",
+   "from": "magic shops, 50*V0",
+   "at": "154:4910"
+  },
+  {
+   "number": 26,
+   "name": "BEFUDDLE SPELL",
+   "verb": null,
+   "start": 0,
+   "does": "dungeons: creatures stand still for 25 to 34 turns; may backfire",
+   "from": "magic shops, 120*V0",
+   "at": "118:8150"
+  },
+  {
+   "number": 27,
+   "name": "PSYCHO STRENGTH",
+   "verb": null,
+   "start": 0,
+   "does": "dungeons: your blows do 2.5 instead of 1.5 for 20 to 29 blows",
+   "from": "magic shops, 150*V0",
+   "at": "118:8200, 118:7030"
+  },
+  {
+   "number": 28,
+   "name": "KILL FLASH",
+   "verb": null,
+   "start": 0,
+   "does": "dungeons: every creature on the level dies",
+   "from": "magic shops, 300*V0; at most 20",
+   "at": "118:8250"
+  },
+  {
+   "number": 29,
+   "name": "SEEK SPELL",
+   "verb": null,
+   "start": 0,
+   "does": "outdoors on the main land: takes you to the museum (179,104)",
+   "from": "magic shops, (10+30*LV)*V0",
+   "at": "14E:7200"
+  }
+ ],
+ "lostAtDeath": "14E:411-424: all weapons in slots 0 to 4, climbing gear, herbs, mail, seeds, items 24 to 29; armour in slot 5, 6, 7 with chance .5, .8, 1 (RND*10 < 3*slot-10); tulip and sceptor go back into their castle chests; gold and food become 20 to 39 and 38 to 57"
+}

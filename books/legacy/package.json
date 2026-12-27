@@ -1,0 +1,11 @@
+{
+  "name": "book-of-the-ancients",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "data": "python3 tools/build.py",
+    "test": "node --test",
+    "test:rebuild": "python3 tools/build.py --check"
+  },
+  "engines": { "node": ">=22" }
+}

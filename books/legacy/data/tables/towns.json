@@ -1,0 +1,298 @@
+{
+ "what": "The twelve towns: where they lie, which houses they really have (by the service cells inside), and their prices.",
+ "note": "a price is listed for every town, also where no house sells the thing",
+ "source": "maps/towns/*.json, 154:4910-4915, 5205, 5270, 14E:6102",
+ "towns": [
+  {
+   "number": 0,
+   "name": "ISLE CITY",
+   "map": "towns/isle-city",
+   "world": "tarmalon",
+   "x": 180,
+   "y": 122,
+   "houses": ["weapons", "armor", "travel", "food", "buyback", "magic", "bank", "lender"],
+   "prices": {
+    "raft": 262,
+    "climbing gear": 33,
+    "magic flame": 27,
+    "firebolt": 55,
+    "befuddle spell": 133,
+    "psycho strength": 166,
+    "kill flash": 333,
+    "seek spell": {"perLevel": "INT((10+30*LV)*V0)"}
+   },
+   "V0": "110/99"
+  },
+  {
+   "number": 1,
+   "name": "COBBLETON",
+   "map": "towns/cobbleton",
+   "world": "tarmalon",
+   "x": 168,
+   "y": 174,
+   "houses": [
+    "weapons",
+    "armor",
+    "food",
+    "buyback",
+    "healer",
+    "bank",
+    "lender",
+    "fortune",
+    "blackjack",
+    "jail",
+    "flip-flop"
+   ],
+   "prices": {
+    "raft": 286,
+    "climbing gear": 36,
+    "magic flame": 30,
+    "firebolt": 60,
+    "befuddle spell": 145,
+    "psycho strength": 181,
+    "kill flash": 363,
+    "seek spell": {"perLevel": "INT((10+30*LV)*V0)"}
+   },
+   "V0": "120/99"
+  },
+  {
+   "number": 2,
+   "name": "ALANVILLE",
+   "map": "towns/alanville",
+   "world": "tarmalon",
+   "x": 132,
+   "y": 142,
+   "houses": [
+    "weapons",
+    "armor",
+    "travel",
+    "food",
+    "magic",
+    "bank",
+    "lender",
+    "mint",
+    "training",
+    "blackjack",
+    "jail",
+    "flip-flop"
+   ],
+   "prices": {
+    "raft": 298,
+    "climbing gear": 37,
+    "magic flame": 31,
+    "firebolt": 63,
+    "befuddle spell": 151,
+    "psycho strength": 189,
+    "kill flash": 378,
+    "seek spell": {"perLevel": "INT((10+30*LV)*V0)"}
+   },
+   "V0": "125/99"
+  },
+  {
+   "number": 3,
+   "name": "GRAND LEDGE",
+   "map": "towns/grand-ledge",
+   "world": "tarmalon",
+   "x": 116,
+   "y": 170,
+   "houses": ["weapons", "armor", "food", "buyback", "magic", "bank", "training", "blackjack"],
+   "prices": {
+    "raft": 238,
+    "climbing gear": 30,
+    "magic flame": 25,
+    "firebolt": 50,
+    "befuddle spell": 121,
+    "psycho strength": 151,
+    "kill flash": 303,
+    "seek spell": {"perLevel": "INT((10+30*LV)*V0)"}
+   },
+   "V0": "100/99"
+  },
+  {
+   "number": 4,
+   "name": "BIG RAPIDS",
+   "map": "towns/big-rapids",
+   "world": "tarmalon",
+   "x": 70,
+   "y": 172,
+   "houses": ["weapons", "armor", "travel", "food", "magic", "healer", "fortune"],
+   "prices": {
+    "raft": 198,
+    "climbing gear": 25,
+    "magic flame": 20,
+    "firebolt": 41,
+    "befuddle spell": 100,
+    "psycho strength": 125,
+    "kill flash": 251,
+    "seek spell": {"perLevel": "INT((10+30*LV)*V0)"}
+   },
+   "V0": "83/99"
+  },
+  {
+   "number": 5,
+   "name": "THORNBERRY",
+   "map": "towns/thornberry",
+   "world": "tarmalon",
+   "x": 82,
+   "y": 120,
+   "houses": [
+    "weapons",
+    "armor",
+    "travel",
+    "food",
+    "buyback",
+    "bank",
+    "lender",
+    "mint",
+    "fortune",
+    "blackjack",
+    "jail",
+    "flip-flop"
+   ],
+   "prices": {
+    "raft": 262,
+    "climbing gear": 33,
+    "magic flame": 27,
+    "firebolt": 55,
+    "befuddle spell": 133,
+    "psycho strength": 166,
+    "kill flash": 333,
+    "seek spell": {"perLevel": "INT((10+30*LV)*V0)"}
+   },
+   "V0": "110/99"
+  },
+  {
+   "number": 6,
+   "name": "MAZELTON",
+   "map": "towns/mazelton",
+   "world": "tarmalon",
+   "x": 74,
+   "y": 96,
+   "houses": ["weapons", "armor", "food", "magic", "healer", "lender", "fortune", "jail"],
+   "prices": {
+    "raft": 181,
+    "climbing gear": 23,
+    "magic flame": 19,
+    "firebolt": 38,
+    "befuddle spell": 92,
+    "psycho strength": 115,
+    "kill flash": 230,
+    "seek spell": {"perLevel": "INT((10+30*LV)*V0)"}
+   },
+   "V0": "76/99"
+  },
+  {
+   "number": 7,
+   "name": "THOMPSON CROSSING",
+   "map": "towns/thompson-crossing",
+   "world": "tarmalon",
+   "x": 106,
+   "y": 72,
+   "houses": ["weapons", "armor", "food", "buyback", "bank", "lender", "training", "blackjack", "jail", "flip-flop"],
+   "prices": {
+    "raft": 212,
+    "climbing gear": 26,
+    "magic flame": 22,
+    "firebolt": 44,
+    "befuddle spell": 107,
+    "psycho strength": 134,
+    "kill flash": 269,
+    "seek spell": {"perLevel": "INT((10+30*LV)*V0)"}
+   },
+   "V0": "89/99"
+  },
+  {
+   "number": 8,
+   "name": "MERCHANT SQUARE",
+   "map": "towns/merchant-square",
+   "world": "tarmalon",
+   "x": 128,
+   "y": 106,
+   "houses": ["weapons", "armor", "food", "magic", "fortune", "blackjack"],
+   "prices": {
+    "raft": 253,
+    "climbing gear": 32,
+    "magic flame": 26,
+    "firebolt": 53,
+    "befuddle spell": 128,
+    "psycho strength": 160,
+    "kill flash": 321,
+    "seek spell": {"perLevel": "INT((10+30*LV)*V0)"}
+   },
+   "V0": "106/99"
+  },
+  {
+   "number": 9,
+   "name": "LAINGSBURG",
+   "map": "towns/laingsburg",
+   "world": "tarmalon",
+   "x": 138,
+   "y": 86,
+   "houses": ["weapons", "armor", "food", "healer", "bank", "training"],
+   "prices": {
+    "raft": 229,
+    "climbing gear": 29,
+    "magic flame": 24,
+    "firebolt": 48,
+    "befuddle spell": 116,
+    "psycho strength": 145,
+    "kill flash": 290,
+    "seek spell": {"perLevel": "INT((10+30*LV)*V0)"}
+   },
+   "V0": "96/99"
+  },
+  {
+   "number": 10,
+   "name": "HOLY POINT",
+   "map": "towns/holy-point",
+   "world": "tarmalon",
+   "x": 178,
+   "y": 70,
+   "houses": [
+    "weapons",
+    "armor",
+    "travel",
+    "food",
+    "buyback",
+    "magic",
+    "healer",
+    "lender",
+    "mint",
+    "fortune",
+    "jail",
+    "flip-flop"
+   ],
+   "prices": {
+    "raft": 224,
+    "climbing gear": 28,
+    "magic flame": 23,
+    "firebolt": 47,
+    "befuddle spell": 113,
+    "psycho strength": 142,
+    "kill flash": 284,
+    "seek spell": {"perLevel": "INT((10+30*LV)*V0)"}
+   },
+   "V0": "94/99"
+  },
+  {
+   "number": 11,
+   "name": "EAGLE HOLLOW",
+   "map": "towns/eagle-hollow",
+   "world": "three-sisters",
+   "x": 174,
+   "y": 68,
+   "houses": ["weapons", "armor", "travel", "food", "magic", "healer", "bank"],
+   "prices": {
+    "raft": 358,
+    "climbing gear": 45,
+    "magic flame": 37,
+    "firebolt": 75,
+    "befuddle spell": 181,
+    "psycho strength": 227,
+    "kill flash": 454,
+    "seek spell": {"perLevel": "INT((10+30*LV)*V0)"}
+   },
+   "V0": "150/99"
+  }
+ ]
+}

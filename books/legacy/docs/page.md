@@ -32,7 +32,7 @@ What comes from the original beyond `data/` is taken out by `tools/page/views.py
 
 ## The solid world
 
-The look a player meets: Paul's flat pixel figures standing in a solid, lit world. The original look is a setting (`prefs.look`), and it stands in for every place that is not built yet, hung in a frame. Built so far: the Galactic Museum, the open lands, Thornberry, Holy Point, and the fights in the open. `page/solid/`:
+The look a player meets: Paul's flat pixel figures standing in a solid, lit world. The original look is a setting (`prefs.look`), and it stands in for every place that is not built yet, hung in a frame. Built so far: the Galactic Museum, the open lands and the sea, the seven towns of the brick set (Thornberry, Cobbleton, Alanville, Grand Ledge, Mazelton, Laingsburg, Holy Point), the three dungeons with their eight levels each, and the fights in all of these. Not yet: the castle, the fortress, the five towns of the stone set, the gaming tables, the ending. `page/solid/`:
 
 | | |
 | --- | --- |
@@ -41,6 +41,8 @@ The look a player meets: Paul's flat pixel figures standing in a solid, lit worl
 | `museum-plan.ts`, `museum3d.ts`, `pictures.ts` | the museum's rooms and sides out of the map; the building; the pictures in the cases |
 | `outdoors.ts`, `lie.ts`, `land3d.ts`, `flora.ts`, `places3d.ts` | sun and camera; heights out of the original's dots; the ground, sea and rock; trees; what stands for a town or the museum |
 | `town-plan.ts`, `town-style.ts`, `town3d.ts` | what every square of a town is; the roofs, a line to a wing; the building |
+| `brawl.ts` | blows in a town, on the street where they fall |
+| `dungeon3d.ts` | the dungeons: the museum's vault in other stone, what lies about, the creatures, the eye's own weapon |
 | `garden.ts`, `mark3d.ts` | grass, flowers; the mark a press leaves on the ground |
 | `figures.ts`, `beasts.ts`, `weapons.ts`, `fight3d.ts`, `spring.ts` | figures dot for dot; creatures; weapons; the fight |
 | `mason.ts`, `kit.ts`, `colours.ts`, `lens.ts` | bricks, tiles and boards worked out dot by dot; the colours; the last pass over the picture |
@@ -51,7 +53,9 @@ The look a player meets: Paul's flat pixel figures standing in a solid, lit worl
 
 **Another town.** Add its number and roofs to `STYLES`. `town-plan.ts` reads the brick set (Thornberry, Cobbleton, Alanville, Grand Ledge, Mazelton, Laingsburg, Holy Point) and calls what it does not know `other`; the tests fail while a house has any of those. The stone set (Isle City, Big Rapids, Thompson Crossing, Merchant Square, Eagle Hollow) numbers its tiles differently and needs a reading of its own.
 
-**Invented:** all heights; where trees, stones and tufts stand within a wood or a meadow; the vaults, ribs and the reach of the torches in the museum; the names over the fights; the daylight, always the same; the walls and chimneys under the roofs; the staging of the fights. In the open the hero is drawn before a small building whose squares he shares, where the rules let the two overlap.
+**The dungeons** are the museum's building with another `Stone`: `Dungeon3D` extends `Museum3D`, and `levelPlan` in `museum-plan.ts` reads a level's 256 squares. Blue, brown in Armak, green with growth. No torch: the only light is the hero's own, and a healing box's. Sight is clear for three squares and ends in grey at five, as the original's did. The creatures are the original's own five drawings by distance, cut out of their dark, whole; when Paul's come they go in the same place. A trap that has been seen is shown and a pressed walk goes round it; one that has not been seen is never given away, and the tests hold every level to that. `ROUND_THE_EDGE` in `museum-plan.ts` is the one switch for the passage of call 7: `'wall'` as now, a wall one can walk through, or `'way'`, an open passage.
+
+**Invented:** all heights; where trees, stones and tufts stand within a wood or a meadow; the vaults, ribs and the reach of the torches in the museum; the names over the fights; the daylight, always the same; the walls and chimneys under the roofs; the staging of the fights; what a railing, a bridge, a chimney or a meadow of a town is made of, from its tile; in the dungeons the growth on the walls, the ladder that hangs from a hole above, the light of a healing box. In the open the hero is drawn before a small building whose squares he shares, where the rules let the two overlap.
 
 **To look at it:** `node --experimental-strip-types tools/page/solid.ts <folder> town,fight,motion [w h ratio]`; the names are in the file. Without a graphics chip Chrome draws about five pictures a second, so what moves is seen in jumps.
 
@@ -158,10 +162,24 @@ The solid world:
 60. When a turn passes by itself the new look says “Time passes.” and not Pass.
 61. Under a thumb Xamine, Speak and Use come first among the commands.
 62. There are four steps of fineness, and a readout of them in the settings.
+63. Blows in a town are seen where they fall: whoever strikes goes across and back, whoever is hit flashes. The camera stays where it is, because a chase goes on around them.
+64. A guard or a keeper who is struck down goes in grains, like a creature.
+65. A fight below stays in the corridor and is seen through the hero's eyes, his weapon coming up from the foot of the picture.
+66. A creature below is the original's drawing for its distance, so that it grows by steps as it comes, while the passage glides.
+67. The dungeons have no torches. Light falls from the hero, and the end of sight is grey and not black, as in 1987.
+68. A hole above has a ladder of rope hanging from it, so that a way up and a way down cannot be taken for each other.
+69. A pressed walk goes round a trap that has been seen. It says nothing of one that has not.
+70. The false wall of call 7 stays a wall to look at, and one walks through it.
+71. In a fight on the water the hero stays on his raft. The creature comes to him, and his own blow goes no further than the edge of the boards.
+72. The storm comes on over some eight squares and not at a line. The rules’ own line lies somewhere in the middle of that.
+73. What is south of a door inside a town is shown by the same sunk wall in every house, the bank and the jail too.
 
 ## Weak, or not checked
 
 - The solid world has been seen only in Chrome without a graphics chip. How fast it runs on a phone is not known.
+- The dungeons' levels were all built and compared with the map by the tests; about twenty places in them were looked at, not every passage.
+- The twelve creatures below were looked at from one, two and four squares away. Only Knuckles was fought to the end in the picture.
+- Jail was seen in Cobbleton, Alanville, Mazelton, Holy Point and Thornberry, not in Grand Ledge or Laingsburg.
 
 - No person has listened to the sound yet. It was measured against another emulator of the chip: most effects agree well, the hums, the surf and the torch less so. The filter is an approximation.
 - Only Chrome was tried, on a computer, and at the sizes of phones. No real phone, no Safari or Firefox, no real controller.

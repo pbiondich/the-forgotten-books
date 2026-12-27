@@ -1,0 +1,23 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>The Book of the Ancients: the sleeve</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link rel="stylesheet" href="sleeve.css">
+<style>
+/* only for this page; the game's own title will bring its own */
+@font-face { font-family: Ale; font-weight: 500; src: url(fonts/alegreya-sans-latin-500-normal.woff2); } @font-face { font-family: Ale; font-weight: 700; src: url(fonts/alegreya-sans-latin-700-normal.woff2); }
+* { box-sizing: border-box; } html, body { margin: 0; height: 100%; overflow: hidden; } body { background: radial-gradient(80% 85% at 50% 44%, #6b3417, #2c140b 55%, #0d0605); color: #f3ead4; font: 700 19px/1.2 Ale, sans-serif; display: grid; grid-template-rows: minmax(0, 1fr) auto; }
+#shelf { z-index: 2; margin: max(12px, env(safe-area-inset-top)) 12px 0; } .row { z-index: 3; display: flex; justify-content: center; gap: 10px; padding: 14px 12px calc(20px + env(safe-area-inset-bottom)); flex-wrap: wrap; }
+.btn { min-height: 46px; padding: 6px 18px; border: 0; border-radius: 6px; font: inherit; color: inherit; cursor: pointer; background: linear-gradient(#5b3320, #42220f 55%, #311708); box-shadow: inset 0 0 0 1px #b98a55, inset 0 1px 0 1px #ffffff14, 0 2px 0 #0d0503; display: inline-flex; align-items: center; justify-content: center; gap: 8px; } .btn[hidden] { display: none; } .btn:hover { filter: brightness(1.18); } .btn:active { transform: translateY(1px); } .btn:disabled { opacity: .5; cursor: default; filter: none; } .btn:focus-visible { outline: 3px solid #ffe08a; outline-offset: 2px; }
+.btn.main { background: linear-gradient(#ffe08a, #f2c14e 45%, #d3952c); box-shadow: inset 0 0 0 1px #fff0b8a0, 0 2px 0 #4a2a08; color: #2a1408; min-width: 190px; }
+@media (max-width: 560px) { .row { display: grid; grid-template-columns: 1fr 1fr; } .btn.main { grid-column: 1 / -1; min-height: 52px; } }
+</style>
+</head>
+<body>
+<div id="shelf"><img class="front" src="art/sleeve-front.webp" width="2048" height="2048" fetchpriority="high" draggable="false" alt="A worn, square cardboard sleeve, like a record’s. The Book of the Ancients: under a banner with the title, a great blue lion snarls from the top of a flight of steps in a torchlit vault. A warrior with a curved blade faces it, his back to us; horned things watch from the dark. A yellow price sticker says Discount Spells, Alanville, 31 gold."></div>
+<div class="row"><button class="btn" id="turn" type="button"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M20 12a8 8 0 1 1-2.500-5.800M20 3v5h-5"/></svg><span>Turn over</span></button><button class="btn main" id="open" type="button">Slide out the disk</button><button class="btn" id="near" type="button">Look closer</button></div>
+<script type="module" src="sleeve.js"></script>
+</body>
+</html>

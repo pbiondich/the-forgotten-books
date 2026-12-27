@@ -1,0 +1,31 @@
+{
+  "game": "blacksilver",
+  "file_id": "11D",
+  "name": "Galactic Archives Graphics Resource 11D (demo side-1 copy)",
+  "name_status": "role from loader; payload layout unverified",
+  "category": "overworld-resource",
+  "width": 96,
+  "height": 64,
+  "tile_count": 6144,
+  "tile_encoding": "one unsigned byte per tile, row-major, no tile-value conversion",
+  "source_file": "extraction/files/blacksilver/029_11D_6800.bin",
+  "source_load_address": "6800",
+  "source_size": 10240,
+  "source_sha256": "c5b4df4bc3cbd202080b705e36faa35c14211f68b981ac22c730e77bc3e07d63",
+  "map_offset": 4096,
+  "map_length": 6144,
+  "trailing_bytes": 0,
+  "matrix_file": "maps/blacksilver_11D_overworld-resource.bin",
+  "matrix_sha256": "fa364ea678f82f753e4ae31e22cdb6c23d62255dd14b15f72f250922e209f33d",
+  "transformation": "none; exact source-byte slice",
+  "xmf_conversion_applied": false,
+  "loader_evidence": "requested as 29 by the demo (program 11B line 9000: SYSVA,28:SYSVA,29), with 11C",
+  "category_note": "the 'overworld-resource' category and file name are historical; no overworld program requests this file",
+  "prefix": {
+    "offset": 0,
+    "length": 4096,
+    "purpose": "two 2048-byte graphics/font buffers; 942 byte differences between them"
+  },
+  "payload_geometry": "96x64 byte matrix at offset 4096; contents are graphics/lookup data, not a verified tile map",
+  "trailing_purpose": "none; 6144-byte payload exported verbatim for graphics analysis"
+}

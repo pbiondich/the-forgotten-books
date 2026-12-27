@@ -1,0 +1,23 @@
+{
+  "game": "blacksilver",
+  "file_id": "326",
+  "name": "Beaverton",
+  "name_status": "verified",
+  "category": "town",
+  "width": 80,
+  "height": 40,
+  "tile_count": 3200,
+  "tile_encoding": "one unsigned byte per tile, row-major, no tile-value conversion",
+  "source_file": "extraction/files/blacksilver/144_326_7E00.bin",
+  "source_load_address": "7E00",
+  "source_size": 3488,
+  "source_sha256": "ff23ae94e5a67ffb0f7612aae7ae36ab45d3e89847465a4d6348d35e65930ac1",
+  "map_offset": 0,
+  "map_length": 3200,
+  "trailing_bytes": 288,
+  "matrix_file": "maps/blacksilver_326_town.bin",
+  "matrix_sha256": "ab0614e27abb83ca7c576d100f5d89e54b065c262b39bd64e4ee31cdec60d0a7",
+  "transformation": "none; exact source-byte slice",
+  "xmf_conversion_applied": false,
+  "trailing_purpose": "town parameters loaded at A300; not fully decoded"
+}

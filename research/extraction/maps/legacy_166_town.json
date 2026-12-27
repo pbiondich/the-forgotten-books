@@ -1,0 +1,23 @@
+{
+  "game": "legacy",
+  "file_id": "166",
+  "name": "Merchant Square",
+  "name_status": "verified",
+  "category": "town",
+  "width": 80,
+  "height": 40,
+  "tile_count": 3200,
+  "tile_encoding": "one unsigned byte per tile, row-major, no tile-value conversion",
+  "source_file": "extraction/files/legacy/096_166_7000.bin",
+  "source_load_address": "7000",
+  "source_size": 3488,
+  "source_sha256": "3fcd3f2672e43573d7f042269e16b03964cf50329cac36e9920bf0434abf603e",
+  "map_offset": 0,
+  "map_length": 3200,
+  "trailing_bytes": 288,
+  "matrix_file": "maps/legacy_166_town.bin",
+  "matrix_sha256": "f77efd42c66842faffb02b2999efd89dd1be0cac6c6ec9726b7722c904ed3526",
+  "transformation": "none; exact source-byte slice",
+  "xmf_conversion_applied": false,
+  "trailing_purpose": "town warp destinations, roof overlays, and NPC spawn parameters; not fully decoded"
+}

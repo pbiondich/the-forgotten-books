@@ -1,0 +1,420 @@
+{
+  "schema_version": "1.0",
+  "analysis_date": "2026-12-26",
+  "source_authority": {
+    "cartridge": "/Users/paul/Downloads/Legacy+Legend-Saxxon.crt",
+    "inventory": "extraction/inventory.json",
+    "basic_analyses": [
+      "extraction/legacy-basic-analysis.json",
+      "extraction/blacksilver-basic-analysis.json"
+    ],
+    "secondary_reference_used": false,
+    "method": "Read the original extracted binaries and da65 disassemblies, traced every minigame SYS/PEEK/POKE interface into BASIC, decoded state and lookup tables directly from binary offsets, and retained BASIC scoring and probability expressions verbatim. No application code, inventory changes, shared-tool changes, or map analysis was performed."
+  },
+  "coverage": {
+    "status": "all_minigame_gameplay_overlays_and_BASIC_drivers_analyzed",
+      "gameplay_games": [
+      "Legacy Flip-Flop",
+      "Legacy Stadium Defense",
+      "Legacy Stones of Wisdom",
+      "Blacksilver Blackjack",
+      "Blacksilver Dragon Wheel",
+      "Blacksilver Heigh-Loagh",
+      "Blacksilver Trist",
+      "Blacksilver Hard Rock Melee",
+      "Blacksilver Trap Shoot"
+    ],
+    "requested_alias_resolution": {
+      "pinball/flipper": "Legacy Flip-Flop, BASIC file 16F plus machine-code file 171. It is a sprite dropping through eight rows of alternating bumpers, not a continuous pinball table.",
+      "combat_endurance": "Legacy Stadium Defense and Blacksilver Hard Rock Melee; both update endurance through their BASIC drivers.",
+      "wheel": "Blacksilver Dragon Wheel, BASIC file 342 plus machine-code file 345.",
+      "blackjack": "Blacksilver BASIC file 33F plus shared card machine-code file 340.",
+      "coin flip": "No separate game or machine-code routine by that name exists in the analyzed BASIC call graph or cartridge overlays. Coin catching belongs to Hard Rock Melee.",
+      "cup/ball": "No separate game or machine-code routine by that name exists in the analyzed BASIC call graph or cartridge overlays.",
+      "mud bog": "No separate game or machine-code routine by that name exists in the analyzed BASIC call graph or cartridge overlays.",
+      "plank": "No separate game or machine-code routine by that name exists in the analyzed BASIC call graph or cartridge overlays."
+    }
+  },
+  "shared_conventions": {
+    "addresses": "All addresses are original C64 virtual addresses. Binary offset = address - load_address.",
+    "rng": "BASIC RND expressions retain Commodore BASIC semantics. Machine-code games use SID noise, CIA timer low byte, or a small software generator as documented per game.",
+    "timing": "VIC raster/IRQ cadence is frame-driven, not a modern delta-time simulation. Empty FOR/NEXT loops and nested countdown loops are original delays and are preserved where relevant.",
+    "input": "Joystick directions and fire are active-low at $DC00. Keyboard matrix/current-key register $CB is used by action games. Menu choices are handled by BASIC helpers SYS49200/SYS49293.",
+    "casino_house_limit": "Blackjack, Dragon Wheel, and Heigh-Loagh close the house when GD-session_start_GD > 750 + LV*250.",
+    "data_provenance": "Every listed byte table comes from the cited original binary range. Sprite/font/tile payloads are identified by range and purpose rather than misdisassembled as code."
+  },
+  "games": [
+    {
+      "game": "legacy",
+      "name": "Flip-Flop",
+      "files": [
+        {
+          "file_id": "16F",
+          "basic_analysis": "extraction/legacy-basic-analysis.json#programs[original_cartridge_id=16F].complete_basic_source",
+          "load_address": "3C01",
+          "sha256": "295a7f2db93357482f7e85b5aefa4733ee68d382dc6f975286322b3308ba446f",
+          "binary": "extraction/files/legacy/105_16F_3C01.bin",
+          "role": "BASIC betting, color/bucket controls, release timeout, difficulty, payout, session limits"
+        },
+        {
+          "file_id": "171",
+          "load_address": "5000",
+          "sha256": "a765003e714abf6e7f467ee9a9a9b4718456c733c2aa3a29a6468da33650816e",
+          "binary": "extraction/files/legacy/107_171_5000.bin",
+          "disassembly": "extraction/disassembly/legacy_171_5000.asm.txt",
+          "role": "board construction, random bumper IRQ, fixed-point ball drop/collision, bucket result"
+        }
+      ],
+      "entry_points": [
+        {"address":"5000","basic_sys":20480,"routine":"L5240","behavior":"Build board, paint bumpers, clear ball sprite."},
+        {"address":"5003","basic_sys":20483,"routine":"L51EC","behavior":"Install $5152 IRQ and save old IRQ vector."},
+        {"address":"5006","basic_sys":20486,"routine":"L5229","behavior":"Restore IRQ, silence flipper audio, restore last changed cell."},
+        {"address":"5009","basic_sys":20489,"routine":"L5325","behavior":"Set bumper flip interval from X via SYS argument."},
+        {"address":"500C","basic_sys":20492,"routine":"L532C","behavior":"Enable/disable bumper-hit sound from X."},
+        {"address":"500F","basic_sys":20495,"routine":"L5325","behavior":"Shared speed setter; BASIC calls it after the drop."},
+        {"address":"5012","basic_sys":20498,"routine":"L53A7","behavior":"Initialize ball at X=199,Y=51, drop it, classify final bucket, return result in X to BASIC."}
+      ],
+      "controls": {
+        "bucket_selection": "BASIC initial S5=1. Joystick directions with ($DC00 AND 15)=7 increment S5 up to 6; value 11 decrements S5 down to 1. Fire ($DC00 bit4=0) sets SD=1 and releases. GET accepts digit keys 1..6, directly selects that bucket, and releases immediately. Keyboard is documented by the game as easiest.",
+        "timeout_exact": "FOR I=S8 TO 7+SB*99, where SB=0 for paid play and SB=1 for practice. Each outer iteration waits FOR J=0 TO 200-200*(ST%(16)=0), then FOR J=1 TO S7 polls input. If all loops expire, S5=6. Paid-play outer count is 8-S8; practice count is 100+SB-S8. S7=29-ST%(16).",
+        "color_selection": "BASIC menu SYS49200,7,2,2,1-S4; S4=-(CH=7), selecting white or red.",
+        "timeout": "After SYS20498 arms the ball, BASIC repeats a timed input loop. Expiration forces S5=6 and then resolves the ball. Practice mode uses a longer loop. Timeout is BASIC, not ML."
+      },
+      "physics": {
+        "initial_state": "$D000=199 ($C7), $D001=51 ($33), X-fraction=0, Y-fraction=0, vertical velocity=16, horizontal velocity=0.",
+        "vertical_step": "Each L5445 step subtracts 7 from the 16-bit vertical fractional accumulator; carry adds 0/1 to sprite Y. Every 128 delay units L54AC handles one bumper row.",
+        "horizontal_step": "Horizontal velocity is signed in $5336. Positive: X-fraction += velocity and carry into 9-bit sprite X. Negative: X-fraction -= -velocity and borrow from 9-bit sprite X.",
+        "row_collision": "L54AC chooses one of the 32 row addresses. At the outer walls X<90 or X>=316 the bumper direction is forced inward. Otherwise bit0 of the current two-byte bumper cell selects direction. Velocity comes from [16,24] when moving away from center and [232,240] (-24,-16) toward the other side; at row 8 it becomes +/-15 or +/-12 depending on side.",
+        "row_count": "The ball processes nine row events; after event 9 horizontal velocity is zeroed and it falls to Y>=186.",
+        "bucket_classification": "index = first threshold in [4,24,44,64,84,104,124,144,164,184,204,224] greater than spriteX-93. Indices 0..5 map directly; index 6 maps to bucket 1. Result is passed via LC066 with X=1, yielding BASIC bucket S5.",
+        "pseudocode": "arm_ball(); while y < 186: vertical_fraction -= 7; y += carry; if positive_vx: x += vx/256 else x -= -vx/256; delay(); if row_timer_expired: collide_with_indexed_bumper_row(); bucket = threshold_bucket(x-93); return bucket"
+      },
+      "randomness": {
+        "bumper_irq": "$5152 runs from the installed IRQ. Counter $96 increments each call. When it exceeds BASIC-selected interval $501C, it obtains RND-like value from $03A6, masks &31, selects one of 32 bumper addresses, XORs both cell bytes with 1, flashes color 9, and schedules restoration.",
+        "sound_randomization": "If enabled, another $03A6&7 + 8 value, doubled, is written to SID $D401 before pulse gate $41.",
+        "difficulty": "BASIC lines120-148: N=ST%(16); if ST%(14)/ST%(15)>1.4 reset both counters to99 and N=N+1+(N>7); if ratio<.94 reset counters and N=N-1-(N<2). ST%(16)=N. Levels1..8 choose flip intervals [70,52,46,40,38,36,34,31], input-loop starts S8=[1,1,2,2,2,3,3,3], and S7=29-N. Loss accumulates ST%(15)+=bet/9; win accumulates ST%(14)+=(payout+bonus)/9, with counter-reset branches at lines2410/3035.",
+        "difficulty_formula_source": "extraction/legacy-basic-analysis.json#programs[original_cartridge_id=16F].complete_basic_source lines120-148,2410,3035"
+      },
+      "scoring": {
+        "bucket_multipliers": [1,1,2,2,5,5],
+        "win": "SF=bet*multiplier[bucket]; color_bonus=INT(SF*0.5) if chosen color matches result color; GD += SF+color_bonus.",
+        "loss": "GD -= bet.",
+        "limits": "Bet maximum 500. House closes at time-dependent profit threshold S=min(2500,800+INT(TM/500)*500).",
+        "session_statistics": "Wins/losses update ST%(14), ST%(15), and ST%(16), changing bumper speed/difficulty on later plays."
+      },
+      "data_tables": [
+        {"range":"5023-50A1","bytes":[49,4,30,10,16,127,41,4,6,34,17,64,40,4,1,39,17,66,47,4,1,39,17,123,48,4,1,39,17,66,79,4,1,39,17,65,137,6,1,4,6,80,139,6,1,4,6,81,141,6,1,4,6,82,178,6,1,4,6,71,177,6,1,4,6,72,181,6,1,4,6,73,180,6,1,4,6,74,179,6,1,4,6,75,201,4,6,154,2,103,1,4,38,0,1,69,21,4,5,0,1,102,49,6,6,0,1,103,209,6,6,0,1,125,217,6,28,0,1,68,249,6,38,0,1,83,255],"meaning":"RLE board character/color records terminated by FF."},
+        {"range":"50A2-5111","bytes":[0,4,70,7,4,124,8,4,70,20,4,79,26,4,78,39,4,67,90,6,195,91,6,207,92,6,204,93,6,207,94,6,210,208,6,86,215,6,87,216,6,76,218,6,104,220,6,105,221,6,106,222,6,107,223,6,108,225,6,109,226,6,110,228,6,111,230,6,112,231,6,113,233,6,114,235,6,115,236,6,116,238,6,117,240,6,118,241,6,119,243,6,120,245,6,121,246,6,122,247,6,77,248,6,84,0,7,84,31,7,85,255],"meaning":"112-byte single-cell board decoration records, FF-terminated."},
+        {"range":"5112-5151","little_endian_words":[1087,1165,1170,1242,1247,1252,1320,1325,1330,1335,1397,1402,1407,1412,1417,1475,1480,1485,1490,1495,1500,1557,1562,1567,1572,1577,1635,1640,1645,1650,1655,1660],"meaning":"32 bumper screen addresses; +$D400 selects color RAM."},
+        {"range":"5340-5343","bytes":[16,24,232,240],"meaning":"Signed horizontal collision velocities +16,+24,-24,-16."},
+        {"range":"5344-534F","bytes":[4,24,44,64,84,104,124,144,164,184,204,224],"meaning":"Final bucket thresholds."}
+      ],
+      "gaps": []
+    },
+    {
+      "game": "legacy",
+      "name": "Stadium Defense",
+      "files": [
+        {"file_id":"172","basic_analysis":"extraction/legacy-basic-analysis.json#programs[original_cartridge_id=172].complete_basic_source","load_address":"3C01","sha256":"3d141dc210dde6c3015632e0bb3c392bcd597a8957abf546f46af376a826f352","binary":"extraction/files/legacy/108_172_3C01.bin","role":"BASIC training setup, wave scheduling, stat conversion"},
+        {"file_id":"173","load_address":"7000","sha256":"94a04367a87c39e8f35048fc4c3cbba15c49a08f3dabbee0fb7dad1ddb66014a","binary":"extraction/files/legacy/109_173_7000.bin","disassembly":"extraction/disassembly/legacy_173_7000.asm.txt","role":"IRQ action engine, projectiles, facing, blocking, hits"}
+      ],
+      "entry_points": [
+        {"address":"7000","routine":"initialization vector patch","behavior":"Install $721F action IRQ vector."},
+        {"address":"7015","routine":"wave setup","behavior":"Select projectile type; SID-noise delay 16..47 before next selection."},
+        {"address":"7050","basic_sys":28752,"routine":"L7050","behavior":"Read three arguments S1,SB,SF through SYS helper; build requested training wave and install raster IRQ."},
+        {"address":"7053","basic_sys":28755,"routine":"main session","behavior":"Run until wave clear or five hits; return hit count at $7E42 (decimal 32322)."}
+      ],
+      "controls": {
+        "facing": "Joystick low nibble is transformed to a one-hot direction. Four keyboard matrix scans supply equivalent directions. Facing changes only when the new direction differs.",
+        "blocking": "Armor mode (SF=0) automatically blocks a projectile when current facing equals its approach direction.",
+        "shooting": "Weapon mode (SF=1) uses fire; BASIC briefing explicitly permits stick button, space, return, or shift and hold for continuous fire. Projectile animation is launched in the current facing.",
+        "timing": "Raster accumulator adds wave-specified step modulo 262 and updates $D012/$D011. L721F runs on each raster IRQ: wave byte6 reloads L7E8F for target animation; wave byte5 reloads L7E77 for player projectile collision/animation; wave byte8 reloads L7D6E and gates movement/contact processing. Spawn uses wave byte0 as target limit and byte1 as wave sublimit, with byte2+(SID noise&31) delay. Wave byte3 reloads L7E73 for fire repeat, byte4 reloads L7E75 between shots, and byte7 advances raster phase.",
+      "wave_parameter_layout": ["target_limit","wave_sublimit","spawn_delay_base","fire_repeat_delay","inter_shot_delay","player_projectile_tick_reload","target_animation_tick_reload","raster_phase_step","movement_contact_tick_reload"],
+      "wave_progression": "BASIC derives starting level N=ST%(20+SF)-((N>0)+(N>4)+(N>8)); SB=max(1,INT(N/3)); SC=1. Each wave calls SYS28755,S1,4,SB,SA,SF where SA=cumulative hits. S1=20-10*(SC=2)-5*(SC=3), or if SB>2 S1=25-10*(SC=2)-15*(SC=3). After each clear SC increments modulo3 then SB increments; session ends after SB>7 or SA>4. Practice repeats SYS28755,10,10,0,0,SF indefinitely.",
+      "wave_progression_source": "extraction/legacy-basic-analysis.json#programs[original_cartridge_id=172].complete_basic_source lines500-630,9300-9320"
+      },
+      "collision_and_scoring": {
+        "projectile_limit": "Six projectile slots, bitmask [1,2,4,8,16,32] at $7F2A-$7F2F.",
+        "collision": "VIC sprite-sprite collision $D01E is sampled at L747F. A player projectile and target are destroyed only when their direction records match.",
+        "block": "At target contact L7752 compares current facing $7E37 with projectile direction $7E22,x in armor mode. Equal facing destroys target without adding a hit.",
+        "hit": "A nonblocked target reaching contact increments $7E42. If it reaches BASIC-supplied hit limit $7E43 (4 in paid training), L779A increments it again and ends; BASIC clamps returned S0>4 to 5. In weapon mode facing does not block. Target motion is five sequential byte accumulators copied from direction records and stepped by L78F5; player arrows use the parallel L7928 vector table. Target contact uses per-target counter==$46 bitmask, not a rectangular sprite-coordinate test.",
+        "wave_clear": "When no targets remain, ML exits normally. BASIC score S9=(SB-1)*3+SC-1, then S8=S9-(S9>0)-(S9>3)-(S9>6).",
+        "stat_change": "If S8 > previous ST%(20+SF), endurance/agility increases by S8-old. If lower, it decreases by old-S8. Equal gives no change."
+      },
+      "randomness": {
+        "source": "$D41B SID noise.",
+        "spawn_type": "Random&3 selects one of four directions/types, rejecting repeat of previous type.",
+        "spawn_delay": "(Random&31)+wave_base at $7E2C.",
+        "next_wave_delay": "(Random&31)+16."
+      },
+      "data_tables": [
+        {"range":"7D48-7DF9","bytes_hex":"18 9d 05 fd 00 fd 11 00 19 9c 18 7d 00 fd 00 bf 18 fc 01 ff 40 ff 01 7c 00 fd 00 fa 18 fc 00 fd 80 ff 80 18 00 fe 00 fb 00 00 00 00 aa 36 aa 23 00 01 00 00 00 00 00 00 37 8c e0 8c 00 48 00 b8 00 fe 00 01 00 ff 00 00 00 00 00 00 01 00 ff 00 00 00 00 00 ac b2 ac a8 00 00 00 00 00 00 00 00 87 8c 91 8c 00 50 00 b0 00 fc 00 03 00 ff 00 00 50 00 b0 00 02 00 fd 00 02 0a 06 0e 05 0d 09 11 12 13 14 15 00 00 00 00 00 00 00 00 00 01 02 03 04 05 06 07 00 00 00 00 00 00 00 00 07 00 00 02 00 03 00 00 00 01 d0 d6 dc e2 e8 ee f4 fa 02 03 00 01","meaning":"Direction sprite, animation, coordinate and facing records."},
+        {"range":"7DFA-7E91","bytes":[0,185,32,253,24,24,229,157,2,90,0,253,16,152,24,252,0,216,17,253,0,153,152,189,0,254,0,254,1,190,152,156,0,184,152,254,0,152,2,152,0,254,64,190,1,254,24,253,0,253,0,252,0,200,152,0,0,188,153,252,0,0,24,252,1,190,145,88,0,252,24,221,0,221,24,28,0,152,24,157,5,0,0,0,0,0,0,0,0,253,0,255,0,189,24,255,0,255,0,255,0,252,0,253,0,248,25,253,0,253,129,255,129,152,0,255,0,219,0,252,0,253,0,254,1,253,0,253,0,253,0,252,0,253,231,252,0,126,152,252,0,254,0,152,0,0,0,0,0,184,8,252],"meaning":"Directional vector and motion constants copied into five per-target accumulators by L788A; player arrows use the parallel L7928 table."},
+        {"range":"7E92-7F29","little_endian_offsets":[0,9,18,27,36,45,54,63],"record_length":9,"records":[[39,25,35,3,41,1,1,160,3],[39,30,35,3,41,1,1,176,2],[80,25,20,3,41,1,1,160,2],[204,30,13,3,41,1,1,160,2],[65,17,14,3,22,1,1,230,1],[235,27,12,3,22,1,1,230,1],[217,29,7,3,22,1,1,230,1],[255,23,5,3,22,1,1,176,1],[39,25,35,1,41,1,1,160,3],[39,30,35,3,41,1,1,176,2],[80,25,20,3,41,1,1,160,2],[204,30,13,3,41,1,1,160,2],[65,17,14,3,22,1,1,230,1],[235,27,12,3,22,1,1,230,1],[217,29,7,3,22,1,1,230,1],[255,23,5,3,22,1,1,176,1]],"meaning":"All sixteen 9-byte wave parameter records. SB selects the record via 8*SB+wave_mode offsets; record fields are documented in timing.wave_parameter_layout."}
+      ],
+      "gaps": []
+    },
+    {
+      "game": "legacy",
+      "name": "Stones of Wisdom",
+      "files": [
+        {"file_id":"177","basic_analysis":"extraction/legacy-basic-analysis.json#programs[original_cartridge_id=177].complete_basic_source","load_address":"3C01","sha256":"c6158cff144bed062a841a73b15bc007b075d39680e517f7a856dfb06280f19c","binary":"extraction/files/legacy/113_177_3C01.bin","role":"Complete BASIC dice bidding and dealer AI; no separate minigame ML overlay"}
+      ],
+      "controls": "SYS49200 selects quantity, face, bid, or challenge. Both players start with five dice. Dice are INT(RND(1)*6+1).",
+      "probability_table": {
+        "formula": "VF=100 if needed_matches<=0; 0 if needed_matches>unknown_dice; otherwise table[(unknown_dice-1)*5+needed_matches].",
+        "rows_unknown_dice_1_to_5": [[17,0,0,0,0],[33,3,0,0,0],[50,8,0,0,0],[67,17,2,0,0],[83,28,5,0,0]]
+      },
+      "dealer_ai": {
+        "direct_raise": "Enumerate own faces with count>bid quantity, or equal count and higher face. Choose index INT((1-RND(1)*RND(1))*(candidate_count-1)+1), biased toward later candidates.",
+        "quantity_raise": "V5 += INT((own_face_count-old_quantity)*RND(1)*Q/3.7*Q/(turn+1.7)) when raising same/higher face.",
+        "face_raise": "V5 += 1 + RND(1)*(own_count-old_quantity-1) + RND(1)*N/3.5*Q/(turn+1.5).",
+        "probability_raise_search": "If no direct raise remains, lines7610-7680 inspect the next six quantity/face combinations, subtract own dice and prior-bid markers, apply wild-six VB adjustments, evaluate VF through the table, multiply VF by .9 for previously bid faces, and choose the candidate with maximum VF.",
+        "bluff": "15% chance when S9!=1 and turn<4. If RND(1)<.5 OR face=6, quantity branch J=V5+INT(RND(1)*N/3*Q/(2+V2/2))+.5; otherwise face branch I=V6+INT(RND(1)*(6-V6))+1. If I=0 then I=RND(1)*6+1. Quantities above total dice fall back to previous quantity+1, then to the probability search.",
+        "challenge": "Compute table probability VF for outstanding bid after known dice and wild-face adjustments. Challenge if VF<ST%(33), or during follow-up if VF <= ST%(33)*0.50 (but not on turn1). ST%(33) starts50, clamps below40 and above67 in their respective branches, is multiplied by1.2 after a failed player challenge and .95 after dealer challenge except VC=1.",
+        "wild_sixes": "VB=1 when AH%(S4+face)=2 and (face<>6 OR (turn<=2 AND opponent_dice>=3)). Lines7525-7760 apply this adjustment to both required matches VD and unknown dice VE; this is why sixes are not simply treated as ordinary faces.",
+        "post_bid_validation": "Lines7910-7916 truncate V5/V6, clamp face to6, ensure a strictly higher bid, then call line8210. The dealer retracts and challenges if the adjusted probability VF<=ST%(33)*.50 except on turn1.",
+        "resolution": "Count exact face V6 across both hands. If count<bid, challenger result SE=3-V3, otherwise SE=V3. Loser loses one die. Intelligence formula line8050: if player wins, I=-(SM<60)-(SM<30)-(SM<15); if dealer wins, I=(SM>9)+(SM>39)+(SM>49); SM+=I.",
+        "exact_source": "extraction/legacy-basic-analysis.json#programs[original_cartridge_id=177].complete_basic_source lines7010-8700"
+      },
+      "gaps": []
+    },
+    {
+      "game": "blacksilver",
+      "name": "Blackjack",
+      "files": [
+        {"file_id":"33F","basic_analysis":"extraction/blacksilver-basic-analysis.json#programs[original_file_id=33F].source_lines","load_address":"3401","binary":"extraction/files/blacksilver/169_33F_3401.bin","role":"Complete BASIC hand logic, dealer AI, bets and payouts"},
+        {"file_id":"340","load_address":"6000","sha256":"3be9ad4014d360de8da5c2a2acbc9a6b390431680d19081c69be5bd5fea40422","binary":"extraction/files/blacksilver/170_340_6000.bin","disassembly":"extraction/disassembly/blacksilver_340_6000.asm.txt","role":"Shared card renderer and rotating 52-card buffer"},
+        {"file_id":"346","load_address":"31C0","binary":"extraction/files/blacksilver/176_346_31C0.bin","role":"Card/table coordinate and font data"}
+      ],
+      "entry_points": [
+        {"address":"6000","basic_sys":24576,"routine":"L6012","behavior":"Render card rank/suit at supplied screen position."},
+        {"address":"6003","basic_sys":24579,"routine":"L609F","behavior":"Rotate/reseed the 52-card buffer through the fixed permutation."},
+        {"address":"6006","basic_sys":24582,"routine":"L60BF","behavior":"Draw next card from rotating buffer; low nibble rank, high nibble suit."},
+        {"address":"6009","basic_sys":24585,"routine":"L6297","behavior":"Install split-raster card/sprite display."},
+        {"address":"600C","basic_sys":24588,"routine":"L64C7","behavior":"Clear hand sprite state."},
+        {"address":"600F","basic_sys":24591,"routine":"L637A","behavior":"Restore IRQ and disable card sprites."}
+      ],
+      "deck": {
+        "initial_cards": [19,60,10,56,28,40,29,58,3,45,61,20,8,49,41,44,24,13,39,6,51,25,35,55,37,52,53,38,43,59,54,22,26,21,50,23,36,5,42,2,33,17,57,1,34,18,9,7,12,27,4,11],
+        "rotation_permutation": [15,37,17,45,1,8,33,6,4,19,12,0,5,30,46,35,14,36,51,20,29,7,21,41,28,43,25,23,10,16,50,40,3,27,32,11,24,39,42,44,48,34,47,49,13,18,2,22,38,9,31,26],
+        "algorithm": "for i=51 downto 0: temp[permutation[i]]=cards[i]; then cards[0..51]=temp[0..51]. This is a fixed permutation, not a fresh random Fisher-Yates shuffle; BASIC repeats it 20..24 times with sound.",
+        "card_value": "BASIC S8=min(rank,10); ace rank=1 also sets ace flag. Hand value adds 10 when base<12 and ace flag is set."
+      },
+      "rules": {
+        "bet": "Maximum 500; zero bet can quit.",
+        "shuffle_threshold": "SC starts 52, decrements per dealt card. Shuffle when SC<8 before a hand or SC reaches 0 on draw.",
+        "initial_natural": "Two-card ace+10 value for dealer wins immediately; for player pays GD += 2*bet.",
+        "player_hit_reroll": "BASIC line51: GOSUB48; IF min(card_rank,10)+AH%(53)>21 AND RND(1)<.3 THEN GOTO51. Discard and redraw until condition no longer holds.",
+        "five_card_win": "AH%(50+player) counts cards. Five cards with total<22 wins even without reaching 21.",
+        "dealer_exact": "BASIC lines53-54: GOSUB48; IF AH%(50)>3 AND N<17 THEN SD=7+INT(RND(1)*7); S=SD; recalc min(rank,10). N=N+S8+(S8=1 AND N<11)*10. IF N<22 AND N>16 AND N>Q AND RND(1)<0.3 THEN GOTO53. Q is player total; N is dealer total.",
+        "settlement_exact": "BASIC lines38-44: player total>21 => SE=3; dealer total>21 => SE=6; equal => SE=4; dealer>player => SE=2; otherwise player wins. Natural player blackjack pays GD+=2*bet; ordinary win GD+=bet; loss GD-=bet.",
+        "basic_source": "extraction/blacksilver-basic-analysis.json#programs[original_file_id=33F].source_lines lines1-83",
+        "dealer": "Dealer draws while total<17. After three cards, if total<17, dealer substitutes rank 7+INT(RND(1)*7) for the drawn rank before recalculation. If recalculated total is 17..21, exceeds player total, and RND(1)<0.3, dealer redraws.",
+        "settlement": "Player/dealer over 21 loses; dealer stands at >=17; higher total wins; equal ties. Ordinary win GD+=bet, loss GD-=bet, natural GD+=2*bet."
+      },
+      "pseudocode": "deal_two_each(); settle_naturals(); while player_chooses_hit: card=draw(); if card+card_total>21 and rnd()<.3: redraw; add(card); if five_cards_and_total<22: win; if total>21: lose; reveal_dealer(); while dealer_total<17: dealer_draw_with_special_rerolls(); settle_higher_total_or_tie()",
+      "gaps": []
+    },
+    {
+      "game": "blacksilver",
+      "name": "Dragon Wheel and Heigh-Loagh",
+      "files": [
+        {"file_id":"342","basic_analysis":"extraction/blacksilver-basic-analysis.json#programs[original_file_id=342].source_lines","load_address":"3401","binary":"extraction/files/blacksilver/172_342_3401.bin","role":"Dragon Wheel BASIC bets and payout evaluation"},
+        {"file_id":"345","load_address":"6000","sha256":"b59ca9c9c2842a81aa6d41abd694e5b56680579a3ba91b9050363b27ee0a89f1","binary":"extraction/files/blacksilver/175_345_6000.bin","disassembly":"extraction/disassembly/blacksilver_345_6000.asm.txt","role":"Three-reel spin animation and final symbol output"},
+        {"file_id":"347","basic_analysis":"extraction/blacksilver-basic-analysis.json#programs[original_file_id=347].source_lines","load_address":"3401","binary":"extraction/files/blacksilver/177_347_3401.bin","role":"Heigh-Loagh BASIC higher/lower rules and payouts"},
+        {"file_id":"340","load_address":"6000","role":"Same shared rotating deck used by Heigh-Loagh"}
+      ],
+      "dragon_wheel": {
+        "entry_points": [
+          {"address":"6000","basic_sys":24576,"routine":"L6018","behavior":"Initialize reel sprites and raster splits."},
+          {"address":"6003","basic_sys":24579,"routine":"L6145","behavior":"Spin reels; optional X argument influences stopping."},
+          {"address":"6006","basic_sys":24582,"routine":"L611F","behavior":"Disable reels and restore IRQ."},
+          {"address":"6009","basic_sys":24585,"routine":"L6464","behavior":"Directly set three reel symbols for demonstrations."}
+        ],
+        "symbol_table_637E_63DD": [3,5,1,0,2,7,1,0,6,2,5,6,1,7,2,0,4,1,7,0,3,2,4,0,6,5,3,0,2,1,6,4,5,4,2,1,0,3,5,2,6,0,7,2,3,1,6,4,6,0,5,1,4,6,2,7,4,0,3,6,1,0,7,3,6,3,2,0,2,3,1,4,0,5,1,6,0,6,1,7,2,3,5,0,4,1,7,0,6,7,3,6,1,5,4,2],
+        "symbol_names": ["URNS","SCROLLS","LYRES","COINS","TREASURE CHESTS","CROWNS","DRAGONS","SKULLS"],
+        "reel_offsets": [10,19,24],
+        "randomness": "Initial reel positions are software RNG&31. Stopping uses fixed per-reel offsets [10,19,24] modulo 32. BASIC passes (Q>0.5)*(RND(0)<Q) as spin mode; Q accumulates +0.1 on losses. When mode is nonzero, L62C3 repeatedly rerolls all three positions until symbol_at_reel1_plus_offset19 is >=6 or differs from symbols at reel0+10 and reel2+24. This suppresses selected losing middle-reel outcomes; mode0 leaves the initial positions unchanged.",
+        "stop_prediction": "For reel index r, offset=[10,19,24][r], table_index=(r*32+(position[r]+offset)&31), symbol=table[table_index]. Reel positions then advance modulo32 during deceleration.",
+        "reel_symbol_colors_63DE_63E5": [4,7,7,7,7,7,1,12],
+        "timing": "Reels move one sprite pixel per countdown; initial delay counters [24,15,0] stagger stopping. L6362 waits until raster Y is outside 90..179. Nested delay L631F uses 210 inner iterations and 21 outer ticks.",
+        "pair_payouts": [2,3,4,5,6,7,-3,-5],
+        "triple_payouts": [10,15,20,25,30,40,-5,-10],
+        "evaluation": "Only adjacent equal symbols count: pair if SB==SA or SB==SC; triple if all three equal. Nonadjacent equal symbols do not win. GD += multiplier*bet. Bet maximum 300.",
+        "pseudocode": "spin_all_reels(); if reel1==reel0 or reel1==reel2: multiplier=pair[reel1]; if reel0==reel1==reel2: multiplier=triple[reel1]; else multiplier=-1; gold += multiplier*bet"
+      },
+      "heigh_loagh": {
+        "deck": "Uses the same 52-card rotating buffer and shuffle helper as Blackjack. SC<5 triggers shuffle before a hand; all five cards are then dealt face down.",
+        "controls": "BASIC menu CH=2 for HIGHER, CH=3 for LOWER. Ace is converted from rank 1 to 14. Equal rank always loses.",
+        "redraw": "BASIC line27: S=CH; SA=SB; GOSUB35; IF ((S=2 AND SA>SB) OR (S=3 AND SA<SB)) AND RND(1)<SF THEN GOSUB35. SF=.24. SB is current candidate after ace->14 conversion. GOSUB35 is one SYS24582 draw, so at most one replacement per guess; a tie is not rerolled.",
+        "win_condition_exact": "BASIC line28 after reveal: IF (S=2 AND SA<SB) OR (S=3 AND SA>SB) THEN31 (continue); line29 handles every other result as loss. Q counts revealed cards; Q=5 reaches line32 win GD+=3*bet.",
+        "basic_source": "extraction/blacksilver-basic-analysis.json#programs[original_file_id=347].source_lines lines14-57",
+        "payout": "Four consecutive correct guesses pay GD += 3*bet. Any incorrect guess or tie costs bet. Bet maximum 500.",
+        "pseudocode": "deal_five(); reveal_first(); for next in four_hidden_cards: choice=higher_or_lower(); candidate=draw(); if choice_would_lose(candidate) and rnd()<.24: candidate=draw(); reveal(candidate); if choice_wrong_or_equal: lose; win_three_times_bet()"
+      },
+      "gaps": []
+    },
+    {
+      "game": "blacksilver",
+      "name": "Trist",
+      "files": [
+        {"file_id":"408","basic_analysis":"extraction/blacksilver-basic-analysis.json#programs[original_file_id=408].source_lines","load_address":"3401","binary":"extraction/files/blacksilver/186_408_3401.bin","role":"BASIC board rules, human input, captures, animation, opponent level and intelligence"},
+        {"file_id":"409","load_address":"5C00","sha256":"001525275ccc63886b7675f04e46c30cbf61c196f524184dc2772129c79a911b","binary":"extraction/files/blacksilver/187_409_5C00.bin","role":"Board tile data"},
+        {"file_id":"40A","load_address":"6000","sha256":"3e4a5a7bb452d42a1dbd39bf2d493c308d15074638ff1a991dd18767df6698f8","binary":"extraction/files/blacksilver/188_40A_6000.bin","disassembly":"extraction/disassembly/blacksilver_40A_6000.asm.txt","role":"Pit sprites, move evaluation, one/two-ply AI, random tie selection"}
+      ],
+      "entry_points": [
+        {"address":"6000","basic_sys":24576,"routine":"L604F","behavior":"Initialize four pit/cursor sprites."},
+        {"address":"6003","basic_sys":24579,"routine":"L6083","behavior":"Evaluate all six AI pits; X=1 one-ply, X=2 two-ply. Return selected pit in $600F."},
+        {"address":"6006","basic_sys":24582,"routine":"L6233","behavior":"Lift all stones from selected pit into holding pit."},
+        {"address":"6009","basic_sys":24585,"routine":"L624E","behavior":"Drop one held stone per call, skipping original pit; redraw."},
+        {"address":"600C","basic_sys":24588,"routine":"L659F","behavior":"Position selection/highlight sprites from three arguments."},
+        {"address":"6012","basic_sys":24594,"routine":"L66FB","behavior":"Unpack board tiles and colors."}
+      ],
+      "board_rules": {
+        "initial": "Twelve pits with four stones each; human pits 0..5, AI pits 6..11; scores at SA+16/17 start zero. First to 21 wins.",
+        "sowing": "Remove selected pit and sow one stone into each following pit modulo 12, always skipping the selected pit even on multiple laps.",
+        "capture": "BASIC landing index J=S1+N+INT(N/12), modulo12. If INT(J/6)==moving_side stop; if pit count is not2 or3 stop. Otherwise add pit count to SA+16+S0, clear pit, decrement J modulo12, redraw, and repeat. This implements backward chaining only through opponent-side 2/3 pits.",
+        "draw": "BASIC lines4/6 sum each side's pits and invoke draw handling if zero. Q counts no-score moves; if Q>10 and total score>34, BASIC asks whether to call a draw. Declining resets Q.",
+        "animation_timing": "Normal sow delay FORI=1TO600-S2*75; accelerated delay FORI=1TO150 when keyboard PEEK197=60 or joystick-forward is held. Capture animation delay is FORI=1TO500 accelerated, otherwise1000.",
+        "controls": "Direction keys or joystick select a nonempty pit; return/fire confirms. Space or joystick-forward accelerates animation."
+      },
+      "ai": {
+        "levels": "S2=min(6,INT(ST%(22)/3.3)+1). Level 1 always random; level 2 uses random 70% else one-ply; level 3 random 40% else one-ply; level 4 one-ply; level 5 two-ply 50% else one-ply; level 6 always two-ply.",
+        "move_evaluation": "L60EA simulates sowing without the original pit. For each captured opponent pit containing2 or3 it adds the actual stone count, not merely one point. Empty/invalid moves score205 ($CD). L6210 changes a zero-capture move to207 ($CF) when all six opposing pits are empty and score+offset<24.",
+        "two_ply": "For each AI candidate, save board, simulate it, evaluate all six human replies, keep the maximum human score, add AI score and level offset $6011; if total>=24 set marker $CE. L61A5 uses the stored marker and subtracts maximum human score from AI capture score; equal-best candidates are retained for random tie-breaking.",
+        "two_ply_pseudocode": "for ai_pit in6..11: saved=board; ai_gain=simulate(ai_pit); best_human=max(simulate(human_pit) for human_pit in0..5); restore(saved); if ai_gain+best_human+offset>=24: marked[ai_pit]=true; score[ai_pit]=ai_gain-best_human; choose randomly among maximum marked scores",
+        "tie_break": "L61A5 keeps best-scoring candidates. CIA timer low $DC04 multiplied by candidate count through L6494 selects one of equally scored moves; high byte of product supplies index.",
+        "intelligence": "Win adds 1 to ST%(22), plus 1 if current opponent level<6, capped at 20. SM increases by the actual ST%(22) delta. Next game costs INT(ST%(22)*2.5)*5+50 gold."
+      },
+      "pseudocode": "for ai_pit in6..11: score[ai_pit]=simulate_capture(ai_pit); if ply==2: for each ai_pit: saved=board; simulate(ai_pit); best_human=max(simulate_capture(human_pit) for human_pit in0..5); restore(saved); marked=(score[ai_pit]+best_human+offset>=24); adjusted[ai_pit]=score[ai_pit]-best_human if marked else205; choose randomly among maximum adjusted scores",
+      "basic_source": "extraction/blacksilver-basic-analysis.json#programs[original_file_id=408].source_lines lines1-109",
+      "data_tables": [
+        {"range":"6310-635F","bytes":[73,73,177,73,178,73,179,73,180,73,181,73,182,73,183,73,184,73,185,73,177,176,177,177,177,178,177,179,177,180,177,181,177,182,177,183,177,184,177,185,178,176,178,177,178,178,178,179,178,180,178,181,178,182,178,183,178,184,178,185,179,176,179,177,179,178,179,179,179,180,179,181,179,182,179,183,179,184,179,185],"meaning":"80 bytes of screen-code sequences for pit stone counts 0..15 and holding-pit display."},
+        {"range":"6460-646B","bytes":[4,10,16,22,28,34,34,28,22,16,10,4],"meaning":"Pit X coordinates."},
+        {"range":"646D-6478","bytes":[23,17,17,17,17,17,17,6,6,6,6,6,6],"meaning":"Pit/holding Y coordinates."},
+        {"range":"647A-6486","bytes":[3,3,9,15,21,27,33,33,27,21,15,9,3],"meaning":"Pit/holding screen rows."}
+      ],
+      "gaps": []
+    },
+    {
+      "game": "blacksilver",
+      "name": "Hard Rock Melee",
+      "files": [
+        {"file_id":"40C","basic_analysis":"extraction/blacksilver-basic-analysis.json#programs[original_file_id=40C].source_lines","load_address":"3401","binary":"extraction/files/blacksilver/190_40C_3401.bin","role":"BASIC five-round scheduler, score bonus, endurance conversion"},
+        {"file_id":"40F","load_address":"6000","sha256":"6bfa9f7cb8bfda36bfb0e6d502840ca5120a4e37c1a41b9ba74a040f9c2fa939","binary":"extraction/files/blacksilver/193_40F_6000.bin","disassembly":"extraction/disassembly/blacksilver_40F_6000.asm.txt","role":"Player movement, falling rocks/coins, basket, chests, blade, scoring"},
+        {"file_id":"416","load_address":"1300","sha256":"f49bdb5fedb1191bcedfa2d76a775148298bf72e1d4b9e0b4b97db1f1d6fcb33","binary":"extraction/files/blacksilver/200_416_1300.bin","role":"Shared graphics/sprite data; no independent game rules"}
+      ],
+      "entry_points": [
+        {"address":"6000","basic_sys":24576,"routine":"L60BF","behavior":"Run one round with X delay/difficulty argument; return when timer/objects end or fatal hit occurs."},
+        {"address":"6003","basic_sys":24579,"routine":"L69C2","behavior":"Unpack melee screen."},
+        {"address":"6006","basic_sys":24582,"routine":"L6A1E","behavior":"Display current score/status."}
+      ],
+      "state": {
+        "score": "$6009/$600A little-endian; mirrored to BASIC PEEK(24585/24586).",
+        "carried_coins": "$600B low, $600C high.",
+        "rock_hits": "$600D; rock hit increments, blade contact assigns 6.",
+        "player_x": "$628C/$628D 9-bit, copied to three basket sprites.",
+        "object_arrays": "32 entries at $600E type, $602E column, $604E row, $606E/$608E animation phases.",
+        "chest_phase": "$66A4 toggles on basket contact; only lit chest deposits score."
+      },
+      "controls_and_physics": {
+        "left_right": "Joystick bits 2/3 or $CB key codes 45/50 move left/right by signed 16-bit +/-1. X boundaries are 44 and 300. Direction keys are : and ; per BASIC instructions.",
+        "base_speed": "$628B starts 15. Each coin caught adds 1, slowing both input polling and falling/collision polling. Chest deposit restores 15.",
+        "movement_frames": "$6296 additionally gates facing animation every third call.",
+        "object_spawn": "Delay starts from BASIC X in $64EC. Spawn interval becomes 8+(RNG&7). Occupied-column mask prevents simultaneous objects in one of 32 columns.",
+        "object_types": "RNG&127: 0..99 rock type1 (100/128), 100..109 type2 (10/128), 110..127 coin type3 (18/128).",
+        "object_fall": "Every 20 ticks all objects advance character rows using row/cell animation. Falling columns map directly into screen/color RAM.",
+        "basket_collision": "Compare object X*8 with player X plus 16; absolute 16-bit difference must be <6. This narrow hitbox is the actual catch/collision test.",
+        "rock": "Type1 contact increments hit counter; five rocks stop the contest.",
+        "coin": "Type3 contact adds one carried coin and increases slowdown.",
+        "blade": "Type2/other contact assigns six hits, ending immediately; BASIC reports bladed-wheel danger.",
+        "chest": "At left/right boundary, basket contact toggles chest. Initial chest phase is RNG&1. L66A5/L66CE select opposite branches: one chest calls L66F3 only when phase=0, the other only when phase=1. L66F3 adds the full 16-bit carried-coin value ($600B/$600C) to 16-bit score ($6009/$600A), clears both carried bytes, and restores speed15. The inactive chest discards the low carried byte, clears it, restores speed15, then toggles phase.",
+        "rng": "L6411 is the same CIA-$DC04-seeded software generator as Trap Shoot: first call seed=$DC04,counter=0,cadence=10; A=ROL(seed) EOR seed then ROR; counter++; A+=counter; if overflow counter++; cadence decrements, and at zero resets to13 and adds5 to counter. It controls initial chest, spawn column/type/delay."
+      },
+      "timing_and_rounds": {
+        "round_difficulty": "N=SA*9. Round1 S1=17-N/27. Later S1=(13+(5-round)-N/(round-1)*.19+previous_S1/2)/1.5, truncated to integer before SYS24576.",
+        "rounds": "At most five. Each round ends on object/timer exhaustion, five rock hits, or one blade hit.",
+        "warnings": "Remaining object/timer thresholds30 ($1E) and70 ($46) change border color and trigger warning sound. Spawn countdown: L64ED reloads BASIC X in L64EC each tick; when L64EE expires it reloads8+(RNG&7). Initial L64EE=2. A free object slot is required, then RNG&31 chooses a column not already active; active columns hold countdown55 ($37).",
+        "object_rows": "Objects spawn at row3, screen column=4+(RNG&31). At row20 the object is rendered in the basket collision band; at row22 it exits. Row offsets are exact 40-byte screen strides.",
+        "endurance_exact": "BASIC lines12-17: N=PEEK24585+256*PEEK24586; SF=min(20,INT(N/8.0)); SA=INT(oldPacked/100); SB=oldPacked-SA*100; EN+=SF-SB; SB=SF; SA=SA-1; IF SF>SA THEN SA=SF; packed=SA*100+SB.",
+        "basic_source": "extraction/blacksilver-basic-analysis.json#programs[original_file_id=40C].source_lines lines2-29"
+      },
+      "scoring": {
+        "round_bonus": "After each survived round, BASIC adds 5-total_hits to the 16-bit score.",
+        "endurance": "SF=min(20,INT(score/8)). EN += SF-previous_SB. SA=max(SA,SF) after decrementing stored hundreds component; packed ST%(4)=SA*100+SB.",
+        "cost": "100 gold per round session."
+      },
+      "data_tables": [
+        {"range":"6A73-6AA4","little_endian_words":[0,40,80,120,160,200,240,280,320,360,400,440,480,520,560,600,640,680,720,760,800,840,880,920,960],"meaning":"25 screen row offsets used by falling-object renderer."},
+        {"range":"692E-6B24","meaning":"Basket, blade and object sprite frames; copied to $3200-$333F."}
+      ],
+      "gaps": []
+    },
+    {
+      "game": "blacksilver",
+      "name": "Trap Shoot",
+      "files": [
+        {"file_id":"411","basic_analysis":"extraction/blacksilver-basic-analysis.json#programs[original_file_id=411].source_lines","load_address":"3401","binary":"extraction/files/blacksilver/195_411_3401.bin","role":"BASIC session cost and dexterity conversion"},
+        {"file_id":"412","basic_analysis":"extraction/blacksilver-basic-analysis.json#programs[original_file_id=411].source_lines","load_address":"5000","binary":"extraction/files/blacksilver/196_412_5000.bin","role":"Trap range backdrop initialization"},
+        {"file_id":"413","load_address":"5800","sha256":"5d492493984b45b5c4184d8dfe780f4dbae6465a7b2e33e16724bda962a5dc52","binary":"extraction/files/blacksilver/197_413_5800.bin","disassembly":"extraction/disassembly/blacksilver_413_5800.asm.txt","role":"Crosshair, clay trajectories, arrow stepper, collision and score"}
+      ],
+      "entry_points": [
+        {"address":"5800","basic_sys":22528,"routine":"L5805","behavior":"Run one volley; X from BASIC supplies initial target countdown. Score at $5803/$5804 (decimal 22531/22532)."}
+      ],
+      "controls": {
+        "aim": "Joystick left/right bits or $CB codes 45/50 change crosshair index $5908. Bounds 3..120 inclusive; initial index 59.",
+        "crosshair_coordinates": "Index directly selects Y table $610A and X table $6183/$6184. X words are big-endian signed screen coordinates from 322 down to 22; Y forms an arc from 222 to 50 and back.",
+        "fire": "Joystick fire or $CB code 60 (space) pulls traps and fires arrows. Release/rearm logic requires input transitions and a 50-tick cooldown.",
+        "arrow_origin": "Fixed X=172,Y=222 ($00AC,$00DE)."
+      },
+      "target_generation": {
+        "volleys": "$5905 starts from BASIC argument (normally 50) and decrements per pull. Each pull selects 1, 2, or 3 targets using RNG&127: <35 => 3, <80 => 2, otherwise 1.",
+        "spawn_positions": "Three fixed records: X=[44,84,4], X-high=[0,0,1], Y=218, X-high-byte flags=[0,0,255].",
+        "colors": "RNG&7 indexes [1,1,3,10,7,4,13,14]. Color 1 is white and scores 100; all others score 50.",
+        "velocity": "Horizontal step selector X=4+(RNG&7), stored in $5A8F. Vertical selector Y=bitwise-NOT(10+(RNG&7)), stored signed in $5A8C. Every75 ticks L5EB2 increments all three Y selectors. Y coordinate updates every delay[abs(Y)], X coordinate every delay[X]. Positive Y moves down to226; negative Y moves up to0. Positive X moves right to112 or wraps through0 into the high byte; negative X moves left through0 into the high byte. Fixed spawn records are Xlow=[44,84,4], Xhigh=[0,0,1], Y=218, X-direction=[0,0,255].",
+        "timing": "$5F8C-$5FA1 per-selector delays [75,75,37,25,18,15,12,10,9,8,7,6,6,5,5,5,4,4,4,3,3,3] control clay X/Y stepping; selectors outside0..21 index adjacent data exactly as the original code does. Crosshair uses countdown10. Arrow steps every fourth object tick. Hit animation uses state delays [0,0,9,10,20,28,40] and sprite frames [203,203,194,195,196,197,198,199].",
+        "rng_exact": "L5BD9 first call: seed=$DC04,counter=0,cadence=10. Each call: A=ROL(seed) EOR seed then ROR; counter++; A+=counter; if overflow counter++; cadence--; if cadence=0 reset cadence=13,counter+=5 and repeat decrement. Store A as next seed except on cadence reset paths. Same routine in Hard Rock Melee at L6411."
+      },
+      "arrow_physics": {
+        "target": "On fire, X/Y come from the current crosshair tables. The engine computes absolute dx,dy from (172,222), chooses dominant axis and derives Bresenham-style 16-bit step/error terms.",
+        "step": "Arrow position advances with sign(dx), while the minor axis advances according to accumulated error. L6019 runs this every fourth tick. Arrow terminates at X=0, X=343 ($0158), or Y=0. L60FE then clears arrow-active and rearms firing; clay-hit bonuses are processed only after all targets and the arrow become inactive.",
+        "step_exact": "L5C1F stores abs(dx),abs(dy), sign(dx)=+1/-1, dominant-axis flag, doubled-axis and difference terms. L6019 uses those stored terms; it does not recompute slope. Arrow sprite registers are $D00C/$D00D and crosshair is $D00E/$D00F.",
+        "pseudocode": "dx=target_x-172; dy=target_y-222; setup_largest_axis_step(abs(dx),abs(dy)); while arrow_inside: x+=sign(dx); error+=minor; if error>=major: y+=sign(dy); error-=major; test_all_clays()"
+      },
+      "collision_and_score": {
+        "hitbox": "For each active clay, absolute 16-bit X distance from arrow must be <5 and absolute Y distance must be <5. Arrow must be active and clay state must equal 1.",
+        "single_hit": "White clay color 1 gives 100; all other colors give 50. Hit clay enters animated destruction state.",
+        "multi_hit_bonus": "One arrow can hit multiple clays in the same collision pass. L5D95 runs after all objects and arrow finish: two hits add20 per outer iteration for25 iterations (500); three hits add20 per outer iteration for75 iterations (1500). During bonus animation crosshair input countdown temporarily becomes100, then returns10. Thus totals are600 for two ordinary50-point clays and1650 for three.",
+        "session_score": "16-bit score is directly exposed to BASIC. One game session is 50 pulls."
+      },
+      "dexterity": {
+        "raw": "BASIC lines11-13 verbatim: SF=N/2500:IFSF<1THENSF=1:GOTO14; IFSF>=10THENSF=10; SF=INT(-.1852*SF*SF+4.2593*SF-4.0741):IFSF<0THENSF=0. The polynomial still runs when SF>=10 after clamping to10.",
+        "basic_source": "extraction/blacksilver-basic-analysis.json#programs[original_file_id=411].source_lines lines2-23",
+        "stat": "AG += SF-ST%(5); ST%(5)=SF. Cost INT((ST%(5)^1.8)/5)*5+50 gold."
+      },
+      "rng": "$5BD9 seeds from CIA timer low $DC04. Each call rotates/EORs the seed, adds a counter, conditionally increments on overflow, and uses 10- then 13-call cadence adjustments. The same generator controls target count, color, velocity and spawn selection.",
+      "data_tables": [
+        {"range":"5994-59A3","bytes":[0,1,4,13,22,32,43,54,61,67,75,89,99,108,117,120],"meaning":"Crosshair sprite-frame thresholds."},
+        {"range":"610A-6182","bytes":[222,217,212,208,204,199,195,190,186,181,177,173,168,164,160,156,152,147,143,139,136,132,128,124,120,117,113,110,106,103,100,97,94,91,88,85,82,80,77,75,73,70,68,66,64,63,61,59,58,57,55,54,53,52,52,51,50,50,50,50,50,50,50,50,50,51,52,52,53,54,55,57,58,59,61,63,64,66,68,70,73,75,77,80,82,85,88,91,94,97,100,103,106,110,113,117,120,124,128,132,135,139,143,147,152,156,160,164,168,173,177,181,186,190,195,199,204,208,212,217,221],"meaning":"121 crosshair Y coordinates."},
+        {"range":"6183-6274","signed_big_endian_words":[322,321,321,321,321,320,320,319,318,317,316,315,314,313,312,310,309,307,305,303,301,299,297,295,293,291,288,286,283,280,278,275,272,269,266,263,260,256,253,250,246,243,240,236,233,229,225,222,218,214,210,207,203,199,195,191,187,183,179,175,172,168,164,160,156,152,148,144,140,136,133,129,125,121,118,114,110,107,103,100,97,93,90,87,83,80,77,74,71,68,65,63,60,57,55,52,50,48,46,44,42,40,38,36,34,33,31,30,29,28,27,26,25,24,23,23,22,22,22,22,22],"meaning":"121 crosshair X coordinates; table is stored high byte then low byte."},
+        {"range":"6895-68B4","little_endian_words":[26805,26997,27189,27381,27573,27765,27957,28149,28341,28533,28725,28917,29109,29301,29493,29685],"meaning":"16 pointers to 192-byte directional crosshair sprites."},
+        {"range":"68B5-7474","meaning":"16 consecutive 192-byte directional crosshair sprite frames referenced by $6895-$68B4."},
+        {"range":"68B5-6B24","meaning":"Directional crosshair sprite frames followed by clay, arrow, score and sprite animation payloads retained in original binary."}
+      ],
+      "gaps": []
+    }
+  ],
+  "unresolved_gaps": [
+    {
+      "severity": "non_gameplay",
+      "item": "Shared engine helpers outside minigame overlays",
+      "detail": "The minigames call resident helpers such as LAEFD/LB79E (SYS argument fetch), LC066 (result/output), LC01B (text), LC709/L50947 (sound), and BASIC RND. Their addresses and call semantics needed for the minigame rules are known, but this extraction did not reverse engineer the entire resident sound/text/kernel library because it is shared and outside the requested minigame scope."
+    },
+    {
+      "severity": "non_gameplay",
+      "item": "Cycle-exact wall-clock durations",
+      "detail": "All countdown values, raster boundaries, frame gating, and nested delay loops are recorded. Converting them to milliseconds requires choosing PAL versus NTSC and preserving the complete resident IRQ load; no hardware/video-standard metadata was assumed."
+    }
+  ]
+}

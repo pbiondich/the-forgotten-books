@@ -1,0 +1,271 @@
+{
+  "game": "legacy",
+  "file_id": "179",
+  "source_file": "extraction/files/legacy/115_179_C6C0.bin",
+  "source_sha256": "38c952b5d9a028c909c368c1bf26254f4549e5b6bb3fc4701c0807c1e708ed74",
+  "runtime_load_address": "86C0",
+  "overlay_frames": 3,
+  "records": 32,
+  "trailing_bytes_not_sprite_records": 0,
+  "sheet": "8 columns, 26x23 cells at 3x, backdrop (64, 64, 64) is not game colour",
+  "record_layout": "34 bytes shape (17 rows x 2 bytes), 1 byte colours (low nibble sprite 1, high nibble sprite 2), 1 byte overlay frame",
+  "placement": "second SYS argument 1/2/3/other selects one of four fixed positions; sprite 2 is at x+1, y+1",
+  "entries": [
+    {
+      "index": 0,
+      "file_offset": 192,
+      "sprite1_colour": 3,
+      "sprite2_colour": 11,
+      "overlay_frame": 0,
+      "blank": false
+    },
+    {
+      "index": 1,
+      "file_offset": 228,
+      "sprite1_colour": 15,
+      "sprite2_colour": 11,
+      "overlay_frame": 0,
+      "blank": false
+    },
+    {
+      "index": 2,
+      "file_offset": 264,
+      "sprite1_colour": 13,
+      "sprite2_colour": 11,
+      "overlay_frame": 1,
+      "blank": false
+    },
+    {
+      "index": 3,
+      "file_offset": 300,
+      "sprite1_colour": 7,
+      "sprite2_colour": 11,
+      "overlay_frame": 0,
+      "blank": false
+    },
+    {
+      "index": 4,
+      "file_offset": 336,
+      "sprite1_colour": 1,
+      "sprite2_colour": 11,
+      "overlay_frame": 2,
+      "blank": false
+    },
+    {
+      "index": 5,
+      "file_offset": 372,
+      "sprite1_colour": 14,
+      "sprite2_colour": 11,
+      "overlay_frame": 2,
+      "blank": false
+    },
+    {
+      "index": 6,
+      "file_offset": 408,
+      "sprite1_colour": 1,
+      "sprite2_colour": 11,
+      "overlay_frame": 0,
+      "blank": false
+    },
+    {
+      "index": 7,
+      "file_offset": 444,
+      "sprite1_colour": 12,
+      "sprite2_colour": 6,
+      "overlay_frame": 0,
+      "blank": false
+    },
+    {
+      "index": 8,
+      "file_offset": 480,
+      "sprite1_colour": 13,
+      "sprite2_colour": 6,
+      "overlay_frame": 0,
+      "blank": false
+    },
+    {
+      "index": 9,
+      "file_offset": 516,
+      "sprite1_colour": 14,
+      "sprite2_colour": 6,
+      "overlay_frame": 0,
+      "blank": false
+    },
+    {
+      "index": 10,
+      "file_offset": 552,
+      "sprite1_colour": 3,
+      "sprite2_colour": 6,
+      "overlay_frame": 0,
+      "blank": false
+    },
+    {
+      "index": 11,
+      "file_offset": 588,
+      "sprite1_colour": 6,
+      "sprite2_colour": 12,
+      "overlay_frame": 2,
+      "blank": false
+    },
+    {
+      "index": 12,
+      "file_offset": 624,
+      "sprite1_colour": 10,
+      "sprite2_colour": 11,
+      "overlay_frame": 0,
+      "blank": false
+    },
+    {
+      "index": 13,
+      "file_offset": 660,
+      "sprite1_colour": 7,
+      "sprite2_colour": 11,
+      "overlay_frame": 0,
+      "blank": false
+    },
+    {
+      "index": 14,
+      "file_offset": 696,
+      "sprite1_colour": 14,
+      "sprite2_colour": 11,
+      "overlay_frame": 0,
+      "blank": false
+    },
+    {
+      "index": 15,
+      "file_offset": 732,
+      "sprite1_colour": 0,
+      "sprite2_colour": 12,
+      "overlay_frame": 0,
+      "blank": false
+    },
+    {
+      "index": 16,
+      "file_offset": 768,
+      "sprite1_colour": 3,
+      "sprite2_colour": 11,
+      "overlay_frame": 1,
+      "blank": false
+    },
+    {
+      "index": 17,
+      "file_offset": 804,
+      "sprite1_colour": 3,
+      "sprite2_colour": 11,
+      "overlay_frame": 1,
+      "blank": false
+    },
+    {
+      "index": 18,
+      "file_offset": 840,
+      "sprite1_colour": 5,
+      "sprite2_colour": 0,
+      "overlay_frame": 0,
+      "blank": false
+    },
+    {
+      "index": 19,
+      "file_offset": 876,
+      "sprite1_colour": 10,
+      "sprite2_colour": 0,
+      "overlay_frame": 0,
+      "blank": false
+    },
+    {
+      "index": 20,
+      "file_offset": 912,
+      "sprite1_colour": 12,
+      "sprite2_colour": 0,
+      "overlay_frame": 1,
+      "blank": false
+    },
+    {
+      "index": 21,
+      "file_offset": 948,
+      "sprite1_colour": 9,
+      "sprite2_colour": 12,
+      "overlay_frame": 0,
+      "blank": false
+    },
+    {
+      "index": 22,
+      "file_offset": 984,
+      "sprite1_colour": 13,
+      "sprite2_colour": 11,
+      "overlay_frame": 2,
+      "blank": false
+    },
+    {
+      "index": 23,
+      "file_offset": 1020,
+      "sprite1_colour": 7,
+      "sprite2_colour": 11,
+      "overlay_frame": 1,
+      "blank": false
+    },
+    {
+      "index": 24,
+      "file_offset": 1056,
+      "sprite1_colour": 13,
+      "sprite2_colour": 11,
+      "overlay_frame": 1,
+      "blank": false
+    },
+    {
+      "index": 25,
+      "file_offset": 1092,
+      "sprite1_colour": 3,
+      "sprite2_colour": 11,
+      "overlay_frame": 0,
+      "blank": false
+    },
+    {
+      "index": 26,
+      "file_offset": 1128,
+      "sprite1_colour": 6,
+      "sprite2_colour": 7,
+      "overlay_frame": 2,
+      "blank": false
+    },
+    {
+      "index": 27,
+      "file_offset": 1164,
+      "sprite1_colour": 13,
+      "sprite2_colour": 11,
+      "overlay_frame": 0,
+      "blank": false
+    },
+    {
+      "index": 28,
+      "file_offset": 1200,
+      "sprite1_colour": 10,
+      "sprite2_colour": 11,
+      "overlay_frame": 0,
+      "blank": false
+    },
+    {
+      "index": 29,
+      "file_offset": 1236,
+      "sprite1_colour": 9,
+      "sprite2_colour": 0,
+      "overlay_frame": 0,
+      "blank": false
+    },
+    {
+      "index": 30,
+      "file_offset": 1272,
+      "sprite1_colour": 3,
+      "sprite2_colour": 11,
+      "overlay_frame": 0,
+      "blank": false
+    },
+    {
+      "index": 31,
+      "file_offset": 1308,
+      "sprite1_colour": 13,
+      "sprite2_colour": 11,
+      "overlay_frame": 0,
+      "blank": false
+    }
+  ]
+}

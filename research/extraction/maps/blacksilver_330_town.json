@@ -1,0 +1,23 @@
+{
+  "game": "blacksilver",
+  "file_id": "330",
+  "name": "Thorton Hollow",
+  "name_status": "verified",
+  "category": "town",
+  "width": 80,
+  "height": 40,
+  "tile_count": 3200,
+  "tile_encoding": "one unsigned byte per tile, row-major, no tile-value conversion",
+  "source_file": "extraction/files/blacksilver/154_330_7E00.bin",
+  "source_load_address": "7E00",
+  "source_size": 3488,
+  "source_sha256": "d0d9ac612afbbdc7c1ac8a1656988deb2ceb4f64c41171a473aec07aadf91d67",
+  "map_offset": 0,
+  "map_length": 3200,
+  "trailing_bytes": 288,
+  "matrix_file": "maps/blacksilver_330_town.bin",
+  "matrix_sha256": "e0dfe402f6d12123e10f457d4d051299396d96089ecc10e09fdb907a69cb6245",
+  "transformation": "none; exact source-byte slice",
+  "xmf_conversion_applied": false,
+  "trailing_purpose": "town parameters loaded at A300; not fully decoded"
+}

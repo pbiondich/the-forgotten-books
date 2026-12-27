@@ -1,0 +1,21 @@
+{
+ "id": "legacy",
+ "title": null,
+ "working_title": "Legacy of the Ancients",
+ "original": {
+  "title": "Legacy of the Ancients",
+  "year": 1987,
+  "source": "Commodore 64 cartridge conversion, cross-checked against a disk release",
+  "makers": "John and Charles Dougherty; Quest Software for Electronic Arts"
+ },
+ "state": "recovered",
+ "path": "/legacy/",
+ "save_key": "forgotten-legacy",
+ "research": [
+  "research/extraction/",
+  "research/RECOVERY_NEXT.md",
+  "research/extraction/legacy-rule-decisions.json",
+  "research/extraction/interface-ledger.json",
+  "research/extraction/persistent-state.json"
+ ]
+}

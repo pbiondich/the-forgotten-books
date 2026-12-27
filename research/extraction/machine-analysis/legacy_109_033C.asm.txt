@@ -1,0 +1,109 @@
+; da65 V2.18 - N/A
+; Created:    2026-12-26 14:47:14
+; Input file: extraction/files/legacy/012_109_033C.bin
+; Page:       1
+
+
+        .setcpu "6502"
+
+L00F7           := $00F7
+LA38A           := $A38A
+L033C:  brk
+L033D:  brk
+L033E:  brk
+L033F:  brk
+L0340:  brk
+L0341:  brk
+L0342:  brk
+L0343:  brk
+L0344:  brk
+L0345:  brk
+        stx     L0345
+        lda     #$00
+        sta     L033F
+        ldx     #$08
+L0350:  asl     a
+        rol     L033F
+        asl     L033D
+        bcc     L0362
+        clc
+        adc     L033C
+        bcc     L0362
+        inc     L033F
+L0362:  dex
+        bne     L0350
+        sta     L033E
+        ldx     L0345
+        rts
+
+        stx     L0345
+        ldx     #$08
+        lda     L0340
+        sta     L0342
+        lda     L0341
+L037A:  asl     L0342
+        rol     a
+        cmp     L0343
+        bcc     L0389
+        sbc     L0343
+        inc     L0342
+L0389:  dex
+        bne     L037A
+        sta     L0344
+        ldx     L0345
+        rts
+
+L0393:  brk
+L0394:  brk
+L0395:  brk
+        lda     #$0A
+        sta     L0395
+        lda     #$00
+        sta     L0394
+        lda     $A2
+        sta     L0393
+        rts
+
+        lda     L0393
+        rol     a
+        eor     L0393
+        ror     a
+        inc     L0394
+        adc     L0394
+        bvc     L03B9
+        inc     L0394
+L03B9:  dec     L0395
+        beq     L03C2
+        sta     L0393
+        rts
+
+L03C2:  pha
+        lda     #$0D
+        sta     L0395
+        lda     L0394
+        adc     #$05
+        sta     L0394
+        pla
+        jmp     L03B9
+
+        pla
+        sta     L00F7
+        pla
+        sta     $F8
+        lda     #$FF
+        sta     $4A
+        jsr     LA38A
+        cmp     #$8D
+        beq     L03E7
+        bne     L03ED
+L03E7:  txs
+        pla
+        pla
+        pla
+        pla
+        pla
+L03ED:  inc     L00F7
+        bne     L03F3
+        inc     $F8
+L03F3:  jmp     (L00F7)
+

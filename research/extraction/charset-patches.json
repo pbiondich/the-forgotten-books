@@ -1,0 +1,860 @@
+{
+ "schema_version": 1,
+ "buffer": "0A00..10C1: glyph n at 0A00 + 8*n (n 0..215), colour bytes at 10C0, 10C1",
+ "method": "Both games keep the active multicolour character set in a 1730-byte buffer at $0A00..$10C1 (216 glyphs\nof 8 bytes from $0A00, then two colour bytes). Scene programs load extra files elsewhere and copy\npieces of them into that buffer with SYS49245,from,to,dest (copy [from,to) to dest) or exchange them\nwith SYS49278. This tool lists every such statement and resolves the source range to the file that the\nsame program loads over it. Writes extraction/charset-patches.json.",
+ "games": {
+  "legacy": {
+   "statements": 38,
+   "with_source_file": 20,
+   "previously_unbound_sources_now_bound": [
+    "133",
+    "176"
+   ],
+   "patches": [
+    {
+     "program": "117",
+     "line": 1092,
+     "operation": "copy",
+     "direction": "out of buffer",
+     "buffer_range": "0AD0..0E67",
+     "glyphs": [
+      26,
+      140
+     ],
+     "glyph_aligned": true,
+     "other_range": "8A00..8D97",
+     "other_range_files_loaded_by_this_program": [
+      "121",
+      "124",
+      "156",
+      "158",
+      "15A",
+      "15C",
+      "15E",
+      "160",
+      "162",
+      "164",
+      "166",
+      "168",
+      "16A",
+      "16C"
+     ]
+    },
+    {
+     "program": "117",
+     "line": 3970,
+     "operation": "copy",
+     "direction": "into buffer",
+     "buffer_range": "0A00..10C1",
+     "glyphs": [
+      0,
+      216
+     ],
+     "glyph_aligned": true,
+     "other_range": "E000..E6C1",
+     "other_range_files_loaded_by_this_program": [
+      "12C",
+      "12D",
+      "14F"
+     ]
+    },
+    {
+     "program": "117",
+     "line": 4005,
+     "operation": "copy",
+     "direction": "out of buffer",
+     "buffer_range": "0A00..0DFF",
+     "glyphs": [
+      0,
+      127
+     ],
+     "glyph_aligned": true,
+     "other_range": "1300..16FF",
+     "other_range_files_loaded_by_this_program": []
+    },
+    {
+     "program": "117",
+     "line": 4005,
+     "operation": "copy",
+     "direction": "out of buffer",
+     "buffer_range": "0E00..10C1",
+     "glyphs": [
+      128,
+      216
+     ],
+     "glyph_aligned": true,
+     "other_range": "8000..82C1",
+     "other_range_files_loaded_by_this_program": [
+      "121",
+      "124",
+      "13B"
+     ]
+    },
+    {
+     "program": "117",
+     "line": 4010,
+     "operation": "copy",
+     "direction": "into buffer",
+     "buffer_range": "0D60..108F",
+     "glyphs": [
+      108,
+      209
+     ],
+     "glyph_aligned": true,
+     "other_range": "6500..682F",
+     "other_range_files_loaded_by_this_program": [
+      "11A",
+      "13B",
+      "176"
+     ]
+    },
+    {
+     "program": "117",
+     "line": 4015,
+     "operation": "copy",
+     "direction": "into buffer",
+     "buffer_range": "0A00..0DFF",
+     "glyphs": [
+      0,
+      127
+     ],
+     "glyph_aligned": true,
+     "other_range": "1300..16FF",
+     "other_range_files_loaded_by_this_program": []
+    },
+    {
+     "program": "117",
+     "line": 4015,
+     "operation": "copy",
+     "direction": "into buffer",
+     "buffer_range": "0E00..10C1",
+     "glyphs": [
+      128,
+      216
+     ],
+     "glyph_aligned": true,
+     "other_range": "8000..82C1",
+     "other_range_files_loaded_by_this_program": [
+      "121",
+      "124",
+      "13B"
+     ]
+    },
+    {
+     "program": "117",
+     "line": 5000,
+     "operation": "copy",
+     "direction": "out of buffer",
+     "buffer_range": "0A00..10C1",
+     "glyphs": [
+      0,
+      216
+     ],
+     "glyph_aligned": true,
+     "other_range": "7700..7DC1",
+     "other_range_files_loaded_by_this_program": [
+      "121",
+      "124",
+      "13B",
+      "173"
+     ]
+    },
+    {
+     "program": "117",
+     "line": 5010,
+     "operation": "copy",
+     "direction": "into buffer",
+     "buffer_range": "0A00..10C1",
+     "glyphs": [
+      0,
+      216
+     ],
+     "glyph_aligned": true,
+     "other_range": "7000..76C1",
+     "other_range_files_loaded_by_this_program": [
+      "124",
+      "13B",
+      "173"
+     ]
+    },
+    {
+     "program": "117",
+     "line": 5150,
+     "operation": "copy",
+     "direction": "into buffer",
+     "buffer_range": "0A00..10C2",
+     "glyphs": [
+      0,
+      216
+     ],
+     "glyph_aligned": true,
+     "other_range": "7700..7DC2",
+     "other_range_files_loaded_by_this_program": [
+      "121",
+      "124",
+      "13B",
+      "173"
+     ]
+    },
+    {
+     "program": "117",
+     "line": 6011,
+     "operation": "copy",
+     "direction": "into buffer",
+     "buffer_range": "0A00..10C1",
+     "glyphs": [
+      0,
+      216
+     ],
+     "glyph_aligned": true,
+     "other_range": "B900..BFC1",
+     "other_range_files_loaded_by_this_program": [
+      "11F",
+      "13C"
+     ]
+    },
+    {
+     "program": "117",
+     "line": 8020,
+     "operation": "copy",
+     "direction": "into buffer",
+     "buffer_range": "0A00..10C1",
+     "glyphs": [
+      0,
+      216
+     ],
+     "glyph_aligned": true,
+     "other_range": "B900..BFC1",
+     "other_range_files_loaded_by_this_program": [
+      "11F",
+      "13C"
+     ]
+    },
+    {
+     "program": "117",
+     "line": 9020,
+     "operation": "copy",
+     "direction": "into buffer",
+     "buffer_range": "0A00..10C1",
+     "glyphs": [
+      0,
+      216
+     ],
+     "glyph_aligned": true,
+     "other_range": "B900..BFC1",
+     "other_range_files_loaded_by_this_program": [
+      "11F",
+      "13C"
+     ]
+    },
+    {
+     "program": "154",
+     "line": 940,
+     "operation": "copy",
+     "direction": "into buffer",
+     "buffer_range": "0A00..0DFF",
+     "glyphs": [
+      0,
+      127
+     ],
+     "glyph_aligned": true,
+     "other_range": "1300..16FF",
+     "other_range_files_loaded_by_this_program": []
+    },
+    {
+     "program": "154",
+     "line": 941,
+     "operation": "copy",
+     "direction": "into buffer",
+     "buffer_range": "0E00..0EFF",
+     "glyphs": [
+      128,
+      159
+     ],
+     "glyph_aligned": true,
+     "other_range": "BF00..BFFF",
+     "other_range_files_loaded_by_this_program": []
+    },
+    {
+     "program": "154",
+     "line": 942,
+     "operation": "copy",
+     "direction": "into buffer",
+     "buffer_range": "0F00..10C1",
+     "glyphs": [
+      160,
+      216
+     ],
+     "glyph_aligned": true,
+     "other_range": "803E..81FF",
+     "other_range_files_loaded_by_this_program": []
+    },
+    {
+     "program": "14E",
+     "line": 30450,
+     "operation": "exchange",
+     "direction": "out of buffer",
+     "buffer_range": "0A00..10C1",
+     "glyphs": [
+      0,
+      216
+     ],
+     "glyph_aligned": true,
+     "other_range": "B900..BFC1",
+     "other_range_files_loaded_by_this_program": []
+    },
+    {
+     "program": "16F",
+     "line": 110,
+     "operation": "copy",
+     "direction": "out of buffer",
+     "buffer_range": "0A00..0DFF",
+     "glyphs": [
+      0,
+      127
+     ],
+     "glyph_aligned": true,
+     "other_range": "1300..16FF",
+     "other_range_files_loaded_by_this_program": []
+    },
+    {
+     "program": "16F",
+     "line": 111,
+     "operation": "copy",
+     "direction": "out of buffer",
+     "buffer_range": "0E00..0EFF",
+     "glyphs": [
+      128,
+      159
+     ],
+     "glyph_aligned": true,
+     "other_range": "BF00..BFFF",
+     "other_range_files_loaded_by_this_program": []
+    },
+    {
+     "program": "16F",
+     "line": 112,
+     "operation": "copy",
+     "direction": "out of buffer",
+     "buffer_range": "0F00..10C1",
+     "glyphs": [
+      160,
+      216
+     ],
+     "glyph_aligned": true,
+     "other_range": "803E..81FF",
+     "other_range_files_loaded_by_this_program": []
+    },
+    {
+     "program": "16F",
+     "line": 1000,
+     "operation": "copy",
+     "direction": "into buffer",
+     "buffer_range": "0A00..0CE7",
+     "glyphs": [
+      0,
+      92
+     ],
+     "glyph_aligned": true,
+     "other_range": "6000..62E7",
+     "other_range_files_loaded_by_this_program": [
+      "170"
+     ]
+    },
+    {
+     "program": "16F",
+     "line": 1001,
+     "operation": "copy",
+     "direction": "into buffer",
+     "buffer_range": "1000..105B",
+     "glyphs": [
+      192,
+      203
+     ],
+     "glyph_aligned": true,
+     "other_range": "62E8..6343",
+     "other_range_files_loaded_by_this_program": [
+      "170"
+     ]
+    },
+    {
+     "program": "116",
+     "line": 4035,
+     "operation": "copy",
+     "direction": "into buffer",
+     "buffer_range": "0A00..10C1",
+     "glyphs": [
+      0,
+      216
+     ],
+     "glyph_aligned": true,
+     "other_range": "B900..BFC1",
+     "other_range_files_loaded_by_this_program": []
+    },
+    {
+     "program": "13A",
+     "line": 4705,
+     "operation": "copy",
+     "direction": "out of buffer",
+     "buffer_range": "0AD0..0E67",
+     "glyphs": [
+      26,
+      140
+     ],
+     "glyph_aligned": true,
+     "other_range": "8A00..8D97",
+     "other_range_files_loaded_by_this_program": []
+    },
+    {
+     "program": "13A",
+     "line": 30074,
+     "operation": "exchange",
+     "direction": "out of buffer",
+     "buffer_range": "0A00..10C1",
+     "glyphs": [
+      0,
+      216
+     ],
+     "glyph_aligned": true,
+     "other_range": "B900..BFC1",
+     "other_range_files_loaded_by_this_program": [
+      "13C"
+     ]
+    },
+    {
+     "program": "118",
+     "line": 30021,
+     "operation": "exchange",
+     "direction": "out of buffer",
+     "buffer_range": "0A00..10C1",
+     "glyphs": [
+      0,
+      216
+     ],
+     "glyph_aligned": true,
+     "other_range": "B900..BFC1",
+     "other_range_files_loaded_by_this_program": [
+      "11F"
+     ]
+    },
+    {
+     "program": "16D",
+     "line": 110,
+     "operation": "copy",
+     "direction": "out of buffer",
+     "buffer_range": "0A00..0DFF",
+     "glyphs": [
+      0,
+      127
+     ],
+     "glyph_aligned": true,
+     "other_range": "1300..16FF",
+     "other_range_files_loaded_by_this_program": []
+    },
+    {
+     "program": "16D",
+     "line": 111,
+     "operation": "copy",
+     "direction": "out of buffer",
+     "buffer_range": "0E00..0EFF",
+     "glyphs": [
+      128,
+      159
+     ],
+     "glyph_aligned": true,
+     "other_range": "BF00..BFFF",
+     "other_range_files_loaded_by_this_program": []
+    },
+    {
+     "program": "16D",
+     "line": 112,
+     "operation": "copy",
+     "direction": "out of buffer",
+     "buffer_range": "0F00..10C1",
+     "glyphs": [
+      160,
+      216
+     ],
+     "glyph_aligned": true,
+     "other_range": "803E..81FF",
+     "other_range_files_loaded_by_this_program": []
+    },
+    {
+     "program": "172",
+     "line": 120,
+     "operation": "copy",
+     "direction": "out of buffer",
+     "buffer_range": "0A00..0DFF",
+     "glyphs": [
+      0,
+      127
+     ],
+     "glyph_aligned": true,
+     "other_range": "1300..16FF",
+     "other_range_files_loaded_by_this_program": []
+    },
+    {
+     "program": "172",
+     "line": 121,
+     "operation": "copy",
+     "direction": "out of buffer",
+     "buffer_range": "0E00..0EFF",
+     "glyphs": [
+      128,
+      159
+     ],
+     "glyph_aligned": true,
+     "other_range": "BF00..BFFF",
+     "other_range_files_loaded_by_this_program": []
+    },
+    {
+     "program": "172",
+     "line": 122,
+     "operation": "copy",
+     "direction": "out of buffer",
+     "buffer_range": "0F00..10C1",
+     "glyphs": [
+      160,
+      216
+     ],
+     "glyph_aligned": true,
+     "other_range": "803E..81FF",
+     "other_range_files_loaded_by_this_program": []
+    },
+    {
+     "program": "172",
+     "line": 123,
+     "operation": "copy",
+     "direction": "into buffer",
+     "buffer_range": "0D60..108F",
+     "glyphs": [
+      108,
+      209
+     ],
+     "glyph_aligned": true,
+     "other_range": "6500..682F",
+     "other_range_files_loaded_by_this_program": [
+      "176"
+     ]
+    },
+    {
+     "program": "131",
+     "line": 230,
+     "operation": "copy",
+     "direction": "into buffer",
+     "buffer_range": "0C98..0E67",
+     "glyphs": [
+      83,
+      140
+     ],
+     "glyph_aligned": true,
+     "other_range": "57D0..599F",
+     "other_range_files_loaded_by_this_program": [
+      "133"
+     ]
+    },
+    {
+     "program": "131",
+     "line": 231,
+     "operation": "copy",
+     "direction": "into buffer",
+     "buffer_range": "0AD7..0E67",
+     "glyphs": [
+      26,
+      140
+     ],
+     "glyph_aligned": false,
+     "other_range": "59A7..5D37",
+     "other_range_files_loaded_by_this_program": [
+      "133"
+     ]
+    },
+    {
+     "program": "131",
+     "line": 232,
+     "operation": "copy",
+     "direction": "into buffer",
+     "buffer_range": "0C00..0E67",
+     "glyphs": [
+      64,
+      140
+     ],
+     "glyph_aligned": true,
+     "other_range": "5568..57CF",
+     "other_range_files_loaded_by_this_program": [
+      "133"
+     ]
+    },
+    {
+     "program": "131",
+     "line": 233,
+     "operation": "copy",
+     "direction": "into buffer",
+     "buffer_range": "0C48..0E67",
+     "glyphs": [
+      73,
+      140
+     ],
+     "glyph_aligned": true,
+     "other_range": "8100..831F",
+     "other_range_files_loaded_by_this_program": []
+    },
+    {
+     "program": "131",
+     "line": 234,
+     "operation": "copy",
+     "direction": "into buffer",
+     "buffer_range": "0BA0..0E67",
+     "glyphs": [
+      52,
+      140
+     ],
+     "glyph_aligned": true,
+     "other_range": "5D38..5FFF",
+     "other_range_files_loaded_by_this_program": [
+      "133"
+     ]
+    }
+   ]
+  },
+  "blacksilver": {
+   "statements": 16,
+   "with_source_file": 3,
+   "previously_unbound_sources_now_bound": [],
+   "patches": [
+    {
+     "program": "33F",
+     "line": 18,
+     "operation": "exchange",
+     "direction": "out of buffer",
+     "buffer_range": "0A00..10C1",
+     "glyphs": [
+      0,
+      216
+     ],
+     "glyph_aligned": true,
+     "other_range": "5000..56C1",
+     "other_range_files_loaded_by_this_program": []
+    },
+    {
+     "program": "33F",
+     "line": 77,
+     "operation": "exchange",
+     "direction": "out of buffer",
+     "buffer_range": "0A00..10C1",
+     "glyphs": [
+      0,
+      216
+     ],
+     "glyph_aligned": true,
+     "other_range": "5000..56C1",
+     "other_range_files_loaded_by_this_program": []
+    },
+    {
+     "program": "11B",
+     "line": 6011,
+     "operation": "copy",
+     "direction": "into buffer",
+     "buffer_range": "0A00..10C1",
+     "glyphs": [
+      0,
+      216
+     ],
+     "glyph_aligned": true,
+     "other_range": "A000..A6C1",
+     "other_range_files_loaded_by_this_program": [
+      "131"
+     ]
+    },
+    {
+     "program": "303",
+     "line": 30450,
+     "operation": "copy",
+     "direction": "into buffer",
+     "buffer_range": "0A00..10C1",
+     "glyphs": [
+      0,
+      216
+     ],
+     "glyph_aligned": true,
+     "other_range": "A000..A6C1",
+     "other_range_files_loaded_by_this_program": [
+      "30C",
+      "312"
+     ]
+    },
+    {
+     "program": "303",
+     "line": 31050,
+     "operation": "copy",
+     "direction": "into buffer",
+     "buffer_range": "0A00..10C1",
+     "glyphs": [
+      0,
+      216
+     ],
+     "glyph_aligned": true,
+     "other_range": "A000..A6C1",
+     "other_range_files_loaded_by_this_program": [
+      "30C",
+      "312"
+     ]
+    },
+    {
+     "program": "20F",
+     "line": 30100,
+     "operation": "exchange",
+     "direction": "out of buffer",
+     "buffer_range": "0A00..10C1",
+     "glyphs": [
+      0,
+      216
+     ],
+     "glyph_aligned": true,
+     "other_range": "A000..A6C1",
+     "other_range_files_loaded_by_this_program": []
+    },
+    {
+     "program": "408",
+     "line": 34,
+     "operation": "exchange",
+     "direction": "out of buffer",
+     "buffer_range": "0A00..10C1",
+     "glyphs": [
+      0,
+      216
+     ],
+     "glyph_aligned": true,
+     "other_range": "7000..76C1",
+     "other_range_files_loaded_by_this_program": []
+    },
+    {
+     "program": "408",
+     "line": 51,
+     "operation": "exchange",
+     "direction": "out of buffer",
+     "buffer_range": "0A00..10C1",
+     "glyphs": [
+      0,
+      216
+     ],
+     "glyph_aligned": true,
+     "other_range": "7000..76C1",
+     "other_range_files_loaded_by_this_program": []
+    },
+    {
+     "program": "342",
+     "line": 7,
+     "operation": "exchange",
+     "direction": "out of buffer",
+     "buffer_range": "0A00..10C1",
+     "glyphs": [
+      0,
+      216
+     ],
+     "glyph_aligned": true,
+     "other_range": "5000..56C1",
+     "other_range_files_loaded_by_this_program": []
+    },
+    {
+     "program": "342",
+     "line": 33,
+     "operation": "exchange",
+     "direction": "out of buffer",
+     "buffer_range": "0A00..10C1",
+     "glyphs": [
+      0,
+      216
+     ],
+     "glyph_aligned": true,
+     "other_range": "5000..56C1",
+     "other_range_files_loaded_by_this_program": []
+    },
+    {
+     "program": "347",
+     "line": 14,
+     "operation": "exchange",
+     "direction": "out of buffer",
+     "buffer_range": "0A00..10C1",
+     "glyphs": [
+      0,
+      216
+     ],
+     "glyph_aligned": true,
+     "other_range": "5000..56C1",
+     "other_range_files_loaded_by_this_program": []
+    },
+    {
+     "program": "347",
+     "line": 42,
+     "operation": "exchange",
+     "direction": "out of buffer",
+     "buffer_range": "0A00..10C1",
+     "glyphs": [
+      0,
+      216
+     ],
+     "glyph_aligned": true,
+     "other_range": "5000..56C1",
+     "other_range_files_loaded_by_this_program": []
+    },
+    {
+     "program": "40C",
+     "line": 10,
+     "operation": "exchange",
+     "direction": "out of buffer",
+     "buffer_range": "0A00..10C1",
+     "glyphs": [
+      0,
+      216
+     ],
+     "glyph_aligned": true,
+     "other_range": "5100..57C1",
+     "other_range_files_loaded_by_this_program": []
+    },
+    {
+     "program": "40C",
+     "line": 21,
+     "operation": "exchange",
+     "direction": "out of buffer",
+     "buffer_range": "0A00..10C1",
+     "glyphs": [
+      0,
+      216
+     ],
+     "glyph_aligned": true,
+     "other_range": "5100..57C1",
+     "other_range_files_loaded_by_this_program": []
+    },
+    {
+     "program": "411",
+     "line": 9,
+     "operation": "exchange",
+     "direction": "out of buffer",
+     "buffer_range": "0A00..10C1",
+     "glyphs": [
+      0,
+      216
+     ],
+     "glyph_aligned": true,
+     "other_range": "4800..4EC1",
+     "other_range_files_loaded_by_this_program": []
+    },
+    {
+     "program": "411",
+     "line": 21,
+     "operation": "exchange",
+     "direction": "out of buffer",
+     "buffer_range": "0A00..10C1",
+     "glyphs": [
+      0,
+      216
+     ],
+     "glyph_aligned": true,
+     "other_range": "4800..4EC1",
+     "other_range_files_loaded_by_this_program": []
+    }
+   ]
+  }
+ }
+}

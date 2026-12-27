@@ -1,0 +1,23 @@
+{
+  "game": "legacy",
+  "file_id": "128",
+  "name": "Fortress Ground",
+  "name_status": "verified",
+  "category": "fortress",
+  "width": 112,
+  "height": 73,
+  "tile_count": 8176,
+  "tile_encoding": "one unsigned byte per tile, row-major, no tile-value conversion",
+  "source_file": "extraction/files/legacy/042_128_1100.bin",
+  "source_load_address": "1100",
+  "source_size": 8191,
+  "source_sha256": "cfe442b4f9eefc81ee89d6de0602920e2e87e8a15b0ff089315a7265430eff30",
+  "map_offset": 0,
+  "map_length": 8176,
+  "trailing_bytes": 15,
+  "matrix_file": "maps/legacy_128_fortress.bin",
+  "matrix_sha256": "d37c173cd8da3223310c371264a407c3b4d00becefecc7bb68d2cfc3c5b6b735",
+  "transformation": "none; exact source-byte slice",
+  "xmf_conversion_applied": false,
+  "trailing_purpose": "delimiter/parameters; not map tiles"
+}

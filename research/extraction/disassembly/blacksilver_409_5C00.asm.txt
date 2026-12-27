@@ -1,0 +1,785 @@
+; da65 V2.18 - N/A
+; Created:    2026-12-26 14:45:07
+; Input file: /Users/paul/Projects/the-forgotten-books/extraction/disassembly/blacksilver_409_5C00.bin
+; Page:       1
+
+
+        .setcpu "6502"
+
+L3433           := $3433
+        eor     $5858,y
+        cli
+        rol     $5858
+        cli
+        cli
+        cli
+        cli
+        cli
+        cli
+        cli
+        cli
+        cli
+        cli
+        cli
+        cli
+        cli
+        cli
+        cli
+        cli
+        cli
+        cli
+        cli
+        cli
+        cli
+        cli
+        cli
+        cli
+        cli
+        cli
+        cli
+        cli
+        cli
+        cli
+        cli
+        cli
+        .byte   $5B
+        .byte   $5A
+        eor     #$28
+        rol     a
+        .byte   $2B
+        and     $492F
+        eor     #$49
+        eor     #$49
+        eor     #$49
+        .byte   $22
+        eor     #$49
+        .byte   $52
+        eor     $4C4C
+        lsr     a
+        .byte   $54
+        eor     #$49
+        eor     #$49
+        eor     #$49
+        eor     #$49
+        eor     #$49
+        eor     #$49
+        eor     #$49
+        eor     #$49
+        .byte   $5C
+        .byte   $5A
+        eor     #$49
+        eor     #$2C
+        jsr     L3433
+        .byte   $37
+        .byte   $3A
+        and     $433F,x
+L5C5D:  adc     $46
+        .byte   $47
+        pla
+        .byte   $4F
+        brk
+        brk
+        brk
+        brk
+        lsr     $49,x
+        eor     #$49
+        eor     #$49
+        eor     #$49
+        eor     #$49
+        eor     #$49
+        eor     #$49
+        eor     #$49
+        eor     #$5C
+        .byte   $5A
+        eor     #$49
+        eor     #$2C
+        and     ($35),y
+        rol     $64,x
+        .byte   $3B
+        rti
+
+        eor     ($44,x)
+        eor     #$25
+        eor     #$49
+        .byte   $4F
+        brk
+        brk
+        brk
+        brk
+        lsr     $49,x
+        eor     #$49
+        eor     #$49
+        eor     #$49
+        eor     #$49
+        eor     #$49
+        eor     #$49
+        eor     #$49
+        eor     #$5C
+        .byte   $5A
+        eor     #$49
+        eor     #$32
+        .byte   $62
+        sec
+        and     $3C63,y
+        rol     $4542,x
+        eor     #$67
+        eor     #$49
+        .byte   $4F
+        brk
+        brk
+        brk
+        brk
+        lsr     $49,x
+        eor     #$49
+        eor     #$49
+        eor     #$49
+        eor     #$49
+        eor     #$49
+        eor     #$49
+        eor     #$49
+        eor     #$5C
+        .byte   $5A
+        eor     #$49
+        eor     #$49
+        eor     #$49
+        eor     #$49
+        eor     #$49
+        eor     #$49
+        eor     #$49
+        eor     #$49
+        .byte   $53
+        lsr     $5050
+        .byte   $4B
+        eor     $49,x
+        eor     #$49
+        eor     #$49
+        eor     #$49
+        eor     #$49
+        eor     #$49
+        eor     #$49
+        eor     #$49
+        eor     #$5C
+        .byte   $5A
+        eor     #$49
+        eor     #$49
+        eor     #$49
+        eor     #$49
+        eor     #$49
+        eor     #$49
+        eor     #$49
+        eor     #$49
+        eor     #$49
+        eor     #$49
+        eor     #$49
+        eor     #$49
+        eor     #$49
+        eor     #$49
+        eor     #$49
+        eor     #$49
+        eor     #$49
+        eor     #$49
+        eor     #$49
+        .byte   $5C
+        .byte   $5A
+        eor     #$52
+        eor     $4C4C
+        lsr     a
+        .byte   $54
+        .byte   $52
+        eor     $4C4C
+        lsr     a
+        .byte   $54
+        .byte   $52
+        eor     $4C4C
+        lsr     a
+        .byte   $54
+        .byte   $52
+        eor     $4C4C
+        lsr     a
+        .byte   $54
+        .byte   $52
+        eor     $4C4C
+        lsr     a
+        .byte   $54
+        .byte   $52
+        eor     $4C4C
+        lsr     a
+        .byte   $54
+        eor     #$5C
+        .byte   $5A
+        eor     #$4F
+        brk
+        brk
+        brk
+        brk
+        lsr     $51,x
+        brk
+        brk
+        brk
+        brk
+        lsr     $4F,x
+        brk
+        brk
+        brk
+        brk
+        lsr     $51,x
+        brk
+        brk
+        brk
+        brk
+        lsr     $4F,x
+        brk
+        brk
+L5D5D:  brk
+        brk
+        lsr     $51,x
+        brk
+        brk
+        brk
+        brk
+        lsr     $49,x
+        .byte   $5C
+        .byte   $5A
+        eor     #$4F
+        brk
+        brk
+        brk
+        brk
+        lsr     $51,x
+        brk
+        brk
+        brk
+        brk
+        lsr     $4F,x
+        brk
+        brk
+        brk
+        brk
+        lsr     $51,x
+        brk
+        brk
+        brk
+        brk
+        lsr     $4F,x
+        brk
+        brk
+        brk
+        brk
+        lsr     $51,x
+        brk
+        brk
+        brk
+        brk
+        lsr     $49,x
+        .byte   $5C
+        .byte   $5A
+        eor     #$4F
+        brk
+        brk
+        brk
+        brk
+        lsr     $51,x
+        brk
+        brk
+        brk
+        brk
+        lsr     $4F,x
+        brk
+        brk
+        brk
+        brk
+        lsr     $51,x
+        brk
+        brk
+        brk
+        brk
+        lsr     $4F,x
+        brk
+        brk
+        brk
+        brk
+        lsr     $51,x
+        brk
+        brk
+        brk
+        brk
+        lsr     $49,x
+        .byte   $5C
+        .byte   $5A
+        eor     #$53
+        lsr     $5050
+        .byte   $4B
+        eor     $53,x
+        lsr     $5050
+        .byte   $4B
+        eor     $53,x
+        lsr     $5050
+        .byte   $4B
+        eor     $53,x
+        lsr     $5050
+        .byte   $4B
+        eor     $53,x
+        lsr     $5050
+        .byte   $4B
+        eor     $53,x
+        lsr     $5050
+        .byte   $4B
+        eor     $49,x
+        .byte   $5C
+        .byte   $5A
+        eor     #$52
+        eor     $4C4C
+        lsr     a
+        .byte   $54
+        .byte   $52
+        eor     $4C4C
+        lsr     a
+        .byte   $54
+        .byte   $52
+        eor     $4C4C
+        lsr     a
+        .byte   $54
+        .byte   $52
+        eor     $4C4C
+        lsr     a
+        .byte   $54
+        .byte   $52
+        eor     $4C4C
+        lsr     a
+        .byte   $54
+        .byte   $52
+        eor     $4C4C
+        lsr     a
+        .byte   $54
+        eor     #$5C
+        .byte   $5A
+        eor     #$4F
+        brk
+        brk
+        brk
+        brk
+        lsr     $51,x
+        brk
+        brk
+        brk
+        brk
+        lsr     $4F,x
+        brk
+        brk
+        brk
+        brk
+        lsr     $51,x
+        brk
+        brk
+        brk
+        brk
+        lsr     $4F,x
+        brk
+        brk
+        brk
+        brk
+        lsr     $51,x
+        brk
+        brk
+        brk
+        brk
+        lsr     $49,x
+        .byte   $5C
+        .byte   $5A
+        eor     #$4F
+        brk
+        brk
+        brk
+        brk
+        lsr     $51,x
+        brk
+        brk
+        brk
+        brk
+        lsr     $4F,x
+        brk
+        brk
+        brk
+        brk
+        lsr     $51,x
+        brk
+        brk
+        brk
+        brk
+        lsr     $51,x
+        brk
+        brk
+        brk
+        brk
+        lsr     $51,x
+        brk
+        brk
+        brk
+        brk
+        lsr     $49,x
+        .byte   $5C
+        .byte   $5A
+        eor     #$4F
+        brk
+        brk
+        brk
+        brk
+        lsr     $51,x
+        brk
+        brk
+        brk
+        brk
+        lsr     $4F,x
+        brk
+        brk
+        brk
+        brk
+        lsr     $51,x
+        brk
+        brk
+        brk
+        brk
+        lsr     $4F,x
+        brk
+        brk
+        brk
+        brk
+        lsr     $51,x
+        brk
+        brk
+        brk
+        brk
+        lsr     $49,x
+        .byte   $5C
+        .byte   $5A
+        eor     #$53
+        lsr     $5050
+        .byte   $4B
+        eor     $53,x
+        lsr     $5050
+        .byte   $4B
+        eor     $53,x
+        lsr     $5050
+        .byte   $4B
+        eor     $53,x
+        lsr     $5050
+        .byte   $4B
+        eor     $53,x
+        lsr     $5050
+        .byte   $4B
+        eor     $53,x
+        lsr     $5050
+        .byte   $4B
+        eor     $49,x
+        .byte   $5C
+        .byte   $5A
+        eor     #$49
+        eor     #$49
+        eor     #$49
+        eor     #$49
+        eor     #$49
+        eor     #$49
+        eor     #$49
+        eor     #$49
+        eor     #$49
+        eor     #$49
+        eor     #$49
+        eor     #$49
+        eor     #$49
+        eor     #$49
+        eor     #$49
+        eor     #$49
+        eor     #$49
+        eor     #$49
+        eor     #$49
+        .byte   $5C
+        .byte   $5A
+        eor     L5D5D,x
+        eor     L5D5D,x
+        eor     L5D5D,x
+        eor     L5D5D,x
+        eor     L5D5D,x
+        eor     L5D5D,x
+        eor     L5D5D,x
+        eor     L5D5D,x
+        eor     L5D5D,x
+        eor     L5D5D,x
+        eor     L5D5D,x
+        eor     L5D5D,x
+        eor     L5C5D,x
+        .byte   $5A
+        brk
+        brk
+        brk
+        brk
+        brk
+        brk
+        brk
+        brk
+        brk
+        brk
+        brk
+        brk
+        brk
+        brk
+        brk
+        brk
+        brk
+        brk
+        brk
+        brk
+        brk
+        brk
+        brk
+        brk
+        brk
+        brk
+        brk
+        brk
+        brk
+        brk
+        brk
+        brk
+        brk
+        brk
+        brk
+        brk
+        brk
+        brk
+        .byte   $5C
+        .byte   $5A
+        brk
+        brk
+        brk
+        brk
+        brk
+        brk
+        brk
+        brk
+        brk
+        brk
+        brk
+        brk
+        brk
+        brk
+        brk
+        brk
+        brk
+        brk
+        brk
+        brk
+        brk
+        brk
+        brk
+        brk
+        brk
+        brk
+        brk
+        brk
+        brk
+        brk
+        brk
+        brk
+        brk
+        brk
+        brk
+        brk
+        brk
+        brk
+        .byte   $5C
+        .byte   $5A
+        brk
+        brk
+        brk
+        brk
+        brk
+        brk
+        brk
+        brk
+        brk
+        brk
+        brk
+        brk
+        brk
+        brk
+        brk
+        brk
+        brk
+        brk
+        brk
+        brk
+        brk
+        brk
+        brk
+        brk
+        brk
+        brk
+        brk
+        brk
+        brk
+        brk
+        brk
+        brk
+        brk
+        brk
+        brk
+        brk
+        brk
+        brk
+        .byte   $5C
+        .byte   $5A
+        brk
+        brk
+        brk
+        brk
+        brk
+        brk
+        brk
+        brk
+        brk
+        brk
+        brk
+        brk
+        brk
+        brk
+        brk
+        brk
+        brk
+        brk
+        brk
+        brk
+        brk
+        brk
+        brk
+        brk
+        brk
+        brk
+        brk
+        brk
+        brk
+        brk
+        brk
+        brk
+        brk
+        brk
+        brk
+        brk
+        brk
+        brk
+        .byte   $5C
+        .byte   $5A
+        brk
+        brk
+        brk
+        brk
+        brk
+        brk
+        brk
+        brk
+        brk
+        brk
+        brk
+        brk
+        brk
+        brk
+        brk
+        brk
+        brk
+        brk
+        brk
+        brk
+        brk
+        brk
+        brk
+        brk
+        brk
+        brk
+        brk
+        brk
+        brk
+        brk
+        brk
+        brk
+        brk
+        brk
+        brk
+        brk
+        brk
+        brk
+        .byte   $5C
+        adc     ($60,x)
+        rts
+
+        rts
+
+        rts
+
+        rts
+
+        rts
+
+        rts
+
+        rts
+
+        rts
+
+        rts
+
+        rts
+
+        rts
+
+        rts
+
+        rts
+
+        rts
+
+        rts
+
+        rts
+
+        rts
+
+        rts
+
+        rts
+
+        rts
+
+        rts
+
+        rts
+
+        rts
+
+        rts
+
+        rts
+
+        rts
+
+        rts
+
+        rts
+
+        rts
+
+        rts
+
+        rts
+
+        rts
+
+        rts
+
+        rts
+
+        rts
+
+        rts
+
+        rts
+
+        .byte   $5F

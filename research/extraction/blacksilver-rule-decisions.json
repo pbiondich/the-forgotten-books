@@ -1,0 +1,27 @@
+{
+ "schema_version": 1,
+ "purpose": "Paul's decisions for Legend of Blacksilver where the recreation deliberately departs from, or has to choose within, the cartridge's behaviour. Everything not listed follows the cartridge.",
+ "decisions": [
+  {
+   "id": "card_shuffle",
+   "decided": "Paul, 2026-12-26",
+   "files": "340 (deck code), programs 33F (twenty-one) and 347",
+   "original": "SYS24579 applies one fixed permutation (table $60E6) to the deck at $611A; BASIC calls it 20+RND(1)*5 times, and file 340 is reloaded in the same initial order on each visit, so the first deck of a visit is one of five orders. Cards are dealt from index 51 downwards.",
+   "follow": "use a proper uniform shuffle of the 52 cards; keep the dealing and reshuffle rules of the BASIC programs",
+   "checked": "The five decks were recomputed from the file bytes. Their opening cards are 4S JC TD 9S / 6C 3C QS 9D / AC 6S AD 8H / 2D KD 6H JC / 2S JH 4S 3C: no consistent advantage to either side, so nothing indicates the weak shuffle was meant to fix the odds."
+  },
+  {
+   "id": "dragon_wheel_forced_win",
+   "decided": "Paul, 2026-12-26: keep the original rule",
+   "files": "345, calling BASIC",
+   "original": "After losing spins a counter Q rises by 0.1; when Q>0.5 and RND(0)<Q the next spin is forced to be a win, and a win resets Q.",
+   "follow": "cartridge: keep the Q counter and the forced win exactly as in the code. (A change to independent spins was recorded for a minute by mistake and withdrawn the same evening.)"
+  },
+  {
+   "id": "fallback_blip_sounds",
+   "decided": "deferred by Paul to remake time",
+   "original": "Effect ids with no data (THE CASE EXPLODES!, HYPNOTIC ATTACK!, BRAIN DRAIN, three demo requests) play the engine's stock blip.",
+   "follow": "open: keep the blip or substitute sounds"
+  }
+ ]
+}

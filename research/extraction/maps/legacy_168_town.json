@@ -1,0 +1,23 @@
+{
+  "game": "legacy",
+  "file_id": "168",
+  "name": "Laingsburg",
+  "name_status": "verified",
+  "category": "town",
+  "width": 80,
+  "height": 40,
+  "tile_count": 3200,
+  "tile_encoding": "one unsigned byte per tile, row-major, no tile-value conversion",
+  "source_file": "extraction/files/legacy/098_168_7000.bin",
+  "source_load_address": "7000",
+  "source_size": 3488,
+  "source_sha256": "399de8afca3906de440d9777aa8efb2192047f9e82a2ed3eb21edd1c3526403b",
+  "map_offset": 0,
+  "map_length": 3200,
+  "trailing_bytes": 288,
+  "matrix_file": "maps/legacy_168_town.bin",
+  "matrix_sha256": "5dfe5c15488361f56f25185c039fcc6e1818b315782d1a95069e5d10f4d5fa6b",
+  "transformation": "none; exact source-byte slice",
+  "xmf_conversion_applied": false,
+  "trailing_purpose": "town warp destinations, roof overlays, and NPC spawn parameters; not fully decoded"
+}

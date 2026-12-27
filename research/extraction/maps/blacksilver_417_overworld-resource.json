@@ -1,0 +1,31 @@
+{
+  "game": "blacksilver",
+  "file_id": "417",
+  "name": "Galactic Archives Graphics Resource 417",
+  "name_status": "role from loader; payload layout unverified",
+  "category": "overworld-resource",
+  "width": 96,
+  "height": 64,
+  "tile_count": 6144,
+  "tile_encoding": "one unsigned byte per tile, row-major, no tile-value conversion",
+  "source_file": "extraction/files/blacksilver/201_417_6800.bin",
+  "source_load_address": "6800",
+  "source_size": 10240,
+  "source_sha256": "938dbfbeba12bd6403e1308baec1cd38b9e621193eaee19ebd15d969fb63794d",
+  "map_offset": 4096,
+  "map_length": 6144,
+  "trailing_bytes": 0,
+  "matrix_file": "maps/blacksilver_417_overworld-resource.bin",
+  "matrix_sha256": "78de80de0f2ebfaffb344e645d2ce104c7d771b7847709eb050de82ee230ed29",
+  "transformation": "none; exact source-byte slice",
+  "xmf_conversion_applied": false,
+  "loader_evidence": "requested as 423 by the Galactic Archives driver (program 415 line 30010: SYS49185,422:SYS49185,423), with 416",
+  "category_note": "the 'overworld-resource' category and file name are historical; no overworld program requests this file",
+  "prefix": {
+    "offset": 0,
+    "length": 4096,
+    "purpose": "two 2048-byte graphics/font buffers; 942 byte differences between them"
+  },
+  "payload_geometry": "96x64 byte matrix at offset 4096; contents are graphics/lookup data, not a verified tile map",
+  "trailing_purpose": "none; 6144-byte payload exported verbatim for graphics analysis"
+}

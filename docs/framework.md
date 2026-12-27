@@ -1,0 +1,93 @@
+# The framework
+
+How this repository is laid out, what every book has in common, and the order of the work. Written on 26 December 2026, when Landor was playable in its own repository and Legacy and Blacksilver had just been recovered. Nothing here is built yet except the folders and this text.
+
+## What we are making
+
+One site. Its front page is a shelf with four books on it. Opening a book starts that game. All four look and feel like one collection, and a player's saved games, settings and account follow them from book to book and from device to device.
+
+## Layout
+
+```
+the-forgotten-books/
+  README.md  AGENTS.md  package.json  tsconfig.base.json
+  docs/framework.md          this file
+  shelf/                     the front page: the four books, saves at a glance, settings
+  books/
+    landor/                  Questron II. The whole of pbiondich/book-of-landor, unchanged, with its history
+    legacy/                  Legacy of the Ancients
+    blacksilver/             Legend of Blacksilver
+    questron/                Questron
+  shared/                    what two or more books use: the look, the page, sound, saves, testing, building
+  research/                  recovery of the originals: extraction/, tools/, RECOVERY_*.md
+```
+
+Each book has a `book.json` that the shelf reads: its name, the original it comes from, how far along it is, where its page is and what its saved games are called.
+
+## A book
+
+Landor is the pattern, because it already has the one property that matters: its rules and its running game have no drawing in them, and a program with no screen can play it from the title to the ending.
+
+```
+books/<book>/
+  book.json                what the shelf shows
+  AGENTS.md                rules that apply only to this book
+  docs/how-it-works.md     what each file does, what is original, what is invented
+  docs/original-rules.md   what was recovered (Legacy and Blacksilver point into research/ for this)
+  src/rules.ts             the original's arithmetic and tables: pure functions, no state, no drawing
+  src/game.ts              the running game: a State with a version, methods for everything the player
+                           can do, events for everything that happened. No drawing.
+  src/world.ts             maps
+  src/story.ts             the quest
+  src/ui.ts                the page: draws the game and listens to the player. Entry point of the build
+  data/                    files written by tools from the original (tables, text beside Paul's copy edit)
+  test/                    rule tests, and a bot that plays the whole story
+  web/                     the finished page of this book
+```
+
+Three things about that pattern, as Landor has them:
+
+- **State is plain data with a version** (`v: 1`), so it can be saved as it is. Fields are added with defaults and never renamed.
+- **The game speaks in events**, and the page decides how to show them. That is what lets one set of rules have several looks, and lets a fight be staged after the dice are thrown.
+- **The original's numbers are one setting** (Normal). Anything gentler is a second setting and is invented.
+
+For Legacy and Blacksilver, `rules.ts` is written from the recovered BASIC and from `research/extraction/interface-ledger.json`, which says for every machine-code call what it takes, returns and changes. Each ledger entry that carries a rule becomes a function with a test; the entries that were checked by running the original code give the test cases.
+
+## What is shared
+
+Landor has all of this today, inside `src/`. A piece moves to `shared/` when the second book needs it, not before, and Landor then uses it from there. The likely order:
+
+1. **Saves** (`saves.ts`): six slots, autosave, the copy kept with the account or on the home server. Made to take a book's own key, so each book's games stay apart and Landor's keep their names.
+2. **The page** (`patch.ts`, `press.ts`, `pad.ts`, `thumb.ts`, `menu.ts`, `coach.ts`, `comforts.ts`, the fonts and `style.css`): the bar with Map, Journal, Satchel and Menu, the gold button, tips, settings, controller and touch.
+3. **Building and testing** (`tools/build.mjs`, the picture packing, the page players in `test/`).
+4. **The look** (`mason.ts`, `stones.ts`, `flora.ts`, `crags.ts`, `water3d.ts`, `weather3d.ts`, `heaven.ts`, `light.ts`, `fx3d.ts`, `feet.ts`): the kit that builds a solid world for flat pixel figures to stand in.
+5. **Sound** (`sound/synth.ts`, `orchestra.ts`, `scene.ts`): the instruments and the player. Each book brings its own score. Legacy and Blacksilver also have their original themes and effects, recovered as SID files and recordings.
+6. **Staging** (`spectacle.ts`, `brush.ts`, `outfit.ts`, `atlas.ts`): fights, the parchment map, what the hero wears.
+
+What stays in a book: its rules, maps, story, text, and whatever in its look is its own.
+
+## The shelf
+
+A plain page at the root of the site. It reads the four `book.json` files, shows each book in its state (playable, coming, not begun), and for a playable one the latest saved game. Books are pages of their own under it (`/landor/`, `/legacy/`), so a book can be built, tested and opened without the others, and Landor needs no change to take its place on the shelf. The shelf and the books share saves, settings and the account through `shared/`, not through each other.
+
+## Research
+
+`research/` is the recovery of Legacy and Blacksilver: `extraction/`, `tools/` and the two `RECOVERY_*.md` files, moved there as one piece on 26 December 2026. Paths written inside those files (`extraction/...`, `tools/...`) are relative to `research/`, and the tools are run from there. A book never reads `research/` when it runs: tools write what a book needs into its `data/`, and those written files are committed. The original media (cartridge and disk images, the reference copy of another remake under `research/.reference/`) are not in the repository.
+
+Landor's own recovery notes stay inside `books/landor/docs/`.
+
+## The order of the work
+
+1. **Make this folder the repository.** Done locally on 26 December 2026: the recovery moved into `research/`, first commit made. Still to do: a private repository on GitHub and the first push.
+2. **Bring Landor in with its history**, unchanged, as `books/landor`, and build and test it from there. `git subtree` can pull from the old repository again afterwards, so work on Landor need not stop on the day; once everyone works here, the old repository is archived with a pointer.
+3. **Put Landor on the shelf.** The shelf page, with Landor as its one open book. The address people use for Landor keeps working.
+4. **Build Legacy**: `rules.ts` and `game.ts` from the research, with tests and a bot, before any drawing. Then its page, taking from Landor whatever fits and moving it to `shared/` as it is taken.
+5. **Blacksilver**, which shares a great deal with Legacy (the same engine underneath: the same sound code, the same module layout, the same two-by-two figures and step rules).
+6. **Questron**: recovery first.
+
+## Open questions
+
+- The names of the three other books.
+- Where the site is served from, and whether the home server and the page on claude.ai both carry the whole shelf.
+- Whether Legacy and Blacksilver take Landor's 3D world as their main look, or begin with a flat look and gain the world later.
+- Which version of Questron to recover.

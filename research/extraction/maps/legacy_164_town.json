@@ -1,0 +1,23 @@
+{
+  "game": "legacy",
+  "file_id": "164",
+  "name": "Thompson Crossing",
+  "name_status": "verified",
+  "category": "town",
+  "width": 80,
+  "height": 40,
+  "tile_count": 3200,
+  "tile_encoding": "one unsigned byte per tile, row-major, no tile-value conversion",
+  "source_file": "extraction/files/legacy/094_164_7000.bin",
+  "source_load_address": "7000",
+  "source_size": 3372,
+  "source_sha256": "0ee77ad3983798b9c2f4a2224c9522b2b30aa80b8a06590ac420ccbbc9f8adb5",
+  "map_offset": 0,
+  "map_length": 3200,
+  "trailing_bytes": 172,
+  "matrix_file": "maps/legacy_164_town.bin",
+  "matrix_sha256": "5a4764643696726d64c2293b7683b2dc425a99cbff836126abed4d0326eb7794",
+  "transformation": "none; exact source-byte slice",
+  "xmf_conversion_applied": false,
+  "trailing_purpose": "town warp destinations, roof overlays, and NPC spawn parameters; not fully decoded"
+}

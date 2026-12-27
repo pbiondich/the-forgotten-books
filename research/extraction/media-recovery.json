@@ -1,0 +1,5467 @@
+{
+  "schema": "c64-media-recovery/v1",
+  "generated_at": "2026-12-26T20:37:00.642635+00:00",
+  "scope": {
+    "games": [
+      "legacy",
+      "blacksilver"
+    ],
+    "source_cartridge": "/Users/paul/Downloads/Legacy+Legend-Saxxon.crt",
+    "extracted_file_root": "extraction/files",
+    "export_root": "extraction/media",
+    "reference_inventory": "extraction/xle-content-analysis.json",
+    "application_code_modified": false,
+    "maps_and_general_gameplay_analyzed": false
+  },
+  "summary": {
+    "exported_files": 211,
+    "png_exports": 138,
+    "raw_binary_exports": 37,
+    "disassembly_analysis_exports": 36,
+    "cross_game_identical_source_files": 29
+  },
+  "verification": {
+    "source": "All export stems are tied to authoritative EasyFlash cartridge file boundaries through tools/cartridge.py; each linked source includes bank/source offset/load address/size/SHA-256.",
+    "png": "Pure-lossless RGB PNG exports preserve source pixels in C64 palette or monochrome/multicolor layout; dimensions recorded per export. Raw .bin character exports are byte slices, not transformed data.",
+    "reference_comparison": "The 386-file Xle inventory uses converted PNG atlases and PCM/Ogg audio. Prior exhaustive exact/nibble/tile encoding searches established no direct byte equivalence; these exports document original C64 layouts rather than asserting identity with converted assets.",
+    "limitations": "PNG palette/layout variants can share pixel hashes. Sprite sheets omit per-frame animation/coordinate semantics; data sheets remain layout candidates. No emulator/VIC-II or SID audio render comparison was performed.",
+    "raw_binary_comparison": {
+      "status": "verified",
+      "exact_leading_source_bytes": 35,
+      "exact_source_bytes_zero_padded_to_2048": 2
+    }
+  },
+  "recovered_media": [
+    {
+      "kind": "multicolor_character_sets",
+      "status": "decoded",
+      "load_addresses": [
+        "0A00",
+        "A000"
+      ],
+      "record_size": 1730,
+      "glyph_matrix_size": 1728,
+      "dimensions_per_glyph": [
+        8,
+        8
+      ],
+      "description": "216-character VIC-II multicolor matrices with two-byte header/color configuration; exported as lossless PNG sheets and exact 1728-byte binary slices."
+    },
+    {
+      "kind": "hires_fonts",
+      "status": "decoded",
+      "files": [
+        "legacy/115",
+        "blacksilver/10A"
+      ],
+      "glyph_matrix_size": 2048,
+      "description": "256-character 8x8 single-bit font sheets; exported PNG and binary."
+    },
+    {
+      "kind": "five_page_hires_font_sheets",
+      "status": "decoded",
+      "files": [
+        "blacksilver/11D",
+        "blacksilver/417"
+      ],
+      "size": 10240,
+      "load_address": "6800",
+      "description": "Five 2048-byte font pages exported as lossless sheets."
+    },
+    {
+      "kind": "full_screen_bitmaps",
+      "status": "decoded",
+      "bitmap_pairs": [
+        {
+          "bitmap": "blacksilver/133",
+          "screen_color": [
+            "blacksilver/134",
+            "blacksilver/135"
+          ]
+        },
+        {
+          "bitmap": "blacksilver/307",
+          "screen_color": [
+            "blacksilver/308"
+          ]
+        },
+        {
+          "bitmap": "blacksilver/30D",
+          "screen_color": [
+            "blacksilver/30E"
+          ]
+        }
+      ],
+      "bitmap_size": 8192,
+      "dimensions": [
+        320,
+        200
+      ],
+      "description": "Standard hires and multicolor VIC-II interpretations exported at native and 2x scale, retaining screen-RAM/color-RAM provenance."
+    },
+    {
+      "kind": "sprite_frames",
+      "status": "decoded_frames",
+      "description": "64-byte VIC-II sprite frames in 3488/3200-byte blocks at 7E00/7000, plus embedded frames in minigame binaries. Exported as indexed sheets; linked $A300 sequence/coordinate tables remain separate source data.",
+      "embedded_sources": [
+        "blacksilver/40A",
+        "blacksilver/40F",
+        "blacksilver/413",
+        "blacksilver/340",
+        "blacksilver/345"
+      ],
+      "exports": [
+        "blacksilver/121_sprites.png",
+        "blacksilver/124_sprites.png",
+        "blacksilver/136_sprites.png",
+        "blacksilver/316_sprites.png",
+        "blacksilver/318_sprites.png",
+        "blacksilver/31A_sprites.png",
+        "blacksilver/31C_sprites.png",
+        "blacksilver/31E_sprites.png",
+        "blacksilver/320_sprites.png",
+        "blacksilver/322_sprites.png",
+        "blacksilver/324_sprites.png",
+        "blacksilver/326_sprites.png",
+        "blacksilver/328_sprites.png",
+        "blacksilver/32A_sprites.png",
+        "blacksilver/32C_sprites.png",
+        "blacksilver/32E_sprites.png",
+        "blacksilver/330_sprites.png",
+        "blacksilver/332_sprites.png",
+        "blacksilver/334_sprites.png",
+        "blacksilver/340_embedded_sprites.png",
+        "blacksilver/345_embedded_sprites.png",
+        "blacksilver/405_sprites.png",
+        "blacksilver/406_sprites.png",
+        "blacksilver/407_sprites.png",
+        "blacksilver/40A_embedded_sprites.png",
+        "blacksilver/40F_embedded_sprites.png",
+        "blacksilver/413_embedded_sprites.png",
+        "legacy/150_sprites.png",
+        "legacy/151_sprites.png",
+        "legacy/156_sprites.png",
+        "legacy/158_sprites.png",
+        "legacy/15A_sprites.png",
+        "legacy/15C_sprites.png",
+        "legacy/15E_sprites.png",
+        "legacy/160_sprites.png",
+        "legacy/162_sprites.png",
+        "legacy/164_sprites.png",
+        "legacy/166_sprites.png",
+        "legacy/168_sprites.png",
+        "legacy/16A_sprites.png",
+        "legacy/16C_sprites.png"
+      ]
+    },
+    {
+      "kind": "other_graphics_data",
+      "status": "layout_candidates_exported",
+      "description": "Remaining character/bitmap-like blocks exported under both hires and multicolor data-sheet interpretations where no complete VIC-II color/layout binding was established."
+    }
+  ],
+  "playback_routines": [
+    {
+      "game": "legacy",
+      "engine": "SFX and jingles",
+      "files": [
+        "10A",
+        "114",
+        "11B",
+        "171",
+        "173",
+        "176"
+      ],
+      "routine_addresses": [
+        "C700",
+        "CE32",
+        "5000",
+        "7000",
+        "6033"
+      ],
+      "basic_entry": "SYS 49203 ($C033), sound id",
+      "sid_registers": "D400-D418",
+      "source_files": [
+        {
+          "game": "legacy",
+          "index": 13,
+          "file_id": "10A",
+          "bank": 55,
+          "mapped_offset": "9694",
+          "source_offset": "0DD694",
+          "load_address": "C700",
+          "size": 1842,
+          "sha256": "99a5f85c99c2db1e21d97d39777d359ba57640e27a2d9634e1389227de4ae47b",
+          "extracted_file": "legacy/013_10A_C700.bin",
+          "classification": "unclassified",
+          "original_or_patch": "unreviewed"
+        },
+        {
+          "game": "legacy",
+          "index": 22,
+          "file_id": "114",
+          "bank": 63,
+          "mapped_offset": "9C41",
+          "source_offset": "0FDC41",
+          "load_address": "CE32",
+          "size": 432,
+          "sha256": "ee96b4170ff6739be8dc775b751fb8eab44882e2444b71a59cc211a312fa33eb",
+          "extracted_file": "legacy/022_114_CE32.bin",
+          "classification": "unclassified",
+          "original_or_patch": "unreviewed"
+        },
+        {
+          "game": "legacy",
+          "index": 29,
+          "file_id": "11B",
+          "bank": 63,
+          "mapped_offset": "9A81",
+          "source_offset": "0FDA81",
+          "load_address": "CE32",
+          "size": 446,
+          "sha256": "ca8c72245f032aac136ab5b9acc642e99335864378fc9e6f8523e48bc8e7063c",
+          "extracted_file": "legacy/029_11B_CE32.bin",
+          "classification": "unclassified",
+          "original_or_patch": "unreviewed"
+        },
+        {
+          "game": "legacy",
+          "index": 107,
+          "file_id": "171",
+          "bank": 59,
+          "mapped_offset": "AA43",
+          "source_offset": "0EEA43",
+          "load_address": "5000",
+          "size": 1450,
+          "sha256": "a765003e714abf6e7f467ee9a9a9b4718456c733c2aa3a29a6468da33650816e",
+          "extracted_file": "legacy/107_171_5000.bin",
+          "classification": "unclassified",
+          "original_or_patch": "unreviewed"
+        },
+        {
+          "game": "legacy",
+          "index": 109,
+          "file_id": "173",
+          "bank": 41,
+          "mapped_offset": "A004",
+          "source_offset": "0A6004",
+          "load_address": "7000",
+          "size": 3891,
+          "sha256": "94a04367a87c39e8f35048fc4c3cbba15c49a08f3dabbee0fb7dad1ddb66014a",
+          "extracted_file": "legacy/109_173_7000.bin",
+          "classification": "unclassified",
+          "original_or_patch": "unreviewed"
+        },
+        {
+          "game": "legacy",
+          "index": 112,
+          "file_id": "176",
+          "bank": 54,
+          "mapped_offset": "8804",
+          "source_offset": "0D8804",
+          "load_address": "6033",
+          "size": 2045,
+          "sha256": "20e65b672bf130d309df4e245ac217747539a707b33c3b89765e0ccb9e77b1e6",
+          "extracted_file": "legacy/112_176_6033.bin",
+          "classification": "unclassified",
+          "original_or_patch": "unreviewed"
+        }
+      ]
+    },
+    {
+      "game": "blacksilver",
+      "engine": "SFX",
+      "files": [
+        "105",
+        "106",
+        "107",
+        "200",
+        "304",
+        "305",
+        "400"
+      ],
+      "routine_addresses": [
+        "C700",
+        "CDF1"
+      ],
+      "sid_registers": "D400-D418",
+      "source_files": [
+        {
+          "game": "blacksilver",
+          "index": 6,
+          "file_id": "105",
+          "bank": 55,
+          "mapped_offset": "A4CA",
+          "source_offset": "0DE4CA",
+          "load_address": "C700",
+          "size": 1777,
+          "sha256": "38112f6383d9244d1f8a36be7a850012adc2adf545142ea7735f8cfde2e6c168",
+          "extracted_file": "blacksilver/006_105_C700.bin",
+          "classification": "unclassified",
+          "original_or_patch": "unreviewed"
+        },
+        {
+          "game": "blacksilver",
+          "index": 7,
+          "file_id": "106",
+          "bank": 63,
+          "mapped_offset": "8A84",
+          "source_offset": "0FCA84",
+          "load_address": "CDF1",
+          "size": 521,
+          "sha256": "36573729003ab8f71528debbb6cbb7b8c2cf0350934049a9f208e4e0a4ee0ace",
+          "extracted_file": "blacksilver/007_106_CDF1.bin",
+          "classification": "unclassified",
+          "original_or_patch": "unreviewed"
+        },
+        {
+          "game": "blacksilver",
+          "index": 8,
+          "file_id": "107",
+          "bank": 63,
+          "mapped_offset": "A5B1",
+          "source_offset": "0FE5B1",
+          "load_address": "CDF1",
+          "size": 342,
+          "sha256": "8219a0ad70e2ab0c5bbfa37a2d07dc9319e7b50cf5ee790edaf4dd92af5d8c64",
+          "extracted_file": "blacksilver/008_107_CDF1.bin",
+          "classification": "unclassified",
+          "original_or_patch": "unreviewed"
+        },
+        {
+          "game": "blacksilver",
+          "index": 56,
+          "file_id": "200",
+          "bank": 63,
+          "mapped_offset": "A431",
+          "source_offset": "0FE431",
+          "load_address": "CDF1",
+          "size": 382,
+          "sha256": "7c43c67c8875c833939b0350b6691f358d852b22a951552d0cd9459be569427a",
+          "extracted_file": "blacksilver/056_200_CDF1.bin",
+          "classification": "unclassified",
+          "original_or_patch": "unreviewed"
+        },
+        {
+          "game": "blacksilver",
+          "index": 110,
+          "file_id": "304",
+          "bank": 63,
+          "mapped_offset": "8A84",
+          "source_offset": "0FCA84",
+          "load_address": "CDF1",
+          "size": 521,
+          "sha256": "36573729003ab8f71528debbb6cbb7b8c2cf0350934049a9f208e4e0a4ee0ace",
+          "extracted_file": "blacksilver/110_304_CDF1.bin",
+          "classification": "unclassified",
+          "original_or_patch": "unreviewed"
+        },
+        {
+          "game": "blacksilver",
+          "index": 111,
+          "file_id": "305",
+          "bank": 63,
+          "mapped_offset": "A5B1",
+          "source_offset": "0FE5B1",
+          "load_address": "CDF1",
+          "size": 342,
+          "sha256": "8219a0ad70e2ab0c5bbfa37a2d07dc9319e7b50cf5ee790edaf4dd92af5d8c64",
+          "extracted_file": "blacksilver/111_305_CDF1.bin",
+          "classification": "unclassified",
+          "original_or_patch": "unreviewed"
+        },
+        {
+          "game": "blacksilver",
+          "index": 178,
+          "file_id": "400",
+          "bank": 63,
+          "mapped_offset": "A431",
+          "source_offset": "0FE431",
+          "load_address": "CDF1",
+          "size": 382,
+          "sha256": "7c43c67c8875c833939b0350b6691f358d852b22a951552d0cd9459be569427a",
+          "extracted_file": "blacksilver/178_400_CDF1.bin",
+          "classification": "unclassified",
+          "original_or_patch": "unreviewed"
+        }
+      ]
+    },
+    {
+      "game": "blacksilver",
+      "engine": "three-voice music and sound driver",
+      "files": [
+        "116",
+        "231"
+      ],
+      "routine_addresses": [
+        "E000 init -> LEB6F",
+        "E003 tick -> LE712"
+      ],
+      "description": "Jump-vector driver controlling ADSR, waveform, filter cutoff, frequency and arpeggio tables.",
+      "source_files": [
+        {
+          "game": "blacksilver",
+          "index": 23,
+          "file_id": "116",
+          "bank": 36,
+          "mapped_offset": "A270",
+          "source_offset": "092270",
+          "load_address": "E000",
+          "size": 4773,
+          "sha256": "57697302e8e90d7212f497e520d8c71ce505ea7a1969c25ba3cac06400dd151a",
+          "extracted_file": "blacksilver/023_116_E000.bin",
+          "classification": "unclassified",
+          "original_or_patch": "unreviewed"
+        },
+        {
+          "game": "blacksilver",
+          "index": 105,
+          "file_id": "231",
+          "bank": 36,
+          "mapped_offset": "A270",
+          "source_offset": "092270",
+          "load_address": "E000",
+          "size": 4773,
+          "sha256": "57697302e8e90d7212f497e520d8c71ce505ea7a1969c25ba3cac06400dd151a",
+          "extracted_file": "blacksilver/105_231_E000.bin",
+          "classification": "unclassified",
+          "original_or_patch": "unreviewed"
+        }
+      ]
+    },
+    {
+      "game": "legacy",
+      "engine": "3D dungeon projection",
+      "files": [
+        "113"
+      ],
+      "routine_addresses": [
+        "6A00"
+      ],
+      "description": "Dynamic perspective slices and character-cell blits; not a single static bitmap.",
+      "source_files": [
+        {
+          "game": "legacy",
+          "index": 21,
+          "file_id": "113",
+          "bank": 38,
+          "mapped_offset": "A073",
+          "source_offset": "09A073",
+          "load_address": "6A00",
+          "size": 4620,
+          "sha256": "ee546f8b84bf2bde8258e0b9d0b8e3df4414a1dbab0465aba583a439b5f18487",
+          "extracted_file": "legacy/021_113_6A00.bin",
+          "classification": "unclassified",
+          "original_or_patch": "unreviewed"
+        }
+      ]
+    },
+    {
+      "game": "blacksilver",
+      "engine": "3D dungeon projection",
+      "files": [
+        "11C",
+        "416"
+      ],
+      "routine_addresses": [
+        "1300"
+      ],
+      "description": "Dynamic perspective slices and character-cell blits; not a single static bitmap.",
+      "source_files": [
+        {
+          "game": "blacksilver",
+          "index": 28,
+          "file_id": "11C",
+          "bank": 26,
+          "mapped_offset": "A7C4",
+          "source_offset": "06A7C4",
+          "load_address": "1300",
+          "size": 5378,
+          "sha256": "22358a8cd842e44d3e0ba3a5de191251a117221d460b6c07c69d1017321d949e",
+          "extracted_file": "blacksilver/028_11C_1300.bin",
+          "classification": "unclassified",
+          "original_or_patch": "unreviewed"
+        },
+        {
+          "game": "blacksilver",
+          "index": 200,
+          "file_id": "416",
+          "bank": 23,
+          "mapped_offset": "AA07",
+          "source_offset": "05EA07",
+          "load_address": "1300",
+          "size": 5393,
+          "sha256": "f49bdb5fedb1191bcedfa2d76a775148298bf72e1d4b9e0b4b97db1f1d6fcb33",
+          "extracted_file": "blacksilver/200_416_1300.bin",
+          "classification": "unclassified",
+          "original_or_patch": "unreviewed"
+        }
+      ]
+    }
+  ],
+  "unresolved_gaps": [
+    {
+      "area": "audio_render_equivalence",
+      "status": "unresolved",
+      "reason": "Original SID bytecode/register streams and playback routines are identified, but Xle WAV/Ogg files are prerecorded/remade PCM. No SID register-log or rendered-waveform comparison can establish byte equivalence; original audio data is retained in cartridge .bin sources and routine disassemblies."
+    },
+    {
+      "area": "sprite_animation_semantics",
+      "status": "partial",
+      "reason": "Frame pixels are exported; sequence ordering, coordinates, timing and color registers in $A300-linked tables are not yet reconstructed into animations.",
+      "exports": [
+        "blacksilver/121_sprites.png",
+        "blacksilver/124_sprites.png",
+        "blacksilver/136_sprites.png",
+        "blacksilver/316_sprites.png",
+        "blacksilver/318_sprites.png",
+        "blacksilver/31A_sprites.png",
+        "blacksilver/31C_sprites.png",
+        "blacksilver/31E_sprites.png",
+        "blacksilver/320_sprites.png",
+        "blacksilver/322_sprites.png",
+        "blacksilver/324_sprites.png",
+        "blacksilver/326_sprites.png",
+        "blacksilver/328_sprites.png",
+        "blacksilver/32A_sprites.png",
+        "blacksilver/32C_sprites.png",
+        "blacksilver/32E_sprites.png",
+        "blacksilver/330_sprites.png",
+        "blacksilver/332_sprites.png",
+        "blacksilver/334_sprites.png",
+        "blacksilver/340_embedded_sprites.png",
+        "blacksilver/345_embedded_sprites.png",
+        "blacksilver/405_sprites.png",
+        "blacksilver/406_sprites.png",
+        "blacksilver/407_sprites.png",
+        "blacksilver/40A_embedded_sprites.png",
+        "blacksilver/40F_embedded_sprites.png",
+        "blacksilver/413_embedded_sprites.png",
+        "legacy/150_sprites.png",
+        "legacy/151_sprites.png",
+        "legacy/156_sprites.png",
+        "legacy/158_sprites.png",
+        "legacy/15A_sprites.png",
+        "legacy/15C_sprites.png",
+        "legacy/15E_sprites.png",
+        "legacy/160_sprites.png",
+        "legacy/162_sprites.png",
+        "legacy/164_sprites.png",
+        "legacy/166_sprites.png",
+        "legacy/168_sprites.png",
+        "legacy/16A_sprites.png",
+        "legacy/16C_sprites.png"
+      ]
+    },
+    {
+      "area": "dungeon_projection_images",
+      "status": "dynamic",
+      "reason": "3D walls/exhibits are produced by projection engines from character-cell slices. No complete runtime composite/frame export was performed."
+    },
+    {
+      "area": "ambiguous_graphics_layouts",
+      "status": "partial",
+      "reason": "Some blocks have plausible hires/multicolor character or bitmap interpretations but lack a proven complete VIC-II color-RAM/screen-RAM binding; both candidate sheets are retained and labeled data_sheet/char_or_bitmap_data.",
+      "exports": [
+        "blacksilver/111_hires_data_sheet.png",
+        "blacksilver/111_multicolor_data_sheet.png",
+        "blacksilver/118_hires_data_sheet.png",
+        "blacksilver/118_multicolor_data_sheet.png",
+        "blacksilver/127_char_or_bitmap_data.png",
+        "blacksilver/127_hires_data_sheet.png",
+        "blacksilver/127_multicolor_data_sheet.png",
+        "blacksilver/21A_char_or_bitmap_data.png",
+        "blacksilver/21A_hires_data_sheet.png",
+        "blacksilver/21A_multicolor_data_sheet.png",
+        "blacksilver/21D_char_or_bitmap_data.png",
+        "blacksilver/21D_hires_data_sheet.png",
+        "blacksilver/21D_multicolor_data_sheet.png",
+        "blacksilver/220_char_or_bitmap_data.png",
+        "blacksilver/220_hires_data_sheet.png",
+        "blacksilver/220_multicolor_data_sheet.png",
+        "blacksilver/223_char_or_bitmap_data.png",
+        "blacksilver/223_hires_data_sheet.png",
+        "blacksilver/223_multicolor_data_sheet.png",
+        "blacksilver/226_char_or_bitmap_data.png",
+        "blacksilver/226_hires_data_sheet.png",
+        "blacksilver/226_multicolor_data_sheet.png",
+        "blacksilver/431_hires_data_sheet.png",
+        "blacksilver/431_multicolor_data_sheet.png",
+        "legacy/11A_hires_data_sheet.png",
+        "legacy/11A_multicolor_data_sheet.png",
+        "legacy/124_char_or_bitmap_data.png",
+        "legacy/124_hires_data_sheet.png",
+        "legacy/124_multicolor_data_sheet.png",
+        "legacy/126_char_or_bitmap_data.png",
+        "legacy/126_hires_data_sheet.png",
+        "legacy/126_multicolor_data_sheet.png",
+        "legacy/128_char_or_bitmap_data.png",
+        "legacy/128_hires_data_sheet.png",
+        "legacy/128_multicolor_data_sheet.png",
+        "legacy/12A_char_or_bitmap_data.png",
+        "legacy/12A_hires_data_sheet.png",
+        "legacy/12A_multicolor_data_sheet.png",
+        "legacy/133_hires_data_sheet.png",
+        "legacy/133_multicolor_data_sheet.png",
+        "legacy/13B_hires_data_sheet.png",
+        "legacy/13B_multicolor_data_sheet.png",
+        "legacy/14F_hires_data_sheet.png",
+        "legacy/14F_multicolor_data_sheet.png",
+        "legacy/176_hires_data_sheet.png",
+        "legacy/176_multicolor_data_sheet.png"
+      ]
+    },
+    {
+      "area": "converted_xle_identity",
+      "status": "not_equivalent_by_bytes",
+      "reason": "Converted PNG/WAV/Ogg resources do not contain matching original C64 payloads. Differences are preserved rather than inferred to be identical."
+    }
+  ],
+  "exports": [
+    {
+      "path": "blacksilver/10A_hires_charset.bin",
+      "format": "BIN",
+      "size": 2048,
+      "sha256": "8b2c2caf15df3bba6958e023aa97ee537b76d7719a1f5635c954bb1f8e4f6274",
+      "pixel_dimensions": null,
+      "source_file": {
+        "game": "blacksilver",
+        "index": 11,
+        "file_id": "10A",
+        "bank": 0,
+        "mapped_offset": "BB1A",
+        "source_offset": "003B1A",
+        "load_address": "FC00",
+        "size": 1024,
+        "sha256": "241ba410b24c50e3086648bfdcb5efcffcbb9af9f519ec1e5f7d7b98e4a0ee63",
+        "extracted_file": "blacksilver/011_10A_FC00.bin",
+        "classification": "unclassified",
+        "original_or_patch": "unreviewed"
+      }
+    },
+    {
+      "path": "blacksilver/10A_hires_charset.png",
+      "format": "PNG",
+      "size": 1550,
+      "sha256": "84e00ba7a68af2626545aa438d44c61be4f025aa2d0ca7e33f69808d37b8a640",
+      "pixel_dimensions": [
+        128,
+        64
+      ],
+      "source_file": {
+        "game": "blacksilver",
+        "index": 11,
+        "file_id": "10A",
+        "bank": 0,
+        "mapped_offset": "BB1A",
+        "source_offset": "003B1A",
+        "load_address": "FC00",
+        "size": 1024,
+        "sha256": "241ba410b24c50e3086648bfdcb5efcffcbb9af9f519ec1e5f7d7b98e4a0ee63",
+        "extracted_file": "blacksilver/011_10A_FC00.bin",
+        "classification": "unclassified",
+        "original_or_patch": "unreviewed"
+      }
+    },
+    {
+      "path": "blacksilver/111_hires_data_sheet.png",
+      "format": "PNG",
+      "size": 3265,
+      "sha256": "29ef37085985a5a1c28adcf9e2dcf5f9df4171fb2c0075b47029eeca67ec3262",
+      "pixel_dimensions": [
+        128,
+        280
+      ],
+      "source_file": {
+        "game": "blacksilver",
+        "index": 18,
+        "file_id": "111",
+        "bank": 40,
+        "mapped_offset": "A004",
+        "source_offset": "0A2004",
+        "load_address": "6000",
+        "size": 4416,
+        "sha256": "b49b451e27688b3fe0e554d86437a16083eab20d51f5d298b1fd6c913f6fef9c",
+        "extracted_file": "blacksilver/018_111_6000.bin",
+        "classification": "unclassified",
+        "original_or_patch": "unreviewed"
+      }
+    },
+    {
+      "path": "blacksilver/111_multicolor_data_sheet.png",
+      "format": "PNG",
+      "size": 3369,
+      "sha256": "b55740a5153437f20eaedbcb02b36cd8ef6bcd221b195e395c92215ed363210e",
+      "pixel_dimensions": [
+        128,
+        280
+      ],
+      "source_file": {
+        "game": "blacksilver",
+        "index": 18,
+        "file_id": "111",
+        "bank": 40,
+        "mapped_offset": "A004",
+        "source_offset": "0A2004",
+        "load_address": "6000",
+        "size": 4416,
+        "sha256": "b49b451e27688b3fe0e554d86437a16083eab20d51f5d298b1fd6c913f6fef9c",
+        "extracted_file": "blacksilver/018_111_6000.bin",
+        "classification": "unclassified",
+        "original_or_patch": "unreviewed"
+      }
+    },
+    {
+      "path": "blacksilver/114_multicolor_charset.bin",
+      "format": "BIN",
+      "size": 1728,
+      "sha256": "5ae8b5aba65576c7c404b6f1a6ee668a06fb4f160f2986406664a5fe283b0827",
+      "pixel_dimensions": null,
+      "source_file": {
+        "game": "blacksilver",
+        "index": 21,
+        "file_id": "114",
+        "bank": 56,
+        "mapped_offset": "944E",
+        "source_offset": "0E144E",
+        "load_address": "0A00",
+        "size": 1730,
+        "sha256": "062c2bc58cdd97d99347e5fe5f176b671534658de2374c4994721ca09cadc6eb",
+        "extracted_file": "blacksilver/021_114_0A00.bin",
+        "classification": "unclassified",
+        "original_or_patch": "unreviewed"
+      }
+    },
+    {
+      "path": "blacksilver/114_multicolor_charset.png",
+      "format": "PNG",
+      "size": 1784,
+      "sha256": "33e310aa7688ae0d5c9c9b5cae80f674f47b43ae52f3ec2024d73a55f3364ebf",
+      "pixel_dimensions": [
+        128,
+        112
+      ],
+      "source_file": {
+        "game": "blacksilver",
+        "index": 21,
+        "file_id": "114",
+        "bank": 56,
+        "mapped_offset": "944E",
+        "source_offset": "0E144E",
+        "load_address": "0A00",
+        "size": 1730,
+        "sha256": "062c2bc58cdd97d99347e5fe5f176b671534658de2374c4994721ca09cadc6eb",
+        "extracted_file": "blacksilver/021_114_0A00.bin",
+        "classification": "unclassified",
+        "original_or_patch": "unreviewed"
+      }
+    },
+    {
+      "path": "blacksilver/118_hires_data_sheet.png",
+      "format": "PNG",
+      "size": 9664,
+      "sha256": "4001b60b88b07429172a0f56ede5e49de668e754b812a1c443a3ed3116d12e7f",
+      "pixel_dimensions": [
+        128,
+        632
+      ],
+      "source_file": {
+        "game": "blacksilver",
+        "index": 25,
+        "file_id": "118",
+        "bank": 31,
+        "mapped_offset": "8002",
+        "source_offset": "07C002",
+        "load_address": "6000",
+        "size": 10016,
+        "sha256": "4393efe9dbfd8ee7ddd3c44a14397f4c43b6a87abf1c9d0d7450d6cc397b63ad",
+        "extracted_file": "blacksilver/025_118_6000.bin",
+        "classification": "unclassified",
+        "original_or_patch": "unreviewed"
+      }
+    },
+    {
+      "path": "blacksilver/118_multicolor_data_sheet.png",
+      "format": "PNG",
+      "size": 9815,
+      "sha256": "9a7e192817827b2afa4d49f637664d4939af09bad767258d7d4182c3c662eb8c",
+      "pixel_dimensions": [
+        128,
+        632
+      ],
+      "source_file": {
+        "game": "blacksilver",
+        "index": 25,
+        "file_id": "118",
+        "bank": 31,
+        "mapped_offset": "8002",
+        "source_offset": "07C002",
+        "load_address": "6000",
+        "size": 10016,
+        "sha256": "4393efe9dbfd8ee7ddd3c44a14397f4c43b6a87abf1c9d0d7450d6cc397b63ad",
+        "extracted_file": "blacksilver/025_118_6000.bin",
+        "classification": "unclassified",
+        "original_or_patch": "unreviewed"
+      }
+    },
+    {
+      "path": "blacksilver/11D_hires_font_5pages.png",
+      "format": "PNG",
+      "size": 11507,
+      "sha256": "78b02578f41c9ba87ee49d88d87060a155c8873557bfe693361e0f14da803ad9",
+      "pixel_dimensions": [
+        128,
+        640
+      ],
+      "source_file": {
+        "game": "blacksilver",
+        "index": 29,
+        "file_id": "11D",
+        "bank": 24,
+        "mapped_offset": "8002",
+        "source_offset": "060002",
+        "load_address": "6800",
+        "size": 10240,
+        "sha256": "c5b4df4bc3cbd202080b705e36faa35c14211f68b981ac22c730e77bc3e07d63",
+        "extracted_file": "blacksilver/029_11D_6800.bin",
+        "classification": "unclassified",
+        "original_or_patch": "unreviewed"
+      }
+    },
+    {
+      "path": "blacksilver/121_sprites.png",
+      "format": "PNG",
+      "size": 3693,
+      "sha256": "515b94afb2af6032ebb0952d250fcfcb9f9550d297c9a89fec479042b297b6ef",
+      "pixel_dimensions": [
+        192,
+        147
+      ],
+      "source_file": {
+        "game": "blacksilver",
+        "index": 33,
+        "file_id": "121",
+        "bank": 46,
+        "mapped_offset": "8DA4",
+        "source_offset": "0B8DA4",
+        "load_address": "7E00",
+        "size": 3488,
+        "sha256": "2a745e650d0c40bc0b92f9b74f6b3d8c7375d99d29213a0ccb9ebf55b7791ce5",
+        "extracted_file": "blacksilver/033_121_7E00.bin",
+        "classification": "unclassified",
+        "original_or_patch": "unreviewed"
+      }
+    },
+    {
+      "path": "blacksilver/123_multicolor_charset.bin",
+      "format": "BIN",
+      "size": 1728,
+      "sha256": "eb167b49d31ba4399b31ff8b9d164349922b39c094b3224eaf4ef5628eda6bc4",
+      "pixel_dimensions": null,
+      "source_file": {
+        "game": "blacksilver",
+        "index": 35,
+        "file_id": "123",
+        "bank": 56,
+        "mapped_offset": "9B12",
+        "source_offset": "0E1B12",
+        "load_address": "0A00",
+        "size": 1730,
+        "sha256": "5f96ed220a5aa5e53dd45b328345d430db0e41bcfd6b32539da9e434c64a515b",
+        "extracted_file": "blacksilver/035_123_0A00.bin",
+        "classification": "unclassified",
+        "original_or_patch": "unreviewed"
+      }
+    },
+    {
+      "path": "blacksilver/123_multicolor_charset.png",
+      "format": "PNG",
+      "size": 2317,
+      "sha256": "712202ccb1683ded13a42771d913954c0502d7393bd50bc152f9a1efd1566eb5",
+      "pixel_dimensions": [
+        128,
+        112
+      ],
+      "source_file": {
+        "game": "blacksilver",
+        "index": 35,
+        "file_id": "123",
+        "bank": 56,
+        "mapped_offset": "9B12",
+        "source_offset": "0E1B12",
+        "load_address": "0A00",
+        "size": 1730,
+        "sha256": "5f96ed220a5aa5e53dd45b328345d430db0e41bcfd6b32539da9e434c64a515b",
+        "extracted_file": "blacksilver/035_123_0A00.bin",
+        "classification": "unclassified",
+        "original_or_patch": "unreviewed"
+      }
+    },
+    {
+      "path": "blacksilver/124_sprites.png",
+      "format": "PNG",
+      "size": 3871,
+      "sha256": "d8264354ccba175ab15f32ddbbc4e9069b9278e9efa8238a33ddb05a9253056b",
+      "pixel_dimensions": [
+        192,
+        147
+      ],
+      "source_file": {
+        "game": "blacksilver",
+        "index": 36,
+        "file_id": "124",
+        "bank": 46,
+        "mapped_offset": "9B46",
+        "source_offset": "0B9B46",
+        "load_address": "7E00",
+        "size": 3488,
+        "sha256": "11d6bed0155e1de10ad09a4cdcfe0616cdf82a8208c6ac1ad3cb8208b9ba83dd",
+        "extracted_file": "blacksilver/036_124_7E00.bin",
+        "classification": "unclassified",
+        "original_or_patch": "unreviewed"
+      }
+    },
+    {
+      "path": "blacksilver/126_multicolor_charset.bin",
+      "format": "BIN",
+      "size": 1728,
+      "sha256": "342b6399648904681ba1ac605369a7603c181854ba9e869057d5ab9ddef18054",
+      "pixel_dimensions": null,
+      "source_file": {
+        "game": "blacksilver",
+        "index": 38,
+        "file_id": "126",
+        "bank": 56,
+        "mapped_offset": "A1D6",
+        "source_offset": "0E21D6",
+        "load_address": "0A00",
+        "size": 1730,
+        "sha256": "c24cb5c02250e2da570d8225d1f203a0273ae372da3c6dcdc293631f17097177",
+        "extracted_file": "blacksilver/038_126_0A00.bin",
+        "classification": "unclassified",
+        "original_or_patch": "unreviewed"
+      }
+    },
+    {
+      "path": "blacksilver/126_multicolor_charset.png",
+      "format": "PNG",
+      "size": 2405,
+      "sha256": "95dca9e2bd6212ac35064417b90287f825f089835ed74a1d11488e228f5a7300",
+      "pixel_dimensions": [
+        128,
+        112
+      ],
+      "source_file": {
+        "game": "blacksilver",
+        "index": 38,
+        "file_id": "126",
+        "bank": 56,
+        "mapped_offset": "A1D6",
+        "source_offset": "0E21D6",
+        "load_address": "0A00",
+        "size": 1730,
+        "sha256": "c24cb5c02250e2da570d8225d1f203a0273ae372da3c6dcdc293631f17097177",
+        "extracted_file": "blacksilver/038_126_0A00.bin",
+        "classification": "unclassified",
+        "original_or_patch": "unreviewed"
+      }
+    },
+    {
+      "path": "blacksilver/127_char_or_bitmap_data.png",
+      "format": "PNG",
+      "size": 9440,
+      "sha256": "4a0a204a0430cbff943a16ee6ca1ce669321a043cd3844dbc8cb0862107d7eb5",
+      "pixel_dimensions": [
+        128,
+        640
+      ],
+      "source_file": {
+        "game": "blacksilver",
+        "index": 39,
+        "file_id": "127",
+        "bank": 26,
+        "mapped_offset": "8002",
+        "source_offset": "068002",
+        "load_address": "6400",
+        "size": 10176,
+        "sha256": "3084ce2e19b64c489ac324af2c5d2668ff98c3704fbb31ce69028296571e4c17",
+        "extracted_file": "blacksilver/039_127_6400.bin",
+        "classification": "unclassified",
+        "original_or_patch": "unreviewed"
+      }
+    },
+    {
+      "path": "blacksilver/127_hires_data_sheet.png",
+      "format": "PNG",
+      "size": 9347,
+      "sha256": "7fd1baadde0c23cc78964887805386cc624912faa57196e7b78d959c51d1346f",
+      "pixel_dimensions": [
+        128,
+        640
+      ],
+      "source_file": {
+        "game": "blacksilver",
+        "index": 39,
+        "file_id": "127",
+        "bank": 26,
+        "mapped_offset": "8002",
+        "source_offset": "068002",
+        "load_address": "6400",
+        "size": 10176,
+        "sha256": "3084ce2e19b64c489ac324af2c5d2668ff98c3704fbb31ce69028296571e4c17",
+        "extracted_file": "blacksilver/039_127_6400.bin",
+        "classification": "unclassified",
+        "original_or_patch": "unreviewed"
+      }
+    },
+    {
+      "path": "blacksilver/127_multicolor_data_sheet.png",
+      "format": "PNG",
+      "size": 9440,
+      "sha256": "4a0a204a0430cbff943a16ee6ca1ce669321a043cd3844dbc8cb0862107d7eb5",
+      "pixel_dimensions": [
+        128,
+        640
+      ],
+      "source_file": {
+        "game": "blacksilver",
+        "index": 39,
+        "file_id": "127",
+        "bank": 26,
+        "mapped_offset": "8002",
+        "source_offset": "068002",
+        "load_address": "6400",
+        "size": 10176,
+        "sha256": "3084ce2e19b64c489ac324af2c5d2668ff98c3704fbb31ce69028296571e4c17",
+        "extracted_file": "blacksilver/039_127_6400.bin",
+        "classification": "unclassified",
+        "original_or_patch": "unreviewed"
+      }
+    },
+    {
+      "path": "blacksilver/129_multicolor_charset.bin",
+      "format": "BIN",
+      "size": 1728,
+      "sha256": "9ac2d1049175b3d0b34d264dcf58f50a7cafc635289e905eda51cfcf17f6abd4",
+      "pixel_dimensions": null,
+      "source_file": {
+        "game": "blacksilver",
+        "index": 41,
+        "file_id": "129",
+        "bank": 56,
+        "mapped_offset": "A89A",
+        "source_offset": "0E289A",
+        "load_address": "0A00",
+        "size": 1730,
+        "sha256": "fdb6ac88d592047362848781131ff4bb40f9bb081f16dac30be738c837553913",
+        "extracted_file": "blacksilver/041_129_0A00.bin",
+        "classification": "unclassified",
+        "original_or_patch": "unreviewed"
+      }
+    },
+    {
+      "path": "blacksilver/129_multicolor_charset.png",
+      "format": "PNG",
+      "size": 2176,
+      "sha256": "a0fabb42b52a97e003d390a77be5eeaf186791aa53bba5d74e9ef6d9775648bd",
+      "pixel_dimensions": [
+        128,
+        112
+      ],
+      "source_file": {
+        "game": "blacksilver",
+        "index": 41,
+        "file_id": "129",
+        "bank": 56,
+        "mapped_offset": "A89A",
+        "source_offset": "0E289A",
+        "load_address": "0A00",
+        "size": 1730,
+        "sha256": "fdb6ac88d592047362848781131ff4bb40f9bb081f16dac30be738c837553913",
+        "extracted_file": "blacksilver/041_129_0A00.bin",
+        "classification": "unclassified",
+        "original_or_patch": "unreviewed"
+      }
+    },
+    {
+      "path": "blacksilver/12B_multicolor_charset.bin",
+      "format": "BIN",
+      "size": 1728,
+      "sha256": "41f434970b043380274f5be73d9c498205c4e7e0afe2959bb5d2111e79fde919",
+      "pixel_dimensions": null,
+      "source_file": {
+        "game": "blacksilver",
+        "index": 43,
+        "file_id": "12B",
+        "bank": 56,
+        "mapped_offset": "AF5E",
+        "source_offset": "0E2F5E",
+        "load_address": "0A00",
+        "size": 1730,
+        "sha256": "8e27536322cfebe700571daf927fa3b16a10a992a8ec56b6b9de52671e3eba79",
+        "extracted_file": "blacksilver/043_12B_0A00.bin",
+        "classification": "unclassified",
+        "original_or_patch": "unreviewed"
+      }
+    },
+    {
+      "path": "blacksilver/12B_multicolor_charset.png",
+      "format": "PNG",
+      "size": 2174,
+      "sha256": "67e46166a43c60621f6dab886a817a1f5af86c7fba9539521e3980672f5fbc81",
+      "pixel_dimensions": [
+        128,
+        112
+      ],
+      "source_file": {
+        "game": "blacksilver",
+        "index": 43,
+        "file_id": "12B",
+        "bank": 56,
+        "mapped_offset": "AF5E",
+        "source_offset": "0E2F5E",
+        "load_address": "0A00",
+        "size": 1730,
+        "sha256": "8e27536322cfebe700571daf927fa3b16a10a992a8ec56b6b9de52671e3eba79",
+        "extracted_file": "blacksilver/043_12B_0A00.bin",
+        "classification": "unclassified",
+        "original_or_patch": "unreviewed"
+      }
+    },
+    {
+      "path": "blacksilver/131_multicolor_charset.bin",
+      "format": "BIN",
+      "size": 1728,
+      "sha256": "d9c6f2b64be513a29e880fd20af706ffffab24608dcdcf55c8786940a07d3595",
+      "pixel_dimensions": null,
+      "source_file": {
+        "game": "blacksilver",
+        "index": 49,
+        "file_id": "131",
+        "bank": 56,
+        "mapped_offset": "B622",
+        "source_offset": "0E3622",
+        "load_address": "A000",
+        "size": 1730,
+        "sha256": "6aaa0bb5e1fe05cf690a129d29c477b184b8aba84991f5cd0948cbdf2e343680",
+        "extracted_file": "blacksilver/049_131_A000.bin",
+        "classification": "unclassified",
+        "original_or_patch": "unreviewed"
+      }
+    },
+    {
+      "path": "blacksilver/131_multicolor_charset.png",
+      "format": "PNG",
+      "size": 2270,
+      "sha256": "7bb41a041a62ce34d85816db3b309fadd7024657d36a983f1e93651e5db8c6ab",
+      "pixel_dimensions": [
+        128,
+        112
+      ],
+      "source_file": {
+        "game": "blacksilver",
+        "index": 49,
+        "file_id": "131",
+        "bank": 56,
+        "mapped_offset": "B622",
+        "source_offset": "0E3622",
+        "load_address": "A000",
+        "size": 1730,
+        "sha256": "6aaa0bb5e1fe05cf690a129d29c477b184b8aba84991f5cd0948cbdf2e343680",
+        "extracted_file": "blacksilver/049_131_A000.bin",
+        "classification": "unclassified",
+        "original_or_patch": "unreviewed"
+      }
+    },
+    {
+      "path": "blacksilver/133_hires_bitmap.png",
+      "format": "PNG",
+      "size": 1549,
+      "sha256": "a9a8115bb74187e81645c4fd2da34bd07e5bf34cb5c9a54d55001166bc7fedf6",
+      "pixel_dimensions": [
+        320,
+        200
+      ],
+      "source_file": {
+        "game": "blacksilver",
+        "index": 51,
+        "file_id": "133",
+        "bank": 39,
+        "mapped_offset": "8002",
+        "source_offset": "09C002",
+        "load_address": "6000",
+        "size": 8192,
+        "sha256": "9925dbcba6374cf09946b0fb6d335eaa10eba140b61bbb11d529a1d7a52fe4e3",
+        "extracted_file": "blacksilver/051_133_6000.bin",
+        "classification": "unclassified",
+        "original_or_patch": "unreviewed"
+      }
+    },
+    {
+      "path": "blacksilver/133_hires_bitmap_2x.png",
+      "format": "PNG",
+      "size": 33491,
+      "sha256": "b5ffabf797e4831cd85716cef75e704443bab2d1e6a5993e20f23e54e169ec33",
+      "pixel_dimensions": [
+        640,
+        400
+      ],
+      "source_file": {
+        "game": "blacksilver",
+        "index": 51,
+        "file_id": "133",
+        "bank": 39,
+        "mapped_offset": "8002",
+        "source_offset": "09C002",
+        "load_address": "6000",
+        "size": 8192,
+        "sha256": "9925dbcba6374cf09946b0fb6d335eaa10eba140b61bbb11d529a1d7a52fe4e3",
+        "extracted_file": "blacksilver/051_133_6000.bin",
+        "classification": "unclassified",
+        "original_or_patch": "unreviewed"
+      }
+    },
+    {
+      "path": "blacksilver/133_multicolor_bitmap.png",
+      "format": "PNG",
+      "size": 7862,
+      "sha256": "3d2a10f956fc182b1d65975564e1c0b018a1e2aa565e14e0a13112242bfdbff9",
+      "pixel_dimensions": [
+        320,
+        200
+      ],
+      "source_file": {
+        "game": "blacksilver",
+        "index": 51,
+        "file_id": "133",
+        "bank": 39,
+        "mapped_offset": "8002",
+        "source_offset": "09C002",
+        "load_address": "6000",
+        "size": 8192,
+        "sha256": "9925dbcba6374cf09946b0fb6d335eaa10eba140b61bbb11d529a1d7a52fe4e3",
+        "extracted_file": "blacksilver/051_133_6000.bin",
+        "classification": "unclassified",
+        "original_or_patch": "unreviewed"
+      }
+    },
+    {
+      "path": "blacksilver/133_multicolor_bitmap_2x.png",
+      "format": "PNG",
+      "size": 174332,
+      "sha256": "7102730a5d0eb2b7ca33faee6424451c395e26fd8f2ce4c25bcd6c6483575b07",
+      "pixel_dimensions": [
+        640,
+        400
+      ],
+      "source_file": {
+        "game": "blacksilver",
+        "index": 51,
+        "file_id": "133",
+        "bank": 39,
+        "mapped_offset": "8002",
+        "source_offset": "09C002",
+        "load_address": "6000",
+        "size": 8192,
+        "sha256": "9925dbcba6374cf09946b0fb6d335eaa10eba140b61bbb11d529a1d7a52fe4e3",
+        "extracted_file": "blacksilver/051_133_6000.bin",
+        "classification": "unclassified",
+        "original_or_patch": "unreviewed"
+      }
+    },
+    {
+      "path": "blacksilver/136_sprites.png",
+      "format": "PNG",
+      "size": 3406,
+      "sha256": "9596f76a66e3c90e592bfa11644468a590906263e29c828d8871991d6e521e5e",
+      "pixel_dimensions": [
+        192,
+        147
+      ],
+      "source_file": {
+        "game": "blacksilver",
+        "index": 54,
+        "file_id": "136",
+        "bank": 37,
+        "mapped_offset": "B37B",
+        "source_offset": "09737B",
+        "load_address": "7E00",
+        "size": 3200,
+        "sha256": "e2adad15c4e8cbc6d97227d0775ff8a37cefd4b16a35f428834340a2d9f9404b",
+        "extracted_file": "blacksilver/054_136_7E00.bin",
+        "classification": "unclassified",
+        "original_or_patch": "unreviewed"
+      }
+    },
+    {
+      "path": "blacksilver/137_multicolor_charset.bin",
+      "format": "BIN",
+      "size": 1728,
+      "sha256": "aae042cb51342b3c86e2e1310a5706f545d3af09eed4f9a7b8d157acbbd9d8f0",
+      "pixel_dimensions": null,
+      "source_file": {
+        "game": "blacksilver",
+        "index": 55,
+        "file_id": "137",
+        "bank": 57,
+        "mapped_offset": "8002",
+        "source_offset": "0E4002",
+        "load_address": "0A00",
+        "size": 1730,
+        "sha256": "f9bed4f0b4746a96ff1af2003a6f7790d33fda90b1210f763545f33bf59a03ff",
+        "extracted_file": "blacksilver/055_137_0A00.bin",
+        "classification": "unclassified",
+        "original_or_patch": "unreviewed"
+      }
+    },
+    {
+      "path": "blacksilver/137_multicolor_charset.png",
+      "format": "PNG",
+      "size": 2305,
+      "sha256": "9b498a8226833b0261ff6dd7d3e77b6f7f56758d541f9cae84f60151a8c51419",
+      "pixel_dimensions": [
+        128,
+        112
+      ],
+      "source_file": {
+        "game": "blacksilver",
+        "index": 55,
+        "file_id": "137",
+        "bank": 57,
+        "mapped_offset": "8002",
+        "source_offset": "0E4002",
+        "load_address": "0A00",
+        "size": 1730,
+        "sha256": "f9bed4f0b4746a96ff1af2003a6f7790d33fda90b1210f763545f33bf59a03ff",
+        "extracted_file": "blacksilver/055_137_0A00.bin",
+        "classification": "unclassified",
+        "original_or_patch": "unreviewed"
+      }
+    },
+    {
+      "path": "blacksilver/20B_multicolor_charset.bin",
+      "format": "BIN",
+      "size": 1728,
+      "sha256": "262d087db7e697fccbdfe07a4f66af54dc4e2be19caa52bb1a91950125cc7f56",
+      "pixel_dimensions": null,
+      "source_file": {
+        "game": "blacksilver",
+        "index": 67,
+        "file_id": "20B",
+        "bank": 57,
+        "mapped_offset": "86C6",
+        "source_offset": "0E46C6",
+        "load_address": "A000",
+        "size": 1730,
+        "sha256": "0e27db220a028c06a444b970f83e80bc164a9b53e6bdf7fc6b71455986bcaf17",
+        "extracted_file": "blacksilver/067_20B_A000.bin",
+        "classification": "unclassified",
+        "original_or_patch": "unreviewed"
+      }
+    },
+    {
+      "path": "blacksilver/20B_multicolor_charset.png",
+      "format": "PNG",
+      "size": 2172,
+      "sha256": "f083f28b699f552bed1a310752d69b5252a71a7fe5efa7052fc768d438093763",
+      "pixel_dimensions": [
+        128,
+        112
+      ],
+      "source_file": {
+        "game": "blacksilver",
+        "index": 67,
+        "file_id": "20B",
+        "bank": 57,
+        "mapped_offset": "86C6",
+        "source_offset": "0E46C6",
+        "load_address": "A000",
+        "size": 1730,
+        "sha256": "0e27db220a028c06a444b970f83e80bc164a9b53e6bdf7fc6b71455986bcaf17",
+        "extracted_file": "blacksilver/067_20B_A000.bin",
+        "classification": "unclassified",
+        "original_or_patch": "unreviewed"
+      }
+    },
+    {
+      "path": "blacksilver/20C_multicolor_charset.bin",
+      "format": "BIN",
+      "size": 1728,
+      "sha256": "41f434970b043380274f5be73d9c498205c4e7e0afe2959bb5d2111e79fde919",
+      "pixel_dimensions": null,
+      "source_file": {
+        "game": "blacksilver",
+        "index": 68,
+        "file_id": "20C",
+        "bank": 57,
+        "mapped_offset": "8D8A",
+        "source_offset": "0E4D8A",
+        "load_address": "A000",
+        "size": 1730,
+        "sha256": "8e27536322cfebe700571daf927fa3b16a10a992a8ec56b6b9de52671e3eba79",
+        "extracted_file": "blacksilver/068_20C_A000.bin",
+        "classification": "unclassified",
+        "original_or_patch": "unreviewed"
+      }
+    },
+    {
+      "path": "blacksilver/20C_multicolor_charset.png",
+      "format": "PNG",
+      "size": 2174,
+      "sha256": "67e46166a43c60621f6dab886a817a1f5af86c7fba9539521e3980672f5fbc81",
+      "pixel_dimensions": [
+        128,
+        112
+      ],
+      "source_file": {
+        "game": "blacksilver",
+        "index": 68,
+        "file_id": "20C",
+        "bank": 57,
+        "mapped_offset": "8D8A",
+        "source_offset": "0E4D8A",
+        "load_address": "A000",
+        "size": 1730,
+        "sha256": "8e27536322cfebe700571daf927fa3b16a10a992a8ec56b6b9de52671e3eba79",
+        "extracted_file": "blacksilver/068_20C_A000.bin",
+        "classification": "unclassified",
+        "original_or_patch": "unreviewed"
+      }
+    },
+    {
+      "path": "blacksilver/20D_multicolor_charset.bin",
+      "format": "BIN",
+      "size": 1728,
+      "sha256": "b6686eb7d002fb8c9f2b53342ab3456b1e6105b7e98507a3ddf8ccc2d5d552e7",
+      "pixel_dimensions": null,
+      "source_file": {
+        "game": "blacksilver",
+        "index": 69,
+        "file_id": "20D",
+        "bank": 57,
+        "mapped_offset": "944E",
+        "source_offset": "0E544E",
+        "load_address": "A000",
+        "size": 1730,
+        "sha256": "7c8d726c5490a33602539e734e82dabc387b519477f0b97611f1f4577fb80589",
+        "extracted_file": "blacksilver/069_20D_A000.bin",
+        "classification": "unclassified",
+        "original_or_patch": "unreviewed"
+      }
+    },
+    {
+      "path": "blacksilver/20D_multicolor_charset.png",
+      "format": "PNG",
+      "size": 2171,
+      "sha256": "96581bf6999b115f12d71457633562a9772beef8721323b430495e2665b935b2",
+      "pixel_dimensions": [
+        128,
+        112
+      ],
+      "source_file": {
+        "game": "blacksilver",
+        "index": 69,
+        "file_id": "20D",
+        "bank": 57,
+        "mapped_offset": "944E",
+        "source_offset": "0E544E",
+        "load_address": "A000",
+        "size": 1730,
+        "sha256": "7c8d726c5490a33602539e734e82dabc387b519477f0b97611f1f4577fb80589",
+        "extracted_file": "blacksilver/069_20D_A000.bin",
+        "classification": "unclassified",
+        "original_or_patch": "unreviewed"
+      }
+    },
+    {
+      "path": "blacksilver/21A_char_or_bitmap_data.png",
+      "format": "PNG",
+      "size": 9612,
+      "sha256": "4d0633b92214c90026cb9d6128c8fd6d1079d40f2e1b05e1bd95819a4eb7a184",
+      "pixel_dimensions": [
+        128,
+        640
+      ],
+      "source_file": {
+        "game": "blacksilver",
+        "index": 82,
+        "file_id": "21A",
+        "bank": 27,
+        "mapped_offset": "8002",
+        "source_offset": "06C002",
+        "load_address": "6400",
+        "size": 10176,
+        "sha256": "7cdcf2d599ae4d1a3fb1b03002e4e02586314d308d14daadd871322a1796e5fb",
+        "extracted_file": "blacksilver/082_21A_6400.bin",
+        "classification": "unclassified",
+        "original_or_patch": "unreviewed"
+      }
+    },
+    {
+      "path": "blacksilver/21A_hires_data_sheet.png",
+      "format": "PNG",
+      "size": 9573,
+      "sha256": "746948a7ee2acf8e2b8946aec9bf03ee74ef26d3a6212b3677afd11bdd8b675b",
+      "pixel_dimensions": [
+        128,
+        640
+      ],
+      "source_file": {
+        "game": "blacksilver",
+        "index": 82,
+        "file_id": "21A",
+        "bank": 27,
+        "mapped_offset": "8002",
+        "source_offset": "06C002",
+        "load_address": "6400",
+        "size": 10176,
+        "sha256": "7cdcf2d599ae4d1a3fb1b03002e4e02586314d308d14daadd871322a1796e5fb",
+        "extracted_file": "blacksilver/082_21A_6400.bin",
+        "classification": "unclassified",
+        "original_or_patch": "unreviewed"
+      }
+    },
+    {
+      "path": "blacksilver/21A_multicolor_data_sheet.png",
+      "format": "PNG",
+      "size": 9612,
+      "sha256": "4d0633b92214c90026cb9d6128c8fd6d1079d40f2e1b05e1bd95819a4eb7a184",
+      "pixel_dimensions": [
+        128,
+        640
+      ],
+      "source_file": {
+        "game": "blacksilver",
+        "index": 82,
+        "file_id": "21A",
+        "bank": 27,
+        "mapped_offset": "8002",
+        "source_offset": "06C002",
+        "load_address": "6400",
+        "size": 10176,
+        "sha256": "7cdcf2d599ae4d1a3fb1b03002e4e02586314d308d14daadd871322a1796e5fb",
+        "extracted_file": "blacksilver/082_21A_6400.bin",
+        "classification": "unclassified",
+        "original_or_patch": "unreviewed"
+      }
+    },
+    {
+      "path": "blacksilver/21C_multicolor_charset.bin",
+      "format": "BIN",
+      "size": 1728,
+      "sha256": "908d8d92fe2b2674e7030c3e09c03807796ce20bf5cf8aeeb957791ea53c0a64",
+      "pixel_dimensions": null,
+      "source_file": {
+        "game": "blacksilver",
+        "index": 84,
+        "file_id": "21C",
+        "bank": 57,
+        "mapped_offset": "9B12",
+        "source_offset": "0E5B12",
+        "load_address": "0A00",
+        "size": 1730,
+        "sha256": "8b416adc236d229a82be6dc735941593231b533d7d2441fae0d9fe0d34acbed5",
+        "extracted_file": "blacksilver/084_21C_0A00.bin",
+        "classification": "unclassified",
+        "original_or_patch": "unreviewed"
+      }
+    },
+    {
+      "path": "blacksilver/21C_multicolor_charset.png",
+      "format": "PNG",
+      "size": 2251,
+      "sha256": "cfa18898cc97fac9b95b86491806718d03054f329b4199903d9bbfc8630329bf",
+      "pixel_dimensions": [
+        128,
+        112
+      ],
+      "source_file": {
+        "game": "blacksilver",
+        "index": 84,
+        "file_id": "21C",
+        "bank": 57,
+        "mapped_offset": "9B12",
+        "source_offset": "0E5B12",
+        "load_address": "0A00",
+        "size": 1730,
+        "sha256": "8b416adc236d229a82be6dc735941593231b533d7d2441fae0d9fe0d34acbed5",
+        "extracted_file": "blacksilver/084_21C_0A00.bin",
+        "classification": "unclassified",
+        "original_or_patch": "unreviewed"
+      }
+    },
+    {
+      "path": "blacksilver/21D_char_or_bitmap_data.png",
+      "format": "PNG",
+      "size": 9138,
+      "sha256": "f806a1f37a856f1046ed1499e0adbbfdb9d84694c530ea9ddfd0c3679bfdd64a",
+      "pixel_dimensions": [
+        128,
+        640
+      ],
+      "source_file": {
+        "game": "blacksilver",
+        "index": 85,
+        "file_id": "21D",
+        "bank": 28,
+        "mapped_offset": "8002",
+        "source_offset": "070002",
+        "load_address": "6400",
+        "size": 10176,
+        "sha256": "d3cbc3eb0e5c73ec2d1686f22f5c44a4fff5d9ec06c1483f4cb1c665765ab830",
+        "extracted_file": "blacksilver/085_21D_6400.bin",
+        "classification": "unclassified",
+        "original_or_patch": "unreviewed"
+      }
+    },
+    {
+      "path": "blacksilver/21D_hires_data_sheet.png",
+      "format": "PNG",
+      "size": 9048,
+      "sha256": "1271f82177b0071c37dabc866a2242b1449fa07be79b531f29ff411b9f2483e9",
+      "pixel_dimensions": [
+        128,
+        640
+      ],
+      "source_file": {
+        "game": "blacksilver",
+        "index": 85,
+        "file_id": "21D",
+        "bank": 28,
+        "mapped_offset": "8002",
+        "source_offset": "070002",
+        "load_address": "6400",
+        "size": 10176,
+        "sha256": "d3cbc3eb0e5c73ec2d1686f22f5c44a4fff5d9ec06c1483f4cb1c665765ab830",
+        "extracted_file": "blacksilver/085_21D_6400.bin",
+        "classification": "unclassified",
+        "original_or_patch": "unreviewed"
+      }
+    },
+    {
+      "path": "blacksilver/21D_multicolor_data_sheet.png",
+      "format": "PNG",
+      "size": 9138,
+      "sha256": "f806a1f37a856f1046ed1499e0adbbfdb9d84694c530ea9ddfd0c3679bfdd64a",
+      "pixel_dimensions": [
+        128,
+        640
+      ],
+      "source_file": {
+        "game": "blacksilver",
+        "index": 85,
+        "file_id": "21D",
+        "bank": 28,
+        "mapped_offset": "8002",
+        "source_offset": "070002",
+        "load_address": "6400",
+        "size": 10176,
+        "sha256": "d3cbc3eb0e5c73ec2d1686f22f5c44a4fff5d9ec06c1483f4cb1c665765ab830",
+        "extracted_file": "blacksilver/085_21D_6400.bin",
+        "classification": "unclassified",
+        "original_or_patch": "unreviewed"
+      }
+    },
+    {
+      "path": "blacksilver/21F_multicolor_charset.bin",
+      "format": "BIN",
+      "size": 1728,
+      "sha256": "7ab6a60510101c9531fa676def19f229489e107f5daefcb3d45ffe305e1c2240",
+      "pixel_dimensions": null,
+      "source_file": {
+        "game": "blacksilver",
+        "index": 87,
+        "file_id": "21F",
+        "bank": 57,
+        "mapped_offset": "A1D6",
+        "source_offset": "0E61D6",
+        "load_address": "0A00",
+        "size": 1730,
+        "sha256": "9041a31cb69add4f05ef97cebf7fe1cdbe99ff0d60883a7347501bf4fcdb9154",
+        "extracted_file": "blacksilver/087_21F_0A00.bin",
+        "classification": "unclassified",
+        "original_or_patch": "unreviewed"
+      }
+    },
+    {
+      "path": "blacksilver/21F_multicolor_charset.png",
+      "format": "PNG",
+      "size": 2134,
+      "sha256": "1e55f85066d527f425e21e3b95603c29eaa2976da31bd2ff698b84e3da728df0",
+      "pixel_dimensions": [
+        128,
+        112
+      ],
+      "source_file": {
+        "game": "blacksilver",
+        "index": 87,
+        "file_id": "21F",
+        "bank": 57,
+        "mapped_offset": "A1D6",
+        "source_offset": "0E61D6",
+        "load_address": "0A00",
+        "size": 1730,
+        "sha256": "9041a31cb69add4f05ef97cebf7fe1cdbe99ff0d60883a7347501bf4fcdb9154",
+        "extracted_file": "blacksilver/087_21F_0A00.bin",
+        "classification": "unclassified",
+        "original_or_patch": "unreviewed"
+      }
+    },
+    {
+      "path": "blacksilver/220_char_or_bitmap_data.png",
+      "format": "PNG",
+      "size": 9901,
+      "sha256": "233d0c0fddb968669be2f78b8b191ee9a4519fdd1c9f28bd52d6787f340eb6c8",
+      "pixel_dimensions": [
+        128,
+        640
+      ],
+      "source_file": {
+        "game": "blacksilver",
+        "index": 88,
+        "file_id": "220",
+        "bank": 29,
+        "mapped_offset": "8002",
+        "source_offset": "074002",
+        "load_address": "6400",
+        "size": 10176,
+        "sha256": "28eac93945f92b7d78ac185d6822fe7cb45edfe1a725ccfaf1c8371e3a1b6bf5",
+        "extracted_file": "blacksilver/088_220_6400.bin",
+        "classification": "unclassified",
+        "original_or_patch": "unreviewed"
+      }
+    },
+    {
+      "path": "blacksilver/220_hires_data_sheet.png",
+      "format": "PNG",
+      "size": 9807,
+      "sha256": "d7b05b5ca86218aacedd9e94550de8c942179ebb419ebd661428d0b0a9ca2e14",
+      "pixel_dimensions": [
+        128,
+        640
+      ],
+      "source_file": {
+        "game": "blacksilver",
+        "index": 88,
+        "file_id": "220",
+        "bank": 29,
+        "mapped_offset": "8002",
+        "source_offset": "074002",
+        "load_address": "6400",
+        "size": 10176,
+        "sha256": "28eac93945f92b7d78ac185d6822fe7cb45edfe1a725ccfaf1c8371e3a1b6bf5",
+        "extracted_file": "blacksilver/088_220_6400.bin",
+        "classification": "unclassified",
+        "original_or_patch": "unreviewed"
+      }
+    },
+    {
+      "path": "blacksilver/220_multicolor_data_sheet.png",
+      "format": "PNG",
+      "size": 9901,
+      "sha256": "233d0c0fddb968669be2f78b8b191ee9a4519fdd1c9f28bd52d6787f340eb6c8",
+      "pixel_dimensions": [
+        128,
+        640
+      ],
+      "source_file": {
+        "game": "blacksilver",
+        "index": 88,
+        "file_id": "220",
+        "bank": 29,
+        "mapped_offset": "8002",
+        "source_offset": "074002",
+        "load_address": "6400",
+        "size": 10176,
+        "sha256": "28eac93945f92b7d78ac185d6822fe7cb45edfe1a725ccfaf1c8371e3a1b6bf5",
+        "extracted_file": "blacksilver/088_220_6400.bin",
+        "classification": "unclassified",
+        "original_or_patch": "unreviewed"
+      }
+    },
+    {
+      "path": "blacksilver/222_multicolor_charset.bin",
+      "format": "BIN",
+      "size": 1728,
+      "sha256": "4a88bb05273f7f6f8bbfec8d5dcc8759569179a0344f501341f4762c2a4d2b5d",
+      "pixel_dimensions": null,
+      "source_file": {
+        "game": "blacksilver",
+        "index": 90,
+        "file_id": "222",
+        "bank": 57,
+        "mapped_offset": "A89A",
+        "source_offset": "0E689A",
+        "load_address": "0A00",
+        "size": 1730,
+        "sha256": "0c9063c0fb28c3fc7c8cc2e63fa37f7bac25278888709a54b87e4751d3dea096",
+        "extracted_file": "blacksilver/090_222_0A00.bin",
+        "classification": "unclassified",
+        "original_or_patch": "unreviewed"
+      }
+    },
+    {
+      "path": "blacksilver/222_multicolor_charset.png",
+      "format": "PNG",
+      "size": 1982,
+      "sha256": "96d37b51590e43939dd51dd5320a5dc3d1f907143ecac422ca4be32015f51807",
+      "pixel_dimensions": [
+        128,
+        112
+      ],
+      "source_file": {
+        "game": "blacksilver",
+        "index": 90,
+        "file_id": "222",
+        "bank": 57,
+        "mapped_offset": "A89A",
+        "source_offset": "0E689A",
+        "load_address": "0A00",
+        "size": 1730,
+        "sha256": "0c9063c0fb28c3fc7c8cc2e63fa37f7bac25278888709a54b87e4751d3dea096",
+        "extracted_file": "blacksilver/090_222_0A00.bin",
+        "classification": "unclassified",
+        "original_or_patch": "unreviewed"
+      }
+    },
+    {
+      "path": "blacksilver/223_char_or_bitmap_data.png",
+      "format": "PNG",
+      "size": 9440,
+      "sha256": "4a0a204a0430cbff943a16ee6ca1ce669321a043cd3844dbc8cb0862107d7eb5",
+      "pixel_dimensions": [
+        128,
+        640
+      ],
+      "source_file": {
+        "game": "blacksilver",
+        "index": 91,
+        "file_id": "223",
+        "bank": 26,
+        "mapped_offset": "8002",
+        "source_offset": "068002",
+        "load_address": "6400",
+        "size": 10176,
+        "sha256": "3084ce2e19b64c489ac324af2c5d2668ff98c3704fbb31ce69028296571e4c17",
+        "extracted_file": "blacksilver/091_223_6400.bin",
+        "classification": "unclassified",
+        "original_or_patch": "unreviewed"
+      }
+    },
+    {
+      "path": "blacksilver/223_hires_data_sheet.png",
+      "format": "PNG",
+      "size": 9347,
+      "sha256": "7fd1baadde0c23cc78964887805386cc624912faa57196e7b78d959c51d1346f",
+      "pixel_dimensions": [
+        128,
+        640
+      ],
+      "source_file": {
+        "game": "blacksilver",
+        "index": 91,
+        "file_id": "223",
+        "bank": 26,
+        "mapped_offset": "8002",
+        "source_offset": "068002",
+        "load_address": "6400",
+        "size": 10176,
+        "sha256": "3084ce2e19b64c489ac324af2c5d2668ff98c3704fbb31ce69028296571e4c17",
+        "extracted_file": "blacksilver/091_223_6400.bin",
+        "classification": "unclassified",
+        "original_or_patch": "unreviewed"
+      }
+    },
+    {
+      "path": "blacksilver/223_multicolor_data_sheet.png",
+      "format": "PNG",
+      "size": 9440,
+      "sha256": "4a0a204a0430cbff943a16ee6ca1ce669321a043cd3844dbc8cb0862107d7eb5",
+      "pixel_dimensions": [
+        128,
+        640
+      ],
+      "source_file": {
+        "game": "blacksilver",
+        "index": 91,
+        "file_id": "223",
+        "bank": 26,
+        "mapped_offset": "8002",
+        "source_offset": "068002",
+        "load_address": "6400",
+        "size": 10176,
+        "sha256": "3084ce2e19b64c489ac324af2c5d2668ff98c3704fbb31ce69028296571e4c17",
+        "extracted_file": "blacksilver/091_223_6400.bin",
+        "classification": "unclassified",
+        "original_or_patch": "unreviewed"
+      }
+    },
+    {
+      "path": "blacksilver/225_multicolor_charset.bin",
+      "format": "BIN",
+      "size": 1728,
+      "sha256": "9ac2d1049175b3d0b34d264dcf58f50a7cafc635289e905eda51cfcf17f6abd4",
+      "pixel_dimensions": null,
+      "source_file": {
+        "game": "blacksilver",
+        "index": 93,
+        "file_id": "225",
+        "bank": 56,
+        "mapped_offset": "A89A",
+        "source_offset": "0E289A",
+        "load_address": "0A00",
+        "size": 1730,
+        "sha256": "fdb6ac88d592047362848781131ff4bb40f9bb081f16dac30be738c837553913",
+        "extracted_file": "blacksilver/093_225_0A00.bin",
+        "classification": "unclassified",
+        "original_or_patch": "unreviewed"
+      }
+    },
+    {
+      "path": "blacksilver/225_multicolor_charset.png",
+      "format": "PNG",
+      "size": 2176,
+      "sha256": "a0fabb42b52a97e003d390a77be5eeaf186791aa53bba5d74e9ef6d9775648bd",
+      "pixel_dimensions": [
+        128,
+        112
+      ],
+      "source_file": {
+        "game": "blacksilver",
+        "index": 93,
+        "file_id": "225",
+        "bank": 56,
+        "mapped_offset": "A89A",
+        "source_offset": "0E289A",
+        "load_address": "0A00",
+        "size": 1730,
+        "sha256": "fdb6ac88d592047362848781131ff4bb40f9bb081f16dac30be738c837553913",
+        "extracted_file": "blacksilver/093_225_0A00.bin",
+        "classification": "unclassified",
+        "original_or_patch": "unreviewed"
+      }
+    },
+    {
+      "path": "blacksilver/226_char_or_bitmap_data.png",
+      "format": "PNG",
+      "size": 9265,
+      "sha256": "92ace191a5f4670fb9712084f02f340fd8e527bc991dda32db404d7cbbed4e9e",
+      "pixel_dimensions": [
+        128,
+        640
+      ],
+      "source_file": {
+        "game": "blacksilver",
+        "index": 94,
+        "file_id": "226",
+        "bank": 30,
+        "mapped_offset": "8002",
+        "source_offset": "078002",
+        "load_address": "6400",
+        "size": 10176,
+        "sha256": "d9c3b23b2ed7e86be862f11dfd0130dc525cecc52ec8523a28531e967d175463",
+        "extracted_file": "blacksilver/094_226_6400.bin",
+        "classification": "unclassified",
+        "original_or_patch": "unreviewed"
+      }
+    },
+    {
+      "path": "blacksilver/226_hires_data_sheet.png",
+      "format": "PNG",
+      "size": 9176,
+      "sha256": "650ca09c2bd8b1564ffddcf1b4926151f655f64d3a39409b302456d85c38a3ba",
+      "pixel_dimensions": [
+        128,
+        640
+      ],
+      "source_file": {
+        "game": "blacksilver",
+        "index": 94,
+        "file_id": "226",
+        "bank": 30,
+        "mapped_offset": "8002",
+        "source_offset": "078002",
+        "load_address": "6400",
+        "size": 10176,
+        "sha256": "d9c3b23b2ed7e86be862f11dfd0130dc525cecc52ec8523a28531e967d175463",
+        "extracted_file": "blacksilver/094_226_6400.bin",
+        "classification": "unclassified",
+        "original_or_patch": "unreviewed"
+      }
+    },
+    {
+      "path": "blacksilver/226_multicolor_data_sheet.png",
+      "format": "PNG",
+      "size": 9265,
+      "sha256": "92ace191a5f4670fb9712084f02f340fd8e527bc991dda32db404d7cbbed4e9e",
+      "pixel_dimensions": [
+        128,
+        640
+      ],
+      "source_file": {
+        "game": "blacksilver",
+        "index": 94,
+        "file_id": "226",
+        "bank": 30,
+        "mapped_offset": "8002",
+        "source_offset": "078002",
+        "load_address": "6400",
+        "size": 10176,
+        "sha256": "d9c3b23b2ed7e86be862f11dfd0130dc525cecc52ec8523a28531e967d175463",
+        "extracted_file": "blacksilver/094_226_6400.bin",
+        "classification": "unclassified",
+        "original_or_patch": "unreviewed"
+      }
+    },
+    {
+      "path": "blacksilver/228_multicolor_charset.bin",
+      "format": "BIN",
+      "size": 1728,
+      "sha256": "4fc9db921cba235d30753c579f0cebe15cdf2caa425b07c9f91d9dfdc6d94d41",
+      "pixel_dimensions": null,
+      "source_file": {
+        "game": "blacksilver",
+        "index": 96,
+        "file_id": "228",
+        "bank": 57,
+        "mapped_offset": "AF5E",
+        "source_offset": "0E6F5E",
+        "load_address": "0A00",
+        "size": 1730,
+        "sha256": "4975e725534bd50729a8af30d42266b4bb64964870993a871ef0e16a027108e9",
+        "extracted_file": "blacksilver/096_228_0A00.bin",
+        "classification": "unclassified",
+        "original_or_patch": "unreviewed"
+      }
+    },
+    {
+      "path": "blacksilver/228_multicolor_charset.png",
+      "format": "PNG",
+      "size": 2091,
+      "sha256": "ec31bdbefc51371a99f74341fd77a60abe25ca540e55d288a32f6364713f1941",
+      "pixel_dimensions": [
+        128,
+        112
+      ],
+      "source_file": {
+        "game": "blacksilver",
+        "index": 96,
+        "file_id": "228",
+        "bank": 57,
+        "mapped_offset": "AF5E",
+        "source_offset": "0E6F5E",
+        "load_address": "0A00",
+        "size": 1730,
+        "sha256": "4975e725534bd50729a8af30d42266b4bb64964870993a871ef0e16a027108e9",
+        "extracted_file": "blacksilver/096_228_0A00.bin",
+        "classification": "unclassified",
+        "original_or_patch": "unreviewed"
+      }
+    },
+    {
+      "path": "blacksilver/230_multicolor_charset.bin",
+      "format": "BIN",
+      "size": 1728,
+      "sha256": "d47cbd4b547519ca15d5aa443141e13b1bbd317a2600ebb1d41bbc9184540ec5",
+      "pixel_dimensions": null,
+      "source_file": {
+        "game": "blacksilver",
+        "index": 104,
+        "file_id": "230",
+        "bank": 57,
+        "mapped_offset": "B622",
+        "source_offset": "0E7622",
+        "load_address": "0A00",
+        "size": 1730,
+        "sha256": "6771fd7eac63df07f2e006ee854eac9b080c2a176aca35473102008daecd76eb",
+        "extracted_file": "blacksilver/104_230_0A00.bin",
+        "classification": "unclassified",
+        "original_or_patch": "unreviewed"
+      }
+    },
+    {
+      "path": "blacksilver/230_multicolor_charset.png",
+      "format": "PNG",
+      "size": 1671,
+      "sha256": "a1f46a1b1299e63bc7d9c0eb587e6f39e81b4145551361966dbeddaf3d41c554",
+      "pixel_dimensions": [
+        128,
+        112
+      ],
+      "source_file": {
+        "game": "blacksilver",
+        "index": 104,
+        "file_id": "230",
+        "bank": 57,
+        "mapped_offset": "B622",
+        "source_offset": "0E7622",
+        "load_address": "0A00",
+        "size": 1730,
+        "sha256": "6771fd7eac63df07f2e006ee854eac9b080c2a176aca35473102008daecd76eb",
+        "extracted_file": "blacksilver/104_230_0A00.bin",
+        "classification": "unclassified",
+        "original_or_patch": "unreviewed"
+      }
+    },
+    {
+      "path": "blacksilver/307_hires_bitmap.png",
+      "format": "PNG",
+      "size": 11113,
+      "sha256": "543c3397c4982bcb6c3fccb8317330c55589ac9e9f31709edc0acd0e5a6d59e8",
+      "pixel_dimensions": [
+        320,
+        200
+      ],
+      "source_file": {
+        "game": "blacksilver",
+        "index": 113,
+        "file_id": "307",
+        "bank": 40,
+        "mapped_offset": "8002",
+        "source_offset": "0A0002",
+        "load_address": "4000",
+        "size": 8192,
+        "sha256": "cb735b5b39c3353abbc40f400ee14a4b2e10dc77779be6267e678099f681f0af",
+        "extracted_file": "blacksilver/113_307_4000.bin",
+        "classification": "unclassified",
+        "original_or_patch": "unreviewed"
+      }
+    },
+    {
+      "path": "blacksilver/307_hires_bitmap_2x.png",
+      "format": "PNG",
+      "size": 239994,
+      "sha256": "6c32e8dfb23149c4df07be76e5efdf24f4800806290d8ef0c11a55b461196ef8",
+      "pixel_dimensions": [
+        640,
+        400
+      ],
+      "source_file": {
+        "game": "blacksilver",
+        "index": 113,
+        "file_id": "307",
+        "bank": 40,
+        "mapped_offset": "8002",
+        "source_offset": "0A0002",
+        "load_address": "4000",
+        "size": 8192,
+        "sha256": "cb735b5b39c3353abbc40f400ee14a4b2e10dc77779be6267e678099f681f0af",
+        "extracted_file": "blacksilver/113_307_4000.bin",
+        "classification": "unclassified",
+        "original_or_patch": "unreviewed"
+      }
+    },
+    {
+      "path": "blacksilver/307_multicolor_bitmap.png",
+      "format": "PNG",
+      "size": 7855,
+      "sha256": "d5a478085c1dffe71e7e8d4a845c9066b7916ba77cf6e75b52219567d39845cd",
+      "pixel_dimensions": [
+        320,
+        200
+      ],
+      "source_file": {
+        "game": "blacksilver",
+        "index": 113,
+        "file_id": "307",
+        "bank": 40,
+        "mapped_offset": "8002",
+        "source_offset": "0A0002",
+        "load_address": "4000",
+        "size": 8192,
+        "sha256": "cb735b5b39c3353abbc40f400ee14a4b2e10dc77779be6267e678099f681f0af",
+        "extracted_file": "blacksilver/113_307_4000.bin",
+        "classification": "unclassified",
+        "original_or_patch": "unreviewed"
+      }
+    },
+    {
+      "path": "blacksilver/307_multicolor_bitmap_2x.png",
+      "format": "PNG",
+      "size": 188541,
+      "sha256": "cb22912ad340c2544c6ce27f73696953eff498da7fd0438dc21053ecd01d5a4b",
+      "pixel_dimensions": [
+        640,
+        400
+      ],
+      "source_file": {
+        "game": "blacksilver",
+        "index": 113,
+        "file_id": "307",
+        "bank": 40,
+        "mapped_offset": "8002",
+        "source_offset": "0A0002",
+        "load_address": "4000",
+        "size": 8192,
+        "sha256": "cb735b5b39c3353abbc40f400ee14a4b2e10dc77779be6267e678099f681f0af",
+        "extracted_file": "blacksilver/113_307_4000.bin",
+        "classification": "unclassified",
+        "original_or_patch": "unreviewed"
+      }
+    },
+    {
+      "path": "blacksilver/30C_multicolor_charset.bin",
+      "format": "BIN",
+      "size": 1728,
+      "sha256": "d9c6f2b64be513a29e880fd20af706ffffab24608dcdcf55c8786940a07d3595",
+      "pixel_dimensions": null,
+      "source_file": {
+        "game": "blacksilver",
+        "index": 118,
+        "file_id": "30C",
+        "bank": 56,
+        "mapped_offset": "B622",
+        "source_offset": "0E3622",
+        "load_address": "A000",
+        "size": 1730,
+        "sha256": "6aaa0bb5e1fe05cf690a129d29c477b184b8aba84991f5cd0948cbdf2e343680",
+        "extracted_file": "blacksilver/118_30C_A000.bin",
+        "classification": "unclassified",
+        "original_or_patch": "unreviewed"
+      }
+    },
+    {
+      "path": "blacksilver/30C_multicolor_charset.png",
+      "format": "PNG",
+      "size": 2270,
+      "sha256": "7bb41a041a62ce34d85816db3b309fadd7024657d36a983f1e93651e5db8c6ab",
+      "pixel_dimensions": [
+        128,
+        112
+      ],
+      "source_file": {
+        "game": "blacksilver",
+        "index": 118,
+        "file_id": "30C",
+        "bank": 56,
+        "mapped_offset": "B622",
+        "source_offset": "0E3622",
+        "load_address": "A000",
+        "size": 1730,
+        "sha256": "6aaa0bb5e1fe05cf690a129d29c477b184b8aba84991f5cd0948cbdf2e343680",
+        "extracted_file": "blacksilver/118_30C_A000.bin",
+        "classification": "unclassified",
+        "original_or_patch": "unreviewed"
+      }
+    },
+    {
+      "path": "blacksilver/30D_hires_bitmap.png",
+      "format": "PNG",
+      "size": 14238,
+      "sha256": "d9be052c758f2810b8d931c32eaabaa93ca806e78842f331117e05ca9107acda",
+      "pixel_dimensions": [
+        320,
+        200
+      ],
+      "source_file": {
+        "game": "blacksilver",
+        "index": 119,
+        "file_id": "30D",
+        "bank": 41,
+        "mapped_offset": "8002",
+        "source_offset": "0A4002",
+        "load_address": "4000",
+        "size": 8192,
+        "sha256": "bab6c5bd6cae9e2bec7643105cb0a129b6698f98fc1661b74f01be96965830df",
+        "extracted_file": "blacksilver/119_30D_4000.bin",
+        "classification": "unclassified",
+        "original_or_patch": "unreviewed"
+      }
+    },
+    {
+      "path": "blacksilver/30D_hires_bitmap_2x.png",
+      "format": "PNG",
+      "size": 331612,
+      "sha256": "8bce87065cbe157ae10e141e26f298001d3b1100046a227e157e665263d13da1",
+      "pixel_dimensions": [
+        640,
+        400
+      ],
+      "source_file": {
+        "game": "blacksilver",
+        "index": 119,
+        "file_id": "30D",
+        "bank": 41,
+        "mapped_offset": "8002",
+        "source_offset": "0A4002",
+        "load_address": "4000",
+        "size": 8192,
+        "sha256": "bab6c5bd6cae9e2bec7643105cb0a129b6698f98fc1661b74f01be96965830df",
+        "extracted_file": "blacksilver/119_30D_4000.bin",
+        "classification": "unclassified",
+        "original_or_patch": "unreviewed"
+      }
+    },
+    {
+      "path": "blacksilver/30D_multicolor_bitmap.png",
+      "format": "PNG",
+      "size": 10266,
+      "sha256": "728eb8432f5932b6c3fe882f2bf834a2c3fa4349c95dee169902831e074b3d65",
+      "pixel_dimensions": [
+        320,
+        200
+      ],
+      "source_file": {
+        "game": "blacksilver",
+        "index": 119,
+        "file_id": "30D",
+        "bank": 41,
+        "mapped_offset": "8002",
+        "source_offset": "0A4002",
+        "load_address": "4000",
+        "size": 8192,
+        "sha256": "bab6c5bd6cae9e2bec7643105cb0a129b6698f98fc1661b74f01be96965830df",
+        "extracted_file": "blacksilver/119_30D_4000.bin",
+        "classification": "unclassified",
+        "original_or_patch": "unreviewed"
+      }
+    },
+    {
+      "path": "blacksilver/30D_multicolor_bitmap_2x.png",
+      "format": "PNG",
+      "size": 258086,
+      "sha256": "76b355173356d547e9b8d2c18abaca8e3a0a182af9cdf43834a8944d2953ec33",
+      "pixel_dimensions": [
+        640,
+        400
+      ],
+      "source_file": {
+        "game": "blacksilver",
+        "index": 119,
+        "file_id": "30D",
+        "bank": 41,
+        "mapped_offset": "8002",
+        "source_offset": "0A4002",
+        "load_address": "4000",
+        "size": 8192,
+        "sha256": "bab6c5bd6cae9e2bec7643105cb0a129b6698f98fc1661b74f01be96965830df",
+        "extracted_file": "blacksilver/119_30D_4000.bin",
+        "classification": "unclassified",
+        "original_or_patch": "unreviewed"
+      }
+    },
+    {
+      "path": "blacksilver/312_multicolor_charset.bin",
+      "format": "BIN",
+      "size": 1728,
+      "sha256": "3e5a92b13b6b9736a41579b836e9ab8143d03e3d4ae4b8e49de0864bff1251db",
+      "pixel_dimensions": null,
+      "source_file": {
+        "game": "blacksilver",
+        "index": 124,
+        "file_id": "312",
+        "bank": 58,
+        "mapped_offset": "8002",
+        "source_offset": "0E8002",
+        "load_address": "A000",
+        "size": 1730,
+        "sha256": "0d83f0019b321a96ba96547d8b6227230c873726aad3afad4558e3b43ddf2d64",
+        "extracted_file": "blacksilver/124_312_A000.bin",
+        "classification": "unclassified",
+        "original_or_patch": "unreviewed"
+      }
+    },
+    {
+      "path": "blacksilver/312_multicolor_charset.png",
+      "format": "PNG",
+      "size": 2192,
+      "sha256": "902a7b562aa2b0ce9d64bc85c9cef52df844626a6a0611b96eaa974c13d2a6c7",
+      "pixel_dimensions": [
+        128,
+        112
+      ],
+      "source_file": {
+        "game": "blacksilver",
+        "index": 124,
+        "file_id": "312",
+        "bank": 58,
+        "mapped_offset": "8002",
+        "source_offset": "0E8002",
+        "load_address": "A000",
+        "size": 1730,
+        "sha256": "0d83f0019b321a96ba96547d8b6227230c873726aad3afad4558e3b43ddf2d64",
+        "extracted_file": "blacksilver/124_312_A000.bin",
+        "classification": "unclassified",
+        "original_or_patch": "unreviewed"
+      }
+    },
+    {
+      "path": "blacksilver/316_sprites.png",
+      "format": "PNG",
+      "size": 4325,
+      "sha256": "771dd7f1434f01358f82652c27f1eb389801ec79174dc92d33e05cecd68b0844",
+      "pixel_dimensions": [
+        192,
+        147
+      ],
+      "source_file": {
+        "game": "blacksilver",
+        "index": 128,
+        "file_id": "316",
+        "bank": 46,
+        "mapped_offset": "A8E8",
+        "source_offset": "0BA8E8",
+        "load_address": "7E00",
+        "size": 3488,
+        "sha256": "80dfb7046f8e24c0d907548818dfdc62ce4b2c4316e885e353036ee9f36d4275",
+        "extracted_file": "blacksilver/128_316_7E00.bin",
+        "classification": "unclassified",
+        "original_or_patch": "unreviewed"
+      }
+    },
+    {
+      "path": "blacksilver/318_sprites.png",
+      "format": "PNG",
+      "size": 3683,
+      "sha256": "dd2a2f13fdc1b1bd7c54c795bd79d69a7b8c91a5190e5dad3b56d6edb7ae5368",
+      "pixel_dimensions": [
+        192,
+        147
+      ],
+      "source_file": {
+        "game": "blacksilver",
+        "index": 130,
+        "file_id": "318",
+        "bank": 47,
+        "mapped_offset": "8002",
+        "source_offset": "0BC002",
+        "load_address": "7E00",
+        "size": 3488,
+        "sha256": "78ee842cd811cc78e988c9e84c9ec0e7c83eda218451cd8914b2f56ce51076c6",
+        "extracted_file": "blacksilver/130_318_7E00.bin",
+        "classification": "unclassified",
+        "original_or_patch": "unreviewed"
+      }
+    },
+    {
+      "path": "blacksilver/31A_sprites.png",
+      "format": "PNG",
+      "size": 3869,
+      "sha256": "509dc9dc6c6bd3851754b0f8525de8f2170a66f94ca8d0f83ee095db589208c9",
+      "pixel_dimensions": [
+        192,
+        147
+      ],
+      "source_file": {
+        "game": "blacksilver",
+        "index": 132,
+        "file_id": "31A",
+        "bank": 47,
+        "mapped_offset": "8DA4",
+        "source_offset": "0BCDA4",
+        "load_address": "7E00",
+        "size": 3488,
+        "sha256": "bc7dfa3d51e00d2d674fe5f4b792f718a269d2b5c3984f0129de0c6b96c136de",
+        "extracted_file": "blacksilver/132_31A_7E00.bin",
+        "classification": "unclassified",
+        "original_or_patch": "unreviewed"
+      }
+    },
+    {
+      "path": "blacksilver/31C_sprites.png",
+      "format": "PNG",
+      "size": 3951,
+      "sha256": "17d78bbf8cc4f0a0f0b445fbcd56e10d6392e01ab625af681d08cf3cc3f71bb4",
+      "pixel_dimensions": [
+        192,
+        147
+      ],
+      "source_file": {
+        "game": "blacksilver",
+        "index": 134,
+        "file_id": "31C",
+        "bank": 47,
+        "mapped_offset": "9B46",
+        "source_offset": "0BDB46",
+        "load_address": "7E00",
+        "size": 3488,
+        "sha256": "3eca002471f5f730fe1afd01713eb7598f9a3f3167c5f9042404aea2645891e1",
+        "extracted_file": "blacksilver/134_31C_7E00.bin",
+        "classification": "unclassified",
+        "original_or_patch": "unreviewed"
+      }
+    },
+    {
+      "path": "blacksilver/31E_sprites.png",
+      "format": "PNG",
+      "size": 3896,
+      "sha256": "aab455fcb737c1101883f584359ecfdb47a4d568dda7c191db2ba465695f38a8",
+      "pixel_dimensions": [
+        192,
+        147
+      ],
+      "source_file": {
+        "game": "blacksilver",
+        "index": 136,
+        "file_id": "31E",
+        "bank": 47,
+        "mapped_offset": "A8E8",
+        "source_offset": "0BE8E8",
+        "load_address": "7E00",
+        "size": 3488,
+        "sha256": "3360b8757f566f26535b5d324b664b85c88fb3ce9e517e7ce893cf7fe08f2533",
+        "extracted_file": "blacksilver/136_31E_7E00.bin",
+        "classification": "unclassified",
+        "original_or_patch": "unreviewed"
+      }
+    },
+    {
+      "path": "blacksilver/320_sprites.png",
+      "format": "PNG",
+      "size": 4037,
+      "sha256": "9bf7bb1ac31e8d4173dd1e726b55fe3266387c1d94cc0eae3b03897040a1aaec",
+      "pixel_dimensions": [
+        192,
+        147
+      ],
+      "source_file": {
+        "game": "blacksilver",
+        "index": 138,
+        "file_id": "320",
+        "bank": 48,
+        "mapped_offset": "8002",
+        "source_offset": "0C0002",
+        "load_address": "7E00",
+        "size": 3488,
+        "sha256": "ca85a72d853a15615546f07a8bc5d45653dff1f96b16c65037db530a435afd6d",
+        "extracted_file": "blacksilver/138_320_7E00.bin",
+        "classification": "unclassified",
+        "original_or_patch": "unreviewed"
+      }
+    },
+    {
+      "path": "blacksilver/322_sprites.png",
+      "format": "PNG",
+      "size": 3822,
+      "sha256": "8063699ea08700f706a2fdeac926ee25c2bc8984af5f6db94d3126a79f0bc0fc",
+      "pixel_dimensions": [
+        192,
+        147
+      ],
+      "source_file": {
+        "game": "blacksilver",
+        "index": 140,
+        "file_id": "322",
+        "bank": 48,
+        "mapped_offset": "8DA4",
+        "source_offset": "0C0DA4",
+        "load_address": "7E00",
+        "size": 3488,
+        "sha256": "8e8d4c23adc28c3aa095e09e17b14ecbd59328cc44bc95f2770abcf617d1c79d",
+        "extracted_file": "blacksilver/140_322_7E00.bin",
+        "classification": "unclassified",
+        "original_or_patch": "unreviewed"
+      }
+    },
+    {
+      "path": "blacksilver/324_sprites.png",
+      "format": "PNG",
+      "size": 3693,
+      "sha256": "515b94afb2af6032ebb0952d250fcfcb9f9550d297c9a89fec479042b297b6ef",
+      "pixel_dimensions": [
+        192,
+        147
+      ],
+      "source_file": {
+        "game": "blacksilver",
+        "index": 142,
+        "file_id": "324",
+        "bank": 46,
+        "mapped_offset": "8DA4",
+        "source_offset": "0B8DA4",
+        "load_address": "7E00",
+        "size": 3488,
+        "sha256": "2a745e650d0c40bc0b92f9b74f6b3d8c7375d99d29213a0ccb9ebf55b7791ce5",
+        "extracted_file": "blacksilver/142_324_7E00.bin",
+        "classification": "unclassified",
+        "original_or_patch": "unreviewed"
+      }
+    },
+    {
+      "path": "blacksilver/326_sprites.png",
+      "format": "PNG",
+      "size": 3764,
+      "sha256": "8b1c907dd3d566226e92a886939c37751c95ac8e169bfe31ef86dc899d38b45e",
+      "pixel_dimensions": [
+        192,
+        147
+      ],
+      "source_file": {
+        "game": "blacksilver",
+        "index": 144,
+        "file_id": "326",
+        "bank": 48,
+        "mapped_offset": "9B46",
+        "source_offset": "0C1B46",
+        "load_address": "7E00",
+        "size": 3488,
+        "sha256": "ff23ae94e5a67ffb0f7612aae7ae36ab45d3e89847465a4d6348d35e65930ac1",
+        "extracted_file": "blacksilver/144_326_7E00.bin",
+        "classification": "unclassified",
+        "original_or_patch": "unreviewed"
+      }
+    },
+    {
+      "path": "blacksilver/328_sprites.png",
+      "format": "PNG",
+      "size": 3856,
+      "sha256": "9c150b52046da22e26e52f8e07045f535cadba3650b2ae69ab2b1be575dddad9",
+      "pixel_dimensions": [
+        192,
+        147
+      ],
+      "source_file": {
+        "game": "blacksilver",
+        "index": 146,
+        "file_id": "328",
+        "bank": 48,
+        "mapped_offset": "A8E8",
+        "source_offset": "0C28E8",
+        "load_address": "7E00",
+        "size": 3488,
+        "sha256": "f2ee16740985042c580ee964942565b4503424446ef8a362505aa82f7fc85eb9",
+        "extracted_file": "blacksilver/146_328_7E00.bin",
+        "classification": "unclassified",
+        "original_or_patch": "unreviewed"
+      }
+    },
+    {
+      "path": "blacksilver/32A_sprites.png",
+      "format": "PNG",
+      "size": 3871,
+      "sha256": "d8264354ccba175ab15f32ddbbc4e9069b9278e9efa8238a33ddb05a9253056b",
+      "pixel_dimensions": [
+        192,
+        147
+      ],
+      "source_file": {
+        "game": "blacksilver",
+        "index": 148,
+        "file_id": "32A",
+        "bank": 46,
+        "mapped_offset": "9B46",
+        "source_offset": "0B9B46",
+        "load_address": "7E00",
+        "size": 3488,
+        "sha256": "11d6bed0155e1de10ad09a4cdcfe0616cdf82a8208c6ac1ad3cb8208b9ba83dd",
+        "extracted_file": "blacksilver/148_32A_7E00.bin",
+        "classification": "unclassified",
+        "original_or_patch": "unreviewed"
+      }
+    },
+    {
+      "path": "blacksilver/32C_sprites.png",
+      "format": "PNG",
+      "size": 4197,
+      "sha256": "b1cae5936df821480576f8ad4cc0bf505896075943c607da73847285c4358296",
+      "pixel_dimensions": [
+        192,
+        147
+      ],
+      "source_file": {
+        "game": "blacksilver",
+        "index": 150,
+        "file_id": "32C",
+        "bank": 49,
+        "mapped_offset": "8002",
+        "source_offset": "0C4002",
+        "load_address": "7E00",
+        "size": 3488,
+        "sha256": "8fd5f50bb69213fd368a321b68bad1e7eec89b4f2e26606a802c242747a68ab7",
+        "extracted_file": "blacksilver/150_32C_7E00.bin",
+        "classification": "unclassified",
+        "original_or_patch": "unreviewed"
+      }
+    },
+    {
+      "path": "blacksilver/32E_sprites.png",
+      "format": "PNG",
+      "size": 3663,
+      "sha256": "0d444ebe44cc17695c7e5cef1a262fd2ec1b63fbd90c02c1a3f9e4b10efa6466",
+      "pixel_dimensions": [
+        192,
+        147
+      ],
+      "source_file": {
+        "game": "blacksilver",
+        "index": 152,
+        "file_id": "32E",
+        "bank": 49,
+        "mapped_offset": "8DA4",
+        "source_offset": "0C4DA4",
+        "load_address": "7E00",
+        "size": 3488,
+        "sha256": "e6fa9eadd40579b683bb83d8eca8aee35a62c46ea7318206bee710af2abf4132",
+        "extracted_file": "blacksilver/152_32E_7E00.bin",
+        "classification": "unclassified",
+        "original_or_patch": "unreviewed"
+      }
+    },
+    {
+      "path": "blacksilver/330_sprites.png",
+      "format": "PNG",
+      "size": 4111,
+      "sha256": "8593ddefcd43458636e0524101fafe6e6865d1e1d4feddc015d82f7da803a516",
+      "pixel_dimensions": [
+        192,
+        147
+      ],
+      "source_file": {
+        "game": "blacksilver",
+        "index": 154,
+        "file_id": "330",
+        "bank": 49,
+        "mapped_offset": "9B46",
+        "source_offset": "0C5B46",
+        "load_address": "7E00",
+        "size": 3488,
+        "sha256": "d0d9ac612afbbdc7c1ac8a1656988deb2ceb4f64c41171a473aec07aadf91d67",
+        "extracted_file": "blacksilver/154_330_7E00.bin",
+        "classification": "unclassified",
+        "original_or_patch": "unreviewed"
+      }
+    },
+    {
+      "path": "blacksilver/332_sprites.png",
+      "format": "PNG",
+      "size": 3823,
+      "sha256": "87bf62240402aa5b32558f7bc38c6ae71630ccbdd6f51928bcf92a61c2507d78",
+      "pixel_dimensions": [
+        192,
+        147
+      ],
+      "source_file": {
+        "game": "blacksilver",
+        "index": 156,
+        "file_id": "332",
+        "bank": 49,
+        "mapped_offset": "A8E8",
+        "source_offset": "0C68E8",
+        "load_address": "7E00",
+        "size": 3488,
+        "sha256": "481485848881373b8e79eacd8c34781cc3ca8b919ef07b4f91b063eafdfeca50",
+        "extracted_file": "blacksilver/156_332_7E00.bin",
+        "classification": "unclassified",
+        "original_or_patch": "unreviewed"
+      }
+    },
+    {
+      "path": "blacksilver/334_sprites.png",
+      "format": "PNG",
+      "size": 4050,
+      "sha256": "09782416cc2a54aad4923f629bc5e805eb856eccaaf8058ed1f7b16ddb0106ff",
+      "pixel_dimensions": [
+        192,
+        147
+      ],
+      "source_file": {
+        "game": "blacksilver",
+        "index": 158,
+        "file_id": "334",
+        "bank": 50,
+        "mapped_offset": "8002",
+        "source_offset": "0C8002",
+        "load_address": "7E00",
+        "size": 3488,
+        "sha256": "777c993bb595675a2118446034ecda887c5ab1f6d660fef68eb619e4b65b9838",
+        "extracted_file": "blacksilver/158_334_7E00.bin",
+        "classification": "unclassified",
+        "original_or_patch": "unreviewed"
+      }
+    },
+    {
+      "path": "blacksilver/339_multicolor_charset.bin",
+      "format": "BIN",
+      "size": 1728,
+      "sha256": "eb167b49d31ba4399b31ff8b9d164349922b39c094b3224eaf4ef5628eda6bc4",
+      "pixel_dimensions": null,
+      "source_file": {
+        "game": "blacksilver",
+        "index": 163,
+        "file_id": "339",
+        "bank": 56,
+        "mapped_offset": "9B12",
+        "source_offset": "0E1B12",
+        "load_address": "0A00",
+        "size": 1730,
+        "sha256": "5f96ed220a5aa5e53dd45b328345d430db0e41bcfd6b32539da9e434c64a515b",
+        "extracted_file": "blacksilver/163_339_0A00.bin",
+        "classification": "unclassified",
+        "original_or_patch": "unreviewed"
+      }
+    },
+    {
+      "path": "blacksilver/339_multicolor_charset.png",
+      "format": "PNG",
+      "size": 2317,
+      "sha256": "712202ccb1683ded13a42771d913954c0502d7393bd50bc152f9a1efd1566eb5",
+      "pixel_dimensions": [
+        128,
+        112
+      ],
+      "source_file": {
+        "game": "blacksilver",
+        "index": 163,
+        "file_id": "339",
+        "bank": 56,
+        "mapped_offset": "9B12",
+        "source_offset": "0E1B12",
+        "load_address": "0A00",
+        "size": 1730,
+        "sha256": "5f96ed220a5aa5e53dd45b328345d430db0e41bcfd6b32539da9e434c64a515b",
+        "extracted_file": "blacksilver/163_339_0A00.bin",
+        "classification": "unclassified",
+        "original_or_patch": "unreviewed"
+      }
+    },
+    {
+      "path": "blacksilver/33A_multicolor_charset.bin",
+      "format": "BIN",
+      "size": 1728,
+      "sha256": "5a72249460a6559542784b42464d89f09f985672e7c52bdd0a1e8a272bb7eb79",
+      "pixel_dimensions": null,
+      "source_file": {
+        "game": "blacksilver",
+        "index": 164,
+        "file_id": "33A",
+        "bank": 58,
+        "mapped_offset": "86C6",
+        "source_offset": "0E86C6",
+        "load_address": "0A00",
+        "size": 1730,
+        "sha256": "75b29c3a6540614a5a98d2c98cba371ed49e44fc82167481f1f0b1bb9e6252f2",
+        "extracted_file": "blacksilver/164_33A_0A00.bin",
+        "classification": "unclassified",
+        "original_or_patch": "unreviewed"
+      }
+    },
+    {
+      "path": "blacksilver/33A_multicolor_charset.png",
+      "format": "PNG",
+      "size": 2483,
+      "sha256": "39737551ea4627d456fc2fbf5fd87f066650acf033816d32e6418e74fb00000d",
+      "pixel_dimensions": [
+        128,
+        112
+      ],
+      "source_file": {
+        "game": "blacksilver",
+        "index": 164,
+        "file_id": "33A",
+        "bank": 58,
+        "mapped_offset": "86C6",
+        "source_offset": "0E86C6",
+        "load_address": "0A00",
+        "size": 1730,
+        "sha256": "75b29c3a6540614a5a98d2c98cba371ed49e44fc82167481f1f0b1bb9e6252f2",
+        "extracted_file": "blacksilver/164_33A_0A00.bin",
+        "classification": "unclassified",
+        "original_or_patch": "unreviewed"
+      }
+    },
+    {
+      "path": "blacksilver/33B_multicolor_charset.bin",
+      "format": "BIN",
+      "size": 1728,
+      "sha256": "51f397353f68fa44f161ca2b4a146ed74a5d29e491ee39e47c8f18a7968e9355",
+      "pixel_dimensions": null,
+      "source_file": {
+        "game": "blacksilver",
+        "index": 165,
+        "file_id": "33B",
+        "bank": 58,
+        "mapped_offset": "8D8A",
+        "source_offset": "0E8D8A",
+        "load_address": "0A00",
+        "size": 1730,
+        "sha256": "af334f679597b6ac8c3e6fefd74f3189c54b0d53bfc21f7672586bb751833b61",
+        "extracted_file": "blacksilver/165_33B_0A00.bin",
+        "classification": "unclassified",
+        "original_or_patch": "unreviewed"
+      }
+    },
+    {
+      "path": "blacksilver/33B_multicolor_charset.png",
+      "format": "PNG",
+      "size": 2307,
+      "sha256": "ebf0896e41fe61b864498551a624b79c67d3aaca8a82a944b94fcc4283a27654",
+      "pixel_dimensions": [
+        128,
+        112
+      ],
+      "source_file": {
+        "game": "blacksilver",
+        "index": 165,
+        "file_id": "33B",
+        "bank": 58,
+        "mapped_offset": "8D8A",
+        "source_offset": "0E8D8A",
+        "load_address": "0A00",
+        "size": 1730,
+        "sha256": "af334f679597b6ac8c3e6fefd74f3189c54b0d53bfc21f7672586bb751833b61",
+        "extracted_file": "blacksilver/165_33B_0A00.bin",
+        "classification": "unclassified",
+        "original_or_patch": "unreviewed"
+      }
+    },
+    {
+      "path": "blacksilver/33C_multicolor_charset.bin",
+      "format": "BIN",
+      "size": 1728,
+      "sha256": "342b6399648904681ba1ac605369a7603c181854ba9e869057d5ab9ddef18054",
+      "pixel_dimensions": null,
+      "source_file": {
+        "game": "blacksilver",
+        "index": 166,
+        "file_id": "33C",
+        "bank": 56,
+        "mapped_offset": "A1D6",
+        "source_offset": "0E21D6",
+        "load_address": "0A00",
+        "size": 1730,
+        "sha256": "c24cb5c02250e2da570d8225d1f203a0273ae372da3c6dcdc293631f17097177",
+        "extracted_file": "blacksilver/166_33C_0A00.bin",
+        "classification": "unclassified",
+        "original_or_patch": "unreviewed"
+      }
+    },
+    {
+      "path": "blacksilver/33C_multicolor_charset.png",
+      "format": "PNG",
+      "size": 2405,
+      "sha256": "95dca9e2bd6212ac35064417b90287f825f089835ed74a1d11488e228f5a7300",
+      "pixel_dimensions": [
+        128,
+        112
+      ],
+      "source_file": {
+        "game": "blacksilver",
+        "index": 166,
+        "file_id": "33C",
+        "bank": 56,
+        "mapped_offset": "A1D6",
+        "source_offset": "0E21D6",
+        "load_address": "0A00",
+        "size": 1730,
+        "sha256": "c24cb5c02250e2da570d8225d1f203a0273ae372da3c6dcdc293631f17097177",
+        "extracted_file": "blacksilver/166_33C_0A00.bin",
+        "classification": "unclassified",
+        "original_or_patch": "unreviewed"
+      }
+    },
+    {
+      "path": "blacksilver/340_embedded_sprites.png",
+      "format": "PNG",
+      "size": 143,
+      "sha256": "40e6bf2639faadc4903030cc661069557081745e4762343a43449bca17e88c02",
+      "pixel_dimensions": [
+        192,
+        21
+      ],
+      "source_file": {
+        "game": "blacksilver",
+        "index": 170,
+        "file_id": "340",
+        "bank": 10,
+        "mapped_offset": "BB16",
+        "source_offset": "02BB16",
+        "load_address": "6000",
+        "size": 1238,
+        "sha256": "3be9ad4014d360de8da5c2a2acbc9a6b390431680d19081c69be5bd5fea40422",
+        "extracted_file": "blacksilver/170_340_6000.bin",
+        "classification": "unclassified",
+        "original_or_patch": "unreviewed"
+      }
+    },
+    {
+      "path": "blacksilver/341_multicolor_charset.bin",
+      "format": "BIN",
+      "size": 1728,
+      "sha256": "ece45b2e2784fc300ca077fcd4fd5933bb8939c43a6c9f8e7119e4687a4e9ba0",
+      "pixel_dimensions": null,
+      "source_file": {
+        "game": "blacksilver",
+        "index": 171,
+        "file_id": "341",
+        "bank": 58,
+        "mapped_offset": "944E",
+        "source_offset": "0E944E",
+        "load_address": "0A00",
+        "size": 1730,
+        "sha256": "b8e28b1ec606b0066c05905b69e20c1ac439d334fdebb22f05ff0b4ddca41a7d",
+        "extracted_file": "blacksilver/171_341_0A00.bin",
+        "classification": "unclassified",
+        "original_or_patch": "unreviewed"
+      }
+    },
+    {
+      "path": "blacksilver/341_multicolor_charset.png",
+      "format": "PNG",
+      "size": 1480,
+      "sha256": "b68e2c79750558442d7e92e534f20b3523ce49df42f9873f5a70501ff523bb3f",
+      "pixel_dimensions": [
+        128,
+        112
+      ],
+      "source_file": {
+        "game": "blacksilver",
+        "index": 171,
+        "file_id": "341",
+        "bank": 58,
+        "mapped_offset": "944E",
+        "source_offset": "0E944E",
+        "load_address": "0A00",
+        "size": 1730,
+        "sha256": "b8e28b1ec606b0066c05905b69e20c1ac439d334fdebb22f05ff0b4ddca41a7d",
+        "extracted_file": "blacksilver/171_341_0A00.bin",
+        "classification": "unclassified",
+        "original_or_patch": "unreviewed"
+      }
+    },
+    {
+      "path": "blacksilver/343_multicolor_charset.bin",
+      "format": "BIN",
+      "size": 1728,
+      "sha256": "a9cbcbc37e2a3964350fa119296f24e222e110871e9e155b4f189fa08b1aa9db",
+      "pixel_dimensions": null,
+      "source_file": {
+        "game": "blacksilver",
+        "index": 173,
+        "file_id": "343",
+        "bank": 58,
+        "mapped_offset": "9B12",
+        "source_offset": "0E9B12",
+        "load_address": "0A00",
+        "size": 1730,
+        "sha256": "7e6c6347604f64acb4eab3814442e1593f8f7e99d5b45efe3d9091f01dff6b4f",
+        "extracted_file": "blacksilver/173_343_0A00.bin",
+        "classification": "unclassified",
+        "original_or_patch": "unreviewed"
+      }
+    },
+    {
+      "path": "blacksilver/343_multicolor_charset.png",
+      "format": "PNG",
+      "size": 1851,
+      "sha256": "233f2a88f7f29bc87c6f11ccad0e80fc687a0770d81d55783f600384dcdcf6ed",
+      "pixel_dimensions": [
+        128,
+        112
+      ],
+      "source_file": {
+        "game": "blacksilver",
+        "index": 173,
+        "file_id": "343",
+        "bank": 58,
+        "mapped_offset": "9B12",
+        "source_offset": "0E9B12",
+        "load_address": "0A00",
+        "size": 1730,
+        "sha256": "7e6c6347604f64acb4eab3814442e1593f8f7e99d5b45efe3d9091f01dff6b4f",
+        "extracted_file": "blacksilver/173_343_0A00.bin",
+        "classification": "unclassified",
+        "original_or_patch": "unreviewed"
+      }
+    },
+    {
+      "path": "blacksilver/345_embedded_sprites.png",
+      "format": "PNG",
+      "size": 65,
+      "sha256": "545ed9e0615d836e11ba3a1600ccb602c85f8bd94039c46a565210c2b6c0dbba",
+      "pixel_dimensions": [
+        192,
+        0
+      ],
+      "source_file": {
+        "game": "blacksilver",
+        "index": 175,
+        "file_id": "345",
+        "bank": 12,
+        "mapped_offset": "BB16",
+        "source_offset": "033B16",
+        "load_address": "6000",
+        "size": 1179,
+        "sha256": "b59ca9c9c2842a81aa6d41abd694e5b56680579a3ba91b9050363b27ee0a89f1",
+        "extracted_file": "blacksilver/175_345_6000.bin",
+        "classification": "unclassified",
+        "original_or_patch": "unreviewed"
+      }
+    },
+    {
+      "path": "blacksilver/404_multicolor_charset.bin",
+      "format": "BIN",
+      "size": 1728,
+      "sha256": "aae042cb51342b3c86e2e1310a5706f545d3af09eed4f9a7b8d157acbbd9d8f0",
+      "pixel_dimensions": null,
+      "source_file": {
+        "game": "blacksilver",
+        "index": 182,
+        "file_id": "404",
+        "bank": 57,
+        "mapped_offset": "8002",
+        "source_offset": "0E4002",
+        "load_address": "0A00",
+        "size": 1730,
+        "sha256": "f9bed4f0b4746a96ff1af2003a6f7790d33fda90b1210f763545f33bf59a03ff",
+        "extracted_file": "blacksilver/182_404_0A00.bin",
+        "classification": "unclassified",
+        "original_or_patch": "unreviewed"
+      }
+    },
+    {
+      "path": "blacksilver/404_multicolor_charset.png",
+      "format": "PNG",
+      "size": 2305,
+      "sha256": "9b498a8226833b0261ff6dd7d3e77b6f7f56758d541f9cae84f60151a8c51419",
+      "pixel_dimensions": [
+        128,
+        112
+      ],
+      "source_file": {
+        "game": "blacksilver",
+        "index": 182,
+        "file_id": "404",
+        "bank": 57,
+        "mapped_offset": "8002",
+        "source_offset": "0E4002",
+        "load_address": "0A00",
+        "size": 1730,
+        "sha256": "f9bed4f0b4746a96ff1af2003a6f7790d33fda90b1210f763545f33bf59a03ff",
+        "extracted_file": "blacksilver/182_404_0A00.bin",
+        "classification": "unclassified",
+        "original_or_patch": "unreviewed"
+      }
+    },
+    {
+      "path": "blacksilver/405_sprites.png",
+      "format": "PNG",
+      "size": 3477,
+      "sha256": "9af6fbb9e3e218bd8684b7c91d362aca198df6c6a35274cec6552ab246a30835",
+      "pixel_dimensions": [
+        192,
+        147
+      ],
+      "source_file": {
+        "game": "blacksilver",
+        "index": 183,
+        "file_id": "405",
+        "bank": 52,
+        "mapped_offset": "8CFB",
+        "source_offset": "0D0CFB",
+        "load_address": "7E00",
+        "size": 3200,
+        "sha256": "13489e1dfedf5bd5f905ee054ef4c296d0235a900cb61f459d5cbc16d393a566",
+        "extracted_file": "blacksilver/183_405_7E00.bin",
+        "classification": "unclassified",
+        "original_or_patch": "unreviewed"
+      }
+    },
+    {
+      "path": "blacksilver/406_sprites.png",
+      "format": "PNG",
+      "size": 3406,
+      "sha256": "9596f76a66e3c90e592bfa11644468a590906263e29c828d8871991d6e521e5e",
+      "pixel_dimensions": [
+        192,
+        147
+      ],
+      "source_file": {
+        "game": "blacksilver",
+        "index": 184,
+        "file_id": "406",
+        "bank": 37,
+        "mapped_offset": "B37B",
+        "source_offset": "09737B",
+        "load_address": "7E00",
+        "size": 3200,
+        "sha256": "e2adad15c4e8cbc6d97227d0775ff8a37cefd4b16a35f428834340a2d9f9404b",
+        "extracted_file": "blacksilver/184_406_7E00.bin",
+        "classification": "unclassified",
+        "original_or_patch": "unreviewed"
+      }
+    },
+    {
+      "path": "blacksilver/407_sprites.png",
+      "format": "PNG",
+      "size": 3272,
+      "sha256": "603cda86d622f3543c888811c271bf3472e76887604253dbb125f5fb9b3e39f7",
+      "pixel_dimensions": [
+        192,
+        147
+      ],
+      "source_file": {
+        "game": "blacksilver",
+        "index": 185,
+        "file_id": "407",
+        "bank": 52,
+        "mapped_offset": "997D",
+        "source_offset": "0D197D",
+        "load_address": "7E00",
+        "size": 3200,
+        "sha256": "dfc904e3c56eeb1ae943ee563dd2cb7663829405f8e72802431a146e68eb8abc",
+        "extracted_file": "blacksilver/185_407_7E00.bin",
+        "classification": "unclassified",
+        "original_or_patch": "unreviewed"
+      }
+    },
+    {
+      "path": "blacksilver/40A_embedded_sprites.png",
+      "format": "PNG",
+      "size": 221,
+      "sha256": "93a9fa04ba105f542c93b2cdc68813dfde7ceb4d62a36a1ae12a104818278a4e",
+      "pixel_dimensions": [
+        192,
+        21
+      ],
+      "source_file": {
+        "game": "blacksilver",
+        "index": 188,
+        "file_id": "40A",
+        "bank": 17,
+        "mapped_offset": "B8A2",
+        "source_offset": "0478A2",
+        "load_address": "6000",
+        "size": 1877,
+        "sha256": "3e4a5a7bb452d42a1dbd39bf2d493c308d15074638ff1a991dd18767df6698f8",
+        "extracted_file": "blacksilver/188_40A_6000.bin",
+        "classification": "unclassified",
+        "original_or_patch": "unreviewed"
+      }
+    },
+    {
+      "path": "blacksilver/40B_multicolor_charset.bin",
+      "format": "BIN",
+      "size": 1728,
+      "sha256": "fa1672c3e3ad43aa46efd5660d9a5283b64bfd8b6bc46ee69eb33aeac667209f",
+      "pixel_dimensions": null,
+      "source_file": {
+        "game": "blacksilver",
+        "index": 189,
+        "file_id": "40B",
+        "bank": 58,
+        "mapped_offset": "A1D6",
+        "source_offset": "0EA1D6",
+        "load_address": "0A00",
+        "size": 1730,
+        "sha256": "cf8b0e97cc02e89ce31735a06deb7e99eae08b1a02c792b2f938d2906fc0f062",
+        "extracted_file": "blacksilver/189_40B_0A00.bin",
+        "classification": "unclassified",
+        "original_or_patch": "unreviewed"
+      }
+    },
+    {
+      "path": "blacksilver/40B_multicolor_charset.png",
+      "format": "PNG",
+      "size": 1824,
+      "sha256": "655000dac637d05b68ef0c9319a1daee77679d28b98d67c66665c3be39c7257c",
+      "pixel_dimensions": [
+        128,
+        112
+      ],
+      "source_file": {
+        "game": "blacksilver",
+        "index": 189,
+        "file_id": "40B",
+        "bank": 58,
+        "mapped_offset": "A1D6",
+        "source_offset": "0EA1D6",
+        "load_address": "0A00",
+        "size": 1730,
+        "sha256": "cf8b0e97cc02e89ce31735a06deb7e99eae08b1a02c792b2f938d2906fc0f062",
+        "extracted_file": "blacksilver/189_40B_0A00.bin",
+        "classification": "unclassified",
+        "original_or_patch": "unreviewed"
+      }
+    },
+    {
+      "path": "blacksilver/40F_embedded_sprites.png",
+      "format": "PNG",
+      "size": 701,
+      "sha256": "9e219e768da9703f8546d83bbddd0d7a1377bafd9bb71d70114e0c1bdc394dd8",
+      "pixel_dimensions": [
+        192,
+        21
+      ],
+      "source_file": {
+        "game": "blacksilver",
+        "index": 193,
+        "file_id": "40F",
+        "bank": 19,
+        "mapped_offset": "B3F0",
+        "source_offset": "04F3F0",
+        "load_address": "6000",
+        "size": 2931,
+        "sha256": "6bfa9f7cb8bfda36bfb0e6d502840ca5120a4e37c1a41b9ba74a040f9c2fa939",
+        "extracted_file": "blacksilver/193_40F_6000.bin",
+        "classification": "unclassified",
+        "original_or_patch": "unreviewed"
+      }
+    },
+    {
+      "path": "blacksilver/410_multicolor_charset.bin",
+      "format": "BIN",
+      "size": 1728,
+      "sha256": "7d11746f62afc1f21b66dcbed530487a3890ae87f8a0a6d3da24f42f7670f636",
+      "pixel_dimensions": null,
+      "source_file": {
+        "game": "blacksilver",
+        "index": 194,
+        "file_id": "410",
+        "bank": 58,
+        "mapped_offset": "A89A",
+        "source_offset": "0EA89A",
+        "load_address": "0A00",
+        "size": 1730,
+        "sha256": "91c99a788dc0df9f98d954b2ffa59de4dd20b8e624b6867e2babd57261bf4cbf",
+        "extracted_file": "blacksilver/194_410_0A00.bin",
+        "classification": "unclassified",
+        "original_or_patch": "unreviewed"
+      }
+    },
+    {
+      "path": "blacksilver/410_multicolor_charset.png",
+      "format": "PNG",
+      "size": 1993,
+      "sha256": "e968ddc52274cc0c373ceaeb6fb3c06cb25ab6a8c8bcea6fbaa8cd7c20499ca5",
+      "pixel_dimensions": [
+        128,
+        112
+      ],
+      "source_file": {
+        "game": "blacksilver",
+        "index": 194,
+        "file_id": "410",
+        "bank": 58,
+        "mapped_offset": "A89A",
+        "source_offset": "0EA89A",
+        "load_address": "0A00",
+        "size": 1730,
+        "sha256": "91c99a788dc0df9f98d954b2ffa59de4dd20b8e624b6867e2babd57261bf4cbf",
+        "extracted_file": "blacksilver/194_410_0A00.bin",
+        "classification": "unclassified",
+        "original_or_patch": "unreviewed"
+      }
+    },
+    {
+      "path": "blacksilver/413_embedded_sprites.png",
+      "format": "PNG",
+      "size": 304,
+      "sha256": "96ef86a501a9d5fe81b58af08760219b66d71d66086b086b7093ce2f379b7e0a",
+      "pixel_dimensions": [
+        192,
+        21
+      ],
+      "source_file": {
+        "game": "blacksilver",
+        "index": 197,
+        "file_id": "413",
+        "bank": 6,
+        "mapped_offset": "A23C",
+        "source_offset": "01A23C",
+        "load_address": "5800",
+        "size": 7349,
+        "sha256": "5d492493984b45b5c4184d8dfe780f4dbae6465a7b2e33e16724bda962a5dc52",
+        "extracted_file": "blacksilver/197_413_5800.bin",
+        "classification": "unclassified",
+        "original_or_patch": "unreviewed"
+      }
+    },
+    {
+      "path": "blacksilver/414_multicolor_charset.bin",
+      "format": "BIN",
+      "size": 1728,
+      "sha256": "7f94666fe7b16301c4d5ea8e14a369a339c6116d0a6039f59a0e8d8554cd6b29",
+      "pixel_dimensions": null,
+      "source_file": {
+        "game": "blacksilver",
+        "index": 198,
+        "file_id": "414",
+        "bank": 58,
+        "mapped_offset": "AF5E",
+        "source_offset": "0EAF5E",
+        "load_address": "0A00",
+        "size": 1730,
+        "sha256": "0c9c4b08733a081b4cb03d47626045fa75e22848e218539a08ae05250a1a5b18",
+        "extracted_file": "blacksilver/198_414_0A00.bin",
+        "classification": "unclassified",
+        "original_or_patch": "unreviewed"
+      }
+    },
+    {
+      "path": "blacksilver/414_multicolor_charset.png",
+      "format": "PNG",
+      "size": 1681,
+      "sha256": "9f5c42c05848194edb4504564925f5b089db08a9b32d39f6f0c9009eeb4c7ac7",
+      "pixel_dimensions": [
+        128,
+        112
+      ],
+      "source_file": {
+        "game": "blacksilver",
+        "index": 198,
+        "file_id": "414",
+        "bank": 58,
+        "mapped_offset": "AF5E",
+        "source_offset": "0EAF5E",
+        "load_address": "0A00",
+        "size": 1730,
+        "sha256": "0c9c4b08733a081b4cb03d47626045fa75e22848e218539a08ae05250a1a5b18",
+        "extracted_file": "blacksilver/198_414_0A00.bin",
+        "classification": "unclassified",
+        "original_or_patch": "unreviewed"
+      }
+    },
+    {
+      "path": "blacksilver/417_hires_font_5pages.png",
+      "format": "PNG",
+      "size": 11502,
+      "sha256": "5f818a6a7a7038fe4decfa94781ce308e831cad12d2db73db2971e5c8d031114",
+      "pixel_dimensions": [
+        128,
+        640
+      ],
+      "source_file": {
+        "game": "blacksilver",
+        "index": 201,
+        "file_id": "417",
+        "bank": 25,
+        "mapped_offset": "8002",
+        "source_offset": "064002",
+        "load_address": "6800",
+        "size": 10240,
+        "sha256": "938dbfbeba12bd6403e1308baec1cd38b9e621193eaee19ebd15d969fb63794d",
+        "extracted_file": "blacksilver/201_417_6800.bin",
+        "classification": "unclassified",
+        "original_or_patch": "unreviewed"
+      }
+    },
+    {
+      "path": "blacksilver/431_hires_data_sheet.png",
+      "format": "PNG",
+      "size": 5360,
+      "sha256": "59bee091dacca13f73f9367b26c72348f64a465c6624869ebd2e5531852ca552",
+      "pixel_dimensions": [
+        128,
+        336
+      ],
+      "source_file": {
+        "game": "blacksilver",
+        "index": 227,
+        "file_id": "431",
+        "bank": 28,
+        "mapped_offset": "A7C4",
+        "source_offset": "0727C4",
+        "load_address": "4800",
+        "size": 5340,
+        "sha256": "07247ad46de84e60a7db6277577cea88f56c5b0b84beb179b52987065d1596fe",
+        "extracted_file": "blacksilver/227_431_4800.bin",
+        "classification": "unclassified",
+        "original_or_patch": "unreviewed"
+      }
+    },
+    {
+      "path": "blacksilver/431_multicolor_data_sheet.png",
+      "format": "PNG",
+      "size": 5571,
+      "sha256": "0ba0a320cd3c412925209a59602d00b02e8c323068f9c89b6c36ef3cd2ef5746",
+      "pixel_dimensions": [
+        128,
+        336
+      ],
+      "source_file": {
+        "game": "blacksilver",
+        "index": 227,
+        "file_id": "431",
+        "bank": 28,
+        "mapped_offset": "A7C4",
+        "source_offset": "0727C4",
+        "load_address": "4800",
+        "size": 5340,
+        "sha256": "07247ad46de84e60a7db6277577cea88f56c5b0b84beb179b52987065d1596fe",
+        "extracted_file": "blacksilver/227_431_4800.bin",
+        "classification": "unclassified",
+        "original_or_patch": "unreviewed"
+      }
+    },
+    {
+      "path": "blacksilver/432_multicolor_charset.bin",
+      "format": "BIN",
+      "size": 1728,
+      "sha256": "7a38cdc6c11d81690090eeffa593d9e340d46c598c3de4eec43fe678f69c5eb7",
+      "pixel_dimensions": null,
+      "source_file": {
+        "game": "blacksilver",
+        "index": 228,
+        "file_id": "432",
+        "bank": 58,
+        "mapped_offset": "B622",
+        "source_offset": "0EB622",
+        "load_address": "0A00",
+        "size": 1730,
+        "sha256": "d9e1d64dc637ae3677cb61da58e10a714ff044fb16a0b51afbc42d8d3d05507a",
+        "extracted_file": "blacksilver/228_432_0A00.bin",
+        "classification": "unclassified",
+        "original_or_patch": "unreviewed"
+      }
+    },
+    {
+      "path": "blacksilver/432_multicolor_charset.png",
+      "format": "PNG",
+      "size": 1885,
+      "sha256": "6b16bae36b1183e2a7d974832b4b7c86950ec0de16c6c0fc74e3d12ce005572b",
+      "pixel_dimensions": [
+        128,
+        112
+      ],
+      "source_file": {
+        "game": "blacksilver",
+        "index": 228,
+        "file_id": "432",
+        "bank": 58,
+        "mapped_offset": "B622",
+        "source_offset": "0EB622",
+        "load_address": "0A00",
+        "size": 1730,
+        "sha256": "d9e1d64dc637ae3677cb61da58e10a714ff044fb16a0b51afbc42d8d3d05507a",
+        "extracted_file": "blacksilver/228_432_0A00.bin",
+        "classification": "unclassified",
+        "original_or_patch": "unreviewed"
+      }
+    },
+    {
+      "path": "blacksilver_100_analysis.asm.txt",
+      "format": "TXT",
+      "size": 2351,
+      "sha256": "41de4042d785cacf56c88b1c2e6950291e9277639586d9b1b0ef50a65fc6ffa4",
+      "pixel_dimensions": null,
+      "source_file": {
+        "game": "blacksilver",
+        "index": 1,
+        "file_id": "100",
+        "bank": 23,
+        "mapped_offset": "BF1A",
+        "source_offset": "05FF1A",
+        "load_address": "5000",
+        "size": 224,
+        "sha256": "027a30ba9920a383742485e2ae6e9f970f47e5193ede95cb5bbc101f7b5d09be",
+        "extracted_file": "blacksilver/001_100_5000.bin",
+        "classification": "unclassified",
+        "original_or_patch": "unreviewed"
+      }
+    },
+    {
+      "path": "blacksilver_101_analysis.asm.txt",
+      "format": "TXT",
+      "size": 61593,
+      "sha256": "1208082a484a4add05c453c284013a8f1efc79b0643aa27b78ad77b4bcb1ee32",
+      "pixel_dimensions": null,
+      "source_file": {
+        "game": "blacksilver",
+        "index": 2,
+        "file_id": "101",
+        "bank": 24,
+        "mapped_offset": "A804",
+        "source_offset": "062804",
+        "load_address": "A900",
+        "size": 6014,
+        "sha256": "ce2ee47831d34ecd140969c4a8a941620a6f31b53e862d3128f7e0a74c2aaab4",
+        "extracted_file": "blacksilver/002_101_A900.bin",
+        "classification": "unclassified",
+        "original_or_patch": "unreviewed"
+      }
+    },
+    {
+      "path": "blacksilver_102_analysis.asm.txt",
+      "format": "TXT",
+      "size": 19914,
+      "sha256": "08ce1efd71ef41a3dd38e1ebed5e9065dfa60d7e4c1e1071545d811e9d042af6",
+      "pixel_dimensions": null,
+      "source_file": {
+        "game": "blacksilver",
+        "index": 3,
+        "file_id": "102",
+        "bank": 55,
+        "mapped_offset": "87C6",
+        "source_offset": "0DC7C6",
+        "load_address": "C000",
+        "size": 1918,
+        "sha256": "fde8ddbeb32b96ee7b3bb0de6c08ae58c70b3ed72e6054ef2f4f7ea825e6f80e",
+        "extracted_file": "blacksilver/003_102_C000.bin",
+        "classification": "unclassified",
+        "original_or_patch": "unreviewed"
+      }
+    },
+    {
+      "path": "blacksilver_105_analysis.asm.txt",
+      "format": "TXT",
+      "size": 20308,
+      "sha256": "be4f6c7342054af8f11d216833edad7db51e47e58be7451ca410465e096b2c1e",
+      "pixel_dimensions": null,
+      "source_file": {
+        "game": "blacksilver",
+        "index": 6,
+        "file_id": "105",
+        "bank": 55,
+        "mapped_offset": "A4CA",
+        "source_offset": "0DE4CA",
+        "load_address": "C700",
+        "size": 1777,
+        "sha256": "38112f6383d9244d1f8a36be7a850012adc2adf545142ea7735f8cfde2e6c168",
+        "extracted_file": "blacksilver/006_105_C700.bin",
+        "classification": "unclassified",
+        "original_or_patch": "unreviewed"
+      }
+    },
+    {
+      "path": "blacksilver_10A_analysis.asm.txt",
+      "format": "TXT",
+      "size": 13176,
+      "sha256": "b71a9eab3126e3569cd9b704db603789f766d1e351e922b50ca1d6e24d914f65",
+      "pixel_dimensions": null,
+      "source_file": {
+        "game": "blacksilver",
+        "index": 11,
+        "file_id": "10A",
+        "bank": 0,
+        "mapped_offset": "BB1A",
+        "source_offset": "003B1A",
+        "load_address": "FC00",
+        "size": 1024,
+        "sha256": "241ba410b24c50e3086648bfdcb5efcffcbb9af9f519ec1e5f7d7b98e4a0ee63",
+        "extracted_file": "blacksilver/011_10A_FC00.bin",
+        "classification": "unclassified",
+        "original_or_patch": "unreviewed"
+      }
+    },
+    {
+      "path": "blacksilver_10F_analysis.asm.txt",
+      "format": "TXT",
+      "size": 1951,
+      "sha256": "57c1e35bb3e9f542a50142de9151c3576b5ee3bad039e2cbe924096aacfd77b0",
+      "pixel_dimensions": null,
+      "source_file": {
+        "game": "blacksilver",
+        "index": 16,
+        "file_id": "10F",
+        "bank": 15,
+        "mapped_offset": "BF72",
+        "source_offset": "03FF72",
+        "load_address": "9F10",
+        "size": 135,
+        "sha256": "93bc449d45e9d9e70c50d70443435a8bb32512188db24c5053586d3e51a65be6",
+        "extracted_file": "blacksilver/016_10F_9F10.bin",
+        "classification": "unclassified",
+        "original_or_patch": "unreviewed"
+      }
+    },
+    {
+      "path": "blacksilver_111_analysis.asm.txt",
+      "format": "TXT",
+      "size": 51678,
+      "sha256": "c89dd57c5c80b24a0fc0013c0b3ec15b076b485a3ad1496450407229bd74540b",
+      "pixel_dimensions": null,
+      "source_file": {
+        "game": "blacksilver",
+        "index": 18,
+        "file_id": "111",
+        "bank": 40,
+        "mapped_offset": "A004",
+        "source_offset": "0A2004",
+        "load_address": "6000",
+        "size": 4416,
+        "sha256": "b49b451e27688b3fe0e554d86437a16083eab20d51f5d298b1fd6c913f6fef9c",
+        "extracted_file": "blacksilver/018_111_6000.bin",
+        "classification": "unclassified",
+        "original_or_patch": "unreviewed"
+      }
+    },
+    {
+      "path": "blacksilver_113_analysis.asm.txt",
+      "format": "TXT",
+      "size": 7044,
+      "sha256": "732dc4622e57c8abc402cc738aed4195f8672dc110082ae721f4143170e34d82",
+      "pixel_dimensions": null,
+      "source_file": {
+        "game": "blacksilver",
+        "index": 20,
+        "file_id": "113",
+        "bank": 62,
+        "mapped_offset": "A35D",
+        "source_offset": "0FA35D",
+        "load_address": "8000",
+        "size": 635,
+        "sha256": "18dabd0202e3a6b1de74b8640b631ece451a917bd1d4861c18fd06ce198da736",
+        "extracted_file": "blacksilver/020_113_8000.bin",
+        "classification": "unclassified",
+        "original_or_patch": "unreviewed"
+      }
+    },
+    {
+      "path": "blacksilver_116_analysis.asm.txt",
+      "format": "TXT",
+      "size": 51244,
+      "sha256": "0328d01d39b44579a3ab6dda2aa84f721ed7541001b4f698fbd516652684fed4",
+      "pixel_dimensions": null,
+      "source_file": {
+        "game": "blacksilver",
+        "index": 23,
+        "file_id": "116",
+        "bank": 36,
+        "mapped_offset": "A270",
+        "source_offset": "092270",
+        "load_address": "E000",
+        "size": 4773,
+        "sha256": "57697302e8e90d7212f497e520d8c71ce505ea7a1969c25ba3cac06400dd151a",
+        "extracted_file": "blacksilver/023_116_E000.bin",
+        "classification": "unclassified",
+        "original_or_patch": "unreviewed"
+      }
+    },
+    {
+      "path": "blacksilver_118_analysis.asm.txt",
+      "format": "TXT",
+      "size": 137237,
+      "sha256": "a32d9acbd9ebcb64ab940a10763bb066d0db70463375d5dfc96d5473c656bb50",
+      "pixel_dimensions": null,
+      "source_file": {
+        "game": "blacksilver",
+        "index": 25,
+        "file_id": "118",
+        "bank": 31,
+        "mapped_offset": "8002",
+        "source_offset": "07C002",
+        "load_address": "6000",
+        "size": 10016,
+        "sha256": "4393efe9dbfd8ee7ddd3c44a14397f4c43b6a87abf1c9d0d7450d6cc397b63ad",
+        "extracted_file": "blacksilver/025_118_6000.bin",
+        "classification": "unclassified",
+        "original_or_patch": "unreviewed"
+      }
+    },
+    {
+      "path": "blacksilver_119_analysis.asm.txt",
+      "format": "TXT",
+      "size": 20952,
+      "sha256": "dae01c2b04f19cacbe3e52460774a114e439e943ed0a19d5283dc6376a17924a",
+      "pixel_dimensions": null,
+      "source_file": {
+        "game": "blacksilver",
+        "index": 26,
+        "file_id": "119",
+        "bank": 54,
+        "mapped_offset": "B7BE",
+        "source_offset": "0DB7BE",
+        "load_address": "A000",
+        "size": 2000,
+        "sha256": "a24e1e265ffa0b6516eb5ad982d66a6ea669c7047133cc300edc6496e4eff4f4",
+        "extracted_file": "blacksilver/026_119_A000.bin",
+        "classification": "unclassified",
+        "original_or_patch": "unreviewed"
+      }
+    },
+    {
+      "path": "blacksilver_11B_analysis.asm.txt",
+      "format": "TXT",
+      "size": 87910,
+      "sha256": "06fc900eeb3792da19bcc4d68bd8861b4272287b1a383330e8deddd201aee00c",
+      "pixel_dimensions": null,
+      "source_file": {
+        "game": "blacksilver",
+        "index": 27,
+        "file_id": "11B",
+        "bank": 9,
+        "mapped_offset": "A002",
+        "source_offset": "026002",
+        "load_address": "3401",
+        "size": 7254,
+        "sha256": "1af13beebf3e9a1765d8466c7ced6dc9005e72d6b3d3a525111cf6ef93647417",
+        "extracted_file": "blacksilver/027_11B_3401.bin",
+        "classification": "unclassified",
+        "original_or_patch": "unreviewed"
+      }
+    },
+    {
+      "path": "blacksilver_11C_analysis.asm.txt",
+      "format": "TXT",
+      "size": 59973,
+      "sha256": "cb6e9c507f3b9a8152c420067fe5df2a14e0afb0a383a9ee7a12ea37370a9693",
+      "pixel_dimensions": null,
+      "source_file": {
+        "game": "blacksilver",
+        "index": 28,
+        "file_id": "11C",
+        "bank": 26,
+        "mapped_offset": "A7C4",
+        "source_offset": "06A7C4",
+        "load_address": "1300",
+        "size": 5378,
+        "sha256": "22358a8cd842e44d3e0ba3a5de191251a117221d460b6c07c69d1017321d949e",
+        "extracted_file": "blacksilver/028_11C_1300.bin",
+        "classification": "unclassified",
+        "original_or_patch": "unreviewed"
+      }
+    },
+    {
+      "path": "blacksilver_133_analysis.asm.txt",
+      "format": "TXT",
+      "size": 104016,
+      "sha256": "394ecfa28619ac4ddf96bcc233e78f240a372d36c921065995bf164c9c227aae",
+      "pixel_dimensions": null,
+      "source_file": {
+        "game": "blacksilver",
+        "index": 51,
+        "file_id": "133",
+        "bank": 39,
+        "mapped_offset": "8002",
+        "source_offset": "09C002",
+        "load_address": "6000",
+        "size": 8192,
+        "sha256": "9925dbcba6374cf09946b0fb6d335eaa10eba140b61bbb11d529a1d7a52fe4e3",
+        "extracted_file": "blacksilver/051_133_6000.bin",
+        "classification": "unclassified",
+        "original_or_patch": "unreviewed"
+      }
+    },
+    {
+      "path": "blacksilver_340_analysis.asm.txt",
+      "format": "TXT",
+      "size": 13441,
+      "sha256": "cf8e8daed2fb4582d95e8971522b24b3f5343c7e5c87333ce3741d254357b732",
+      "pixel_dimensions": null,
+      "source_file": {
+        "game": "blacksilver",
+        "index": 170,
+        "file_id": "340",
+        "bank": 10,
+        "mapped_offset": "BB16",
+        "source_offset": "02BB16",
+        "load_address": "6000",
+        "size": 1238,
+        "sha256": "3be9ad4014d360de8da5c2a2acbc9a6b390431680d19081c69be5bd5fea40422",
+        "extracted_file": "blacksilver/170_340_6000.bin",
+        "classification": "unclassified",
+        "original_or_patch": "unreviewed"
+      }
+    },
+    {
+      "path": "blacksilver_344_analysis.asm.txt",
+      "format": "TXT",
+      "size": 16542,
+      "sha256": "ff81503a084731be522c6b7125731889fd1b1227b238336c798b6219344a75f1",
+      "pixel_dimensions": null,
+      "source_file": {
+        "game": "blacksilver",
+        "index": 174,
+        "file_id": "344",
+        "bank": 42,
+        "mapped_offset": "BB47",
+        "source_offset": "0ABB47",
+        "load_address": "6000",
+        "size": 1090,
+        "sha256": "ba74bf98d919126cffba6b42f8fe935078b46346af4aa4a60a71eda913a9c256",
+        "extracted_file": "blacksilver/174_344_6000.bin",
+        "classification": "unclassified",
+        "original_or_patch": "unreviewed"
+      }
+    },
+    {
+      "path": "blacksilver_345_analysis.asm.txt",
+      "format": "TXT",
+      "size": 11538,
+      "sha256": "4fc0635a5d211d91d014e9e263d024cc4d0a790acb071eaa1355846dae672ccb",
+      "pixel_dimensions": null,
+      "source_file": {
+        "game": "blacksilver",
+        "index": 175,
+        "file_id": "345",
+        "bank": 12,
+        "mapped_offset": "BB16",
+        "source_offset": "033B16",
+        "load_address": "6000",
+        "size": 1179,
+        "sha256": "b59ca9c9c2842a81aa6d41abd694e5b56680579a3ba91b9050363b27ee0a89f1",
+        "extracted_file": "blacksilver/175_345_6000.bin",
+        "classification": "unclassified",
+        "original_or_patch": "unreviewed"
+      }
+    },
+    {
+      "path": "blacksilver_413_analysis.asm.txt",
+      "format": "TXT",
+      "size": 85813,
+      "sha256": "30f7a677bc8cb0748a3f8aae638f4e65a0a942d6ced1ab9d310c0aa7354023c7",
+      "pixel_dimensions": null,
+      "source_file": {
+        "game": "blacksilver",
+        "index": 197,
+        "file_id": "413",
+        "bank": 6,
+        "mapped_offset": "A23C",
+        "source_offset": "01A23C",
+        "load_address": "5800",
+        "size": 7349,
+        "sha256": "5d492493984b45b5c4184d8dfe780f4dbae6465a7b2e33e16724bda962a5dc52",
+        "extracted_file": "blacksilver/197_413_5800.bin",
+        "classification": "unclassified",
+        "original_or_patch": "unreviewed"
+      }
+    },
+    {
+      "path": "blacksilver_416_analysis.asm.txt",
+      "format": "TXT",
+      "size": 60206,
+      "sha256": "35baf85e012b66e3c6c5b3a7f85f5349dd7abc66f2ffc03de81c23caeb8101d7",
+      "pixel_dimensions": null,
+      "source_file": {
+        "game": "blacksilver",
+        "index": 200,
+        "file_id": "416",
+        "bank": 23,
+        "mapped_offset": "AA07",
+        "source_offset": "05EA07",
+        "load_address": "1300",
+        "size": 5393,
+        "sha256": "f49bdb5fedb1191bcedfa2d76a775148298bf72e1d4b9e0b4b97db1f1d6fcb33",
+        "extracted_file": "blacksilver/200_416_1300.bin",
+        "classification": "unclassified",
+        "original_or_patch": "unreviewed"
+      }
+    },
+    {
+      "path": "legacy/110_multicolor_charset.bin",
+      "format": "BIN",
+      "size": 1728,
+      "sha256": "81e80b4f06d0f86ba5d119ebd67f74c230f1fe8e5898bd5f01f7aab57c2c1e8a",
+      "pixel_dimensions": null,
+      "source_file": {
+        "game": "legacy",
+        "index": 18,
+        "file_id": "110",
+        "bank": 53,
+        "mapped_offset": "B920",
+        "source_offset": "0D7920",
+        "load_address": "0A00",
+        "size": 1730,
+        "sha256": "4f77cd4108c5d54bcf9652c7cfc1b66d88f7cacc64f6b1cb6e3a7f9e721ee49a",
+        "extracted_file": "legacy/018_110_0A00.bin",
+        "classification": "unclassified",
+        "original_or_patch": "unreviewed"
+      }
+    },
+    {
+      "path": "legacy/110_multicolor_charset.png",
+      "format": "PNG",
+      "size": 2203,
+      "sha256": "a25a96f83c94f9882250227122a5aee06c9888c6e84df103413376715f823faa",
+      "pixel_dimensions": [
+        128,
+        112
+      ],
+      "source_file": {
+        "game": "legacy",
+        "index": 18,
+        "file_id": "110",
+        "bank": 53,
+        "mapped_offset": "B920",
+        "source_offset": "0D7920",
+        "load_address": "0A00",
+        "size": 1730,
+        "sha256": "4f77cd4108c5d54bcf9652c7cfc1b66d88f7cacc64f6b1cb6e3a7f9e721ee49a",
+        "extracted_file": "legacy/018_110_0A00.bin",
+        "classification": "unclassified",
+        "original_or_patch": "unreviewed"
+      }
+    },
+    {
+      "path": "legacy/111_multicolor_charset.bin",
+      "format": "BIN",
+      "size": 1728,
+      "sha256": "f21b8832562e5d25f1b7ebd4107a80ab905a7cc6c59ea47292d710f4b291a67b",
+      "pixel_dimensions": null,
+      "source_file": {
+        "game": "legacy",
+        "index": 19,
+        "file_id": "111",
+        "bank": 55,
+        "mapped_offset": "ABBD",
+        "source_offset": "0DEBBD",
+        "load_address": "0A00",
+        "size": 1730,
+        "sha256": "1eba425b47376ac14097ff0af60ebe42259422dcb5e4ccd6b693ba4b67093e8c",
+        "extracted_file": "legacy/019_111_0A00.bin",
+        "classification": "unclassified",
+        "original_or_patch": "unreviewed"
+      }
+    },
+    {
+      "path": "legacy/111_multicolor_charset.png",
+      "format": "PNG",
+      "size": 2079,
+      "sha256": "01d51cdafcaec075fd37d4a19e4692c8d88d715b441b2eedd6842c1a3f72ec19",
+      "pixel_dimensions": [
+        128,
+        112
+      ],
+      "source_file": {
+        "game": "legacy",
+        "index": 19,
+        "file_id": "111",
+        "bank": 55,
+        "mapped_offset": "ABBD",
+        "source_offset": "0DEBBD",
+        "load_address": "0A00",
+        "size": 1730,
+        "sha256": "1eba425b47376ac14097ff0af60ebe42259422dcb5e4ccd6b693ba4b67093e8c",
+        "extracted_file": "legacy/019_111_0A00.bin",
+        "classification": "unclassified",
+        "original_or_patch": "unreviewed"
+      }
+    },
+    {
+      "path": "legacy/115_hires_charset.bin",
+      "format": "BIN",
+      "size": 2048,
+      "sha256": "0d9d91453af31384b5ef7639e388642c8e0de082bd0d1b4687abfb3c34e4e51c",
+      "pixel_dimensions": null,
+      "source_file": {
+        "game": "legacy",
+        "index": 23,
+        "file_id": "115",
+        "bank": 59,
+        "mapped_offset": "AFEF",
+        "source_offset": "0EEFEF",
+        "load_address": "0B28",
+        "size": 1434,
+        "sha256": "1a9df9f5af3c8ba4b426a01983bd9353e842c9db397acc9a4565d7d1ee1b3067",
+        "extracted_file": "legacy/023_115_0B28.bin",
+        "classification": "unclassified",
+        "original_or_patch": "unreviewed"
+      }
+    },
+    {
+      "path": "legacy/115_hires_charset.png",
+      "format": "PNG",
+      "size": 1648,
+      "sha256": "0fe3e9869172009c1a7ceefa3f63d0eade7b365697d03a23a534dfbdb24ae46e",
+      "pixel_dimensions": [
+        128,
+        96
+      ],
+      "source_file": {
+        "game": "legacy",
+        "index": 23,
+        "file_id": "115",
+        "bank": 59,
+        "mapped_offset": "AFEF",
+        "source_offset": "0EEFEF",
+        "load_address": "0B28",
+        "size": 1434,
+        "sha256": "1a9df9f5af3c8ba4b426a01983bd9353e842c9db397acc9a4565d7d1ee1b3067",
+        "extracted_file": "legacy/023_115_0B28.bin",
+        "classification": "unclassified",
+        "original_or_patch": "unreviewed"
+      }
+    },
+    {
+      "path": "legacy/11A_hires_data_sheet.png",
+      "format": "PNG",
+      "size": 3796,
+      "sha256": "0e021d97aba6bb8470e4f36cd1c65ad2c1290a3a846f94667894c9da251466bd",
+      "pixel_dimensions": [
+        128,
+        200
+      ],
+      "source_file": {
+        "game": "legacy",
+        "index": 28,
+        "file_id": "11A",
+        "bank": 21,
+        "mapped_offset": "B34A",
+        "source_offset": "05734A",
+        "load_address": "6000",
+        "size": 3200,
+        "sha256": "84e564fc882958e5362a85b9aae79db808b0f65e03d57ee3e55738f12563dbe9",
+        "extracted_file": "legacy/028_11A_6000.bin",
+        "classification": "unclassified",
+        "original_or_patch": "unreviewed"
+      }
+    },
+    {
+      "path": "legacy/11A_multicolor_data_sheet.png",
+      "format": "PNG",
+      "size": 3954,
+      "sha256": "1b2939d936e04bb72c11b9feaf3b3345a4ba25dbe24c68dddfda4b35e60530cc",
+      "pixel_dimensions": [
+        128,
+        200
+      ],
+      "source_file": {
+        "game": "legacy",
+        "index": 28,
+        "file_id": "11A",
+        "bank": 21,
+        "mapped_offset": "B34A",
+        "source_offset": "05734A",
+        "load_address": "6000",
+        "size": 3200,
+        "sha256": "84e564fc882958e5362a85b9aae79db808b0f65e03d57ee3e55738f12563dbe9",
+        "extracted_file": "legacy/028_11A_6000.bin",
+        "classification": "unclassified",
+        "original_or_patch": "unreviewed"
+      }
+    },
+    {
+      "path": "legacy/11F_multicolor_charset.bin",
+      "format": "BIN",
+      "size": 1728,
+      "sha256": "98f29a084968209e8b8ff29d2d6f5ced44df567d2c5f241727d5526d553fb5de",
+      "pixel_dimensions": null,
+      "source_file": {
+        "game": "legacy",
+        "index": 33,
+        "file_id": "11F",
+        "bank": 55,
+        "mapped_offset": "B281",
+        "source_offset": "0DF281",
+        "load_address": "0A00",
+        "size": 1730,
+        "sha256": "614009088600e11901636a56284b645e57ec690dd805bc9b7eecc4fc359a1cde",
+        "extracted_file": "legacy/033_11F_0A00.bin",
+        "classification": "unclassified",
+        "original_or_patch": "unreviewed"
+      }
+    },
+    {
+      "path": "legacy/11F_multicolor_charset.png",
+      "format": "PNG",
+      "size": 1974,
+      "sha256": "9a9ecba92c85b0d582be4ad79469f1dae60cf882b09e13aa06ba2e3c2106b3d9",
+      "pixel_dimensions": [
+        128,
+        112
+      ],
+      "source_file": {
+        "game": "legacy",
+        "index": 33,
+        "file_id": "11F",
+        "bank": 55,
+        "mapped_offset": "B281",
+        "source_offset": "0DF281",
+        "load_address": "0A00",
+        "size": 1730,
+        "sha256": "614009088600e11901636a56284b645e57ec690dd805bc9b7eecc4fc359a1cde",
+        "extracted_file": "legacy/033_11F_0A00.bin",
+        "classification": "unclassified",
+        "original_or_patch": "unreviewed"
+      }
+    },
+    {
+      "path": "legacy/124_char_or_bitmap_data.png",
+      "format": "PNG",
+      "size": 7690,
+      "sha256": "f7c004f60b42b9902a52fc4ded6cead25385c81191a98110c5033e54e88b0dd5",
+      "pixel_dimensions": [
+        128,
+        512
+      ],
+      "source_file": {
+        "game": "legacy",
+        "index": 38,
+        "file_id": "124",
+        "bank": 42,
+        "mapped_offset": "8002",
+        "source_offset": "0A8002",
+        "load_address": "1100",
+        "size": 8191,
+        "sha256": "bd1d98bd1da58b28ee41ded325d0828f84f800d930825b3fff2505d0ad28df64",
+        "extracted_file": "legacy/038_124_1100.bin",
+        "classification": "unclassified",
+        "original_or_patch": "unreviewed"
+      }
+    },
+    {
+      "path": "legacy/124_hires_data_sheet.png",
+      "format": "PNG",
+      "size": 7509,
+      "sha256": "06bdce6418025dc0b01779ef255e13b2c6b9b3fd3e27a4a488d250df2a9bf31e",
+      "pixel_dimensions": [
+        128,
+        512
+      ],
+      "source_file": {
+        "game": "legacy",
+        "index": 38,
+        "file_id": "124",
+        "bank": 42,
+        "mapped_offset": "8002",
+        "source_offset": "0A8002",
+        "load_address": "1100",
+        "size": 8191,
+        "sha256": "bd1d98bd1da58b28ee41ded325d0828f84f800d930825b3fff2505d0ad28df64",
+        "extracted_file": "legacy/038_124_1100.bin",
+        "classification": "unclassified",
+        "original_or_patch": "unreviewed"
+      }
+    },
+    {
+      "path": "legacy/124_multicolor_data_sheet.png",
+      "format": "PNG",
+      "size": 7690,
+      "sha256": "f7c004f60b42b9902a52fc4ded6cead25385c81191a98110c5033e54e88b0dd5",
+      "pixel_dimensions": [
+        128,
+        512
+      ],
+      "source_file": {
+        "game": "legacy",
+        "index": 38,
+        "file_id": "124",
+        "bank": 42,
+        "mapped_offset": "8002",
+        "source_offset": "0A8002",
+        "load_address": "1100",
+        "size": 8191,
+        "sha256": "bd1d98bd1da58b28ee41ded325d0828f84f800d930825b3fff2505d0ad28df64",
+        "extracted_file": "legacy/038_124_1100.bin",
+        "classification": "unclassified",
+        "original_or_patch": "unreviewed"
+      }
+    },
+    {
+      "path": "legacy/126_char_or_bitmap_data.png",
+      "format": "PNG",
+      "size": 6522,
+      "sha256": "57149da0d4cfa6bd401b273a83b5844aca7cf96355bb117511a733943baca45c",
+      "pixel_dimensions": [
+        128,
+        512
+      ],
+      "source_file": {
+        "game": "legacy",
+        "index": 40,
+        "file_id": "126",
+        "bank": 43,
+        "mapped_offset": "8002",
+        "source_offset": "0AC002",
+        "load_address": "1100",
+        "size": 8191,
+        "sha256": "2b9c9efd47df654d8451cfa3451fe63580f493580f4d263ff3f868f6fef4dfe6",
+        "extracted_file": "legacy/040_126_1100.bin",
+        "classification": "unclassified",
+        "original_or_patch": "unreviewed"
+      }
+    },
+    {
+      "path": "legacy/126_hires_data_sheet.png",
+      "format": "PNG",
+      "size": 6475,
+      "sha256": "bec9528e33f8c9540d8c062a475775b7f678975a0009a878bb1d8948acac8a73",
+      "pixel_dimensions": [
+        128,
+        512
+      ],
+      "source_file": {
+        "game": "legacy",
+        "index": 40,
+        "file_id": "126",
+        "bank": 43,
+        "mapped_offset": "8002",
+        "source_offset": "0AC002",
+        "load_address": "1100",
+        "size": 8191,
+        "sha256": "2b9c9efd47df654d8451cfa3451fe63580f493580f4d263ff3f868f6fef4dfe6",
+        "extracted_file": "legacy/040_126_1100.bin",
+        "classification": "unclassified",
+        "original_or_patch": "unreviewed"
+      }
+    },
+    {
+      "path": "legacy/126_multicolor_data_sheet.png",
+      "format": "PNG",
+      "size": 6522,
+      "sha256": "57149da0d4cfa6bd401b273a83b5844aca7cf96355bb117511a733943baca45c",
+      "pixel_dimensions": [
+        128,
+        512
+      ],
+      "source_file": {
+        "game": "legacy",
+        "index": 40,
+        "file_id": "126",
+        "bank": 43,
+        "mapped_offset": "8002",
+        "source_offset": "0AC002",
+        "load_address": "1100",
+        "size": 8191,
+        "sha256": "2b9c9efd47df654d8451cfa3451fe63580f493580f4d263ff3f868f6fef4dfe6",
+        "extracted_file": "legacy/040_126_1100.bin",
+        "classification": "unclassified",
+        "original_or_patch": "unreviewed"
+      }
+    },
+    {
+      "path": "legacy/128_char_or_bitmap_data.png",
+      "format": "PNG",
+      "size": 8939,
+      "sha256": "2b83b634fbe59f3338bf9957621adcf8c44c849c92100a829abb82db55a82c4b",
+      "pixel_dimensions": [
+        128,
+        512
+      ],
+      "source_file": {
+        "game": "legacy",
+        "index": 42,
+        "file_id": "128",
+        "bank": 44,
+        "mapped_offset": "8002",
+        "source_offset": "0B0002",
+        "load_address": "1100",
+        "size": 8191,
+        "sha256": "cfe442b4f9eefc81ee89d6de0602920e2e87e8a15b0ff089315a7265430eff30",
+        "extracted_file": "legacy/042_128_1100.bin",
+        "classification": "unclassified",
+        "original_or_patch": "unreviewed"
+      }
+    },
+    {
+      "path": "legacy/128_hires_data_sheet.png",
+      "format": "PNG",
+      "size": 8885,
+      "sha256": "55d0d571a09dabbf10a9d1c4ac1b8b75eaafb930a09b0c6ae754496a2ac32956",
+      "pixel_dimensions": [
+        128,
+        512
+      ],
+      "source_file": {
+        "game": "legacy",
+        "index": 42,
+        "file_id": "128",
+        "bank": 44,
+        "mapped_offset": "8002",
+        "source_offset": "0B0002",
+        "load_address": "1100",
+        "size": 8191,
+        "sha256": "cfe442b4f9eefc81ee89d6de0602920e2e87e8a15b0ff089315a7265430eff30",
+        "extracted_file": "legacy/042_128_1100.bin",
+        "classification": "unclassified",
+        "original_or_patch": "unreviewed"
+      }
+    },
+    {
+      "path": "legacy/128_multicolor_data_sheet.png",
+      "format": "PNG",
+      "size": 8939,
+      "sha256": "2b83b634fbe59f3338bf9957621adcf8c44c849c92100a829abb82db55a82c4b",
+      "pixel_dimensions": [
+        128,
+        512
+      ],
+      "source_file": {
+        "game": "legacy",
+        "index": 42,
+        "file_id": "128",
+        "bank": 44,
+        "mapped_offset": "8002",
+        "source_offset": "0B0002",
+        "load_address": "1100",
+        "size": 8191,
+        "sha256": "cfe442b4f9eefc81ee89d6de0602920e2e87e8a15b0ff089315a7265430eff30",
+        "extracted_file": "legacy/042_128_1100.bin",
+        "classification": "unclassified",
+        "original_or_patch": "unreviewed"
+      }
+    },
+    {
+      "path": "legacy/12A_char_or_bitmap_data.png",
+      "format": "PNG",
+      "size": 9162,
+      "sha256": "56be141b347ddfd0743600f015feba01b06b8f9daeedfb8cc7a4e144cfcff7b3",
+      "pixel_dimensions": [
+        128,
+        512
+      ],
+      "source_file": {
+        "game": "legacy",
+        "index": 44,
+        "file_id": "12A",
+        "bank": 45,
+        "mapped_offset": "8002",
+        "source_offset": "0B4002",
+        "load_address": "1100",
+        "size": 8191,
+        "sha256": "c8855dccba1dcded6c5cbee71e4f0d750fc0376c80b3752d467f76f0a9efac36",
+        "extracted_file": "legacy/044_12A_1100.bin",
+        "classification": "unclassified",
+        "original_or_patch": "unreviewed"
+      }
+    },
+    {
+      "path": "legacy/12A_hires_data_sheet.png",
+      "format": "PNG",
+      "size": 9132,
+      "sha256": "a78cb9ffe941db7cc2b90c0b209d8abc859d92fb51828011b5ad02e127f13ab4",
+      "pixel_dimensions": [
+        128,
+        512
+      ],
+      "source_file": {
+        "game": "legacy",
+        "index": 44,
+        "file_id": "12A",
+        "bank": 45,
+        "mapped_offset": "8002",
+        "source_offset": "0B4002",
+        "load_address": "1100",
+        "size": 8191,
+        "sha256": "c8855dccba1dcded6c5cbee71e4f0d750fc0376c80b3752d467f76f0a9efac36",
+        "extracted_file": "legacy/044_12A_1100.bin",
+        "classification": "unclassified",
+        "original_or_patch": "unreviewed"
+      }
+    },
+    {
+      "path": "legacy/12A_multicolor_data_sheet.png",
+      "format": "PNG",
+      "size": 9162,
+      "sha256": "56be141b347ddfd0743600f015feba01b06b8f9daeedfb8cc7a4e144cfcff7b3",
+      "pixel_dimensions": [
+        128,
+        512
+      ],
+      "source_file": {
+        "game": "legacy",
+        "index": 44,
+        "file_id": "12A",
+        "bank": 45,
+        "mapped_offset": "8002",
+        "source_offset": "0B4002",
+        "load_address": "1100",
+        "size": 8191,
+        "sha256": "c8855dccba1dcded6c5cbee71e4f0d750fc0376c80b3752d467f76f0a9efac36",
+        "extracted_file": "legacy/044_12A_1100.bin",
+        "classification": "unclassified",
+        "original_or_patch": "unreviewed"
+      }
+    },
+    {
+      "path": "legacy/12C_multicolor_charset.bin",
+      "format": "BIN",
+      "size": 1728,
+      "sha256": "f963453aae3c885fb45374fd242846329d69ea9629bbd8b9ae2b8eac09e9762e",
+      "pixel_dimensions": null,
+      "source_file": {
+        "game": "legacy",
+        "index": 46,
+        "file_id": "12C",
+        "bank": 56,
+        "mapped_offset": "8002",
+        "source_offset": "0E0002",
+        "load_address": "0A00",
+        "size": 1730,
+        "sha256": "9ea97b73882420576b00aa02f07788e0b091df4951593c4b15c1969139084eb7",
+        "extracted_file": "legacy/046_12C_0A00.bin",
+        "classification": "unclassified",
+        "original_or_patch": "unreviewed"
+      }
+    },
+    {
+      "path": "legacy/12C_multicolor_charset.png",
+      "format": "PNG",
+      "size": 1825,
+      "sha256": "3b9b5059afcfe909ac7b81c553c4c2bf0f60d6248ea56fcbf7ddc75460943d2c",
+      "pixel_dimensions": [
+        128,
+        112
+      ],
+      "source_file": {
+        "game": "legacy",
+        "index": 46,
+        "file_id": "12C",
+        "bank": 56,
+        "mapped_offset": "8002",
+        "source_offset": "0E0002",
+        "load_address": "0A00",
+        "size": 1730,
+        "sha256": "9ea97b73882420576b00aa02f07788e0b091df4951593c4b15c1969139084eb7",
+        "extracted_file": "legacy/046_12C_0A00.bin",
+        "classification": "unclassified",
+        "original_or_patch": "unreviewed"
+      }
+    },
+    {
+      "path": "legacy/12D_multicolor_charset.bin",
+      "format": "BIN",
+      "size": 1728,
+      "sha256": "3f8bbbc0c62a59d123c528825bc0b6eb9d70f4eb6fcde1167ce3b56496e04e5a",
+      "pixel_dimensions": null,
+      "source_file": {
+        "game": "legacy",
+        "index": 47,
+        "file_id": "12D",
+        "bank": 56,
+        "mapped_offset": "86C6",
+        "source_offset": "0E06C6",
+        "load_address": "0A00",
+        "size": 1730,
+        "sha256": "aa8cf38dccf8d21e13751ad4eb10ddae5cb73a39f9e39f887d4aec68c590ae62",
+        "extracted_file": "legacy/047_12D_0A00.bin",
+        "classification": "unclassified",
+        "original_or_patch": "unreviewed"
+      }
+    },
+    {
+      "path": "legacy/12D_multicolor_charset.png",
+      "format": "PNG",
+      "size": 1897,
+      "sha256": "ad70aa2adbf5bd10063609609168a54e3c7d9efcf6fc9e325e5eca33da023367",
+      "pixel_dimensions": [
+        128,
+        112
+      ],
+      "source_file": {
+        "game": "legacy",
+        "index": 47,
+        "file_id": "12D",
+        "bank": 56,
+        "mapped_offset": "86C6",
+        "source_offset": "0E06C6",
+        "load_address": "0A00",
+        "size": 1730,
+        "sha256": "aa8cf38dccf8d21e13751ad4eb10ddae5cb73a39f9e39f887d4aec68c590ae62",
+        "extracted_file": "legacy/047_12D_0A00.bin",
+        "classification": "unclassified",
+        "original_or_patch": "unreviewed"
+      }
+    },
+    {
+      "path": "legacy/133_hires_data_sheet.png",
+      "format": "PNG",
+      "size": 3308,
+      "sha256": "7e9369d194f68370770e1643540d23d1a0924b3a424ae68fd35b4e26fa95dbb2",
+      "pixel_dimensions": [
+        128,
+        176
+      ],
+      "source_file": {
+        "game": "legacy",
+        "index": 51,
+        "file_id": "133",
+        "bank": 52,
+        "mapped_offset": "B27F",
+        "source_offset": "0D327F",
+        "load_address": "5568",
+        "size": 2712,
+        "sha256": "7fa1e8def906a871f02780c4b171907f7974fcb7651f786f8430dd8216e141ad",
+        "extracted_file": "legacy/051_133_5568.bin",
+        "classification": "unclassified",
+        "original_or_patch": "unreviewed"
+      }
+    },
+    {
+      "path": "legacy/133_multicolor_data_sheet.png",
+      "format": "PNG",
+      "size": 3409,
+      "sha256": "eee09aa22fc4e7874eaad994bfe3ba5dd09d4d6db302a16191f4a89f84909d29",
+      "pixel_dimensions": [
+        128,
+        176
+      ],
+      "source_file": {
+        "game": "legacy",
+        "index": 51,
+        "file_id": "133",
+        "bank": 52,
+        "mapped_offset": "B27F",
+        "source_offset": "0D327F",
+        "load_address": "5568",
+        "size": 2712,
+        "sha256": "7fa1e8def906a871f02780c4b171907f7974fcb7651f786f8430dd8216e141ad",
+        "extracted_file": "legacy/051_133_5568.bin",
+        "classification": "unclassified",
+        "original_or_patch": "unreviewed"
+      }
+    },
+    {
+      "path": "legacy/13B_hires_data_sheet.png",
+      "format": "PNG",
+      "size": 12234,
+      "sha256": "154706aa8bb34fc0a74d5c76ac0ecf13ef9beb2a9fa8f04eba71cc01ef6e318f",
+      "pixel_dimensions": [
+        128,
+        576
+      ],
+      "source_file": {
+        "game": "legacy",
+        "index": 54,
+        "file_id": "13B",
+        "bank": 34,
+        "mapped_offset": "8002",
+        "source_offset": "088002",
+        "load_address": "6000",
+        "size": 9216,
+        "sha256": "fdc4f870ceec0e769a86ee3241af04a35817baa2c74857dc3824074209e43484",
+        "extracted_file": "legacy/054_13B_6000.bin",
+        "classification": "unclassified",
+        "original_or_patch": "unreviewed"
+      }
+    },
+    {
+      "path": "legacy/13B_multicolor_data_sheet.png",
+      "format": "PNG",
+      "size": 12713,
+      "sha256": "0e5bf1ad897fd893dfbcb842bd8ee6113a033f95aee7b071ab2f05bb640af05f",
+      "pixel_dimensions": [
+        128,
+        576
+      ],
+      "source_file": {
+        "game": "legacy",
+        "index": 54,
+        "file_id": "13B",
+        "bank": 34,
+        "mapped_offset": "8002",
+        "source_offset": "088002",
+        "load_address": "6000",
+        "size": 9216,
+        "sha256": "fdc4f870ceec0e769a86ee3241af04a35817baa2c74857dc3824074209e43484",
+        "extracted_file": "legacy/054_13B_6000.bin",
+        "classification": "unclassified",
+        "original_or_patch": "unreviewed"
+      }
+    },
+    {
+      "path": "legacy/13C_multicolor_charset.bin",
+      "format": "BIN",
+      "size": 1728,
+      "sha256": "c0098b2eb870a1e2c30210ab3448de285c5fbd3cce032b9049e5e56f97f5e355",
+      "pixel_dimensions": null,
+      "source_file": {
+        "game": "legacy",
+        "index": 55,
+        "file_id": "13C",
+        "bank": 56,
+        "mapped_offset": "8D8A",
+        "source_offset": "0E0D8A",
+        "load_address": "0A00",
+        "size": 1730,
+        "sha256": "616018b63bca7965f8cb6c898aa2033e5fd469b3366bb908cf3f4e67093f2a7b",
+        "extracted_file": "legacy/055_13C_0A00.bin",
+        "classification": "unclassified",
+        "original_or_patch": "unreviewed"
+      }
+    },
+    {
+      "path": "legacy/13C_multicolor_charset.png",
+      "format": "PNG",
+      "size": 1857,
+      "sha256": "806308a8140952a681755cc1cc8d49f69340e9291529688708bb61a0cdbc4e3b",
+      "pixel_dimensions": [
+        128,
+        112
+      ],
+      "source_file": {
+        "game": "legacy",
+        "index": 55,
+        "file_id": "13C",
+        "bank": 56,
+        "mapped_offset": "8D8A",
+        "source_offset": "0E0D8A",
+        "load_address": "0A00",
+        "size": 1730,
+        "sha256": "616018b63bca7965f8cb6c898aa2033e5fd469b3366bb908cf3f4e67093f2a7b",
+        "extracted_file": "legacy/055_13C_0A00.bin",
+        "classification": "unclassified",
+        "original_or_patch": "unreviewed"
+      }
+    },
+    {
+      "path": "legacy/14F_hires_data_sheet.png",
+      "format": "PNG",
+      "size": 5980,
+      "sha256": "2e52588c732fe8fcc85f71d495fbee3b3db9fe4a2af4e386185cfee41e738db1",
+      "pixel_dimensions": [
+        128,
+        256
+      ],
+      "source_file": {
+        "game": "legacy",
+        "index": 74,
+        "file_id": "14F",
+        "bank": 0,
+        "mapped_offset": "A4A6",
+        "source_offset": "0024A6",
+        "load_address": "7000",
+        "size": 4096,
+        "sha256": "c4786c68f9cc2ab1ec8de9e9b632f3849100976338a50be746205d0b9182ce33",
+        "extracted_file": "legacy/074_14F_7000.bin",
+        "classification": "unclassified",
+        "original_or_patch": "unreviewed"
+      }
+    },
+    {
+      "path": "legacy/14F_multicolor_data_sheet.png",
+      "format": "PNG",
+      "size": 6356,
+      "sha256": "a80e1a3e34c75156fa39b27fa7b37427fb166c0ad7b877ef8995db2c466ba084",
+      "pixel_dimensions": [
+        128,
+        256
+      ],
+      "source_file": {
+        "game": "legacy",
+        "index": 74,
+        "file_id": "14F",
+        "bank": 0,
+        "mapped_offset": "A4A6",
+        "source_offset": "0024A6",
+        "load_address": "7000",
+        "size": 4096,
+        "sha256": "c4786c68f9cc2ab1ec8de9e9b632f3849100976338a50be746205d0b9182ce33",
+        "extracted_file": "legacy/074_14F_7000.bin",
+        "classification": "unclassified",
+        "original_or_patch": "unreviewed"
+      }
+    },
+    {
+      "path": "legacy/150_sprites.png",
+      "format": "PNG",
+      "size": 1637,
+      "sha256": "9cde80cdf140e7d91915e2adf5ca8138275c4d69707a42cb3cf7c67762baf286",
+      "pixel_dimensions": [
+        192,
+        84
+      ],
+      "source_file": {
+        "game": "legacy",
+        "index": 75,
+        "file_id": "150",
+        "bank": 55,
+        "mapped_offset": "B945",
+        "source_offset": "0DF945",
+        "load_address": "7000",
+        "size": 1723,
+        "sha256": "424b86e788f31a5211632af590420abe6e73ce133821d5e9c66c4135d6522839",
+        "extracted_file": "legacy/075_150_7000.bin",
+        "classification": "unclassified",
+        "original_or_patch": "unreviewed"
+      }
+    },
+    {
+      "path": "legacy/151_sprites.png",
+      "format": "PNG",
+      "size": 675,
+      "sha256": "1127cd52ecd4c4996fdab3bc57180f59ede61af995ce723f2cd4ea8a3fad0b5e",
+      "pixel_dimensions": [
+        192,
+        42
+      ],
+      "source_file": {
+        "game": "legacy",
+        "index": 76,
+        "file_id": "151",
+        "bank": 62,
+        "mapped_offset": "90CA",
+        "source_offset": "0F90CA",
+        "load_address": "7000",
+        "size": 702,
+        "sha256": "c2a4f2c012281f335e2a466fbe98b2dc61f70909dd5f506edd6338ac8deaa60a",
+        "extracted_file": "legacy/076_151_7000.bin",
+        "classification": "unclassified",
+        "original_or_patch": "unreviewed"
+      }
+    },
+    {
+      "path": "legacy/156_sprites.png",
+      "format": "PNG",
+      "size": 2875,
+      "sha256": "0dc1f12b08010409d0aa23bdabeed791caf597d8d700924a2c0831c7a65e166b",
+      "pixel_dimensions": [
+        192,
+        147
+      ],
+      "source_file": {
+        "game": "legacy",
+        "index": 80,
+        "file_id": "156",
+        "bank": 42,
+        "mapped_offset": "A003",
+        "source_offset": "0AA003",
+        "load_address": "7000",
+        "size": 3488,
+        "sha256": "a6ebf3dce8cc63fafe7f8c6d8077c0e3d39689e2cd81f5c4fcfc854b6366be64",
+        "extracted_file": "legacy/080_156_7000.bin",
+        "classification": "unclassified",
+        "original_or_patch": "unreviewed"
+      }
+    },
+    {
+      "path": "legacy/158_sprites.png",
+      "format": "PNG",
+      "size": 2994,
+      "sha256": "b7a9b04a0677301c92032891b4c64186d5d38514c3304a4b7b26d1275b75e76c",
+      "pixel_dimensions": [
+        192,
+        147
+      ],
+      "source_file": {
+        "game": "legacy",
+        "index": 82,
+        "file_id": "158",
+        "bank": 42,
+        "mapped_offset": "ADA5",
+        "source_offset": "0AADA5",
+        "load_address": "7000",
+        "size": 3488,
+        "sha256": "8de2d179556cb815a56b1180ec76cf5d079a3521e84738b940842400630f76d1",
+        "extracted_file": "legacy/082_158_7000.bin",
+        "classification": "unclassified",
+        "original_or_patch": "unreviewed"
+      }
+    },
+    {
+      "path": "legacy/15A_sprites.png",
+      "format": "PNG",
+      "size": 3333,
+      "sha256": "2ff084bde03a607ea22b1d03c6f91b7ac55232b24c6f843302a2c14ebb1814ca",
+      "pixel_dimensions": [
+        192,
+        147
+      ],
+      "source_file": {
+        "game": "legacy",
+        "index": 84,
+        "file_id": "15A",
+        "bank": 51,
+        "mapped_offset": "8D48",
+        "source_offset": "0CCD48",
+        "load_address": "7000",
+        "size": 3392,
+        "sha256": "84ab8ac521782fc9d033aee435ebd454834dcc8590050e0e8846f0846ff4fd79",
+        "extracted_file": "legacy/084_15A_7000.bin",
+        "classification": "unclassified",
+        "original_or_patch": "unreviewed"
+      }
+    },
+    {
+      "path": "legacy/15C_sprites.png",
+      "format": "PNG",
+      "size": 3233,
+      "sha256": "650226eeb10c2816ec0c2e259193359830071942b9fefb9cc5f26fdeb0797ec7",
+      "pixel_dimensions": [
+        192,
+        147
+      ],
+      "source_file": {
+        "game": "legacy",
+        "index": 86,
+        "file_id": "15C",
+        "bank": 43,
+        "mapped_offset": "A003",
+        "source_offset": "0AE003",
+        "load_address": "7000",
+        "size": 3488,
+        "sha256": "a597443ae17d713dd32a5622d346f2018cc0c034c3099d32b42b77d1b281b887",
+        "extracted_file": "legacy/086_15C_7000.bin",
+        "classification": "unclassified",
+        "original_or_patch": "unreviewed"
+      }
+    },
+    {
+      "path": "legacy/15E_sprites.png",
+      "format": "PNG",
+      "size": 3698,
+      "sha256": "59d2562625655df7f8387a7ddeb369373808a1f1ba77df6bb05c3486bc31234c",
+      "pixel_dimensions": [
+        192,
+        147
+      ],
+      "source_file": {
+        "game": "legacy",
+        "index": 88,
+        "file_id": "15E",
+        "bank": 43,
+        "mapped_offset": "ADA5",
+        "source_offset": "0AEDA5",
+        "load_address": "7000",
+        "size": 3488,
+        "sha256": "b11ea45743527b5b120fba1edfd0b44a2ac8f77d9fb28079b595eb6a7fc0d0bd",
+        "extracted_file": "legacy/088_15E_7000.bin",
+        "classification": "unclassified",
+        "original_or_patch": "unreviewed"
+      }
+    },
+    {
+      "path": "legacy/160_sprites.png",
+      "format": "PNG",
+      "size": 3465,
+      "sha256": "4ba8759d18eb23569940a638fbde281ccdb7417643d8c3128b3fcad9d2f29f9d",
+      "pixel_dimensions": [
+        192,
+        147
+      ],
+      "source_file": {
+        "game": "legacy",
+        "index": 90,
+        "file_id": "160",
+        "bank": 44,
+        "mapped_offset": "A003",
+        "source_offset": "0B2003",
+        "load_address": "7000",
+        "size": 3488,
+        "sha256": "c84ce2369fe3d446cc520e58bf2aacf4d921583b93c25bfe3576ff57dc9bda09",
+        "extracted_file": "legacy/090_160_7000.bin",
+        "classification": "unclassified",
+        "original_or_patch": "unreviewed"
+      }
+    },
+    {
+      "path": "legacy/162_sprites.png",
+      "format": "PNG",
+      "size": 3408,
+      "sha256": "7f53010c37020b40109f32471d3833aeece293c77556e3fe34b9e0b2b7f89742",
+      "pixel_dimensions": [
+        192,
+        147
+      ],
+      "source_file": {
+        "game": "legacy",
+        "index": 92,
+        "file_id": "162",
+        "bank": 44,
+        "mapped_offset": "ADA5",
+        "source_offset": "0B2DA5",
+        "load_address": "7000",
+        "size": 3488,
+        "sha256": "df4893b42d9d76490de47220673df6f5aaed59e57c1c08fc078a15d668a09e54",
+        "extracted_file": "legacy/092_162_7000.bin",
+        "classification": "unclassified",
+        "original_or_patch": "unreviewed"
+      }
+    },
+    {
+      "path": "legacy/164_sprites.png",
+      "format": "PNG",
+      "size": 2944,
+      "sha256": "4247a44f24964e6c93d7df2564f6a63abd9d77ebd130d20d345a25b68df1bdc6",
+      "pixel_dimensions": [
+        192,
+        147
+      ],
+      "source_file": {
+        "game": "legacy",
+        "index": 94,
+        "file_id": "164",
+        "bank": 51,
+        "mapped_offset": "A7C9",
+        "source_offset": "0CE7C9",
+        "load_address": "7000",
+        "size": 3372,
+        "sha256": "0ee77ad3983798b9c2f4a2224c9522b2b30aa80b8a06590ac420ccbbc9f8adb5",
+        "extracted_file": "legacy/094_164_7000.bin",
+        "classification": "unclassified",
+        "original_or_patch": "unreviewed"
+      }
+    },
+    {
+      "path": "legacy/166_sprites.png",
+      "format": "PNG",
+      "size": 3376,
+      "sha256": "c13bf26d09152ab88e235674c697ef8acaaa21bc85dc241d9468d8ec47fd7c8d",
+      "pixel_dimensions": [
+        192,
+        147
+      ],
+      "source_file": {
+        "game": "legacy",
+        "index": 96,
+        "file_id": "166",
+        "bank": 45,
+        "mapped_offset": "A003",
+        "source_offset": "0B6003",
+        "load_address": "7000",
+        "size": 3488,
+        "sha256": "3fcd3f2672e43573d7f042269e16b03964cf50329cac36e9920bf0434abf603e",
+        "extracted_file": "legacy/096_166_7000.bin",
+        "classification": "unclassified",
+        "original_or_patch": "unreviewed"
+      }
+    },
+    {
+      "path": "legacy/168_sprites.png",
+      "format": "PNG",
+      "size": 3153,
+      "sha256": "0a6a2a4f16d1cb608a1dd738e5d6e2da2d095e4b14e17a4adb84d0411aac6ed8",
+      "pixel_dimensions": [
+        192,
+        147
+      ],
+      "source_file": {
+        "game": "legacy",
+        "index": 98,
+        "file_id": "168",
+        "bank": 45,
+        "mapped_offset": "ADA5",
+        "source_offset": "0B6DA5",
+        "load_address": "7000",
+        "size": 3488,
+        "sha256": "399de8afca3906de440d9777aa8efb2192047f9e82a2ed3eb21edd1c3526403b",
+        "extracted_file": "legacy/098_168_7000.bin",
+        "classification": "unclassified",
+        "original_or_patch": "unreviewed"
+      }
+    },
+    {
+      "path": "legacy/16A_sprites.png",
+      "format": "PNG",
+      "size": 3179,
+      "sha256": "cbaf1a8d13ad2174db7053a4c6b7ebd84f0fc3a54e50f183affe138530364bfb",
+      "pixel_dimensions": [
+        192,
+        147
+      ],
+      "source_file": {
+        "game": "legacy",
+        "index": 100,
+        "file_id": "16A",
+        "bank": 50,
+        "mapped_offset": "9B26",
+        "source_offset": "0C9B26",
+        "load_address": "7000",
+        "size": 3423,
+        "sha256": "3da05057b15dcf5da5dbb893c9a70cea7de84fe6a429731d2fc4608cc04190ef",
+        "extracted_file": "legacy/100_16A_7000.bin",
+        "classification": "unclassified",
+        "original_or_patch": "unreviewed"
+      }
+    },
+    {
+      "path": "legacy/16C_sprites.png",
+      "format": "PNG",
+      "size": 3533,
+      "sha256": "14e77d6c8a9fdcfe710f4d8a18829c37f58d3ba3ce21c1203e423800e5233075",
+      "pixel_dimensions": [
+        192,
+        147
+      ],
+      "source_file": {
+        "game": "legacy",
+        "index": 102,
+        "file_id": "16C",
+        "bank": 46,
+        "mapped_offset": "8002",
+        "source_offset": "0B8002",
+        "load_address": "7000",
+        "size": 3488,
+        "sha256": "bd30c6eed6282689b72b86f09c6adfc1ea5b08ca95f06421210ca792eff9d044",
+        "extracted_file": "legacy/102_16C_7000.bin",
+        "classification": "unclassified",
+        "original_or_patch": "unreviewed"
+      }
+    },
+    {
+      "path": "legacy/176_hires_data_sheet.png",
+      "format": "PNG",
+      "size": 2346,
+      "sha256": "5f464585e9b07be7693d5ddb5714b05a345c8b980415804ab764e62a8463024c",
+      "pixel_dimensions": [
+        128,
+        128
+      ],
+      "source_file": {
+        "game": "legacy",
+        "index": 112,
+        "file_id": "176",
+        "bank": 54,
+        "mapped_offset": "8804",
+        "source_offset": "0D8804",
+        "load_address": "6033",
+        "size": 2045,
+        "sha256": "20e65b672bf130d309df4e245ac217747539a707b33c3b89765e0ccb9e77b1e6",
+        "extracted_file": "legacy/112_176_6033.bin",
+        "classification": "unclassified",
+        "original_or_patch": "unreviewed"
+      }
+    },
+    {
+      "path": "legacy/176_multicolor_data_sheet.png",
+      "format": "PNG",
+      "size": 2444,
+      "sha256": "061ff8d94bb43e614dce109c11b9c4f2e9ef6e365821cd9d748d01d2b23cf6b2",
+      "pixel_dimensions": [
+        128,
+        128
+      ],
+      "source_file": {
+        "game": "legacy",
+        "index": 112,
+        "file_id": "176",
+        "bank": 54,
+        "mapped_offset": "8804",
+        "source_offset": "0D8804",
+        "load_address": "6033",
+        "size": 2045,
+        "sha256": "20e65b672bf130d309df4e245ac217747539a707b33c3b89765e0ccb9e77b1e6",
+        "extracted_file": "legacy/112_176_6033.bin",
+        "classification": "unclassified",
+        "original_or_patch": "unreviewed"
+      }
+    },
+    {
+      "path": "legacy_0FF_analysis.asm.txt",
+      "format": "TXT",
+      "size": 10253,
+      "sha256": "bb9504503264f23cd71de3ef39b3a46d4c89d228b5ca7eb6063db627995547e5",
+      "pixel_dimensions": null,
+      "source_file": {
+        "game": "legacy",
+        "index": 1,
+        "file_id": "0FF",
+        "bank": 60,
+        "mapped_offset": "93E4",
+        "source_offset": "0F13E4",
+        "load_address": "1FE0",
+        "size": 1006,
+        "sha256": "6ad6b003c47aaee9091b4ac7a9be69395dfae24779298f37b6d218b078b13210",
+        "extracted_file": "legacy/001_0FF_1FE0.bin",
+        "classification": "unclassified",
+        "original_or_patch": "unreviewed"
+      }
+    },
+    {
+      "path": "legacy_100_analysis.asm.txt",
+      "format": "TXT",
+      "size": 14256,
+      "sha256": "4c3627b8c78b4839dc5bb1d9259b53a80530cd836297147013cb2d19226e2ae2",
+      "pixel_dimensions": null,
+      "source_file": {
+        "game": "legacy",
+        "index": 3,
+        "file_id": "100",
+        "bank": 60,
+        "mapped_offset": "97D4",
+        "source_offset": "0F17D4",
+        "load_address": "F50A",
+        "size": 1005,
+        "sha256": "4c869aeaa2bb9b52b2376c8454347ef6002e92956e0f19997f09bee27bd05d14",
+        "extracted_file": "legacy/003_100_F50A.bin",
+        "classification": "unclassified",
+        "original_or_patch": "unreviewed"
+      }
+    },
+    {
+      "path": "legacy_101_analysis.asm.txt",
+      "format": "TXT",
+      "size": 52958,
+      "sha256": "123836a491a527dd8ae8ea67ee6d579875ba0b493ebf5e31c5dbfbb541042678",
+      "pixel_dimensions": null,
+      "source_file": {
+        "game": "legacy",
+        "index": 4,
+        "file_id": "101",
+        "bank": 30,
+        "mapped_offset": "A7C4",
+        "source_offset": "07A7C4",
+        "load_address": "A403",
+        "size": 5236,
+        "sha256": "34bab2afb0df4c9f062e4818e46a278ec563250d170d4b7e13bdd1c46a7911f5",
+        "extracted_file": "legacy/004_101_A403.bin",
+        "classification": "unclassified",
+        "original_or_patch": "unreviewed"
+      }
+    },
+    {
+      "path": "legacy_102_analysis.asm.txt",
+      "format": "TXT",
+      "size": 17260,
+      "sha256": "65bdb61184644846a70e52fa376301777bb4db8760fce551c454508f49d01885",
+      "pixel_dimensions": null,
+      "source_file": {
+        "game": "legacy",
+        "index": 5,
+        "file_id": "102",
+        "bank": 55,
+        "mapped_offset": "9DC8",
+        "source_offset": "0DDDC8",
+        "load_address": "C000",
+        "size": 1792,
+        "sha256": "ed8427e4197e15818517fbb17fdfe7f4be6a4d2ca255585744ffb9163878f07f",
+        "extracted_file": "legacy/005_102_C000.bin",
+        "classification": "unclassified",
+        "original_or_patch": "unreviewed"
+      }
+    },
+    {
+      "path": "legacy_105_analysis.asm.txt",
+      "format": "TXT",
+      "size": 13807,
+      "sha256": "a78da6e2175d2a589717ac6fc97003ea563e44b15c97297680f0e3cc1ef46406",
+      "pixel_dimensions": null,
+      "source_file": {
+        "game": "legacy",
+        "index": 8,
+        "file_id": "105",
+        "bank": 60,
+        "mapped_offset": "8C00",
+        "source_offset": "0F0C00",
+        "load_address": "0A08",
+        "size": 1008,
+        "sha256": "de886f0a4fb748abf6bdffa7568b9f1c6c56c4ab745b11286b0dcfa3bfa04b55",
+        "extracted_file": "legacy/008_105_0A08.bin",
+        "classification": "unclassified",
+        "original_or_patch": "unreviewed"
+      }
+    },
+    {
+      "path": "legacy_10A_analysis.asm.txt",
+      "format": "TXT",
+      "size": 21864,
+      "sha256": "c973b4902ffea527b2db5a0ce30b9567e24e924dfdc40860617233fb722783bb",
+      "pixel_dimensions": null,
+      "source_file": {
+        "game": "legacy",
+        "index": 13,
+        "file_id": "10A",
+        "bank": 55,
+        "mapped_offset": "9694",
+        "source_offset": "0DD694",
+        "load_address": "C700",
+        "size": 1842,
+        "sha256": "99a5f85c99c2db1e21d97d39777d359ba57640e27a2d9634e1389227de4ae47b",
+        "extracted_file": "legacy/013_10A_C700.bin",
+        "classification": "unclassified",
+        "original_or_patch": "unreviewed"
+      }
+    },
+    {
+      "path": "legacy_10F_analysis.asm.txt",
+      "format": "TXT",
+      "size": 45077,
+      "sha256": "a28bc14dbaf34c30fd0f8caa318a84d3a55efbaed5974bb2d14adeee75a431e4",
+      "pixel_dimensions": null,
+      "source_file": {
+        "game": "legacy",
+        "index": 17,
+        "file_id": "10F",
+        "bank": 37,
+        "mapped_offset": "A0F8",
+        "source_offset": "0960F8",
+        "load_address": "1700",
+        "size": 4737,
+        "sha256": "9f500bb297fa648e99e1c593730452e2e2cba9863965f62724812fe166f83604",
+        "extracted_file": "legacy/017_10F_1700.bin",
+        "classification": "unclassified",
+        "original_or_patch": "unreviewed"
+      }
+    },
+    {
+      "path": "legacy_111_analysis.asm.txt",
+      "format": "TXT",
+      "size": 23045,
+      "sha256": "fec5cd5d96856d0f4deb97a356ceede30444691098fda6e42e460ed29d97c1c0",
+      "pixel_dimensions": null,
+      "source_file": {
+        "game": "legacy",
+        "index": 19,
+        "file_id": "111",
+        "bank": 55,
+        "mapped_offset": "ABBD",
+        "source_offset": "0DEBBD",
+        "load_address": "0A00",
+        "size": 1730,
+        "sha256": "1eba425b47376ac14097ff0af60ebe42259422dcb5e4ccd6b693ba4b67093e8c",
+        "extracted_file": "legacy/019_111_0A00.bin",
+        "classification": "unclassified",
+        "original_or_patch": "unreviewed"
+      }
+    },
+    {
+      "path": "legacy_113_analysis.asm.txt",
+      "format": "TXT",
+      "size": 62849,
+      "sha256": "e157cefb947c2da260389fe2ed996556840d223bc06f18366ed53b72c45007ff",
+      "pixel_dimensions": null,
+      "source_file": {
+        "game": "legacy",
+        "index": 21,
+        "file_id": "113",
+        "bank": 38,
+        "mapped_offset": "A073",
+        "source_offset": "09A073",
+        "load_address": "6A00",
+        "size": 4620,
+        "sha256": "ee546f8b84bf2bde8258e0b9d0b8e3df4414a1dbab0465aba583a439b5f18487",
+        "extracted_file": "legacy/021_113_6A00.bin",
+        "classification": "unclassified",
+        "original_or_patch": "unreviewed"
+      }
+    },
+    {
+      "path": "legacy_116_analysis.asm.txt",
+      "format": "TXT",
+      "size": 26625,
+      "sha256": "28b697ba2295048a09ac9ea5fb080f62f1d12af05ded63c20939110d3efba911",
+      "pixel_dimensions": null,
+      "source_file": {
+        "game": "legacy",
+        "index": 24,
+        "file_id": "116",
+        "bank": 34,
+        "mapped_offset": "B7E4",
+        "source_offset": "08B7E4",
+        "load_address": "3C01",
+        "size": 2076,
+        "sha256": "5454461e1a05d7d5fd5b48a451e846d8a9deb8ddbaaffa687089994a9345f40b",
+        "extracted_file": "legacy/024_116_3C01.bin",
+        "classification": "unclassified",
+        "original_or_patch": "unreviewed"
+      }
+    },
+    {
+      "path": "legacy_118_analysis.asm.txt",
+      "format": "TXT",
+      "size": 105816,
+      "sha256": "0240c389b26016658f6cb3a17d530ed23b78086d027f7d7c8b3f7a5051af5459",
+      "pixel_dimensions": null,
+      "source_file": {
+        "game": "legacy",
+        "index": 26,
+        "file_id": "118",
+        "bank": 38,
+        "mapped_offset": "8002",
+        "source_offset": "098002",
+        "load_address": "3C01",
+        "size": 8303,
+        "sha256": "b7b38e6b4af5d807c70b76e939baa64f421ac85d5ed132271d3f529bdc44460b",
+        "extracted_file": "legacy/026_118_3C01.bin",
+        "classification": "unclassified",
+        "original_or_patch": "unreviewed"
+      }
+    },
+    {
+      "path": "legacy_119_analysis.asm.txt",
+      "format": "TXT",
+      "size": 21846,
+      "sha256": "bf34d9ce82a15624bae933bf22b91ccb24bc0573b8f75711572025b69efa8f3d",
+      "pixel_dimensions": null,
+      "source_file": {
+        "game": "legacy",
+        "index": 27,
+        "file_id": "119",
+        "bank": 53,
+        "mapped_offset": "B0B3",
+        "source_offset": "0D70B3",
+        "load_address": "6C80",
+        "size": 2155,
+        "sha256": "5c1145f5812feba5e67d1034a46fc7d4d04024fac640564435b4abac0e4717f5",
+        "extracted_file": "legacy/027_119_6C80.bin",
+        "classification": "unclassified",
+        "original_or_patch": "unreviewed"
+      }
+    },
+    {
+      "path": "legacy_11A_analysis.asm.txt",
+      "format": "TXT",
+      "size": 45692,
+      "sha256": "662b15d08868e748d99aae956f0fca8c218cb91f8c9a9cc69bb3ce3aee582de4",
+      "pixel_dimensions": null,
+      "source_file": {
+        "game": "legacy",
+        "index": 28,
+        "file_id": "11A",
+        "bank": 21,
+        "mapped_offset": "B34A",
+        "source_offset": "05734A",
+        "load_address": "6000",
+        "size": 3200,
+        "sha256": "84e564fc882958e5362a85b9aae79db808b0f65e03d57ee3e55738f12563dbe9",
+        "extracted_file": "legacy/028_11A_6000.bin",
+        "classification": "unclassified",
+        "original_or_patch": "unreviewed"
+      }
+    },
+    {
+      "path": "legacy_11B_analysis.asm.txt",
+      "format": "TXT",
+      "size": 5685,
+      "sha256": "44baeb4812d79d9da76597454a5569b9b539b1e007ce5643968ca4c973bf1578",
+      "pixel_dimensions": null,
+      "source_file": {
+        "game": "legacy",
+        "index": 29,
+        "file_id": "11B",
+        "bank": 63,
+        "mapped_offset": "9A81",
+        "source_offset": "0FDA81",
+        "load_address": "CE32",
+        "size": 446,
+        "sha256": "ca8c72245f032aac136ab5b9acc642e99335864378fc9e6f8523e48bc8e7063c",
+        "extracted_file": "legacy/029_11B_CE32.bin",
+        "classification": "unclassified",
+        "original_or_patch": "unreviewed"
+      }
+    },
+    {
+      "path": "legacy_11C_analysis.asm.txt",
+      "format": "TXT",
+      "size": 32288,
+      "sha256": "1f44d9cf9e380e14107e990e8ff09e5ca3ff689ae1bbbeee06890d358d96af4a",
+      "pixel_dimensions": null,
+      "source_file": {
+        "game": "legacy",
+        "index": 30,
+        "file_id": "11C",
+        "bank": 54,
+        "mapped_offset": "9FF1",
+        "source_offset": "0D9FF1",
+        "load_address": "2200",
+        "size": 2029,
+        "sha256": "3c278b1ece16ae356dea53ac0befddc0b36543e9331813d3c4887ee4227d9491",
+        "extracted_file": "legacy/030_11C_2200.bin",
+        "classification": "unclassified",
+        "original_or_patch": "unreviewed"
+      }
+    },
+    {
+      "path": "legacy_133_analysis.asm.txt",
+      "format": "TXT",
+      "size": 36786,
+      "sha256": "b258657aa89d15c0eeaa1ed65a4af71fbdbd28770969b7d5dba490e8670555fe",
+      "pixel_dimensions": null,
+      "source_file": {
+        "game": "legacy",
+        "index": 51,
+        "file_id": "133",
+        "bank": 52,
+        "mapped_offset": "B27F",
+        "source_offset": "0D327F",
+        "load_address": "5568",
+        "size": 2712,
+        "sha256": "7fa1e8def906a871f02780c4b171907f7974fcb7651f786f8430dd8216e141ad",
+        "extracted_file": "legacy/051_133_5568.bin",
+        "classification": "unclassified",
+        "original_or_patch": "unreviewed"
+      }
+    },
+    {
+      "path": "legacy_173_analysis.asm.txt",
+      "format": "TXT",
+      "size": 36667,
+      "sha256": "fd23c49614a6a0ffa7b5f21a4f94355f309a6b37fbc75bd4e58a607449171b9f",
+      "pixel_dimensions": null,
+      "source_file": {
+        "game": "legacy",
+        "index": 109,
+        "file_id": "173",
+        "bank": 41,
+        "mapped_offset": "A004",
+        "source_offset": "0A6004",
+        "load_address": "7000",
+        "size": 3891,
+        "sha256": "94a04367a87c39e8f35048fc4c3cbba15c49a08f3dabbee0fb7dad1ddb66014a",
+        "extracted_file": "legacy/109_173_7000.bin",
+        "classification": "unclassified",
+        "original_or_patch": "unreviewed"
+      }
+    }
+  ]
+}

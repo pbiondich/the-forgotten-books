@@ -1,0 +1,480 @@
+; da65 V2.18 - N/A
+; Created:    2026-12-26 16:42:45
+; Input file: /Users/paul/Projects/the-forgotten-books/extraction/disassembly/blacksilver_213_74EE.bin
+; Page:       1
+
+
+        .setcpu "6502"
+
+L0000           := $0000
+L2C00           := $2C00
+L88BE           := $88BE
+        .byte   $0F
+        asl     a
+        brk
+        brk
+        brk
+        brk
+        brk
+        brk
+        brk
+        brk
+        brk
+        brk
+        brk
+        brk
+        brk
+        brk
+        brk
+        brk
+        brk
+        brk
+        brk
+        brk
+        brk
+        .byte   $80
+        brk
+        brk
+        bcs     L750A
+L750A:  brk
+        jsr     L2C00
+        plp
+        brk
+        plp
+        rol     a
+        brk
+        asl     a
+        rol     a
+        brk
+        .byte   $02
+        ldx     L0000
+        brk
+        ror     a
+        brk
+        brk
+        lda     L0000
+        brk
+        .byte   $17
+        brk
+        brk
+        .byte   $73
+        brk
+        ora     ($7F,x)
+        brk
+        brk
+        .byte   $7F
+        brk
+        ora     ($5D,x)
+        brk
+        ora     ($55,x)
+        brk
+        brk
+        .byte   $57
+        brk
+        ora     ($15,x)
+        brk
+        ora     $45
+        brk
+        .byte   $14
+        eor     L0000
+        ora     $51,x
+        .byte   $07
+        jsr     L0000
+        bcs     L7545
+L7545:  brk
+        .byte   $80
+        brk
+        brk
+        .byte   $80
+        brk
+        brk
+        .byte   $80
+        brk
+        brk
+        .byte   $80
+        brk
+        brk
+        rti
+
+        brk
+        brk
+        .byte   $80
+        brk
+        brk
+        .byte   $54
+        brk
+        brk
+        bne     L755D
+L755D:  brk
+        .byte   $54
+        brk
+        brk
+        and     L0000,x
+        brk
+        .byte   $F4
+        brk
+        brk
+        .byte   $F4
+        brk
+        brk
+        adc     L0000,x
+        brk
+        .byte   $D4
+        brk
+        brk
+        .byte   $D4
+        brk
+        brk
+        eor     (L0000),y
+        brk
+        eor     ($40),y
+        brk
+        eor     ($50),y
+        brk
+        eor     $50
+        brk
+        .byte   $07
+        brk
+        brk
+        asl     a
+        brk
+        brk
+        plp
+        brk
+        brk
+        .byte   $22
+        brk
+        brk
+        tay
+        brk
+        brk
+        ldx     #$00
+        brk
+        tax
+        brk
+        .byte   $02
+        tax
+        brk
+        .byte   $02
+        tay
+        brk
+        .byte   $02
+        tay
+        brk
+        asl     a
+        ldy     #$00
+        asl     a
+        tay
+        brk
+        asl     a
+        txa
+        brk
+        .byte   $02
+        rol     a
+        brk
+        .byte   $02
+        .byte   $89
+        brk
+        brk
+        lda     L0000
+        brk
+        .byte   $27
+        brk
+        brk
+        .byte   $17
+        brk
+        brk
+        .byte   $17
+        brk
+        brk
+        .byte   $04
+        brk
+        brk
+        ora     L0000
+        brk
+        brk
+        .byte   $04
+        eor     $46,x
+        lsr     $94
+        adc     #$5A
+        lda     $69
+        .byte   $5A
+        lda     #$59
+        ror     a
+        tax
+        eor     $AA6A,y
+        eor     $AA,x
+        tax
+        sta     $AA,x
+        tax
+        stx     $A8,y
+        tax
+        .byte   $A7
+        tax
+        tax
+        .byte   $A7
+        inx
+        tax
+        tsx
+        inc     $2A,x
+        .byte   $BF
+        sbc     $6A,x
+        .byte   $BF
+        sbc     $AF7E,x
+        sbc     $ABFF,x
+        sbc     $A6FF,x
+        sta     ($FF),y
+        tax
+        sta     ($BE),y
+        ldx     $A5
+        tax
+        tax
+        tay
+        tax
+        tax
+        ldx     #$AA
+        tax
+        tay
+        .byte   $04
+        .byte   $80
+        brk
+        brk
+        .byte   $80
+        brk
+        brk
+        .byte   $80
+        brk
+        brk
+        ldy     #$00
+        brk
+        ldy     #$00
+        brk
+        ldy     #$00
+        brk
+        ldy     #$00
+        brk
+        tay
+        brk
+        brk
+        tay
+        brk
+        brk
+        tay
+        brk
+        brk
+        tay
+        brk
+        brk
+        tay
+        brk
+        brk
+        tay
+        brk
+        brk
+        rts
+
+        brk
+        brk
+        rts
+
+        brk
+        brk
+        rti
+
+        brk
+        brk
+        .byte   $80
+        brk
+        brk
+        brk
+        brk
+        brk
+        brk
+        brk
+        brk
+        brk
+        brk
+        brk
+        brk
+        brk
+        brk
+        .byte   $04
+        brk
+        brk
+        .byte   $02
+        brk
+        brk
+        brk
+        brk
+        brk
+        .byte   $02
+        brk
+        brk
+        brk
+        brk
+        brk
+        .byte   $02
+        brk
+        brk
+        brk
+        brk
+        brk
+        .byte   $02
+        brk
+        brk
+        brk
+        brk
+        brk
+        .byte   $02
+        brk
+        brk
+        brk
+        brk
+        brk
+        .byte   $02
+        brk
+        brk
+        brk
+        brk
+        brk
+        .byte   $02
+        brk
+        brk
+        brk
+        brk
+        brk
+        .byte   $02
+        brk
+        brk
+        brk
+        brk
+        brk
+        .byte   $02
+        brk
+        brk
+        .byte   $02
+        brk
+        brk
+        asl     a
+        brk
+        brk
+        brk
+        brk
+        brk
+        brk
+        .byte   $04
+        rol     a
+        tax
+        ldx     #$AA
+        tax
+        tay
+        rol     a
+        tax
+        tax
+        tax
+        tax
+        tay
+        tax
+        tax
+        tax
+        ldx     #$AA
+        tay
+        txa
+        tax
+        tax
+        ldx     #$AA
+        tay
+        dey
+        tax
+        ldx     #$A2
+        tax
+        tay
+        tax
+        tax
+        ldx     #$AA
+        tax
+        tay
+        rol     a
+        dey
+        tax
+        tax
+        ldx     #$A8
+        rol     a
+        tay
+        tax
+        tax
+        ldx     #$A8
+        tax
+        tax
+        tax
+        .byte   $82
+        tax
+        txa
+        tay
+        tax
+        jsr     L88BE
+        rol     a:$F0,x
+        .byte   $0F
+        .byte   $04
+        brk
+        brk
+        brk
+        brk
+        brk
+        brk
+        brk
+        brk
+        brk
+        brk
+        brk
+        brk
+        brk
+        brk
+        brk
+        brk
+        brk
+        brk
+        brk
+        brk
+        brk
+        brk
+        brk
+        brk
+        brk
+        brk
+        brk
+        brk
+        brk
+        brk
+        brk
+        brk
+        brk
+        brk
+        brk
+        brk
+        brk
+        brk
+        brk
+        brk
+        brk
+        brk
+        brk
+        brk
+        brk
+        .byte   $80
+        brk
+        brk
+        brk
+        brk
+        brk
+        .byte   $80
+        brk
+        brk
+        .byte   $80
+        brk
+        brk
+        jsr     L0000
+        brk
+        brk
+        brk
+        .byte   $04

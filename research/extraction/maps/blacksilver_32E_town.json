@@ -1,0 +1,23 @@
+{
+  "game": "blacksilver",
+  "file_id": "32E",
+  "name": "Ratville",
+  "name_status": "verified",
+  "category": "town",
+  "width": 80,
+  "height": 40,
+  "tile_count": 3200,
+  "tile_encoding": "one unsigned byte per tile, row-major, no tile-value conversion",
+  "source_file": "extraction/files/blacksilver/152_32E_7E00.bin",
+  "source_load_address": "7E00",
+  "source_size": 3488,
+  "source_sha256": "e6fa9eadd40579b683bb83d8eca8aee35a62c46ea7318206bee710af2abf4132",
+  "map_offset": 0,
+  "map_length": 3200,
+  "trailing_bytes": 288,
+  "matrix_file": "maps/blacksilver_32E_town.bin",
+  "matrix_sha256": "51d43c358ca3efcfa365873c93eb69e53b8ead3606062f3cef47518b268c2199",
+  "transformation": "none; exact source-byte slice",
+  "xmf_conversion_applied": false,
+  "trailing_purpose": "town parameters loaded at A300; not fully decoded"
+}

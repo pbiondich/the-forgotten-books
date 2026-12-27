@@ -1,0 +1,100 @@
+; da65 V2.18 - N/A
+; Created:    2026-12-26 14:49:07
+; Input file: extraction/files/blacksilver/016_10F_9F10.bin
+; Page:       1
+
+
+        .setcpu "6502"
+
+L2209           := $2209
+L3051           := $3051
+        and     ($57,x)
+        .byte   $4F
+        eor     ($2B,x)
+        cli
+        plp
+        .byte   $62
+        lsr     $5821,x
+        .byte   $7C
+        asl     $29
+        .byte   $2B
+        ror     $2E73
+        and     $3D,x
+        .byte   $44
+        lsr     a
+        and     $22,x
+        and     $123E,x
+        eor     ($42,x)
+        php
+        rol     $44,x
+        .byte   $17
+        .byte   $33
+        .byte   $23
+        and     ($38),y
+        .byte   $22
+        .byte   $3A
+        rol     $2D,x
+        .byte   $47
+        .byte   $3C
+        pha
+        and     #$43
+        jmp     L2209
+
+        .byte   $44
+        lsr     $1219
+        .byte   $12
+        and     #$3E
+        and     ($32),y
+        plp
+        .byte   $12
+        and     #$41
+        sec
+        plp
+        .byte   $12
+        rol     $2F3D
+        bit     $332D
+        .byte   $3F
+        rol     $12,x
+        .byte   $37
+        .byte   $4F
+        rol     $3C0A
+        .byte   $0C
+        eor     ($37),y
+        bmi     L9F96
+        lsr     a
+        .byte   $47
+        .byte   $0B
+        pha
+        .byte   $47
+        jmp     L3051
+
+        and     $443F,y
+        .byte   $54
+        .byte   $2B
+        rol     $3412,x
+        .byte   $32
+        .byte   $52
+        .byte   $12
+        .byte   $3B
+        .byte   $12
+        pha
+        and     #$44
+        .byte   $3F
+        and     ($12),y
+        .byte   $3C
+        sec
+        .byte   $3A
+        and     $2B12,y
+        pha
+        rol     $12,x
+        plp
+        .byte   $37
+        .byte   $42
+        .byte   $3F
+        .byte   $12
+        .byte   $53
+        .byte   $3A
+        lsr     $493E
+        eor     $6C4F
+        .byte   $34
+L9F96:  .byte   $35

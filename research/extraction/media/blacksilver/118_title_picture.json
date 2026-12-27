@@ -1,0 +1,14 @@
+{
+ "source_file": "blacksilver/025_118_6000.bin",
+ "loaded_by": "103:21 at $6000",
+ "shown_by": "103:31..33",
+ "mode": "multicolour bitmap, VIC bank 1, bitmap $6000, screen $4400, background colour 6, border 0",
+ "layout": {
+  "bitmap": "$6000..$7F3F",
+  "screen_matrix": "$7F40..$8327",
+  "bytes_between": "$8328..$8337 = 00060000000000000000000000000000 (not interpreted)",
+  "colour_matrix": "$8338..$871F"
+ },
+ "colour_copy_routine": "file 117 $500C -> $5069: copies from $8338 to $D800",
+ "png": "118_title_picture.png"
+}

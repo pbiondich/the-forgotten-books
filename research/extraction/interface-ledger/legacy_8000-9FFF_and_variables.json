@@ -1,0 +1,996 @@
+{
+ "game": "legacy",
+ "range": "$8000..$9FFF plus unresolved variable targets",
+ "entries": [
+  {
+   "kind": "POKE",
+   "address": 32769,
+   "hex": "$8001",
+   "role": "loader_or_setup",
+   "summary": "Byte 1 of the 256-byte character-disk directory sector that BASIC rebuilds at $8000 (value 255). Original save-disk format only.",
+   "game_meaning": "Not a game rule. Slot i (1..8) at $8000+32*(i-1): +2=129 if used, +5..+20 name padded with $A0, +22 = PN%(i). Replaced by the remake save system.",
+   "evidence": [
+    "104:910-916",
+    "104:981-991 (reads the same layout back at $2A05+32*(i-1))"
+   ],
+   "confidence": "inferred",
+   "open_questions": [
+    "The code that writes this sector to disk was not traced; the directory interpretation rests on the layout."
+   ]
+  },
+  {
+   "kind": "PEEK",
+   "address": 33024,
+   "hex": "$8100",
+   "role": "input",
+   "summary": "Museum map cell read: collision, exhibit number and triggers all come from it.",
+   "game_meaning": "Museum map: file 13B loads at $6000, so its last 768 bytes are at $8100; cell = 33024 + x + 24*y, x 0..23, y 0..31. Codes 0..127 walkable, 128 and above wall; 224..239 are display cases (exhibit V2 = code-224); 115 at the start position adds 2 to the facing direction (13A:30040); 126 is a trigger. x=24 wraps to 0, y wraps with AND 31.",
+   "layout_source": "extraction/files/legacy/054_13B_6000.bin offset 0x2100, 24x32",
+   "evidence": [
+    "13A:1300-1310",
+    "13A:1070-1110",
+    "13A:4100-4110",
+    "13A:30040",
+    "117:1280 (demo, same map)",
+    "file 13B offset $2100"
+   ],
+   "confidence": "read_from_code",
+   "open_questions": []
+  },
+  {
+   "kind": "POKE",
+   "address": 33052,
+   "hex": "$811C",
+   "role": "changes_state",
+   "summary": "Museum cell (4,1): wall 128 while closed, floor 2 once open.",
+   "game_meaning": "Opened to 2 when the player steps on the 126 trigger at (12,13), which also prints text 57. Pre-set on every museum entry when EX%(15)<2: (3,10)=128, (4,1)=128, (12,13)=126 (13A:30030). Unmodified file values are 49, 2 and 32, all walkable.",
+   "evidence": [
+    "13A:1120",
+    "13A:30030"
+   ],
+   "confidence": "read_from_code",
+   "open_questions": []
+  },
+  {
+   "kind": "POKE",
+   "address": 33267,
+   "hex": "$81F3",
+   "role": "changes_state",
+   "summary": "Museum cell (3,10): wall 128 while closed, floor 49 once open.",
+   "game_meaning": "Opened to 49 by exhibit 15 (13A:4660-4665). Pre-set on every museum entry when EX%(15)<2: (3,10)=128, (4,1)=128, (12,13)=126 (13A:30030). Unmodified file values are 49, 2 and 32, all walkable. EX%(15) is set to the visit count, so after only one visit the wall is back on the next museum entry.",
+   "evidence": [
+    "13A:4665",
+    "13A:30030",
+    "13A:4192"
+   ],
+   "confidence": "read_from_code",
+   "open_questions": []
+  },
+  {
+   "kind": "POKE",
+   "address": 33348,
+   "hex": "$8244",
+   "role": "changes_state",
+   "summary": "Museum cell (12,13): trigger 126, replaced by floor 32 after it fires.",
+   "game_meaning": "Stepping on 126 shows text 57, opens (4,1) and turns this cell to 32. Pre-set on every museum entry when EX%(15)<2: (3,10)=128, (4,1)=128, (12,13)=126 (13A:30030). Unmodified file values are 49, 2 and 32, all walkable.",
+   "evidence": [
+    "13A:1110-1120",
+    "13A:30030"
+   ],
+   "confidence": "read_from_code",
+   "open_questions": []
+  },
+  {
+   "kind": "POKE",
+   "address": 33384,
+   "hex": "$8268",
+   "role": "presentation_only",
+   "summary": "Museum cells (3..9,15), index I=3..9, set to plain floor 2 by exhibit 10.",
+   "game_meaning": "Runs when exhibit 10 is used and again on entry whenever EX%(10)>0. File values 17,34,51,66,51,34,17 are already walkable, so only the look and the step tone change here; the passage itself is opened by $8286.",
+   "evidence": [
+    "13A:4580-4590",
+    "13A:30032"
+   ],
+   "confidence": "read_from_code",
+   "open_questions": []
+  },
+  {
+   "kind": "POKE",
+   "address": 33414,
+   "hex": "$8286",
+   "role": "changes_state",
+   "summary": "Museum cell (6,16): exhibit case 234 (exhibit 10) becomes walkable floor 3.",
+   "game_meaning": "Opens the way south through exhibit 10, permanently once EX%(10)>0.",
+   "evidence": [
+    "13A:4590",
+    "13A:30032"
+   ],
+   "confidence": "read_from_code",
+   "open_questions": []
+  },
+  {
+   "kind": "POKE",
+   "address": 33388,
+   "hex": "$826C",
+   "role": "presentation_only",
+   "summary": "Fortress lower level cells (12,42) and (13,42): compendium tiles 160,161 become 164,165 (N=0..1).",
+   "game_meaning": "Taken when TAKE is used with tile result S0=223 and VD=0. With $82DC it swaps the 2x2 picture of the compendium for the empty stand. All four codes stay blocked, so the flags that matter are PI%(15)=1 and V0=1, S0%=0 and V1%=420.",
+   "map": "castle/fortress map in file 128 (fortress upper level, V%=2,V1=1) or 12A (lower level, V%=2,V1=2), loaded at $7000, width 112: x+y*112",
+   "evidence": [
+    "122:7030",
+    "122:7200-7220",
+    "file 12A"
+   ],
+   "confidence": "read_from_code",
+   "open_questions": []
+  },
+  {
+   "kind": "POKE",
+   "address": 33500,
+   "hex": "$82DC",
+   "role": "presentation_only",
+   "summary": "Cells (12,43),(13,43): compendium tiles 162,163 become 166,167. Second half of the $826C change.",
+   "game_meaning": "See $826C.",
+   "map": "castle/fortress map in file 128 (fortress upper level, V%=2,V1=1) or 12A (lower level, V%=2,V1=2), loaded at $7000, width 112: x+y*112",
+   "evidence": [
+    "122:7220",
+    "file 12A"
+   ],
+   "confidence": "read_from_code",
+   "open_questions": []
+  },
+  {
+   "kind": "POKE",
+   "address": 34035,
+   "hex": "$84F3",
+   "role": "presentation_only",
+   "summary": "Fortress upper level cells (99,47),(100,47): compendium tiles 160,161 become 164,165 during the Warlord scene.",
+   "game_meaning": "Picture change only (both blocked), paired with the state in the same scene: VC=1, which then prevents walking (\"LEGS PARALYZED\", 122:410).",
+   "map": "castle/fortress map in file 128 (fortress upper level, V%=2,V1=1) or 12A (lower level, V%=2,V1=2), loaded at $7000, width 112: x+y*112",
+   "evidence": [
+    "122:1602",
+    "122:5200",
+    "file 128"
+   ],
+   "confidence": "read_from_code",
+   "open_questions": []
+  },
+  {
+   "kind": "POKE",
+   "address": 34142,
+   "hex": "$855E",
+   "role": "changes_state",
+   "summary": "Fortress upper level cell (94,48): Warlord trigger tile 221 replaced by floor 224.",
+   "game_meaning": "221 is the only trigger (S0=16) of the Warlord scene in this map; replacing it makes the scene one-time for the visit. The map is reloaded on a new visit.",
+   "map": "castle/fortress map in file 128 (fortress upper level, V%=2,V1=1) or 12A (lower level, V%=2,V1=2), loaded at $7000, width 112: x+y*112",
+   "evidence": [
+    "122:5200",
+    "122:1602",
+    "file 10F $2603 table entry $DD -> S0=16",
+    "file 128"
+   ],
+   "confidence": "read_from_code",
+   "open_questions": []
+  },
+  {
+   "kind": "POKE",
+   "address": 34147,
+   "hex": "$8563",
+   "role": "presentation_only",
+   "summary": "Cells (99,48),(100,48): tiles 162,163 become 166,167. Second half of the $84F3 change.",
+   "game_meaning": "See $84F3.",
+   "map": "castle/fortress map in file 128 (fortress upper level, V%=2,V1=1) or 12A (lower level, V%=2,V1=2), loaded at $7000, width 112: x+y*112",
+   "evidence": [
+    "122:5200",
+    "file 128"
+   ],
+   "confidence": "read_from_code",
+   "open_questions": []
+  },
+  {
+   "kind": "POKE",
+   "address": 34297,
+   "hex": "$85F9",
+   "role": "changes_state",
+   "summary": "Fortress jail door, cells (25..27,50): 79 is closed (blocked), 0 is open.",
+   "game_meaning": "The door opens (N=0) when the guard comes in. If he only answers, it is set back to 79 and the cell floor (25..29,45..49) changes from 208 to 210, so the next SPEAK goes to 122:4460 instead. If he is killed, it stays 0 and the cell floor becomes 0.",
+   "map": "castle/fortress map in file 128 (fortress upper level, V%=2,V1=1) or 12A (lower level, V%=2,V1=2), loaded at $7000, width 112: x+y*112",
+   "evidence": [
+    "122:4410-4420",
+    "122:4450",
+    "122:4500",
+    "file 128"
+   ],
+   "confidence": "read_from_code",
+   "open_questions": []
+  },
+  {
+   "kind": "PEEK",
+   "address": 36480,
+   "hex": "$8E80",
+   "role": "input",
+   "summary": "Town entry X: byte 0 of the 288-byte trailer after the 80x40 town map loaded at $8200.",
+   "game_meaning": "Starting player X in the town. Values per town are in town-parameters.json \"entry\".",
+   "evidence": [
+    "154:25060",
+    "extraction/town-parameters.json"
+   ],
+   "confidence": "read_from_code",
+   "open_questions": []
+  },
+  {
+   "kind": "PEEK",
+   "address": 36481,
+   "hex": "$8E81",
+   "role": "input",
+   "summary": "Town entry Y: byte 1 of the town trailer.",
+   "game_meaning": "Starting player Y in the town.",
+   "evidence": [
+    "154:25060",
+    "extraction/town-parameters.json"
+   ],
+   "confidence": "read_from_code",
+   "open_questions": []
+  },
+  {
+   "kind": "POKE",
+   "address": 36512,
+   "hex": "$8EA0",
+   "role": "changes_state",
+   "summary": "Fortress lower level cells (11..14,70), N=11..14: trigger row 0,199,199,0 cleared to 0.",
+   "game_meaning": "Tile 199 gives S0=17. Clearing it makes the trap fire once.",
+   "map": "castle/fortress map in file 128 (fortress upper level, V%=2,V1=1) or 12A (lower level, V%=2,V1=2), loaded at $7000, width 112: x+y*112",
+   "evidence": [
+    "122:1603",
+    "file 10F $2603 table entry $C7 -> S0=17",
+    "file 12A"
+   ],
+   "confidence": "read_from_code",
+   "open_questions": []
+  },
+  {
+   "kind": "PEEK",
+   "address": 36546,
+   "hex": "$8EC2",
+   "role": "presentation_only",
+   "summary": "Town trailer byte 66: tile code drawn for anything outside the map edges (second argument of SYS 6190, stored in $2191).",
+   "note": "The following bytes, $8EC4..$8ECF, are the shop stock masks and are game data; this byte is not one of them.",
+   "evidence": [
+    "154:25060",
+    "117:1500-1510",
+    "117:3440",
+    "10F $2506-$253D and $2205-$222B"
+   ],
+   "confidence": "read_from_code",
+   "open_questions": []
+  },
+  {
+   "kind": "POKE",
+   "address": 36736,
+   "hex": "$8F80",
+   "role": "changes_state",
+   "summary": "Fortress lower level cells (11..14,72), N=11..14: 0,28,11,11 (walkable) become 54 (blocked).",
+   "game_meaning": "One-way entry: crossing tile 199 at (12..13,70) closes the opening two rows below behind the player and plays sound 20.",
+   "map": "castle/fortress map in file 128 (fortress upper level, V%=2,V1=1) or 12A (lower level, V%=2,V1=2), loaded at $7000, width 112: x+y*112",
+   "evidence": [
+    "122:1603",
+    "file 12A"
+   ],
+   "confidence": "read_from_code",
+   "open_questions": []
+  },
+  {
+   "kind": "PEEK",
+   "address": 36864,
+   "hex": "$9000",
+   "role": "loader_or_setup",
+   "summary": "First byte of the character record buffer; 73 means the slot holds a character.",
+   "game_meaning": "Save-slot validity test only. File 112 at $9000 is a ready-made BASIC variable image, not just name tables: simple variables $9000..$9228, arrays $9229..$971A, strings up to $9BA0, and the matching BASIC pointers at $9800 that 116:1000 copies to $002D. The first byte is the name of variable I, which is 73.",
+   "evidence": [
+    "104:6450-6460",
+    "104:25150",
+    "104:8080-8110",
+    "116:1000",
+    "file 112 bytes $9000..$9001"
+   ],
+   "confidence": "read_from_code",
+   "open_questions": []
+  },
+  {
+   "kind": "POKE",
+   "address": 36864,
+   "hex": "$9000",
+   "role": "loader_or_setup",
+   "summary": "0 marks the character slot erased before SYS 49281 writes it; 73 restores the buffer to valid.",
+   "game_meaning": "Save-slot housekeeping, no rule. File 112 at $9000 is a ready-made BASIC variable image, not just name tables: simple variables $9000..$9228, arrays $9229..$971A, strings up to $9BA0, and the matching BASIC pointers at $9800 that 116:1000 copies to $002D. The first byte is the name of variable I, which is 73.",
+   "evidence": [
+    "104:6452",
+    "104:8080-8110"
+   ],
+   "confidence": "read_from_code",
+   "open_questions": []
+  }
+ ],
+ "variable_targets": [
+  {
+   "kind": "SYS",
+   "expression": "Q",
+   "uses": 34,
+   "call_sites": [
+    "16F:150",
+    "16F:200",
+    "16F:210",
+    "16F:220",
+    "16F:230",
+    "16F:591",
+    "16F:1020",
+    "16F:2170",
+    "16D:180",
+    "16D:190",
+    "16D:310",
+    "16D:320",
+    "16D:350",
+    "16D:355",
+    "16D:360",
+    "16D:500",
+    "16D:512",
+    "16D:810",
+    "16D:840",
+    "16D:841",
+    "16D:851",
+    "16D:860",
+    "16D:861",
+    "16D:862",
+    "16D:910",
+    "16D:915"
+   ],
+   "possible_targets": [
+    "49263 ($C06F)"
+   ],
+   "role": "presentation_only",
+   "summary": "Cursor positioning, SYS 49263,column,row, in the two casino/gambling programs.",
+   "evidence": [
+    "16F:116",
+    "16D:140",
+    "16D:255"
+   ],
+   "confidence": "read_from_code",
+   "open_questions": []
+  },
+  {
+   "kind": "SYS",
+   "expression": "Q2",
+   "uses": 24,
+   "call_sites": [
+    "117:1060",
+    "117:1282",
+    "117:1283",
+    "122:460",
+    "122:1609",
+    "122:2467",
+    "122:2555",
+    "122:2980",
+    "122:5220",
+    "122:5550",
+    "122:5701",
+    "154:2060",
+    "154:2570",
+    "14E:1077",
+    "14E:1080",
+    "14E:1081",
+    "14E:3400",
+    "14E:3401",
+    "14E:7120",
+    "14E:30455",
+    "13A:1200",
+    "13A:1201",
+    "118:8040",
+    "118:8050"
+   ],
+   "possible_targets": [
+    "50944 ($C700)"
+   ],
+   "role": "presentation_only",
+   "summary": "Two-argument sound request: SYS 50944,parameter,sound id. Q2 is never assigned a constant in BASIC; it comes from the variable image in file 112.",
+   "evidence": [
+    "file 112 variable Q2 = 50944",
+    "10A $C700-$C708: evaluates one argument, stores it in $C781, then continues into the $C706 request",
+    "154:4020 recomputes Q2=50544+(PEEK(784) AND 63)*50; page file FF3 holds 8 at $0310, which gives 50944 again"
+   ],
+   "confidence": "read_from_code",
+   "open_questions": [
+    "That $0310 still holds 8 at 154:4020 was not checked at run time. It looks like a protection check (inference); ignore it in a remake."
+   ]
+  },
+  {
+   "kind": "SYS",
+   "expression": "VA",
+   "uses": 21,
+   "call_sites": [
+    "117:91",
+    "117:1093",
+    "117:3400",
+    "117:3420",
+    "117:3900",
+    "117:3920",
+    "117:3940",
+    "117:3960",
+    "117:4000",
+    "117:6004",
+    "117:8011",
+    "117:8014",
+    "117:8030",
+    "117:9000",
+    "117:9011"
+   ],
+   "possible_targets": [
+    "49185 ($C021)"
+   ],
+   "role": "loader_or_setup",
+   "summary": "File loader in the demo program.",
+   "evidence": [
+    "117:90"
+   ],
+   "confidence": "read_from_code",
+   "open_questions": []
+  },
+  {
+   "kind": "SYS",
+   "expression": "S",
+   "uses": 17,
+   "call_sites": [
+    "104:510",
+    "104:520",
+    "104:25010",
+    "104:25020",
+    "104:25050",
+    "104:25080",
+    "104:25110",
+    "104:25150"
+   ],
+   "possible_targets": [
+    "49245 ($C05D) at 104:510-520",
+    "49185 ($C021) at 104:25010-25150"
+   ],
+   "role": "loader_or_setup",
+   "summary": "Startup only: S=49245 (memory copy) at line 510-520, S=49185 (file loader) at lines 25010-25150.",
+   "evidence": [
+    "104:510",
+    "104:25010"
+   ],
+   "confidence": "read_from_code",
+   "open_questions": []
+  },
+  {
+   "kind": "SYS",
+   "expression": "V6",
+   "uses": 8,
+   "call_sites": [
+    "117:91",
+    "117:1093",
+    "117:1730",
+    "117:3000",
+    "117:3500",
+    "117:6004",
+    "117:8011",
+    "117:9000"
+   ],
+   "possible_targets": [
+    "49272 ($C078)"
+   ],
+   "role": "loader_or_setup",
+   "summary": "Bank/device selection before a load, in the demo program.",
+   "evidence": [
+    "117:90"
+   ],
+   "confidence": "read_from_code",
+   "open_questions": []
+  },
+  {
+   "kind": "POKE",
+   "expression": "S",
+   "uses": 20,
+   "call_sites": [
+    "117:1271",
+    "122:1710",
+    "122:1730",
+    "122:1890",
+    "122:20295",
+    "104:910",
+    "104:915",
+    "104:916",
+    "16F:2200",
+    "16F:2220",
+    "16F:2230",
+    "13A:4454"
+   ],
+   "possible_targets": [
+    "122:1710 castle map $7000+x+90*y, cells (11..23,79..89): random gas tiles 23..25",
+    "122:1730 31609..31611 = cells (57..59,32): 165",
+    "122:20295 castle map rectangle fill (see game_meaning)",
+    "122:1890 53280 border",
+    "117:1271 53283 background colour 2",
+    "13A:4454 screen 1366,1367,1406,1407 and colour RAM +54272",
+    "104:910-916 $8000..$80FF directory sector",
+    "16F:2200-2230 54272+ SID"
+   ],
+   "role": "mixed",
+   "summary": "Different target per program: castle map cells (rules), demo and VIC colours, SID registers, screen cells, and the character-disk directory.",
+   "game_meaning": "Map writes: (a) gas trap, S0=7 (tile 200, map 126): the room fills with walkable gas tiles, cells (57..59,32) become 165 and block the way, V2=ST%(19)/4, AF=1. (b) 20295 fills x S1..S2, y S3..S4 with S7+INT(RND*S8). Freezing water writes 19..21 (walkable) over water 116..120 (blocked): V%<2 target tile 228 -> x41-48,y8-11; 229 -> 42-47,28-31; 194 -> 35-45,65-69; 242 -> 51-56,5-8; 232 -> 85-88,20-32; 233 -> 28-31,20-33; V%=2 target 225 -> 12-14,33-35; 194 or 209 -> 44-54,42-48 plus 38-48,49-54 and VA=1. (c) Jail floor x25-29,y45-49 becomes 210 or 0 (see $85F9). (d) Warlord scene 122:5205 fills x71-81,y40-50 with 40..43 (blocked). Collision test at $1EEF/$1F4A (file 10F) checks the 2x2 tiles under the player: widths 112 and 90 block codes 32..191; width 80 (towns) blocks 45..191; everything else is walkable. Emulated for all 256 codes with no actors and flag $1B86=0; with $1B86 set, $C0 also blocks (read from code only).",
+   "evidence": [
+    "122:1700-1730",
+    "122:4410-4430",
+    "122:4580",
+    "122:5205",
+    "122:20200-20295",
+    "122:1890",
+    "117:1270",
+    "13A:4454, 13A:32000",
+    "104:910-916",
+    "16F:2200-2230",
+    "files 124,126,128,12A"
+   ],
+   "confidence": "read_from_code",
+   "open_questions": [
+    "The three tiles at (57..59,32) are assumed to be the room exit from their position and the 9 -> 165 change.",
+    "S0=7 is only produced by the width-90 table, so the trap cannot fire in the fortress; read from code, not emulated."
+   ]
+  },
+  {
+   "kind": "POKE",
+   "expression": "Q",
+   "uses": 19,
+   "call_sites": [
+    "172:5020",
+    "172:5040",
+    "172:5210",
+    "172:5220",
+    "172:5230"
+   ],
+   "possible_targets": [
+    "54272+1..24"
+   ],
+   "role": "presentation_only",
+   "summary": "SID registers in the stadium program.",
+   "evidence": [
+    "172:5020",
+    "172:5210"
+   ],
+   "confidence": "read_from_code",
+   "open_questions": []
+  },
+  {
+   "kind": "POKE",
+   "expression": "N",
+   "uses": 8,
+   "call_sites": [
+    "122:230",
+    "122:7250",
+    "154:25050",
+    "118:6250"
+   ],
+   "possible_targets": [
+    "122:230, 154:25050 -> 49161..49163 ($C009..$C00B)",
+    "122:7250 -> 32716..32718",
+    "118:6250 -> 53285,53286"
+   ],
+   "role": "mixed",
+   "summary": "Command mask, one castle map write, and one colour flash.",
+   "game_meaning": "$C009..$C00B is a 24-bit mask, most significant bit first, of commands listed for the scene; bit i = command CM=i: 0 ARMOR,1 CLIMB,2 DISEMBARK,3 END,4 FIGHT,5 GAMESPEED,6 HOLD,7 INVENTORY,8 LEAVE,9 MAGIC,10 OPEN,11 PASS,12 ROB,13 SPEAK,14 TAKE,15 USE,16 (unused),17 WEAPON,18 XAMINE. Castle 122 = 143,119,96 -> 0,4,5,6,7,9,10,11,13,14,15,17,18. Town 154 = 143,221,96 -> 0,4,5,6,7,8,9,11,12,13,15,17,18. Literal pokes give dungeon 118 = 223,113,96; museum 13A = 143,31,96; overworld 14E = 191,85,96. 122:7250: after taking the compendium, fortress lower level cells (12..14,36) change from 13 (walkable) to 40 (blocked), closing the exit behind the player. 118:6250 toggles a sprite colour between 5 and 13 and is presentation only.",
+   "evidence": [
+    "122:230",
+    "154:25050",
+    "122:7250",
+    "118:6250",
+    "101 $AAA1-$AB0C and key table $AB0D",
+    "file 112 CM$ names",
+    "ON CM lists 122:700, 154:700, 14E:500, 13A:404, 118:500"
+   ],
+   "confidence": "read_from_code",
+   "open_questions": [
+    "The same mask is tested for a chosen command number at $ACF0-$AD01 (read, not emulated); its caller was not traced."
+   ]
+  },
+  {
+   "kind": "PEEK",
+   "expression": "N",
+   "uses": 7,
+   "call_sites": [
+    "154:25320",
+    "104:985",
+    "116:4500",
+    "118:6250"
+   ],
+   "possible_targets": [
+    "154:25320 -> 36560..36563 ($8ED0..$8ED3)",
+    "116:4500 -> 4290..4303 character name",
+    "104:985 -> $2A05+32*(i-1) disk directory names",
+    "118:6250 -> 53285,53286"
+   ],
+   "role": "input",
+   "summary": "Town parameters, dungeon colour, and stored names.",
+   "game_meaning": "Town: VE=byte (guard/actor hit points), VD=byte/99, VB=byte/99, V0=byte/99; per-town values are in town-parameters.json. Name: up to 14 characters, ended by 0, written by 104:6430. The other two carry no rule.",
+   "evidence": [
+    "154:25320",
+    "116:4500-4510",
+    "104:6430",
+    "104:981-990",
+    "extraction/town-parameters.json"
+   ],
+   "confidence": "read_from_code",
+   "open_questions": []
+  },
+  {
+   "kind": "POKE",
+   "expression": "R0",
+   "uses": 7,
+   "call_sites": [
+    "104:1000",
+    "104:3005",
+    "104:5010",
+    "104:6460",
+    "104:6700",
+    "104:7950",
+    "104:8950"
+   ],
+   "possible_targets": [
+    "53280 border"
+   ],
+   "role": "presentation_only",
+   "summary": "Screen colour in the title/roster program.",
+   "evidence": [
+    "104:130"
+   ],
+   "confidence": "read_from_code",
+   "open_questions": []
+  },
+  {
+   "kind": "POKE",
+   "expression": "R1",
+   "uses": 6,
+   "call_sites": [
+    "104:1000",
+    "104:3005",
+    "104:5010",
+    "104:6700",
+    "104:7950",
+    "104:8950"
+   ],
+   "possible_targets": [
+    "53281 background"
+   ],
+   "role": "presentation_only",
+   "summary": "Screen colour in the title/roster program.",
+   "evidence": [
+    "104:130"
+   ],
+   "confidence": "read_from_code",
+   "open_questions": []
+  },
+  {
+   "kind": "POKE",
+   "expression": "R2",
+   "uses": 1,
+   "call_sites": [
+    "104:1000"
+   ],
+   "possible_targets": [
+    "53282 background 1"
+   ],
+   "role": "presentation_only",
+   "summary": "Screen colour in the title/roster program.",
+   "evidence": [
+    "104:130"
+   ],
+   "confidence": "read_from_code",
+   "open_questions": []
+  },
+  {
+   "kind": "POKE",
+   "expression": "R3",
+   "uses": 5,
+   "call_sites": [
+    "104:1000",
+    "104:3005",
+    "104:6700",
+    "104:7950",
+    "104:8950"
+   ],
+   "possible_targets": [
+    "53283 background 2"
+   ],
+   "role": "presentation_only",
+   "summary": "Screen colour in the title/roster program.",
+   "evidence": [
+    "104:130"
+   ],
+   "confidence": "read_from_code",
+   "open_questions": []
+  },
+  {
+   "kind": "POKE",
+   "expression": "J",
+   "uses": 4,
+   "call_sites": [
+    "122:5580",
+    "122:5720"
+   ],
+   "possible_targets": [
+    "53282"
+   ],
+   "role": "presentation_only",
+   "summary": "Colour flash during Warlord attacks.",
+   "evidence": [
+    "122:5580",
+    "122:5720"
+   ],
+   "confidence": "read_from_code",
+   "open_questions": []
+  },
+  {
+   "kind": "POKE",
+   "expression": "V7",
+   "uses": 4,
+   "call_sites": [
+    "118:1070",
+    "118:3080",
+    "118:4210",
+    "118:4570"
+   ],
+   "possible_targets": [
+    "8448+V5*256+x+16*y = $2200..$29FF for levels V5=1..8, x and y 0..15"
+   ],
+   "role": "changes_state",
+   "summary": "Dungeon map cell write.",
+   "game_meaning": "Codes 1..7 are hidden features and code OR 8 is the same feature discovered: 9 gas vent, 10 floor hole, 11 slime, 12 trip wire, 13 ceiling hole, 14 chest, 15 box; 0 empty; 16 and above blocks movement. Walking onto 1,2,3,4,6,7 reveals it; 5 (ceiling hole) is not revealed by walking. XAMINE (118:4000 -> 4201) reveals every hidden feature in the current cell and the next four ahead, stopping at the first code of 16 or more. Arriving by a hole writes the matching way back into the arrival cell: 13 after going down, 10 after going up. An opened chest or box becomes 0. The map is loaded fresh on each dungeon entry, so none of this persists.",
+   "evidence": [
+    "118:1070",
+    "118:1310",
+    "118:3080",
+    "118:4201-4220",
+    "118:4570",
+    "118:30000-30004",
+    "files 11C,11D,11E (dungeon V2=1,2,3)"
+   ],
+   "confidence": "read_from_code",
+   "open_questions": []
+  },
+  {
+   "kind": "PEEK",
+   "expression": "V7",
+   "uses": 1,
+   "call_sites": [
+    "118:1310"
+   ],
+   "possible_targets": [
+    "same range as POKE V7"
+   ],
+   "role": "input",
+   "summary": "Dungeon map cell read; returns TN.",
+   "game_meaning": "Used for movement, traps, search and climbing; codes under POKE V7. Coordinates wrap with AND 15.",
+   "evidence": [
+    "118:1300-1310"
+   ],
+   "confidence": "read_from_code",
+   "open_questions": []
+  },
+  {
+   "kind": "POKE",
+   "expression": "S1",
+   "uses": 2,
+   "call_sites": [
+    "122:1607",
+    "122:1608"
+   ],
+   "possible_targets": [
+    "53280"
+   ],
+   "role": "mixed",
+   "summary": "Border colour, used by the program as a flag as well.",
+   "game_meaning": "Fortress lower level alarm tiles. If the border colour is not 2: tile 200 at (99,35) (S0=18) sets border 7 and S0%=7500; tile 201 at (94,59) (S0=19) sets border 2 and S0%=10002. Once the border is 2, neither changes anything. Keep an alarm-level variable (none / 7 / 2) instead of reading a colour.",
+   "evidence": [
+    "122:1607-1609",
+    "122:460",
+    "file 10F $2603 table: $C8 -> 18, $C9 -> 19",
+    "file 12A cells (99,35) and (94,59)"
+   ],
+   "confidence": "read_from_code",
+   "open_questions": [
+    "S0% counts down in 122:460 and drives the siren sound; other effects of S0% inside machine code were not looked for."
+   ]
+  },
+  {
+   "kind": "PEEK",
+   "expression": "S1",
+   "uses": 1,
+   "call_sites": [
+    "122:1607"
+   ],
+   "possible_targets": [
+    "53280 AND 15"
+   ],
+   "role": "input",
+   "summary": "Reads the border colour back as the alarm-level flag.",
+   "game_meaning": "See POKE S1.",
+   "evidence": [
+    "122:1607-1608"
+   ],
+   "confidence": "read_from_code",
+   "open_questions": []
+  },
+  {
+   "kind": "POKE",
+   "expression": "S2",
+   "uses": 3,
+   "call_sites": [
+    "122:1990"
+   ],
+   "possible_targets": [
+    "28672+S1*112+S, S1=22 and 27, S=39 (S0=8) or 44 (S0=9)"
+   ],
+   "role": "changes_state",
+   "summary": "Fortress gates: three cells become 107,108,107 (blocked).",
+   "game_meaning": "Stepping on tile 204 at (40,24) or 205 at (45,24) shuts both ends of that room, cells (39..41) or (44..46) at y=22 and y=27, unless ST%(17) already holds the other room number. The player is then gassed, loses all weapons, WN=99, WT=0, AN=99, AT=0, and wakes at (25,45) in the jail with ST%(17)=S0.",
+   "evidence": [
+    "122:1920-1940",
+    "122:1990",
+    "file 10F table $CC -> 8, $CD -> 9",
+    "file 128"
+   ],
+   "confidence": "read_from_code",
+   "open_questions": []
+  },
+  {
+   "kind": "POKE",
+   "expression": "S3",
+   "uses": 3,
+   "call_sites": [
+    "122:1905",
+    "122:1910",
+    "122:1995"
+   ],
+   "possible_targets": [
+    "122:1905 cells (2..16,13..26) = 6",
+    "122:1910 cells (7..10,6..20) = 2",
+    "122:1995 cells (S..S+2, S7..S8) = S4+INT(RND*S5)"
+   ],
+   "role": "changes_state",
+   "summary": "Castle map fills for secret openings and the gas room.",
+   "game_meaning": "S0=5 (tile 217 at (10,22)) and S0=6 (tile 202, 49 cells) turn the area (2..16,13..26) to walkable 6; S0=5 also turns (7..10,6..20) to walkable 2. Both occur in map 126. The gas room gets walkable 23..25 in rows 23..26, then 12 in rows 22..27 for both rooms, which also removes the gates from row 22 and 27.",
+   "evidence": [
+    "122:1900-1910",
+    "122:1940",
+    "122:1960",
+    "122:1995",
+    "files 126,128"
+   ],
+   "confidence": "read_from_code",
+   "open_questions": []
+  },
+  {
+   "kind": "PEEK",
+   "expression": "S",
+   "uses": 1,
+   "call_sites": [
+    "117:1270"
+   ],
+   "possible_targets": [
+    "53283"
+   ],
+   "role": "presentation_only",
+   "summary": "Demo program background colour test, chooses the next colour.",
+   "evidence": [
+    "117:1270"
+   ],
+   "confidence": "read_from_code",
+   "open_questions": []
+  },
+  {
+   "kind": "POKE",
+   "expression": "I",
+   "uses": 1,
+   "call_sites": [
+    "117:6004"
+   ],
+   "possible_targets": [
+    "53248..53263"
+   ],
+   "role": "presentation_only",
+   "summary": "Clears sprite position registers in the demo.",
+   "evidence": [
+    "117:6000-6004"
+   ],
+   "confidence": "read_from_code",
+   "open_questions": []
+  },
+  {
+   "kind": "POKE",
+   "expression": "PEEK",
+   "uses": 1,
+   "call_sites": [
+    "13A:4906"
+   ],
+   "possible_targets": [
+    "PEEK(209)+256*PEEK(210)+PEEK(211)-1"
+   ],
+   "role": "presentation_only",
+   "summary": "Writes a quote mark at the cursor in screen memory while museum text is printed.",
+   "evidence": [
+    "13A:4906"
+   ],
+   "confidence": "read_from_code",
+   "open_questions": []
+  }
+ ],
+ "not_done": [],
+ "new_character_state": {
+  "variable_image": "File 112 decodes completely as BASIC variables and arrays, giving the new-character starting state. A new character runs on this image unless a saved slot replaces it (inferred from 104:25150, 104:6450-6460 and 116:1000).",
+  "scalars": {
+   "HP": 200,
+   "FO": 40,
+   "GD": 20,
+   "LV": 1,
+   "AG": 15,
+   "ZT": 15,
+   "KA": 15,
+   "EN": 15,
+   "SM": 15,
+   "WN": 99,
+   "WT": 0,
+   "AN": 5,
+   "AT": 9,
+   "CM": 11,
+   "DL": 4,
+   "IT": 1,
+   "XP": 178,
+   "YP": 106
+  },
+  "arrays": {
+   "PW%": "index 5 = 9",
+   "PI%": "index 1 = 1 (gold armband), 15 = 1 (compendium, later lost at 14E:1304,12005), 17 = 2 (jade coins)",
+   "EX%": "index 0 = -1",
+   "ST%": [
+    1500,
+    3107,
+    31058,
+    0,
+    0,
+    0,
+    -1,
+    -1,
+    1,
+    0,
+    0,
+    0,
+    0,
+    0,
+    99,
+    99,
+    1,
+    0,
+    0,
+    200,
+    0,
+    0,
+    32000,
+    0,
+    0,
+    32767,
+    32767,
+    32767,
+    32767,
+    32767,
+    0,
+    -1,
+    -99,
+    0,
+    3,
+    0,
+    0,
+    0
+   ]
+  },
+  "also_in_image": "CC%, MA%, MW%, MF%, VL, CM$, QU$, WA$, OP$, IT$, D$, TW$, MN$, CH$"
+ },
+ "notes": "Tile trigger table (10F $2603): width 90 uses entries 0-3 -> S0 4..7 for codes 227,217,202,200; width 112 uses entries 4-15 -> S0 8..19 for codes 204,205,202,203,193,255,196,197,221,199,200,201. Collision test at $1EEF/$1F4A (file 10F) checks the 2x2 tiles under the player: widths 112 and 90 block codes 32..191; width 80 (towns) blocks 45..191; everything else is walkable. Emulated for all 256 codes with no actors and flag $1B86=0; with $1B86 set, $C0 also blocks (read from code only). tools/trace_call_coverage.py says no Legacy program uses SYS Q2; Legacy has 24 such calls, so the Legacy sound list is missing them. Only the collision test was emulated; the rest is read from BASIC, the 10F/101/10A code named in the evidence, and the map files."
+}

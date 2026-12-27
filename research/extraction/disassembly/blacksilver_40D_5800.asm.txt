@@ -1,0 +1,605 @@
+; da65 V2.18 - N/A
+; Created:    2026-12-26 14:45:07
+; Input file: /Users/paul/Projects/the-forgotten-books/extraction/disassembly/blacksilver_40D_5800.bin
+; Page:       1
+
+
+        .setcpu "6502"
+
+        .byte   $23
+        .byte   $23
+        bit     $24
+        rol     $3F3E,x
+        .byte   $3F
+        .byte   $3F
+        .byte   $3F
+        .byte   $3F
+        .byte   $3F
+        bit     $24
+        bit     $3E
+        rol     $3E3E,x
+        rol     $3E3E,x
+        .byte   $3F
+        rol     $2323,x
+        bit     $3F
+        .byte   $3F
+        .byte   $3F
+        .byte   $3F
+        .byte   $3F
+        rol     $3E3F,x
+        .byte   $3F
+        .byte   $23
+        .byte   $23
+        .byte   $23
+        .byte   $23
+        bit     $23
+        bit     $07
+        brk
+        brk
+        brk
+        brk
+        brk
+        brk
+        brk
+        brk
+        asl     $23
+        .byte   $07
+        brk
+        brk
+        brk
+        brk
+        brk
+        brk
+        brk
+        brk
+        brk
+        asl     $23
+        .byte   $07
+        brk
+        brk
+        brk
+        brk
+        brk
+        brk
+        brk
+        brk
+        brk
+        asl     $23
+        bit     $23
+        .byte   $23
+        bit     $23
+        .byte   $23
+        ora     $0E0E
+        ora     $0E0E
+        asl     $3F0D
+        .byte   $3F
+        rol     $0E0D,x
+        asl     $0E0E
+        ora     $0D0E
+        ora     $3F3E
+        .byte   $3F
+        ora     $0E0E
+        asl     $0D0E
+        asl     $0E0E
+        .byte   $3F
+        bit     $23
+        bit     $24
+        .byte   $42
+        .byte   $3B
+        .byte   $32
+        bpl     L588E
+        bpl     L5890
+        bpl     L5892
+        bpl     L5894
+        bpl     L5896
+        bpl     L5898
+        bpl     L589A
+        bpl     L589C
+        bpl     L589E
+L588E:  bpl     L58A0
+L5890:  bpl     L58A2
+L5892:  bpl     L58A4
+L5894:  bpl     L58A6
+L5896:  bpl     L58A8
+L5898:  bpl     L58AA
+L589A:  bpl     L58AC
+L589C:  eor     $31
+L589E:  .byte   $0F
+        .byte   $23
+L58A0:  .byte   $43
+        .byte   $35
+L58A2:  .byte   $3D
+        .byte   $10
+L58A4:  bpl     L58B6
+L58A6:  bpl     L58B8
+L58A8:  bpl     L58BA
+L58AA:  bpl     L58BC
+L58AC:  bpl     L58BE
+        bpl     L58C0
+        bpl     L58C2
+        bpl     L58C4
+        bpl     L58C6
+L58B6:  bpl     L58C8
+L58B8:  bpl     L58CA
+L58BA:  bpl     L58CC
+L58BC:  bpl     L58CE
+L58BE:  bpl     L58D0
+L58C0:  bpl     L58D2
+L58C2:  bpl     L58D4
+L58C4:  bpl     L58F3
+L58C6:  .byte   $3C
+        .byte   $44
+L58C8:  plp
+        .byte   $41
+L58CA:  bpl     L58DC
+L58CC:  bpl     L58DE
+L58CE:  bpl     L58E0
+L58D0:  bpl     L58E2
+L58D2:  bpl     L58E4
+L58D4:  bpl     L58E6
+        bpl     L58E8
+        bpl     L58EA
+        bpl     L58EC
+L58DC:  bpl     L58EE
+L58DE:  bpl     L58F0
+L58E0:  bpl     L58F2
+L58E2:  bpl     L58F4
+L58E4:  bpl     L58F6
+L58E6:  bpl     L58F8
+L58E8:  bpl     L58FA
+L58EA:  bpl     L58FC
+L58EC:  bpl     L58FE
+L58EE:  .byte   $37
+        sec
+L58F0:  .byte   $14
+        pha
+L58F2:  .byte   $10
+L58F3:  .byte   $10
+L58F4:  bpl     L5906
+L58F6:  bpl     L5908
+L58F8:  bpl     L590A
+L58FA:  bpl     L590C
+L58FC:  bpl     L590E
+L58FE:  bpl     L5910
+        bpl     L5912
+        bpl     L5914
+        bpl     L5916
+L5906:  bpl     L5918
+L5908:  bpl     L591A
+L590A:  bpl     L591C
+L590C:  bpl     L591E
+L590E:  bpl     L5920
+L5910:  bpl     L5922
+L5912:  bpl     L5924
+L5914:  bpl     L5926
+L5916:  .byte   $4B
+        .byte   $15
+L5918:  .byte   $27
+        .byte   $41
+L591A:  bpl     L592C
+L591C:  bpl     L592E
+L591E:  bpl     L5930
+L5920:  bpl     L5932
+L5922:  bpl     L5934
+L5924:  bpl     L5936
+L5926:  bpl     L5938
+        bpl     L593A
+        bpl     L593C
+L592C:  bpl     L593E
+L592E:  bpl     L5940
+L5930:  bpl     L5942
+L5932:  bpl     L5944
+L5934:  bpl     L5946
+L5936:  bpl     L5948
+L5938:  bpl     L594A
+L593A:  bpl     L594C
+L593C:  bpl     L594E
+L593E:  .byte   $37
+        .byte   $39
+L5940:  .byte   $14
+        pha
+L5942:  bpl     L5954
+L5944:  bpl     L5956
+L5946:  bpl     L5958
+L5948:  bpl     L595A
+L594A:  bpl     L595C
+L594C:  bpl     L595E
+L594E:  bpl     L5960
+        bpl     L5962
+        bpl     L5964
+L5954:  bpl     L5966
+L5956:  bpl     L5968
+L5958:  bpl     L596A
+L595A:  bpl     L596C
+L595C:  bpl     L596E
+L595E:  bpl     L5970
+L5960:  bpl     L5972
+L5962:  bpl     L5974
+L5964:  bpl     L5976
+L5966:  .byte   $4B
+        .byte   $15
+L5968:  plp
+        .byte   $41
+L596A:  bpl     L597C
+L596C:  bpl     L597E
+L596E:  bpl     L5980
+L5970:  bpl     L5982
+L5972:  bpl     L5984
+L5974:  bpl     L5986
+L5976:  bpl     L5988
+        bpl     L598A
+        bpl     L598C
+L597C:  bpl     L598E
+L597E:  bpl     L5990
+L5980:  bpl     L5992
+L5982:  bpl     L5994
+L5984:  bpl     L5996
+L5986:  bpl     L5998
+L5988:  bpl     L599A
+L598A:  bpl     L599C
+L598C:  bpl     L599E
+L598E:  .byte   $37
+        sec
+L5990:  .byte   $14
+        pha
+L5992:  bpl     L59A4
+L5994:  bpl     L59A6
+L5996:  bpl     L59A8
+L5998:  bpl     L59AA
+L599A:  bpl     L59AC
+L599C:  bpl     L59AE
+L599E:  bpl     L59B0
+        bpl     L59B2
+        bpl     L59B4
+L59A4:  bpl     L59B6
+L59A6:  bpl     L59B8
+L59A8:  bpl     L59BA
+L59AA:  bpl     L59BC
+L59AC:  bpl     L59BE
+L59AE:  bpl     L59C0
+L59B0:  bpl     L59C2
+L59B2:  bpl     L59C4
+L59B4:  bpl     L59C6
+L59B6:  .byte   $4B
+        .byte   $15
+L59B8:  plp
+        .byte   $41
+L59BA:  bpl     L59CC
+L59BC:  bpl     L59CE
+L59BE:  bpl     L59D0
+L59C0:  bpl     L59D2
+L59C2:  bpl     L59D4
+L59C4:  bpl     L59D6
+L59C6:  bpl     L59D8
+        bpl     L59DA
+        bpl     L59DC
+L59CC:  bpl     L59DE
+L59CE:  bpl     L59E0
+L59D0:  bpl     L59E2
+L59D2:  bpl     L59E4
+L59D4:  bpl     L59E6
+L59D6:  bpl     L59E8
+L59D8:  bpl     L59EA
+L59DA:  bpl     L59EC
+L59DC:  bpl     L59EE
+L59DE:  .byte   $37
+        sec
+L59E0:  .byte   $14
+        rti
+
+L59E2:  bpl     L59F4
+L59E4:  bpl     L59F6
+L59E6:  bpl     L59F8
+L59E8:  bpl     L59FA
+L59EA:  bpl     L59FC
+L59EC:  bpl     L59FE
+L59EE:  bpl     L5A00
+        bpl     L5A02
+        bpl     L5A04
+L59F4:  bpl     L5A06
+L59F6:  bpl     L5A08
+L59F8:  bpl     L5A0A
+L59FA:  bpl     L5A0C
+L59FC:  bpl     L5A0E
+L59FE:  bpl     L5A10
+L5A00:  bpl     L5A12
+L5A02:  bpl     L5A14
+L5A04:  bpl     L5A16
+L5A06:  rol     $15,x
+L5A08:  plp
+        .byte   $41
+L5A0A:  bpl     L5A1C
+L5A0C:  bpl     L5A1E
+L5A0E:  bpl     L5A20
+L5A10:  bpl     L5A22
+L5A12:  bpl     L5A24
+L5A14:  bpl     L5A26
+L5A16:  bpl     L5A28
+        bpl     L5A2A
+        bpl     L5A2C
+L5A1C:  bpl     L5A2E
+L5A1E:  bpl     L5A30
+L5A20:  bpl     L5A32
+L5A22:  bpl     L5A34
+L5A24:  bpl     L5A36
+L5A26:  bpl     L5A38
+L5A28:  bpl     L5A3A
+L5A2A:  bpl     L5A3C
+L5A2C:  bpl     L5A3E
+L5A2E:  .byte   $37
+        .byte   $39
+L5A30:  .byte   $14
+        rti
+
+L5A32:  bpl     L5A44
+L5A34:  bpl     L5A46
+L5A36:  bpl     L5A48
+L5A38:  bpl     L5A4A
+L5A3A:  bpl     L5A4C
+L5A3C:  bpl     L5A4E
+L5A3E:  bpl     L5A50
+        bpl     L5A52
+        bpl     L5A54
+L5A44:  bpl     L5A56
+L5A46:  bpl     L5A58
+L5A48:  bpl     L5A5A
+L5A4A:  bpl     L5A5C
+L5A4C:  bpl     L5A5E
+L5A4E:  bpl     L5A60
+L5A50:  bpl     L5A62
+L5A52:  bpl     L5A64
+L5A54:  bpl     L5A66
+L5A56:  rol     $15,x
+L5A58:  plp
+        .byte   $41
+L5A5A:  bpl     L5A6C
+L5A5C:  bpl     L5A6E
+L5A5E:  bpl     L5A70
+L5A60:  bpl     L5A72
+L5A62:  bpl     L5A74
+L5A64:  bpl     L5A76
+L5A66:  bpl     L5A78
+        bpl     L5A7A
+        bpl     L5A7C
+L5A6C:  bpl     L5A7E
+L5A6E:  bpl     L5A80
+L5A70:  bpl     L5A82
+L5A72:  bpl     L5A84
+L5A74:  bpl     L5A86
+L5A76:  bpl     L5A88
+L5A78:  bpl     L5A8A
+L5A7A:  bpl     L5A8C
+L5A7C:  bpl     L5A8E
+L5A7E:  .byte   $37
+        .byte   $39
+L5A80:  .byte   $14
+        rti
+
+L5A82:  bpl     L5A94
+L5A84:  bpl     L5A96
+L5A86:  bpl     L5A98
+L5A88:  bpl     L5A9A
+L5A8A:  bpl     L5A9C
+L5A8C:  bpl     L5A9E
+L5A8E:  bpl     L5AA0
+        bpl     L5AA2
+        bpl     L5AA4
+L5A94:  bpl     L5AA6
+L5A96:  bpl     L5AA8
+L5A98:  bpl     L5AAA
+L5A9A:  bpl     L5AAC
+L5A9C:  bpl     L5AAE
+L5A9E:  bpl     L5AB0
+L5AA0:  bpl     L5AB2
+L5AA2:  bpl     L5AB4
+L5AA4:  bpl     L5AB6
+L5AA6:  rol     $15,x
+L5AA8:  .byte   $27
+        .byte   $41
+L5AAA:  bpl     L5ABC
+L5AAC:  bpl     L5ABE
+L5AAE:  bpl     L5AC0
+L5AB0:  bpl     L5AC2
+L5AB2:  bpl     L5AC4
+L5AB4:  bpl     L5AC6
+L5AB6:  bpl     L5AC8
+        bpl     L5ACA
+        bpl     L5ACC
+L5ABC:  bpl     L5ACE
+L5ABE:  bpl     L5AD0
+L5AC0:  bpl     L5AD2
+L5AC2:  bpl     L5AD4
+L5AC4:  bpl     L5AD6
+L5AC6:  bpl     L5AD8
+L5AC8:  bpl     L5ADA
+L5ACA:  bpl     L5ADC
+L5ACC:  bpl     L5ADE
+L5ACE:  .byte   $37
+        sec
+L5AD0:  .byte   $14
+        rti
+
+L5AD2:  bpl     L5AE4
+L5AD4:  bpl     L5AE6
+L5AD6:  bpl     L5AE8
+L5AD8:  bpl     L5AEA
+L5ADA:  bpl     L5AEC
+L5ADC:  bpl     L5AEE
+L5ADE:  bpl     L5AF0
+        bpl     L5AF2
+        bpl     L5AF4
+L5AE4:  bpl     L5AF6
+L5AE6:  bpl     L5AF8
+L5AE8:  bpl     L5AFA
+L5AEA:  bpl     L5AFC
+L5AEC:  bpl     L5AFE
+L5AEE:  bpl     L5B00
+L5AF0:  bpl     L5B02
+L5AF2:  bpl     L5B04
+L5AF4:  bpl     L5B06
+L5AF6:  rol     $15,x
+L5AF8:  plp
+        .byte   $41
+L5AFA:  bpl     L5B0C
+L5AFC:  bpl     L5B0E
+L5AFE:  bpl     L5B10
+L5B00:  bpl     L5B12
+L5B02:  bpl     L5B14
+L5B04:  bpl     L5B16
+L5B06:  bpl     L5B18
+        bpl     L5B1A
+        bpl     L5B1C
+L5B0C:  bpl     L5B1E
+L5B0E:  bpl     L5B20
+L5B10:  bpl     L5B22
+L5B12:  bpl     L5B24
+L5B14:  bpl     L5B26
+L5B16:  bpl     L5B28
+L5B18:  bpl     L5B2A
+L5B1A:  bpl     L5B2C
+L5B1C:  bpl     L5B2E
+L5B1E:  .byte   $37
+        sec
+L5B20:  .byte   $14
+        rti
+
+L5B22:  bpl     L5B34
+L5B24:  bpl     L5B36
+L5B26:  bpl     L5B38
+L5B28:  bpl     L5B3A
+L5B2A:  bpl     L5B3C
+L5B2C:  bpl     L5B3E
+L5B2E:  bpl     L5B40
+        bpl     L5B42
+        bpl     L5B44
+L5B34:  bpl     L5B46
+L5B36:  bpl     L5B48
+L5B38:  bpl     L5B4A
+L5B3A:  bpl     L5B4C
+L5B3C:  bpl     L5B4E
+L5B3E:  bpl     L5B50
+L5B40:  bpl     L5B52
+L5B42:  bpl     L5B54
+L5B44:  bpl     L5B56
+L5B46:  rol     $15,x
+L5B48:  .byte   $27
+        .byte   $41
+L5B4A:  bpl     L5B5C
+L5B4C:  bpl     L5B5E
+L5B4E:  bpl     L5B60
+L5B50:  bpl     L5B62
+L5B52:  bpl     L5B64
+L5B54:  bpl     L5B66
+L5B56:  bpl     L5B68
+        bpl     L5B6A
+        bpl     L5B6C
+L5B5C:  bpl     L5B6E
+L5B5E:  bpl     L5B70
+L5B60:  bpl     L5B72
+L5B62:  bpl     L5B74
+L5B64:  bpl     L5B76
+L5B66:  bpl     L5B78
+L5B68:  bpl     L5B7A
+L5B6A:  bpl     L5B7C
+L5B6C:  bpl     L5B7E
+L5B6E:  .byte   $37
+        sec
+L5B70:  .byte   $14
+        rti
+
+L5B72:  .byte   $1B
+        .byte   $1A
+L5B74:  bpl     L5B86
+L5B76:  bpl     L5B88
+L5B78:  bpl     L5B8A
+L5B7A:  bpl     L5B8C
+L5B7C:  bpl     L5B8E
+L5B7E:  bpl     L5B90
+        bpl     L5B92
+        bpl     L5B94
+        bpl     L5B96
+L5B86:  bpl     L5B98
+L5B88:  bpl     L5B9A
+L5B8A:  bpl     L5B9C
+L5B8C:  bpl     L5B9E
+L5B8E:  bpl     L5BA0
+L5B90:  bpl     L5BA2
+L5B92:  bpl     L5BA4
+L5B94:  .byte   $1E
+        .byte   $1F
+L5B96:  rol     $15,x
+L5B98:  plp
+        .byte   $41
+L5B9A:  clc
+        .byte   $19
+L5B9C:  brk
+        brk
+L5B9E:  brk
+        brk
+L5BA0:  brk
+        brk
+L5BA2:  brk
+        brk
+L5BA4:  brk
+        brk
+        brk
+        brk
+        brk
+        brk
+        brk
+        brk
+        brk
+        brk
+        brk
+        brk
+        brk
+        brk
+        brk
+        brk
+        brk
+        brk
+        brk
+        brk
+        brk
+        brk
+        brk
+        brk
+        ora     $371C,x
+        and     $4A14,y
+        brk
+        brk
+        brk
+        brk
+        brk
+        brk
+        brk
+        brk
+        brk
+        brk
+        brk
+        brk
+        brk
+        brk
+        brk
+        brk
+        brk
+        brk
+        brk
+        brk
+        brk
+        brk
+        brk
+        brk
+        brk
+        brk
+        brk
+        brk
+        brk
+        brk
+        brk
+        brk
+        brk
+        brk
+        brk
+        brk
+        eor     #$38

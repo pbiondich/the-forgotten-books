@@ -1,0 +1,753 @@
+{
+ "game": "legacy",
+ "range": "$0000..$0FFF, $2C00..$4FFF, $A000..$CFFF",
+ "entries": [
+  {
+   "kind": "SYS",
+   "address": 980,
+   "hex": "$03D4",
+   "role": "changes_state",
+   "summary": "BASIC 'POP': discards the innermost active GOSUB (and every FOR loop opened inside it) without returning, then execution continues at the next statement. With no GOSUB active it does nothing. Used to abandon a subroutine before a GOTO.",
+   "arguments": "none",
+   "returns": "nothing",
+   "state_effects": "Only the 6510 stack / BASIC control stack. SYS980 twice pops two levels.",
+   "rule": "$4A=$FF so the ROM search at $A38A matches no FOR frame and skips them all; if the frame found is $8D (GOSUB) five bytes are dropped. In a port: model it as leaving the current subroutine(s) and jumping to the main loop.",
+   "verification": "Ran with the ROM search routine $A38A supplied from knowledge of the standard BASIC ROM, on constructed stacks: 1 GOSUB, GOSUB+1 FOR, GOSUB+2 FOR, 2 GOSUBs, none.",
+   "evidence": [
+    "$03D4..$03F3 file 109",
+    "14E:400",
+    "154:3060",
+    "104:3980"
+   ],
+   "confidence": "emulated",
+   "open_questions": []
+  },
+  {
+   "kind": "POKE",
+   "address": 1327,
+   "hex": "$052F",
+   "role": "presentation_only",
+   "summary": "Puts one character into screen memory while the museum caretaker's symbol is drawn (followed by four more characters and colours from DATA).",
+   "open_questions": [
+    "Read from the BASIC line only; exact glyph not identified."
+   ],
+   "evidence": [
+    "13A:4454"
+   ],
+   "confidence": "inferred"
+  },
+  {
+   "kind": "POKE",
+   "address": 2040,
+   "hex": "$07F8",
+   "role": "presentation_only",
+   "summary": "Initialises the eight sprite shape pointers to 208..215.",
+   "evidence": [
+    "117:9015",
+    "13A:30050"
+   ],
+   "confidence": "read_from_code",
+   "open_questions": []
+  },
+  {
+   "kind": "PEEK",
+   "address": 2768,
+   "hex": "$0AD0",
+   "role": "returns_value",
+   "summary": "Museum flag 'an exhibit close-up is open'. Zero = an exhibit picture is on display; non-zero = the normal museum view.",
+   "returns": "Byte at $0AD0. File 13C (museum view data, $0A00..$10C1) has 127 there. 13A:4705 saves $0AD0..$0E68 to $8A00 and clears $0AD0..$0C00 before loading exhibit file 13D..14D; no exhibit file covers $0AD0, so it stays 0 until $7B1C (called from the 13B view-draw code at $798F) finds 0 and copies $8A00 back.",
+   "rule": "13A:4110: non-zero -> draw the plaque. 13A:4700: zero (or V4<-1) -> do not open the picture again. 13A:5300: command 13 (key S) at V2=14 with the flag zero -> caretaker dialogue 4450; otherwise 'THERE IS NO REPLY'.",
+   "state_effects": "none (read only); port as a boolean set by opening an exhibit and cleared by redrawing the museum view",
+   "evidence": [
+    "13A:4110, 4700, 4705, 5300",
+    "$7B1C..$7B3A file 13B",
+    "13C byte at $0AD0 = 127"
+   ],
+   "confidence": "read_from_code",
+   "open_questions": []
+  },
+  {
+   "kind": "POKE",
+   "address": 2775,
+   "hex": "$0AD7",
+   "role": "presentation_only",
+   "summary": "Clears the first byte of the picture block, which $7ED2 copies to a colour/animation counter ($7572/$7573), so the ending pictures are static.",
+   "open_questions": [
+    "The purpose of the $7572 counter as animation is inferred from its count-down use at $75CD."
+   ],
+   "evidence": [
+    "131:220",
+    "$7F19..$7F22, $75CD file 13B"
+   ],
+   "confidence": "read_from_code"
+  },
+  {
+   "kind": "SYS",
+   "address": 11264,
+   "hex": "$2C00",
+   "role": "mixed",
+   "summary": "Overworld step test plus redraw: classifies the terrain under the 2x2-cell player at the target position, reports whether the step is allowed or needs a special case, and redraws the map unless the step is blocked.",
+   "arguments": "X, Y (target cell, map covers 64..191 on both axes), mode (V0: 0 walking, 1 on raft), IT (terrain ability: 2 allows mountains, 255 allows everything), area (ST%(12): 0 = main map, non-zero = other maps with different storm limits), direction (MC 1..4, sprite facing only)",
+   "returns": {
+    "where": "Written directly into BASIC variables S0 / S1 by the $C066 helper (index $17 -> $B473 in file 101, which stores Y into variable 'S'+digit X).",
+    "S0": "terrain class (BASIC keeps it as TN, then TC once the step is taken)",
+    "S1": {
+     "0": "step allowed",
+     "1": "blocked (view not redrawn)",
+     "2": "step onto a raft (walking, target equals a raft position)",
+     "3": "special place, class 8..13",
+     "4": "on raft: entered calm water from storm",
+     "5": "on raft: entered storm",
+     "6": "on raft: still in storm (BASIC treats as a normal step)",
+     "7": "on raft: back from the outer zone into the storm",
+     "8": "on raft: outer zone, raft swamps after 8 such steps (VB counter in BASIC)"
+    }
+   },
+   "state_effects": "$2F64 = last S1 (needed for the storm transitions), $2C31 = last S0 and $2C30 = mode (both read by SYS11273). A blocked step on a raft also overwrites $2F64 with 1, so the next storm step reports 'entered storm' (5) again.",
+   "rule": {
+    "cells": "The four 8x8 cells at (X,Y),(X+1,Y),(X,Y+1),(X+1,Y+1), as raw character codes from file 10B at $A000: code = T[4*tile + 2*((y-64)&1) + ((x-64)&1)], tile = map[64*((y-64)>>1)+((x-64)>>1)]; off the map the code is $25 (water).",
+    "walking_S0": {
+     "0": "none of the rules below",
+     "1": "at least 2 cells = $5F",
+     "2": "at least 2 cells in $5D..$5E",
+     "3": "at least 2 cells in $93..$9E",
+     "4": "at least 2 cells in $78..$89",
+     "5": "at least 1 cell in $68..$77",
+     "6": "at least 1 cell in $66..$67 (mountains)",
+     "7": "at least 1 cell in $25..$34, or at least 2 cells in $25..$3C (water)",
+     "8..13": "top-left cell = $9F,$A3,$A7,$AB,$AF,$B3 -> 8 town, 9 castle, 10 museum, 11 dungeon, 12 castle, 13 museum (names from 14E:6101-6105)"
+    },
+    "walking_order": "Rules are applied in the order 1..7, a later match replaces an earlier one; classes 8..13 override all.",
+    "walking_S1": "class 0..5 -> 0; 6 -> 0 if IT is 2 or 255 else 1; 7 -> 2 if a raft is exactly at (X,Y), 0 if a raft is at one of the four orthogonal neighbours, else 1 (0 if IT=255); 8..13 -> 3 always.",
+    "raft_S0_S1": "Only the two LOWER cells count: 2 if either is >= $55, else 1 if both are >= $35, else 7 (water). Class 1 or 2 -> S1=1 (0 if IT=255). Note: these class numbers are not the walking classes.",
+    "raft_water_zones": {
+     "area 0": "calm: 40<X<=215 and 40<Y<=215; storm: 32<X<=223 and 32<Y<=223; otherwise outer",
+     "area non-zero": "calm: 50<X<=205 and 50<Y<=130; storm: L<X<=255-L and L<Y<=180-L with L=43 if X<=50 or Y<=50, else 42 (a carry-flag accident); otherwise outer"
+    },
+    "raft_water_S1": "calm: 4 if previous S1>=5 else 0; storm: 7 if previous=8, 6 if previous 5..7, else 5; outer: 8"
+   },
+   "verification": "Independent Python model agreed with the original code on 5,250 positions of map 14F and 1,550 of map 150 (full routine), 25,000 random cell/raft/ability/previous-state cases and 28,749 storm-boundary cases (drawing stubbed), 0 mismatches.",
+   "open_questions": [
+    "Raw codes of $C0 and above were not tested; maps 14F and 150 use only $25..$B6."
+   ],
+   "evidence": [
+    "$2C36..$2CC8, $2E49..$2FD4, $3102 file 10D",
+    "14E:1012",
+    "14E:1070-1086",
+    "117:1250"
+   ],
+   "confidence": "emulated"
+  },
+  {
+   "kind": "SYS",
+   "address": 11270,
+   "hex": "$2C06",
+   "role": "changes_state",
+   "summary": "Adds a raft at (X,Y) to the five-slot raft table.",
+   "arguments": "X, Y",
+   "returns": "nothing",
+   "state_effects": "Table $2FD5..$2FDE, slots 0..4 as (X,Y) byte pairs, 255 = empty.",
+   "rule": "Uses the highest-numbered empty slot (4 first). If all five are full, slot 0 is overwritten. 116:3530, 17E:3530 and 13A:4431 add four dummies at (1,1) to slots 4..1 so that the next raft lands in slot 0.",
+   "evidence": [
+    "$3079..$309D file 10D",
+    "154:5230",
+    "14E:1913, 28001",
+    "116:3510-3540"
+   ],
+   "confidence": "emulated",
+   "open_questions": []
+  },
+  {
+   "kind": "SYS",
+   "address": 11273,
+   "hex": "$2C09",
+   "role": "mixed",
+   "summary": "Returns the movement cost of the current terrain and starts the matching footstep or sea sound.",
+   "arguments": "none (uses $2C30 mode and $2C31 class left by the last SYS11264/11267/11291, and the screen)",
+   "returns": {
+    "where": "Written directly into BASIC variables S0 / S1 by the $C066 helper (index $17 -> $B473 in file 101, which stores Y into variable 'S'+digit X).",
+    "S0": "cost; 14E:1050 does S=S0/20, FO=FO-S (food), TM=TM+S (time)"
+   },
+   "rule": {
+    "walking": "class 0 -> 10; 1,2 -> 5; 3,4,5 -> 10; 6 (mountains) -> 15; 7 and 8..13 -> 2",
+    "mountain exception": "Class 6 costs 2 instead of 15 when the sea is near: at least 2 water-like cells in the 4x4 block X-1..X+2, Y-1..Y+2 AND at least 4 in the 8x8 block X-3..X+4, Y-3..Y+4. Water-like = raw code below $30 (screen code below $70). The sea-sound path skips the mountain check.",
+    "raft": "class 1,2 -> 5; 7 -> 2"
+   },
+   "state_effects": "$32C8 (last sound), $C77E/$C781 (sound request) only.",
+   "verification": "Model matched original code after a real SYS11264 render at the unblocked ones of 3,844 sampled positions of map 14F, 0 mismatches, including 27 near-sea mountain positions.",
+   "open_questions": [
+    "On the real machine the screen is also changed by the water-animation interrupt: animated cells can momentarily hold $70..$74 and then do not count as water, so the near-sea test can flicker. The emulation used the undisturbed screen.",
+    "Whether the near-sea mountain discount was intended is unknown."
+   ],
+   "evidence": [
+    "$31F1..$32C7 file 10D",
+    "14E:1050"
+   ],
+   "confidence": "emulated"
+  },
+  {
+   "kind": "SYS",
+   "address": 11276,
+   "hex": "$2C0C",
+   "role": "changes_state",
+   "summary": "Empties raft slot n.",
+   "arguments": "slot 0..4; 5 or more is ignored",
+   "returns": "nothing",
+   "state_effects": "Slot n of $2FD5 table becomes (255,255). 154:5201 frees slot 4 (the first raft added) before selling another in town VC=2 when ST%(13)>3.",
+   "evidence": [
+    "$30B7..$30CA file 10D",
+    "14E:28000",
+    "154:5201"
+   ],
+   "confidence": "emulated",
+   "open_questions": []
+  },
+  {
+   "kind": "SYS",
+   "address": 11279,
+   "hex": "$2C0F",
+   "role": "changes_state",
+   "summary": "Removes the raft at exactly (X,Y); called when the player boards it.",
+   "arguments": "X, Y",
+   "returns": "nothing",
+   "state_effects": "The matching slot (searched 4 down to 0) becomes empty; no match -> no change.",
+   "evidence": [
+    "$30CB..$30F7 file 10D",
+    "14E:1077"
+   ],
+   "confidence": "emulated",
+   "open_questions": []
+  },
+  {
+   "kind": "SYS",
+   "address": 11285,
+   "hex": "$2C15",
+   "role": "presentation_only",
+   "summary": "Sets the density and speed of the animated water (3,6 calm; 18,3 storm; 190,2 outer zone) and resets the raft sprites. It does not store the storm state.",
+   "evidence": [
+    "$3194..$31C1, use at $313C..$3191 file 10D",
+    "14E:1080-1083"
+   ],
+   "confidence": "read_from_code",
+   "open_questions": []
+  },
+  {
+   "kind": "SYS",
+   "address": 11291,
+   "hex": "$2C1B",
+   "role": "mixed",
+   "summary": "Sets the walking/raft mode and the facing, then redraws the already prepared map view.",
+   "arguments": "mode (0 walk, 1 raft), direction 1..4",
+   "returns": "nothing",
+   "state_effects": "$2C30 = mode, which the next SYS11273 uses; SYS11264 sets it again from its own argument.",
+   "evidence": [
+    "$2E3D..$2E46, $2FDF file 10D",
+    "14E:1077, 30660"
+   ],
+   "confidence": "read_from_code",
+   "open_questions": []
+  },
+  {
+   "kind": "SYS",
+   "address": 11294,
+   "hex": "$2C1E",
+   "role": "returns_value",
+   "summary": "Town number for a map position.",
+   "arguments": "X, Y",
+   "returns": {
+    "where": "Written directly into BASIC variables S0 / S1 by the $C066 helper (index $17 -> $B473 in file 101, which stores Y into variable 'S'+digit X).",
+    "S0": "town index 0..11 (index into TW$(), kept as VC), 99 if not found"
+   },
+   "rule": {
+    "table $32F4 (X,Y) by index": [
+     [
+      180,
+      122
+     ],
+     [
+      168,
+      174
+     ],
+     [
+      132,
+      142
+     ],
+     [
+      116,
+      170
+     ],
+     [
+      70,
+      172
+     ],
+     [
+      82,
+      120
+     ],
+     [
+      74,
+      96
+     ],
+     [
+      106,
+      72
+     ],
+     [
+      128,
+      106
+     ],
+     [
+      138,
+      86
+     ],
+     [
+      178,
+      70
+     ],
+     [
+      174,
+      68
+     ]
+    ]
+   },
+   "notes": "All 65,536 inputs were run. A one-byte search slip also gives false hits at eleven mixed pairs (Y of one entry, X of the next) and at (0,180); none is a town square, and BASIC calls it only for class 8, so it has no effect. Eleven of the twelve positions are class-8 squares in map 14F; (174,68), index 11, is on the Pirate's Lair map (file 150).",
+   "evidence": [
+    "$32C9..$330B file 10D",
+    "14E:6102"
+   ],
+   "confidence": "emulated",
+   "open_questions": []
+  },
+  {
+   "kind": "SYS",
+   "address": 11297,
+   "hex": "$2C21",
+   "role": "presentation_only",
+   "summary": "Draws the approaching monster sprite (type 0..) beside the player, on the side given by the direction.",
+   "evidence": [
+    "$330C..$33A7 file 10D",
+    "14E:1630, 12000"
+   ],
+   "confidence": "read_from_code",
+   "open_questions": []
+  },
+  {
+   "kind": "SYS",
+   "address": 11300,
+   "hex": "$2C24",
+   "role": "presentation_only",
+   "summary": "Hides the monster sprites (X position 0). The encounter state itself is BASIC's AF.",
+   "evidence": [
+    "$33A8..$33B0 file 10D",
+    "14E:1004, 1471"
+   ],
+   "confidence": "read_from_code",
+   "open_questions": []
+  },
+  {
+   "kind": "SYS",
+   "address": 11303,
+   "hex": "$2C27",
+   "role": "returns_value",
+   "summary": "Reads the macro-tile number of a map position; used to pick a resurrection spot.",
+   "arguments": "X, Y",
+   "returns": {
+    "where": "Written directly into BASIC variables S0 / S1 by the $C066 helper (index $17 -> $B473 in file 101, which stores Y into variable 'S'+digit X).",
+    "S0": "macro-tile byte"
+   },
+   "rule": "Address = $D7E0 + 32*Y + (X>>1), i.e. map[64*((Y-64)>>1)+((X-64)>>1)] for even Y (odd Y reads 32 columns off; BASIC passes even Y only). 14E:418-420 retries until 44<=S0<=50 and not (132<XP<139 and 133<YP<139).",
+   "state_effects": "none",
+   "evidence": [
+    "$33B1..$33EE file 10D",
+    "14E:418-420"
+   ],
+   "confidence": "emulated",
+   "open_questions": []
+  },
+  {
+   "kind": "SYS",
+   "address": 11306,
+   "hex": "$2C2A",
+   "role": "presentation_only",
+   "summary": "Resets the 'last movement sound' marker so the next step restarts its sound.",
+   "evidence": [
+    "$31EB..$31F0, $328A, $3298 file 10D",
+    "14E:1912, 30450"
+   ],
+   "confidence": "read_from_code",
+   "open_questions": []
+  },
+  {
+   "kind": "SYS",
+   "address": 11309,
+   "hex": "$2C2D",
+   "role": "returns_value",
+   "summary": "Reads raft slot n, to save raft positions in ST%(25..29).",
+   "arguments": "slot 0..4 (not range-checked)",
+   "returns": {
+    "where": "Written directly into BASIC variables S0 / S1 by the $C066 helper (index $17 -> $B473 in file 101, which stores Y into variable 'S'+digit X).",
+    "S0": "X, 255 = empty slot",
+    "S1": "Y"
+   },
+   "rule": "BASIC stores ST%(25+slot)=S0*256+S1-32767, or 32767 for empty. With ST%(12)=0 it saves slots 1..4 (ST%(26..29)); with ST%(12)>0 only slot 0 (ST%(25)). 154:5202 uses slot 0 to see whether a raft already exists for towns VC>10.",
+   "state_effects": "none",
+   "evidence": [
+    "$309E..$30B6 file 10D",
+    "153:210",
+    "13A:4430",
+    "154:5202"
+   ],
+   "confidence": "emulated",
+   "open_questions": []
+  },
+  {
+   "kind": "PEEK",
+   "address": 15360,
+   "hex": "$3C00",
+   "role": "loader_or_setup",
+   "summary": "POKE15360,PEEK(15360) writes the byte before the BASIC program ($3C01) back to itself; it changes nothing.",
+   "open_questions": [
+    "Purpose unknown. Rests on $3C00 being plain RAM; no game file loads there."
+   ],
+   "evidence": [
+    "14E:30000"
+   ],
+   "confidence": "inferred"
+  },
+  {
+   "kind": "POKE",
+   "address": 15360,
+   "hex": "$3C00",
+   "role": "loader_or_setup",
+   "summary": "POKE15360,PEEK(15360) writes the byte before the BASIC program ($3C01) back to itself; it changes nothing.",
+   "open_questions": [
+    "Purpose unknown. Rests on $3C00 being plain RAM; no game file loads there."
+   ],
+   "evidence": [
+    "14E:30000"
+   ],
+   "confidence": "inferred"
+  },
+  {
+   "kind": "POKE",
+   "address": 47360,
+   "hex": "$B900",
+   "role": "changes_state",
+   "summary": "Removes a barrier from a town map once the caretaker has granted access: clears the three map cells at offsets S0, S0+1, S0+2 of the town map at $B900.",
+   "arguments": "offset S0 from SYS49269,$B900,$BF00,219 (first cell with tile 219)",
+   "state_effects": "Town map cells become tile 0. The loop runs twice (two such groups), then SYS49275 replaces every tile 206 in the map by 0.",
+   "rule": "Runs on entering town VC when ST%(35) AND 2^VC is set. 13A:4473 sets only bits 4, 9 and 10, and exactly those three town maps (15D, 167, 169) contain tile 219, twice each: offsets 296/308, 425/435, 708/720.",
+   "open_questions": [
+    "That S0 is an offset from $B900 is inferred from 47360+S0 in BASIC, not read in SYS49269.",
+    "What tiles 219 and 206 depict and block is decided by the town code, not read here."
+   ],
+   "evidence": [
+    "154:970-971, 25070-25080",
+    "13A:4256, 4473",
+    "tile search over files 155..16B"
+   ],
+   "confidence": "inferred"
+  },
+  {
+   "kind": "POKE",
+   "address": 48896,
+   "hex": "$BF00",
+   "role": "presentation_only",
+   "summary": "Sets the count byte of the raster sprite list at $BF00 to 0, so the interrupt draws no list sprites and leaves list mode.",
+   "evidence": [
+    "$19A4..$19B6, $18D1 file 10F",
+    "117:6020",
+    "14E:30450"
+   ],
+   "confidence": "read_from_code",
+   "open_questions": []
+  },
+  {
+   "kind": "POKE",
+   "address": 49161,
+   "hex": "$C009",
+   "role": "changes_state",
+   "summary": "Byte 1 of the command mask: decides which commands exist in the current place.",
+   "rule": "Three bytes at $C009..$C00B form a 24-bit mask, most significant bit first. Bit n (n=0 is bit 7 of $C009) enables command CM=n (0..18). File 101 copies the mask to $AA9E ($AAF7), shows only enabled names from CM$() in the menu ($AACC loop) and ignores the key of a disabled command ($ACF0, BCC at $ABEA). Command keys for CM 0..18: A C D E F G H I L M O P R S T U V W X. Keys @ ; / : are the four moves (table $AB0D index 19..22, move = index-18).",
+   "state_effects": {
+    "enabled command numbers": {
+     "14E overworld (191,85,96)": [
+      0,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7,
+      9,
+      11,
+      13,
+      15,
+      17,
+      18
+     ],
+     "13A museum (143,31,96)": [
+      0,
+      4,
+      5,
+      6,
+      7,
+      11,
+      12,
+      13,
+      14,
+      15,
+      17,
+      18
+     ],
+     "118 (223,113,96)": [
+      0,
+      1,
+      3,
+      4,
+      5,
+      6,
+      7,
+      9,
+      10,
+      11,
+      15,
+      17,
+      18
+     ],
+     "122 (143,119,96, poked through N=49161 at 122:230)": [
+      0,
+      4,
+      5,
+      6,
+      7,
+      9,
+      10,
+      11,
+      13,
+      14,
+      15,
+      17,
+      18
+     ],
+     "154 (143,221,96, poked through N=49161 at 154:25050)": [
+      0,
+      4,
+      5,
+      6,
+      7,
+      8,
+      9,
+      11,
+      12,
+      13,
+      15,
+      17,
+      18
+     ]
+    }
+   },
+   "verification": "Decoded sets for 14E, 13A and 118 match the filled entries of their ON CM+1 GOTO lists.",
+   "evidence": [
+    "$AAF7, $AB03, $ACF0, $ABE4 file 101",
+    "14E:30000",
+    "13A:30000",
+    "118:30002"
+   ],
+   "confidence": "read_from_code",
+   "open_questions": []
+  },
+  {
+   "kind": "POKE",
+   "address": 49162,
+   "hex": "$C00A",
+   "role": "changes_state",
+   "summary": "Byte 2 of the command mask: decides which commands exist in the current place.",
+   "rule": "Three bytes at $C009..$C00B form a 24-bit mask, most significant bit first. Bit n (n=0 is bit 7 of $C009) enables command CM=n (0..18). File 101 copies the mask to $AA9E ($AAF7), shows only enabled names from CM$() in the menu ($AACC loop) and ignores the key of a disabled command ($ACF0, BCC at $ABEA). Command keys for CM 0..18: A C D E F G H I L M O P R S T U V W X. Keys @ ; / : are the four moves (table $AB0D index 19..22, move = index-18).",
+   "state_effects": {
+    "enabled command numbers": {
+     "14E overworld (191,85,96)": [
+      0,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7,
+      9,
+      11,
+      13,
+      15,
+      17,
+      18
+     ],
+     "13A museum (143,31,96)": [
+      0,
+      4,
+      5,
+      6,
+      7,
+      11,
+      12,
+      13,
+      14,
+      15,
+      17,
+      18
+     ],
+     "118 (223,113,96)": [
+      0,
+      1,
+      3,
+      4,
+      5,
+      6,
+      7,
+      9,
+      10,
+      11,
+      15,
+      17,
+      18
+     ],
+     "122 (143,119,96, poked through N=49161 at 122:230)": [
+      0,
+      4,
+      5,
+      6,
+      7,
+      9,
+      10,
+      11,
+      13,
+      14,
+      15,
+      17,
+      18
+     ],
+     "154 (143,221,96, poked through N=49161 at 154:25050)": [
+      0,
+      4,
+      5,
+      6,
+      7,
+      8,
+      9,
+      11,
+      12,
+      13,
+      15,
+      17,
+      18
+     ]
+    }
+   },
+   "verification": "Decoded sets for 14E, 13A and 118 match the filled entries of their ON CM+1 GOTO lists.",
+   "evidence": [
+    "$AAF7, $AB03, $ACF0, $ABE4 file 101",
+    "14E:30000",
+    "13A:30000",
+    "118:30002"
+   ],
+   "confidence": "read_from_code",
+   "open_questions": []
+  },
+  {
+   "kind": "POKE",
+   "address": 49163,
+   "hex": "$C00B",
+   "role": "changes_state",
+   "summary": "Byte 3 of the command mask: decides which commands exist in the current place.",
+   "rule": "Three bytes at $C009..$C00B form a 24-bit mask, most significant bit first. Bit n (n=0 is bit 7 of $C009) enables command CM=n (0..18). File 101 copies the mask to $AA9E ($AAF7), shows only enabled names from CM$() in the menu ($AACC loop) and ignores the key of a disabled command ($ACF0, BCC at $ABEA). Command keys for CM 0..18: A C D E F G H I L M O P R S T U V W X. Keys @ ; / : are the four moves (table $AB0D index 19..22, move = index-18).",
+   "state_effects": {
+    "enabled command numbers": {
+     "14E overworld (191,85,96)": [
+      0,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7,
+      9,
+      11,
+      13,
+      15,
+      17,
+      18
+     ],
+     "13A museum (143,31,96)": [
+      0,
+      4,
+      5,
+      6,
+      7,
+      11,
+      12,
+      13,
+      14,
+      15,
+      17,
+      18
+     ],
+     "118 (223,113,96)": [
+      0,
+      1,
+      3,
+      4,
+      5,
+      6,
+      7,
+      9,
+      10,
+      11,
+      15,
+      17,
+      18
+     ],
+     "122 (143,119,96, poked through N=49161 at 122:230)": [
+      0,
+      4,
+      5,
+      6,
+      7,
+      9,
+      10,
+      11,
+      13,
+      14,
+      15,
+      17,
+      18
+     ],
+     "154 (143,221,96, poked through N=49161 at 154:25050)": [
+      0,
+      4,
+      5,
+      6,
+      7,
+      8,
+      9,
+      11,
+      12,
+      13,
+      15,
+      17,
+      18
+     ]
+    }
+   },
+   "verification": "Decoded sets for 14E, 13A and 118 match the filled entries of their ON CM+1 GOTO lists.",
+   "evidence": [
+    "$AAF7, $AB03, $ACF0, $ABE4 file 101",
+    "14E:30000",
+    "13A:30000",
+    "118:30002"
+   ],
+   "confidence": "read_from_code",
+   "open_questions": []
+  }
+ ],
+ "not_done": [],
+ "notes": "File 10D is the code at $2C00: 104:25080 loads it and the other candidates (124, 126, 128, 12A) are loaded to $7000 or $174A by 122 and 117. The overworld routines spawn no encounters and make no random choices that BASIC sees; encounters are entirely in 14E:1300-1630. SYS11267 ($2C03) and SYS11282 ($2C12) are never called from BASIC directly; $2C18 is the water-animation interrupt hook passed to SYS5891. Emulation hooks: argument fetch $C0AF, S0/S1 assignment $C066, sound $C709 and bank switching were replaced by Python stubs."
+}

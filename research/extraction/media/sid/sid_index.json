@@ -1,0 +1,2684 @@
+{
+ "schema_version": 1,
+ "player": "init $1000 (A = subtune - 1), play once per tick; CIA speed flag set (60 Hz); flags NTSC + 6581",
+ "subtune_fields": "load_stacks = overlay load stacks (oldest-newest) that give this stream; requested_at = program:line; fallback_blip = the table has no data for the id and the engine plays its stock blip",
+ "music": "legacy_music.sid and blacksilver_title_music.sid run the original drivers and are written by trace_legacy_music.py / trace_music.py",
+ "init_sets": "all SID registers 0, then volume register $D418 = $0F",
+ "preroll_ticks": 30,
+ "preroll": "every subtune starts with that many empty ticks, because init's volume write ($D418 0 -> 15) is an audible pop on a 6581 that the game does not have at that moment; renderers should cut preroll_ticks / 60 s from the start",
+ "suggested_seconds": "(preroll_ticks + ticks) / 60 + 2",
+ "files": [
+  {
+   "file": "legacy_sfx_1.sid",
+   "game": "legacy",
+   "bytes": 32492,
+   "subtunes": [
+    {
+     "subtune": 1,
+     "name": "sfx_01_107",
+     "request": "SYS $C706,1",
+     "load_stacks": [
+      "107",
+      "114",
+      "11B",
+      "11B-114",
+      "11B-114-107"
+     ],
+     "requested_at": [
+      "104:190",
+      "104:2200",
+      "117:1710",
+      "117:90",
+      "122:1860",
+      "154:100",
+      "154:950",
+      "16F:3205",
+      "172:2960",
+      "172:5000",
+      "172:5210",
+      "172:9000"
+     ],
+     "fallback_blip": false,
+     "ticks": 1,
+     "seconds": 2.52,
+     "completed": true
+    },
+    {
+     "subtune": 2,
+     "name": "sfx_02_114",
+     "request": "SYS $C706,2",
+     "load_stacks": [
+      "114",
+      "11B",
+      "11B-114"
+     ],
+     "requested_at": [
+      "117:1052",
+      "117:1092",
+      "117:1220",
+      "117:1281",
+      "118:3120",
+      "122:1800",
+      "122:1905",
+      "122:2030",
+      "122:2580",
+      "122:5510",
+      "122:7210",
+      "13A:1202",
+      "13A:4720",
+      "13A:8002",
+      "14E:1220",
+      "14E:1912",
+      "14E:3010",
+      "14E:3299",
+      "14E:409",
+      "14E:413",
+      "14E:7210",
+      "154:1790",
+      "154:8800",
+      "172:2340"
+     ],
+     "fallback_blip": false,
+     "ticks": 1,
+     "seconds": 2.52,
+     "completed": true
+    },
+    {
+     "subtune": 3,
+     "name": "sfx_06_11B",
+     "request": "SYS $C706,6",
+     "load_stacks": [
+      "11B"
+     ],
+     "requested_at": [
+      "117:8020",
+      "118:30006"
+     ],
+     "fallback_blip": false,
+     "ticks": 83,
+     "seconds": 3.88,
+     "completed": true
+    },
+    {
+     "subtune": 4,
+     "name": "sfx_10_114",
+     "request": "SYS $C706,10",
+     "load_stacks": [
+      "114",
+      "11B",
+      "11B-114"
+     ],
+     "requested_at": [
+      "122:2580",
+      "154:2550",
+      "154:950"
+     ],
+     "fallback_blip": false,
+     "ticks": 1800,
+     "seconds": 32.5,
+     "completed": false
+    },
+    {
+     "subtune": 5,
+     "name": "sfx_11_114",
+     "request": "SYS $C706,11",
+     "load_stacks": [
+      "114",
+      "11B",
+      "11B-114"
+     ],
+     "requested_at": [
+      "118:7030",
+      "13A:5110",
+      "14E:8041"
+     ],
+     "fallback_blip": false,
+     "ticks": 35,
+     "seconds": 3.08,
+     "completed": true
+    },
+    {
+     "subtune": 6,
+     "name": "sfx_12_114",
+     "request": "SYS $C706,12",
+     "load_stacks": [
+      "114",
+      "11B",
+      "11B-114"
+     ],
+     "requested_at": [
+      "118:1140",
+      "118:4524",
+      "118:6055",
+      "118:8155",
+      "122:3210",
+      "14E:12010",
+      "154:3040",
+      "154:8800"
+     ],
+     "fallback_blip": false,
+     "ticks": 23,
+     "seconds": 2.88,
+     "completed": true
+    },
+    {
+     "subtune": 7,
+     "name": "sfx_13_114",
+     "request": "SYS $C706,13",
+     "load_stacks": [
+      "114",
+      "11B",
+      "11B-114"
+     ],
+     "requested_at": [
+      "118:7025",
+      "122:2415",
+      "122:2520",
+      "14E:8030",
+      "154:2510"
+     ],
+     "fallback_blip": false,
+     "ticks": 19,
+     "seconds": 2.82,
+     "completed": true
+    },
+    {
+     "subtune": 8,
+     "name": "sfx_14_114",
+     "request": "SYS $C706,14",
+     "load_stacks": [
+      "114",
+      "11B",
+      "11B-114"
+     ],
+     "requested_at": [
+      "118:6040",
+      "122:3020",
+      "154:3020"
+     ],
+     "fallback_blip": false,
+     "ticks": 26,
+     "seconds": 2.93,
+     "completed": true
+    },
+    {
+     "subtune": 9,
+     "name": "sfx_15_114",
+     "request": "SYS $C706,15",
+     "load_stacks": [
+      "114",
+      "11B",
+      "11B-114"
+     ],
+     "requested_at": [
+      "117:4300",
+      "118:7080",
+      "122:2585",
+      "122:4510",
+      "14E:8060",
+      "154:2150",
+      "154:2580"
+     ],
+     "fallback_blip": false,
+     "ticks": 47,
+     "seconds": 3.28,
+     "completed": true
+    },
+    {
+     "subtune": 10,
+     "name": "sfx_16_114",
+     "request": "SYS $C706,16",
+     "load_stacks": [
+      "114",
+      "11B-114"
+     ],
+     "requested_at": [
+      "13A:5220"
+     ],
+     "fallback_blip": false,
+     "ticks": 40,
+     "seconds": 3.17,
+     "completed": true
+    },
+    {
+     "subtune": 11,
+     "name": "sfx_17_11B",
+     "request": "SYS $C706,17",
+     "load_stacks": [
+      "11B",
+      "11B-114"
+     ],
+     "requested_at": [
+      "117:1072",
+      "122:5060",
+      "122:5210"
+     ],
+     "fallback_blip": false,
+     "ticks": 10,
+     "seconds": 2.67,
+     "completed": true
+    },
+    {
+     "subtune": 12,
+     "name": "sfx_18_11B",
+     "request": "SYS $C706,18",
+     "load_stacks": [
+      "11B"
+     ],
+     "requested_at": [
+      "118:6231"
+     ],
+     "fallback_blip": false,
+     "ticks": 43,
+     "seconds": 3.22,
+     "completed": true
+    },
+    {
+     "subtune": 13,
+     "name": "sfx_19_114",
+     "request": "SYS $C706,19",
+     "load_stacks": [
+      "114",
+      "11B",
+      "11B-114"
+     ],
+     "requested_at": [
+      "117:1285",
+      "13A:1030"
+     ],
+     "fallback_blip": false,
+     "ticks": 6,
+     "seconds": 2.6,
+     "completed": true
+    },
+    {
+     "subtune": 14,
+     "name": "sfx_20_11B",
+     "request": "SYS $C706,20",
+     "load_stacks": [
+      "11B"
+     ],
+     "requested_at": [
+      "122:1603",
+      "122:1940",
+      "122:2340",
+      "122:7250"
+     ],
+     "fallback_blip": false,
+     "ticks": 107,
+     "seconds": 4.28,
+     "completed": true
+    },
+    {
+     "subtune": 15,
+     "name": "sfx_21_114",
+     "request": "SYS $C706,21",
+     "load_stacks": [
+      "114",
+      "11B-114"
+     ],
+     "requested_at": [
+      "14E:1200",
+      "154:9020",
+      "16D:600"
+     ],
+     "fallback_blip": false,
+     "ticks": 19,
+     "seconds": 2.82,
+     "completed": true
+    },
+    {
+     "subtune": 16,
+     "name": "sfx_23_11B",
+     "request": "SYS $C706,23",
+     "load_stacks": [
+      "11B",
+      "11B-114"
+     ],
+     "requested_at": [
+      "117:1082",
+      "117:1311",
+      "118:4510",
+      "122:11065",
+      "122:11320"
+     ],
+     "fallback_blip": false,
+     "ticks": 50,
+     "seconds": 3.33,
+     "completed": true
+    },
+    {
+     "subtune": 17,
+     "name": "sfx_24_107",
+     "request": "SYS $C706,24",
+     "load_stacks": [
+      "107",
+      "114",
+      "11B",
+      "11B-114",
+      "11B-114-107"
+     ],
+     "requested_at": [
+      "104:190",
+      "117:4200",
+      "14E:12000",
+      "14E:1312",
+      "14E:1329",
+      "154:21"
+     ],
+     "fallback_blip": false,
+     "ticks": 111,
+     "seconds": 4.35,
+     "completed": true
+    },
+    {
+     "subtune": 18,
+     "name": "sfx_25_114",
+     "request": "SYS $C706,25",
+     "load_stacks": [
+      "114",
+      "11B",
+      "11B-114"
+     ],
+     "requested_at": [
+      "117:5140",
+      "122:11105",
+      "14E:4500",
+      "154:4380",
+      "154:5060",
+      "154:6401",
+      "154:7600",
+      "154:8095",
+      "154:8110",
+      "154:8130",
+      "154:9050"
+     ],
+     "fallback_blip": false,
+     "ticks": 123,
+     "seconds": 4.55,
+     "completed": true
+    },
+    {
+     "subtune": 19,
+     "name": "sfx_26_114",
+     "request": "SYS $C706,26",
+     "load_stacks": [
+      "114",
+      "11B-114"
+     ],
+     "requested_at": [
+      "14E:4501",
+      "154:4380",
+      "154:6130",
+      "154:6312",
+      "154:6480",
+      "154:7840"
+     ],
+     "fallback_blip": false,
+     "ticks": 29,
+     "seconds": 2.98,
+     "completed": true
+    },
+    {
+     "subtune": 20,
+     "name": "sfx_27_107",
+     "request": "SYS $C706,27",
+     "load_stacks": [
+      "107",
+      "114",
+      "11B",
+      "11B-114",
+      "11B-114-107"
+     ],
+     "requested_at": [
+      "104:2060",
+      "104:6150",
+      "104:6160",
+      "104:6610",
+      "104:6980",
+      "104:9100",
+      "118:400",
+      "154:1720"
+     ],
+     "fallback_blip": false,
+     "ticks": 21,
+     "seconds": 2.85,
+     "completed": true
+    },
+    {
+     "subtune": 21,
+     "name": "sfx_28_114",
+     "request": "SYS $C706,28",
+     "load_stacks": [
+      "114",
+      "11B",
+      "11B-114"
+     ],
+     "requested_at": [
+      "118:4620",
+      "118:5006",
+      "118:8210",
+      "122:20410",
+      "122:2910",
+      "13A:30083",
+      "13A:4442",
+      "13A:5006",
+      "14E:5006",
+      "153:430",
+      "154:20020",
+      "154:4302",
+      "16D:595",
+      "16D:610",
+      "16D:640",
+      "16F:3020",
+      "177:8035",
+      "17E:430"
+     ],
+     "fallback_blip": false,
+     "ticks": 123,
+     "seconds": 4.55,
+     "completed": true
+    },
+    {
+     "subtune": 22,
+     "name": "sfx_29_114",
+     "request": "SYS $C706,29",
+     "load_stacks": [
+      "114",
+      "11B-114"
+     ],
+     "requested_at": [
+      "154:25120",
+      "154:8140",
+      "154:8260",
+      "16D:590",
+      "16D:620",
+      "16D:814",
+      "16F:2350",
+      "172:2200",
+      "177:8030"
+     ],
+     "fallback_blip": false,
+     "ticks": 56,
+     "seconds": 3.43,
+     "completed": true
+    },
+    {
+     "subtune": 23,
+     "name": "sfx_30_114",
+     "request": "SYS $C706,30",
+     "load_stacks": [
+      "114",
+      "11B",
+      "11B-114"
+     ],
+     "requested_at": [
+      "118:1110",
+      "122:1600",
+      "122:2480",
+      "14E:1003",
+      "14E:1072",
+      "154:2050",
+      "172:2100"
+     ],
+     "fallback_blip": false,
+     "ticks": 20,
+     "seconds": 2.83,
+     "completed": true
+    },
+    {
+     "subtune": 24,
+     "name": "sfx_35_114",
+     "request": "SYS $C706,35",
+     "load_stacks": [
+      "114",
+      "11B",
+      "11B-114"
+     ],
+     "requested_at": [
+      "118:8250",
+      "122:1700",
+      "122:1900",
+      "122:2210",
+      "14E:12030",
+      "14E:409",
+      "154:8850",
+      "177:8052"
+     ],
+     "fallback_blip": false,
+     "ticks": 246,
+     "seconds": 6.6,
+     "completed": true
+    },
+    {
+     "subtune": 25,
+     "name": "sfx_36_107",
+     "request": "SYS $C706,36",
+     "load_stacks": [
+      "107",
+      "114",
+      "11B",
+      "11B-114",
+      "11B-114-107"
+     ],
+     "requested_at": [
+      "104:6410",
+      "117:4012",
+      "118:3120",
+      "122:2910",
+      "122:4540",
+      "122:4560",
+      "12E:420",
+      "13A:4454",
+      "14E:431",
+      "14E:8401",
+      "154:12210",
+      "154:5356",
+      "16D:630",
+      "172:2300",
+      "174:240",
+      "174:300",
+      "174:500",
+      "177:8052"
+     ],
+     "fallback_blip": false,
+     "ticks": 219,
+     "seconds": 6.15,
+     "completed": true
+    },
+    {
+     "subtune": 26,
+     "name": "sfx_37_11B",
+     "request": "SYS $C706,37",
+     "load_stacks": [
+      "11B"
+     ],
+     "requested_at": [
+      "122:1880"
+     ],
+     "fallback_blip": false,
+     "ticks": 273,
+     "seconds": 7.05,
+     "completed": true
+    },
+    {
+     "subtune": 27,
+     "name": "sfx_38_11B",
+     "request": "SYS $C706,38",
+     "load_stacks": [
+      "11B"
+     ],
+     "requested_at": [
+      "117:1273",
+      "118:1110"
+     ],
+     "fallback_blip": false,
+     "ticks": 4,
+     "seconds": 2.57,
+     "completed": true
+    },
+    {
+     "subtune": 28,
+     "name": "sfx_38_11B-114",
+     "request": "SYS $C706,38",
+     "load_stacks": [
+      "11B-114"
+     ],
+     "requested_at": [
+      "117:1273"
+     ],
+     "fallback_blip": false,
+     "ticks": 4,
+     "seconds": 2.57,
+     "completed": true
+    },
+    {
+     "subtune": 29,
+     "name": "sfx_39_114",
+     "request": "SYS $C706,39",
+     "load_stacks": [
+      "114",
+      "11B-114"
+     ],
+     "requested_at": [
+      "12E:150",
+      "12E:170",
+      "13A:4460",
+      "13A:4495",
+      "13A:4502",
+      "13A:9002",
+      "14E:7210",
+      "154:5400",
+      "16F:3020",
+      "172:170",
+      "177:9065"
+     ],
+     "fallback_blip": false,
+     "ticks": 219,
+     "seconds": 6.15,
+     "completed": true
+    },
+    {
+     "subtune": 30,
+     "name": "sfx_39_11B",
+     "request": "SYS $C706,39",
+     "load_stacks": [
+      "11B"
+     ],
+     "requested_at": [
+      "118:4598",
+      "118:4605",
+      "122:1900",
+      "122:40"
+     ],
+     "fallback_blip": false,
+     "ticks": 219,
+     "seconds": 6.15,
+     "completed": true
+    },
+    {
+     "subtune": 31,
+     "name": "tone_141_2_2_10",
+     "request": "tone entry 0xC730, arguments [141, 2, 2, 10]",
+     "load_stacks": [
+      "11B"
+     ],
+     "requested_at": [
+      "122:2030"
+     ],
+     "fallback_blip": false,
+     "ticks": 11,
+     "seconds": 2.68,
+     "completed": true
+    },
+    {
+     "subtune": 32,
+     "name": "tone_17_255_1_255",
+     "request": "tone entry 0xC730, arguments [17, 255, 1, 255]",
+     "load_stacks": [
+      "11B"
+     ],
+     "requested_at": [
+      "122:5020"
+     ],
+     "fallback_blip": false,
+     "ticks": 1,
+     "seconds": 2.52,
+     "completed": true
+    },
+    {
+     "subtune": 33,
+     "name": "tone_201_25_2_5",
+     "request": "tone entry 0xC730, arguments [201, 25, 2, 5]",
+     "load_stacks": [
+      "114-107"
+     ],
+     "requested_at": [
+      "131:205"
+     ],
+     "fallback_blip": false,
+     "ticks": 6,
+     "seconds": 2.6,
+     "completed": true
+    },
+    {
+     "subtune": 34,
+     "name": "tone_202_25_2_5",
+     "request": "tone entry 0xC730, arguments [202, 25, 2, 5]",
+     "load_stacks": [
+      "114-107"
+     ],
+     "requested_at": [
+      "131:205"
+     ],
+     "fallback_blip": false,
+     "ticks": 6,
+     "seconds": 2.6,
+     "completed": true
+    },
+    {
+     "subtune": 35,
+     "name": "tone_240_1_3_13",
+     "request": "tone entry 0xC730, arguments [240, 1, 3, 13]",
+     "load_stacks": [
+      "11B"
+     ],
+     "requested_at": [
+      "117:1310"
+     ],
+     "fallback_blip": false,
+     "ticks": 14,
+     "seconds": 2.73,
+     "completed": true
+    },
+    {
+     "subtune": 36,
+     "name": "tone_240_10_1_7",
+     "request": "tone entry 0xC730, arguments [240, 10, 1, 7]",
+     "load_stacks": [
+      "11B"
+     ],
+     "requested_at": [
+      "118:4000"
+     ],
+     "fallback_blip": false,
+     "ticks": 8,
+     "seconds": 2.63,
+     "completed": true
+    },
+    {
+     "subtune": 37,
+     "name": "tone_240_10_1_3",
+     "request": "tone entry 0xC730, arguments [240, 10, 1, 3]",
+     "load_stacks": [
+      "107"
+     ],
+     "requested_at": [
+      "104:2120"
+     ],
+     "fallback_blip": false,
+     "ticks": 4,
+     "seconds": 2.57,
+     "completed": true
+    },
+    {
+     "subtune": 38,
+     "name": "tone_240_20_1_3",
+     "request": "tone entry 0xC730, arguments [240, 20, 1, 3]",
+     "load_stacks": [
+      "107"
+     ],
+     "requested_at": [
+      "104:230",
+      "104:250",
+      "104:3990"
+     ],
+     "fallback_blip": false,
+     "ticks": 4,
+     "seconds": 2.57,
+     "completed": true
+    },
+    {
+     "subtune": 39,
+     "name": "tone_240_15_2_3",
+     "request": "tone entry 0xC730, arguments [240, 15, 2, 3]",
+     "load_stacks": [
+      "107"
+     ],
+     "requested_at": [
+      "104:6210"
+     ],
+     "fallback_blip": false,
+     "ticks": 4,
+     "seconds": 2.57,
+     "completed": true
+    },
+    {
+     "subtune": 40,
+     "name": "tone_240_3_2_3",
+     "request": "tone entry 0xC730, arguments [240, 3, 2, 3]",
+     "load_stacks": [
+      "11B"
+     ],
+     "requested_at": [
+      "117:3210"
+     ],
+     "fallback_blip": false,
+     "ticks": 4,
+     "seconds": 2.57,
+     "completed": true
+    },
+    {
+     "subtune": 41,
+     "name": "tone_240_30_1_7",
+     "request": "tone entry 0xC730, arguments [240, 30, 1, 7]",
+     "load_stacks": [
+      "11B"
+     ],
+     "requested_at": [
+      "118:4010"
+     ],
+     "fallback_blip": false,
+     "ticks": 8,
+     "seconds": 2.63,
+     "completed": true
+    },
+    {
+     "subtune": 42,
+     "name": "tone_240_30_2_8",
+     "request": "tone entry 0xC730, arguments [240, 30, 2, 8]",
+     "load_stacks": [
+      "107"
+     ],
+     "requested_at": [
+      "104:8060"
+     ],
+     "fallback_blip": false,
+     "ticks": 9,
+     "seconds": 2.65,
+     "completed": true
+    },
+    {
+     "subtune": 43,
+     "name": "tone_249_5_2_7",
+     "request": "tone entry 0xC730, arguments [249, 5, 2, 7]",
+     "load_stacks": [
+      "11B"
+     ],
+     "requested_at": [
+      "122:20120"
+     ],
+     "fallback_blip": false,
+     "ticks": 8,
+     "seconds": 2.63,
+     "completed": true
+    },
+    {
+     "subtune": 44,
+     "name": "tone_250_25_17_20",
+     "request": "tone entry 0xC730, arguments [250, 25, 17, 20]",
+     "load_stacks": [
+      "114"
+     ],
+     "requested_at": [
+      "116:4610"
+     ],
+     "fallback_blip": false,
+     "ticks": 21,
+     "seconds": 2.85,
+     "completed": true
+    },
+    {
+     "subtune": 45,
+     "name": "tone_255_220_2_255",
+     "request": "tone entry 0xC730, arguments [255, 220, 2, 255]",
+     "load_stacks": [
+      "11B"
+     ],
+     "requested_at": [
+      "122:20520"
+     ],
+     "fallback_blip": false,
+     "ticks": 1,
+     "seconds": 2.52,
+     "completed": true
+    },
+    {
+     "subtune": 46,
+     "name": "tone_47_10_1_255",
+     "request": "tone entry 0xC730, arguments [47, 10, 1, 255]",
+     "load_stacks": [
+      "11B"
+     ],
+     "requested_at": [
+      "122:1955"
+     ],
+     "fallback_blip": false,
+     "ticks": 1,
+     "seconds": 2.52,
+     "completed": true
+    },
+    {
+     "subtune": 47,
+     "name": "tone_47_170_1_200",
+     "request": "tone entry 0xC730, arguments [47, 170, 1, 200]",
+     "load_stacks": [
+      "11B"
+     ],
+     "requested_at": [
+      "122:1950"
+     ],
+     "fallback_blip": false,
+     "ticks": 1,
+     "seconds": 2.52,
+     "completed": true
+    },
+    {
+     "subtune": 48,
+     "name": "tone_99_15_1_4",
+     "request": "tone entry 0xC730, arguments [99, 15, 1, 4]",
+     "load_stacks": [
+      "114"
+     ],
+     "requested_at": [
+      "16D:1000"
+     ],
+     "fallback_blip": false,
+     "ticks": 5,
+     "seconds": 2.58,
+     "completed": true
+    },
+    {
+     "subtune": 49,
+     "name": "fx_32_p0",
+     "request": "SYS $C700,parameter,id, arguments [0, 32]",
+     "load_stacks": [
+      "11B"
+     ],
+     "requested_at": [
+      "122:5550"
+     ],
+     "fallback_blip": false,
+     "ticks": 44,
+     "seconds": 3.23,
+     "completed": true
+    },
+    {
+     "subtune": 50,
+     "name": "fx_03_p1",
+     "request": "SYS $C700,parameter,id, arguments [1, 3]",
+     "load_stacks": [
+      "11B"
+     ],
+     "requested_at": [
+      "117:1060"
+     ],
+     "fallback_blip": false,
+     "ticks": 1,
+     "seconds": 2.52,
+     "completed": true
+    },
+    {
+     "subtune": 51,
+     "name": "fx_31_p1",
+     "request": "SYS $C700,parameter,id, arguments [1, 31]",
+     "load_stacks": [
+      "11B"
+     ],
+     "requested_at": [
+      "122:5701"
+     ],
+     "fallback_blip": false,
+     "ticks": 64,
+     "seconds": 3.57,
+     "completed": true
+    },
+    {
+     "subtune": 52,
+     "name": "fx_03_p2",
+     "request": "SYS $C700,parameter,id, arguments [2, 3]",
+     "load_stacks": [
+      "114"
+     ],
+     "requested_at": [
+      "14E:1077",
+      "14E:1080",
+      "14E:3401",
+      "14E:30455"
+     ],
+     "fallback_blip": false,
+     "ticks": 1711,
+     "seconds": 31.02,
+     "completed": false
+    },
+    {
+     "subtune": 53,
+     "name": "fx_03_p23",
+     "request": "SYS $C700,parameter,id, arguments [23, 3]",
+     "load_stacks": [
+      "11B"
+     ],
+     "requested_at": [
+      "122:2980"
+     ],
+     "fallback_blip": false,
+     "ticks": 1781,
+     "seconds": 32.18,
+     "completed": false
+    },
+    {
+     "subtune": 54,
+     "name": "fx_03_p3",
+     "request": "SYS $C700,parameter,id, arguments [3, 3]",
+     "load_stacks": [
+      "114"
+     ],
+     "requested_at": [
+      "14E:1081",
+      "14E:3400"
+     ],
+     "fallback_blip": false,
+     "ticks": 1799,
+     "seconds": 32.48,
+     "completed": false
+    },
+    {
+     "subtune": 55,
+     "name": "fx_03_p5",
+     "request": "SYS $C700,parameter,id, arguments [5, 3]",
+     "load_stacks": [
+      "11B"
+     ],
+     "requested_at": [
+      "122:5220"
+     ],
+     "fallback_blip": false,
+     "ticks": 1701,
+     "seconds": 30.85,
+     "completed": false
+    },
+    {
+     "subtune": 56,
+     "name": "fx_05_p0",
+     "request": "SYS $C700,parameter,id, arguments [0, 5]",
+     "load_stacks": [
+      "114"
+     ],
+     "requested_at": [
+      "13A:1201"
+     ],
+     "fallback_blip": false,
+     "ticks": 1800,
+     "seconds": 32.5,
+     "completed": false
+    },
+    {
+     "subtune": 57,
+     "name": "fx_05_p1",
+     "request": "SYS $C700,parameter,id, arguments [1, 5]",
+     "load_stacks": [
+      "114"
+     ],
+     "requested_at": [
+      "13A:1201"
+     ],
+     "fallback_blip": false,
+     "ticks": 1800,
+     "seconds": 32.5,
+     "completed": false
+    },
+    {
+     "subtune": 58,
+     "name": "fx_05_p2",
+     "request": "SYS $C700,parameter,id, arguments [2, 5]",
+     "load_stacks": [
+      "114"
+     ],
+     "requested_at": [
+      "13A:1201"
+     ],
+     "fallback_blip": false,
+     "ticks": 1800,
+     "seconds": 32.5,
+     "completed": false
+    },
+    {
+     "subtune": 59,
+     "name": "fx_05_p3",
+     "request": "SYS $C700,parameter,id, arguments [3, 5]",
+     "load_stacks": [
+      "114"
+     ],
+     "requested_at": [
+      "13A:1201"
+     ],
+     "fallback_blip": false,
+     "ticks": 1800,
+     "seconds": 32.5,
+     "completed": false
+    },
+    {
+     "subtune": 60,
+     "name": "fx_05_p4",
+     "request": "SYS $C700,parameter,id, arguments [4, 5]",
+     "load_stacks": [
+      "114"
+     ],
+     "requested_at": [
+      "13A:1201"
+     ],
+     "fallback_blip": false,
+     "ticks": 1800,
+     "seconds": 32.5,
+     "completed": false
+    }
+   ]
+  },
+  {
+   "file": "legacy_sfx_2.sid",
+   "game": "legacy",
+   "bytes": 8889,
+   "subtunes": [
+    {
+     "subtune": 1,
+     "name": "fx_05_p5",
+     "request": "SYS $C700,parameter,id, arguments [5, 5]",
+     "load_stacks": [
+      "114"
+     ],
+     "requested_at": [
+      "13A:1201"
+     ],
+     "fallback_blip": false,
+     "ticks": 1800,
+     "seconds": 32.5,
+     "completed": false
+    },
+    {
+     "subtune": 2,
+     "name": "fx_05_p6",
+     "request": "SYS $C700,parameter,id, arguments [6, 5]",
+     "load_stacks": [
+      "114"
+     ],
+     "requested_at": [
+      "13A:1201"
+     ],
+     "fallback_blip": false,
+     "ticks": 1800,
+     "seconds": 32.5,
+     "completed": false
+    },
+    {
+     "subtune": 3,
+     "name": "fx_05_p7",
+     "request": "SYS $C700,parameter,id, arguments [7, 5]",
+     "load_stacks": [
+      "114"
+     ],
+     "requested_at": [
+      "13A:1201"
+     ],
+     "fallback_blip": false,
+     "ticks": 1800,
+     "seconds": 32.5,
+     "completed": false
+    }
+   ]
+  },
+  {
+   "file": "blacksilver_sfx_1.sid",
+   "game": "blacksilver",
+   "bytes": 10926,
+   "subtunes": [
+    {
+     "subtune": 1,
+     "name": "sfx_01_106",
+     "request": "SYS $C706,1",
+     "load_stacks": [
+      "106",
+      "304"
+     ],
+     "requested_at": [
+      "11B:1710",
+      "11B:90",
+      "303:30000"
+     ],
+     "fallback_blip": false,
+     "ticks": 1,
+     "seconds": 2.52,
+     "completed": true
+    },
+    {
+     "subtune": 2,
+     "name": "sfx_01_106-107",
+     "request": "SYS $C706,1",
+     "load_stacks": [
+      "106-107",
+      "107",
+      "304-200",
+      "304-305",
+      "304-400"
+     ],
+     "requested_at": [
+      "110:101",
+      "110:171",
+      "110:2",
+      "11B:1710",
+      "11B:90",
+      "214:530",
+      "218:100",
+      "218:1703",
+      "218:2360",
+      "313:100",
+      "313:950",
+      "401:100",
+      "42F:1900"
+     ],
+     "fallback_blip": false,
+     "ticks": 1,
+     "seconds": 2.52,
+     "completed": true
+    },
+    {
+     "subtune": 3,
+     "name": "sfx_02_106",
+     "request": "SYS $C706,2",
+     "load_stacks": [
+      "106",
+      "304"
+     ],
+     "requested_at": [
+      "11B:1052",
+      "11B:1220",
+      "11B:1281",
+      "303:12210",
+      "303:1300",
+      "303:1370",
+      "303:1904",
+      "303:410",
+      "303:9415"
+     ],
+     "fallback_blip": false,
+     "ticks": 1,
+     "seconds": 2.52,
+     "completed": true
+    },
+    {
+     "subtune": 4,
+     "name": "sfx_02_106-107",
+     "request": "SYS $C706,2",
+     "load_stacks": [
+      "106-107",
+      "107",
+      "304-200",
+      "304-305",
+      "304-400"
+     ],
+     "requested_at": [
+      "110:108",
+      "110:222",
+      "110:7",
+      "11B:1052",
+      "11B:1220",
+      "11B:1281",
+      "218:2300",
+      "218:2580",
+      "313:1790",
+      "313:8550",
+      "313:950",
+      "401:1790",
+      "415:1200",
+      "415:4750",
+      "415:6540",
+      "415:8010",
+      "42F:1010"
+     ],
+     "fallback_blip": false,
+     "ticks": 1,
+     "seconds": 2.52,
+     "completed": true
+    },
+    {
+     "subtune": 5,
+     "name": "sfx_09_304",
+     "request": "SYS $C706,9",
+     "load_stacks": [
+      "304"
+     ],
+     "requested_at": [
+      "303:12020"
+     ],
+     "fallback_blip": false,
+     "ticks": 2,
+     "seconds": 2.53,
+     "completed": true
+    },
+    {
+     "subtune": 6,
+     "name": "sfx_10_106-107",
+     "request": "SYS $C706,10",
+     "load_stacks": [
+      "106-107",
+      "107",
+      "304-200",
+      "304-305"
+     ],
+     "requested_at": [
+      "313:8540",
+      "313:950",
+      "42F:10000",
+      "42F:532",
+      "42F:650"
+     ],
+     "fallback_blip": false,
+     "ticks": 1796,
+     "seconds": 32.43,
+     "completed": false
+    },
+    {
+     "subtune": 7,
+     "name": "sfx_11_106-107",
+     "request": "SYS $C706,11",
+     "load_stacks": [
+      "106-107",
+      "107",
+      "304-200",
+      "304-400"
+     ],
+     "requested_at": [
+      "20F:7030",
+      "415:5110"
+     ],
+     "fallback_blip": false,
+     "ticks": 41,
+     "seconds": 3.18,
+     "completed": true
+    },
+    {
+     "subtune": 8,
+     "name": "sfx_11_304",
+     "request": "SYS $C706,11",
+     "load_stacks": [
+      "304"
+     ],
+     "requested_at": [
+      "303:8075"
+     ],
+     "fallback_blip": false,
+     "ticks": 41,
+     "seconds": 3.18,
+     "completed": true
+    },
+    {
+     "subtune": 9,
+     "name": "sfx_12_106-107",
+     "request": "SYS $C706,12",
+     "load_stacks": [
+      "106-107",
+      "107",
+      "304-200",
+      "304-305"
+     ],
+     "requested_at": [
+      "20F:1140",
+      "20F:6055",
+      "216:220",
+      "216:221",
+      "216:241",
+      "218:3210",
+      "313:3040"
+     ],
+     "fallback_blip": false,
+     "ticks": 26,
+     "seconds": 2.93,
+     "completed": true
+    },
+    {
+     "subtune": 10,
+     "name": "sfx_13_106-107",
+     "request": "SYS $C706,13",
+     "load_stacks": [
+      "106-107",
+      "107",
+      "304-200",
+      "304-305"
+     ],
+     "requested_at": [
+      "20F:7025",
+      "218:2520",
+      "313:2510"
+     ],
+     "fallback_blip": false,
+     "ticks": 22,
+     "seconds": 2.87,
+     "completed": true
+    },
+    {
+     "subtune": 11,
+     "name": "sfx_13_304",
+     "request": "SYS $C706,13",
+     "load_stacks": [
+      "304"
+     ],
+     "requested_at": [
+      "303:8070"
+     ],
+     "fallback_blip": false,
+     "ticks": 22,
+     "seconds": 2.87,
+     "completed": true
+    },
+    {
+     "subtune": 12,
+     "name": "sfx_14_106-107",
+     "request": "SYS $C706,14",
+     "load_stacks": [
+      "106-107",
+      "107",
+      "304-200",
+      "304-305",
+      "304-400"
+     ],
+     "requested_at": [
+      "20F:6040",
+      "215:480",
+      "216:120",
+      "216:140",
+      "218:3020",
+      "313:3020",
+      "415:5220"
+     ],
+     "fallback_blip": false,
+     "ticks": 36,
+     "seconds": 3.1,
+     "completed": true
+    },
+    {
+     "subtune": 13,
+     "name": "sfx_15_106",
+     "request": "SYS $C706,15",
+     "load_stacks": [
+      "106",
+      "304"
+     ],
+     "requested_at": [
+      "11B:4300",
+      "303:8090"
+     ],
+     "fallback_blip": false,
+     "ticks": 41,
+     "seconds": 3.18,
+     "completed": true
+    },
+    {
+     "subtune": 14,
+     "name": "sfx_15_106-107",
+     "request": "SYS $C706,15",
+     "load_stacks": [
+      "106-107",
+      "107",
+      "304-200",
+      "304-305"
+     ],
+     "requested_at": [
+      "11B:4300",
+      "20F:7080",
+      "218:2585",
+      "313:2150",
+      "313:2580"
+     ],
+     "fallback_blip": false,
+     "ticks": 41,
+     "seconds": 3.18,
+     "completed": true
+    },
+    {
+     "subtune": 15,
+     "name": "sfx_17_106",
+     "request": "SYS $C706,17",
+     "load_stacks": [
+      "106"
+     ],
+     "requested_at": [
+      "11B:1072"
+     ],
+     "fallback_blip": true,
+     "ticks": 11,
+     "seconds": 2.68,
+     "completed": true
+    },
+    {
+     "subtune": 16,
+     "name": "sfx_17_106-107",
+     "request": "SYS $C706,17",
+     "load_stacks": [
+      "106-107"
+     ],
+     "requested_at": [
+      "11B:1072"
+     ],
+     "fallback_blip": true,
+     "ticks": 11,
+     "seconds": 2.68,
+     "completed": true
+    },
+    {
+     "subtune": 17,
+     "name": "sfx_18_106-107",
+     "request": "SYS $C706,18",
+     "load_stacks": [
+      "106-107",
+      "107",
+      "304-200"
+     ],
+     "requested_at": [
+      "20F:6321",
+      "20F:6352"
+     ],
+     "fallback_blip": true,
+     "ticks": 11,
+     "seconds": 2.68,
+     "completed": true
+    },
+    {
+     "subtune": 18,
+     "name": "sfx_19_106",
+     "request": "SYS $C706,19",
+     "load_stacks": [
+      "106"
+     ],
+     "requested_at": [
+      "11B:1285"
+     ],
+     "fallback_blip": true,
+     "ticks": 11,
+     "seconds": 2.68,
+     "completed": true
+    },
+    {
+     "subtune": 19,
+     "name": "sfx_19_106-107",
+     "request": "SYS $C706,19",
+     "load_stacks": [
+      "106-107",
+      "304-400"
+     ],
+     "requested_at": [
+      "11B:1285",
+      "415:1030"
+     ],
+     "fallback_blip": false,
+     "ticks": 6,
+     "seconds": 2.6,
+     "completed": true
+    },
+    {
+     "subtune": 20,
+     "name": "sfx_21_106",
+     "request": "SYS $C706,21",
+     "load_stacks": [
+      "106",
+      "304"
+     ],
+     "requested_at": [
+      "11B:4140",
+      "303:1205",
+      "303:1505"
+     ],
+     "fallback_blip": false,
+     "ticks": 25,
+     "seconds": 2.92,
+     "completed": true
+    },
+    {
+     "subtune": 21,
+     "name": "sfx_21_106-107",
+     "request": "SYS $C706,21",
+     "load_stacks": [
+      "106-107",
+      "107",
+      "304-305"
+     ],
+     "requested_at": [
+      "110:84",
+      "11B:4140",
+      "313:9050"
+     ],
+     "fallback_blip": false,
+     "ticks": 25,
+     "seconds": 2.92,
+     "completed": true
+    },
+    {
+     "subtune": 22,
+     "name": "sfx_22_106",
+     "request": "SYS $C706,22",
+     "load_stacks": [
+      "106"
+     ],
+     "requested_at": [
+      "11B:4200"
+     ],
+     "fallback_blip": false,
+     "ticks": 41,
+     "seconds": 3.18,
+     "completed": true
+    },
+    {
+     "subtune": 23,
+     "name": "sfx_22_106-107",
+     "request": "SYS $C706,22",
+     "load_stacks": [
+      "106-107"
+     ],
+     "requested_at": [
+      "11B:4200"
+     ],
+     "fallback_blip": false,
+     "ticks": 41,
+     "seconds": 3.18,
+     "completed": true
+    },
+    {
+     "subtune": 24,
+     "name": "sfx_23_106",
+     "request": "SYS $C706,23",
+     "load_stacks": [
+      "106"
+     ],
+     "requested_at": [
+      "11B:1082",
+      "11B:1311"
+     ],
+     "fallback_blip": false,
+     "ticks": 37,
+     "seconds": 3.12,
+     "completed": true
+    },
+    {
+     "subtune": 25,
+     "name": "sfx_23_106-107",
+     "request": "SYS $C706,23",
+     "load_stacks": [
+      "106-107",
+      "107",
+      "304-200"
+     ],
+     "requested_at": [
+      "11B:1082",
+      "11B:1311",
+      "20F:4501",
+      "218:11040"
+     ],
+     "fallback_blip": false,
+     "ticks": 37,
+     "seconds": 3.12,
+     "completed": true
+    },
+    {
+     "subtune": 26,
+     "name": "sfx_24_106-107",
+     "request": "SYS $C706,24",
+     "load_stacks": [
+      "106-107",
+      "107",
+      "304-200",
+      "304-305",
+      "304-400"
+     ],
+     "requested_at": [
+      "110:111",
+      "110:122",
+      "110:129",
+      "110:135",
+      "110:142",
+      "110:148",
+      "110:156",
+      "110:164",
+      "110:96",
+      "20F:1135",
+      "20F:13002",
+      "20F:6331",
+      "20F:8150",
+      "218:10000",
+      "22C:4025",
+      "22D:1090",
+      "313:10000",
+      "313:110",
+      "313:21",
+      "401:21",
+      "411:22"
+     ],
+     "fallback_blip": false,
+     "ticks": 111,
+     "seconds": 4.35,
+     "completed": true
+    },
+    {
+     "subtune": 27,
+     "name": "sfx_24_304",
+     "request": "SYS $C706,24",
+     "load_stacks": [
+      "304"
+     ],
+     "requested_at": [
+      "303:13002",
+      "303:3007",
+      "303:7250"
+     ],
+     "fallback_blip": false,
+     "ticks": 111,
+     "seconds": 4.35,
+     "completed": true
+    },
+    {
+     "subtune": 28,
+     "name": "sfx_25_304",
+     "request": "SYS $C706,25",
+     "load_stacks": [
+      "304"
+     ],
+     "requested_at": [
+      "303:4225",
+      "303:4800"
+     ],
+     "fallback_blip": false,
+     "ticks": 123,
+     "seconds": 4.55,
+     "completed": true
+    },
+    {
+     "subtune": 29,
+     "name": "sfx_25_304-200",
+     "request": "SYS $C706,25",
+     "load_stacks": [
+      "304-200",
+      "304-305"
+     ],
+     "requested_at": [
+      "218:11160",
+      "313:4380",
+      "313:4700",
+      "313:5060",
+      "313:6401",
+      "313:7600",
+      "313:8095",
+      "313:8110",
+      "313:8130",
+      "313:8360",
+      "313:9080",
+      "313:9370"
+     ],
+     "fallback_blip": false,
+     "ticks": 123,
+     "seconds": 4.55,
+     "completed": true
+    },
+    {
+     "subtune": 30,
+     "name": "sfx_26_304",
+     "request": "SYS $C706,26",
+     "load_stacks": [
+      "304"
+     ],
+     "requested_at": [
+      "303:4810"
+     ],
+     "fallback_blip": false,
+     "ticks": 29,
+     "seconds": 2.98,
+     "completed": true
+    },
+    {
+     "subtune": 31,
+     "name": "sfx_26_304-305",
+     "request": "SYS $C706,26",
+     "load_stacks": [
+      "304-305"
+     ],
+     "requested_at": [
+      "313:4380",
+      "313:6130",
+      "313:6312",
+      "313:6480",
+      "313:7840",
+      "342:19",
+      "342:38",
+      "347:29"
+     ],
+     "fallback_blip": false,
+     "ticks": 29,
+     "seconds": 2.98,
+     "completed": true
+    },
+    {
+     "subtune": 32,
+     "name": "sfx_27_106-107",
+     "request": "SYS $C706,27",
+     "load_stacks": [
+      "106-107",
+      "107",
+      "304-200",
+      "304-305",
+      "304-400"
+     ],
+     "requested_at": [
+      "110:22",
+      "20F:400",
+      "313:1720",
+      "33F:25",
+      "33F:26",
+      "342:11",
+      "342:12",
+      "347:20",
+      "347:21",
+      "401:1725"
+     ],
+     "fallback_blip": false,
+     "ticks": 29,
+     "seconds": 2.98,
+     "completed": true
+    },
+    {
+     "subtune": 33,
+     "name": "sfx_28_106-107",
+     "request": "SYS $C706,28",
+     "load_stacks": [
+      "106-107",
+      "107",
+      "304-200",
+      "304-305",
+      "304-400"
+     ],
+     "requested_at": [
+      "20F:13011",
+      "20F:4820",
+      "20F:5006",
+      "20F:8153",
+      "216:71",
+      "217:7",
+      "218:20070",
+      "218:20410",
+      "218:20420",
+      "218:2980",
+      "218:4410",
+      "22A:3270",
+      "22A:3600",
+      "22A:3620",
+      "22A:3910",
+      "22A:4110",
+      "22A:4120",
+      "22A:4126",
+      "22A:4410",
+      "22A:4420",
+      "22A:4550",
+      "22A:4900",
+      "22A:4910",
+      "22A:4920",
+      "22A:4930",
+      "22A:4940",
+      "22A:7010",
+      "22B:4685",
+      "22C:2000",
+      "22C:2350",
+      "22C:3010",
+      "22C:4090",
+      "22D:2100",
+      "22D:5080",
+      "22D:6110",
+      "313:20070",
+      "313:20110",
+      "313:2980",
+      "313:9110",
+      "313:9600",
+      "33D:10",
+      "342:18",
+      "342:36",
+      "342:37",
+      "347:32",
+      "401:1805",
+      "401:20050",
+      "401:2980",
+      "401:5150",
+      "401:5190",
+      "401:5210",
+      "401:5760",
+      "401:8450",
+      "408:67",
+      "415:5006",
+      "42F:650"
+     ],
+     "fallback_blip": false,
+     "ticks": 41,
+     "seconds": 3.18,
+     "completed": true
+    },
+    {
+     "subtune": 34,
+     "name": "sfx_28_304",
+     "request": "SYS $C706,28",
+     "load_stacks": [
+      "304"
+     ],
+     "requested_at": [
+      "303:13011",
+      "303:5006",
+      "303:7255"
+     ],
+     "fallback_blip": false,
+     "ticks": 41,
+     "seconds": 3.18,
+     "completed": true
+    },
+    {
+     "subtune": 35,
+     "name": "sfx_29_106-107",
+     "request": "SYS $C706,29",
+     "load_stacks": [
+      "106-107",
+      "107",
+      "304-200",
+      "304-305",
+      "304-400"
+     ],
+     "requested_at": [
+      "313:25120",
+      "313:8140",
+      "408:71",
+      "42F:532"
+     ],
+     "fallback_blip": false,
+     "ticks": 36,
+     "seconds": 3.1,
+     "completed": true
+    },
+    {
+     "subtune": 36,
+     "name": "sfx_29_304",
+     "request": "SYS $C706,29",
+     "load_stacks": [
+      "304"
+     ],
+     "requested_at": [
+      "303:1510"
+     ],
+     "fallback_blip": false,
+     "ticks": 36,
+     "seconds": 3.1,
+     "completed": true
+    },
+    {
+     "subtune": 37,
+     "name": "sfx_30_106-107",
+     "request": "SYS $C706,30",
+     "load_stacks": [
+      "106-107",
+      "107",
+      "304-200",
+      "304-305",
+      "304-400"
+     ],
+     "requested_at": [
+      "20F:1110",
+      "218:1600",
+      "218:2480",
+      "313:2050",
+      "401:2020"
+     ],
+     "fallback_blip": false,
+     "ticks": 23,
+     "seconds": 2.88,
+     "completed": true
+    },
+    {
+     "subtune": 38,
+     "name": "sfx_30_304",
+     "request": "SYS $C706,30",
+     "load_stacks": [
+      "304"
+     ],
+     "requested_at": [
+      "303:1073",
+      "303:1076",
+      "303:1093"
+     ],
+     "fallback_blip": false,
+     "ticks": 23,
+     "seconds": 2.88,
+     "completed": true
+    },
+    {
+     "subtune": 39,
+     "name": "sfx_32_304-200",
+     "request": "SYS $C706,32",
+     "load_stacks": [
+      "304-200"
+     ],
+     "requested_at": [
+      "22D:7060"
+     ],
+     "fallback_blip": false,
+     "ticks": 48,
+     "seconds": 3.3,
+     "completed": true
+    },
+    {
+     "subtune": 40,
+     "name": "sfx_34_106-107",
+     "request": "SYS $C706,34",
+     "load_stacks": [
+      "106-107",
+      "107",
+      "304-200"
+     ],
+     "requested_at": [
+      "215:820"
+     ],
+     "fallback_blip": false,
+     "ticks": 74,
+     "seconds": 3.73,
+     "completed": true
+    },
+    {
+     "subtune": 41,
+     "name": "sfx_35_106-107",
+     "request": "SYS $C706,35",
+     "load_stacks": [
+      "106-107",
+      "107",
+      "304-200",
+      "304-305",
+      "304-400"
+     ],
+     "requested_at": [
+      "20F:6302",
+      "20F:8350",
+      "215:700",
+      "215:900",
+      "216:100",
+      "216:161",
+      "216:190",
+      "216:210",
+      "216:232",
+      "216:240",
+      "218:1910",
+      "218:20220",
+      "22C:2100",
+      "22D:2300",
+      "22D:7110",
+      "342:19",
+      "342:26",
+      "342:37",
+      "401:1810",
+      "401:5530",
+      "42F:11000"
+     ],
+     "fallback_blip": false,
+     "ticks": 216,
+     "seconds": 6.1,
+     "completed": true
+    },
+    {
+     "subtune": 42,
+     "name": "sfx_35_304",
+     "request": "SYS $C706,35",
+     "load_stacks": [
+      "304"
+     ],
+     "requested_at": [
+      "303:12001",
+      "303:415",
+      "303:8600"
+     ],
+     "fallback_blip": false,
+     "ticks": 216,
+     "seconds": 6.1,
+     "completed": true
+    },
+    {
+     "subtune": 43,
+     "name": "sfx_36_106-107",
+     "request": "SYS $C706,36",
+     "load_stacks": [
+      "106-107",
+      "107",
+      "304-200",
+      "304-400"
+     ],
+     "requested_at": [
+      "215:840",
+      "216:70",
+      "401:5470",
+      "401:5580"
+     ],
+     "fallback_blip": false,
+     "ticks": 219,
+     "seconds": 6.15,
+     "completed": true
+    },
+    {
+     "subtune": 44,
+     "name": "sfx_36_304",
+     "request": "SYS $C706,36",
+     "load_stacks": [
+      "304"
+     ],
+     "requested_at": [
+      "303:9460"
+     ],
+     "fallback_blip": false,
+     "ticks": 219,
+     "seconds": 6.15,
+     "completed": true
+    },
+    {
+     "subtune": 45,
+     "name": "sfx_37_106-107",
+     "request": "SYS $C706,37",
+     "load_stacks": [
+      "106-107",
+      "107",
+      "304-200"
+     ],
+     "requested_at": [
+      "216:130"
+     ],
+     "fallback_blip": true,
+     "ticks": 11,
+     "seconds": 2.68,
+     "completed": true
+    },
+    {
+     "subtune": 46,
+     "name": "sfx_38_106",
+     "request": "SYS $C706,38",
+     "load_stacks": [
+      "106"
+     ],
+     "requested_at": [
+      "11B:1275"
+     ],
+     "fallback_blip": true,
+     "ticks": 11,
+     "seconds": 2.68,
+     "completed": true
+    },
+    {
+     "subtune": 47,
+     "name": "sfx_38_106-107",
+     "request": "SYS $C706,38",
+     "load_stacks": [
+      "106-107",
+      "107",
+      "304-200"
+     ],
+     "requested_at": [
+      "11B:1275",
+      "20F:1110"
+     ],
+     "fallback_blip": false,
+     "ticks": 4,
+     "seconds": 2.57,
+     "completed": true
+    },
+    {
+     "subtune": 48,
+     "name": "sfx_39_106-107",
+     "request": "SYS $C706,39",
+     "load_stacks": [
+      "106-107",
+      "107",
+      "304-200",
+      "304-305",
+      "304-400"
+     ],
+     "requested_at": [
+      "20F:4600",
+      "215:180",
+      "215:402",
+      "218:2010",
+      "218:40",
+      "22A:1000",
+      "22A:3240",
+      "22A:3480",
+      "22A:4540",
+      "22A:7180",
+      "22B:1000",
+      "22B:3550",
+      "22B:4680",
+      "22C:3080",
+      "22C:4000",
+      "22C:4400",
+      "22D:100",
+      "22D:2230",
+      "22D:3100",
+      "22D:4060",
+      "22D:5100",
+      "313:12210",
+      "33E:5500",
+      "33E:5640",
+      "33F:18",
+      "33F:61",
+      "342:18",
+      "342:39",
+      "347:14",
+      "401:4220",
+      "401:4340",
+      "401:5030",
+      "401:5230",
+      "401:5600",
+      "401:8000",
+      "408:75",
+      "415:6540",
+      "42F:1030",
+      "42F:1400"
+     ],
+     "fallback_blip": false,
+     "ticks": 219,
+     "seconds": 6.15,
+     "completed": true
+    },
+    {
+     "subtune": 49,
+     "name": "tone_0_5_8_1",
+     "request": "tone entry 0xC703, arguments [0, 5, 8, 1]",
+     "load_stacks": [
+      "304-305"
+     ],
+     "requested_at": [
+      "342:34"
+     ],
+     "fallback_blip": false,
+     "ticks": 2,
+     "seconds": 2.53,
+     "completed": true
+    },
+    {
+     "subtune": 50,
+     "name": "tone_1_20_2_4",
+     "request": "tone entry 0xC703, arguments [1, 20, 2, 4]",
+     "load_stacks": [
+      "106-107"
+     ],
+     "requested_at": [
+      "110:27"
+     ],
+     "fallback_blip": false,
+     "ticks": 5,
+     "seconds": 2.58,
+     "completed": true
+    },
+    {
+     "subtune": 51,
+     "name": "tone_1_40_1_2",
+     "request": "tone entry 0xC703, arguments [1, 40, 1, 2]",
+     "load_stacks": [
+      "106-107"
+     ],
+     "requested_at": [
+      "110:50"
+     ],
+     "fallback_blip": false,
+     "ticks": 3,
+     "seconds": 2.55,
+     "completed": true
+    },
+    {
+     "subtune": 52,
+     "name": "tone_1_50_2_3",
+     "request": "tone entry 0xC703, arguments [1, 50, 2, 3]",
+     "load_stacks": [
+      "106-107"
+     ],
+     "requested_at": [
+      "110:68"
+     ],
+     "fallback_blip": false,
+     "ticks": 4,
+     "seconds": 2.57,
+     "completed": true
+    },
+    {
+     "subtune": 53,
+     "name": "tone_133_17_1_4",
+     "request": "tone entry 0xC703, arguments [133, 17, 1, 4]",
+     "load_stacks": [
+      "304-305"
+     ],
+     "requested_at": [
+      "33F:78"
+     ],
+     "fallback_blip": false,
+     "ticks": 5,
+     "seconds": 2.58,
+     "completed": true
+    },
+    {
+     "subtune": 54,
+     "name": "tone_138_25_2_10",
+     "request": "tone entry 0xC703, arguments [138, 25, 2, 10]",
+     "load_stacks": [
+      "304-400"
+     ],
+     "requested_at": [
+      "408:97",
+      "408:102",
+      "408:103"
+     ],
+     "fallback_blip": false,
+     "ticks": 11,
+     "seconds": 2.68,
+     "completed": true
+    },
+    {
+     "subtune": 55,
+     "name": "tone_187_1_5_65",
+     "request": "tone entry 0xC703, arguments [187, 1, 5, 65]",
+     "load_stacks": [
+      "304-200"
+     ],
+     "requested_at": [
+      "218:1703"
+     ],
+     "fallback_blip": false,
+     "ticks": 66,
+     "seconds": 3.6,
+     "completed": true
+    },
+    {
+     "subtune": 56,
+     "name": "tone_198_17_1_6",
+     "request": "tone entry 0xC703, arguments [198, 17, 1, 6]",
+     "load_stacks": [
+      "304-305"
+     ],
+     "requested_at": [
+      "347:43"
+     ],
+     "fallback_blip": false,
+     "ticks": 7,
+     "seconds": 2.62,
+     "completed": true
+    },
+    {
+     "subtune": 57,
+     "name": "tone_240_1_3_13",
+     "request": "tone entry 0xC703, arguments [240, 1, 3, 13]",
+     "load_stacks": [
+      "106"
+     ],
+     "requested_at": [
+      "11B:1310"
+     ],
+     "fallback_blip": false,
+     "ticks": 14,
+     "seconds": 2.73,
+     "completed": true
+    },
+    {
+     "subtune": 58,
+     "name": "tone_240_10_1_7",
+     "request": "tone entry 0xC703, arguments [240, 10, 1, 7]",
+     "load_stacks": [
+      "106-107"
+     ],
+     "requested_at": [
+      "20F:4000"
+     ],
+     "fallback_blip": false,
+     "ticks": 8,
+     "seconds": 2.63,
+     "completed": true
+    },
+    {
+     "subtune": 59,
+     "name": "tone_240_3_2_30",
+     "request": "tone entry 0xC703, arguments [240, 3, 2, 30]",
+     "load_stacks": [
+      "304-200"
+     ],
+     "requested_at": [
+      "218:20210"
+     ],
+     "fallback_blip": false,
+     "ticks": 31,
+     "seconds": 3.02,
+     "completed": true
+    },
+    {
+     "subtune": 60,
+     "name": "tone_240_30_1_7",
+     "request": "tone entry 0xC703, arguments [240, 30, 1, 7]",
+     "load_stacks": [
+      "106-107"
+     ],
+     "requested_at": [
+      "20F:4010"
+     ],
+     "fallback_blip": false,
+     "ticks": 8,
+     "seconds": 2.63,
+     "completed": true
+    }
+   ]
+  },
+  {
+   "file": "blacksilver_sfx_2.sid",
+   "game": "blacksilver",
+   "bytes": 28535,
+   "subtunes": [
+    {
+     "subtune": 1,
+     "name": "tone_248_3_2_10",
+     "request": "tone entry 0xC703, arguments [248, 3, 2, 10]",
+     "load_stacks": [
+      "304-200"
+     ],
+     "requested_at": [
+      "218:1830"
+     ],
+     "fallback_blip": false,
+     "ticks": 11,
+     "seconds": 2.68,
+     "completed": true
+    },
+    {
+     "subtune": 2,
+     "name": "tone_249_5_2_7",
+     "request": "tone entry 0xC703, arguments [249, 5, 2, 7]",
+     "load_stacks": [
+      "304-200"
+     ],
+     "requested_at": [
+      "218:20130"
+     ],
+     "fallback_blip": false,
+     "ticks": 8,
+     "seconds": 2.63,
+     "completed": true
+    },
+    {
+     "subtune": 3,
+     "name": "tone_255_255_1_99",
+     "request": "tone entry 0xC703, arguments [255, 255, 1, 99]",
+     "load_stacks": [
+      "106-107"
+     ],
+     "requested_at": [
+      "42F:1420"
+     ],
+     "fallback_blip": false,
+     "ticks": 100,
+     "seconds": 4.17,
+     "completed": true
+    },
+    {
+     "subtune": 4,
+     "name": "tone_54_255_8_25",
+     "request": "tone entry 0xC703, arguments [54, 255, 8, 25]",
+     "load_stacks": [
+      "304-305"
+     ],
+     "requested_at": [
+      "33F:47",
+      "347:34"
+     ],
+     "fallback_blip": false,
+     "ticks": 26,
+     "seconds": 2.93,
+     "completed": true
+    },
+    {
+     "subtune": 5,
+     "name": "tone_72_50_1_3",
+     "request": "tone entry 0xC703, arguments [72, 50, 1, 3]",
+     "load_stacks": [
+      "304-400"
+     ],
+     "requested_at": [
+      "408:39",
+      "408:93",
+      "408:96",
+      "408:100"
+     ],
+     "fallback_blip": false,
+     "ticks": 4,
+     "seconds": 2.57,
+     "completed": true
+    },
+    {
+     "subtune": 6,
+     "name": "fx_03_p1",
+     "request": "SYS $C700,parameter,id, arguments [1, 3]",
+     "load_stacks": [
+      "106"
+     ],
+     "requested_at": [
+      "11B:1060"
+     ],
+     "fallback_blip": false,
+     "ticks": 1,
+     "seconds": 2.52,
+     "completed": true
+    },
+    {
+     "subtune": 7,
+     "name": "fx_03_p2",
+     "request": "SYS $C700,parameter,id, arguments [2, 3]",
+     "load_stacks": [
+      "106"
+     ],
+     "requested_at": [
+      "11B:6020",
+      "303:1076",
+      "303:30400"
+     ],
+     "fallback_blip": false,
+     "ticks": 287,
+     "seconds": 7.28,
+     "completed": true
+    },
+    {
+     "subtune": 8,
+     "name": "fx_05_p4",
+     "request": "SYS $C700,parameter,id, arguments [4, 5]",
+     "load_stacks": [
+      "106-107"
+     ],
+     "requested_at": [
+      "110:29"
+     ],
+     "fallback_blip": false,
+     "ticks": 1800,
+     "seconds": 32.5,
+     "completed": false
+    },
+    {
+     "subtune": 9,
+     "name": "fx_05_p0_106",
+     "request": "SYS $C700,parameter,id, arguments [0, 5]",
+     "load_stacks": [
+      "106"
+     ],
+     "requested_at": [
+      "11B:1282"
+     ],
+     "fallback_blip": false,
+     "ticks": 1,
+     "seconds": 2.52,
+     "completed": true
+    },
+    {
+     "subtune": 10,
+     "name": "fx_05_p0_304-400",
+     "request": "SYS $C700,parameter,id, arguments [0, 5]",
+     "load_stacks": [
+      "304-400"
+     ],
+     "requested_at": [
+      "415:1201",
+      "415:4752"
+     ],
+     "fallback_blip": false,
+     "ticks": 1800,
+     "seconds": 32.5,
+     "completed": false
+    },
+    {
+     "subtune": 11,
+     "name": "fx_05_p1_106",
+     "request": "SYS $C700,parameter,id, arguments [1, 5]",
+     "load_stacks": [
+      "106"
+     ],
+     "requested_at": [
+      "11B:1282"
+     ],
+     "fallback_blip": false,
+     "ticks": 1,
+     "seconds": 2.52,
+     "completed": true
+    },
+    {
+     "subtune": 12,
+     "name": "fx_05_p1_304-400",
+     "request": "SYS $C700,parameter,id, arguments [1, 5]",
+     "load_stacks": [
+      "304-400"
+     ],
+     "requested_at": [
+      "415:1201",
+      "415:4752"
+     ],
+     "fallback_blip": false,
+     "ticks": 1800,
+     "seconds": 32.5,
+     "completed": false
+    },
+    {
+     "subtune": 13,
+     "name": "fx_05_p2_106",
+     "request": "SYS $C700,parameter,id, arguments [2, 5]",
+     "load_stacks": [
+      "106"
+     ],
+     "requested_at": [
+      "11B:1282"
+     ],
+     "fallback_blip": false,
+     "ticks": 1,
+     "seconds": 2.52,
+     "completed": true
+    },
+    {
+     "subtune": 14,
+     "name": "fx_05_p2_304-400",
+     "request": "SYS $C700,parameter,id, arguments [2, 5]",
+     "load_stacks": [
+      "304-400"
+     ],
+     "requested_at": [
+      "415:1201",
+      "415:4752"
+     ],
+     "fallback_blip": false,
+     "ticks": 1800,
+     "seconds": 32.5,
+     "completed": false
+    },
+    {
+     "subtune": 15,
+     "name": "fx_05_p3_106",
+     "request": "SYS $C700,parameter,id, arguments [3, 5]",
+     "load_stacks": [
+      "106"
+     ],
+     "requested_at": [
+      "11B:1282"
+     ],
+     "fallback_blip": false,
+     "ticks": 1,
+     "seconds": 2.52,
+     "completed": true
+    },
+    {
+     "subtune": 16,
+     "name": "fx_05_p3_304-400",
+     "request": "SYS $C700,parameter,id, arguments [3, 5]",
+     "load_stacks": [
+      "304-400"
+     ],
+     "requested_at": [
+      "415:1201",
+      "415:4752"
+     ],
+     "fallback_blip": false,
+     "ticks": 1800,
+     "seconds": 32.5,
+     "completed": false
+    }
+   ]
+  }
+ ]
+}

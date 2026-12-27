@@ -1,0 +1,353 @@
+; da65 V2.18 - N/A
+; Created:    2026-12-26 14:55:37
+; Input file: extraction/files/legacy/037_123_CA00.bin
+; Page:       1
+
+
+        .setcpu "6502"
+
+L03A6           := $03A6
+LBA0B           := $BA0B
+LBA1F           := $BA1F
+LBA93           := $BA93
+LBAAA           := $BAAA
+LBAE0           := $BAE0
+LBB07           := $BB07
+LBB51           := $BB51
+        jmp     LBA0B
+
+        lda     #$01
+        jsr     LBA1F
+        jmp     LBB51
+
+        lda     #$00
+        jsr     LBA1F
+        jsr     LBAE0
+        jmp     LBB07
+
+        .byte   $34
+        .byte   $34
+        .byte   $34
+        .byte   $34
+        .byte   $34
+        .byte   $34
+        sei
+        ora     ($19,x)
+        sta     $BA1B
+        dec     $BA1D
+        beq     LCA28
+        rts
+
+LCA28:  lda     #$02
+        sta     $BA1D
+        dec     $BA1C
+        lda     $BA1C
+        cmp     #$74
+        bcs     LCA3C
+        lda     #$78
+        sta     $BA1C
+LCA3C:  lda     #$6A
+        sta     $BA16
+        lda     #$BB
+        sta     $BA17
+        ldx     #$0F
+        ldy     #$10
+        lda     $BA1C
+        jsr     LBA93
+        dec     $BA1E
+        lda     $BA1E
+        cmp     #$17
+        bcs     LCA5F
+        lda     #$19
+        sta     $BA1E
+LCA5F:  lda     $BA1B
+        bne     LCA78
+        lda     #$EA
+        sta     $BA16
+        lda     #$BB
+        sta     $BA17
+        ldx     #$07
+        ldy     #$06
+        lda     $BA1E
+        jmp     LBA93
+
+LCA78:  lda     #$1A
+        sta     $BA16
+        lda     #$BC
+        sta     $BA17
+        ldx     #$03
+        ldy     #$03
+        lda     $BA1E
+        jmp     LBA93
+
+        sta     $BA1A
+        txa
+        jmp     LBAAA
+
+        sta     $BA1A
+        stx     $BA18
+        sty     $BA19
+LCA9C:  jsr     L03A6
+        lda     $0393
+        and     $BA18
+        cmp     $BA19
+        bcs     LCA9C
+        asl     a
+        asl     a
+        asl     a
+        clc
+        adc     $BA16
+        sta     $9B
+        lda     $BA17
+        adc     #$00
+        sta     $9C
+        lda     #$00
+        asl     $BA1A
+        rol     a
+        asl     $BA1A
+        rol     a
+        asl     $BA1A
+        rol     a
+        pha
+        lda     $BA1A
+        sta     $9E
+        pla
+        clc
+        adc     #$0A
+        sta     $9F
+        ldy     #$07
+LCAD6:  lda     ($9B),y
+        sta     ($9E),y
+        dey
+        bpl     LCAD6
+        rts
+
+        ora     ($01,x)
+        dec     $BADE
+        beq     LCAE6
+        rts
+
+LCAE6:  lda     #$03
+        sta     $BADE
+        dec     $BADF
+        ldx     $BADF
+        bpl     LCAF8
+        ldx     #$07
+        stx     $BADF
+LCAF8:  ldy     #$07
+LCAFA:  lda     $BC3A,x
+        sta     $0A40,y
+        inx
+        dey
+        bpl     LCAFA
+        rts
+
+        ora     ($01,x)
+        dec     $BB05
+        beq     LCB0D
+        rts
+
+LCB0D:  lda     #$04
+        sta     $BB05
+        inc     $BB06
+        ldx     $BB06
+        cpx     #$03
+        bcc     LCB21
+        ldx     #$00
+        stx     $BB06
+LCB21:  ldx     #$17
+        ldy     #$0F
+LCB25:  lda     $BC49,y
+        sta     $0A50,x
+        dey
+        cpy     #$08
+        bcs     LCB32
+        ldy     #$0F
+LCB32:  dex
+        bpl     LCB25
+        lda     $BB06
+        asl     a
+        asl     a
+        asl     a
+        clc
+        adc     #$07
+        tax
+        ldy     #$07
+LCB41:  lda     $BC49,y
+        sta     $0A50,x
+        dex
+        dey
+        bpl     LCB41
+        rts
+
+        cmp     $57,x
+        eor     $0375,x
+        dec     $BB50
+        bpl     LCB5B
+        lda     #$03
+        sta     $BB50
+LCB5B:  ldy     #$07
+        ldx     $BB50
+        lda     $BB4C,x
+LCB63:  sta     $0AD0,y
+        dey
+        bpl     LCB63
+        rts
+
+        .byte   $7F
+        .byte   $FF
+        sbc     $DFFF,x
+        .byte   $FF
+        .byte   $FF
+        .byte   $F7
+        sbc     $7FFF,x
+        .byte   $FF
+        .byte   $F7
+        .byte   $FF
+        .byte   $FF
+        .byte   $DF
+        .byte   $DF
+        .byte   $FF
+        .byte   $FF
+        .byte   $F7
+        .byte   $FF
+        .byte   $7F
+        .byte   $FF
+        sbc     $FD7F,x
+        .byte   $FF
+        .byte   $DF
+        .byte   $FF
+        .byte   $7F
+        .byte   $FF
+        .byte   $F7
+        sbc     $FF7F,x
+        .byte   $F7
+        .byte   $FF
+        sbc     $DFFF,x
+        .byte   $DF
+        .byte   $FF
+        sbc     $F7FF,x
+        .byte   $FF
+        .byte   $7F
+        sbc     $FDDF,x
+        .byte   $7F
+        .byte   $FF
+        .byte   $DF
+        .byte   $7F
+        .byte   $FF
+        .byte   $F7
+        .byte   $7F
+        .byte   $FF
+        .byte   $DF
+        .byte   $7F
+        .byte   $FF
+        .byte   $F7
+        .byte   $DF
+        sbc     $FFFD,x
+        .byte   $F7
+        sbc     $DFFF,x
+        .byte   $F7
+        .byte   $7F
+        .byte   $7F
+        .byte   $F7
+        .byte   $DF
+        .byte   $FF
+        sbc     $FFF7,x
+        sbc     $FFFD,x
+        .byte   $7F
+        .byte   $FF
+        .byte   $FF
+        .byte   $F7
+        .byte   $FF
+        .byte   $FF
+        .byte   $FF
+        .byte   $FF
+        .byte   $F7
+        .byte   $FF
+        .byte   $FF
+        .byte   $7F
+        .byte   $FF
+        sbc     $FFFF,x
+        .byte   $DF
+        .byte   $FF
+        .byte   $FF
+        sbc     $7FFF,x
+        .byte   $7F
+        .byte   $FF
+        sbc     $DFFF,x
+        .byte   $FF
+        .byte   $F7
+        .byte   $FF
+        .byte   $7F
+        .byte   $FF
+        .byte   $F7
+        .byte   $FF
+        .byte   $DF
+        .byte   $FF
+        sbc     $FDFF,x
+        .byte   $FF
+        .byte   $DF
+        .byte   $FF
+        .byte   $F7
+        .byte   $FF
+        .byte   $7F
+        .byte   $FF
+        .byte   $57
+        .byte   $57
+        .byte   $5B
+        cmp     $7675,x
+        lda     $DD,x
+        .byte   $57
+        .byte   $67
+        lsr     $DD,x
+        adc     $B575,y
+        cmp     $5797,x
+        .byte   $57
+        cmp     $6575,y
+        ror     $DD,x
+        .byte   $5B
+        .byte   $57
+        .byte   $97
+        cmp     $7576,x
+        adc     $DD
+        lsr     $97,x
+        .byte   $57
+        cmp     $B575,y
+        adc     $57DD,y
+        .byte   $67
+        .byte   $57
+        dec     $B575,x
+        adc     $D9,x
+        lsr     $56,x
+        lsr     $6599,x
+        .byte   $67
+        sbc     $99
+        lsr     $76,x
+        .byte   $57
+        sta     $656D,y
+        sbc     $99
+        dec     $56,x
+        lsr     $9D,x
+        adc     $75
+        .byte   $67
+        sta     $D657,y
+        lsr     $9B,x
+        sbc     $65
+        adc     $99,x
+        eor     $5D7F,x
+        eor     $D5,x
+        .byte   $F7
+        cmp     $55,x
+        eor     $5D7F,x
+        eor     $D5,x
+        .byte   $F7
+        cmp     $57,x
+        .byte   $57
+        .byte   $7F
+        sbc     $7D7D,x
+        adc     $DD,x
+        .byte   $57
+        .byte   $57
+        .byte   $57
+        cmp     $7575,x
+        adc     $DD,x

@@ -1,0 +1,1769 @@
+{
+ "game": "blacksilver",
+ "range": "$1000..$17FF",
+ "entries": [
+  {
+   "kind": "PEEK",
+   "address": 4288,
+   "hex": "$10C0",
+   "uses": 4,
+   "programs": [
+    "11B",
+    "218",
+    "313",
+    "401"
+   ],
+   "role": "presentation_only",
+   "summary": "Colour byte stored behind the tile colour table of the loaded character set; copied to a VIC multicolour register.",
+   "evidence": [
+    "$1CB8 (colour table at $0FC0+screen code)",
+    "218:300",
+    "313:1000"
+   ],
+   "confidence": "read_from_code"
+  },
+  {
+   "kind": "PEEK",
+   "address": 4289,
+   "hex": "$10C1",
+   "uses": 4,
+   "programs": [
+    "11B",
+    "218",
+    "313",
+    "401"
+   ],
+   "role": "presentation_only",
+   "summary": "Colour byte stored behind the tile colour table of the loaded character set; copied to a VIC multicolour register.",
+   "evidence": [
+    "$1CB8 (colour table at $0FC0+screen code)",
+    "218:300",
+    "313:1000"
+   ],
+   "confidence": "read_from_code"
+  },
+  {
+   "kind": "POKE",
+   "address": 4864,
+   "hex": "$1300",
+   "uses": 1,
+   "programs": [
+    "20F"
+   ],
+   "role": "loader_or_setup",
+   "summary": "Writes the zero byte required in front of a BASIC program at $1301 before BASIC start is moved to page 19 (POKE 44,19).",
+   "evidence": [
+    "20F:3510",
+    "file 217 loads at $1301"
+   ],
+   "confidence": "inferred",
+   "arguments": [
+    "0"
+   ],
+   "returns": "nothing",
+   "state_effects": [
+    "none for the game"
+   ],
+   "open_questions": [
+    "Inferred from the paired POKE 44,19 and the $1301 load address."
+   ]
+  },
+  {
+   "kind": "PEEK",
+   "address": 5056,
+   "hex": "$13C0",
+   "uses": 2,
+   "programs": [
+    "217",
+    "433"
+   ],
+   "role": "presentation_only",
+   "summary": "Reads the sprite multiplexer state in order to restore it.",
+   "evidence": [
+    "$14DF",
+    "217:0",
+    "433:0"
+   ],
+   "confidence": "read_from_code"
+  },
+  {
+   "kind": "POKE",
+   "address": 5056,
+   "hex": "$13C0",
+   "uses": 3,
+   "programs": [
+    "11B",
+    "217",
+    "433"
+   ],
+   "role": "presentation_only",
+   "summary": "Sprite multiplexer state byte, saved and restored around other display code.",
+   "evidence": [
+    "$14DF",
+    "$15E3-$15EF",
+    "217:0",
+    "11B:9015"
+   ],
+   "confidence": "read_from_code"
+  },
+  {
+   "kind": "PEEK",
+   "address": 5057,
+   "hex": "$13C1",
+   "uses": 3,
+   "programs": [
+    "218",
+    "313",
+    "401"
+   ],
+   "role": "presentation_only",
+   "summary": "BASIC reads the current animation value only to decide whether to stop the walk cycle (POKE 255).",
+   "evidence": [
+    "$151E-$15B3",
+    "218:4000",
+    "313:4005"
+   ],
+   "confidence": "read_from_code"
+  },
+  {
+   "kind": "POKE",
+   "address": 5057,
+   "hex": "$13C1",
+   "uses": 22,
+   "programs": [
+    "11B",
+    "218",
+    "22F",
+    "303",
+    "313",
+    "401",
+    "42F"
+   ],
+   "role": "presentation_only",
+   "summary": "Facing/animation request for the party sprite: 1..3 (and other small values) choose a walking frame set, 255 stops the walk cycle and holds the last facing, 0 is idle. Read only by the interrupt routine.",
+   "evidence": [
+    "$151E-$15B3",
+    "313:2010",
+    "11B:1035"
+   ],
+   "confidence": "read_from_code"
+  },
+  {
+   "kind": "PEEK",
+   "address": 5060,
+   "hex": "$13C4",
+   "uses": 2,
+   "programs": [
+    "218",
+    "313"
+   ],
+   "role": "presentation_only",
+   "summary": "Last facing drawn; BASIC turns the party sprite only if it is not already facing that way.",
+   "evidence": [
+    "$1525-$152A",
+    "313:2010",
+    "218:2410"
+   ],
+   "confidence": "read_from_code"
+  },
+  {
+   "kind": "SYS",
+   "address": 5075,
+   "hex": "$13D3",
+   "uses": 8,
+   "programs": [
+    "11B",
+    "218",
+    "22F",
+    "303",
+    "313",
+    "401",
+    "42F"
+   ],
+   "role": "presentation_only",
+   "summary": "Starts the sprite display interrupt state: animation hook address, party colour, guard colour (0 hides the guards); sets facing to 1.",
+   "evidence": [
+    "$1488-$14D2",
+    "313:920",
+    "218:320"
+   ],
+   "confidence": "read_from_code"
+  },
+  {
+   "kind": "SYS",
+   "address": 5078,
+   "hex": "$13D6",
+   "uses": 1,
+   "programs": [
+    "218"
+   ],
+   "role": "changes_state",
+   "summary": "Restocks opened gold chests in the castles when enough time has passed since the last visit.",
+   "evidence": [
+    "$24C0-$24E8",
+    "218:101"
+   ],
+   "confidence": "emulated",
+   "arguments": [
+    "threshold n: 225 normally, 140 when ST%(52) is set"
+   ],
+   "returns": "nothing",
+   "state_effects": [
+    "bit 7 cleared in contents bytes $9F10+0..133"
+   ],
+   "rule": "For each opened chest whose code is >=40 (gold; item chests never refill): closed again if r>=n, i.e. probability (256-n)/256: 31/256 = 12.1% or 116/256 = 45.3%. Called only when TM-ST%(55)>50. Byte 134, the last labyrinth chest, is skipped (original off-by-one). Covers all castles at once.",
+   "open_questions": []
+  },
+  {
+   "kind": "SYS",
+   "address": 5081,
+   "hex": "$13D9",
+   "uses": 3,
+   "programs": [
+    "218",
+    "313"
+   ],
+   "role": "changes_state",
+   "summary": "Sets how sluggish guards are; used by the fumes item (inventory 4) and cleared on castle entry.",
+   "evidence": [
+    "$1768",
+    "$19F1-$19F9",
+    "218:180",
+    "218:20070",
+    "313:20070"
+   ],
+   "confidence": "emulated",
+   "arguments": [
+    "value 0..255 (0 off, 35 town, 75 castle)"
+   ],
+   "returns": "nothing",
+   "state_effects": [
+    "$1748"
+   ],
+   "rule": "Each non-adjacent guard skips its move with probability (value+1)/256 when value>0: 36/256 = 14.1% in towns, 76/256 = 29.7% in castles. It does not affect attacks. It is not cleared on town entry or exit; only 218:180 or reloading the module (after dungeons, 214:520 and 415:8020) clears it.",
+   "open_questions": []
+  },
+  {
+   "kind": "SYS",
+   "address": 5087,
+   "hex": "$13DF",
+   "uses": 7,
+   "programs": [
+    "11B",
+    "218",
+    "313",
+    "401",
+    "42F"
+   ],
+   "role": "mixed",
+   "summary": "Initialises the actor list for the location: sets map dimensions, counts the live actors and returns the count.",
+   "evidence": [
+    "$176F-$17B7",
+    "313:25030",
+    "218:360"
+   ],
+   "confidence": "emulated",
+   "arguments": [
+    "kind (0 = town map 80x40 at $7E00; 1 or more = 106x96 at $6400)"
+   ],
+   "returns": "S0 = number of entries with y<128 in $1380-$13BF (up to 64). BASIC uses it as the guard count and to fill AH%(0..) hit points.",
+   "state_effects": [
+    "$1739 = count (loop bound for all actor routines, so live actors must be packed at the front)",
+    "$172A/$172B/$173B map size and page",
+    "PRNG reseeded from the jiffy clock"
+   ],
+   "open_questions": []
+  },
+  {
+   "kind": "SYS",
+   "address": 5090,
+   "hex": "$13E2",
+   "uses": 11,
+   "programs": [
+    "11B",
+    "218",
+    "313",
+    "401"
+   ],
+   "role": "mixed",
+   "summary": "One guard/monster turn plus sprite update: when argument 4 (AF, alarm) is non-zero every active actor may step one tile towards the party, and the number of actors in striking range is returned in VF.",
+   "evidence": [
+    "$17D1-$1AB7",
+    "$1AC8-$1BB9",
+    "313:450-470",
+    "218:450"
+   ],
+   "confidence": "emulated",
+   "arguments": [
+    "X",
+    "Y",
+    "allow-adjacent-movement flag (always 0 in BASIC)",
+    "AF: 0 = nobody moves, non-zero = hostile"
+   ],
+   "returns": "VF (written directly via $C063) = number of actors with |dx|<=2 and |dy|<=2 measured before each moves. VF is left unchanged when AF=0 or when the location started with no actors; BASIC then makes VF attacks (GOSUB3000) only if AF>0.",
+   "state_effects": [
+    "actor x table $1340+i and y table $1380+i"
+   ],
+   "rule": [
+    "Actors are processed in index order 0..count-1; y>=128 means dead.",
+    "dx=partyX-actorX, dy=partyY-actorY; gap=max(|d|-1,0). If either gap >16 the actor does nothing.",
+    "If both gaps <=1 it is an attacker: VF+1, no move.",
+    "Otherwise, if the slow value set by SYS5081 is non-zero, it draws r=0..255 and stays put when r<=value.",
+    "Step direction is the sign of dx or dy; a zero delta gets a random sign (r 1..127 = +1, 128..255 = -1, 0 redraws).",
+    "Tries the axis with the larger gap first (vertical on ties), then the other axis if blocked. At most one one-tile step.",
+    "A step is blocked by solid terrain in any of its four tiles, by another live actor with |dx|<=1 and |dy|<=1, and, for vertical steps, when 3 or more actors inside the visible columns (partyX-11 .. partyX+12) already have that same y (a C64 sprite limit that affects play).",
+    "Actors use the party terrain rule, except that in kinds 1-3 tile $CC blocks actors but not the party."
+   ],
+   "open_questions": [
+    "PRNG was replaced by a uniform source during emulation; the original PRNG has short cycles, documented elsewhere."
+   ]
+  },
+  {
+   "kind": "SYS",
+   "address": 5093,
+   "hex": "$13E5",
+   "uses": 1,
+   "programs": [
+    "218"
+   ],
+   "role": "presentation_only",
+   "summary": "Resets the actor sprite shapes and rebuilds the sprite list; positions do not change.",
+   "evidence": [
+    "$17B8-$17CE",
+    "$181D-$1855",
+    "218:1821"
+   ],
+   "confidence": "read_from_code"
+  },
+  {
+   "kind": "SYS",
+   "address": 5099,
+   "hex": "$13EB",
+   "uses": 2,
+   "programs": [
+    "218",
+    "313"
+   ],
+   "role": "mixed",
+   "summary": "Attack trace: follows a blow, arrow or spell from the party in one direction and reports what it hits. Hitting a merchant removes the merchant from the map.",
+   "evidence": [
+    "$2561-$26AC",
+    "tables $2557,$255B,$265D",
+    "313:2030-2150",
+    "218:2430-2480"
+   ],
+   "confidence": "emulated",
+   "arguments": [
+    "X",
+    "Y",
+    "direction 0 N, 1 E, 2 S, 3 W",
+    "range in tiles. Towns: 1, or 10 with WT 12/13, or 9 for a spell. Castles: 1, plus 9 with WT 12/13, plus 9 for a spell (so 1, 10 or 19)"
+   ],
+   "returns": {
+    "S0": "0..63 = actor index hit; 253 = merchant killed (towns); 254 = obstacle hit; 255 = nothing hit",
+    "S1": "for 254 the tile code hit; for 253 the number of $B5 tiles in the merchant (1 or 0); otherwise unchanged",
+    "S2": "distance: step number at which it stopped (1..range+1)"
+   },
+   "state_effects": [
+    "Merchant killed: tiles $B5-$B9 in x-1..x+3, y-1..y+2 around the trace position are replaced by $1BC5 (max tile under the party from the preceding SYS5135) if >=$C0, else by 0"
+   ],
+   "rule": [
+    "For step 1..range: move the 2x2 figure one tile; leaving the map = 255; a live actor with |dx|<=1 and |dy|<=1 = hit (highest index wins); then two tiles are tested for obstacles. After the last step one more step tests obstacles only.",
+    "Tested tiles are the trailing pair: N bottom-right, bottom-left; E bottom-left, top-left; S top-left, top-right; W top-right, bottom-right.",
+    "80-wide maps: $B5-$B9 merchant, $38-$B4 obstacle. 106-wide maps: $1C-$BF obstacle.",
+    "Consequence: melee (range 1) hits an actor up to 2 tiles away in line, up to 1 tile off line.",
+    "BASIC: S1=1 starts the body-discovered timer at 1, S1=0 at 18 (alarm when it passes 29)."
+   ],
+   "open_questions": []
+  },
+  {
+   "kind": "SYS",
+   "address": 5102,
+   "hex": "$13EE",
+   "uses": 2,
+   "programs": [
+    "218",
+    "313"
+   ],
+   "role": "changes_state",
+   "summary": "Removes a killed actor from the list and refreshes the sprites.",
+   "evidence": [
+    "$26AD-$26C3",
+    "313:2590",
+    "218:2590"
+   ],
+   "confidence": "emulated",
+   "arguments": [
+    "actor index"
+   ],
+   "returns": "nothing",
+   "state_effects": [
+    "$1340+i and $1380+i = $FF; no effect if already dead"
+   ],
+   "open_questions": []
+  },
+  {
+   "kind": "SYS",
+   "address": 5105,
+   "hex": "$13F1",
+   "uses": 2,
+   "programs": [
+    "11B",
+    "218"
+   ],
+   "role": "loader_or_setup",
+   "summary": "Builds the chest list for the current castle level by scanning the map for chest tiles.",
+   "evidence": [
+    "$239C-$23E7",
+    "218:380",
+    "11B:3650"
+   ],
+   "confidence": "emulated",
+   "arguments": [
+    "VC castle 1..3",
+    "V1 level 1..2"
+   ],
+   "returns": "nothing",
+   "state_effects": [
+    "chest x list $2356+n, y list $2374+n, count $2399, section selector $239A/$239B"
+   ],
+   "rule": "Scan rows 0..95, columns 0..105, row by row, for tile $80 (top-left of a chest); n-th found = chest n. Contents byte = $9F10 + section start + n. Starts: VC1 0; VC2 level1 22, level2 51; VC3 level1 78, level2 108; end 135. Counts found in the maps match: 22, 29, 27, 30, 27. VC1 has no level 2.",
+   "open_questions": []
+  },
+  {
+   "kind": "SYS",
+   "address": 5108,
+   "hex": "$13F4",
+   "uses": 3,
+   "programs": [
+    "11B",
+    "313"
+   ],
+   "role": "loader_or_setup",
+   "summary": "Loads the town actor start positions from the town map file into the live actor list.",
+   "evidence": [
+    "$1749-$1767",
+    "313:25030",
+    "11B:3150"
+   ],
+   "confidence": "emulated",
+   "arguments": [],
+   "returns": "nothing",
+   "state_effects": [
+    "$1340-$13BF filled with $FF, then 32 x values from $8A82 and 32 y values from $8AA2"
+   ],
+   "rule": "y>=128 = unused slot",
+   "open_questions": []
+  },
+  {
+   "kind": "SYS",
+   "address": 5117,
+   "hex": "$13FD",
+   "uses": 28,
+   "programs": [
+    "11B",
+    "218",
+    "22D",
+    "22F",
+    "313",
+    "401",
+    "42F"
+   ],
+   "role": "mixed",
+   "summary": "Draws the 25x17 map window for party position X,Y (party is a 2x2-tile figure; its top-left tile sits at window column 11, row 7). Also remembers X,Y, which SYS5120 later uses to find the building to open.",
+   "evidence": [
+    "$1BD1-$1D55",
+    "$1DC9 display mapping",
+    "11B:1201",
+    "313:450"
+   ],
+   "confidence": "read_from_code",
+   "arguments": [
+    "X: party map x",
+    "Y: party map y"
+   ],
+   "returns": "nothing to BASIC",
+   "state_effects": [
+    "$1BBA/$1BBB = X,Y (anchor for SYS5120)",
+    "$1737/$1738 = X,Y (anchor for SYS5174)",
+    "sprite list copied to $3300 (display only)"
+   ],
+   "rule": "No game rule, but map codes are disguised when drawn. Kind 0 (town): $DA is drawn as tile $24, $F0-$FF as code-$D0, every other $C0-$EF as tile 0. Kind 4: all codes >=$C0 drawn as tile 4. Kinds 1-3: $C0-$E7 except $CC through the per-kind table display_tiles (see notes); $CC and $E8-$FF copy the look of the left neighbour (or right neighbour if the left is itself $E8+ or is $1C-$BF), so they are invisible markers. Codes outside the map use the two filler tiles set by SYS5123.",
+   "open_questions": []
+  },
+  {
+   "kind": "SYS",
+   "address": 5120,
+   "hex": "$1400",
+   "uses": 3,
+   "programs": [
+    "11B",
+    "313"
+   ],
+   "role": "changes_state",
+   "summary": "Opens or closes the building next to the party by swapping its roof tiles with its stored interior tiles in the live town map, then redraws.",
+   "evidence": [
+    "$1E11-$1F04",
+    "313:900-901",
+    "11B:1210"
+   ],
+   "confidence": "emulated",
+   "arguments": [
+    "persist flag: 0 normal toggle; non-zero (AF) = swap and then lock the building in this state"
+   ],
+   "returns": "nothing",
+   "state_effects": [
+    "town map $7E00-$8A7F",
+    "the building record at $A300 (interior and roof trade places)"
+   ],
+   "rule": [
+    "Building list at $A300: 4-byte entries door x, door y, record offset (16 bit, from $A300); a first byte >=128 ends it. The first entry with |door x - X|<=3 and |door y - Y|<=3 is used, X,Y being those of the last SYS5117 (the position before the current step).",
+    "Record: x, y, row width, then tiles row by row; $FE starts another rectangle (new x,y,width), $FF ends. Every tile is swapped with the map tile, so a second call undoes the first.",
+    "Persist flag: the first tile byte of the record is overwritten with $FF, so later calls change nothing: the building stays open while the alarm is on.",
+    "Interior contents (merchants $B5-$B9, shop codes $C8+) exist in the map only while the building is open."
+   ],
+   "open_questions": []
+  },
+  {
+   "kind": "SYS",
+   "address": 5123,
+   "hex": "$1403",
+   "uses": 9,
+   "programs": [
+    "11B",
+    "218",
+    "313",
+    "401",
+    "42F"
+   ],
+   "role": "loader_or_setup",
+   "summary": "Selects the location kind (tile rules, event table, map width) and the two filler tiles drawn outside the map; resets the \"inside a building\" flag.",
+   "evidence": [
+    "$1F15-$1F82",
+    "$1F83-$2046",
+    "313:25060",
+    "218:160"
+   ],
+   "confidence": "emulated",
+   "arguments": [
+    "kind: 0 town, 1 castle, 2 citadel, 3 labyrinth, 4 temple/other 80-wide location",
+    "filler tile A",
+    "filler tile B (A and B alternate in a checkerboard)"
+   ],
+   "returns": "nothing",
+   "state_effects": [
+    "$1BC9 = kind",
+    "$172A = width (kind&3 = 0: 80, else 106)",
+    "$1DA1/$211F tile tables loaded for kinds 1-3",
+    "$219A = 0 (outside)"
+   ],
+   "rule": "Solid tiles by kind: 0: $38-$BF; 4: $23-$BF; 1-3: $1C-$BF. All codes >=$C0 are passable. Changing only the filler tiles (218:1620) is cosmetic apart from the inside-flag reset, which matters only for towns.",
+   "open_questions": []
+  },
+  {
+   "kind": "SYS",
+   "address": 5126,
+   "hex": "$1406",
+   "uses": 2,
+   "programs": [
+    "313"
+   ],
+   "role": "changes_state",
+   "summary": "Locks the most recently toggled building in its current state (roof stays off) after a fight or robbery inside.",
+   "evidence": [
+    "$1EE4-$1EF4",
+    "313:2700",
+    "313:12080"
+   ],
+   "confidence": "emulated",
+   "arguments": [],
+   "returns": "nothing",
+   "state_effects": [
+    "first tile byte of the last building record = $FF"
+   ],
+   "rule": "Later SYS5120 calls for that building change nothing until the town is reloaded.",
+   "open_questions": []
+  },
+  {
+   "kind": "SYS",
+   "address": 5132,
+   "hex": "$140C",
+   "uses": 4,
+   "programs": [
+    "11B",
+    "218",
+    "313",
+    "401"
+   ],
+   "role": "mixed",
+   "summary": "Party step: tests the move in direction MC-1, updates BASIC X and Y itself if it is legal, and reports blocking, edge, event and building entry/exit codes.",
+   "evidence": [
+    "$2049-$20C7",
+    "$20D2-$211E",
+    "$2155-$2187",
+    "$219D-$21F5",
+    "313:420",
+    "218:420-450,1600-1630",
+    "11B:1200"
+   ],
+   "confidence": "emulated",
+   "arguments": [
+    "X",
+    "Y",
+    "direction 0 north, 1 east, 2 south, 3 west"
+   ],
+   "returns": {
+    "S0": "0 moved; 1 blocked by terrain; 2 blocked by an actor; 3 map edge, or (80-wide maps) any of the four destination tiles is $DA = leave location, which overrides 1 and 2; 4 and up moved AND triggered event code S0",
+    "S1": "towns (kind 0) only: 1 = just entered a building, 2 = just left it, else 0. Always 0 for other kinds.",
+    "X,Y": "BASIC variables X and Y are overwritten with the new position when the move succeeds (S0=0 or >=4)",
+    "writer": "BASIC variable S<n> is written directly through $C066 (file 101 $BBB7: Y = value 0..255, X = digit)."
+   },
+   "state_effects": [
+    "$20D0 last event code, $20D1 room/zone code",
+    "$219A inside-building flag"
+   ],
+   "rule": [
+    "Edge: new x must satisfy 0<=x<width-1, new y 0<=y<height-1.",
+    "Collision with an actor (|dx|<=1 and |dy|<=1) is tested before terrain. Terrain blocks if any of the four tiles is solid for the kind (see SYS5123).",
+    "Kinds 1-3 events: m = max of the four tile codes that are <$F6. If m>=$C0 look up event_codes[kind][m]. 0 or >=40: nothing. 19..39 (codes $E8-$F5 -> 19..32): stored in $20D1 as the current room for LOOK, S0 stays 0. 13 and 17 always fire. Other codes fire only when different from the last fired code $20D0.",
+    "Kind 4: if max tile >=$FB, S0 = tile-$F7 (4..8).",
+    "Town building test, using the four tiles of the attempted square even if the move was blocked by terrain or an actor: outside and max>=$F0 -> S1=1, now inside; inside and 0<min<$30 -> S1=2, now outside. If the move failed at the map edge, the tiles of the previous test are reused."
+   ],
+   "open_questions": [
+    "The enter/leave signal S1 was emulated on a synthetic map strip, not on every real building; the edge reuse case and the kind 4 rule were read from code only."
+   ]
+  },
+  {
+   "kind": "SYS",
+   "address": 5135,
+   "hex": "$140F",
+   "uses": 15,
+   "programs": [
+    "218",
+    "313",
+    "401"
+   ],
+   "role": "returns_value",
+   "summary": "What the party is standing on: returns the highest tile code among the four tiles under the 2x2 party figure.",
+   "evidence": [
+    "$21F6-$2234",
+    "313:1705",
+    "218:1860"
+   ],
+   "confidence": "emulated",
+   "arguments": [
+    "X",
+    "Y"
+   ],
+   "returns": "S0 = max(map[X,Y], map[X+1,Y], map[X,Y+1], map[X+1,Y+1]). Codes >=$C0 are invisible event/shop/zone codes; BASIC compares S0 with 192..239 etc. BASIC variable S<n> is written directly through $C066 (file 101 $BBB7: Y = value 0..255, X = digit).",
+   "state_effects": [
+    "$1BC5 = same value; SYS5099 later uses it as the tile that replaces a killed merchant",
+    "$1737/$1738 = X,Y"
+   ],
+   "rule": "map address = base + width*y + x; town base $7E00, 80x40; castle base $6400, 106x96",
+   "open_questions": []
+  },
+  {
+   "kind": "SYS",
+   "address": 5138,
+   "hex": "$1412",
+   "uses": 2,
+   "programs": [
+    "218",
+    "313"
+   ],
+   "role": "returns_value",
+   "summary": "Is any actor close enough to talk to?",
+   "evidence": [
+    "$2238-$2285",
+    "313:4130",
+    "218:4080"
+   ],
+   "confidence": "emulated",
+   "arguments": [
+    "X",
+    "Y"
+   ],
+   "returns": "S1 = 2 if a live actor has |dx|<=2 and |dy|<=2, else 0",
+   "state_effects": [],
+   "rule": "Verified for X>=1 and Y>=1.",
+   "open_questions": [
+    "Behaviour at X=0 or Y=0 (8-bit wrap) not tested."
+   ]
+  },
+  {
+   "kind": "SYS",
+   "address": 5141,
+   "hex": "$1415",
+   "uses": 3,
+   "programs": [
+    "11B",
+    "218"
+   ],
+   "role": "mixed",
+   "summary": "Use an item on a castle door: checks the lock zone under the party against the item and removes the door if it fits.",
+   "evidence": [
+    "$2298-$2343",
+    "table $2286",
+    "218:20110-20150",
+    "218:200"
+   ],
+   "confidence": "emulated",
+   "arguments": [
+    "X",
+    "Y",
+    "item number (keys 5..13, or 19)"
+   ],
+   "returns": {
+    "S0": "max tile under the party",
+    "S1": "0 not at a door; 1 door opened; 2 item does not fit; 3 item is not a key (outside 5..13 and not 19)"
+   },
+   "state_effects": [
+    "On success every tile $40-$43 in x-2..x+3, y-3..y+4 becomes the floor tile display_tiles[kind][zone tile]"
+   ],
+   "rule": [
+    "Lock zone code = event_codes[kind][max tile] in 40..54; required item = [19,5,6,7,8,8,9,9,9,10,10,11,12,12,13][code-40].",
+    "Opens if item = required, or item 7, 10 or 13 and required is item-1 or item-2 (master keys: 7 opens 5-7, 10 opens 8-10, 13 opens 11-13).",
+    "Lock zones present: kind 1 $C4:19 $C5:5 $C6:6 $C7:7; kind 2 $C3:8 $C4:8 $C5:9 $C6:9 $C7:9 $C8:10 $C9:10 $CA:9; kind 3 $C8:11 $C9:12 $CA:12 $CB:13.",
+    "Original bug: codes below $C0 and $FF index past the table, so standing with max tile $12,$21,$36,$96 (acts as 9), $15 (5), $3C,$43 (8), $49,$A2 (6) or $FF (19) is also treated as a lock zone; the effect is normally only the wrong \"does not fit\" message. A remake can ignore it."
+   ],
+   "open_questions": [
+    "11B:1300 (demo) passes item 10; the wrap-around effect of the bug was not traced on real play."
+   ]
+  },
+  {
+   "kind": "SYS",
+   "address": 5144,
+   "hex": "$1418",
+   "uses": 2,
+   "programs": [
+    "11B",
+    "218"
+   ],
+   "role": "mixed",
+   "summary": "Open a chest next to the party and return its contents code.",
+   "evidence": [
+    "$23EA-$2486",
+    "218:11020-11180",
+    "11B:1300"
+   ],
+   "confidence": "emulated",
+   "arguments": [
+    "X",
+    "Y"
+   ],
+   "returns": {
+    "S1": "0 no chest; 1 chest already open; 2 opened now",
+    "S0": "when S1=2 the contents byte: below 40 = inventory item number, 40 or more = gold amount code used by 218:11110-11160. Otherwise max tile under the party"
+   },
+   "state_effects": [
+    "map tiles $80,$81 of the chest become $82,$83",
+    "bit 7 of the contents byte $9F10+index set = opened (persistent castle data)"
+   ],
+   "rule": "Searches y-1, y, y+1, y+2 and in each row x+2 down to x-1 for $80-$83; the first found decides (so an open chest can hide a closed one).",
+   "open_questions": []
+  },
+  {
+   "kind": "SYS",
+   "address": 5147,
+   "hex": "$141B",
+   "uses": 1,
+   "programs": [
+    "218"
+   ],
+   "role": "changes_state",
+   "summary": "After loading a castle level, redraws chests that were already opened as open.",
+   "evidence": [
+    "$2487-$24BE",
+    "218:380"
+   ],
+   "confidence": "emulated",
+   "arguments": [],
+   "returns": "nothing",
+   "state_effects": [
+    "map tiles of every chest whose contents byte has bit 7 set become $82,$83"
+   ],
+   "rule": "Uses the section selected by the preceding SYS5105.",
+   "open_questions": []
+  },
+  {
+   "kind": "SYS",
+   "address": 5150,
+   "hex": "$141E",
+   "uses": 1,
+   "programs": [
+    "313"
+   ],
+   "role": "input",
+   "summary": "Starts a walk through a town shop stock list; SYS5153 then returns one article per call.",
+   "evidence": [
+    "$27CB-$27E2",
+    "313:4680-4700"
+   ],
+   "confidence": "emulated",
+   "arguments": [
+    "lower item limit (exclusive)",
+    "starting item number",
+    "starting quality 0..4"
+   ],
+   "returns": "nothing",
+   "state_effects": [
+    "cursor $27C2-$27C5"
+   ],
+   "rule": "The starting article caps what is on offer and rises with town time TQ: weapons S=min(5+TQ/320,69), lower limit 0 (items 1-13); armour S=min(70+TQ/820,94), lower limit 13 (items 14-18); item=INT(S/5), quality=S mod 5.",
+   "open_questions": []
+  },
+  {
+   "kind": "SYS",
+   "address": 5153,
+   "hex": "$1421",
+   "uses": 1,
+   "programs": [
+    "313"
+   ],
+   "role": "returns_value",
+   "summary": "Returns the next article in stock, from best to worst.",
+   "evidence": [
+    "$27E3-$2831",
+    "313:4700-4720"
+   ],
+   "confidence": "emulated",
+   "arguments": [],
+   "returns": {
+    "S1": "item number, 0 = no more",
+    "S2": "quality 0..4 (only when S1>0)"
+   },
+   "state_effects": [
+    "cursor advanced"
+   ],
+   "rule": "Stock bitmap: byte $8AC3+item, bit q (1,2,4,8,16) = quality q in stock. Order: item number descending and, within an item, quality descending, down to but not including the lower limit; the starting article itself is included.",
+   "open_questions": []
+  },
+  {
+   "kind": "SYS",
+   "address": 5156,
+   "hex": "$1424",
+   "uses": 1,
+   "programs": [
+    "313"
+   ],
+   "role": "changes_state",
+   "summary": "Randomly removes articles from the town shop stock each time a town is loaded.",
+   "evidence": [
+    "$2832-$285A",
+    "313:25330"
+   ],
+   "confidence": "emulated",
+   "arguments": [],
+   "returns": "nothing",
+   "state_effects": [
+    "$8AC3+2..13 and +15..18"
+   ],
+   "rule": "For items 18..15 and 13..2 and each of 5 qualities: if r>=200 the article is removed (56/256 = 21.9%). Items 0, 1, 14 are not touched. Uses resident PRNG $03A6; result byte taken from $0393.",
+   "open_questions": [
+    "Rate checked with the original PRNG code from a fixed seed state, not over all jiffy-clock seeds."
+   ]
+  },
+  {
+   "kind": "SYS",
+   "address": 5171,
+   "hex": "$1433",
+   "uses": 1,
+   "programs": [
+    "218"
+   ],
+   "role": "returns_value",
+   "summary": "Castle stairs/teleport lookup: gives the destination for a source square and says whether the level changes.",
+   "evidence": [
+    "$26C4-$2719",
+    "tables $271A,$273F,$2764,$2789",
+    "218:1705-1790"
+   ],
+   "confidence": "emulated",
+   "arguments": [
+    "X",
+    "Y"
+   ],
+   "returns": {
+    "S0": "destination x",
+    "S1": "destination y",
+    "S2": "1 = also switch to the other level (V1=3-V1), 0 = same level"
+   },
+   "state_effects": [],
+   "rule": "37-entry table, exact match on both coordinates, searched from entry 36 down: see portal_table in notes. S2=1 for entries 9,19,34,35.",
+   "open_questions": [
+    "With no match the routine reads past its tables; no such call was looked for."
+   ]
+  },
+  {
+   "kind": "SYS",
+   "address": 5174,
+   "hex": "$1436",
+   "uses": 1,
+   "programs": [
+    "218"
+   ],
+   "role": "changes_state",
+   "summary": "Item 20 effect: melts nearby wax/ice style doors.",
+   "evidence": [
+    "$2344-$2355",
+    "$2307-$2343",
+    "218:20200-20220"
+   ],
+   "confidence": "read_from_code",
+   "arguments": [],
+   "returns": "nothing",
+   "state_effects": [
+    "every tile $44-$47 in x-2..x+3, y-3..y+4 becomes tile 6"
+   ],
+   "rule": "x,y = $1737/$1738, set by the SYS5117 redraw in 218:20010, i.e. the party position. BASIC then uses up the item only if X>59 and Y<5.",
+   "open_questions": [
+    "Shares the block-replace code emulated through SYS5141; this entry itself was not run."
+   ]
+  },
+  {
+   "kind": "SYS",
+   "address": 5177,
+   "hex": "$1439",
+   "uses": 3,
+   "programs": [
+    "218"
+   ],
+   "role": "presentation_only",
+   "summary": "Sets the colour of the actor sprites (6 = orcs, 7 = guards, 15 = lower labyrinth). The game meaning is in the BASIC variable VI, not here.",
+   "evidence": [
+    "$14C0-$14D2",
+    "218:1811",
+    "218:1821"
+   ],
+   "confidence": "read_from_code"
+  },
+  {
+   "kind": "SYS",
+   "address": 5180,
+   "hex": "$143C",
+   "uses": 1,
+   "programs": [
+    "313"
+   ],
+   "role": "presentation_only",
+   "summary": "Blanks six cells of the text window frame.",
+   "evidence": [
+    "$285B-$286F",
+    "313:1005"
+   ],
+   "confidence": "read_from_code"
+  },
+  {
+   "kind": "SYS",
+   "address": 5183,
+   "hex": "$143F",
+   "uses": 1,
+   "programs": [
+    "313"
+   ],
+   "role": "returns_value",
+   "summary": "Fetches rumour text n and assigns it to A$.",
+   "evidence": [
+    "$24F2-$2556",
+    "313:8625-8640"
+   ],
+   "confidence": "read_from_code",
+   "arguments": [
+    "n: 0-based message index"
+   ],
+   "returns": "A$ = the n-th zero-terminated string in the text file loaded at $F000 (files 336/337/338, chosen by ST%(3) in 313:25340)",
+   "state_effects": [
+    "copy buffer $8C00"
+   ],
+   "rule": "Pure lookup; BASIC computes n from ST%(3).",
+   "open_questions": [
+    "Not run in the emulator (needs BASIC variable lookup in ROM)."
+   ]
+  },
+  {
+   "kind": "SYS",
+   "address": 5186,
+   "hex": "$1442",
+   "uses": 4,
+   "programs": [
+    "218",
+    "22D"
+   ],
+   "role": "changes_state",
+   "summary": "Fills a rectangle of memory with one byte; BASIC uses it on the castle map to change tiles (open a wall, clear an area).",
+   "evidence": [
+    "$2874-$28B4",
+    "218:270",
+    "218:280",
+    "218:1920",
+    "22D:7070"
+   ],
+   "confidence": "emulated",
+   "arguments": [
+    "address of top-left cell",
+    "tile value",
+    "width",
+    "height",
+    "row stride (106)"
+   ],
+   "returns": "nothing",
+   "state_effects": [
+    "map cells at address + stride*row + col, for col<width, row<height"
+   ],
+   "rule": "map x = (address-25600) mod 106, y = int((address-25600)/106). 28569 -> (1,28) 7x6 tile 2; 26052 -> (28,4) 8x9 tile 3; 27383 -> (87,16) 18x12 tile 24.",
+   "open_questions": []
+  },
+  {
+   "kind": "SYS",
+   "address": 5189,
+   "hex": "$1445",
+   "uses": 4,
+   "programs": [
+    "22F"
+   ],
+   "role": "presentation_only",
+   "summary": "Calls a machine-code address with RAM visible under BASIC ROM. The two addresses used, $A004 and $A007, rotate a run of S,18 character glyphs forward or backward (celebration animation).",
+   "evidence": [
+    "$27AE-$27C1",
+    "file 219 $A1DB-$A29C",
+    "22F:6100-6110,6600-6610"
+   ],
+   "confidence": "inferred",
+   "open_questions": [
+    "Which file occupies $A004 is inferred: 219 is loaded by 218:25000 and 22F is the castle celebration; 22F does not itself load $A000."
+   ]
+  },
+  {
+   "kind": "SYS",
+   "address": 5195,
+   "hex": "$144B",
+   "uses": 1,
+   "programs": [
+    "218"
+   ],
+   "role": "returns_value",
+   "summary": "Returns the current room/zone code for the castle LOOK command.",
+   "evidence": [
+    "$218E-$2193",
+    "218:6000"
+   ],
+   "confidence": "emulated",
+   "arguments": [],
+   "returns": "S0 = $20D1, 19..39: last room code crossed (tiles $E8-$F5 -> 19..32)",
+   "state_effects": [],
+   "open_questions": []
+  },
+  {
+   "kind": "SYS",
+   "address": 5198,
+   "hex": "$144E",
+   "uses": 2,
+   "programs": [
+    "218"
+   ],
+   "role": "changes_state",
+   "summary": "Forgets the last fired map event, so the same event square can fire again; BASIC calls it when the castle becomes hostile.",
+   "evidence": [
+    "$2188-$218D",
+    "218:2550",
+    "218:11180"
+   ],
+   "confidence": "read_from_code",
+   "arguments": [],
+   "returns": "nothing",
+   "state_effects": [
+    "$20D0 = 255 (see SYS5132: repeat suppression)"
+   ],
+   "open_questions": []
+  },
+  {
+   "kind": "SYS",
+   "address": 5201,
+   "hex": "$1451",
+   "uses": 1,
+   "programs": [
+    "218"
+   ],
+   "role": "changes_state",
+   "summary": "Resets the current room code to 19 (entrance) on castle entry.",
+   "evidence": [
+    "$2194-$2199",
+    "218:107"
+   ],
+   "confidence": "read_from_code",
+   "arguments": [],
+   "returns": "nothing",
+   "state_effects": [
+    "$20D1 = 19"
+   ],
+   "open_questions": []
+  }
+ ],
+ "not_done": [],
+ "notes": "Code for all SYS entries is file 109 (load $13C0; file 301 is byte-identical). Files 11C and 416 cover the same addresses but hold graphics, not this jump table. Actors and the party are 2x2-tile figures addressed by their top-left tile. Verification: extracted code run in tools/mos6502.py against independent Python models on real town and castle maps; BASIC argument fetch, variable writes, redraw and (for movement and refill) the PRNG were replaced by stubs. Colours, glyphs and sprite timing were not studied.",
+ "tables": {
+  "event_codes": {
+   "1": {
+    "$C0": 4,
+    "$C1": 5,
+    "$C2": 6,
+    "$C3": 7,
+    "$C4": 40,
+    "$C5": 41,
+    "$C6": 42,
+    "$C7": 43,
+    "$C8": 15,
+    "$C9": 16,
+    "$D2": 18,
+    "$E8": 19,
+    "$E9": 20,
+    "$EA": 21,
+    "$EB": 22,
+    "$EC": 23,
+    "$ED": 24,
+    "$EE": 25,
+    "$EF": 26,
+    "$F0": 27,
+    "$F1": 28,
+    "$F2": 29,
+    "$F3": 30,
+    "$F4": 31,
+    "$F5": 32
+   },
+   "2": {
+    "$C0": 8,
+    "$C1": 9,
+    "$C2": 13,
+    "$C3": 44,
+    "$C4": 45,
+    "$C5": 46,
+    "$C6": 47,
+    "$C7": 48,
+    "$C8": 49,
+    "$C9": 50,
+    "$CA": 46,
+    "$DC": 17,
+    "$DD": 17,
+    "$DE": 17,
+    "$DF": 17,
+    "$E8": 19,
+    "$E9": 20,
+    "$EA": 21,
+    "$EB": 22,
+    "$EC": 23,
+    "$ED": 24,
+    "$EE": 25,
+    "$EF": 26,
+    "$F0": 27,
+    "$F1": 28,
+    "$F2": 29,
+    "$F3": 30,
+    "$F4": 31,
+    "$F5": 32
+   },
+   "3": {
+    "$C0": 13,
+    "$C1": 13,
+    "$C2": 13,
+    "$C3": 14,
+    "$C4": 15,
+    "$C5": 16,
+    "$C6": 10,
+    "$C7": 11,
+    "$C8": 51,
+    "$C9": 52,
+    "$CA": 53,
+    "$CB": 54,
+    "$E8": 19,
+    "$E9": 20,
+    "$EA": 21,
+    "$EB": 22,
+    "$EC": 23,
+    "$ED": 24,
+    "$EE": 25,
+    "$EF": 26,
+    "$F0": 27,
+    "$F1": 28,
+    "$F2": 29,
+    "$F3": 30,
+    "$F4": 31,
+    "$F5": 32
+   }
+  },
+  "display_tiles": {
+   "1": {
+    "$C0": 3,
+    "$C1": 3,
+    "$C2": 4,
+    "$C3": 7,
+    "$C4": 7,
+    "$C5": 4,
+    "$C6": 4,
+    "$C7": 4,
+    "$C8": 6,
+    "$C9": 6,
+    "$CA": 0,
+    "$CB": 0,
+    "$CC": 6,
+    "$CD": 0,
+    "$CE": 0,
+    "$CF": 0,
+    "$D0": 0,
+    "$D1": 0,
+    "$D2": 11,
+    "$D3": 6,
+    "$D4": 1,
+    "$D5": 0,
+    "$D6": 0,
+    "$D7": 0,
+    "$D8": 0,
+    "$D9": 0,
+    "$DA": 0,
+    "$DB": 0,
+    "$DC": 0,
+    "$DD": 0,
+    "$DE": 0,
+    "$DF": 0,
+    "$E0": 1,
+    "$E1": 1,
+    "$E2": 1,
+    "$E3": 1,
+    "$E4": 1,
+    "$E5": 1,
+    "$E6": 1,
+    "$E7": 1
+   },
+   "2": {
+    "$C0": 10,
+    "$C1": 5,
+    "$C2": 21,
+    "$C3": 2,
+    "$C4": 1,
+    "$C5": 5,
+    "$C6": 5,
+    "$C7": 7,
+    "$C8": 2,
+    "$C9": 5,
+    "$CA": 10,
+    "$CB": 0,
+    "$CC": 0,
+    "$CD": 0,
+    "$CE": 4,
+    "$CF": 9,
+    "$D0": 3,
+    "$D1": 18,
+    "$D2": 0,
+    "$D3": 0,
+    "$D4": 0,
+    "$D5": 0,
+    "$D6": 0,
+    "$D7": 7,
+    "$D8": 3,
+    "$D9": 3,
+    "$DA": 6,
+    "$DB": 0,
+    "$DC": 24,
+    "$DD": 25,
+    "$DE": 26,
+    "$DF": 27,
+    "$E0": 1,
+    "$E1": 1,
+    "$E2": 1,
+    "$E3": 1,
+    "$E4": 1,
+    "$E5": 1,
+    "$E6": 1,
+    "$E7": 1
+   },
+   "3": {
+    "$C0": 3,
+    "$C1": 6,
+    "$C2": 9,
+    "$C3": 12,
+    "$C4": 16,
+    "$C5": 20,
+    "$C6": 1,
+    "$C7": 1,
+    "$C8": 2,
+    "$C9": 2,
+    "$CA": 1,
+    "$CB": 1,
+    "$CC": 0,
+    "$CD": 0,
+    "$CE": 0,
+    "$CF": 0,
+    "$D0": 0,
+    "$D1": 0,
+    "$D2": 1,
+    "$D3": 2,
+    "$D4": 1,
+    "$D5": 2,
+    "$D6": 1,
+    "$D7": 2,
+    "$D8": 2,
+    "$D9": 0,
+    "$DA": 0,
+    "$DB": 0,
+    "$DC": 0,
+    "$DD": 0,
+    "$DE": 0,
+    "$DF": 0,
+    "$E0": 1,
+    "$E1": 1,
+    "$E2": 1,
+    "$E3": 1,
+    "$E4": 1,
+    "$E5": 1,
+    "$E6": 1,
+    "$E7": 1
+   }
+  },
+  "portal_table": [
+   {
+    "entry": 0,
+    "from": [
+     13,
+     92
+    ],
+    "to": [
+     38,
+     50
+    ],
+    "level_change": false
+   },
+   {
+    "entry": 1,
+    "from": [
+     60,
+     75
+    ],
+    "to": [
+     94,
+     43
+    ],
+    "level_change": false
+   },
+   {
+    "entry": 2,
+    "from": [
+     44,
+     11
+    ],
+    "to": [
+     38,
+     50
+    ],
+    "level_change": false
+   },
+   {
+    "entry": 3,
+    "from": [
+     60,
+     11
+    ],
+    "to": [
+     3,
+     67
+    ],
+    "level_change": false
+   },
+   {
+    "entry": 4,
+    "from": [
+     30,
+     58
+    ],
+    "to": [
+     52,
+     19
+    ],
+    "level_change": false
+   },
+   {
+    "entry": 5,
+    "from": [
+     30,
+     64
+    ],
+    "to": [
+     100,
+     67
+    ],
+    "level_change": false
+   },
+   {
+    "entry": 6,
+    "from": [
+     75,
+     71
+    ],
+    "to": [
+     63,
+     26
+    ],
+    "level_change": false
+   },
+   {
+    "entry": 7,
+    "from": [
+     100,
+     71
+    ],
+    "to": [
+     31,
+     74
+    ],
+    "level_change": false
+   },
+   {
+    "entry": 8,
+    "from": [
+     20,
+     29
+    ],
+    "to": [
+     12,
+     92
+    ],
+    "level_change": false
+   },
+   {
+    "entry": 9,
+    "from": [
+     44,
+     29
+    ],
+    "to": [
+     36,
+     13
+    ],
+    "level_change": true
+   },
+   {
+    "entry": 10,
+    "from": [
+     76,
+     45
+    ],
+    "to": [
+     8,
+     46
+    ],
+    "level_change": false
+   },
+   {
+    "entry": 11,
+    "from": [
+     101,
+     3
+    ],
+    "to": [
+     80,
+     8
+    ],
+    "level_change": false
+   },
+   {
+    "entry": 12,
+    "from": [
+     80,
+     30
+    ],
+    "to": [
+     63,
+     26
+    ],
+    "level_change": false
+   },
+   {
+    "entry": 13,
+    "from": [
+     41,
+     40
+    ],
+    "to": [
+     61,
+     92
+    ],
+    "level_change": false
+   },
+   {
+    "entry": 14,
+    "from": [
+     64,
+     44
+    ],
+    "to": [
+     3,
+     67
+    ],
+    "level_change": false
+   },
+   {
+    "entry": 15,
+    "from": [
+     102,
+     78
+    ],
+    "to": [
+     23,
+     4
+    ],
+    "level_change": false
+   },
+   {
+    "entry": 16,
+    "from": [
+     102,
+     82
+    ],
+    "to": [
+     40,
+     85
+    ],
+    "level_change": false
+   },
+   {
+    "entry": 17,
+    "from": [
+     5,
+     25
+    ],
+    "to": [
+     40,
+     85
+    ],
+    "level_change": false
+   },
+   {
+    "entry": 18,
+    "from": [
+     38,
+     92
+    ],
+    "to": [
+     84,
+     56
+    ],
+    "level_change": false
+   },
+   {
+    "entry": 19,
+    "from": [
+     73,
+     4
+    ],
+    "to": [
+     60,
+     44
+    ],
+    "level_change": true
+   },
+   {
+    "entry": 20,
+    "from": [
+     71,
+     15
+    ],
+    "to": [
+     61,
+     88
+    ],
+    "level_change": false
+   },
+   {
+    "entry": 21,
+    "from": [
+     3,
+     92
+    ],
+    "to": [
+     100,
+     4
+    ],
+    "level_change": false
+   },
+   {
+    "entry": 22,
+    "from": [
+     10,
+     92
+    ],
+    "to": [
+     58,
+     17
+    ],
+    "level_change": false
+   },
+   {
+    "entry": 23,
+    "from": [
+     87,
+     3
+    ],
+    "to": [
+     12,
+     71
+    ],
+    "level_change": false
+   },
+   {
+    "entry": 24,
+    "from": [
+     34,
+     37
+    ],
+    "to": [
+     101,
+     92
+    ],
+    "level_change": false
+   },
+   {
+    "entry": 25,
+    "from": [
+     63,
+     17
+    ],
+    "to": [
+     36,
+     13
+    ],
+    "level_change": false
+   },
+   {
+    "entry": 26,
+    "from": [
+     3,
+     71
+    ],
+    "to": [
+     6,
+     92
+    ],
+    "level_change": false
+   },
+   {
+    "entry": 27,
+    "from": [
+     68,
+     53
+    ],
+    "to": [
+     61,
+     44
+    ],
+    "level_change": false
+   },
+   {
+    "entry": 28,
+    "from": [
+     86,
+     53
+    ],
+    "to": [
+     46,
+     84
+    ],
+    "level_change": false
+   },
+   {
+    "entry": 29,
+    "from": [
+     102,
+     53
+    ],
+    "to": [
+     12,
+     71
+    ],
+    "level_change": false
+   },
+   {
+    "entry": 30,
+    "from": [
+     32,
+     81
+    ],
+    "to": [
+     6,
+     43
+    ],
+    "level_change": false
+   },
+   {
+    "entry": 31,
+    "from": [
+     62,
+     74
+    ],
+    "to": [
+     3,
+     3
+    ],
+    "level_change": false
+   },
+   {
+    "entry": 32,
+    "from": [
+     11,
+     4
+    ],
+    "to": [
+     86,
+     68
+    ],
+    "level_change": false
+   },
+   {
+    "entry": 33,
+    "from": [
+     6,
+     46
+    ],
+    "to": [
+     32,
+     49
+    ],
+    "level_change": false
+   },
+   {
+    "entry": 34,
+    "from": [
+     96,
+     37
+    ],
+    "to": [
+     99,
+     4
+    ],
+    "level_change": true
+   },
+   {
+    "entry": 35,
+    "from": [
+     99,
+     4
+    ],
+    "to": [
+     96,
+     37
+    ],
+    "level_change": true
+   },
+   {
+    "entry": 36,
+    "from": [
+     8,
+     5
+    ],
+    "to": [
+     31,
+     7
+    ],
+    "level_change": false
+   }
+  ]
+ }
+}

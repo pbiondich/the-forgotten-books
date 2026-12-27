@@ -1,0 +1,23 @@
+{
+  "game": "legacy",
+  "file_id": "15E",
+  "name": "Big Rapids",
+  "name_status": "verified",
+  "category": "town",
+  "width": 80,
+  "height": 40,
+  "tile_count": 3200,
+  "tile_encoding": "one unsigned byte per tile, row-major, no tile-value conversion",
+  "source_file": "extraction/files/legacy/088_15E_7000.bin",
+  "source_load_address": "7000",
+  "source_size": 3488,
+  "source_sha256": "b11ea45743527b5b120fba1edfd0b44a2ac8f77d9fb28079b595eb6a7fc0d0bd",
+  "map_offset": 0,
+  "map_length": 3200,
+  "trailing_bytes": 288,
+  "matrix_file": "maps/legacy_15E_town.bin",
+  "matrix_sha256": "7b779cface47711e9bfa949a371cf2595fe37ed2cf419e9581d94bcc0ecbaea4",
+  "transformation": "none; exact source-byte slice",
+  "xmf_conversion_applied": false,
+  "trailing_purpose": "town warp destinations, roof overlays, and NPC spawn parameters; not fully decoded"
+}

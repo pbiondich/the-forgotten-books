@@ -1,0 +1,8938 @@
+{
+ "schema_version": 1,
+ "layout": "Trailing block (288 bytes after the 3200-byte matrix; Legacy at $8E80 when the town is loaded at $8200):\n  +0,+1        entry X, Y                         TOWNDRV 25060: X=PEEK(36480):Y=PEEK(36481)\n  +2..+33      actor X[32], $FF = unused          10F $1B88 copies to $178A.. after filling 64 slots with $FF\n  +34..+65     actor Y[32]                        ... and to $17CA..; BASIC then sets AH%(n)=VE for each\n  +66..        per-type byte table at $8EC2,X     14 bytes in Legacy (stock quality masks; byte 0 goes to SYS6190)\n  +80..+83     VE, VD*99, VB*99, V0*99            TOWNDRV 25320 (Blacksilver 313 line 25350 reads them at +86)\n  +84          ',' then ten comma-separated names read into B$(0..9) through the DATA pointer (POKE65,212:POKE66,142)\nOverlay file (Legacy request 85+2*VC at $B900, Blacksilver 321+2*VC at $A300), decoded from 10F $23FA..$24B6:\n  4-byte records  x, y, offset (little endian) until a record whose x has bit 7 set\n  a record is active when |x - px| < 4 and |y - py| < 4\n  block at offset: map X, map Y, width, then rows of <width> bytes that are SWAPPED with the map rows\n  (stride 80) until a byte $FF. $FE instead means another rectangle (x, y, width, rows) follows in the same block.\n  The swap is its own inverse, so the same call hides and shows an interior. When the routine is called with a\n  non-zero argument it then stores $FF over the block's first row byte, which makes the swap one-shot.\nBlacksilver is parsed with the same layout (table 20 bytes, parameters at +86, names from +90); only the\nparameter offsets are confirmed by its BASIC, the rest by the parse succeeding on every file.\nWrites extraction/town-parameters.json.",
+ "towns": [
+  {
+   "game": "legacy",
+   "file_id": "156",
+   "name": "Isle City",
+   "trailing_length": 288,
+   "entry": [
+    64,
+    17
+   ],
+   "actors": [
+    [
+     61,
+     14
+    ],
+    [
+     63,
+     15
+    ],
+    [
+     66,
+     15
+    ],
+    [
+     77,
+     18
+    ],
+    [
+     59,
+     36
+    ],
+    [
+     60,
+     34
+    ],
+    [
+     44,
+     31
+    ],
+    [
+     32,
+     31
+    ],
+    [
+     15,
+     33
+    ],
+    [
+     11,
+     25
+    ],
+    [
+     10,
+     7
+    ],
+    [
+     1,
+     11
+    ],
+    [
+     14,
+     1
+    ],
+    [
+     56,
+     1
+    ],
+    [
+     71,
+     1
+    ],
+    [
+     3,
+     11
+    ],
+    [
+     3,
+     22
+    ]
+   ],
+   "type_table_hex": "e90a040801080208021104100208",
+   "VE_actor_hit_points": 30,
+   "VD_times_99": 89,
+   "VB_times_99": 89,
+   "V0_times_99": 110,
+   "names": [
+    "WATER SNACKS",
+    "FLUID MOTION",
+    "ICE TOUGH",
+    "LIQUID ILLUSIONS",
+    "SAIL AWAY",
+    "",
+    "CAPTAIN GREED'S",
+    "",
+    "",
+    "",
+    ""
+   ],
+   "checks": {
+    "actor_lists_same_length": true,
+    "actors_inside_80x40": true,
+    "names_start_with_comma": true,
+    "padding_is_FF": true
+   },
+   "overlay_file": {
+    "file_id": "155",
+    "source_file": "extraction/files/legacy/079_155_5000.bin",
+    "size": 814,
+    "triggers": [
+     {
+      "x": 8,
+      "y": 10,
+      "block_offset": 56
+     },
+     {
+      "x": 13,
+      "y": 4,
+      "block_offset": 56
+     },
+     {
+      "x": 33,
+      "y": 3,
+      "block_offset": 168
+     },
+     {
+      "x": 43,
+      "y": 6,
+      "block_offset": 168
+     },
+     {
+      "x": 72,
+      "y": 4,
+      "block_offset": 277
+     },
+     {
+      "x": 72,
+      "y": 11,
+      "block_offset": 277
+     },
+     {
+      "x": 76,
+      "y": 17,
+      "block_offset": 277
+     },
+     {
+      "x": 7,
+      "y": 23,
+      "block_offset": 393
+     },
+     {
+      "x": 14,
+      "y": 30,
+      "block_offset": 393
+     },
+     {
+      "x": 33,
+      "y": 22,
+      "block_offset": 541
+     },
+     {
+      "x": 33,
+      "y": 29,
+      "block_offset": 541
+     },
+     {
+      "x": 43,
+      "y": 29,
+      "block_offset": 541
+     },
+     {
+      "x": 61,
+      "y": 30,
+      "block_offset": 662
+     },
+     {
+      "x": 73,
+      "y": 28,
+      "block_offset": 662
+     }
+    ],
+    "blocks": {
+     "56": {
+      "rectangles": [
+       {
+        "map_x": 1,
+        "map_y": 1,
+        "width": 12,
+        "rows": [
+         "5b5b5b5b5b5b5b5b5b5b5b5b",
+         "5ba90c00000000000000005b",
+         "5ba90ccfcfcfcf0000000000",
+         "5ba90ccf002dcf0000000000",
+         "5ba90ccf002dcf0000000000",
+         "5ba90cb3b42dcf000000005b",
+         "5ba90cb5b62dcf000000005b",
+         "5ba90ccf002dcf000000005b",
+         "5b5b5b5b5b5b0000005b5b5b"
+        ]
+       }
+      ]
+     },
+     "168": {
+      "rectangles": [
+       {
+        "map_x": 34,
+        "map_y": 1,
+        "width": 21,
+        "rows": [
+         "5c5c5c5c5c5c5c5c5c5c5c5c5c5c5c5c5c5c5c5c5c",
+         "0000000000000000000000c8c8c8c86f6f6f6f6f5c",
+         "0000000000000000000000c800b2b4000a0a0a005c",
+         "0000000000000000000000c82db5b6c8c8c8c8c85c",
+         "5c5c5c5c5c5c5c5c000000005c5c5c5c5c5c5c5c5c"
+        ]
+       }
+      ]
+     },
+     "277": {
+      "rectangles": [
+       {
+        "map_x": 73,
+        "map_y": 1,
+        "width": 7,
+        "rows": [
+         "5b5b5b5b5b5b5b",
+         "5b00cbb3b4005b",
+         "0000cbb5b6cb5b",
+         "0000cb2d2d2d5b",
+         "0000cbcbcbcb5b",
+         "5b00000000005b",
+         "5b00000000005b",
+         "5b0000009c9d5b",
+         "5b0000009c9d5b",
+         "000000009c9d5b",
+         "000000009c9d5b",
+         "0000000000005b",
+         "5b00000000005b",
+         "5b00000000005b",
+         "5b00000000005b",
+         "5b5b0000005b5b"
+        ]
+       }
+      ]
+     },
+     "393": {
+      "rectangles": [
+       {
+        "map_x": 2,
+        "map_y": 24,
+        "width": 12,
+        "rows": [
+         "707070700000007070707070",
+         "700000000000000000000070",
+         "700000000000000000000070",
+         "7000cdcdcdcdcd0000000070",
+         "702d2d2d2d2dcd0000000070",
+         "706f0c0b0e2dcd0000000000",
+         "700a00000a2dcd0000000000",
+         "700d0000002dcdcdcdcdcd00",
+         "706f0c00002d2d2d2d2d2d70",
+         "700a0000b3b40000000b6f70",
+         "70000000b5b60000000b6f70",
+         "707070707070707070707070"
+        ]
+       }
+      ]
+     },
+     "541": {
+      "rectangles": [
+       {
+        "map_x": 34,
+        "map_y": 19,
+        "width": 9,
+        "rows": [
+         "5b5b5b5b5b5b5b5b5b",
+         "5b00cc2dcccc0b985b",
+         "0000cc2db3b4cc985b",
+         "0000cc2db5b60b985b",
+         "0000cc2dcccccc995b",
+         "5b5b5b5b5b00005b5b",
+         "5b00c9b3b4c90b985b",
+         "5b00c9b5b6c90b995b",
+         "5b00c92d2d2d2d2d5b",
+         "0000c9c9c9c9c9c900",
+         "000000000000000000",
+         "000000000000000000",
+         "5b5b5b5b5b5b5b5b5b"
+        ]
+       }
+      ]
+     },
+     "662": {
+      "rectangles": [
+       {
+        "map_x": 62,
+        "map_y": 26,
+        "width": 8,
+        "rows": [
+         "5b5b5b5b5b5b5b5b",
+         "5b0000d0b3b4a25b",
+         "5b0000d0b5b6005b",
+         "000000d02d2d2d5b",
+         "000000d0d0d0d000",
+         "0000000000000000",
+         "5b000000cacacaca",
+         "5b000000ca2d2d2d",
+         "5b000000cacab3b4",
+         "5b0000000000b5b6",
+         "5b5b5b5b5b5b5b5b"
+        ]
+       },
+       {
+        "map_x": 70,
+        "map_y": 29,
+        "width": 7,
+        "rows": [
+         "5b5c0000005c5b",
+         "0000000000005b",
+         "0000000000005b",
+         "cacacacaca005b",
+         "2d2d2d2dca005b",
+         "cacacacaca005b",
+         "0000000000005b",
+         "5b5b5b5b5b5b5b"
+        ]
+       }
+      ]
+     }
+    },
+    "problems": []
+   }
+  },
+  {
+   "game": "legacy",
+   "file_id": "158",
+   "name": "Cobbleton",
+   "trailing_length": 288,
+   "entry": [
+    75,
+    2
+   ],
+   "actors": [
+    [
+     62,
+     36
+    ],
+    [
+     66,
+     35
+    ],
+    [
+     71,
+     17
+    ],
+    [
+     76,
+     17
+    ],
+    [
+     76,
+     6
+    ],
+    [
+     76,
+     9
+    ],
+    [
+     50,
+     2
+    ],
+    [
+     5,
+     2
+    ],
+    [
+     2,
+     2
+    ],
+    [
+     2,
+     5
+    ],
+    [
+     8,
+     27
+    ],
+    [
+     8,
+     30
+    ],
+    [
+     30,
+     26
+    ],
+    [
+     26,
+     30
+    ],
+    [
+     30,
+     14
+    ],
+    [
+     30,
+     12
+    ],
+    [
+     76,
+     12
+    ],
+    [
+     33,
+     22
+    ],
+    [
+     72,
+     22
+    ]
+   ],
+   "type_table_hex": "411e060d110c060a12151419030e",
+   "VE_actor_hit_points": 18,
+   "VD_times_99": 139,
+   "VB_times_99": 120,
+   "V0_times_99": 120,
+   "names": [
+    "URBAN CRUNCH",
+    "STREET SHOP",
+    "CITY STEEL",
+    "",
+    "",
+    "THE GENTLE TOUCH",
+    "HONEST ABE'S",
+    "SHADY SARAH'S",
+    "",
+    "DEN O' DELIGHT",
+    ""
+   ],
+   "checks": {
+    "actor_lists_same_length": true,
+    "actors_inside_80x40": true,
+    "names_start_with_comma": true,
+    "padding_is_FF": true
+   },
+   "overlay_file": {
+    "file_id": "157",
+    "source_file": "extraction/files/legacy/081_157_5000.bin",
+    "size": 838,
+    "triggers": [
+     {
+      "x": 24,
+      "y": 9,
+      "block_offset": 44
+     },
+     {
+      "x": 36,
+      "y": 5,
+      "block_offset": 120
+     },
+     {
+      "x": 54,
+      "y": 8,
+      "block_offset": 196
+     },
+     {
+      "x": 63,
+      "y": 12,
+      "block_offset": 196
+     },
+     {
+      "x": 29,
+      "y": 18,
+      "block_offset": 336
+     },
+     {
+      "x": 12,
+      "y": 33,
+      "block_offset": 552
+     },
+     {
+      "x": 23,
+      "y": 29,
+      "block_offset": 552
+     },
+     {
+      "x": 51,
+      "y": 34,
+      "block_offset": 656
+     },
+     {
+      "x": 55,
+      "y": 29,
+      "block_offset": 656
+     },
+     {
+      "x": 63,
+      "y": 23,
+      "block_offset": 724
+     },
+     {
+      "x": 75,
+      "y": 28,
+      "block_offset": 724
+     }
+    ],
+    "blocks": {
+     "44": {
+      "rectangles": [
+       {
+        "map_x": 16,
+        "map_y": 4,
+        "width": 8,
+        "rows": [
+         "b1b1b1b1b1b1b1b1",
+         "b1b3b400000000b1",
+         "b1b5b6a09fa1d4b1",
+         "b1d4d4d4d4d4d4b1",
+         "b100000000000000",
+         "b1d6d6d6d6000000",
+         "b1b3b44f34d60000",
+         "b1b5b6344fd600b1",
+         "b1b1b1b1b1b1b1b1"
+        ]
+       }
+      ]
+     },
+     "120": {
+      "rectangles": [
+       {
+        "map_x": 37,
+        "map_y": 2,
+        "width": 12,
+        "rows": [
+         "a8a8a8a8a8a8a8a8a8a8a8a8",
+         "a800009a00b2b4a8d7d7d7a8",
+         "0000009a00b5b6a8d7d7d7a8",
+         "0000009a0000009ad7d7d7a8",
+         "0000009a0000009ad7d7d7a8",
+         "a8a8a8a8a8a8a8a8a8a8a8a8"
+        ]
+       }
+      ]
+     },
+     "196": {
+      "rectangles": [
+       {
+        "map_x": 55,
+        "map_y": 4,
+        "width": 17,
+        "rows": [
+         "b1b1b1b1b1b1b1b1b1b1b1b1b1b1b1b1b1",
+         "b100000000b3b434c800000000000000a7",
+         "b10000c8c8b5b634c800000000000000a7",
+         "000000c834343434c800d0d0d0d0d000a7",
+         "000000c8c8c8c8c8c800d0343434d000a7",
+         "00000000000000000000d034b3b4d01da7",
+         "b1000000000000000000d034b5b6d01da7",
+         "b1b1b1b1b1b1b1000000a7a7a7a7a7a7a7"
+        ]
+       }
+      ]
+     },
+     "336": {
+      "rectangles": [
+       {
+        "map_x": 32,
+        "map_y": 12,
+        "width": 10,
+        "rows": [
+         "b1b1b1b1b1b1b1b1b1b1",
+         "b10097979797979700b1",
+         "b1a2b3b41c1c000000b1",
+         "b1ccb5b6cccccccc00b1",
+         "b1343434343434cc00b1",
+         "00cccccccccccccc00b1",
+         "000000000000000000b1",
+         "000000000000000000b1",
+         "b10000000000000000b1",
+         "b1b1b1b1b100000000b1"
+        ]
+       },
+       {
+        "map_x": 36,
+        "map_y": 22,
+        "width": 6,
+        "rows": [
+         "b100000000b1"
+        ]
+       },
+       {
+        "map_x": 35,
+        "map_y": 23,
+        "width": 14,
+        "rows": [
+         "b1b100000000b1b1b1b1b1b1b1b1",
+         "b100000000000000c934b3b4c9b1",
+         "b1d8d8d8d8d8d800c934b5b600b1",
+         "b1344f344f34d800c934c9004fb1",
+         "b10000b3b44fd800c9c9c91d4fb1",
+         "b10000b5b6340000000000004fb1",
+         "b1b1b1b1b1b1b1b1b1b1b1b1b1b1"
+        ]
+       }
+      ]
+     },
+     "552": {
+      "rectangles": [
+       {
+        "map_x": 13,
+        "map_y": 26,
+        "width": 10,
+        "rows": [
+         "a8a8a8a8a8a8a8a8a8a8",
+         "a84f4f1ecf00000000a8",
+         "a84f1ecfcfcfcf000000",
+         "a84f1eb3b434cf000000",
+         "a84f1eb5b634cf000000",
+         "a83434343434cf0000a8",
+         "00cfcfcfcfcfcf0000a8",
+         "000000000000000000a8",
+         "000000000000000000a8",
+         "a8a8a8a8a8a8a8a8a8a8"
+        ]
+       }
+      ]
+     },
+     "656": {
+      "rectangles": [
+       {
+        "map_x": 52,
+        "map_y": 30,
+        "width": 8,
+        "rows": [
+         "a7a7a70000a7a7a7",
+         "a700000000ce00a7",
+         "a700000000ce98a7",
+         "000000cece1d98a7",
+         "000000ceb2b498a7",
+         "000000ceb5b600a7",
+         "a70000ce31313ea7",
+         "a70000ce9e9e9ea7"
+        ]
+       }
+      ]
+     },
+     "724": {
+      "rectangles": [
+       {
+        "map_x": 64,
+        "map_y": 21,
+        "width": 11,
+        "rows": [
+         "b1b1b1b1b1b1b1b1b1b1b1",
+         "00000000000000009c9db1",
+         "00000000000000009c9db1",
+         "0000cbcbcb0000009c9db1",
+         "b100cb34cb0000009c9db1",
+         "b100cb34cb0000000000b1",
+         "b1b2b434cb0000000000b1",
+         "b1b5b634cb000000000000",
+         "b1000034cb000000000000",
+         "b1b1b1b1b1b1b1b1b1b1b1"
+        ]
+       }
+      ]
+     }
+    },
+    "problems": []
+   }
+  },
+  {
+   "game": "legacy",
+   "file_id": "15A",
+   "name": "Alanville",
+   "trailing_length": 192,
+   "entry": [
+    2,
+    20
+   ],
+   "actors": [
+    [
+     52,
+     22
+    ],
+    [
+     52,
+     20
+    ],
+    [
+     53,
+     18
+    ],
+    [
+     54,
+     20
+    ],
+    [
+     56,
+     21
+    ],
+    [
+     58,
+     21
+    ],
+    [
+     58,
+     23
+    ],
+    [
+     62,
+     37
+    ],
+    [
+     72,
+     36
+    ],
+    [
+     77,
+     25
+    ],
+    [
+     66,
+     11
+    ],
+    [
+     66,
+     13
+    ],
+    [
+     33,
+     5
+    ],
+    [
+     6,
+     6
+    ],
+    [
+     1,
+     17
+    ],
+    [
+     6,
+     22
+    ],
+    [
+     44,
+     29
+    ],
+    [
+     41,
+     29
+    ],
+    [
+     52,
+     14
+    ],
+    [
+     76,
+     7
+    ],
+    [
+     76,
+     29
+    ],
+    [
+     74,
+     33
+    ],
+    [
+     49,
+     37
+    ]
+   ],
+   "type_table_hex": "4919180a06060301001a0c030100",
+   "VE_actor_hit_points": 30,
+   "VD_times_99": 100,
+   "VB_times_99": 100,
+   "V0_times_99": 125,
+   "names": [
+    "YUM YUM'S",
+    "GIANT MART",
+    "SLEW 'N SLAY",
+    "DISCOUNT SPELLS",
+    "IF IT FLOATS",
+    "HEALTH GUARDIANS",
+    "",
+    "",
+    "THE ACADEMY",
+    "DOUBLE-BUCKS",
+    ""
+   ],
+   "checks": {
+    "actor_lists_same_length": true,
+    "actors_inside_80x40": true,
+    "names_start_with_comma": true,
+    "padding_is_FF": true
+   },
+   "overlay_file": {
+    "file_id": "159",
+    "source_file": "extraction/files/legacy/083_159_5000.bin",
+    "size": 1455,
+    "triggers": [
+     {
+      "x": 12,
+      "y": 4,
+      "block_offset": 44
+     },
+     {
+      "x": 28,
+      "y": 2,
+      "block_offset": 44
+     },
+     {
+      "x": 40,
+      "y": 2,
+      "block_offset": 168
+     },
+     {
+      "x": 37,
+      "y": 14,
+      "block_offset": 168
+     },
+     {
+      "x": 51,
+      "y": 11,
+      "block_offset": 168
+     },
+     {
+      "x": 61,
+      "y": 7,
+      "block_offset": 436
+     },
+     {
+      "x": 67,
+      "y": 17,
+      "block_offset": 436
+     },
+     {
+      "x": 20,
+      "y": 19,
+      "block_offset": 754
+     },
+     {
+      "x": 28,
+      "y": 32,
+      "block_offset": 879
+     },
+     {
+      "x": 4,
+      "y": 28,
+      "block_offset": 1052
+     },
+     {
+      "x": 41,
+      "y": 23,
+      "block_offset": 1226
+     }
+    ],
+    "blocks": {
+     "44": {
+      "rectangles": [
+       {
+        "map_x": 13,
+        "map_y": 0,
+        "width": 15,
+        "rows": [
+         "a9a9a9a9a9a9a9a9a9a9a9a9a9a9a9",
+         "a600009c9d00000000000000000000",
+         "a600009c9d00000000000000000000",
+         "00000000000000cbcbcbcbcbcbcb00",
+         "00000000000000cb343434343434a9",
+         "00000000000000cbcbcbb2b4cb00a9",
+         "a900009c9d0000000000b5b60000a9",
+         "a9a9a9a9a9a9a9a9a9a9a9a9a9a9a9"
+        ]
+       }
+      ]
+     },
+     "168": {
+      "rectangles": [
+       {
+        "map_x": 41,
+        "map_y": 0,
+        "width": 10,
+        "rows": [
+         "b1b1b1b1b1b1b1b1b1b1",
+         "00000000d0344f4f4fb1",
+         "00000000d0341c1c1cb1",
+         "00000000d03400d000b1"
+        ]
+       },
+       {
+        "map_x": 29,
+        "map_y": 4,
+        "width": 22,
+        "rows": [
+         "b1b1b1b1b1b1b1b1b1b1b1b1b1000000d03400d000b1",
+         "b1971e00000000000000b3b44fd80000d03400d0d0b1",
+         "b1971e0000000000d8d8b5b634d80000d034b3b4d0b1",
+         "b197000000000000d8344f344fd80000d034b5b6d0b1",
+         "b1971e0000000000d8d8d8d8d8d80000d03400d0d0b1",
+         "b1971ed6d6d6d6d60000000000000000d03434d000b1",
+         "b19700d64f344fd60000000000000000d0d0d0d00000",
+         "b1971ed6b3b434d60000000000000000000000000000",
+         "b1971ed6b5b64fd60000000000000000000000000000",
+         "b1b1b1b1b1b1b1000000b1b1b1b1b1b1b1b1b1b1b1b1"
+        ]
+       }
+      ]
+     },
+     "436": {
+      "rectangles": [
+       {
+        "map_x": 62,
+        "map_y": 0,
+        "width": 17,
+        "rows": [
+         "4848484848484848484848484848484848",
+         "a600c83400979797979797979700000048",
+         "a600c83400001c1cb3b41c1c0000000048",
+         "4800c83400c8c8c8b5b6c8c8c8c8000048",
+         "4800c834343434343434343434c8000048",
+         "4800c8c8c8c8c8c8c8c8c8c8c8c8000048",
+         "0000000000000000000000000000000048",
+         "0000000000000000000000000000000048",
+         "00000000000000000000c9c9c9c9000048",
+         "48484848484848000000c93434c9004848"
+        ]
+       },
+       {
+        "map_x": 68,
+        "map_y": 10,
+        "width": 10,
+        "rows": [
+         "48000000c93400c90048",
+         "48000000c934c9c9c948",
+         "48000000c934b3b4c948",
+         "48000000c934b5b6c948",
+         "48000000c934c9c9c948",
+         "48000000c93400c90048",
+         "00000000c93434c90048",
+         "00000000c9c9c9c90048",
+         "00000000000000000048",
+         "4800cacacacacacaca48",
+         "4800ca34343434343448",
+         "4800cacab3b4caca0048",
+         "48000000b5b600000048",
+         "4848484848a6a6484848"
+        ]
+       }
+      ]
+     },
+     "754": {
+      "rectangles": [
+       {
+        "map_x": 16,
+        "map_y": 8,
+        "width": 11,
+        "rows": [
+         "a8a8a8a8a8a8a8a8a8a8a8",
+         "a80000a8000000a80000a8",
+         "a800009a000000000000a8",
+         "a800009a00b3b4000000a8",
+         "a8a8a8a800b5b6a8a8a8a6",
+         "a800000000009ad70000a8",
+         "a800000000009a0000d7a8",
+         "a8a8a8a89b9b9ba8a8a8a8",
+         "a8000000000000000000a8",
+         "a8000000000000000000a8",
+         "a8a8a8000000a8a8a8a8a8"
+        ]
+       }
+      ]
+     },
+     "879": {
+      "rectangles": [
+       {
+        "map_x": 23,
+        "map_y": 19,
+        "width": 13,
+        "rows": [
+         "a8a8a8a8a8a8a8a8a8a8a8a8a8",
+         "a800d5d5d5d5d5d500d5d5d5a8",
+         "a800d500d5b2b4d500d500d5a8",
+         "a800d500d5b5b6d500d500d5a8",
+         "a800d500d50000d5d5d500d5a8",
+         "a800d500a300a300a300a300a8",
+         "a800d5000000000000000000a8",
+         "a800d5a300a300a300a30000a8",
+         "a800d5000000000000000000a8",
+         "a800d500a300a300a300a300a8",
+         "a8d5d5d5d5d5d5d5d5d5d5d5a8",
+         "a8d5d5d5d5d5d5d5d5d5d5d5a8",
+         "a8a8a8a8000000a6a6a8a8a8a8"
+        ]
+       }
+      ]
+     },
+     "1052": {
+      "rectangles": [
+       {
+        "map_x": 5,
+        "map_y": 24,
+        "width": 17,
+        "rows": [
+         "b1b1b1b1b1b1b1b1b1b1b1b1b1b1b1b1b1",
+         "b1cdcdcdcdcdcdcdcdcdcd9797979798b1",
+         "b1cdcdcdcdcdcdcdcdcdcdcd1c001c98b1",
+         "00cdcdcdcdcdcd34cdcdcdcdcdcd1d98b1",
+         "00cdcdcdcdcdcd34b2b4cdcdcdcdcd98a6",
+         "00cdcdcdcdcdcd34b5b6cdcdcdcdcd98a6",
+         "b1cdcdcdcdcdcd34cdcdcdcdcdcd1d98b1",
+         "b1cdcdcdcdcdcdcdcdcdcd1f1fcdcd98b1",
+         "b1cdcdcdcdcdcdcdcdcd979797970099b1",
+         "b1b1b1b1b1b1b1b1b1b1b1b1b1b1b1b1b1"
+        ]
+       }
+      ]
+     },
+     "1226": {
+      "rectangles": [
+       {
+        "map_x": 46,
+        "map_y": 16,
+        "width": 15,
+        "rows": [
+         "a4a4a4a4a4a4a4a4a4a4a4a4a4a4a4",
+         "a4d2d2d2d2d2d2d2d2d2d2d2d2d2a4",
+         "a41f1f1f1f1f00d2001f1f1f1f1fa4",
+         "a44f4f4f4f4f0000004f4f4f4f4fa4",
+         "a400000000000000000000000000a4",
+         "a44f4f4f4f4f0000000000000000a4",
+         "00000000004f0000000000000000a4",
+         "00000000004f0000000000000000a4",
+         "00000000004f4f4f4f4f4f4f0000a4",
+         "0000000000000000000000000000a4",
+         "a400000000000000cfcfcfcfcfcfa4",
+         "a400000000000000cf3434343434a4",
+         "a400000000000000cf34b3b40000a4",
+         "a400000000000000cf34b5b60000a4",
+         "a4a4a4a4a4a4a4a4a4a4a4a4a4a4a4"
+        ]
+       }
+      ]
+     }
+    },
+    "problems": []
+   }
+  },
+  {
+   "game": "legacy",
+   "file_id": "15C",
+   "name": "Grand Ledge",
+   "trailing_length": 288,
+   "entry": [
+    1,
+    17
+   ],
+   "actors": [
+    [
+     71,
+     37
+    ],
+    [
+     71,
+     35
+    ],
+    [
+     77,
+     33
+    ],
+    [
+     77,
+     30
+    ],
+    [
+     77,
+     27
+    ],
+    [
+     77,
+     24
+    ],
+    [
+     73,
+     13
+    ],
+    [
+     60,
+     4
+    ],
+    [
+     40,
+     4
+    ],
+    [
+     36,
+     5
+    ],
+    [
+     36,
+     8
+    ],
+    [
+     1,
+     14
+    ],
+    [
+     3,
+     13
+    ],
+    [
+     5,
+     12
+    ],
+    [
+     4,
+     21
+    ],
+    [
+     7,
+     20
+    ],
+    [
+     10,
+     21
+    ],
+    [
+     18,
+     24
+    ],
+    [
+     21,
+     26
+    ]
+   ],
+   "type_table_hex": "4103031004020402011402040208",
+   "VE_actor_hit_points": 25,
+   "VD_times_99": 80,
+   "VB_times_99": 200,
+   "V0_times_99": 100,
+   "names": [
+    "COUNTRY FRESH",
+    "FAMILY ARMS",
+    "HOME MADE",
+    "BACKWOODS SPELLS",
+    "",
+    "COUNTRY HERBS",
+    "EASY AL'S",
+    "",
+    "THE ONE ROOM SCHOOL",
+    "THE HUCKSTER",
+    ""
+   ],
+   "checks": {
+    "actor_lists_same_length": true,
+    "actors_inside_80x40": true,
+    "names_start_with_comma": true,
+    "padding_is_FF": true
+   },
+   "overlay_file": {
+    "file_id": "15B",
+    "source_file": "extraction/files/legacy/085_15B_5000.bin",
+    "size": 882,
+    "triggers": [
+     {
+      "x": 20,
+      "y": 8,
+      "block_offset": 36
+     },
+     {
+      "x": 25,
+      "y": 20,
+      "block_offset": 152
+     },
+     {
+      "x": 36,
+      "y": 19,
+      "block_offset": 152
+     },
+     {
+      "x": 13,
+      "y": 28,
+      "block_offset": 246
+     },
+     {
+      "x": 38,
+      "y": 30,
+      "block_offset": 350
+     },
+     {
+      "x": 53,
+      "y": 12,
+      "block_offset": 466
+     },
+     {
+      "x": 64,
+      "y": 19,
+      "block_offset": 580
+     },
+     {
+      "x": 59,
+      "y": 25,
+      "block_offset": 696
+     },
+     {
+      "x": 70,
+      "y": 32,
+      "block_offset": 696
+     }
+    ],
+    "blocks": {
+     "36": {
+      "rectangles": [
+       {
+        "map_x": 13,
+        "map_y": 0,
+        "width": 14,
+        "rows": [
+         "a5a5a5a5a5a5a5a5a5a5a5a5a5a5",
+         "a50000000000b2b40000000000a5",
+         "a500d6d6d6d6b5b6d6d6d6d600a5",
+         "a500d6344f344f344f344fd600a5",
+         "a500d6d6d6d6d6d6d6d6d6d600a5",
+         "a5000000000000000000000000a5",
+         "a5000000000000000000000000a5",
+         "a5a5a5a5a5a5000000a5a6a6a5a5"
+        ]
+       }
+      ]
+     },
+     "152": {
+      "rectangles": [
+       {
+        "map_x": 26,
+        "map_y": 17,
+        "width": 10,
+        "rows": [
+         "a5a6a6a5a5a5a5a5a5a5",
+         "a500004f4f4f00000000",
+         "000000001c0000000000",
+         "000000cccccc00000000",
+         "00cccccccccccc0000a5",
+         "a53434343434cc0000a5",
+         "a5a2b2b4cccccc0000a5",
+         "a500b5b6cc00000000a5",
+         "a5a5a5a5a5a5a5a5a5a5"
+        ]
+       }
+      ]
+     },
+     "246": {
+      "rectangles": [
+       {
+        "map_x": 3,
+        "map_y": 23,
+        "width": 10,
+        "rows": [
+         "a4a4a4a4a4a4a4a4a4a4",
+         "b100cb9c9dcb000000b1",
+         "b100cb9c9dcb000000b1",
+         "b1b3b49c9dcb000000b1",
+         "b1b5b69c9dcb00000000",
+         "b100cb9c9dcb00000000",
+         "b100cbcbcbcb00000000",
+         "b10000000000000000b1",
+         "b10000000000000000b1",
+         "a4a4a4a4a6a6a4a4a4a4"
+        ]
+       }
+      ]
+     },
+     "350": {
+      "rectangles": [
+       {
+        "map_x": 32,
+        "map_y": 31,
+        "width": 14,
+        "rows": [
+         "a4a4a4a4a4000000a4a4a4a4a4a4",
+         "a400000000000000d5b3b4d5d5a4",
+         "a400000000000000d5b5b6d5d5a4",
+         "a4000000d5d5d5d5d5d5d5d5d5a4",
+         "a4000000d5a300a300a300a300a4",
+         "a4000000d50000000000000000a4",
+         "a4000000d5a300a300a300a300a4",
+         "a4a4a4a4a4a4a4a4a4a4a6a6a4a4"
+        ]
+       }
+      ]
+     },
+     "466": {
+      "rectangles": [
+       {
+        "map_x": 49,
+        "map_y": 1,
+        "width": 10,
+        "rows": [
+         "4e4f4f4f4f4f4f4f4f4d",
+         "4f4f6060606060604f4f",
+         "4f00341cb3b41c34004f",
+         "4f003400b5b60034004f",
+         "4f00343434343434004f",
+         "4f00cd34000034cd004f",
+         "4f00cd34cdcd34cd004f",
+         "4f00cdcdcdcdcdcd004f",
+         "4f00000000000000004f",
+         "4f4f0000000000004f4f",
+         "4d4f4f000000004f4f4c"
+        ]
+       }
+      ]
+     },
+     "580": {
+      "rectangles": [
+       {
+        "map_x": 65,
+        "map_y": 15,
+        "width": 14,
+        "rows": [
+         "a4a6a6a4a4a4a4a4a4a4a4a4a4a4",
+         "a4000000000000000000000000a4",
+         "a40000cfcfcfcfcf0000000000a4",
+         "000000cf34343434cfcf1d4f4fa4",
+         "000000cf34b2b4cfcfcf1d4f4fa4",
+         "000000cf34b5b6cfcfcf1d4f4fa4",
+         "a40000cf34cfcfcfcfcf1d4f4fa4",
+         "a4a4a4a4a4a4a4a4a4a4a4a4a4a4"
+        ]
+       }
+      ]
+     },
+     "696": {
+      "rectangles": [
+       {
+        "map_x": 56,
+        "map_y": 26,
+        "width": 14,
+        "rows": [
+         "a4a4000000a4a4a4a4a4a4a4a4a4",
+         "a4000000c834009797979797c8a4",
+         "a4000000c834b3b41c001c00c8a4",
+         "a4000000c834b5b6c8c8c8c8c8a4",
+         "a4000000c83434343434c80000a4",
+         "a4000000c8c8c8c8c8c8c8000000",
+         "a400000000000000000000000000",
+         "a400000000000000000000000000",
+         "a40000c9c9c9c9c9c9c9c9c9c9a4",
+         "a40000c9343434343434343434a4",
+         "a40000c9c9c9c9c9c9b3b4c9c9a4",
+         "a4000000001f00001fb5b61f00a4",
+         "a6a4a4a4a4a4a4a4a4a4a4a4a4a4"
+        ]
+       }
+      ]
+     }
+    },
+    "problems": []
+   }
+  },
+  {
+   "game": "legacy",
+   "file_id": "15E",
+   "name": "Big Rapids",
+   "trailing_length": 288,
+   "entry": [
+    49,
+    35
+   ],
+   "actors": [
+    [
+     58,
+     16
+    ],
+    [
+     58,
+     18
+    ],
+    [
+     58,
+     20
+    ],
+    [
+     58,
+     22
+    ],
+    [
+     58,
+     24
+    ],
+    [
+     67,
+     24
+    ],
+    [
+     67,
+     22
+    ],
+    [
+     67,
+     20
+    ],
+    [
+     67,
+     18
+    ],
+    [
+     67,
+     16
+    ],
+    [
+     77,
+     32
+    ],
+    [
+     78,
+     34
+    ],
+    [
+     70,
+     37
+    ],
+    [
+     72,
+     37
+    ],
+    [
+     46,
+     38
+    ],
+    [
+     54,
+     38
+    ],
+    [
+     50,
+     27
+    ],
+    [
+     50,
+     29
+    ],
+    [
+     56,
+     37
+    ],
+    [
+     44,
+     34
+    ]
+   ],
+   "type_table_hex": "4f11080812040210101204080410",
+   "VE_actor_hit_points": 17,
+   "VD_times_99": 100,
+   "VB_times_99": 120,
+   "V0_times_99": 83,
+   "names": [
+    "BERTHA'S BUNS",
+    "AL'S ARMS",
+    "ANTHONY'S ARMOR",
+    "HUBERT'S HOUSE OF HEX",
+    "FLOYD'S FLOATAWAY",
+    "SOOTHING TOUCH",
+    "",
+    "FELICIA'S FORTUNES",
+    "",
+    "ED'S EASY MONEY",
+    ""
+   ],
+   "checks": {
+    "actor_lists_same_length": true,
+    "actors_inside_80x40": true,
+    "names_start_with_comma": true,
+    "padding_is_FF": true
+   },
+   "overlay_file": {
+    "file_id": "15D",
+    "source_file": "extraction/files/legacy/087_15D_5000.bin",
+    "size": 926,
+    "triggers": [
+     {
+      "x": 12,
+      "y": 19,
+      "block_offset": 48
+     },
+     {
+      "x": 19,
+      "y": 8,
+      "block_offset": 48
+     },
+     {
+      "x": 33,
+      "y": 14,
+      "block_offset": 220
+     },
+     {
+      "x": 40,
+      "y": 7,
+      "block_offset": 220
+     },
+     {
+      "x": 54,
+      "y": 9,
+      "block_offset": 356
+     },
+     {
+      "x": 71,
+      "y": 9,
+      "block_offset": 356
+     },
+     {
+      "x": 54,
+      "y": 32,
+      "block_offset": 356
+     },
+     {
+      "x": 71,
+      "y": 32,
+      "block_offset": 356
+     },
+     {
+      "x": 31,
+      "y": 36,
+      "block_offset": 680
+     },
+     {
+      "x": 44,
+      "y": 32,
+      "block_offset": 680
+     },
+     {
+      "x": 6,
+      "y": 33,
+      "block_offset": 828
+     },
+     {
+      "x": 14,
+      "y": 33,
+      "block_offset": 882
+     }
+    ],
+    "blocks": {
+     "48": {
+      "rectangles": [
+       {
+        "map_x": 7,
+        "map_y": 5,
+        "width": 12,
+        "rows": [
+         "6a6a6a6a6a6a6a6a6a6a6a6a",
+         "6a00cb2dcb009c9d0000006a",
+         "6ab3b42dcb009c9d00000000",
+         "6ab5b62dcb009c9d00000000",
+         "6a00cb2dcb009c9d00000000",
+         "6a00cb2dcb0000000000006a",
+         "6a00cbcbcb00000000000066",
+         "6a0000000000000000000066",
+         "6a000000000000cacacaca6a",
+         "6a000000000000ca2dca006a",
+         "6a000000000000ca2db3b46a",
+         "6a000000000000ca2db5b66a",
+         "6a000000000000ca2dca006a",
+         "6a6a6a6a000000006a6a6a6a"
+        ]
+       }
+      ]
+     },
+     "220": {
+      "rectangles": [
+       {
+        "map_x": 28,
+        "map_y": 3,
+        "width": 12,
+        "rows": [
+         "a6a6a6a6a6a6a6a6a6a6a6a6",
+         "a600000000cecececececea6",
+         "a600695353cecececececea6",
+         "a6009e9e9ecececececece00",
+         "a600695353cececececece00",
+         "a6009e9e9ecececececece00",
+         "a6dbb2b4cececececececea6",
+         "a6dbb5b6cececececececea6",
+         "a6cecececececececececea6",
+         "a6cecececececececececea6",
+         "a6a6a6a600000000a6a6a6a6"
+        ]
+       }
+      ]
+     },
+     "356": {
+      "rectangles": [
+       {
+        "map_x": 52,
+        "map_y": 10,
+        "width": 6,
+        "rows": [
+         "890000000089",
+         "890000000089",
+         "890000000000",
+         "890000000000",
+         "890000000000"
+        ]
+       },
+       {
+        "map_x": 69,
+        "map_y": 10,
+        "width": 6,
+        "rows": [
+         "890000000089",
+         "890000000089",
+         "000000000089",
+         "000000000089",
+         "000000000089"
+        ]
+       },
+       {
+        "map_x": 52,
+        "map_y": 15,
+        "width": 23,
+        "rows": [
+         "8989898989890000000000000000000000898989898989"
+        ]
+       },
+       {
+        "map_x": 57,
+        "map_y": 16,
+        "width": 13,
+        "rows": [
+         "3a00000000000000000000003a",
+         "3a00000000000000000000003a",
+         "3a00000000000000000000003a",
+         "3a00000000000000000000003a",
+         "3a00000000000000000000003a",
+         "3a00000000000000000000003a",
+         "3a00000000000000000000003a",
+         "3a00000000000000000000003a",
+         "3a00000000000000000000003a",
+         "3a00000000000000000000003a"
+        ]
+       },
+       {
+        "map_x": 52,
+        "map_y": 26,
+        "width": 23,
+        "rows": [
+         "8989898989890000000000000000000000898989898989"
+        ]
+       },
+       {
+        "map_x": 69,
+        "map_y": 27,
+        "width": 6,
+        "rows": [
+         "000000000089",
+         "000000000089",
+         "000000000089",
+         "890000000089",
+         "890000000089"
+        ]
+       },
+       {
+        "map_x": 52,
+        "map_y": 27,
+        "width": 6,
+        "rows": [
+         "890000000000",
+         "890000000000",
+         "890000000000",
+         "890000000089",
+         "890000000089"
+        ]
+       }
+      ]
+     },
+     "680": {
+      "rectangles": [
+       {
+        "map_x": 26,
+        "map_y": 28,
+        "width": 18,
+        "rows": [
+         "4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c",
+         "4c0000000000000000000000b3b42d00004c",
+         "4c0000000000c9c9c9c9c9c9b5b62dc9004c",
+         "4c00c8c8c800c92d2d2d2d2d2d2d2dc90000",
+         "4cb3b42dc800c9c9c9c9c9c9c9c9c9c90000",
+         "4cb5b62dc800000000000000000000000000",
+         "4c00c82dc80000000000000000000000004c",
+         "4c4c4c4c0000004c4c4c4c4c4c4c4c4c4c4c"
+        ]
+       }
+      ]
+     },
+     "828": {
+      "rectangles": [
+       {
+        "map_x": 2,
+        "map_y": 34,
+        "width": 10,
+        "rows": [
+         "83838300000083838383",
+         "8300000000cd2db2b483",
+         "8300000000cd2db5b683",
+         "8300000000cd2d000083",
+         "83838383838383838383"
+        ]
+       }
+      ]
+     },
+     "882": {
+      "rectangles": [
+       {
+        "map_x": 11,
+        "map_y": 34,
+        "width": 8,
+        "rows": [
+         "8383000000838383",
+         "830000d4d4d4d483",
+         "83d4d4d4b3b4d483",
+         "83a09fa1b5b60083",
+         "8383838383838383"
+        ]
+       }
+      ]
+     }
+    },
+    "problems": []
+   }
+  },
+  {
+   "game": "legacy",
+   "file_id": "160",
+   "name": "Thornberry",
+   "trailing_length": 288,
+   "entry": [
+    75,
+    17
+   ],
+   "actors": [
+    [
+     78,
+     12
+    ],
+    [
+     35,
+     14
+    ],
+    [
+     76,
+     13
+    ],
+    [
+     78,
+     25
+    ],
+    [
+     78,
+     23
+    ],
+    [
+     74,
+     31
+    ],
+    [
+     49,
+     38
+    ],
+    [
+     74,
+     26
+    ],
+    [
+     55,
+     3
+    ],
+    [
+     73,
+     2
+    ],
+    [
+     71,
+     1
+    ],
+    [
+     16,
+     29
+    ],
+    [
+     14,
+     29
+    ],
+    [
+     15,
+     32
+    ],
+    [
+     13,
+     32
+    ],
+    [
+     15,
+     26
+    ],
+    [
+     13,
+     26
+    ],
+    [
+     6,
+     31
+    ],
+    [
+     6,
+     27
+    ],
+    [
+     28,
+     22
+    ],
+    [
+     28,
+     24
+    ],
+    [
+     28,
+     26
+    ],
+    [
+     27,
+     17
+    ],
+    [
+     17,
+     17
+    ],
+    [
+     11,
+     22
+    ]
+   ],
+   "type_table_hex": "4108100810081008100102010201",
+   "VE_actor_hit_points": 25,
+   "VD_times_99": 120,
+   "VB_times_99": 129,
+   "V0_times_99": 110,
+   "names": [
+    "SOUP KITCHEN",
+    "THE WEAPONS CLUB",
+    "POOR MAN'S ARMOR",
+    "",
+    "EARL'S USED BOATS",
+    "",
+    "PEDRO'S",
+    "THE CLOUDY CRYSTAL",
+    "",
+    "THE LUCKY WINNER",
+    ""
+   ],
+   "checks": {
+    "actor_lists_same_length": true,
+    "actors_inside_80x40": true,
+    "names_start_with_comma": true,
+    "padding_is_FF": true
+   },
+   "overlay_file": {
+    "file_id": "15F",
+    "source_file": "extraction/files/legacy/089_15F_5000.bin",
+    "size": 942,
+    "triggers": [
+     {
+      "x": 14,
+      "y": 14,
+      "block_offset": 28
+     },
+     {
+      "x": 26,
+      "y": 30,
+      "block_offset": 232
+     },
+     {
+      "x": 43,
+      "y": 12,
+      "block_offset": 446
+     },
+     {
+      "x": 56,
+      "y": 6,
+      "block_offset": 534
+     },
+     {
+      "x": 39,
+      "y": 23,
+      "block_offset": 610
+     },
+     {
+      "x": 60,
+      "y": 27,
+      "block_offset": 726
+     },
+     {
+      "x": 66,
+      "y": 22,
+      "block_offset": 866
+     }
+    ],
+    "blocks": {
+     "28": {
+      "rectangles": [
+       {
+        "map_x": 5,
+        "map_y": 4,
+        "width": 20,
+        "rows": [
+         "a9a9a9a9a9a9a9a9a9a9a9a9a9a9a9a9a9a9a9a9",
+         "a900c834004f4f4f4f0000a9000000a9d7d7d7a9",
+         "a900c834c8001c1c000000a9000000a9d7d7d7a9",
+         "a9b3b434c8c8c8c8000000a9000000a9d7d7d7a9",
+         "a9b5b634c8000000000000a99b9b9ba9a99b9ba9",
+         "a900c834c8000000000000a9000000b3b40000a9",
+         "a900c8c8c80000a9a9a9a9a9a90000b5b60000a9",
+         "a900000000000000000000009a000000000000a9",
+         "a900000000000000000000009a000000000000a9",
+         "a9a9a9a9a9a9a9a900000000a9a9a9a9a9a9a9a9"
+        ]
+       }
+      ]
+     },
+     "232": {
+      "rectangles": [
+       {
+        "map_x": 5,
+        "map_y": 25,
+        "width": 21,
+        "rows": [
+         "48484848484848484848a6a6484848484848484848",
+         "4800d21d4f4f00000000000048000000b3b4000048",
+         "4800d21d4f4f0000000000004800cfcfb5b6cfcf48",
+         "4800d21d4f4f0000004848484800cf343434343448",
+         "a600d20000000000000000000000cfcfcfcfcfcf00",
+         "a600d2000000000000000000000000000000000000",
+         "4800d21d4f4f000000484848480000000000000000",
+         "4800d21d4f4f000000000000480000000000000048",
+         "4800d21d4f4f000000000000480000000000000048",
+         "48484848484848484848484848a6a6484848484848"
+        ]
+       }
+      ]
+     },
+     "446": {
+      "rectangles": [
+       {
+        "map_x": 40,
+        "map_y": 4,
+        "width": 11,
+        "rows": [
+         "a8a8a8a8a8a8a8a8a8a8a8",
+         "a8000000000000000000a8",
+         "a800000000d0d0d0d0d0a8",
+         "a800000000d04fb3b4d0a8",
+         "a800000000d04fb5b6d0a8",
+         "a80000000000a8a6a6a8a8"
+        ]
+       },
+       {
+        "map_x": 40,
+        "map_y": 10,
+        "width": 7,
+        "rows": [
+         "a80000000000a8",
+         "a8a8000000a8a8"
+        ]
+       }
+      ]
+     },
+     "534": {
+      "rectangles": [
+       {
+        "map_x": 57,
+        "map_y": 2,
+        "width": 8,
+        "rows": [
+         "2f2f2f2f2f2f2f2f",
+         "2fa200344f4f4f2f",
+         "2f00cc34cc1ccc2f",
+         "0000cc34b3b4cc2f",
+         "0000cc34b5b6cc2f",
+         "0000cc34cccccc2f",
+         "2f00cccccc00002f",
+         "2f0000000000002f",
+         "2f2f2f2f2f2f2f2f"
+        ]
+       }
+      ]
+     },
+     "610": {
+      "rectangles": [
+       {
+        "map_x": 35,
+        "map_y": 24,
+        "width": 8,
+        "rows": [
+         "a5a5a5000000a5a5",
+         "a54f1e0000000000",
+         "a54f1ec900000000",
+         "a5b3b4c90000a500",
+         "a5b5b6c90000a500",
+         "a5a5a5a5a5a5a5a5"
+        ]
+       },
+       {
+        "map_x": 43,
+        "map_y": 21,
+        "width": 6,
+        "rows": [
+         "a5a5a5a5a5a5",
+         "a59c9d0000a5",
+         "a59c9d0000a5",
+         "a500000000a5",
+         "0000000000a5",
+         "cbcbcbcbcba6",
+         "cb34cbcbcba5",
+         "cb34b3b4cba5",
+         "a534b5b6cba5",
+         "a5a5a5a5a5a5"
+        ]
+       }
+      ]
+     },
+     "726": {
+      "rectangles": [
+       {
+        "map_x": 53,
+        "map_y": 27,
+        "width": 17,
+        "rows": [
+         "5b5b5b5b5b5b0000005b5b5b5b5b5b5b5b",
+         "5bb2b44f345b0000005bd4d4d4d400005b",
+         "5bb5b6d64f5b0000005bd4b3b4d4d4d45b",
+         "5b0000d6d65b0000005bd4b5b6a09fa15b",
+         "5b000000005b0000005bd4d4d4d4d4d45b",
+         "5bd8d8d80000000000000000000000005b",
+         "5b344fd80000000000000000000000005b",
+         "5b5b5b5b5b5b5b5b5b5b5b5ba6a65b5b5b"
+        ]
+       }
+      ]
+     },
+     "866": {
+      "rectangles": [
+       {
+        "map_x": 65,
+        "map_y": 15,
+        "width": 6,
+        "rows": [
+         "a5a5a5a5a5a5",
+         "a5cab3b4caa5",
+         "a5cab5b6caa5"
+        ]
+       },
+       {
+        "map_x": 63,
+        "map_y": 18,
+        "width": 10,
+        "rows": [
+         "a5a5a53434cacaa5a5a5",
+         "a50000cacaca000000a5",
+         "a50000000000000000a5",
+         "a50000000000000000a5",
+         "a5a5000000a5a5a6a6a5"
+        ]
+       }
+      ]
+     }
+    },
+    "problems": []
+   }
+  },
+  {
+   "game": "legacy",
+   "file_id": "162",
+   "name": "Mazelton",
+   "trailing_length": 288,
+   "entry": [
+    1,
+    30
+   ],
+   "actors": [
+    [
+     6,
+     35
+    ],
+    [
+     8,
+     35
+    ],
+    [
+     15,
+     32
+    ],
+    [
+     13,
+     32
+    ],
+    [
+     77,
+     28
+    ],
+    [
+     77,
+     26
+    ],
+    [
+     77,
+     24
+    ],
+    [
+     77,
+     12
+    ],
+    [
+     66,
+     15
+    ],
+    [
+     54,
+     7
+    ],
+    [
+     53,
+     6
+    ],
+    [
+     21,
+     7
+    ],
+    [
+     1,
+     26
+    ],
+    [
+     6,
+     29
+    ],
+    [
+     21,
+     22
+    ],
+    [
+     7,
+     22
+    ],
+    [
+     35,
+     1
+    ],
+    [
+     54,
+     17
+    ],
+    [
+     67,
+     8
+    ]
+   ],
+   "type_table_hex": "4d120a0408010804050908020802",
+   "VE_actor_hit_points": 25,
+   "VD_times_99": 93,
+   "VB_times_99": 104,
+   "V0_times_99": 76,
+   "names": [
+    "NIBBLES & BITS",
+    "MAN O' STEEL",
+    "THE BODY SHOP",
+    "RAZZLE DAZZLE",
+    "",
+    "FEELS SO GOOD",
+    "",
+    "SINCERE SECRETS",
+    "",
+    "",
+    ""
+   ],
+   "checks": {
+    "actor_lists_same_length": true,
+    "actors_inside_80x40": true,
+    "names_start_with_comma": true,
+    "padding_is_FF": true
+   },
+   "overlay_file": {
+    "file_id": "161",
+    "source_file": "extraction/files/legacy/091_161_5000.bin",
+    "size": 821,
+    "triggers": [
+     {
+      "x": 22,
+      "y": 5,
+      "block_offset": 40
+     },
+     {
+      "x": 49,
+      "y": 16,
+      "block_offset": 164
+     },
+     {
+      "x": 68,
+      "y": 4,
+      "block_offset": 248
+     },
+     {
+      "x": 27,
+      "y": 17,
+      "block_offset": 352
+     },
+     {
+      "x": 10,
+      "y": 16,
+      "block_offset": 446
+     },
+     {
+      "x": 11,
+      "y": 25,
+      "block_offset": 446
+     },
+     {
+      "x": 4,
+      "y": 33,
+      "block_offset": 546
+     },
+     {
+      "x": 23,
+      "y": 35,
+      "block_offset": 546
+     },
+     {
+      "x": 45,
+      "y": 32,
+      "block_offset": 675
+     },
+     {
+      "x": 59,
+      "y": 37,
+      "block_offset": 675
+     }
+    ],
+    "blocks": {
+     "40": {
+      "rectangles": [
+       {
+        "map_x": 23,
+        "map_y": 0,
+        "width": 15,
+        "rows": [
+         "a9a9a9a9a9a9a9a9a9a9a9a9a9a6a6",
+         "a9b3b4000000d400000000000000a6",
+         "a9b5b6a09fa1d400cdcdcdcdcdcda9",
+         "a9d4d4d4d4d4d400cd3434343460a9",
+         "0000000000000000cd34b3b41d60a9",
+         "0000000000000000cd34b5b61d60a9",
+         "0000000000000000cd3400001d60a9",
+         "a9a9a9a9a9a9a9a9a9a9a9a9a9a9a9"
+        ]
+       }
+      ]
+     },
+     "164": {
+      "rectangles": [
+       {
+        "map_x": 44,
+        "map_y": 6,
+        "width": 8,
+        "rows": [
+         "4e4e4e4e4e4e4e4e",
+         "4ed700d700d7004e",
+         "4ed700d700d7004e",
+         "4ed700d700d7004e",
+         "4e4e4e9b9b4e4e4e",
+         "4eb3b4000000004e",
+         "4eb5b6000000004e",
+         "4e00004e9b9b4e4e",
+         "4e00004e0000004e",
+         "4ea6a64e0000004e"
+        ]
+       }
+      ]
+     },
+     "248": {
+      "rectangles": [
+       {
+        "map_x": 69,
+        "map_y": 1,
+        "width": 10,
+        "rows": [
+         "b1b1b1b1b1b1b1b1b1b1",
+         "b100000000d034b3b4b1",
+         "0000000000d034b5b6b1",
+         "000000000000d0d000b1",
+         "000000000000000000b1",
+         "b1c9c9c9c9c9c90000b1",
+         "b13434343434c9004fb1",
+         "b1c9c9c9b3b4c91d4fb1",
+         "b1000000b5b6c91d4fb1",
+         "b1b1b1b1b1b1b1b1595a"
+        ]
+       }
+      ]
+     },
+     "352": {
+      "rectangles": [
+       {
+        "map_x": 28,
+        "map_y": 14,
+        "width": 10,
+        "rows": [
+         "a7a7a7a7a7a7a7a7a7a7",
+         "a70000000000cececea7",
+         "000000000000ceb2b4a7",
+         "00000000cececeb5b6a7",
+         "00000000ce3131313ea7",
+         "a7000000ce9e9e9e9ea7",
+         "a7000000ce3131313ea7",
+         "a7000000ce9e9e9e9ea7",
+         "a7a7a7a7a7a7a7a6a6a7"
+        ]
+       }
+      ]
+     },
+     "446": {
+      "rectangles": [
+       {
+        "map_x": 5,
+        "map_y": 17,
+        "width": 12,
+        "rows": [
+         "a5a5a5a5000000a5a5a5a5a5",
+         "a54f1ec8c8c8c834c80000a5",
+         "a54f1ec8c800c834c8c8c8a5",
+         "a54f1ec80000c834b3b4c8a5",
+         "a54f1ec800c8c834b5b6c8a5",
+         "a54f1ec80000c8c8c8c8c8a5",
+         "a54f1ec8c8c80000000000a5",
+         "a5a5a5a5a5000000a5a6a6a5"
+        ]
+       }
+      ]
+     },
+     "546": {
+      "rectangles": [
+       {
+        "map_x": 5,
+        "map_y": 31,
+        "width": 13,
+        "rows": [
+         "a5a5a5a5a5a5a5a5a5a5a5a5a5",
+         "000000000000000000000000a5",
+         "00000000000000000000000000",
+         "00000000000000000000000000",
+         "a5000000000000000000000000",
+         "a5000000000000000000000000",
+         "a5a5a6a6a5a5a5a5a5a5a5a5a5"
+        ]
+       },
+       {
+        "map_x": 18,
+        "map_y": 32,
+        "width": 5,
+        "rows": [
+         "a5a5a5a5a5",
+         "00000000a5",
+         "0000000000",
+         "0000000000",
+         "0000000000",
+         "a5a6a6a5a5"
+        ]
+       }
+      ]
+     },
+     "675": {
+      "rectangles": [
+       {
+        "map_x": 41,
+        "map_y": 33,
+        "width": 8,
+        "rows": [
+         "a8a8a8000000a8a8",
+         "a89c9d0000009c9d",
+         "a89c9d0000000000",
+         "a89c9d0000000000",
+         "a89c9d0000000000",
+         "a8a8a8a8a8a8a8a8"
+        ]
+       },
+       {
+        "map_x": 49,
+        "map_y": 30,
+        "width": 10,
+        "rows": [
+         "a8a8a8a8a8a8a8a8a8a8",
+         "a89c9d0000cb34b2b4a8",
+         "a89c9d0000cb34b5b6a8",
+         "a89c9d0000cb34cb00a8",
+         "0000000000cbcbcb00a8",
+         "000000000000000000a8",
+         "00000000000000000000",
+         "00000000000000000000",
+         "a8a8a8a8a8a800000000"
+        ]
+       }
+      ]
+     }
+    },
+    "problems": []
+   }
+  },
+  {
+   "game": "legacy",
+   "file_id": "164",
+   "name": "Thompson Crossing",
+   "trailing_length": 172,
+   "entry": [
+    77,
+    18
+   ],
+   "actors": [
+    [
+     67,
+     31
+    ],
+    [
+     69,
+     31
+    ],
+    [
+     68,
+     29
+    ],
+    [
+     71,
+     28
+    ],
+    [
+     73,
+     28
+    ],
+    [
+     68,
+     27
+    ],
+    [
+     17,
+     27
+    ],
+    [
+     17,
+     29
+    ],
+    [
+     26,
+     10
+    ],
+    [
+     24,
+     10
+    ],
+    [
+     35,
+     4
+    ],
+    [
+     56,
+     1
+    ],
+    [
+     54,
+     2
+    ],
+    [
+     66,
+     11
+    ],
+    [
+     59,
+     11
+    ],
+    [
+     53,
+     5
+    ],
+    [
+     71,
+     22
+    ],
+    [
+     74,
+     22
+    ],
+    [
+     78,
+     14
+    ]
+   ],
+   "type_table_hex": "411406140410111008060110181c",
+   "VE_actor_hit_points": 29,
+   "VD_times_99": 104,
+   "VB_times_99": 104,
+   "V0_times_99": 89,
+   "names": [
+    "TASTY TREAT",
+    "HIT ME HURT ME",
+    "HEAVY METAL",
+    "",
+    "",
+    "",
+    "HUMBLE CHUCK'S",
+    "",
+    "COMBATORIUM",
+    "JOHNNY'S JUBILEE",
+    ""
+   ],
+   "checks": {
+    "actor_lists_same_length": true,
+    "actors_inside_80x40": true,
+    "names_start_with_comma": true,
+    "padding_is_FF": true
+   },
+   "overlay_file": {
+    "file_id": "163",
+    "source_file": "extraction/files/legacy/093_163_5000.bin",
+    "size": 1479,
+    "triggers": [
+     {
+      "x": 13,
+      "y": 13,
+      "block_offset": 64
+     },
+     {
+      "x": 20,
+      "y": 13,
+      "block_offset": 64
+     },
+     {
+      "x": 29,
+      "y": 8,
+      "block_offset": 64
+     },
+     {
+      "x": 40,
+      "y": 15,
+      "block_offset": 308
+     },
+     {
+      "x": 51,
+      "y": 9,
+      "block_offset": 420
+     },
+     {
+      "x": 59,
+      "y": 16,
+      "block_offset": 420
+     },
+     {
+      "x": 70,
+      "y": 16,
+      "block_offset": 420
+     },
+     {
+      "x": 70,
+      "y": 21,
+      "block_offset": 420
+     },
+     {
+      "x": 59,
+      "y": 21,
+      "block_offset": 420
+     },
+     {
+      "x": 51,
+      "y": 27,
+      "block_offset": 420
+     },
+     {
+      "x": 44,
+      "y": 30,
+      "block_offset": 1042
+     },
+     {
+      "x": 37,
+      "y": 22,
+      "block_offset": 1042
+     },
+     {
+      "x": 26,
+      "y": 22,
+      "block_offset": 1042
+     },
+     {
+      "x": 19,
+      "y": 31,
+      "block_offset": 1042
+     },
+     {
+      "x": 13,
+      "y": 35,
+      "block_offset": 1371
+     },
+     {
+      "x": 11,
+      "y": 29,
+      "block_offset": 1371
+     }
+    ],
+    "blocks": {
+     "64": {
+      "rectangles": [
+       {
+        "map_x": 5,
+        "map_y": 3,
+        "width": 24,
+        "rows": [
+         "5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b",
+         "5b000000000000d02d979797979797979797979797000066",
+         "5b00cbcbcbcb00d02da2b3b40a0a00000a0a000000000065",
+         "5b00cb9c9dcb00d02dd0b5b6d0d0d0d0d0d0d0d0d0d0005b",
+         "5b00cb9c9dcb00d02d2d2d2d2d2d2d2d2d2d2d2d2dd0005b",
+         "5bb3b49c9dcb00d0d0d0d0d0d0d0d0d0d0d0d0d0d0d00000",
+         "5bb5b69c9dcb000000000000000000000000000000000000",
+         "5b00cb9c9dcb00000000000000000000000000000000005b",
+         "5b00009c9dcb00000000000000000000000000000000005b",
+         "5b5b5b5b5b5b5b0000005b5b5b5b0000005b5b5b5b5b5b5b"
+        ]
+       }
+      ]
+     },
+     "308": {
+      "rectangles": [
+       {
+        "map_x": 35,
+        "map_y": 6,
+        "width": 12,
+        "rows": [
+         "5c5c5c5c5c5c5c5c5c5c5c5c",
+         "5c000000009ad7d7d7d7d75c",
+         "5c000000009ad7d7d7d7d75c",
+         "5c000000009ad7d7d7d7d75c",
+         "5c000000b2b45c5c5c5c5c5c",
+         "5c000000b5b6009a0000005c",
+         "5c0000009b9b9b9a0000005c",
+         "5c00009a0000009a0000005c",
+         "5c5c5c5c000000005c5c5c5c"
+        ]
+       }
+      ]
+     },
+     "420": {
+      "rectangles": [
+       {
+        "map_x": 52,
+        "map_y": 4,
+        "width": 25,
+        "rows": [
+         "5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b",
+         "5b00002d00b3b40000000000000000d66fd6b3b4d60000005b",
+         "5b00cc2dccb5b6cccccccccc000000d62dd6b5b6d6d6d6005b",
+         "5b00cc2d2d2d2d2d2d2d2dcc000000d66f2d6f2d6f2dd6005b",
+         "0000cccccccccccccccccccc000000d6d6d6d6d6d6d6d6005b",
+         "0000000000000000000000000000000000000000000000005b",
+         "000000000000000000000000000000005b5b5b5b5b0000005b",
+         "5b0000000000000000000000000000005b00b3b46fd800005b",
+         "5b0000000000000000000000000000005b00b5b62dd800005b",
+         "5b5b5b5b5b5b5b5b5b5b5b0000005b5b5b5b5b5b5b5b5b5b5b"
+        ]
+       },
+       {
+        "map_x": 60,
+        "map_y": 14,
+        "width": 11,
+        "rows": [
+         "5b000000000000005b0000",
+         "5b000000000000005b0000",
+         "0707090708070907080808",
+         "0708080808080707070808",
+         "0809070808080908090709",
+         "0809080808090808080709",
+         "0907080909070709090807",
+         "0809080808070707090909",
+         "5b000000000000005b0000",
+         "5b000000000000005b0000"
+        ]
+       },
+       {
+        "map_x": 52,
+        "map_y": 24,
+        "width": 25,
+        "rows": [
+         "5b5b5b5b5b5b5b5b5b5b5b0000005b5b5b5b5b5b5b5b5b5b5b",
+         "5b00000000000000000000000000005b00cfcfcfcfcfcfcf5b",
+         "0000000000000000000000000000005b00cf0d0d0d0d0d0d5b",
+         "0000000000000000000000000000005b00cf6f6f6f6f6f6f5b",
+         "0000000000000000000000000000005b00cf0a0a0a0a0a0a5b",
+         "5b00cfcfcfcfcfcfcfcfcfcfcfcfcf5b00cfcf0dcfcf0dcf5b",
+         "5b00cf2d2d2d2d2d2d2d2d2d2d2d2d5b00cf6f6f6f6f6f6f5b",
+         "5b00cfcfcfcfb3b4cfcfcfcfcfcfcfcfcfcf000a00000a005b",
+         "5b0000000000b5b6000000000000000000cfcfcfcfcfcfcf5b",
+         "5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b"
+        ]
+       }
+      ]
+     },
+     "1042": {
+      "rectangles": [
+       {
+        "map_x": 19,
+        "map_y": 23,
+        "width": 25,
+        "rows": [
+         "5c5c5c5c5c5c0000005c5c5c5c5c5c5c5c000000005c5c5c5c",
+         "5c000000000000000000000000000000000000000000000066",
+         "5c000000000000000000000000000000000000000000000065",
+         "5c0000c8c8c8c8c8c8c8c8000000c9c9c9c9c9c9c9c900005c",
+         "5c0000c82d2d2d2d2d2dc8002d2d2d2d2d2d2d2d2dc900005c",
+         "5c0000c82dc8b3b4c8c800002d6f6f6f6f6f6f6f2dc900005c",
+         "5c0000c82dc8b5b6c8c8c8002d6fc90a0ac90a0a2dc9000000",
+         "5c0000c82dc80dc80dc80b6f2d00c9c9c9b3b4c92dc9000000",
+         "000000c82d6f6f6f6f6f6f6f2dc90000c9b5b6c92dc9000000",
+         "000000c82d2d2d2d2d2d2d2d2d00c92d2d2d2d2d2dc900005c",
+         "000000c8c8c8c8c8c8c8c8c80000c9c9c9c9c9c9c9c900005c",
+         "5c00000000000000000000000000000000000000000000005c",
+         "5c5c5c5c5c5c5c5c5c5c5c5c5c5c5c5c5c5c5c5c5c5c5c5c5c"
+        ]
+       }
+      ]
+     },
+     "1371": {
+      "rectangles": [
+       {
+        "map_x": 1,
+        "map_y": 30,
+        "width": 13,
+        "rows": [
+         "5b5b5b5b5b5b5b5b5b5b00005b",
+         "5bb2b4d5d5d5d5d5d5d5d5d55b",
+         "5bb5b6d5d5d5d5d5d5d500d55b",
+         "5b00a300a300a300a3d500d500",
+         "5b0000000000000000d5d5d500",
+         "5ba300a300a300a300a3d5d500",
+         "5b000000000000000000d5d55b",
+         "5b5b5b5b5b5b5b5b5b5b5b5b5b"
+        ]
+       }
+      ]
+     }
+    },
+    "problems": []
+   }
+  },
+  {
+   "game": "legacy",
+   "file_id": "166",
+   "name": "Merchant Square",
+   "trailing_length": 288,
+   "entry": [
+    2,
+    7
+   ],
+   "actors": [
+    [
+     60,
+     33
+    ],
+    [
+     14,
+     33
+    ],
+    [
+     11,
+     32
+    ],
+    [
+     17,
+     29
+    ],
+    [
+     17,
+     27
+    ],
+    [
+     17,
+     25
+    ],
+    [
+     11,
+     24
+    ],
+    [
+     11,
+     26
+    ],
+    [
+     11,
+     28
+    ],
+    [
+     9,
+     11
+    ],
+    [
+     9,
+     20
+    ],
+    [
+     19,
+     4
+    ],
+    [
+     19,
+     6
+    ],
+    [
+     19,
+     8
+    ],
+    [
+     23,
+     7
+    ],
+    [
+     23,
+     5
+    ],
+    [
+     22,
+     9
+    ],
+    [
+     62,
+     32
+    ]
+   ],
+   "type_table_hex": "4f0b0c09110a060a061914140318",
+   "VE_actor_hit_points": 20,
+   "VD_times_99": 139,
+   "VB_times_99": 93,
+   "V0_times_99": 106,
+   "names": [
+    "UNION FOODS",
+    "WHIPS & CHAINS",
+    "LACY'S LEATHER",
+    "WICKED SPELLS",
+    "",
+    "",
+    "",
+    "SADIE'S SOOTH HOUSE",
+    "",
+    "TRICK OR TREAT",
+    ""
+   ],
+   "checks": {
+    "actor_lists_same_length": true,
+    "actors_inside_80x40": true,
+    "names_start_with_comma": true,
+    "padding_is_FF": true
+   },
+   "overlay_file": {
+    "file_id": "165",
+    "source_file": "extraction/files/legacy/095_165_5000.bin",
+    "size": 536,
+    "triggers": [
+     {
+      "x": 33,
+      "y": 17,
+      "block_offset": 4
+     }
+    ],
+    "blocks": {
+     "4": {
+      "rectangles": [
+       {
+        "map_x": 34,
+        "map_y": 10,
+        "width": 33,
+        "rows": [
+         "979797979797979797979797979797979797979797979797979797979797979797",
+         "970000000000000000000000000000000000000000970000000000000000000097",
+         "970000000000000000000000000000000000000000000000000000c9c9c9c9c997",
+         "970000000000000000000000000000000000000000000000000000c92db3b4c997",
+         "970000000097979797979797979797979797000000000000000000c92db5b60097",
+         "9700000000970000c8c800002d00009c9d97000097979797000000979797979797",
+         "00000000000000c800b3b4002dcb009c9d9700d4000000970000cd2d00000b6f97",
+         "00000000000000c82db5b6002dcb0000009700d4a09fa1970000cd2db3b40b6f97",
+         "00000000000000c82d00b3b42dcb0000009700d400b3b4970000cd2db5b6000a97",
+         "00000000000000c82d00b5b6cbcb0000009700d4d4b5b6970000cd2d00000b6f97",
+         "97000000009700002d000000000000000097979797979797000000979797979797",
+         "970000000097979797979797979700000097000000000000000000d62db3b40097",
+         "970000000000000000000000000000000000000000000000000000d66fb5b60097",
+         "970000000000000000000000000000000000000000000000000000d62d00000097",
+         "970000000000000000000000000000000000000000970000000000000000000097",
+         "979797979797979797979797979797979797979797979797979797979797979797"
+        ]
+       }
+      ]
+     }
+    },
+    "problems": []
+   }
+  },
+  {
+   "game": "legacy",
+   "file_id": "168",
+   "name": "Laingsburg",
+   "trailing_length": 288,
+   "entry": [
+    31,
+    37
+   ],
+   "actors": [
+    [
+     25,
+     37
+    ],
+    [
+     37,
+     37
+    ],
+    [
+     64,
+     20
+    ],
+    [
+     68,
+     18
+    ],
+    [
+     57,
+     9
+    ],
+    [
+     45,
+     9
+    ],
+    [
+     11,
+     5
+    ],
+    [
+     9,
+     5
+    ],
+    [
+     49,
+     26
+    ]
+   ],
+   "type_table_hex": "4106110202040a000a1403080608",
+   "VE_actor_hit_points": 22,
+   "VD_times_99": 120,
+   "VB_times_99": 125,
+   "V0_times_99": 96,
+   "names": [
+    "ERN'S FAIRLY DECENT GROCERY",
+    "GENERAL WEAPONS",
+    "REFURBISHED ARMOR",
+    "",
+    "",
+    "BARBER'S BLOODLETTING",
+    "",
+    "",
+    "PRAIRIE SCHOOL",
+    "",
+    ""
+   ],
+   "checks": {
+    "actor_lists_same_length": true,
+    "actors_inside_80x40": true,
+    "names_start_with_comma": true,
+    "padding_is_FF": true
+   },
+   "overlay_file": {
+    "file_id": "167",
+    "source_file": "extraction/files/legacy/097_167_5000.bin",
+    "size": 572,
+    "triggers": [
+     {
+      "x": 14,
+      "y": 9,
+      "block_offset": 20
+     },
+     {
+      "x": 50,
+      "y": 12,
+      "block_offset": 124
+     },
+     {
+      "x": 62,
+      "y": 16,
+      "block_offset": 272
+     },
+     {
+      "x": 41,
+      "y": 27,
+      "block_offset": 408
+     },
+     {
+      "x": 52,
+      "y": 23,
+      "block_offset": 408
+     }
+    ],
+    "blocks": {
+     "20": {
+      "rectangles": [
+       {
+        "map_x": 4,
+        "map_y": 4,
+        "width": 10,
+        "rows": [
+         "a5a5a5a5a5a5a5a5a5a5",
+         "a54fcfcf0000000000a5",
+         "a54f1ecfcfcfcf0000a5",
+         "a54f1ecfcf34cf0000a5",
+         "a54f1ecfcf34cf000000",
+         "a54f1eb3b434cf000000",
+         "a54f1eb5b634cf000000",
+         "a54fcf1f0034cf0000a5",
+         "a54f4f4f4f34cf0000a5",
+         "a5a5a5a5a5a5a5a6a6a5"
+        ]
+       }
+      ]
+     },
+     "124": {
+      "rectangles": [
+       {
+        "map_x": 42,
+        "map_y": 4,
+        "width": 18,
+        "rows": [
+         "a8a8a8a8a8a8a8a8a8a8a8a8a8a8a8a8a8a8",
+         "a89700c80034c8000000c934004f4f4f00a8",
+         "a8971eb3b434c8000000c934b3b41c0000a8",
+         "a89700b5b634c8000000c934b5b6c9c9c9a8",
+         "a8971ec80034c8000000c934343434c900a8",
+         "a89700c8c8c8c8000000c9c9c9c9c9c900a8",
+         "a800000000000000000000000000000000a8",
+         "a8a8a8a8a8a8a8000000a8a6a6a8a8a8a8a8"
+        ]
+       }
+      ]
+     },
+     "272": {
+      "rectangles": [
+       {
+        "map_x": 63,
+        "map_y": 12,
+        "width": 12,
+        "rows": [
+         "a5a5a5a5a5a5a5a5a6a6a5a5",
+         "a50000000000b3b4000000a5",
+         "a50000cbcbcbb5b6cbcbcba5",
+         "000000cb34343434343434a5",
+         "000000cbcbcbcbcbcbcbcba5",
+         "0000000000000000000000a5",
+         "a500009c9d00009c9d0000a5",
+         "a500009c9d00009c9d0000a5",
+         "a500009c9d00009c9d0000a5",
+         "a500009c9d00009c9d0000a5",
+         "a5a5a5a5a5a5a5a5a5a5a5a5"
+        ]
+       }
+      ]
+     },
+     "408": {
+      "rectangles": [
+       {
+        "map_x": 42,
+        "map_y": 20,
+        "width": 10,
+        "rows": [
+         "48484848484848484848",
+         "48000000dbb3b4ce0048",
+         "483e3131dbb5b6ce0000",
+         "489e9e9ece00cece0000",
+         "483e3131cececece0000",
+         "489e9e9ece00cece0048",
+         "00cececece0000000048",
+         "00000000000000000048",
+         "00d5d5d5d5d5d5d50048",
+         "48d5d5a300a300a30048",
+         "48b3b400000000000048",
+         "48b5b600a300a3000048",
+         "48000000000000000048",
+         "480000a300a300a30048",
+         "48000000000000000048",
+         "484848484848a6a64848"
+        ]
+       }
+      ]
+     }
+    },
+    "problems": []
+   }
+  },
+  {
+   "game": "legacy",
+   "file_id": "16A",
+   "name": "Holy Point",
+   "trailing_length": 223,
+   "entry": [
+    1,
+    17
+   ],
+   "actors": [
+    [
+     1,
+     14
+    ],
+    [
+     3,
+     14
+    ],
+    [
+     5,
+     13
+    ],
+    [
+     15,
+     19
+    ],
+    [
+     18,
+     19
+    ],
+    [
+     67,
+     37
+    ],
+    [
+     63,
+     37
+    ],
+    [
+     63,
+     21
+    ],
+    [
+     29,
+     4
+    ],
+    [
+     28,
+     2
+    ],
+    [
+     12,
+     2
+    ],
+    [
+     15,
+     3
+    ],
+    [
+     45,
+     18
+    ],
+    [
+     40,
+     18
+    ],
+    [
+     64,
+     18
+    ],
+    [
+     62,
+     18
+    ],
+    [
+     33,
+     1
+    ],
+    [
+     35,
+     1
+    ],
+    [
+     33,
+     3
+    ],
+    [
+     33,
+     5
+    ],
+    [
+     33,
+     7
+    ]
+   ],
+   "type_table_hex": "4914121209101018141218101412",
+   "VE_actor_hit_points": 32,
+   "VD_times_99": 100,
+   "VB_times_99": 110,
+   "V0_times_99": 94,
+   "names": [
+    "FOOD FOR THOUGHT",
+    "SAINTLY SWORDS",
+    "ARMAGEDDON ARMOR",
+    "MIRACLE MAGIC",
+    "SAIL SALES",
+    "HOLY HEALERS",
+    "BIZARRE BAZAAR",
+    "PROPHET FOR PROFIT",
+    "",
+    "YE HOLY ROLLERS",
+    ""
+   ],
+   "checks": {
+    "actor_lists_same_length": true,
+    "actors_inside_80x40": true,
+    "names_start_with_comma": true,
+    "padding_is_FF": true
+   },
+   "overlay_file": {
+    "file_id": "169",
+    "source_file": "extraction/files/legacy/099_169_5000.bin",
+    "size": 1074,
+    "triggers": [
+     {
+      "x": 10,
+      "y": 8,
+      "block_offset": 44
+     },
+     {
+      "x": 17,
+      "y": 8,
+      "block_offset": 168
+     },
+     {
+      "x": 28,
+      "y": 8,
+      "block_offset": 168
+     },
+     {
+      "x": 39,
+      "y": 10,
+      "block_offset": 292
+     },
+     {
+      "x": 54,
+      "y": 15,
+      "block_offset": 456
+     },
+     {
+      "x": 60,
+      "y": 7,
+      "block_offset": 456
+     },
+     {
+      "x": 71,
+      "y": 3,
+      "block_offset": 570
+     },
+     {
+      "x": 69,
+      "y": 15,
+      "block_offset": 570
+     },
+     {
+      "x": 8,
+      "y": 23,
+      "block_offset": 684
+     },
+     {
+      "x": 23,
+      "y": 33,
+      "block_offset": 684
+     },
+     {
+      "x": 67,
+      "y": 30,
+      "block_offset": 920
+     }
+    ],
+    "blocks": {
+     "44": {
+      "rectangles": [
+       {
+        "map_x": 0,
+        "map_y": 0,
+        "width": 10,
+        "rows": [
+         "a8a8a8a8a8a8a8a8a8a8",
+         "a80000000000000000a8",
+         "a80000d8d8d8000000a8",
+         "a80000d834d8000000a8",
+         "a80000d84fd8000000a8",
+         "a8d8d8d834d8000000a8",
+         "a8d8b2b44fd8000000a8",
+         "a8d8b5b634d800000000",
+         "a8d8d8d84fd800000000",
+         "a80000d834d800000000",
+         "a80000d8d8d8000000a8",
+         "a8a8a8a8a8a8a8a6a6a8"
+        ]
+       }
+      ]
+     },
+     "168": {
+      "rectangles": [
+       {
+        "map_x": 18,
+        "map_y": 1,
+        "width": 10,
+        "rows": [
+         "a9a9a9a9a9a9a9a6a6a9",
+         "a94f4f4f4f00d00000a9",
+         "a94f1e1cb3b4d00000a9",
+         "a94f1ed0b5b6d0d000a9",
+         "a9343434343434d000a9",
+         "a9d0d0d0d0d0d0d000a9",
+         "00000000000000000000",
+         "0000cccccccccccccc00",
+         "0000cc343434343434a9",
+         "a900ccccccb3b4a200a9",
+         "a900000000b5b6cc00a9",
+         "a9a9a9a9a9a9a9a9a9a9"
+        ]
+       }
+      ]
+     },
+     "292": {
+      "rectangles": [
+       {
+        "map_x": 31,
+        "map_y": 0,
+        "width": 16,
+        "rows": [
+         "b1b1b1b1b1b1b1b1b1b1b1b1b1b1b1b1",
+         "b100000000000000b1000000000000b1",
+         "b100000000000000b1b3b400000000b1",
+         "b14f1ed24f340000b1b5b6b1b1b1b1b1",
+         "b14fd21d4f340000b1009ad700d700b1",
+         "b14f1ed24f340000b1009a00000000b1",
+         "b14fd21d4f340000b19b9bb1b1b1b1b1",
+         "b14f1ed24f34000000000000000000b1",
+         "b100d21d4f34000000000000000000b1",
+         "b1a6a6b1b1b1b1000000b1b1b1b1b1b1"
+        ]
+       }
+      ]
+     },
+     "456": {
+      "rectangles": [
+       {
+        "map_x": 50,
+        "map_y": 4,
+        "width": 10,
+        "rows": [
+         "a8a8a8a8a8a8a8a8a8a8",
+         "a89c9d00009c9d0000a8",
+         "a89c9d00009c9d000000",
+         "a89c9d00000000000000",
+         "a89c9d0000cbcbcbcb00",
+         "a89c9d0000cb343434a8",
+         "a89c9d0000cb34b2b4a8",
+         "a89c9d0000cb34b5b6a8",
+         "a89c9d0000cbcbcb00a8",
+         "a89c9d000000000000a8",
+         "a8a8a8000000a8a6a6a8"
+        ]
+       }
+      ]
+     },
+     "570": {
+      "rectangles": [
+       {
+        "map_x": 66,
+        "map_y": 4,
+        "width": 10,
+        "rows": [
+         "b1b1b1b1000000b1b1b1",
+         "b10000000000000000b1",
+         "b10000000000000000b1",
+         "b1000000cacacacacab1",
+         "b1000000ca34cab2b4b1",
+         "b1000000ca34cab5b6b1",
+         "b1000000ca34cacacab1",
+         "b1000000ca34caca00b1",
+         "b1000000ca34caca00b1",
+         "b1000000ca34caca00b1",
+         "b1b1000000b1a6a6b1b1"
+        ]
+       }
+      ]
+     },
+     "684": {
+      "rectangles": [
+       {
+        "map_x": 7,
+        "map_y": 23,
+        "width": 4,
+        "rows": [
+         "02020202"
+        ]
+       },
+       {
+        "map_x": 3,
+        "map_y": 24,
+        "width": 12,
+        "rows": [
+         "a7a7a7a700000000a7a7a7a7",
+         "a7dbb3b4cecece00000000a7",
+         "a7dbb5b6cecece00000000a7",
+         "a73e3131cecece00000000a7",
+         "a79e9e9ececece00000000a7",
+         "a73e3131cecece0000a7a7a7",
+         "a79e9e9ece00000000a70000",
+         "a7a7a7a7000000a7a7a700cd",
+         "a700000000000000000000cd",
+         "a7d4d4d4d4d4d400000000cd",
+         "a7a09fa1b3b4d40000000000",
+         "a7000000b5b6d400a7000000",
+         "a7a7a7a7a7a7a7a7a7a7a7a7"
+        ]
+       },
+       {
+        "map_x": 15,
+        "map_y": 29,
+        "width": 8,
+        "rows": [
+         "a7a7a7a7a7a7a7a7",
+         "34b3b434cd0000a7",
+         "34b5b634cd0000a7",
+         "34343434cd000000",
+         "cdcdcdcdcd000000",
+         "0000000000000000",
+         "00000000000000a7",
+         "a7a7a7a7a7a7a7a7"
+        ]
+       }
+      ]
+     },
+     "920": {
+      "rectangles": [
+       {
+        "map_x": 68,
+        "map_y": 22,
+        "width": 10,
+        "rows": [
+         "a7a7a7a7a7a7a7a7a7a7",
+         "a74f4f4f0000000000a7",
+         "a74f1c1c00c8c8c800a7",
+         "a74f1ec8c8c834c800a7",
+         "a74f1ec8b3b434c800a7",
+         "a74f00c8b5b634c800a7",
+         "a7343434343434c800a7",
+         "00c8c8c8c8c8c8c800a7",
+         "000000000000000000a7",
+         "00c9c9c9c9c9c9c900a7",
+         "a7343434343434c900a7",
+         "a7b3b4c9c9c9c9c900a7",
+         "a7b5b61f001f000000a7",
+         "a7004f4f4f4f4f0000a7",
+         "a7a7a7a7a7a7a7a6a6a7"
+        ]
+       }
+      ]
+     }
+    },
+    "problems": []
+   }
+  },
+  {
+   "game": "legacy",
+   "file_id": "16C",
+   "name": "Eagle Hollow",
+   "trailing_length": 288,
+   "entry": [
+    59,
+    37
+   ],
+   "actors": [
+    [
+     1,
+     1
+    ],
+    [
+     1,
+     3
+    ],
+    [
+     11,
+     25
+    ],
+    [
+     21,
+     25
+    ],
+    [
+     24,
+     26
+    ],
+    [
+     24,
+     37
+    ],
+    [
+     28,
+     17
+    ],
+    [
+     32,
+     1
+    ],
+    [
+     32,
+     4
+    ],
+    [
+     32,
+     7
+    ],
+    [
+     57,
+     9
+    ],
+    [
+     57,
+     2
+    ],
+    [
+     59,
+     1
+    ],
+    [
+     73,
+     1
+    ],
+    [
+     75,
+     2
+    ],
+    [
+     77,
+     3
+    ],
+    [
+     63,
+     38
+    ],
+    [
+     55,
+     38
+    ],
+    [
+     53,
+     37
+    ],
+    [
+     43,
+     36
+    ],
+    [
+     43,
+     34
+    ],
+    [
+     65,
+     37
+    ],
+    [
+     75,
+     37
+    ],
+    [
+     77,
+     36
+    ],
+    [
+     69,
+     16
+    ],
+    [
+     66,
+     23
+    ],
+    [
+     61,
+     29
+    ]
+   ],
+   "type_table_hex": "4110101010101018181010101818",
+   "VE_actor_hit_points": 40,
+   "VD_times_99": 150,
+   "VB_times_99": 150,
+   "V0_times_99": 150,
+   "names": [
+    "LAST CHANCE",
+    "PIRATE'S TREASURE",
+    "CAPTAIN'S SHOP",
+    "DEADLY'S",
+    "TREASURE COVE",
+    "THE SURGERY",
+    "",
+    "",
+    "",
+    "",
+    ""
+   ],
+   "checks": {
+    "actor_lists_same_length": true,
+    "actors_inside_80x40": true,
+    "names_start_with_comma": true,
+    "padding_is_FF": true
+   },
+   "overlay_file": {
+    "file_id": "16B",
+    "source_file": "extraction/files/legacy/101_16B_5000.bin",
+    "size": 654,
+    "triggers": [
+     {
+      "x": 10,
+      "y": 14,
+      "block_offset": 28
+     },
+     {
+      "x": 57,
+      "y": 6,
+      "block_offset": 132
+     },
+     {
+      "x": 39,
+      "y": 23,
+      "block_offset": 248
+     },
+     {
+      "x": 71,
+      "y": 21,
+      "block_offset": 372
+     },
+     {
+      "x": 67,
+      "y": 32,
+      "block_offset": 372
+     },
+     {
+      "x": 14,
+      "y": 37,
+      "block_offset": 546
+     },
+     {
+      "x": 22,
+      "y": 32,
+      "block_offset": 546
+     }
+    ],
+    "blocks": {
+     "28": {
+      "rectangles": [
+       {
+        "map_x": 5,
+        "map_y": 4,
+        "width": 10,
+        "rows": [
+         "83838383838383838383",
+         "830000a9cd00cd0b9883",
+         "830000a9cd00cd009866",
+         "8300002dcd00cd0b9966",
+         "83b3b4a9cd00cd0b9883",
+         "83b5b6a9cd00cd009883",
+         "8300002dcd00cd0b9883",
+         "830000a9cd00cdcd0083",
+         "830000a9000000000083",
+         "83838383000000838383"
+        ]
+       }
+      ]
+     },
+     "132": {
+      "rectangles": [
+       {
+        "map_x": 43,
+        "map_y": 2,
+        "width": 14,
+        "rows": [
+         "9797979797979797979797979797",
+         "976f00c8002d0097b3b42d000097",
+         "976f0cb3b42d0097b5b62dca0097",
+         "976f0cb5b62d00972d2d2dca0000",
+         "976f00c82d2dc897cacacaca0000",
+         "976f0cc8c8c8c800000000000000",
+         "976f000000000000000000000097",
+         "9797979797979797979797979797"
+        ]
+       }
+      ]
+     },
+     "248": {
+      "rectangles": [
+       {
+        "map_x": 40,
+        "map_y": 19,
+        "width": 12,
+        "rows": [
+         "474747474747474747474747",
+         "47009c9d0000006fcb000047",
+         "47000000cb00cb6fcbcb0047",
+         "0000cb00cb00cb6f6fcb0066",
+         "0000cb00cb00cbcb6fb2b466",
+         "00000000cb0000cb6fb5b647",
+         "479c9d00cbcb00cb6fcb0047",
+         "479c9dcb00cb00cbcbcb0047",
+         "479c9d000000000000000047",
+         "474747474747474747474747"
+        ]
+       }
+      ]
+     },
+     "372": {
+      "rectangles": [
+       {
+        "map_x": 59,
+        "map_y": 22,
+        "width": 17,
+        "rows": [
+         "5b5b5b5b5b5b5b5b5b5b5b0000005b5b5b",
+         "5b6f00cf2dcf000000000000000000005b",
+         "5b6f0ccf2dcf0000000000c9c9c90b985b",
+         "5b6f0ccf2dcf0000000000c92db3b4985b",
+         "5b6fb3b42dcf0000000000c92db5b6985b",
+         "5b00b5b62dcf000000c9c9c92dc90b985b",
+         "5b00cfcf2dcf000000c92d2d2dc900985b",
+         "5b00cfcfcfcf000000c9c9c9c9c90b985b",
+         "5b0000000000000000000000000000005b",
+         "5b5b5b5b5b5b5b0000005b5b5b5b5b5b5b"
+        ]
+       }
+      ]
+     },
+     "546": {
+      "rectangles": [
+       {
+        "map_x": 9,
+        "map_y": 29,
+        "width": 13,
+        "rows": [
+         "5f5f5f5f5f5f5f5f5f5f5f5f5f",
+         "5f990cceb2b40000000000005f",
+         "5f990cceb5b6cecececece0000",
+         "5f990cce6464646464cece0000",
+         "5f990ccececececececece0000",
+         "5f00cecececececececece005f",
+         "5f00000000000000000000005f",
+         "5f5f5f5f0000005f5f5f5f5f5f"
+        ]
+       }
+      ]
+     }
+    },
+    "problems": []
+   }
+  },
+  {
+   "game": "blacksilver",
+   "file_id": "121",
+   "name": "Ridgeport (demo side-1 copy of 324)",
+   "trailing_length": 288,
+   "entry": [
+    52,
+    19
+   ],
+   "actors": [
+    [
+     28,
+     5
+    ],
+    [
+     55,
+     2
+    ],
+    [
+     74,
+     12
+    ],
+    [
+     74,
+     22
+    ],
+    [
+     76,
+     24
+    ],
+    [
+     68,
+     36
+    ],
+    [
+     48,
+     24
+    ],
+    [
+     37,
+     31
+    ],
+    [
+     46,
+     20
+    ],
+    [
+     21,
+     13
+    ],
+    [
+     55,
+     19
+    ],
+    [
+     39,
+     31
+    ]
+   ],
+   "type_table_hex": "bdbf0e1103040204010402040000001212020400",
+   "VE_actor_hit_points": 20,
+   "VD_times_99": 89,
+   "VB_times_99": 104,
+   "V0_times_99": 100,
+   "names": [
+    "HUNGRY HEIFER",
+    "HIT ME",
+    "HURT ME",
+    "DEN OF POWER",
+    "BAY TRAVEL",
+    "",
+    "DEALING DICK'S",
+    "STRAW STUFF",
+    "BROOMS",
+    "THE MANLY HAZARD",
+    ""
+   ],
+   "checks": {
+    "actor_lists_same_length": true,
+    "actors_inside_80x40": true,
+    "names_start_with_comma": true,
+    "padding_is_FF": true
+   },
+   "overlay_file": {
+    "file_id": "122",
+    "source_file": "extraction/files/blacksilver/034_122_A300.bin",
+    "size": 900,
+    "triggers": [
+     {
+      "x": 25,
+      "y": 8,
+      "block_offset": 36
+     },
+     {
+      "x": 35,
+      "y": 8,
+      "block_offset": 176
+     },
+     {
+      "x": 61,
+      "y": 13,
+      "block_offset": 252
+     },
+     {
+      "x": 43,
+      "y": 30,
+      "block_offset": 376
+     },
+     {
+      "x": 49,
+      "y": 17,
+      "block_offset": 376
+     },
+     {
+      "x": 56,
+      "y": 35,
+      "block_offset": 582
+     },
+     {
+      "x": 64,
+      "y": 26,
+      "block_offset": 582
+     },
+     {
+      "x": 16,
+      "y": 26,
+      "block_offset": 706
+     },
+     {
+      "x": 28,
+      "y": 34,
+      "block_offset": 830
+     }
+    ],
+    "blocks": {
+     "36": {
+      "rectangles": [
+       {
+        "map_x": 8,
+        "map_y": 4,
+        "width": 17,
+        "rows": [
+         "acacacacacacacacacacacacacacacacac",
+         "aca31acacacaadca0000000000000000ac",
+         "aca31acab6b7adca0000000000000000ac",
+         "accacacab8b9adca000000000000000000",
+         "accacacacacaafca000000000000000000",
+         "accacacacaca00ca000000001818000000",
+         "accacacacacacaca00000000a3a30000ac",
+         "acacacacacacacacacacacacacacacacac"
+        ]
+       }
+      ]
+     },
+     "176": {
+      "rectangles": [
+       {
+        "map_x": 31,
+        "map_y": 2,
+        "width": 12,
+        "rows": [
+         "9f9f9f9f9f9f9f9f9f9f9f9f",
+         "9fa31ad0d0d0d0d0d0d0d09f",
+         "9f00d0d000d0d0d0d0d0d09f",
+         "9f00000000d0d0b2b5b7d09f",
+         "9f00000000d0d0b0b8b9d09f",
+         "9f9f9f0000009f9f9f9f9f9f"
+        ]
+       }
+      ]
+     },
+     "252": {
+      "rectangles": [
+       {
+        "map_x": 57,
+        "map_y": 1,
+        "width": 10,
+        "rows": [
+         "a1a1a1a1a1a1a1a1a1a1",
+         "a1a41ab6b7cccccccca1",
+         "a1ccccb8b9cccccccca1",
+         "a1ccb1aeaeaeafcccca1",
+         "a1cccccccccccccccca1",
+         "a10000000000000000a1",
+         "a100000000d7d7d7d7a1",
+         "a100000000d7b2d7d7a1",
+         "a100000000d7b0b6b7a1",
+         "a100000000d7b0b8b9a1",
+         "a100000000d7b0d7d7a1",
+         "a1a1a1000000a1a1a1a1"
+        ]
+       }
+      ]
+     },
+     "376": {
+      "rectangles": [
+       {
+        "map_x": 39,
+        "map_y": 13,
+        "width": 10,
+        "rows": [
+         "a6a5a6a5a6a5a6a5a6a5",
+         "a5cfcfcfadcfcf1ba3a6",
+         "a6cfb6b7adcfcf1ba3a5",
+         "a5cfb8b9adcf00000000",
+         "a6cfcfcfadcf00000000",
+         "a5cfcfcfafcf00000000",
+         "a6cfcfcfcfcf000000a5",
+         "a50000000000000000a6",
+         "a60000000000000000a5",
+         "a5a60000a5a6a5a6a5a6"
+        ]
+       },
+       {
+        "map_x": 33,
+        "map_y": 23,
+        "width": 14,
+        "rows": [
+         "a6a5a6a5a6a5a60000d3b2b4b4a5",
+         "a500000000a6a50000d3b0b6b7a6",
+         "a60000b6b79ed40000d3b0b8b9a5",
+         "a50000b8b99ed40000d3b1aeaea6",
+         "a600000000a5a60000d3d3d3d3a5",
+         "a500000000a6a5000000000000a6",
+         "a6a5a6a5a6a5a6a5a6000000a6a5"
+        ]
+       }
+      ]
+     },
+     "582": {
+      "rectangles": [
+       {
+        "map_x": 57,
+        "map_y": 27,
+        "width": 10,
+        "rows": [
+         "9f9f9f9f9f9f0000009f",
+         "9fc8c8c8adc80000009f",
+         "9fc8b6b7adc80000009f",
+         "9fc8b8b9adc80000009f",
+         "9fc8c8b1afc80000009f",
+         "9fc8c8c8c8c80000009f",
+         "9f00000000000000009f",
+         "000000c9c9c9c9c9c99f",
+         "000000c9b2b4b4b4b49f",
+         "000000c9c9b6b71ba39f",
+         "9f0000c9c9b8b91ba39f",
+         "9f9f9f9f9f9f9f9f9f9f"
+        ]
+       }
+      ]
+     },
+     "706": {
+      "rectangles": [
+       {
+        "map_x": 4,
+        "map_y": 21,
+        "width": 12,
+        "rows": [
+         "a8a9a8a9a8a9a8a9a8a9a8a9",
+         "a9cbcbcbcbcbcbcba3a300a8",
+         "a8cbcbcbcbcb00cb191900a9",
+         "a9cbcbcbb3cb00cbcbcb00a8",
+         "a8cbb5b7adcb000000000000",
+         "a9cbb8b9adcb000000000000",
+         "a8cbcbcbafcb000000000000",
+         "a9a41acbcbcb0000000000a8",
+         "a8a41acbcbcb0000000000a9",
+         "a9a8a9a8a9a8a9a8a9a8a9a8"
+        ]
+       }
+      ]
+     },
+     "830": {
+      "rectangles": [
+       {
+        "map_x": 17,
+        "map_y": 32,
+        "width": 11,
+        "rows": [
+         "a0a0a0a0a0a0a0a0a0a0a0",
+         "a0000000adcdcdcdcdcda0",
+         "a000b6b7adcdcdcdcdcd00",
+         "a000b8b9adcdcdcdcdcd00",
+         "a0000000adcdcdcdcdcda0",
+         "a0a0a0a0a0a0a0a0a0a0a0"
+        ]
+       }
+      ]
+     }
+    },
+    "problems": []
+   }
+  },
+  {
+   "game": "blacksilver",
+   "file_id": "124",
+   "name": "Ironwood (demo side-1 copy of 32A)",
+   "trailing_length": 288,
+   "entry": [
+    2,
+    19
+   ],
+   "actors": [
+    [
+     11,
+     16
+    ],
+    [
+     17,
+     16
+    ],
+    [
+     17,
+     21
+    ],
+    [
+     11,
+     21
+    ],
+    [
+     25,
+     27
+    ],
+    [
+     21,
+     10
+    ],
+    [
+     23,
+     12
+    ],
+    [
+     2,
+     13
+    ],
+    [
+     2,
+     25
+    ],
+    [
+     6,
+     28
+    ],
+    [
+     5,
+     11
+    ],
+    [
+     59,
+     19
+    ]
+   ],
+   "type_table_hex": "1112090c02120401081002020000001210110100",
+   "VE_actor_hit_points": 21,
+   "VD_times_99": 120,
+   "VB_times_99": 89,
+   "V0_times_99": 120,
+   "names": [
+    "FEEDING TROUGH",
+    "CASTLE ARMS",
+    "HARD KNOCKS",
+    "",
+    "",
+    "",
+    "",
+    "YE OLD BAKERY",
+    "BREAD",
+    "WIN A WAD",
+    ""
+   ],
+   "checks": {
+    "actor_lists_same_length": true,
+    "actors_inside_80x40": true,
+    "names_start_with_comma": true,
+    "padding_is_FF": true
+   },
+   "overlay_file": {
+    "file_id": "125",
+    "source_file": "extraction/files/blacksilver/037_125_A300.bin",
+    "size": 812,
+    "triggers": [
+     {
+      "x": 7,
+      "y": 18,
+      "block_offset": 40
+     },
+     {
+      "x": 7,
+      "y": 20,
+      "block_offset": 40
+     },
+     {
+      "x": 21,
+      "y": 20,
+      "block_offset": 40
+     },
+     {
+      "x": 21,
+      "y": 17,
+      "block_offset": 40
+     },
+     {
+      "x": 31,
+      "y": 15,
+      "block_offset": 161
+     },
+     {
+      "x": 32,
+      "y": 27,
+      "block_offset": 297
+     },
+     {
+      "x": 32,
+      "y": 28,
+      "block_offset": 297
+     },
+     {
+      "x": 55,
+      "y": 10,
+      "block_offset": 401
+     },
+     {
+      "x": 53,
+      "y": 21,
+      "block_offset": 513
+     },
+     {
+      "x": 62,
+      "y": 15,
+      "block_offset": 657
+     }
+    ],
+    "blocks": {
+     "40": {
+      "rectangles": [
+       {
+        "map_x": 8,
+        "map_y": 15,
+        "width": 13,
+        "rows": [
+         "49484948494849484948494849",
+         "23222223222323232223222222",
+         "28f729f728f728f729f928f929",
+         "28292828272927272729282728",
+         "27f728f829f829f929f827f927",
+         "28292828272928292729282727",
+         "29f928f929f729f828f829f828",
+         "22232223232323222323232223",
+         "49484948494849484948494849"
+        ]
+       }
+      ]
+     },
+     "161": {
+      "rectangles": [
+       {
+        "map_x": 25,
+        "map_y": 4,
+        "width": 12,
+        "rows": [
+         "a9aaa9aaa9aaa9aaa9aaa9aa",
+         "aaa9cbcbcbb6b7cbb4b4aaa9",
+         "a9aacbcbcbb8b9cb3535a9aa",
+         "aaa9cbcbafacacadcbcbaaa9",
+         "a9aacbcbcbcbcbcbcbcba9aa",
+         "aaa90000000000000000aaa9",
+         "a9aad0d0d0d000000000a9aa",
+         "aaa9d0d0b1d000000000aaa9",
+         "a9aab6b7abd0000037b3a9aa",
+         "aaa9b8b9abd0000037b3aaa9",
+         "a9aaa9aaa9000000a9aaa9aa"
+        ]
+       }
+      ]
+     },
+     "297": {
+      "rectangles": [
+       {
+        "map_x": 33,
+        "map_y": 23,
+        "width": 10,
+        "rows": [
+         "a8a7a8a7a8a7a8a7a8a7",
+         "a7000000d7d7d7d7d7a8",
+         "a8000000d7d7d7d7d7a7",
+         "00000000d7b0d7d7d7a8",
+         "00000000d7aeb6b7d7a7",
+         "00000000d7aeb8b9d7a8",
+         "00000000d7afd7d7d7a7",
+         "a7000000d7d7343400a8",
+         "a8000000d7d7b4b300a7",
+         "a7a8a7a8a7a8a7a8a7a8"
+        ]
+       }
+      ]
+     },
+     "401": {
+      "rectangles": [
+       {
+        "map_x": 51,
+        "map_y": 2,
+        "width": 12,
+        "rows": [
+         "a6a6a6a6a6a6a6a6a6a6a6a6",
+         "a6b336d8d8d8d8d8b0b100a6",
+         "a6b336d8d8d8b6b7aeab00a6",
+         "a6000000d8d8b8b9afad00a6",
+         "a6a60000a6a6a6a6a6a6a6a6",
+         "a60000000000cfae0037b4a6",
+         "a60000000000cfaeb6b700a6",
+         "a60000000000cfaeb8b900a6",
+         "a6a6a6a6000000a6a6a6a6a6"
+        ]
+       }
+      ]
+     },
+     "513": {
+      "rectangles": [
+       {
+        "map_x": 49,
+        "map_y": 22,
+        "width": 14,
+        "rows": [
+         "a3a4a3000000a3a4a3a4a3a4a3a4",
+         "a400000000000000c8aec8c8c8a3",
+         "a3b4360000000000c8aeb6b7c8a4",
+         "a4b436c900000000c8aeb8b9c8a3",
+         "a3c9c9c900000000c8afc8c8c8a4",
+         "a4c9c9c9c9c9c900c8c8c8c8c8a3",
+         "a3b2b2b2b2b1c9000000c837b3a4",
+         "a4c9c9b6b7c9c90000000037b3a3",
+         "a3c9c9b8b9c9c9000000000000a4",
+         "a4a3a4a3a4a3a4a3a4a3a4a3a4a3"
+        ]
+       }
+      ]
+     },
+     "657": {
+      "rectangles": [
+       {
+        "map_x": 62,
+        "map_y": 13,
+        "width": 3,
+        "rows": [
+         "4849a9",
+         "000000",
+         "000000",
+         "000000",
+         "4849a9"
+        ]
+       },
+       {
+        "map_x": 65,
+        "map_y": 10,
+        "width": 12,
+        "rows": [
+         "a9aaa9aaa9aaa9aaa9aaa9aa",
+         "aa0000000000aaa9000000a9",
+         "a900000000d49eb6b70000aa",
+         "aa00000000d49eb8b90000a9",
+         "000000000000a9aaa9aaa9aa",
+         "000000000000aaa9aaa9aaa9",
+         "00d3d3d3d300a9aaa9aaa9aa",
+         "aab2b2b1d300aaa9000000a9",
+         "a9b6b7abd3000000000000aa",
+         "aab8b9abd3000000000000a9",
+         "a9aaa9aaa9aaa9aaa9aaa9aa"
+        ]
+       }
+      ]
+     }
+    },
+    "problems": []
+   }
+  },
+  {
+   "game": "blacksilver",
+   "file_id": "316",
+   "name": "Riverbend",
+   "trailing_length": 288,
+   "entry": [
+    28,
+    34
+   ],
+   "actors": [
+    [
+     11,
+     12
+    ],
+    [
+     9,
+     12
+    ],
+    [
+     7,
+     12
+    ],
+    [
+     10,
+     10
+    ],
+    [
+     10,
+     8
+    ],
+    [
+     12,
+     8
+    ],
+    [
+     23,
+     21
+    ],
+    [
+     23,
+     24
+    ],
+    [
+     21,
+     22
+    ],
+    [
+     33,
+     21
+    ],
+    [
+     33,
+     24
+    ],
+    [
+     35,
+     22
+    ],
+    [
+     39,
+     36
+    ],
+    [
+     43,
+     35
+    ],
+    [
+     18,
+     36
+    ],
+    [
+     19,
+     28
+    ],
+    [
+     48,
+     19
+    ],
+    [
+     73,
+     32
+    ]
+   ],
+   "type_table_hex": "0809150209021209060109100000000902100100",
+   "VE_actor_hit_points": 20,
+   "VD_times_99": 110,
+   "VB_times_99": 110,
+   "V0_times_99": 85,
+   "names": [
+    "VICTUALS",
+    "SHARP STUFF",
+    "PROTECTO",
+    "",
+    "FLOAT VILLA",
+    "",
+    "",
+    "DUPE'M SHOP",
+    "COUNTERFIT COINS",
+    "SHADY SUE'S",
+    ""
+   ],
+   "checks": {
+    "actor_lists_same_length": true,
+    "actors_inside_80x40": true,
+    "names_start_with_comma": true,
+    "padding_is_FF": true
+   },
+   "overlay_file": {
+    "file_id": "315",
+    "source_file": "extraction/files/blacksilver/127_315_A300.bin",
+    "size": 990,
+    "triggers": [
+     {
+      "x": 17,
+      "y": 5,
+      "block_offset": 40
+     },
+     {
+      "x": 35,
+      "y": 8,
+      "block_offset": 262
+     },
+     {
+      "x": 54,
+      "y": 25,
+      "block_offset": 386
+     },
+     {
+      "x": 71,
+      "y": 10,
+      "block_offset": 494
+     },
+     {
+      "x": 58,
+      "y": 33,
+      "block_offset": 586
+     },
+     {
+      "x": 12,
+      "y": 35,
+      "block_offset": 722
+     },
+     {
+      "x": 27,
+      "y": 28,
+      "block_offset": 822
+     },
+     {
+      "x": 30,
+      "y": 28,
+      "block_offset": 822
+     },
+     {
+      "x": 30,
+      "y": 18,
+      "block_offset": 822
+     },
+     {
+      "x": 27,
+      "y": 18,
+      "block_offset": 822
+     }
+    ],
+    "blocks": {
+     "40": {
+      "rectangles": [
+       {
+        "map_x": 2,
+        "map_y": 0,
+        "width": 16,
+        "rows": [
+         "a9a8a9a8a9a8a9a8a9a8a9a8a9a8a9a8",
+         "a8a9000000000000000000000000a8a9"
+        ]
+       },
+       {
+        "map_x": 3,
+        "map_y": 2,
+        "width": 14,
+        "rows": [
+         "a800cfcfcfcfcfcf0000000000a9",
+         "a9cfcfb2b4b4b3cf0000000000a8",
+         "a8cfcfb1ae46adcf000000000000",
+         "a9cfcfb6b7b0adcf000000000000",
+         "a8cfcfb8b9b0adcf000000000000",
+         "a9cfcfcfcfa8a9a8a9a8a9a800a8",
+         "a8a9a80000a9a800000000a9a8a9"
+        ]
+       },
+       {
+        "map_x": 5,
+        "map_y": 9,
+        "width": 10,
+        "rows": [
+         "a90000a8a900d2d2d2a8",
+         "a80000a9a800d21ba3a9",
+         "a90000a8a900d21ba3a8",
+         "a80000000000d21ba3a9"
+        ]
+       },
+       {
+        "map_x": 4,
+        "map_y": 13,
+        "width": 12,
+        "rows": [
+         "a8a90000000000d21ba3a8a9",
+         "a9a8a9a8a9a8a9a8a9a8a9a8"
+        ]
+       },
+       {
+        "map_x": 4,
+        "map_y": 15,
+        "width": 2,
+        "rows": [
+         "a8a9"
+        ]
+       },
+       {
+        "map_x": 14,
+        "map_y": 15,
+        "width": 2,
+        "rows": [
+         "a8a9"
+        ]
+       }
+      ]
+     },
+     "262": {
+      "rectangles": [
+       {
+        "map_x": 36,
+        "map_y": 4,
+        "width": 12,
+        "rows": [
+         "a2a1a2a1a2a1a2a1a2a1a2a1",
+         "a1c9000000000000001ba4a2",
+         "a2c900c9c9c9c9c9c91ba4a1",
+         "00c9c9c9b2b4b4b3c900c9a2",
+         "00c900c9b0b5b7c9c900c9a1",
+         "00c900c9b0b8b9c9c900c9a2",
+         "a2c900c9b1aeaeafc900c9a1",
+         "a1c900c9c9c9c9c9c900c9a2",
+         "a2c90000000000000000c9a1",
+         "a1a2a1a2a1a2a1a2a1a2a1a2"
+        ]
+       }
+      ]
+     },
+     "386": {
+      "rectangles": [
+       {
+        "map_x": 52,
+        "map_y": 15,
+        "width": 8,
+        "rows": [
+         "9f9f9f9f9f9f9f9f",
+         "9fcacacaca00009f",
+         "9fcacacaca1ba39f",
+         "9fcacab5b71ba39f",
+         "9fcacab8b9caca9f"
+        ]
+       },
+       {
+        "map_x": 50,
+        "map_y": 20,
+        "width": 12,
+        "rows": [
+         "9f9f9fcacab1aeaeae9f9f9f",
+         "9fcacacacacacacacacaca9f",
+         "9fcacacacacacacacacaca9f",
+         "9fcacacacacacacacacaca9f",
+         "9f9f9f0000009f9f9f9f9f9f"
+        ]
+       }
+      ]
+     },
+     "494": {
+      "rectangles": [
+       {
+        "map_x": 68,
+        "map_y": 11,
+        "width": 11,
+        "rows": [
+         "9fa0000000a09fa09fa09f",
+         "a0c8c8c8c8c8c8c8c8c8a0",
+         "9fc8c8c8c8c8c8c8c8c89f",
+         "a0c8c8c8c8c8c8c8c8c8a0",
+         "9fb4b4b4b4b4b4b3c8c89f",
+         "a000c8b5b7c8c8c8c8c8a0",
+         "9fa41ab8b9c8c8c8c8c89f",
+         "a09fa09fa09fa09fa09fa0"
+        ]
+       }
+      ]
+     },
+     "586": {
+      "rectangles": [
+       {
+        "map_x": 59,
+        "map_y": 28,
+        "width": 12,
+        "rows": [
+         "a0a7a0a7a0a7a0a7a0a7a0a7",
+         "a700d0d0b6b7d0d0d01ba4a0",
+         "a000d0d0b8b9d0d0d0d0d0a7",
+         "a700d0b1aeaeaeaeafd0d0a0",
+         "0000d0d0d0d0d0d0d0d0d0a7",
+         "0000000000000000000000a0",
+         "0000d6d6d6d6d6d6d6d6d6a7",
+         "a700d6b2b4b4b4b4b3d6d6a0",
+         "a0a31ad6d6b6b7d6d6d6d6a7",
+         "a7a31ad6d6b8b9d6d6d6d6a0",
+         "a0a7a0a7a0a7a0a7a0a7a0a7"
+        ]
+       }
+      ]
+     },
+     "722": {
+      "rectangles": [
+       {
+        "map_x": 0,
+        "map_y": 31,
+        "width": 12,
+        "rows": [
+         "a5a6a5a6a5a6a5a6a5a6a5a6",
+         "a6cbcbcbcbcbcbcbcbcbcba5",
+         "a5cbcbcbcbcbcbcbcbcbcba5",
+         "a6cbcbb5b7b2b3cbcbcbcb00",
+         "a5cbcbb8b9b0adcbcbcbcb00",
+         "a6cb181800b0adcbcbcbcb00",
+         "a5cba3a300b0adcbcbcbcba5",
+         "a6a5a6a5a6a5a6a5a6a5a6a5"
+        ]
+       }
+      ]
+     },
+     "822": {
+      "rectangles": [
+       {
+        "map_x": 19,
+        "map_y": 20,
+        "width": 6,
+        "rows": [
+         "a9a8a9a8a9a8",
+         "a8a900000000",
+         "a9a800000000",
+         "a8a900000000",
+         "a9a800000000",
+         "a8a900000000",
+         "a9a8a9a8a9a8"
+        ]
+       },
+       {
+        "map_x": 25,
+        "map_y": 19,
+        "width": 8,
+        "rows": [
+         "a8a900000000a8a9",
+         "a9000000000000a8",
+         "0000000000000000",
+         "0000000000000000",
+         "0000000000000000",
+         "0000000000000000",
+         "0000000000000000",
+         "a9000000000000a8",
+         "a8a900000000a8a9"
+        ]
+       },
+       {
+        "map_x": 33,
+        "map_y": 20,
+        "width": 6,
+        "rows": [
+         "a9a8a9a8a9a8",
+         "00000000a8a9",
+         "00000000a9a8",
+         "00000000a8a9",
+         "00000000a9a8",
+         "00000000a8a9",
+         "a9a8a9a8a9a8"
+        ]
+       }
+      ]
+     }
+    },
+    "problems": []
+   }
+  },
+  {
+   "game": "blacksilver",
+   "file_id": "318",
+   "name": "Appia",
+   "trailing_length": 288,
+   "entry": [
+    42,
+    2
+   ],
+   "actors": [
+    [
+     24,
+     3
+    ],
+    [
+     31,
+     4
+    ],
+    [
+     31,
+     7
+    ],
+    [
+     34,
+     4
+    ],
+    [
+     55,
+     4
+    ],
+    [
+     52,
+     4
+    ],
+    [
+     55,
+     7
+    ],
+    [
+     62,
+     3
+    ],
+    [
+     46,
+     35
+    ],
+    [
+     44,
+     35
+    ],
+    [
+     42,
+     35
+    ],
+    [
+     40,
+     35
+    ],
+    [
+     25,
+     19
+    ]
+   ],
+   "type_table_hex": "01020d1404051002090210050000000a05041800",
+   "VE_actor_hit_points": 25,
+   "VD_times_99": 100,
+   "VB_times_99": 100,
+   "V0_times_99": 94,
+   "names": [
+    "LA GOURMET",
+    "SLINGS 'N ARROWS",
+    "MANLY MAN",
+    "CHARMED I'M SURE",
+    "",
+    "",
+    "",
+    "COOPER SHOP",
+    "BARRELS",
+    "OUTRAGEOUS FORTUNE",
+    ""
+   ],
+   "checks": {
+    "actor_lists_same_length": true,
+    "actors_inside_80x40": true,
+    "names_start_with_comma": true,
+    "padding_is_FF": true
+   },
+   "overlay_file": {
+    "file_id": "317",
+    "source_file": "extraction/files/blacksilver/129_317_A300.bin",
+    "size": 1114,
+    "triggers": [
+     {
+      "x": 17,
+      "y": 10,
+      "block_offset": 48
+     },
+     {
+      "x": 10,
+      "y": 18,
+      "block_offset": 151
+     },
+     {
+      "x": 19,
+      "y": 33,
+      "block_offset": 275
+     },
+     {
+      "x": 17,
+      "y": 28,
+      "block_offset": 275
+     },
+     {
+      "x": 26,
+      "y": 33,
+      "block_offset": 407
+     },
+     {
+      "x": 42,
+      "y": 24,
+      "block_offset": 407
+     },
+     {
+      "x": 44,
+      "y": 24,
+      "block_offset": 407
+     },
+     {
+      "x": 61,
+      "y": 33,
+      "block_offset": 407
+     },
+     {
+      "x": 71,
+      "y": 27,
+      "block_offset": 818
+     },
+     {
+      "x": 71,
+      "y": 19,
+      "block_offset": 818
+     },
+     {
+      "x": 71,
+      "y": 13,
+      "block_offset": 942
+     },
+     {
+      "x": 66,
+      "y": 8,
+      "block_offset": 942
+     }
+    ],
+    "blocks": {
+     "48": {
+      "rectangles": [
+       {
+        "map_x": 9,
+        "map_y": 1,
+        "width": 11,
+        "rows": [
+         "a5a4a5a4a5a4a5a4a5a4a5",
+         "a4d0d0d0d0b5b7d0d0d0a4",
+         "a5d0d0d0d0b8b9d0d0d0a5",
+         "a4d0d0b1aeaeaeafd0d0a4",
+         "a5d0d0d0d0d0d0d0d0d0a5",
+         "a4a232d0d0d0d0d0d0d0a4",
+         "a5a232d0d0d0d0d0d0d0a5",
+         "a400d0d0d0d0d0d0d0d0a4",
+         "a5a4a5a4a5a4a5000000a5"
+        ]
+       }
+      ]
+     },
+     "151": {
+      "rectangles": [
+       {
+        "map_x": 0,
+        "map_y": 13,
+        "width": 10,
+        "rows": [
+         "aaabaaabaaabaaabaaab",
+         "abc8c8c8c8c8c833a3aa",
+         "aac8c8c8c8c8c833a3ab",
+         "abc8c8b4b4b3c800c8aa",
+         "aac8c8c8c8adc800c800",
+         "abc8c8b5b7adc800c800",
+         "aac8c8b8b9adc800c800",
+         "abc8c8c8c8adc800c8aa",
+         "aac8c8aeaeafc800c8ab",
+         "abc8c8c8c8c8c8c8c8aa",
+         "aac8c8c8c8c8c80000ab",
+         "abaaabaaabaaabaaabaa"
+        ]
+       }
+      ]
+     },
+     "275": {
+      "rectangles": [
+       {
+        "map_x": 5,
+        "map_y": 29,
+        "width": 16,
+        "rows": [
+         "a9a8a9a8a9a8a9a8a9a8a9000000a9a8",
+         "a8a9b6b7add30000000000000000a8a9",
+         "a9a8b8b9add300d4d40000000000a9a8",
+         "a8a90000a8a9a8a0a0a9a8a900000000",
+         "a9a80000a9a800b6b700a9a800000000",
+         "a8a90000a8a900b8b900a8a900000000",
+         "a9a80000a9a800000000a9a8a9a8a9a8",
+         "a8a9a8a9a8a9a8a9a8a9a8a9a8a9a8a9"
+        ]
+       }
+      ]
+     },
+     "407": {
+      "rectangles": [
+       {
+        "map_x": 26,
+        "map_y": 28,
+        "width": 10,
+        "rows": [
+         "a9a8a9a8a9a8a9a8a9a8",
+         "a8cbcbcbb6b7cbcba2a9",
+         "a9cbcbcbb8b9cbcb31a8",
+         "a8cbcbb1aeaeafcbcba9",
+         "00cbcbcbcbcbcbcbcb00",
+         "00000000000000cb0000",
+         "00cbcbcbcbcbcbcbcb00",
+         "a800cbcbcbcbcb0000a9",
+         "a93030303000cb0000a8",
+         "a8a2a3a2a300cb0000a9",
+         "a9a8a9a8a9a8a9a8a9a8"
+        ]
+       },
+       {
+        "map_x": 36,
+        "map_y": 30,
+        "width": 15,
+        "rows": [
+         "a9a8a9a800000000000000a8a9a8a9",
+         "000000000000000000000000000000",
+         "000000000000000000000000000000",
+         "000000000000000000000000000000",
+         "000000000000000000000000000000",
+         "000000000000000000000000000000",
+         "000000000000000000000000000000",
+         "a8a9a8a9a8a9a8a9a8a9a8a9a8a9a8"
+        ]
+       },
+       {
+        "map_x": 51,
+        "map_y": 28,
+        "width": 10,
+        "rows": [
+         "a8a9a8a9a8a9a8a9a8a9",
+         "a900cdcdcdb6b7cdcda8",
+         "a800cdcdcdb8b9cdcda9",
+         "a900cdb1aeaeaeaeaea8",
+         "0000cdcdcdcdcdcdcd00",
+         "00000000000000cd0000",
+         "00000000000000cd0000",
+         "a9000000cdcdcdcd00a8",
+         "a8000000cd30303030a9",
+         "a900000000baa2baa2a8",
+         "a8a9a8a9a8a9a8a9a8a9"
+        ]
+       },
+       {
+        "map_x": 38,
+        "map_y": 25,
+        "width": 11,
+        "rows": [
+         "a8a9a80000000000a8a9a8",
+         "a9a800000000000000a8a9",
+         "a8a900000000000000a9a8",
+         "a9a800000000000000a8a9",
+         "a8a900000000000000a9a8"
+        ]
+       }
+      ]
+     },
+     "818": {
+      "rectangles": [
+       {
+        "map_x": 64,
+        "map_y": 19,
+        "width": 15,
+        "rows": [
+         "aaabaaabaaab000000abaaabaaabaa",
+         "abaab2b4b4b3d6000000000000aaab",
+         "aaabb00000add600d7d7d7d7d7abaa",
+         "abaab1aeaeafd600d7b2b6b7d7aaab",
+         "aaabd6b6b7d6d600d7b0b8b9d7abaa",
+         "abaad6b8b9d60000d7b0d7d7d7aaab",
+         "aaabd6d6d6d60000d7b0d733a3abaa",
+         "abaaabaaabaa000000aaabaaabaaab"
+        ]
+       }
+      ]
+     },
+     "942": {
+      "rectangles": [
+       {
+        "map_x": 67,
+        "map_y": 0,
+        "width": 12,
+        "rows": [
+         "a4a5a4a5a4a5a4a5a4a5a4a5",
+         "a5a4a5a4a5a4a5a4a5a4a5a4",
+         "a400c9c9c9c9c9c9c9c900a5",
+         "a400c9c9c9c9c9c9c9c900a5",
+         "a5a4a5a4a5a4a5a4c900a5a4",
+         "a4aeaeaeaeae9ac9c9c9c9a5",
+         "a5c9c9c9c9c9b0b6b7c9c9a4",
+         "0000000000c9b0b8b9c9c9a5",
+         "0000000000c9b0c9c9c9c9a4",
+         "0000000000c9b1afc9c900a5",
+         "a5a2320000c9c9c9c9c900a4",
+         "a4a2320000c9c9c9c9c900a5",
+         "a5a4a5000000a5a4a5a4a5a4",
+         "a4a5a4000000a4a5a4a5a4a5"
+        ]
+       }
+      ]
+     }
+    },
+    "problems": []
+   }
+  },
+  {
+   "game": "blacksilver",
+   "file_id": "31A",
+   "name": "Iron Forge",
+   "trailing_length": 288,
+   "entry": [
+    64,
+    5
+   ],
+   "actors": [
+    [
+     52,
+     19
+    ],
+    [
+     54,
+     19
+    ],
+    [
+     56,
+     19
+    ],
+    [
+     54,
+     21
+    ],
+    [
+     52,
+     21
+    ],
+    [
+     59,
+     35
+    ],
+    [
+     3,
+     36
+    ],
+    [
+     2,
+     34
+    ],
+    [
+     72,
+     0
+    ],
+    [
+     69,
+     1
+    ],
+    [
+     60,
+     4
+    ],
+    [
+     68,
+     13
+    ]
+   ],
+   "type_table_hex": "2d2d091602040c04080208100000000611020400",
+   "VE_actor_hit_points": 18,
+   "VD_times_99": 129,
+   "VB_times_99": 129,
+   "V0_times_99": 94,
+   "names": [
+    "TRAIL PLACE",
+    "MACE PLACE",
+    "SAFEGUARDS",
+    "MAGE O' MAGIC",
+    "",
+    "",
+    "FRANTIC FRED'S",
+    "SWEET SHOP",
+    "CANDY",
+    "",
+    ""
+   ],
+   "checks": {
+    "actor_lists_same_length": true,
+    "actors_inside_80x40": true,
+    "names_start_with_comma": true,
+    "padding_is_FF": true
+   },
+   "overlay_file": {
+    "file_id": "319",
+    "source_file": "extraction/files/blacksilver/131_319_A300.bin",
+    "size": 725,
+    "triggers": [
+     {
+      "x": 13,
+      "y": 4,
+      "block_offset": 32
+     },
+     {
+      "x": 33,
+      "y": 7,
+      "block_offset": 136
+     },
+     {
+      "x": 53,
+      "y": 8,
+      "block_offset": 236
+     },
+     {
+      "x": 47,
+      "y": 4,
+      "block_offset": 236
+     },
+     {
+      "x": 68,
+      "y": 7,
+      "block_offset": 328
+     },
+     {
+      "x": 60,
+      "y": 30,
+      "block_offset": 422
+     },
+     {
+      "x": 45,
+      "y": 24,
+      "block_offset": 651
+     },
+     {
+      "x": 45,
+      "y": 16,
+      "block_offset": 651
+     }
+    ],
+    "blocks": {
+     "32": {
+      "rectangles": [
+       {
+        "map_x": 9,
+        "map_y": 5,
+        "width": 10,
+        "rows": [
+         "a3a2a3000000a3a2a3a2",
+         "a20000000000a2a3a2a3",
+         "a30000000000a3a2a3a2",
+         "a20000a3a2a3a2a3a2a3",
+         "a30000a2b5b7cececea2",
+         "a20000a3b8b9cececea3",
+         "a30000a2aeaeafcecea2",
+         "a20000cecececececea3",
+         "a30000cecececececea2",
+         "a2a3a2a3a2a3a2a3a2a3"
+        ]
+       }
+      ]
+     },
+     "136": {
+      "rectangles": [
+       {
+        "map_x": 27,
+        "map_y": 8,
+        "width": 12,
+        "rows": [
+         "a2a3a2a3a20000a3a2a3a2a3",
+         "a3cbcbcbcbcbcbcbcbcbcba2",
+         "a2cb0000000000000000cba3",
+         "a3cbcbcbcbcbcbcbcbcbcba2",
+         "a2cbcbb2b4b4b4b4b3cbcba3",
+         "a3ab35cbcbb5b7cbcbcbcba2",
+         "a2ab35cbcbb8b9cbcbcbcba3",
+         "a3a2a3a2a3a2a3a2a3a2a3a2"
+        ]
+       }
+      ]
+     },
+     "236": {
+      "rectangles": [
+       {
+        "map_x": 48,
+        "map_y": 0,
+        "width": 11,
+        "rows": [
+         "a7a6a7a6a7a6a7a6a7a6a7",
+         "a6d0d0d0d0b5b70036a1a6",
+         "a7d0d0d0d0b8b90036a1a7",
+         "00d0d0b1aeaeae890000a6",
+         "00d0d0d0d0d0d0b00000a7",
+         "a6d0d0d0d0d0d0b00000a6",
+         "a7ab35d0d0d0d0b00000a7",
+         "a6a7a6a70000a6a7a6a7a6"
+        ]
+       }
+      ]
+     },
+     "328": {
+      "rectangles": [
+       {
+        "map_x": 69,
+        "map_y": 3,
+        "width": 10,
+        "rows": [
+         "aaaaaaaaaaaaaaaaaaaa",
+         "aaaaaaccccccccababaa",
+         "aaaacccccccccc3434aa",
+         "aaaaaab2b6b7ccccccaa",
+         "0000ccb0b8b9cccc00aa",
+         "0000ccb1aeaeafcc00aa",
+         "aa00cccccccccccc00aa",
+         "aa0000000000cccc00aa",
+         "aaaaaaaaaaaaaaaaaaaa"
+        ]
+       }
+      ]
+     },
+     "422": {
+      "rectangles": [
+       {
+        "map_x": 61,
+        "map_y": 24,
+        "width": 15,
+        "rows": [
+         "a9a9a9a9a9a9a9a9a9a9a9a9a9a9a9",
+         "a9a135000000c800c8c8c8c8c8c8a9",
+         "a9a135000000c800c8c8c80000c8a9",
+         "a90000000000c800c8b2c8c8c8c8a9",
+         "a90000000000c800c8b0b6b7c8c8a9",
+         "000000000000c800c8b0b8b936aca9",
+         "00000000a900c8c8c8b0c8c836aca9",
+         "00000000a9a9a9a9a9a9a9a9a9a9a9",
+         "a9000000a9c9c9c9c9c9c9a1a1a1a9",
+         "a9000000c9c900000000c9343434a9",
+         "a900c9c9c9c9c9c9c9c9c9c9c9c9a9",
+         "a900c9b2b4b4b4b4b4b4b3c900c9a9",
+         "a900c9c9c9c9b6b7c9c9c9c900c9a9",
+         "a9ac35c9c9c9b8b9c9c9c9c9c9c9a9",
+         "a9a9a9a9a9a9a9a9a9a9a9a9a9a9a9"
+        ]
+       }
+      ]
+     },
+     "651": {
+      "rectangles": [
+       {
+        "map_x": 41,
+        "map_y": 17,
+        "width": 10,
+        "rows": [
+         "a5a4a500000000a4a5a4",
+         "a4a5000000000000a4a5",
+         "a5a4000000000000a5a4",
+         "a4a5000000000000a4a5",
+         "a5a4000000000000a5a4",
+         "a4a5000000000000a4a5",
+         "a5a4a500000000a4a5a4"
+        ]
+       }
+      ]
+     }
+    },
+    "problems": []
+   }
+  },
+  {
+   "game": "blacksilver",
+   "file_id": "31C",
+   "name": "Clissold Creek",
+   "trailing_length": 288,
+   "entry": [
+    62,
+    33
+   ],
+   "actors": [
+    [
+     17,
+     15
+    ],
+    [
+     15,
+     15
+    ],
+    [
+     26,
+     7
+    ],
+    [
+     59,
+     6
+    ],
+    [
+     66,
+     9
+    ],
+    [
+     71,
+     28
+    ],
+    [
+     71,
+     25
+    ],
+    [
+     71,
+     22
+    ],
+    [
+     57,
+     33
+    ],
+    [
+     43,
+     28
+    ],
+    [
+     5,
+     22
+    ],
+    [
+     8,
+     19
+    ],
+    [
+     36,
+     26
+    ],
+    [
+     37,
+     10
+    ],
+    [
+     47,
+     32
+    ]
+   ],
+   "type_table_hex": "020206140410051002080202000000110a090200",
+   "VE_actor_hit_points": 20,
+   "VD_times_99": 94,
+   "VB_times_99": 100,
+   "V0_times_99": 125,
+   "names": [
+    "ETHEL'S EATS",
+    "STEEL DEALS",
+    "AL'S ARMOR",
+    "",
+    "SAIL SALES",
+    "",
+    "",
+    "IRON WORKS",
+    "MAIL",
+    "EVIL PETE'S",
+    ""
+   ],
+   "checks": {
+    "actor_lists_same_length": true,
+    "actors_inside_80x40": true,
+    "names_start_with_comma": true,
+    "padding_is_FF": true
+   },
+   "overlay_file": {
+    "file_id": "31B",
+    "source_file": "extraction/files/blacksilver/133_31B_A300.bin",
+    "size": 879,
+    "triggers": [
+     {
+      "x": 23,
+      "y": 13,
+      "block_offset": 24
+     },
+     {
+      "x": 20,
+      "y": 24,
+      "block_offset": 218
+     },
+     {
+      "x": 52,
+      "y": 11,
+      "block_offset": 453
+     },
+     {
+      "x": 53,
+      "y": 11,
+      "block_offset": 453
+     },
+     {
+      "x": 63,
+      "y": 23,
+      "block_offset": 611
+     },
+     {
+      "x": 68,
+      "y": 16,
+      "block_offset": 765
+     }
+    ],
+    "blocks": {
+     "24": {
+      "rectangles": [
+       {
+        "map_x": 4,
+        "map_y": 7,
+        "width": 2,
+        "rows": [
+         "9f9f",
+         "9f9f",
+         "209f",
+         "219f",
+         "229f",
+         "219f",
+         "209f",
+         "229f",
+         "219f",
+         "209f",
+         "9f9f",
+         "9f9f"
+        ]
+       },
+       {
+        "map_x": 6,
+        "map_y": 8,
+        "width": 14,
+        "rows": [
+         "9f9f9f9f9f9f9f9f9f9f9f9f9f9f",
+         "00009f9f00b6b7009f00b6b7009f",
+         "00009f9f00b8b9009f00b8b9009f",
+         "00009f9f9f9d9d9f9f9f9d9d9f9f",
+         "00009f9f00d4d4000000d4d40000",
+         "0000000000000000000000000000",
+         "b4b4b4b3d3000000000000000000",
+         "00b6b7add300000000000000009f",
+         "00b8b9add300000000000000009f",
+         "9f9f9f9f9f9f9f9f9f9f9f9f9f9f"
+        ]
+       },
+       {
+        "map_x": 20,
+        "map_y": 10,
+        "width": 3,
+        "rows": [
+         "9f9f9f",
+         "00009f",
+         "000000",
+         "000000",
+         "000000",
+         "9f9f9f"
+        ]
+       }
+      ]
+     },
+     "218": {
+      "rectangles": [
+       {
+        "map_x": 10,
+        "map_y": 25,
+        "width": 21,
+        "rows": [
+         "a8a9a8a9a8a9a8a9a8000000a8a9a8a9a8a9a8a9a8",
+         "a9c8c8c8c8c8c80000000000a80000d8d8d8d8d8a9",
+         "a8c8c8c800c8c80000000000a8a31ad8000000d8a8",
+         "a9c8c8c8b3c8c80000000000a8a31ad8d8d800d8a9",
+         "a8c8b6b7adc8c80000000000a8d8d8b6b7d800d8a8",
+         "a9c8b8b9adc8c80000000000a8d8d8b8b9d8d8d8a9",
+         "a8c8c8c8adc8c80000000000a8aeaeaeaeafd8d8a8",
+         "a9a41ac8afc8c80000000000a8d8d8d8d8d8d8d8a9",
+         "a8a41ac8c8c8c8000000000000d8d8d8d8d8d8d8a8",
+         "a900c8c8c8c8c800000000000000000000000000a9",
+         "a8a9a8a9a8a9a8a9a8a9a8a9a8a9a8a9a8a9a8a9a8"
+        ]
+       }
+      ]
+     },
+     "453": {
+      "rectangles": [
+       {
+        "map_x": 43,
+        "map_y": 0,
+        "width": 14,
+        "rows": [
+         "acacacacacacacacacacacacacac",
+         "acc9c9c9c9b6b7c9c9c9c9c9c9ac",
+         "aca41ac9c9b8b9c9c9c9c9c9c9ac",
+         "aca41ab1aeaeaeaeaeaeafc9c9ac",
+         "acc9c9c9c9c9c9c9c9c9c9c9c9ac",
+         "ac000000000000000000000000ac",
+         "ac0000a0a0a0a0a0a00000a0a0ac",
+         "ac00d0b000001ba3a000000000ac",
+         "ac00d0b0b6b71ba3a000000000ac",
+         "ac00d0b0b8b90000a000000000ac",
+         "acacacacacacacacac000000acac"
+        ]
+       }
+      ]
+     },
+     "611": {
+      "rectangles": [
+       {
+        "map_x": 48,
+        "map_y": 18,
+        "width": 15,
+        "rows": [
+         "a2a1a2a1a2a1a2a1a2a1a2a1a2a1a2",
+         "a1cacaca000000000000caca0000a1",
+         "a2cacacacacacacacacacaca1ba4a2",
+         "a1ca00cab2b4b4b3ca00cacaca00a1",
+         "a2ca00cacab6b7adca00ca00ca0000",
+         "a1cacacacab8b9adca00ca00ca0000",
+         "a2a41acacaca46afca00ca00ca0000",
+         "a1a41aca00caadcacacacacacacaa1",
+         "a20000cacacaadcacacaca00cacaa2",
+         "a1a2a1a2a1a2a1a2a1a2a1a2a1a2a1"
+        ]
+       }
+      ]
+     },
+     "765": {
+      "rectangles": [
+       {
+        "map_x": 69,
+        "map_y": 9,
+        "width": 10,
+        "rows": [
+         "a0a0a0a0a0a0a0a0a0a0",
+         "a00000cb00cbcbcbcba0",
+         "a0a31acb00cb00cbcba0",
+         "a0a31acb00cbb2cbcba0",
+         "a0cbcbcb00cbb0b5b7a0",
+         "a0cb00cb00cbb0b8b9a0",
+         "00cb00cb00cbb0cbcba0",
+         "00cb00cb00cbb1cbcba0",
+         "00cb00cb00cbcb1ba4a0",
+         "a0cb00cbcbcbcb1ba4a0",
+         "a0a0a0a0a0a0a0a0a0a0"
+        ]
+       }
+      ]
+     }
+    },
+    "problems": []
+   }
+  },
+  {
+   "game": "blacksilver",
+   "file_id": "31E",
+   "name": "Tumanis",
+   "trailing_length": 288,
+   "entry": [
+    4,
+    12
+   ],
+   "actors": [
+    [
+     9,
+     13
+    ],
+    [
+     12,
+     13
+    ],
+    [
+     9,
+     8
+    ],
+    [
+     44,
+     0
+    ],
+    [
+     36,
+     2
+    ],
+    [
+     61,
+     3
+    ],
+    [
+     65,
+     4
+    ],
+    [
+     73,
+     7
+    ],
+    [
+     63,
+     25
+    ],
+    [
+     64,
+     21
+    ],
+    [
+     53,
+     20
+    ],
+    [
+     53,
+     17
+    ],
+    [
+     5,
+     26
+    ],
+    [
+     9,
+     27
+    ],
+    [
+     20,
+     35
+    ]
+   ],
+   "type_table_hex": "0102120910020102100404090000000605020100",
+   "VE_actor_hit_points": 25,
+   "VD_times_99": 120,
+   "VB_times_99": 110,
+   "V0_times_99": 125,
+   "names": [
+    "TRUE GRITS",
+    "CLANG 'N BANG",
+    "HOUSE O' HUNK",
+    "MISPELLS",
+    "",
+    "",
+    "SOLDIER'S SUPPLIES",
+    "WOOLY RUG SHOP",
+    "WIGS",
+    "THE GREEDY GAMBLER",
+    ""
+   ],
+   "checks": {
+    "actor_lists_same_length": true,
+    "actors_inside_80x40": true,
+    "names_start_with_comma": true,
+    "padding_is_FF": true
+   },
+   "overlay_file": {
+    "file_id": "31D",
+    "source_file": "extraction/files/blacksilver/135_31D_A300.bin",
+    "size": 1084,
+    "triggers": [
+     {
+      "x": 20,
+      "y": 4,
+      "block_offset": 32
+     },
+     {
+      "x": 35,
+      "y": 11,
+      "block_offset": 32
+     },
+     {
+      "x": 43,
+      "y": 6,
+      "block_offset": 232
+     },
+     {
+      "x": 58,
+      "y": 9,
+      "block_offset": 232
+     },
+     {
+      "x": 68,
+      "y": 9,
+      "block_offset": 386
+     },
+     {
+      "x": 59,
+      "y": 28,
+      "block_offset": 520
+     },
+     {
+      "x": 15,
+      "y": 20,
+      "block_offset": 816
+     },
+     {
+      "x": 13,
+      "y": 33,
+      "block_offset": 960
+     }
+    ],
+    "blocks": {
+     "32": {
+      "rectangles": [
+       {
+        "map_x": 21,
+        "map_y": 0,
+        "width": 14,
+        "rows": [
+         "aaa5aaa5aaa5aaa5aaa5aaa5aaa5",
+         "a5a232c9c9c9c9c9c9c9c9c9c9aa",
+         "aac9c9c9c9c9c9c9c9c9c9c9c9a5",
+         "00000000c9b1aeaeaeae9ac9c9aa",
+         "00000000c9c9c9c9c9c9b0b6b7a5",
+         "000000000000000000c9b0b8b9aa",
+         "aacfcfcfcf00000000c9b0c9c9a5",
+         "a5cfcfb3cf00000000c9b1c9c9aa",
+         "aacfcfadcf00000000c9c933baa5",
+         "a5a332adcfcfcfcfcf00000000aa",
+         "aaa3329ab4b4b4b3cf0000000000",
+         "a5cfcfcfb6b7cfcfcf0000000000",
+         "aacfcfcfb8b9cfcfcf0000000000",
+         "a5aaa5aaa5aaa5aaa5aaa5aaa5aa"
+        ]
+       }
+      ]
+     },
+     "232": {
+      "rectangles": [
+       {
+        "map_x": 44,
+        "map_y": 2,
+        "width": 15,
+        "rows": [
+         "abaaabaaabaaabaaabaaabaaabaaab",
+         "aa000000000000cdb0b6b7cdcdcdaa",
+         "aba33200000000cdb0b8b9cdcdcdab",
+         "aa000000000000cdb1aeaeafcdcdaa",
+         "00000000000000cdcdcdcdcdcdcdab",
+         "00c8c8c8c8c80000000000000000aa",
+         "abb4b4b4b3c8000000000000000000",
+         "aa00b6b7c8c80000c8c8c8c8c80000",
+         "ab00b8b9c8c8c8c8c8bababac80000",
+         "aaabaaabaaabaaabaaabaaabaaabaa"
+        ]
+       }
+      ]
+     },
+     "386": {
+      "rectangles": [
+       {
+        "map_x": 68,
+        "map_y": 5,
+        "width": 10,
+        "rows": [
+         "a4a5a4a5a4a5a4a5a4a5",
+         "a50000000000cccc00a4",
+         "a40000000000cc33a2a5",
+         "000000000000cc33a2a4",
+         "000000000000cc33a2a5",
+         "000000000000cccccca4",
+         "a40000000000cccccca5",
+         "a5cccccccccccccccca4",
+         "a4cccccccccccccccca5",
+         "a5ccccb2b4b4b4b4b4a4",
+         "a4ccccccccb6b7cccca5",
+         "a5ccccccccb8b9cccca4",
+         "a4a5a4a5a4a5a4a5a4a5"
+        ]
+       }
+      ]
+     },
+     "520": {
+      "rectangles": [
+       {
+        "map_x": 66,
+        "map_y": 21,
+        "width": 12,
+        "rows": [
+         "a8a9a8a9a8a9a8a9a8a9a8a9",
+         "a9d8d8d8d8b6b7d8d8d8d8a8",
+         "a8d8d8d8d8b8b9d8d8d8d8a9",
+         "a9d8d8b1aeaeaeaeafd8d8a8",
+         "a8a232d8d8d8d8d8d8d8d8a9",
+         "a9a232d8d8d8d8d8d8d8d8a8",
+         "a8d8d8d800000000000000a9",
+         "a9a8a9a8a90000a8a9a8a9a8",
+         "a8a9a8a9a80000a9a8a9a8a9",
+         "0000000000000000000000a8",
+         "d7d7000000000000000000a9",
+         "d7d70000000000000033baa8",
+         "d7d70000000000000033baa9",
+         "d7d7000000000030300000a8",
+         "d7d70000000000a3a30000a9",
+         "a9a8a9a8a9a8a9a8a9a8a9a8"
+        ]
+       },
+       {
+        "map_x": 54,
+        "map_y": 29,
+        "width": 12,
+        "rows": [
+         "a8a9a8a9000000a9a8a9a8a9",
+         "a9a800000000000000000000",
+         "a8a9d7d7d7d7d7d7d7d7d7d7",
+         "a9a8d7d7d7d7d7d7d7d7d7d7",
+         "a8a9d7d7b2b4b4b4b4b4b4b3",
+         "a9a8d7d7000000b6b7d7d7d7",
+         "a8a9d7d7000000b8b9d7d7d7",
+         "a9a8a9a8a9a8a9a8a9a8a9a8"
+        ]
+       }
+      ]
+     },
+     "816": {
+      "rectangles": [
+       {
+        "map_x": 1,
+        "map_y": 15,
+        "width": 14,
+        "rows": [
+         "a9a8a9a8a9a8a9a8a9a8a9a8a9a8",
+         "a8cbcbcbcbcbcbcbcbcbcbcbcba9",
+         "a9cbcbcbcbcbcbcbcbcbcb33a2a8",
+         "a8cbcbcbcbb2b3cbcbcbcbcbcba9",
+         "a9cbcbb5b7b0adcbcbcbcbcbcb00",
+         "a8cbcbb8b9b0adcbcbcbcbcbcb00",
+         "a9cbcbcbcbb1afcbcbcbcbcbcb00",
+         "a8cb303030cbcbcbcbcbcbcbcba9",
+         "a9cba3a3a3cbcbcbcbcbcbcbcba8",
+         "a8a9a8a9a8a9a8a9a8a9a8a9a8a9"
+        ]
+       }
+      ]
+     },
+     "960": {
+      "rectangles": [
+       {
+        "map_x": 1,
+        "map_y": 29,
+        "width": 12,
+        "rows": [
+         "acaaacaaacaaacaaacaaacaa",
+         "aad0d0d0d0d0d0d0d0d0d0ac",
+         "acd0d0d0d0d0d0d0d0d0d0aa",
+         "aad0d0d0b3d0d0d0d0d0d000",
+         "acd0b5b7add0d0d0d0d0d000",
+         "aad0b8b9add0d0d0d0d0d000",
+         "acd0d0d0afd0d0d0d0d0d0aa",
+         "aad0d0d0d0d0d0d0d033baac",
+         "acd0d0d0d0d0d0d0d033baaa",
+         "aaacaaacaaacaaacaaacaaac"
+        ]
+       }
+      ]
+     }
+    },
+    "problems": []
+   }
+  },
+  {
+   "game": "blacksilver",
+   "file_id": "320",
+   "name": "Glen Lake",
+   "trailing_length": 288,
+   "entry": [
+    76,
+    22
+   ],
+   "actors": [
+    [
+     74,
+     12
+    ],
+    [
+     77,
+     19
+    ],
+    [
+     56,
+     26
+    ],
+    [
+     46,
+     36
+    ],
+    [
+     24,
+     32
+    ],
+    [
+     2,
+     20
+    ],
+    [
+     26,
+     3
+    ],
+    [
+     9,
+     28
+    ],
+    [
+     62,
+     3
+    ],
+    [
+     53,
+     4
+    ],
+    [
+     69,
+     19
+    ]
+   ],
+   "type_table_hex": "1819111204090804101804080000000c18040800",
+   "VE_actor_hit_points": 18,
+   "VD_times_99": 139,
+   "VB_times_99": 75,
+   "V0_times_99": 88,
+   "names": [
+    "FEEDING FRENZY",
+    "SINGING SWORDS",
+    "MANLY MAIL",
+    "",
+    "WAVE RIDER",
+    "",
+    "",
+    "PAINT SHOP",
+    "PAINT",
+    "SINNER SAM'S",
+    ""
+   ],
+   "checks": {
+    "actor_lists_same_length": true,
+    "actors_inside_80x40": true,
+    "names_start_with_comma": true,
+    "padding_is_FF": true
+   },
+   "overlay_file": {
+    "file_id": "31F",
+    "source_file": "extraction/files/blacksilver/137_31F_A300.bin",
+    "size": 824,
+    "triggers": [
+     {
+      "x": 17,
+      "y": 10,
+      "block_offset": 32
+     },
+     {
+      "x": 37,
+      "y": 8,
+      "block_offset": 190
+     },
+     {
+      "x": 46,
+      "y": 8,
+      "block_offset": 190
+     },
+     {
+      "x": 69,
+      "y": 6,
+      "block_offset": 338
+     },
+     {
+      "x": 4,
+      "y": 26,
+      "block_offset": 432
+     },
+     {
+      "x": 31,
+      "y": 30,
+      "block_offset": 580
+     },
+     {
+      "x": 40,
+      "y": 30,
+      "block_offset": 580
+     },
+     {
+      "x": 65,
+      "y": 33,
+      "block_offset": 720
+     }
+    ],
+    "blocks": {
+     "32": {
+      "rectangles": [
+       {
+        "map_x": 3,
+        "map_y": 3,
+        "width": 14,
+        "rows": [
+         "a5a4a5a4a5a4a5a4a5a4a5a4a5a4",
+         "a4a500000036aca5a4000000a4a5",
+         "a5a400000036aca4a500b6b7a5a4",
+         "a4a50000000000a5a400b8b9a4a5",
+         "a5a400b6b70000a4a59a9a9aa5a4",
+         "a4a500b8b90000a5a4d4d4d4a4a5",
+         "a5a4aeaeaeaeaea4a50000000000",
+         "a4a5d3d3d3d3d300000000000000",
+         "a5a4000000000000000000000000",
+         "a4a500000000000000000000a4a5",
+         "a5a4a5a4a5a4a5a4a5a4a5a4a5a4"
+        ]
+       }
+      ]
+     },
+     "190": {
+      "rectangles": [
+       {
+        "map_x": 33,
+        "map_y": 0,
+        "width": 18,
+        "rows": [
+         "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+         "aaa135b6b7c8c8c8c8aac9c9c9c9b6b7c9aa",
+         "aac8c8b8b9c8c8c8c8aac9c9c9c9b8b9c9aa",
+         "aaaeaeaeaeaeafc8c8aac9c9b1aeaeaeaeaa",
+         "aac8c8c8c8c8c8c8c8aac9c9c9c9c9c9c9aa",
+         "aa000000000000000000000000c9c9c933aa",
+         "aa0000000000000000000000000000c9acaa",
+         "aaaaaa000000aaaaaaaaaaaa000000aaaaaa"
+        ]
+       }
+      ]
+     },
+     "338": {
+      "rectangles": [
+       {
+        "map_x": 70,
+        "map_y": 0,
+        "width": 9,
+        "rows": [
+         "a8a8a8a8a8a8a8a8a8",
+         "a800cbcbcbcbcbcba8",
+         "a800cbcbcbcbcbcba8",
+         "a800cbcbb2cbcbcba8",
+         "a80000cbb0b5b7cba8",
+         "000000cbb0b8b9cba8",
+         "000000cbb0cb36aba8",
+         "000000cbb1cb36aba8",
+         "a80000cbcbcbcbcba8",
+         "a8a8a8a8a8a8a8a8a8"
+        ]
+       }
+      ]
+     },
+     "432": {
+      "rectangles": [
+       {
+        "map_x": 1,
+        "map_y": 27,
+        "width": 12,
+        "rows": [
+         "a7a6000000a6a7a6a7a6a7a6",
+         "a600000000000000000000a7",
+         "a700000000000000000000a6",
+         "a60000d6d6d6d6d6d6d6d6a7",
+         "a70000d6b2b4b4b4b4b4b4a6",
+         "a60000d6b0b6b7d6d6d600a7",
+         "a70000d6b0b8b9d6d636aba6",
+         "a60000d6b0d6d6d6d636aba7",
+         "a70000d6b1d60000d636aba6",
+         "a60000d6d6d6d6d6d6d6d6a7",
+         "a700000000000000000000a6",
+         "a6a7a6a7a6a7a6a7a6a7a6a7"
+        ]
+       }
+      ]
+     },
+     "580": {
+      "rectangles": [
+       {
+        "map_x": 27,
+        "map_y": 31,
+        "width": 17,
+        "rows": [
+         "a9a9a9000000a9a9a9a9a9a9000000a9a9",
+         "a9a135ca000000000000000000000000a9",
+         "a9a135ca000000000000000000000000a9",
+         "a9cacacacacaca000000d0d0d0d0d0d0a9",
+         "a9b4b4b4b4b3ca000000d0b2b4b4b4b4a9",
+         "a9cab6b7cacaca000000d0d0b6b736aca9",
+         "a9cab8b9cacaca000000d0d0b8b936aca9",
+         "a9a9a9a9a9a9a9a9a9a9a9a9a9a9a9a9a9"
+        ]
+       }
+      ]
+     },
+     "720": {
+      "rectangles": [
+       {
+        "map_x": 66,
+        "map_y": 29,
+        "width": 10,
+        "rows": [
+         "a2a3a2a3a2a3a2a3a2a3",
+         "a3a200cfcfcfcfcfa3a2",
+         "a2a300cf00cfcfcfa2a3",
+         "000000cfb2cfcfcfa3a2",
+         "000000cfb0b6b7cfa2a3",
+         "000000cfb0b8b9cfa3a2",
+         "a2a300cfb1cfcfcfa2a3",
+         "a3a200cfcfcf3333a3a2",
+         "a2a300cfcfcfa1a1a2a3",
+         "a3a2a3a2a3a2a3a2a3a2"
+        ]
+       }
+      ]
+     }
+    },
+    "problems": []
+   }
+  },
+  {
+   "game": "blacksilver",
+   "file_id": "322",
+   "name": "Crystal Summit",
+   "trailing_length": 288,
+   "entry": [
+    57,
+    27
+   ],
+   "actors": [
+    [
+     17,
+     2
+    ],
+    [
+     36,
+     2
+    ],
+    [
+     38,
+     7
+    ],
+    [
+     47,
+     35
+    ],
+    [
+     49,
+     35
+    ],
+    [
+     65,
+     35
+    ],
+    [
+     67,
+     35
+    ],
+    [
+     69,
+     13
+    ],
+    [
+     45,
+     11
+    ],
+    [
+     13,
+     28
+    ],
+    [
+     62,
+     24
+    ]
+   ],
+   "type_table_hex": "0102140810081008100810080000001804081000",
+   "VE_actor_hit_points": 30,
+   "VD_times_99": 160,
+   "VB_times_99": 129,
+   "V0_times_99": 150,
+   "names": [
+    "SLURP 'N BURP",
+    "DEADLY STEEL",
+    "CLASSIC ARMS",
+    "",
+    "",
+    "",
+    "CASHBACK SHOP",
+    "VASES R' WE",
+    "POTTERY",
+    "",
+    ""
+   ],
+   "checks": {
+    "actor_lists_same_length": true,
+    "actors_inside_80x40": true,
+    "names_start_with_comma": true,
+    "padding_is_FF": true
+   },
+   "overlay_file": {
+    "file_id": "321",
+    "source_file": "extraction/files/blacksilver/139_321_A300.bin",
+    "size": 960,
+    "triggers": [
+     {
+      "x": 13,
+      "y": 17,
+      "block_offset": 12
+     },
+     {
+      "x": 38,
+      "y": 33,
+      "block_offset": 340
+     },
+     {
+      "x": 57,
+      "y": 9,
+      "block_offset": 432
+     }
+    ],
+    "blocks": {
+     "12": {
+      "rectangles": [
+       {
+        "map_x": 0,
+        "map_y": 3,
+        "width": 10,
+        "rows": [
+         "a8a9a8a9a8a9a8a9a8a9",
+         "a9a8a9a8a9a8a9a8a9a8",
+         "a8c8c8b6b7c8c8c8c8a9",
+         "a9c8c8b8b9c8c8c8c8a8",
+         "a8aeaeaeaeaeafc8c8a9",
+         "a9c8c8c8c8c8c8c8c8a8",
+         "a8ba32c80000000000a9",
+         "a9a232c80000000000a8",
+         "a8a9000000000000a8a9",
+         "a9a8a900000000a8a9a8"
+        ]
+       },
+       {
+        "map_x": 1,
+        "map_y": 13,
+        "width": 8,
+        "rows": [
+         "a9a800000000a9a8",
+         "a8a900000000a8a9",
+         "a9a8000000000000",
+         "a8a9000000000000",
+         "a9a8000000000000",
+         "a8a9000000000000",
+         "a9a8000000000000",
+         "a8a9000000000000",
+         "a9a800000000a9a8",
+         "a8a900000000a8a9"
+        ]
+       },
+       {
+        "map_x": 9,
+        "map_y": 14,
+        "width": 4,
+        "rows": [
+         "a8a9a8a9",
+         "a9a8a9a8",
+         "00000000",
+         "00000000",
+         "00000000",
+         "00000000",
+         "a8a9a8a9",
+         "a9a8a9a8"
+        ]
+       },
+       {
+        "map_x": 0,
+        "map_y": 23,
+        "width": 10,
+        "rows": [
+         "a8a9a800000000a9a8a9",
+         "a9a8000000000000a9a8",
+         "a8c9c90000000000c9a9",
+         "a9c9c9c9c9c9c9c9c9a8",
+         "a8c9c9b2b4b4b3c9c9a9",
+         "a9c9c9c9b6b7c9c9c9a8",
+         "a8c9c9c9b8b9c933a3a9",
+         "a9c9c9c9c9c9c933baa8",
+         "a8a9a8a9a8a9a8a9a8a9",
+         "a9a8a9a8a9a8a9a8a9a8"
+        ]
+       }
+      ]
+     },
+     "340": {
+      "rectangles": [
+       {
+        "map_x": 27,
+        "map_y": 30,
+        "width": 11,
+        "rows": [
+         "a4a5a4a5a4a5a4a5a4a5a4",
+         "a5d0d0d0add0d0a2a3a2a5",
+         "a4d0b5b7add0d0313131a4",
+         "a5d0b8b9add0d0d0d00000",
+         "a4d0d0d0afd0d0d0000000",
+         "a5d0d0d0d0d0d0d0d000a5",
+         "a4d0d0d0d0d0d0d033a2a4",
+         "a5a4a5a4a5a4a5a4a5a4a5"
+        ]
+       }
+      ]
+     },
+     "432": {
+      "rectangles": [
+       {
+        "map_x": 40,
+        "map_y": 0,
+        "width": 36,
+        "rows": [
+         "abaaabaaabaaabaaabaaabaaabaaabaaabaaabaaabaaabaaabaaabaaabaaabaaabaaabaa",
+         "aaabcbcbcbadcbcb33baaaab0000ccccccb6b7cccccc0000aaaba332cfcfb0b6b7cfaaab",
+         "abaacbb6b7adcb000000abaa0000ccb0ccb8b9ccadcc0000abaa00cfcfcfb0b8b9cfabaa",
+         "aaabcbb8b9afcb00000000000000ccb1aeaeaeaeafcc00000000000000cfb1cfcfcfaaab",
+         "abaacbcbcbcbcb00000000000000cccccccccccccccc00000000000000cfcfcfcfcfabaa",
+         "aaabcbcbcbcbcb000000aaab000000000000000000000000aaab000000cfcfcfcfcfaaab",
+         "abaaabaaabaaabaaabaaabaaabaa0000000000000000abaaabaaabaaabaaabaaabaaabaa"
+        ]
+       },
+       {
+        "map_x": 52,
+        "map_y": 7,
+        "width": 12,
+        "rows": [
+         "aaab0000000000000000aaab",
+         "abaaabaa00000000abaaabaa"
+        ]
+       }
+      ]
+     }
+    },
+    "problems": []
+   }
+  },
+  {
+   "game": "blacksilver",
+   "file_id": "324",
+   "name": "Ridgeport",
+   "trailing_length": 288,
+   "entry": [
+    52,
+    19
+   ],
+   "actors": [
+    [
+     28,
+     5
+    ],
+    [
+     55,
+     2
+    ],
+    [
+     74,
+     12
+    ],
+    [
+     74,
+     22
+    ],
+    [
+     76,
+     24
+    ],
+    [
+     68,
+     36
+    ],
+    [
+     48,
+     24
+    ],
+    [
+     37,
+     31
+    ],
+    [
+     46,
+     20
+    ],
+    [
+     21,
+     13
+    ],
+    [
+     55,
+     19
+    ],
+    [
+     39,
+     31
+    ]
+   ],
+   "type_table_hex": "bdbf0e1103040204010402040000001212020400",
+   "VE_actor_hit_points": 20,
+   "VD_times_99": 89,
+   "VB_times_99": 104,
+   "V0_times_99": 100,
+   "names": [
+    "HUNGRY HEIFER",
+    "HIT ME",
+    "HURT ME",
+    "DEN OF POWER",
+    "BAY TRAVEL",
+    "",
+    "DEALING DICK'S",
+    "STRAW STUFF",
+    "BROOMS",
+    "THE MANLY HAZARD",
+    ""
+   ],
+   "checks": {
+    "actor_lists_same_length": true,
+    "actors_inside_80x40": true,
+    "names_start_with_comma": true,
+    "padding_is_FF": true
+   },
+   "overlay_file": {
+    "file_id": "323",
+    "source_file": "extraction/files/blacksilver/141_323_A300.bin",
+    "size": 900,
+    "triggers": [
+     {
+      "x": 25,
+      "y": 8,
+      "block_offset": 36
+     },
+     {
+      "x": 35,
+      "y": 8,
+      "block_offset": 176
+     },
+     {
+      "x": 61,
+      "y": 13,
+      "block_offset": 252
+     },
+     {
+      "x": 43,
+      "y": 30,
+      "block_offset": 376
+     },
+     {
+      "x": 49,
+      "y": 17,
+      "block_offset": 376
+     },
+     {
+      "x": 56,
+      "y": 35,
+      "block_offset": 582
+     },
+     {
+      "x": 64,
+      "y": 26,
+      "block_offset": 582
+     },
+     {
+      "x": 16,
+      "y": 26,
+      "block_offset": 706
+     },
+     {
+      "x": 28,
+      "y": 34,
+      "block_offset": 830
+     }
+    ],
+    "blocks": {
+     "36": {
+      "rectangles": [
+       {
+        "map_x": 8,
+        "map_y": 4,
+        "width": 17,
+        "rows": [
+         "acacacacacacacacacacacacacacacacac",
+         "aca31acacacaadca0000000000000000ac",
+         "aca31acab6b7adca0000000000000000ac",
+         "accacacab8b9adca000000000000000000",
+         "accacacacacaafca000000000000000000",
+         "accacacacaca00ca000000001818000000",
+         "accacacacacacaca00000000a3a30000ac",
+         "acacacacacacacacacacacacacacacacac"
+        ]
+       }
+      ]
+     },
+     "176": {
+      "rectangles": [
+       {
+        "map_x": 31,
+        "map_y": 2,
+        "width": 12,
+        "rows": [
+         "9f9f9f9f9f9f9f9f9f9f9f9f",
+         "9fa31ad0d0d0d0d0d0d0d09f",
+         "9f00d0d000d0d0d0d0d0d09f",
+         "9f00000000d0d0b2b5b7d09f",
+         "9f00000000d0d0b0b8b9d09f",
+         "9f9f9f0000009f9f9f9f9f9f"
+        ]
+       }
+      ]
+     },
+     "252": {
+      "rectangles": [
+       {
+        "map_x": 57,
+        "map_y": 1,
+        "width": 10,
+        "rows": [
+         "a1a1a1a1a1a1a1a1a1a1",
+         "a1a41ab6b7cccccccca1",
+         "a1ccccb8b9cccccccca1",
+         "a1ccb1aeaeaeafcccca1",
+         "a1cccccccccccccccca1",
+         "a10000000000000000a1",
+         "a100000000d7d7d7d7a1",
+         "a100000000d7b2d7d7a1",
+         "a100000000d7b0b6b7a1",
+         "a100000000d7b0b8b9a1",
+         "a100000000d7b0d7d7a1",
+         "a1a1a1000000a1a1a1a1"
+        ]
+       }
+      ]
+     },
+     "376": {
+      "rectangles": [
+       {
+        "map_x": 39,
+        "map_y": 13,
+        "width": 10,
+        "rows": [
+         "a6a5a6a5a6a5a6a5a6a5",
+         "a5cfcfcfadcfcf1ba3a6",
+         "a6cfb6b7adcfcf1ba3a5",
+         "a5cfb8b9adcf00000000",
+         "a6cfcfcfadcf00000000",
+         "a5cfcfcfafcf00000000",
+         "a6cfcfcfcfcf000000a5",
+         "a50000000000000000a6",
+         "a60000000000000000a5",
+         "a5a60000a5a6a5a6a5a6"
+        ]
+       },
+       {
+        "map_x": 33,
+        "map_y": 23,
+        "width": 14,
+        "rows": [
+         "a6a5a6a5a6a5a60000d3b2b4b4a5",
+         "a500000000a6a50000d3b0b6b7a6",
+         "a60000b6b79ed40000d3b0b8b9a5",
+         "a50000b8b99ed40000d3b1aeaea6",
+         "a600000000a5a60000d3d3d3d3a5",
+         "a500000000a6a5000000000000a6",
+         "a6a5a6a5a6a5a6a5a6000000a6a5"
+        ]
+       }
+      ]
+     },
+     "582": {
+      "rectangles": [
+       {
+        "map_x": 57,
+        "map_y": 27,
+        "width": 10,
+        "rows": [
+         "9f9f9f9f9f9f0000009f",
+         "9fc8c8c8adc80000009f",
+         "9fc8b6b7adc80000009f",
+         "9fc8b8b9adc80000009f",
+         "9fc8c8b1afc80000009f",
+         "9fc8c8c8c8c80000009f",
+         "9f00000000000000009f",
+         "000000c9c9c9c9c9c99f",
+         "000000c9b2b4b4b4b49f",
+         "000000c9c9b6b71ba39f",
+         "9f0000c9c9b8b91ba39f",
+         "9f9f9f9f9f9f9f9f9f9f"
+        ]
+       }
+      ]
+     },
+     "706": {
+      "rectangles": [
+       {
+        "map_x": 4,
+        "map_y": 21,
+        "width": 12,
+        "rows": [
+         "a8a9a8a9a8a9a8a9a8a9a8a9",
+         "a9cbcbcbcbcbcbcba3a300a8",
+         "a8cbcbcbcbcb00cb191900a9",
+         "a9cbcbcbb3cb00cbcbcb00a8",
+         "a8cbb5b7adcb000000000000",
+         "a9cbb8b9adcb000000000000",
+         "a8cbcbcbafcb000000000000",
+         "a9a41acbcbcb0000000000a8",
+         "a8a41acbcbcb0000000000a9",
+         "a9a8a9a8a9a8a9a8a9a8a9a8"
+        ]
+       }
+      ]
+     },
+     "830": {
+      "rectangles": [
+       {
+        "map_x": 17,
+        "map_y": 32,
+        "width": 11,
+        "rows": [
+         "a0a0a0a0a0a0a0a0a0a0a0",
+         "a0000000adcdcdcdcdcda0",
+         "a000b6b7adcdcdcdcdcd00",
+         "a000b8b9adcdcdcdcdcd00",
+         "a0000000adcdcdcdcdcda0",
+         "a0a0a0a0a0a0a0a0a0a0a0"
+        ]
+       }
+      ]
+     }
+    },
+    "problems": []
+   }
+  },
+  {
+   "game": "blacksilver",
+   "file_id": "326",
+   "name": "Beaverton",
+   "trailing_length": 288,
+   "entry": [
+    75,
+    20
+   ],
+   "actors": [
+    [
+     31,
+     5
+    ],
+    [
+     30,
+     2
+    ],
+    [
+     47,
+     2
+    ],
+    [
+     43,
+     3
+    ],
+    [
+     45,
+     3
+    ],
+    [
+     47,
+     4
+    ],
+    [
+     32,
+     13
+    ],
+    [
+     24,
+     3
+    ],
+    [
+     22,
+     2
+    ],
+    [
+     24,
+     14
+    ],
+    [
+     50,
+     17
+    ],
+    [
+     74,
+     2
+    ],
+    [
+     75,
+     4
+    ],
+    [
+     76,
+     6
+    ],
+    [
+     70,
+     30
+    ],
+    [
+     58,
+     36
+    ],
+    [
+     55,
+     36
+    ],
+    [
+     52,
+     36
+    ],
+    [
+     6,
+     36
+    ],
+    [
+     3,
+     26
+    ],
+    [
+     5,
+     27
+    ],
+    [
+     22,
+     15
+    ]
+   ],
+   "type_table_hex": "0102091510010810040111040000001509100200",
+   "VE_actor_hit_points": 18,
+   "VD_times_99": 88,
+   "VB_times_99": 88,
+   "V0_times_99": 88,
+   "names": [
+    "EARTHLY DELIGHTS",
+    "BATTLE BLADES",
+    "HEAVY METAL",
+    "DARK DEFILER",
+    "",
+    "",
+    "CASH IT BACK",
+    "FINE AROMA",
+    "PASTRIES",
+    "RAUCOUS RICK'S",
+    ""
+   ],
+   "checks": {
+    "actor_lists_same_length": true,
+    "actors_inside_80x40": true,
+    "names_start_with_comma": true,
+    "padding_is_FF": true
+   },
+   "overlay_file": {
+    "file_id": "325",
+    "source_file": "extraction/files/blacksilver/143_325_A300.bin",
+    "size": 1452,
+    "triggers": [
+     {
+      "x": 8,
+      "y": 24,
+      "block_offset": 40
+     },
+     {
+      "x": 17,
+      "y": 5,
+      "block_offset": 40
+     },
+     {
+      "x": 42,
+      "y": 16,
+      "block_offset": 386
+     },
+     {
+      "x": 27,
+      "y": 8,
+      "block_offset": 386
+     },
+     {
+      "x": 42,
+      "y": 8,
+      "block_offset": 386
+     },
+     {
+      "x": 51,
+      "y": 8,
+      "block_offset": 728
+     },
+     {
+      "x": 63,
+      "y": 9,
+      "block_offset": 728
+     },
+     {
+      "x": 33,
+      "y": 24,
+      "block_offset": 930
+     },
+     {
+      "x": 50,
+      "y": 31,
+      "block_offset": 1130
+     },
+     {
+      "x": 74,
+      "y": 28,
+      "block_offset": 1278
+     }
+    ],
+    "blocks": {
+     "40": {
+      "rectangles": [
+       {
+        "map_x": 1,
+        "map_y": 0,
+        "width": 17,
+        "rows": [
+         "a4a5a4a5a4a5a4a5a4a5a4a5a4a5a4a5a4",
+         "a5a400d6d6d6d6b6b7d6d6d6d60000a4a5",
+         "a4a500d6d6d6d6b8b9d6d6d6d633a2a5a4",
+         "a5a400d6d69aaeaeaeaeafd6d60000a4a5",
+         "a4a5d6d6d6add6d6d6d6d6d60000000000",
+         "a5a4d6d6b1afd600000000000000000000",
+         "a4a5d6d6d6d6d600000000d6d6d6000000",
+         "a5a400000000000000000030303000a4a5",
+         "a4a5000000000000000000a3a3a300a5a4",
+         "a5a4a5a4a5000000a5a4a5a4a5a4a5a4a5"
+        ]
+       },
+       {
+        "map_x": 0,
+        "map_y": 10,
+        "width": 12,
+        "rows": [
+         "a5a4a5a4a5a4000000a4a5a4",
+         "a4d8d8d8add800000000a4a5",
+         "a5d8b6b7add800000000a5a4",
+         "a4d8b8b9add8000033a2a4a5",
+         "a5d8d8d8afd8000033a2a5a4",
+         "a4d8d8d8d8d8000033a2a4a5",
+         "a5000000000000000000a5a4",
+         "a4cdcdcdcdcd00000000a4a5",
+         "a5cdcdcdb3cd00000000a5a4",
+         "a4cdb6b7adcd00000000a4a5",
+         "a5cdb8b9adcd00000000a5a4",
+         "a4cdcdcdadcd00000000a4a5",
+         "a5a332cdadcd00000000a5a4",
+         "a4a5a4a5a4a5a4000000a4a5"
+        ]
+       }
+      ]
+     },
+     "386": {
+      "rectangles": [
+       {
+        "map_x": 28,
+        "map_y": 1,
+        "width": 14,
+        "rows": [
+         "a8a9a8a9a8a9a8a9a8a9a8a9a8a9",
+         "a9a8cfcfcfa8a9cfcfcfcfa2a2a8",
+         "a8a9cfcfcfcfcfcfcfcfcf313100",
+         "a9a8cfcfcfcfcfcfcfb6b7cfcf00",
+         "a8a9a800cfa9a8cfcfb8b9cfcfa9",
+         "a9a8a900cfa8a9aeaeaeaeaeaea8",
+         "00000000cfcfcfcfcfcfcfcfcf00",
+         "0000000000000000000000000000",
+         "0000000000000000000000000000",
+         "a9a80000000000000000000000a8",
+         "a8a9000000000000000000000000",
+         "a9a8a33200000000000000000000",
+         "a8a9a33200000000000000000000",
+         "a9a8000000000000000000000000",
+         "a8a9a8a9a8a9a8a9a8a9a8a9a800"
+        ]
+       },
+       {
+        "map_x": 42,
+        "map_y": 1,
+        "width": 10,
+        "rows": [
+         "a8a9a8a9a8a9a8a9a8a9",
+         "a9d2d2d2d2d233baa9a8",
+         "00d2d2d2d2d233baa8a9",
+         "00d2d2d2d2d233baa9a8",
+         "a8d2d2d2d2d233baa8a9",
+         "a9a8a9a8a9a8a9a8a9a8"
+        ]
+       },
+       {
+        "map_x": 42,
+        "map_y": 10,
+        "width": 10,
+        "rows": [
+         "a9a8a9a8a9a8a9a8a9a8",
+         "0000ccb000000000a8a9",
+         "0000ccb0b6b70000a9a8",
+         "0000ccb0b8b933baa8a9",
+         "0000ccb0000033baa9a8",
+         "0000a8a9a8a9a8a9a8a9"
+        ]
+       }
+      ]
+     },
+     "728": {
+      "rectangles": [
+       {
+        "map_x": 52,
+        "map_y": 0,
+        "width": 11,
+        "rows": [
+         "abaaabaaabaaabaaabaaab",
+         "aaa332c8c8c8c8c8c800aa",
+         "abc8c8c8b6b7c8c8c800ab",
+         "aaabaac8b8b9c8c8c800aa",
+         "abaaabaeaeaeaeafc800ab",
+         "aa0000c8c8c8c8c8c800aa",
+         "ab000000000000000000ab",
+         "00000000000000000000aa",
+         "0000000000000000000000",
+         "0000000000000000000000",
+         "abc9c9c9c9c9c9c9000000",
+         "aab4b4b4b4b4b3c90000aa",
+         "abc9c9c9b6b7adc90000ab",
+         "aac9c9c9b8b9adc90000aa",
+         "abc9c9c9c9c9afc90000ab",
+         "aac93030c9c9c9c90000aa",
+         "abc9babac9c9c9c90000ab",
+         "aaabaaabaaabaaabaaabaa"
+        ]
+       }
+      ]
+     },
+     "930": {
+      "rectangles": [
+       {
+        "map_x": 19,
+        "map_y": 17,
+        "width": 14,
+        "rows": [
+         "acacacacacacacacacacacacacac",
+         "ac00000000acd3d3d3b6b733a3ac",
+         "ac00000000acd3d3d3b8b933a3ac",
+         "acac0000acacd3d3b1aeaeaeaeac",
+         "ac00000000ac0000d3d3d3d3d3ac",
+         "ac0000b6b7a1d4000000000000ac",
+         "ac0000b8b9a1d400000000000000",
+         "ac00000000ac0000000000000000",
+         "acacacacacac0000000000000000",
+         "ac00000000ac00000000000000ac",
+         "ac0000b6b7a1d4000000000000ac",
+         "ac0000b8b9a1d4000000000000ac",
+         "ac00000000ac00000000000000ac",
+         "acacacacacacacacacacacacacac"
+        ]
+       }
+      ]
+     },
+     "1130": {
+      "rectangles": [
+       {
+        "map_x": 45,
+        "map_y": 19,
+        "width": 12,
+        "rows": [
+         "abaaabaaabaaabaaabaaabaa",
+         "aababacbcb00d0d0d0d0d0ab",
+         "ab3131cbcb00d0d0d0d0d0aa",
+         "aacbcbb2cb00d0b2d0d0d0ab",
+         "abcbcbb0cb00d0b0d0d0d0aa",
+         "aab6b7b0cb00d0b0b6b7d0ab",
+         "abb8b9b0cb00d0b0b8b9d0aa",
+         "aacbcbb0cb00d0b0d0d0d0ab",
+         "abcbcbb1cb00d0b1d0d0d0aa",
+         "aacbcbcbcb00d0d0d033a3ab",
+         "abcbcbcb0000d0d0d033a3aa",
+         "aaabaaab000000abaaabaaab"
+        ]
+       }
+      ]
+     },
+     "1278": {
+      "rectangles": [
+       {
+        "map_x": 57,
+        "map_y": 23,
+        "width": 17,
+        "rows": [
+         "a9a8a9a8a9a8a9a8a9a8a9a8a9a8a9a8a9",
+         "a8a90000cececececece0000000000a9a8",
+         "a9a800cecececececece0000ce33baa8a9",
+         "a8a900cececeb2b3cece0000000000a9a8",
+         "a9a800ceb6b7b0adcece00000000000000",
+         "a8a900ceb8b9b0adcece00000000000000",
+         "a9a8a232ceceb1afcece00000000000000",
+         "a8a9a232cececececece0000000000a9a8",
+         "a9a80000cececececece0000000000a8a9",
+         "a8a9a8a9a8a9a8a9a8a9a8a9a8a9a8a9a8"
+        ]
+       }
+      ]
+     }
+    },
+    "problems": []
+   }
+  },
+  {
+   "game": "blacksilver",
+   "file_id": "328",
+   "name": "Bad Axe",
+   "trailing_length": 288,
+   "entry": [
+    4,
+    30
+   ],
+   "actors": [
+    [
+     8,
+     25
+    ],
+    [
+     10,
+     25
+    ],
+    [
+     2,
+     25
+    ],
+    [
+     2,
+     22
+    ],
+    [
+     2,
+     19
+    ],
+    [
+     10,
+     34
+    ],
+    [
+     12,
+     33
+    ],
+    [
+     47,
+     30
+    ],
+    [
+     47,
+     8
+    ],
+    [
+     29,
+     8
+    ],
+    [
+     18,
+     1
+    ],
+    [
+     2,
+     9
+    ],
+    [
+     0,
+     36
+    ]
+   ],
+   "type_table_hex": "2d2d0a0601140211041108020000000902100400",
+   "VE_actor_hit_points": 25,
+   "VD_times_99": 100,
+   "VB_times_99": 129,
+   "V0_times_99": 85,
+   "names": [
+    "SWEET MEATS",
+    "SMASH 'N BASH",
+    "THE PRO SHOP",
+    "CONJURATIONS",
+    "",
+    "",
+    "",
+    "MUNITIONS PLANT",
+    "CANNON BALLS",
+    "",
+    ""
+   ],
+   "checks": {
+    "actor_lists_same_length": true,
+    "actors_inside_80x40": true,
+    "names_start_with_comma": true,
+    "padding_is_FF": true
+   },
+   "overlay_file": {
+    "file_id": "327",
+    "source_file": "extraction/files/blacksilver/145_327_A300.bin",
+    "size": 548,
+    "triggers": [
+     {
+      "x": 21,
+      "y": 16,
+      "block_offset": 20
+     },
+     {
+      "x": 40,
+      "y": 22,
+      "block_offset": 168
+     },
+     {
+      "x": 38,
+      "y": 28,
+      "block_offset": 272
+     },
+     {
+      "x": 62,
+      "y": 31,
+      "block_offset": 380
+     },
+     {
+      "x": 62,
+      "y": 20,
+      "block_offset": 454
+     }
+    ],
+    "blocks": {
+     "20": {
+      "rectangles": [
+       {
+        "map_x": 11,
+        "map_y": 7,
+        "width": 16,
+        "rows": [
+         "a7a6a7a6a7a6a7a6a7a6a7a6a7a6a7a6",
+         "a6ac35c9adc900c8c8c8b6b7c8ababa7",
+         "a7ac35c9adc900c8c8c8b8b9c83434a6",
+         "a6c9b6b7adc900c8b1aeaeaeaeaeaea7",
+         "a7c9b8b9adc900c8c8c8c8c8c8c8c8a6",
+         "a6c9c9c9afc9000000000000c8c8c8a7",
+         "a7c9c9c9c9c9000000000000c836a1a6",
+         "a600000000000000000000000036a1a7",
+         "a7a6a7a6a7a6a7a6a700000000a6a7a6"
+        ]
+       }
+      ]
+     },
+     "168": {
+      "rectangles": [
+       {
+        "map_x": 36,
+        "map_y": 12,
+        "width": 10,
+        "rows": [
+         "aaaaaaaaaaaaaaaaaaaa",
+         "aacecececececececeaa",
+         "aacecececececececeaa",
+         "aa00ceb1aeae89b5b7aa",
+         "aa00cecececeb0b8b9aa",
+         "aa00cece00ceb0ceceaa",
+         "aaab35ce00ceb1aeaeaa",
+         "aaab35ce00cecececeaa",
+         "aaab35000000000000aa",
+         "aaaaaaaa0000aaaaaaaa"
+        ]
+       }
+      ]
+     },
+     "272": {
+      "rectangles": [
+       {
+        "map_x": 33,
+        "map_y": 29,
+        "width": 13,
+        "rows": [
+         "a3a2a3a2a30000a2a3a2a3a2a3",
+         "a2cfcfcfcf000000cbb0cbcba2",
+         "a3cfcfcfcfcf0000cbb0b6b7a3",
+         "a2cfcfcfb3cf0000cbb0b8b9a2",
+         "a3cfb6b7adcf0000cbb1cbcba3",
+         "a2cfb8b9adcf0000cbcbcbcba2",
+         "a3a135cfadcf000000000000a3",
+         "a2a3a2a3a2a3a2a3a2a3a2a3a2"
+        ]
+       }
+      ]
+     },
+     "380": {
+      "rectangles": [
+       {
+        "map_x": 63,
+        "map_y": 28,
+        "width": 10,
+        "rows": [
+         "aaaaaaaaaaaaaaaaaaaa",
+         "aa000000cdcdcdcdcdaa",
+         "00000000cdb2cdcdcdaa",
+         "00000000cdb0b5b7cdaa",
+         "00000000cdb0b8b9cdaa",
+         "aa000000cdb0cd36abaa",
+         "aaaaaaaaaaaaaaaaaaaa"
+        ]
+       }
+      ]
+     },
+     "454": {
+      "rectangles": [
+       {
+        "map_x": 63,
+        "map_y": 16,
+        "width": 10,
+        "rows": [
+         "a9a9a9a9a9a9a9a9a9a9",
+         "a9ac35d0d000000000a9",
+         "a9000000d0d0d0d0d0a9",
+         "00000000d0b2d0d0d0a9",
+         "00000000d0b0b5b7d0a9",
+         "00000000d0b0b8b9d0a9",
+         "a9000000d0b1003333a9",
+         "a9000000d0d0d0a1a1a9",
+         "a9a9a9a9a9a9a9a9a9a9"
+        ]
+       }
+      ]
+     }
+    },
+    "problems": []
+   }
+  },
+  {
+   "game": "blacksilver",
+   "file_id": "32A",
+   "name": "Ironwood",
+   "trailing_length": 288,
+   "entry": [
+    2,
+    19
+   ],
+   "actors": [
+    [
+     11,
+     16
+    ],
+    [
+     17,
+     16
+    ],
+    [
+     17,
+     21
+    ],
+    [
+     11,
+     21
+    ],
+    [
+     25,
+     27
+    ],
+    [
+     21,
+     10
+    ],
+    [
+     23,
+     12
+    ],
+    [
+     2,
+     13
+    ],
+    [
+     2,
+     25
+    ],
+    [
+     6,
+     28
+    ],
+    [
+     5,
+     11
+    ],
+    [
+     59,
+     19
+    ]
+   ],
+   "type_table_hex": "1112090c02120401081002020000001210110100",
+   "VE_actor_hit_points": 21,
+   "VD_times_99": 120,
+   "VB_times_99": 89,
+   "V0_times_99": 120,
+   "names": [
+    "FEEDING TROUGH",
+    "CASTLE ARMS",
+    "HARD KNOCKS",
+    "",
+    "",
+    "",
+    "",
+    "YE OLD BAKERY",
+    "BREAD",
+    "WIN A WAD",
+    ""
+   ],
+   "checks": {
+    "actor_lists_same_length": true,
+    "actors_inside_80x40": true,
+    "names_start_with_comma": true,
+    "padding_is_FF": true
+   },
+   "overlay_file": {
+    "file_id": "329",
+    "source_file": "extraction/files/blacksilver/147_329_A300.bin",
+    "size": 812,
+    "triggers": [
+     {
+      "x": 7,
+      "y": 18,
+      "block_offset": 40
+     },
+     {
+      "x": 7,
+      "y": 20,
+      "block_offset": 40
+     },
+     {
+      "x": 21,
+      "y": 20,
+      "block_offset": 40
+     },
+     {
+      "x": 21,
+      "y": 17,
+      "block_offset": 40
+     },
+     {
+      "x": 31,
+      "y": 15,
+      "block_offset": 161
+     },
+     {
+      "x": 32,
+      "y": 27,
+      "block_offset": 297
+     },
+     {
+      "x": 32,
+      "y": 28,
+      "block_offset": 297
+     },
+     {
+      "x": 55,
+      "y": 10,
+      "block_offset": 401
+     },
+     {
+      "x": 53,
+      "y": 21,
+      "block_offset": 513
+     },
+     {
+      "x": 62,
+      "y": 15,
+      "block_offset": 657
+     }
+    ],
+    "blocks": {
+     "40": {
+      "rectangles": [
+       {
+        "map_x": 8,
+        "map_y": 15,
+        "width": 13,
+        "rows": [
+         "49484948494849484948494849",
+         "23222223222323232223222222",
+         "28f729f728f728f729f928f929",
+         "28292828272927272729282728",
+         "27f728f829f829f929f827f927",
+         "28292828272928292729282727",
+         "29f928f929f729f828f829f828",
+         "22232223232323222323232223",
+         "49484948494849484948494849"
+        ]
+       }
+      ]
+     },
+     "161": {
+      "rectangles": [
+       {
+        "map_x": 25,
+        "map_y": 4,
+        "width": 12,
+        "rows": [
+         "a9aaa9aaa9aaa9aaa9aaa9aa",
+         "aaa9cbcbcbb6b7cbb4b4aaa9",
+         "a9aacbcbcbb8b9cb3535a9aa",
+         "aaa9cbcbafacacadcbcbaaa9",
+         "a9aacbcbcbcbcbcbcbcba9aa",
+         "aaa90000000000000000aaa9",
+         "a9aad0d0d0d000000000a9aa",
+         "aaa9d0d0b1d000000000aaa9",
+         "a9aab6b7abd0000037b3a9aa",
+         "aaa9b8b9abd0000037b3aaa9",
+         "a9aaa9aaa9000000a9aaa9aa"
+        ]
+       }
+      ]
+     },
+     "297": {
+      "rectangles": [
+       {
+        "map_x": 33,
+        "map_y": 23,
+        "width": 10,
+        "rows": [
+         "a8a7a8a7a8a7a8a7a8a7",
+         "a7000000d7d7d7d7d7a8",
+         "a8000000d7d7d7d7d7a7",
+         "00000000d7b0d7d7d7a8",
+         "00000000d7aeb6b7d7a7",
+         "00000000d7aeb8b9d7a8",
+         "00000000d7afd7d7d7a7",
+         "a7000000d7d7343400a8",
+         "a8000000d7d7b4b300a7",
+         "a7a8a7a8a7a8a7a8a7a8"
+        ]
+       }
+      ]
+     },
+     "401": {
+      "rectangles": [
+       {
+        "map_x": 51,
+        "map_y": 2,
+        "width": 12,
+        "rows": [
+         "a6a6a6a6a6a6a6a6a6a6a6a6",
+         "a6b336d8d8d8d8d8b0b100a6",
+         "a6b336d8d8d8b6b7aeab00a6",
+         "a6000000d8d8b8b9afad00a6",
+         "a6a60000a6a6a6a6a6a6a6a6",
+         "a60000000000cfae0037b4a6",
+         "a60000000000cfaeb6b700a6",
+         "a60000000000cfaeb8b900a6",
+         "a6a6a6a6000000a6a6a6a6a6"
+        ]
+       }
+      ]
+     },
+     "513": {
+      "rectangles": [
+       {
+        "map_x": 49,
+        "map_y": 22,
+        "width": 14,
+        "rows": [
+         "a3a4a3000000a3a4a3a4a3a4a3a4",
+         "a400000000000000c8aec8c8c8a3",
+         "a3b4360000000000c8aeb6b7c8a4",
+         "a4b436c900000000c8aeb8b9c8a3",
+         "a3c9c9c900000000c8afc8c8c8a4",
+         "a4c9c9c9c9c9c900c8c8c8c8c8a3",
+         "a3b2b2b2b2b1c9000000c837b3a4",
+         "a4c9c9b6b7c9c90000000037b3a3",
+         "a3c9c9b8b9c9c9000000000000a4",
+         "a4a3a4a3a4a3a4a3a4a3a4a3a4a3"
+        ]
+       }
+      ]
+     },
+     "657": {
+      "rectangles": [
+       {
+        "map_x": 62,
+        "map_y": 13,
+        "width": 3,
+        "rows": [
+         "4849a9",
+         "000000",
+         "000000",
+         "000000",
+         "4849a9"
+        ]
+       },
+       {
+        "map_x": 65,
+        "map_y": 10,
+        "width": 12,
+        "rows": [
+         "a9aaa9aaa9aaa9aaa9aaa9aa",
+         "aa0000000000aaa9000000a9",
+         "a900000000d49eb6b70000aa",
+         "aa00000000d49eb8b90000a9",
+         "000000000000a9aaa9aaa9aa",
+         "000000000000aaa9aaa9aaa9",
+         "00d3d3d3d300a9aaa9aaa9aa",
+         "aab2b2b1d300aaa9000000a9",
+         "a9b6b7abd3000000000000aa",
+         "aab8b9abd3000000000000a9",
+         "a9aaa9aaa9aaa9aaa9aaa9aa"
+        ]
+       }
+      ]
+     }
+    },
+    "problems": []
+   }
+  },
+  {
+   "game": "blacksilver",
+   "file_id": "32C",
+   "name": "Murkwater",
+   "trailing_length": 288,
+   "entry": [
+    39,
+    2
+   ],
+   "actors": [
+    [
+     31,
+     2
+    ],
+    [
+     33,
+     0
+    ],
+    [
+     45,
+     0
+    ],
+    [
+     47,
+     2
+    ],
+    [
+     53,
+     16
+    ],
+    [
+     55,
+     18
+    ],
+    [
+     58,
+     34
+    ],
+    [
+     30,
+     26
+    ],
+    [
+     18,
+     16
+    ],
+    [
+     21,
+     16
+    ]
+   ],
+   "type_table_hex": "0a0c010000001010100a04081208041010100204",
+   "VE_actor_hit_points": 120,
+   "VD_times_99": 250,
+   "VB_times_99": 100,
+   "V0_times_99": 100,
+   "names": [
+    "DIZZY DUK'S",
+    "JAVA'S JAB SHOP",
+    "DEL'S DEFENSE",
+    "NANCY'S NECROMANCY",
+    "CRAFT CRUISERS",
+    "",
+    "",
+    "",
+    "",
+    "DOUBLE OR NOTHING",
+    ""
+   ],
+   "checks": {
+    "actor_lists_same_length": true,
+    "actors_inside_80x40": true,
+    "names_start_with_comma": true,
+    "padding_is_FF": true
+   },
+   "overlay_file": {
+    "file_id": "32B",
+    "source_file": "extraction/files/blacksilver/149_32B_A300.bin",
+    "size": 606,
+    "triggers": [
+     {
+      "x": 16,
+      "y": 19,
+      "block_offset": 32
+     },
+     {
+      "x": 8,
+      "y": 31,
+      "block_offset": 144
+     },
+     {
+      "x": 23,
+      "y": 24,
+      "block_offset": 218
+     },
+     {
+      "x": 39,
+      "y": 18,
+      "block_offset": 294
+     },
+     {
+      "x": 61,
+      "y": 11,
+      "block_offset": 406
+     },
+     {
+      "x": 66,
+      "y": 19,
+      "block_offset": 406
+     },
+     {
+      "x": 72,
+      "y": 26,
+      "block_offset": 522
+     },
+     {
+      "x": 67,
+      "y": 29,
+      "block_offset": 522
+     }
+    ],
+    "blocks": {
+     "32": {
+      "rectangles": [
+       {
+        "map_x": 4,
+        "map_y": 14,
+        "width": 12,
+        "rows": [
+         "a7a6a7a6a7a6a7a6a7a6a7a6",
+         "a60000000000c9c9b6b7c9a7",
+         "a70000000000c9c9b8b9c9a6",
+         "a6c8c8c8c800c9b1aeaeaea7",
+         "a7c8c8b3c800c9c9c9c9c9a6",
+         "a6b6b7adc800000000000000",
+         "a7b8b9adc800000033330000",
+         "a6c8c8adc8000000abab00a7",
+         "a7a6a7a6a7a6a7a6a7a6a7a6"
+        ]
+       }
+      ]
+     },
+     "144": {
+      "rectangles": [
+       {
+        "map_x": 2,
+        "map_y": 32,
+        "width": 10,
+        "rows": [
+         "a9a9a9a9a9a90000a9a9",
+         "a90000000000000000a9",
+         "a9cdcdcdcdcdcdcd00a9",
+         "a9b4b4b4b4b4b3cd00a9",
+         "a900cdb5b7cdafcd00a9",
+         "a9a135b8b9cdcdcd00a9",
+         "a9a9a9a9a9a9a9a9a9a9"
+        ]
+       }
+      ]
+     },
+     "218": {
+      "rectangles": [
+       {
+        "map_x": 21,
+        "map_y": 25,
+        "width": 8,
+        "rows": [
+         "a8000000a8a8a8a8",
+         "a80000cfb0cfcfa8",
+         "a80000cfb0b5b7a8",
+         "a800cfcfb0b8b9a8",
+         "a800cfb289cfcfa8",
+         "a800cfcfcfcfcfa8",
+         "a8000000cfcf33a8",
+         "a8000000cf36aca8",
+         "a8a8a8a8a8a8a8a8"
+        ]
+       }
+      ]
+     },
+     "294": {
+      "rectangles": [
+       {
+        "map_x": 35,
+        "map_y": 19,
+        "width": 12,
+        "rows": [
+         "a5a4a5000000a5a4a5a4a5a4",
+         "a40000000000cbb0cbcb00a5",
+         "a50000000000cbb0cb36a1a4",
+         "a400cbcbcbcbcbb0cb36aca5",
+         "a500cbb2b4b4b489cb36a1a4",
+         "a400cbcbb5b7cbcbcb36aca5",
+         "a500cbcbb8b9cbcbcbcb00a4",
+         "a400cbcbcbcbcbcbcbcb00a5",
+         "a5a4a5a4a5a4a5a4a5a4a5a4"
+        ]
+       }
+      ]
+     },
+     "406": {
+      "rectangles": [
+       {
+        "map_x": 59,
+        "map_y": 12,
+        "width": 14,
+        "rows": [
+         "a2a30000a2a3a2a3a2a3a2a3a2a3",
+         "a300000000000000ceb0cececea2",
+         "a2d7d7d7d7d70000ceb0b6b7cea3",
+         "a3b4b4b4b3d70000ceb1b8b9cea2",
+         "a200b6b7add70000cececececea3",
+         "a300b8b9add70000cececececea2",
+         "a2ac3500add70000ceb2ce36aba3",
+         "a3a2a3a2a3a2a30000a2a3a2a3a2"
+        ]
+       }
+      ]
+     },
+     "522": {
+      "rectangles": [
+       {
+        "map_x": 68,
+        "map_y": 26,
+        "width": 10,
+        "rows": [
+         "a7a6a70000a6a7a6a7a6",
+         "a6000000cab00036a1a7",
+         "a7000000cab00036a1a6",
+         "00000000cab0b6b700a7",
+         "00cacacacab0b8b900a6",
+         "a600b2b4b489000000a7",
+         "a70000000000000000a6",
+         "a6a7a6a7a6a7a6a7a6a7"
+        ]
+       }
+      ]
+     }
+    },
+    "problems": []
+   }
+  },
+  {
+   "game": "blacksilver",
+   "file_id": "32E",
+   "name": "Ratville",
+   "trailing_length": 288,
+   "entry": [
+    3,
+    8
+   ],
+   "actors": [
+    [
+     2,
+     2
+    ],
+    [
+     2,
+     4
+    ],
+    [
+     27,
+     2
+    ],
+    [
+     24,
+     1
+    ],
+    [
+     15,
+     1
+    ],
+    [
+     20,
+     36
+    ],
+    [
+     17,
+     36
+    ],
+    [
+     13,
+     36
+    ],
+    [
+     41,
+     26
+    ],
+    [
+     46,
+     25
+    ],
+    [
+     33,
+     25
+    ],
+    [
+     75,
+     24
+    ],
+    [
+     72,
+     24
+    ],
+    [
+     52,
+     22
+    ],
+    [
+     13,
+     25
+    ],
+    [
+     30,
+     14
+    ]
+   ],
+   "type_table_hex": "0607020000001010101002020801100810100812",
+   "VE_actor_hit_points": 125,
+   "VD_times_99": 240,
+   "VB_times_99": 100,
+   "V0_times_99": 94,
+   "names": [
+    "PIG IN A BOX",
+    "WHIPS 'N THINGS",
+    "CHAINS 'N THINGS",
+    "THE BLACK MAGICIANS",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "GAMBLER'S GLORY",
+    ""
+   ],
+   "checks": {
+    "actor_lists_same_length": true,
+    "actors_inside_80x40": true,
+    "names_start_with_comma": true,
+    "padding_is_FF": true
+   },
+   "overlay_file": {
+    "file_id": "32D",
+    "source_file": "extraction/files/blacksilver/151_32D_A300.bin",
+    "size": 882,
+    "triggers": [
+     {
+      "x": 9,
+      "y": 13,
+      "block_offset": 24
+     },
+     {
+      "x": 11,
+      "y": 30,
+      "block_offset": 136
+     },
+     {
+      "x": 36,
+      "y": 7,
+      "block_offset": 240
+     },
+     {
+      "x": 32,
+      "y": 19,
+      "block_offset": 356
+     },
+     {
+      "x": 65,
+      "y": 17,
+      "block_offset": 540
+     },
+     {
+      "x": 61,
+      "y": 34,
+      "block_offset": 674
+     }
+    ],
+    "blocks": {
+     "24": {
+      "rectangles": [
+       {
+        "map_x": 3,
+        "map_y": 14,
+        "width": 12,
+        "rows": [
+         "a592a592a5000000a592a592",
+         "9200000000000000000000a5",
+         "a500d6d6d600000000000092",
+         "9200d6b1d6000000000000a5",
+         "a500d6abd6d6d6d600000092",
+         "9200d650b2b2b1d6d637b3a5",
+         "a500d6d6b6b7d6d6d637b392",
+         "9200d6d6b8b9d6d6d637b3a5",
+         "a592a592a592a592a592a592"
+        ]
+       }
+      ]
+     },
+     "136": {
+      "rectangles": [
+       {
+        "map_x": 1,
+        "map_y": 25,
+        "width": 10,
+        "rows": [
+         "a5a0a5a0a5a0a5a0a5a0",
+         "a0c9c9c9c900000000a5",
+         "a5c9c9c9c900000000a0",
+         "a0c9c9b1c900000000a5",
+         "a5b6b7abc900000000a0",
+         "a0b8b9abc9c9c9c90000",
+         "a5c9c950b2b2b1c90000",
+         "a0343434c9c9c9c900a5",
+         "a5b4b4b4c9c9000000a0",
+         "a0a5a0a5a0a5a0a5a0a5"
+        ]
+       }
+      ]
+     },
+     "240": {
+      "rectangles": [
+       {
+        "map_x": 31,
+        "map_y": 0,
+        "width": 16,
+        "rows": [
+         "a56fa56fa56fa56fa56fa56fa56fa56f",
+         "6f0000000000000000cbcbcbcbcbcba5",
+         "a5b336000000000000cbcbcbcbcbcb6f",
+         "6fb336000000000000cbb0b6b7cbcba5",
+         "a50000000000000000cbaeb8b937b46f",
+         "6f0000000000000000cbaecbcb37b4a5",
+         "a56fa56f0000006fa56fa56fa56fa56f"
+        ]
+       }
+      ]
+     },
+     "356": {
+      "rectangles": [
+       {
+        "map_x": 33,
+        "map_y": 14,
+        "width": 18,
+        "rows": [
+         "a1a2a1a2a1a2a1a2a1a2a1a2a1a2a1a2a1a2",
+         "a2b336c8c8c8c8c8c8c8c8c8c8c8c8c8c8a1",
+         "a10000000000c8c8c8c8c8c8c8c8c8c8c8a2",
+         "a20000000000c8b0b1c8c8c8c8c8c8c8c8a1",
+         "000000000000c8ae50b2b2b2b2b1c8c8c8a2",
+         "000000000000c8aec8c8c8c8c8c8c8c8c8a1",
+         "000000000000c8aeb6b7c8c8c8c8c8c8c8a2",
+         "a20000000000c8aeb8b9c8c834343434c8a1",
+         "a10000000000c8aec8c8c8c8b3b4b3b4c8a2",
+         "a2a1a2a1a2a1a2a1a2a1a2a1a2a1a2a1a2a1"
+        ]
+       }
+      ]
+     },
+     "540": {
+      "rectangles": [
+       {
+        "map_x": 66,
+        "map_y": 12,
+        "width": 13,
+        "rows": [
+         "a5a1a5a1a5a1a5a1a5a1a5a1a5",
+         "a100000000a1a500000037b3a1",
+         "a50000cfcfa5a100000037b3a5",
+         "a10000cfb0b2b100000037b3a1",
+         "000000cfaeb6b700000037b3a5",
+         "000000cfaeb8b900000037b3a1",
+         "000000cfafacad00000037b3a5",
+         "a10000cfcfa1a500000037b3a1",
+         "a500000000a5a100000037b3a5",
+         "a1a5a1a5a1a5a1a5a1a5a1a5a1"
+        ]
+       }
+      ]
+     },
+     "674": {
+      "rectangles": [
+       {
+        "map_x": 62,
+        "map_y": 27,
+        "width": 17,
+        "rows": [
+         "a1a2a1a2a1a2a1a2a1a2a1a2a1a2a1a2a1",
+         "a2000000000000000000000000000000a2",
+         "a100cdcdcdcdcdcd0000000000000000a1",
+         "a200cdb0b2b2b2b2b2b2b2b2b2b10000a2",
+         "a100cdae00b6b7000000000000ab0000a1",
+         "a200cdae00b8b9000000000000abce00a2",
+         "0000cdae000000000000b6b700abce00a1",
+         "000000ae000000000000b8b900abce00a2",
+         "000000afacacacacacacacacacadce00a1",
+         "a200000000000000cecececececece00a2",
+         "a1000000000000000000000000000000a1",
+         "a2a1a2a1a2a1a2a1a2a1a2a1a2a1a2a1a2"
+        ]
+       }
+      ]
+     }
+    },
+    "problems": []
+   }
+  },
+  {
+   "game": "blacksilver",
+   "file_id": "330",
+   "name": "Thorton Hollow",
+   "trailing_length": 288,
+   "entry": [
+    21,
+    3
+   ],
+   "actors": [
+    [
+     15,
+     2
+    ],
+    [
+     18,
+     4
+    ],
+    [
+     17,
+     14
+    ],
+    [
+     19,
+     36
+    ],
+    [
+     22,
+     36
+    ],
+    [
+     25,
+     35
+    ],
+    [
+     37,
+     35
+    ],
+    [
+     40,
+     36
+    ],
+    [
+     54,
+     36
+    ],
+    [
+     60,
+     26
+    ],
+    [
+     65,
+     19
+    ],
+    [
+     72,
+     2
+    ],
+    [
+     44,
+     2
+    ],
+    [
+     18,
+     7
+    ],
+    [
+     42,
+     23
+    ],
+    [
+     50,
+     20
+    ],
+    [
+     15,
+     18
+    ],
+    [
+     29,
+     25
+    ],
+    [
+     32,
+     13
+    ],
+    [
+     5,
+     29
+    ],
+    [
+     2,
+     8
+    ]
+   ],
+   "type_table_hex": "0709040000001008100508100406030410101109",
+   "VE_actor_hit_points": 125,
+   "VD_times_99": 250,
+   "VB_times_99": 100,
+   "V0_times_99": 104,
+   "names": [
+    "KITCHEN KUPBOARD",
+    "DEADLY HARDWARE",
+    "MEDALMANIA",
+    "DUNGEON DESPOT",
+    "DINGY DINGHYS",
+    "",
+    "",
+    "",
+    "",
+    "SHAKEY JAKE'S",
+    ""
+   ],
+   "checks": {
+    "actor_lists_same_length": true,
+    "actors_inside_80x40": true,
+    "names_start_with_comma": true,
+    "padding_is_FF": true
+   },
+   "overlay_file": {
+    "file_id": "32F",
+    "source_file": "extraction/files/blacksilver/153_32F_A300.bin",
+    "size": 760,
+    "triggers": [
+     {
+      "x": 12,
+      "y": 7,
+      "block_offset": 24
+     },
+     {
+      "x": 38,
+      "y": 16,
+      "block_offset": 160
+     },
+     {
+      "x": 28,
+      "y": 11,
+      "block_offset": 160
+     },
+     {
+      "x": 60,
+      "y": 11,
+      "block_offset": 312
+     },
+     {
+      "x": 43,
+      "y": 33,
+      "block_offset": 424
+     },
+     {
+      "x": 17,
+      "y": 30,
+      "block_offset": 588
+     }
+    ],
+    "blocks": {
+     "24": {
+      "rectangles": [
+       {
+        "map_x": 0,
+        "map_y": 0,
+        "width": 12,
+        "rows": [
+         "a6a5a6a5a6a5a6a5a6a5a6a5",
+         "a5cbcbcbcbcbcbcbcbcbcba5",
+         "a5cbcbcbcbcbcbcbcbcbcba5",
+         "a5cbcbcbcbcbb3cbcb1ba4a5",
+         "a5cbcbb6b7cbadcbcb1ba4a5",
+         "a5cbcbb8b9cbadcbcb0000a5",
+         "a5aeaeaeaeaeafcb00000000",
+         "a5cbcbcbcbcbcbcb00000000",
+         "a518cb000000000000000000",
+         "a5a3cb0000000000000000a5",
+         "a6a5a6a5a6a5a6a5a6a5a6a5"
+        ]
+       }
+      ]
+     },
+     "160": {
+      "rectangles": [
+       {
+        "map_x": 29,
+        "map_y": 5,
+        "width": 8,
+        "rows": [
+         "9f9f9f9f9f9f9f9f",
+         "9fc9b6b7c9c9c99f",
+         "9fc9b8b9c9c9c99f",
+         "9faeaeaeafc9c99f",
+         "9fc9c9c9c9c9c900",
+         "0000000000000000",
+         "0000000000000000",
+         "0000000000000000",
+         "9f18180000000000",
+         "9fa4a40000000000",
+         "9f9f9f9f9f9f9f9f"
+        ]
+       },
+       {
+        "map_x": 37,
+        "map_y": 8,
+        "width": 7,
+        "rows": [
+         "9f9f9f9f9f9f9f",
+         "c8b0b6b7c8c89f",
+         "c8b0b8b9c8c89f",
+         "c8b1ae46c8c89f",
+         "c8c8c8b1c8c89f",
+         "0000c8c8c8c89f",
+         "000000c8c8c89f",
+         "0000009f9f9f9f"
+        ]
+       }
+      ]
+     },
+     "312": {
+      "rectangles": [
+       {
+        "map_x": 52,
+        "map_y": 3,
+        "width": 12,
+        "rows": [
+         "a7a7a7a7a7a7a7a7a7a7a7a7",
+         "a7a4a4cecececece000000a7",
+         "a719cececececececece00a7",
+         "a700ceb2ceb5b7ceb3ce00a7",
+         "a700ceb0ceb8b9ceadce00a7",
+         "a700ceb1aeaeaeaeafce00a7",
+         "a700cececececececece00a7",
+         "a700000000000000000000a7",
+         "a7a7a7a7a7a7a7000000a7a7"
+        ]
+       }
+      ]
+     },
+     "424": {
+      "rectangles": [
+       {
+        "map_x": 44,
+        "map_y": 29,
+        "width": 16,
+        "rows": [
+         "acacacacacacacacacacacacacacacac",
+         "aca4a40000000000cacacacacacacaac",
+         "ac19190000000000cacaca00cacacaac",
+         "0000000000000000cab2cacacacacaac",
+         "0000000000000000cab0b6b7cacacaac",
+         "0000000000cacacacab0b8b9cacacaac",
+         "ac00000000cab2b4b446cacacacacaac",
+         "ac00000000cab0cacacacaca181818ac",
+         "ac00000000cab0cacacacacaa3a3a3ac",
+         "acacacacacacacacacacacacacacacac"
+        ]
+       }
+      ]
+     },
+     "588": {
+      "rectangles": [
+       {
+        "map_x": 3,
+        "map_y": 24,
+        "width": 14,
+        "rows": [
+         "a8a9a8a9a8a9a8a9a8a9a8a9a8a9",
+         "a900a4a4a4cfcfcfcfcfcfcfcfa8",
+         "a8cf191919cfcfcfcfcfcfcfcfa9",
+         "a9cfcfcfcfcfcfb6b7cfcfcfcfa8",
+         "a8a9cfcfcfcfcfb8b9cfcfa9a8a9",
+         "a9a8cfcfb1aeaeaeaeaeaea8a9a8",
+         "a800000000cfcfcfcfcfcf000000",
+         "a9d8d8d800000000000000000000",
+         "a8b2b3d8d8d800000000000000a9",
+         "a9b0adb6b7d800000000001ba3a8",
+         "a8b1afb8b9d800000000001ba3a9",
+         "a9a8a9a8a9a8a9a8a9a8a9a8a9a8"
+        ]
+       }
+      ]
+     }
+    },
+    "problems": []
+   }
+  },
+  {
+   "game": "blacksilver",
+   "file_id": "332",
+   "name": "Beggar's Cove",
+   "trailing_length": 288,
+   "entry": [
+    75,
+    18
+   ],
+   "actors": [
+    [
+     74,
+     23
+    ],
+    [
+     75,
+     21
+    ],
+    [
+     72,
+     26
+    ],
+    [
+     75,
+     12
+    ],
+    [
+     75,
+     14
+    ],
+    [
+     73,
+     15
+    ],
+    [
+     72,
+     22
+    ],
+    [
+     63,
+     9
+    ],
+    [
+     50,
+     6
+    ],
+    [
+     34,
+     5
+    ],
+    [
+     26,
+     3
+    ],
+    [
+     29,
+     5
+    ],
+    [
+     15,
+     25
+    ],
+    [
+     13,
+     24
+    ],
+    [
+     11,
+     25
+    ],
+    [
+     9,
+     24
+    ],
+    [
+     7,
+     23
+    ],
+    [
+     3,
+     23
+    ],
+    [
+     5,
+     22
+    ],
+    [
+     26,
+     35
+    ]
+   ],
+   "type_table_hex": "11120800000008081009110509120a0200041405",
+   "VE_actor_hit_points": 135,
+   "VD_times_99": 229,
+   "VB_times_99": 100,
+   "V0_times_99": 110,
+   "names": [
+    "COCKROACH CAFE",
+    "TIP OF PERFECTION",
+    "PERSONAL PROTECTION",
+    "THE SLEEPY SAGE",
+    "",
+    "",
+    "DICKER AND DEAL",
+    "",
+    "",
+    "NOW YOU SEE IT",
+    ""
+   ],
+   "checks": {
+    "actor_lists_same_length": true,
+    "actors_inside_80x40": true,
+    "names_start_with_comma": true,
+    "padding_is_FF": true
+   },
+   "overlay_file": {
+    "file_id": "331",
+    "source_file": "extraction/files/blacksilver/155_331_A300.bin",
+    "size": 1084,
+    "triggers": [
+     {
+      "x": 28,
+      "y": 11,
+      "block_offset": 40
+     },
+     {
+      "x": 28,
+      "y": 11,
+      "block_offset": 40
+     },
+     {
+      "x": 36,
+      "y": 18,
+      "block_offset": 214
+     },
+     {
+      "x": 53,
+      "y": 19,
+      "block_offset": 214
+     },
+     {
+      "x": 68,
+      "y": 14,
+      "block_offset": 410
+     },
+     {
+      "x": 20,
+      "y": 20,
+      "block_offset": 596
+     },
+     {
+      "x": 32,
+      "y": 27,
+      "block_offset": 816
+     },
+     {
+      "x": 39,
+      "y": 32,
+      "block_offset": 816
+     },
+     {
+      "x": 54,
+      "y": 30,
+      "block_offset": 960
+     },
+     {
+      "x": 64,
+      "y": 26,
+      "block_offset": 960
+     }
+    ],
+    "blocks": {
+     "40": {
+      "rectangles": [
+       {
+        "map_x": 16,
+        "map_y": 1,
+        "width": 17,
+        "rows": [
+         "a6a6a6a6a6a6a6a6a6a6a6a6a6a6a6a6a6",
+         "a6c9c9c9c9c9c9c90000000000c9b3b3a6",
+         "a6c9c9c9c9c9c9c90000000000c93535a6",
+         "a6c9c9c9c9c9b1c90000000000c9c9c9a6",
+         "a6b436c9b6b7abc90000000000000000a6",
+         "a6b336c9b8b9abc90000000000000000a6",
+         "a6b436c9c9c9adc90000000000000000a6",
+         "a6c9c9c9c9c9c9c90000000000000000a6",
+         "a6c9c9c9c9c9c9c90000000000000000a6",
+         "a6a6a6a6a6a6a6a6a6a6a6000000a6a6a6"
+        ]
+       }
+      ]
+     },
+     "214": {
+      "rectangles": [
+       {
+        "map_x": 37,
+        "map_y": 11,
+        "width": 16,
+        "rows": [
+         "a2a7a2a7a2a7a2a7a2a7a2a7a2a7a2a7",
+         "a7b4cbcbcbcbcb000000ccaecc37b3a2",
+         "a235b6b7cbcbcb000000ccaeb6b7cca7",
+         "a7cbb8b9cbb1cb000000ccaeb8b9cca2",
+         "a2acacacacadcb000000ccaecccccca7",
+         "a7cbcbcbcbcbcb000000ccafadcccca2",
+         "00000000000000000000cccccccccca7",
+         "00000000000000000000000000000000",
+         "00000000000000000000000000000000",
+         "a7343434000000000000000000000000",
+         "a2b3b3b30000000000000000000000a7",
+         "a7a2a7a2a7a2a7a2a7a2a7a2a7a2a7a2"
+        ]
+       }
+      ]
+     },
+     "410": {
+      "rectangles": [
+       {
+        "map_x": 60,
+        "map_y": 1,
+        "width": 14,
+        "rows": [
+         "a3a4a3a4a3a4a3a4a3a4a3a4a3a4",
+         "a4a3c8c8c8c8c800000037b3a4a3",
+         "a3a4c8c8c8c8c80000000000a3a4",
+         "a4a3c8c8c8b1c80000000000a4a3",
+         "a3a4c8c8c8abc80000000000a3a4",
+         "a4a3c8b6b7abc80000000000a4a3",
+         "a3a4c8b8b9abc80000000000a3a4",
+         "a4a3c8c8c8abc80000000000a4a3",
+         "a3a4b436c8abc80000000000a3a4",
+         "a4a3b336c8adc80000000000a4a3",
+         "a3a4b436c8c8c80000000000a3a4",
+         "a4a3c8c8c8c8c80000000000a4a3",
+         "a3a4a3a4a3a4a3000000a3a4a3a4"
+        ]
+       }
+      ]
+     },
+     "596": {
+      "rectangles": [
+       {
+        "map_x": 2,
+        "map_y": 16,
+        "width": 18,
+        "rows": [
+         "9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f",
+         "9fcfcfcfcfcfcfcfcfcfcfcfcfcfcf00009f",
+         "9fb336cfcfcfcfcfcfcfb6b7cfcfcf00009f",
+         "9fb336cfcfcfcfcfcfcfb8b9cfb1cf000000",
+         "9f000000cfcfcf9f9facacacacadcf000000",
+         "9f9f0000009f9f9f9fcfcfcfcfcfcf000000",
+         "9f0000000000009f9f00000000000000009f",
+         "9f0000000000009f9f9f9f9f9f9f9f9f9f9f",
+         "9f00000000000000000000000000d237b39f",
+         "9f00000000000000000000000000d237b49f",
+         "9f00000000000000000000000000d237b39f",
+         "9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f"
+        ]
+       }
+      ]
+     },
+     "816": {
+      "rectangles": [
+       {
+        "map_x": 25,
+        "map_y": 28,
+        "width": 14,
+        "rows": [
+         "a9aaa9aaa9aa000000aaa9aaa9aa",
+         "aab436cdcd0000000000000000a9",
+         "a9b436cdcdcd00000000000000aa",
+         "aacdcdcdb1cd0000000000000000",
+         "a9cdb6b7abcd0000000000000000",
+         "aacdb8b9abcdcdcdcd0000000000",
+         "a9cdcdcd50b2b2b1cd00000000aa",
+         "aacdcdcdcdcdcdcdcd00000000a9",
+         "a9cdcdcdcdcdcdcdcd00cd37b3aa",
+         "aaa9aaa9aaa9aaa9aaa9aaa9aaa9"
+        ]
+       }
+      ]
+     },
+     "960": {
+      "rectangles": [
+       {
+        "map_x": 55,
+        "map_y": 27,
+        "width": 15,
+        "rows": [
+         "a59fa59fa59fa59f0000009fa59fa5",
+         "9f000000000000000000d6d6d6d69f",
+         "00000000000000000000d6b0d6d6a5",
+         "0000000000d6d6d6d6d6d6aed6d69f",
+         "0000000000d6b0b2b2b2b250d6d6a5",
+         "9f00000000d6d6d6b5b7d6d637b39f",
+         "a5b3360000d6d6d6b8b9d6d637b3a5",
+         "9fa59fa59fa59fa59fa59fa59fa59f"
+        ]
+       }
+      ]
+     }
+    },
+    "problems": []
+   }
+  },
+  {
+   "game": "blacksilver",
+   "file_id": "334",
+   "name": "Lost Crag",
+   "trailing_length": 288,
+   "entry": [
+    55,
+    33
+   ],
+   "actors": [
+    [
+     2,
+     8
+    ],
+    [
+     16,
+     8
+    ],
+    [
+     10,
+     17
+    ],
+    [
+     0,
+     17
+    ],
+    [
+     13,
+     32
+    ],
+    [
+     47,
+     28
+    ],
+    [
+     49,
+     29
+    ],
+    [
+     61,
+     38
+    ],
+    [
+     69,
+     34
+    ],
+    [
+     63,
+     29
+    ],
+    [
+     64,
+     25
+    ],
+    [
+     69,
+     14
+    ],
+    [
+     44,
+     1
+    ],
+    [
+     23,
+     5
+    ],
+    [
+     32,
+     21
+    ],
+    [
+     35,
+     21
+    ],
+    [
+     23,
+     17
+    ],
+    [
+     3,
+     11
+    ],
+    [
+     0,
+     1
+    ],
+    [
+     35,
+     38
+    ],
+    [
+     9,
+     38
+    ],
+    [
+     13,
+     38
+    ],
+    [
+     47,
+     35
+    ]
+   ],
+   "type_table_hex": "0607100000000410081209121418040100140a0a",
+   "VE_actor_hit_points": 125,
+   "VD_times_99": 250,
+   "VB_times_99": 100,
+   "V0_times_99": 94,
+   "names": [
+    "NASTY NUGGETS",
+    "THE ANGRY ARMSMAN",
+    "THE SHINY SHIELD",
+    "INCANTATIONS",
+    "",
+    "",
+    "BELLIGERANT BOB",
+    "",
+    "",
+    "",
+    ""
+   ],
+   "checks": {
+    "actor_lists_same_length": true,
+    "actors_inside_80x40": true,
+    "names_start_with_comma": true,
+    "padding_is_FF": true
+   },
+   "overlay_file": {
+    "file_id": "333",
+    "source_file": "extraction/files/blacksilver/157_333_A300.bin",
+    "size": 959,
+    "triggers": [
+     {
+      "x": 11,
+      "y": 23,
+      "block_offset": 32
+     },
+     {
+      "x": 29,
+      "y": 37,
+      "block_offset": 136
+     },
+     {
+      "x": 20,
+      "y": 25,
+      "block_offset": 136
+     },
+     {
+      "x": 35,
+      "y": 14,
+      "block_offset": 338
+     },
+     {
+      "x": 36,
+      "y": 14,
+      "block_offset": 338
+     },
+     {
+      "x": 31,
+      "y": 8,
+      "block_offset": 552
+     },
+     {
+      "x": 48,
+      "y": 9,
+      "block_offset": 660
+     },
+     {
+      "x": 60,
+      "y": 17,
+      "block_offset": 835
+     }
+    ],
+    "blocks": {
+     "32": {
+      "rectangles": [
+       {
+        "map_x": 1,
+        "map_y": 19,
+        "width": 10,
+        "rows": [
+         "9f9f9f9f9f9f9f9f9f9f",
+         "9fb436d9abd9d9d9d99f",
+         "9fb436d9abd9d9d9d99f",
+         "9fd9b6b7abd9d9d9d900",
+         "9fd9b8b9abd9d9d9d900",
+         "9fd9d9d9abd9d9d9d900",
+         "9facacacadd9d9d9d99f",
+         "9fd9d9d9d9d9d9d9d99f",
+         "9fd9d9d9d9d9d9d9d99f",
+         "9f9f9f9f9f9f9f9f9f9f"
+        ]
+       }
+      ]
+     },
+     "136": {
+      "rectangles": [
+       {
+        "map_x": 17,
+        "map_y": 26,
+        "width": 18,
+        "rows": [
+         "a8a7000000a7a8a7a8a7a8a7a8a7a8a7a8a7",
+         "a7a80000000000ccaeccb6b7cccccccca7a8",
+         "a8a70000000000ccaeccb8b9cccccccca8a7",
+         "a7a80000000000ccafacacacac50cccca7a8",
+         "a8a70000000000ccccccccccccafcccca8a7",
+         "a7a800000000000000000000cccccccca7a8",
+         "a7a800cbcbcbcbcbcbcb000000000000a7a8",
+         "a8a700cbb0b2b2b2b1cb0000000037b3a8a7",
+         "a7a800cbcbb6b7cbabcb0000000037b3a7a8",
+         "a8a700cbcbb8b9cbabcb000000000000a8a7",
+         "a7a8a7a8a7a8a7a8a7a8a7000000a7a8a7a8"
+        ]
+       }
+      ]
+     },
+     "338": {
+      "rectangles": [
+       {
+        "map_x": 25,
+        "map_y": 14,
+        "width": 21,
+        "rows": [
+         "a2a1a2a1a2a1a2a1a200000000a1a2a1a2a1a2a1a2",
+         "a1a2b4b4cfcfcf000000000000c9c9c9c9c9c9a2a1",
+         "a2a1353500b1cf000000000000c9c9c9c9c9c9a1a2",
+         "a1a2cfb6b7abcf000000000000c9b0c9c9c9c9a2a1",
+         "a2a1cfb8b9abcf000000000000c9aeb6b7c9c9a1a2",
+         "a1a2cfcfcfabcf000000000000c9aeb8b9c9c9a2a1",
+         "a2a1cfcfcfadcf000000000000c9aec9c9c9c9a1a2",
+         "a1a2cfcfcfcfcf000000000000c9afc93434c9a2a1",
+         "a2a1cfcfcfcfcf000000000000c9c9c9b3b3c9a1a2",
+         "a1a2a1a2a1a2a1a2a1a2a1a2a1a2a1a2a1a2a1a2a1"
+        ]
+       }
+      ]
+     },
+     "552": {
+      "rectangles": [
+       {
+        "map_x": 26,
+        "map_y": 0,
+        "width": 13,
+        "rows": [
+         "a6a6a6a6a6a6a6a6a6a6a6a6a6",
+         "a6b4b4cdcdb6b7cdcdcdcdcda6",
+         "a63535cdcdb8b9cdcdcdcdcda6",
+         "a6cdcdafacacacacacadcdcda6",
+         "a6cdcdcdcdcdcdcdcdcdcdcda6",
+         "a60000000000000000000000a6",
+         "a600000000000000000037b3a6",
+         "a6a6a6a6000000a6a6a6a6a6a6"
+        ]
+       }
+      ]
+     },
+     "660": {
+      "rectangles": [
+       {
+        "map_x": 43,
+        "map_y": 0,
+        "width": 19,
+        "rows": [
+         "6d6f6b6e6d6d6b6d6c6c6f6c6d6e6f6b6d6b6c",
+         "6e0000000000000000cecececececececece6f",
+         "6e0000000000000000cecececececececece6c",
+         "6f0000000000000000ceb0cecececececece6f",
+         "6b0000000000000000ceaececececececece6b",
+         "6db336000000000000ceaeb6b7cecececece6f",
+         "6fb436000000000000ceaeb8b9cecece37b36e",
+         "6fb336000000000000ceaececececece37b36b",
+         "6b6e6c6b0000006d6e6d6f6f6c6c6c6f6b6e6c"
+        ]
+       }
+      ]
+     },
+     "835": {
+      "rectangles": [
+       {
+        "map_x": 61,
+        "map_y": 12,
+        "width": 12,
+        "rows": [
+         "a1a9a1a9a1a9a1a9a1a9a146",
+         "a90000c8c800c8c8c8c8c846",
+         "a10000c8c8c8c8c8c8c8c846",
+         "a90000c8b0c8c8c8c8c8c8c8",
+         "000000c8aec8c8c8c8c837b4",
+         "000000c8aeb6b7c8c8c837b4",
+         "000000c8aeb8b9c8c8c8c8c8",
+         "a90000c8afc8343434c8c846",
+         "a10000c8c8c8b4b3b4c8c846",
+         "a9a1a9a1a9a1a9a1a9a1a946"
+        ]
+       }
+      ]
+     }
+    },
+    "problems": []
+   }
+  }
+ ]
+}

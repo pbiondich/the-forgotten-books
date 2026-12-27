@@ -1,0 +1,30 @@
+{
+ "schema_version": 1,
+ "purpose": "What a recreation has to keep between sessions and what a new game starts from. The original byte layouts on disk or flash are deliberately not reconstructed: the web application stores state its own way.",
+ "legacy": {
+  "new_game": "File 112 ($9000, 4096 bytes) is a complete image of the BASIC variables, arrays and strings; a new character starts from it (inferred from 104:25150, 104:6450-6460 and 116:1000). Decoded start values: extraction/interface-ledger/legacy_8000-9FFF_and_variables.json -> new_character_state.",
+  "what_persists": "The BASIC variable memory as a whole (the save is a dump of it, not a list of fields): scalars such as HP, FO, GD, LV and the stats, and the arrays ST%, PI%, PW%, EX% and the others named in that file.",
+  "packed_at_save_time": "Save program 153 lines 200..230: ST%(26..29) (or only 25 when ST%(12)>0) take the raft table positions through SYS11309 (S0*256+S1-32767, 32767 for an empty slot); ST%(30) packs the three-slot museum coin queue (three 5-bit values, SYS5955/SYS5952); when ST%(34)=0, ST%(9)=V0.",
+  "does_not_persist": "Dungeon map changes (the map reloads on each entry), castle and fortress map changes made by events (per visit), museum doors opened by exhibits 15 while EX%(15)<2.",
+  "sources": [
+   "RECOVERY_NEXT.md section 1",
+   "extraction/interface-ledger/legacy_low_2C00_misc.json (raft table)",
+   "extraction/interface-ledger/legacy_1000-2BFF.json (coin queue)",
+   "extraction/interface-ledger/legacy_8000-9FFF_and_variables.json"
+  ],
+  "not_reconstructed": "character-disk directory and sector layout, the cartridge's flash save routines"
+ },
+ "blacksilver": {
+  "new_game": "File 10E ($9000, 4096 bytes) is the corresponding BASIC variable snapshot; PEEK(36864)=73 marks that a saved game exists (blacksilver-machine-code-analysis.json persistent_save_format).",
+  "what_persists": "The BASIC variable memory (ST%, PI%, PW%, PQ%, PM%, MQ%, AH% and scalars).",
+  "cells_inside_the_saved_block": "The existing analysis describes the save as the block $9000..$A000. Two tables found by the ledger pass lie inside it: the taken-dungeon-object bitmap at $9FA0 (SYS27163 writes it, SYS27166 applies it) and the five-slot raft table at $9FF0. That they are saved with the block follows from their addresses; the save routine itself was not traced.",
+  "revisit_rules": "On a new dungeon visit objects 23, 25 and 27 reappear while 24, 26 and 28 stay taken; when resuming a save made inside a dungeon everything taken stays taken. Opened gold chests restock by chance on each load (12.1%, or 45.3% when ST%(52) is set); item chests never refill.",
+  "sources": [
+   "extraction/interface-ledger/blacksilver_5000-6FFF.json",
+   "extraction/interface-ledger/blacksilver_low_1800-37FF.json",
+   "extraction/interface-ledger/blacksilver_1000-17FF.json",
+   "blacksilver-machine-code-analysis.json"
+  ],
+  "not_reconstructed": "flash/disk transport of the block and the array serialization order"
+ }
+}

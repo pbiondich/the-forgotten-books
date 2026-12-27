@@ -1,0 +1,1885 @@
+; da65 V2.18 - N/A
+; Created:    2026-12-26 14:49:07
+; Input file: extraction/files/legacy/030_11C_2200.bin
+; Page:       1
+
+
+        .setcpu "6502"
+
+        .byte   $FF
+        .byte   $FF
+        .byte   $FF
+        .byte   $FF
+        .byte   $FF
+        .byte   $FF
+        .byte   $FF
+        .byte   $FF
+        .byte   $FF
+        .byte   $FF
+        .byte   $FF
+        .byte   $FF
+        .byte   $FF
+        .byte   $FF
+        .byte   $FF
+        .byte   $FF
+        ora     a:$FF
+        brk
+        brk
+        brk
+        brk
+        brk
+        ora     #$0B
+        brk
+        brk
+        brk
+        brk
+        brk
+        .byte   $FF
+        brk
+        .byte   $FF
+        .byte   $FF
+        .byte   $FF
+        brk
+        .byte   $FF
+        .byte   $FF
+        .byte   $FF
+        .byte   $FF
+        .byte   $FF
+        .byte   $FF
+        .byte   $FF
+        .byte   $FF
+        .byte   $FF
+        brk
+        .byte   $FF
+        brk
+        .byte   $FF
+        .byte   $FF
+        brk
+        brk
+        brk
+        .byte   $FF
+        .byte   $FF
+        .byte   $FF
+        brk
+        brk
+        brk
+        .byte   $FF
+        .byte   $FF
+        brk
+        .byte   $FF
+        brk
+        ora     #$00
+        .byte   $FF
+        .byte   $FF
+        brk
+        .byte   $0B
+        brk
+        brk
+        brk
+        .byte   $FF
+        brk
+        brk
+        asl     $FF00
+        .byte   $FF
+        .byte   $FF
+        brk
+        .byte   $0B
+        .byte   $0B
+        brk
+        .byte   $FF
+        .byte   $FF
+        .byte   $FF
+        .byte   $FF
+        .byte   $FF
+        .byte   $FF
+        .byte   $FF
+        .byte   $FF
+        .byte   $FF
+        .byte   $FF
+        brk
+        .byte   $0F
+        brk
+        .byte   $FF
+        .byte   $FF
+        brk
+        brk
+        brk
+        ora     ($00,x)
+        .byte   $FF
+        .byte   $FF
+        .byte   $FF
+        .byte   $FF
+        brk
+        .byte   $FF
+        brk
+        .byte   $FF
+        .byte   $FF
+        .byte   $FF
+        .byte   $FF
+        brk
+        .byte   $FF
+        brk
+        .byte   $FF
+        brk
+        brk
+        brk
+        brk
+        brk
+        brk
+        .byte   $FF
+        brk
+        brk
+        .byte   $0C
+        brk
+        brk
+        brk
+        .byte   $FF
+        .byte   $FF
+        .byte   $FF
+        .byte   $FF
+        .byte   $FF
+        brk
+        .byte   $FF
+        brk
+        .byte   $FF
+        .byte   $FF
+        .byte   $FF
+        brk
+        .byte   $FF
+        .byte   $0C
+        .byte   $FF
+        .byte   $FF
+        .byte   $FF
+        asl     a
+        .byte   $FF
+        .byte   $FF
+        .byte   $FF
+        asl     a:$FF
+        .byte   $FF
+        .byte   $FF
+        brk
+        brk
+        .byte   $FF
+        brk
+        brk
+        brk
+        .byte   $FF
+        brk
+        .byte   $FF
+        .byte   $FF
+        asl     a
+        brk
+        brk
+        brk
+        .byte   $FF
+        .byte   $FF
+        asl     $FFFF
+        .byte   $FF
+        .byte   $FF
+        brk
+        brk
+        brk
+        .byte   $FF
+        .byte   $FF
+        .byte   $FF
+        brk
+        .byte   $FF
+        .byte   $FF
+        .byte   $FF
+        .byte   $FF
+        brk
+        ora     #$00
+        .byte   $FF
+        .byte   $FF
+        .byte   $04
+        .byte   $FF
+        .byte   $FF
+        .byte   $FF
+        .byte   $FF
+        .byte   $FF
+        brk
+        brk
+        brk
+        .byte   $FF
+        .byte   $FF
+        .byte   $FF
+        .byte   $FF
+        brk
+        brk
+        brk
+        brk
+        .byte   $FF
+        .byte   $FF
+        brk
+        asl     a:$00
+        .byte   $FF
+        brk
+        .byte   $FF
+        .byte   $FF
+        .byte   $FF
+        .byte   $FF
+        .byte   $FF
+        .byte   $FF
+        .byte   $FF
+        brk
+        .byte   $0F
+        ora     #$00
+        .byte   $FF
+        .byte   $FF
+        brk
+        brk
+        brk
+        .byte   $FF
+        .byte   $FF
+        .byte   $FF
+        .byte   $FF
+        .byte   $FF
+        .byte   $FF
+        .byte   $FF
+        .byte   $FF
+        .byte   $FF
+        .byte   $FF
+        .byte   $FF
+        .byte   $FF
+        .byte   $FF
+        .byte   $FF
+        .byte   $FF
+        .byte   $FF
+        .byte   $FF
+        .byte   $FF
+        brk
+        brk
+        asl     $0400
+        brk
+        asl     $0A00
+        brk
+        .byte   $FF
+        .byte   $FF
+        brk
+        brk
+        .byte   $FF
+        .byte   $FF
+        brk
+        .byte   $FF
+        .byte   $FF
+        .byte   $FF
+        .byte   $FF
+        .byte   $04
+        .byte   $FF
+        .byte   $FF
+        .byte   $FF
+        .byte   $FF
+        brk
+        asl     $FF00
+        .byte   $FF
+        .byte   $FF
+        brk
+        .byte   $FF
+        .byte   $FF
+        .byte   $FF
+        .byte   $FF
+        brk
+        .byte   $FF
+        .byte   $FF
+        .byte   $FF
+        .byte   $FF
+        .byte   $FF
+        .byte   $FF
+        brk
+        brk
+        brk
+        .byte   $FF
+        brk
+        .byte   $FF
+        .byte   $FF
+        .byte   $FF
+        brk
+        brk
+        .byte   $FF
+        .byte   $FF
+        .byte   $FF
+        brk
+        .byte   $FF
+        .byte   $FF
+        .byte   $FF
+        .byte   $FF
+        .byte   $0F
+        .byte   $FF
+        brk
+        brk
+        brk
+        brk
+        brk
+        .byte   $FF
+        .byte   $FF
+        brk
+        brk
+        ora     ($00,x)
+        brk
+        brk
+        brk
+        brk
+        .byte   $FF
+        .byte   $FF
+        .byte   $FF
+        .byte   $FF
+        .byte   $0C
+        .byte   $FF
+        .byte   $FF
+        .byte   $FF
+        brk
+        .byte   $FF
+        .byte   $FF
+        .byte   $FF
+        .byte   $FF
+        .byte   $FF
+        .byte   $FF
+        .byte   $FF
+        .byte   $FF
+        .byte   $FF
+        brk
+        brk
+        brk
+        .byte   $FF
+        brk
+        brk
+        brk
+        brk
+        .byte   $0B
+        brk
+        brk
+        brk
+        brk
+        brk
+        .byte   $FF
+        brk
+        .byte   $0F
+        .byte   $FF
+        brk
+        .byte   $FF
+        brk
+        .byte   $FF
+        brk
+        .byte   $FF
+        .byte   $FF
+        .byte   $FF
+        .byte   $FF
+        .byte   $FF
+        .byte   $FF
+        .byte   $0F
+        .byte   $FF
+        brk
+        .byte   $FF
+        .byte   $FF
+        brk
+        .byte   $FF
+        brk
+        .byte   $FF
+        brk
+        brk
+        brk
+        brk
+        .byte   $03
+        brk
+        brk
+        brk
+        .byte   $FF
+        ora     #$FF
+        brk
+        brk
+        .byte   $FF
+        brk
+        .byte   $FF
+        ora     $FFFF
+        .byte   $FF
+        .byte   $FF
+        .byte   $FF
+        .byte   $FF
+        .byte   $FF
+        .byte   $FF
+        brk
+        brk
+        brk
+        .byte   $FF
+        .byte   $FF
+        brk
+        brk
+        brk
+        brk
+        brk
+        ora     a:$FF
+        asl     $FF00
+        ora     ($FF,x)
+        brk
+        .byte   $FF
+        .byte   $FF
+        .byte   $FF
+        ora     #$FF
+        .byte   $FF
+        .byte   $FF
+        .byte   $FF
+        .byte   $FF
+        .byte   $FF
+        .byte   $FF
+        brk
+        .byte   $FF
+        brk
+        .byte   $FF
+        brk
+        ora     ($00,x)
+        .byte   $FF
+        brk
+        brk
+        brk
+        brk
+        brk
+        brk
+        .byte   $FF
+        .byte   $FF
+        .byte   $03
+        .byte   $FF
+        asl     $FFFF
+        .byte   $FF
+        brk
+        .byte   $FF
+        .byte   $FF
+        .byte   $FF
+        brk
+        .byte   $FF
+        .byte   $FF
+        brk
+        .byte   $FF
+        .byte   $FF
+        brk
+        .byte   $FF
+        brk
+        brk
+        .byte   $FF
+        .byte   $FF
+        brk
+        asl     $0E00
+        brk
+        .byte   $FF
+        .byte   $FF
+        brk
+        brk
+        brk
+        brk
+        .byte   $FF
+        .byte   $FF
+        .byte   $FF
+        .byte   $FF
+        .byte   $FF
+        .byte   $FF
+        .byte   $FF
+        .byte   $FF
+        .byte   $FF
+        .byte   $FF
+        .byte   $FF
+        .byte   $FF
+        .byte   $FF
+        .byte   $FF
+        .byte   $FF
+        .byte   $FF
+        .byte   $FF
+        .byte   $FF
+        .byte   $FF
+        .byte   $FF
+        brk
+        .byte   $0B
+        brk
+        .byte   $FF
+        brk
+        ora     $FF00
+        brk
+        .byte   $03
+        brk
+        .byte   $FF
+        .byte   $FF
+        .byte   $FF
+        brk
+        .byte   $03
+        brk
+        .byte   $FF
+        brk
+        brk
+        brk
+        .byte   $FF
+        brk
+        brk
+        brk
+        .byte   $FF
+        asl     $FF00
+        .byte   $FF
+        .byte   $0F
+        .byte   $FF
+        brk
+        brk
+        brk
+        .byte   $FF
+        brk
+        .byte   $0B
+        brk
+        .byte   $FF
+        brk
+        brk
+        brk
+        .byte   $FF
+        .byte   $FF
+        .byte   $FF
+        .byte   $03
+        .byte   $FF
+        .byte   $FF
+        .byte   $FF
+        .byte   $FF
+        .byte   $FF
+        .byte   $FF
+        .byte   $FF
+        .byte   $FF
+        .byte   $FF
+        .byte   $FF
+        .byte   $FF
+        .byte   $FF
+        .byte   $FF
+        .byte   $FF
+        brk
+        brk
+        brk
+        ora     #$00
+        .byte   $FF
+        .byte   $FF
+        brk
+        ora     ($00,x)
+        brk
+        ora     #$00
+        brk
+        .byte   $FF
+        .byte   $FF
+        brk
+        .byte   $FF
+        .byte   $FF
+        .byte   $FF
+        brk
+        .byte   $FF
+        brk
+        brk
+        .byte   $FF
+        brk
+        .byte   $FF
+        .byte   $FF
+        .byte   $FF
+        brk
+        .byte   $FF
+        .byte   $FF
+        brk
+        brk
+        brk
+        .byte   $FF
+        brk
+        asl     $FF00
+        .byte   $FF
+        brk
+        brk
+        .byte   $FF
+        brk
+        brk
+        brk
+        .byte   $FF
+        .byte   $FF
+        .byte   $FF
+        .byte   $FF
+        brk
+        .byte   $FF
+        .byte   $FF
+        .byte   $FF
+        .byte   $FF
+        .byte   $FF
+        .byte   $FF
+        brk
+        .byte   $FF
+        brk
+        .byte   $FF
+        brk
+        .byte   $FF
+        .byte   $FF
+        brk
+        .byte   $FF
+        asl     $FFFF
+        .byte   $FF
+        brk
+        brk
+        brk
+        brk
+        brk
+        brk
+        .byte   $FF
+        .byte   $0B
+        .byte   $FF
+        .byte   $FF
+        brk
+        .byte   $FF
+        brk
+        .byte   $FF
+        .byte   $FF
+        .byte   $FF
+        asl     $FFFF
+        .byte   $FF
+        .byte   $FF
+        .byte   $FF
+        .byte   $FF
+        brk
+        .byte   $FF
+        .byte   $FF
+        brk
+        .byte   $FF
+        ora     ($FF,x)
+        .byte   $FF
+        .byte   $FF
+        brk
+        .byte   $FF
+        brk
+        .byte   $FF
+        .byte   $FF
+        brk
+        brk
+        brk
+        .byte   $FF
+        brk
+        .byte   $03
+        brk
+        brk
+        brk
+        .byte   $03
+        brk
+        brk
+        brk
+        brk
+        brk
+        .byte   $FF
+        brk
+        .byte   $FF
+        .byte   $FF
+        .byte   $FF
+        brk
+        .byte   $FF
+        brk
+        .byte   $FF
+        .byte   $0F
+        .byte   $FF
+        brk
+        .byte   $FF
+        .byte   $0F
+        .byte   $FF
+        brk
+        asl     a:$00
+        brk
+        .byte   $FF
+        asl     $FFFF
+        .byte   $FF
+        .byte   $FF
+        .byte   $FF
+        .byte   $FF
+        .byte   $FF
+        .byte   $FF
+        .byte   $FF
+        .byte   $FF
+        .byte   $FF
+        brk
+        .byte   $FF
+        .byte   $0F
+        .byte   $FF
+        brk
+        ora     ($00,x)
+        asl     $0E00
+        brk
+        asl     a
+        brk
+        asl     a
+        brk
+        .byte   $FF
+        brk
+        brk
+        brk
+        .byte   $FF
+        .byte   $FF
+        .byte   $FF
+        .byte   $FF
+        .byte   $FF
+        .byte   $FF
+        .byte   $FF
+        .byte   $FF
+        .byte   $FF
+        .byte   $FF
+        .byte   $FF
+        .byte   $FF
+        .byte   $FF
+        .byte   $FF
+        .byte   $FF
+        .byte   $FF
+        .byte   $FF
+        brk
+        brk
+        brk
+        brk
+        brk
+        brk
+        brk
+        brk
+        ora     ($00,x)
+        brk
+        brk
+        brk
+        brk
+        .byte   $FF
+        .byte   $FF
+        ora     #$FF
+        .byte   $FF
+        .byte   $FF
+        asl     $FFFF
+        asl     $FFFF
+        .byte   $02
+        .byte   $FF
+        .byte   $FF
+        .byte   $02
+        .byte   $FF
+        .byte   $FF
+        brk
+        brk
+        brk
+        brk
+        brk
+        brk
+        ora     ($00,x)
+        brk
+        brk
+        brk
+        brk
+        brk
+        brk
+        .byte   $FF
+        .byte   $FF
+        asl     a:$FF
+        .byte   $FF
+        .byte   $FF
+        .byte   $FF
+        .byte   $FF
+        .byte   $FF
+        .byte   $FF
+        .byte   $FF
+        .byte   $FF
+        .byte   $FF
+        .byte   $FF
+        .byte   $FF
+        .byte   $FF
+        .byte   $FF
+        brk
+        .byte   $FF
+        brk
+        .byte   $FF
+        brk
+        brk
+        brk
+        brk
+        .byte   $03
+        brk
+        asl     a:$00
+        brk
+        .byte   $FF
+        .byte   $FF
+        brk
+        brk
+        brk
+        ora     #$00
+        .byte   $FF
+        .byte   $FF
+        .byte   $FF
+        .byte   $FF
+        .byte   $FF
+        .byte   $FF
+        asl     $03FF
+        .byte   $FF
+        .byte   $FF
+        asl     $FFFF
+        .byte   $FF
+        brk
+        brk
+        brk
+        brk
+        brk
+        brk
+        brk
+        brk
+        .byte   $FF
+        brk
+        .byte   $0B
+        .byte   $FF
+        brk
+        brk
+        .byte   $03
+        brk
+        brk
+        .byte   $FF
+        .byte   $FF
+        .byte   $FF
+        .byte   $FF
+        .byte   $FF
+        .byte   $FF
+        .byte   $FF
+        brk
+        .byte   $FF
+        .byte   $FF
+        .byte   $FF
+        .byte   $FF
+        .byte   $FF
+        .byte   $FF
+        .byte   $FF
+        brk
+        brk
+        ora     ($00,x)
+        brk
+        brk
+        brk
+        brk
+        brk
+        .byte   $FF
+        .byte   $FF
+        .byte   $FF
+        brk
+        brk
+        .byte   $04
+        brk
+        .byte   $FF
+        .byte   $FF
+        .byte   $0F
+        .byte   $FF
+        brk
+        .byte   $FF
+        asl     $FFFF
+        .byte   $FF
+        .byte   $FF
+        .byte   $FF
+        brk
+        .byte   $FF
+        .byte   $FF
+        brk
+        .byte   $FF
+        .byte   $FF
+        brk
+        ora     ($00,x)
+        brk
+        brk
+        brk
+        brk
+        brk
+        brk
+        .byte   $FF
+        brk
+        brk
+        brk
+        brk
+        brk
+        .byte   $FF
+        .byte   $FF
+        .byte   $FF
+        .byte   $FF
+        .byte   $FF
+        .byte   $FF
+        .byte   $FF
+        .byte   $FF
+        .byte   $FF
+        asl     $FFFF
+        brk
+        .byte   $FF
+        .byte   $FF
+        brk
+        .byte   $0F
+        brk
+        brk
+        .byte   $FF
+        brk
+        brk
+        brk
+        brk
+        .byte   $FF
+        brk
+        .byte   $FF
+        .byte   $FF
+        .byte   $0B
+        .byte   $FF
+        .byte   $FF
+        ora     ($FF,x)
+        .byte   $FF
+        brk
+        .byte   $FF
+        brk
+        .byte   $FF
+        .byte   $FF
+        ora     #$FF
+        .byte   $0B
+        .byte   $FF
+        .byte   $FF
+        brk
+        .byte   $0F
+        .byte   $FF
+        brk
+        brk
+        .byte   $FF
+        ora     $0DFF
+        .byte   $FF
+        .byte   $FF
+        brk
+        ora     ($00,x)
+        .byte   $FF
+        .byte   $FF
+        .byte   $FF
+        .byte   $FF
+        .byte   $FF
+        .byte   $FF
+        .byte   $FF
+        .byte   $FF
+        .byte   $FF
+        .byte   $FF
+        .byte   $FF
+        .byte   $FF
+        .byte   $FF
+        .byte   $FF
+        .byte   $FF
+        .byte   $FF
+        .byte   $FF
+        brk
+        brk
+        brk
+        .byte   $FF
+        .byte   $FF
+        .byte   $FF
+        brk
+        brk
+        brk
+        .byte   $FF
+        .byte   $FF
+        .byte   $FF
+        .byte   $FF
+        .byte   $FF
+        .byte   $FF
+        .byte   $FF
+        .byte   $0F
+        .byte   $FF
+        brk
+        asl     $FF00
+        brk
+        .byte   $FF
+        brk
+        brk
+        ora     $01
+        brk
+        ora     $FF
+        .byte   $FF
+        brk
+        .byte   $FF
+        brk
+        .byte   $FF
+        brk
+        .byte   $FF
+        .byte   $03
+        .byte   $FF
+        .byte   $FF
+        .byte   $FF
+        .byte   $FF
+        .byte   $FF
+        .byte   $FF
+        ora     ($FF,x)
+        .byte   $FF
+        .byte   $03
+        .byte   $FF
+        brk
+        asl     $0300
+        brk
+        brk
+        .byte   $FF
+        brk
+        brk
+        brk
+        .byte   $FF
+        brk
+        .byte   $FF
+        .byte   $FF
+        brk
+        .byte   $03
+        brk
+        .byte   $FF
+        .byte   $FF
+        .byte   $FF
+        brk
+        .byte   $FF
+        brk
+        brk
+        .byte   $FF
+        brk
+        .byte   $FF
+        brk
+        brk
+        .byte   $FF
+        .byte   $FF
+        .byte   $FF
+        brk
+        brk
+        brk
+        brk
+        brk
+        .byte   $FF
+        brk
+        .byte   $FF
+        .byte   $FF
+        brk
+        .byte   $FF
+        .byte   $FF
+        .byte   $04
+        .byte   $FF
+        brk
+        brk
+        .byte   $FF
+        .byte   $FF
+        .byte   $FF
+        .byte   $FF
+        .byte   $FF
+        .byte   $FF
+        brk
+        brk
+        .byte   $FF
+        brk
+        brk
+        brk
+        brk
+        .byte   $FF
+        ora     ($FF,x)
+        .byte   $FF
+        brk
+        brk
+        asl     $FF00
+        .byte   $FF
+        .byte   $0B
+        .byte   $FF
+        .byte   $FF
+        brk
+        .byte   $FF
+        .byte   $FF
+        .byte   $FF
+        ora     ($FF,x)
+        .byte   $FF
+        .byte   $0B
+        .byte   $FF
+        .byte   $FF
+        brk
+        ora     ($FF,x)
+        .byte   $03
+        .byte   $FF
+        .byte   $FF
+        brk
+        .byte   $FF
+        asl     a
+        .byte   $FF
+        brk
+        brk
+        .byte   $FF
+        brk
+        .byte   $FF
+        ora     ($00,x)
+        .byte   $FF
+        .byte   $FF
+        brk
+        brk
+        brk
+        brk
+        .byte   $FF
+        .byte   $0F
+        .byte   $FF
+        .byte   $FF
+        brk
+        .byte   $0F
+        brk
+        brk
+        .byte   $FF
+        brk
+        brk
+        brk
+        .byte   $FF
+        .byte   $FF
+        brk
+        .byte   $FF
+        brk
+        .byte   $FF
+        .byte   $FF
+        brk
+        brk
+        .byte   $FF
+        .byte   $FF
+        .byte   $FF
+        brk
+        .byte   $FF
+        .byte   $FF
+        brk
+        .byte   $FF
+        .byte   $FF
+        brk
+        brk
+        brk
+        brk
+        .byte   $FF
+        .byte   $03
+        .byte   $FF
+        .byte   $FF
+        brk
+        asl     a:$00
+        .byte   $03
+        brk
+        .byte   $02
+        brk
+        .byte   $FF
+        .byte   $FF
+        .byte   $FF
+        asl     a:$FF
+        .byte   $FF
+        .byte   $FF
+        .byte   $0F
+        .byte   $FF
+        .byte   $FF
+        .byte   $FF
+        .byte   $FF
+        .byte   $FF
+        .byte   $FF
+        .byte   $FF
+        .byte   $FF
+        .byte   $FF
+        .byte   $FF
+        brk
+        .byte   $FF
+        .byte   $02
+        brk
+        .byte   $FF
+        brk
+        ora     ($01,x)
+        brk
+        asl     $0E00
+        brk
+        ora     ($01,x)
+        ora     ($00,x)
+        .byte   $FF
+        .byte   $FF
+        .byte   $FF
+        .byte   $FF
+        .byte   $FF
+        .byte   $FF
+        .byte   $FF
+        .byte   $FF
+        .byte   $FF
+        .byte   $FF
+        .byte   $FF
+        .byte   $FF
+        .byte   $FF
+        .byte   $FF
+        .byte   $FF
+        .byte   $FF
+        .byte   $FF
+        brk
+        asl     $FF00
+        .byte   $FF
+        .byte   $FF
+        .byte   $FF
+        .byte   $FF
+        brk
+        brk
+        brk
+        .byte   $FF
+        .byte   $FF
+        .byte   $FF
+        .byte   $FF
+        .byte   $FF
+        brk
+        .byte   $FF
+        brk
+        brk
+        brk
+        .byte   $FF
+        brk
+        brk
+        brk
+        .byte   $FF
+        brk
+        .byte   $FF
+        brk
+        .byte   $FF
+        asl     a
+        .byte   $FF
+        brk
+        .byte   $FF
+        brk
+        .byte   $FF
+        brk
+        brk
+        brk
+        .byte   $FF
+        brk
+        .byte   $FF
+        brk
+        .byte   $FF
+        brk
+        brk
+        brk
+        .byte   $FF
+        brk
+        brk
+        brk
+        .byte   $FF
+        brk
+        .byte   $FF
+        brk
+        .byte   $FF
+        brk
+        asl     $FF00
+        .byte   $FF
+        .byte   $FF
+        brk
+        .byte   $FF
+        .byte   $0F
+        .byte   $FF
+        brk
+        .byte   $0F
+        brk
+        .byte   $FF
+        brk
+        ora     ($00,x)
+        .byte   $FF
+        brk
+        brk
+        brk
+        brk
+        brk
+        .byte   $FF
+        brk
+        .byte   $FF
+        ora     ($FF,x)
+        brk
+        brk
+        brk
+        .byte   $FF
+        brk
+        .byte   $FF
+        brk
+        .byte   $FF
+        .byte   $FF
+        .byte   $FF
+        .byte   $FF
+        .byte   $FF
+        brk
+        asl     $FF00
+        brk
+        .byte   $FF
+        brk
+        .byte   $FF
+        brk
+        brk
+        brk
+        .byte   $FF
+        brk
+        brk
+        brk
+        .byte   $FF
+        brk
+        .byte   $FF
+        brk
+        brk
+        brk
+        .byte   $FF
+        brk
+        brk
+        brk
+        .byte   $FF
+        brk
+        .byte   $FF
+        .byte   $FF
+        .byte   $FF
+        asl     a:$FF
+        .byte   $FF
+        .byte   $FF
+        .byte   $FF
+        brk
+        asl     $FF00
+        .byte   $FF
+        .byte   $FF
+        brk
+        .byte   $FF
+        brk
+        brk
+        ora     a:$FF
+        .byte   $FF
+        .byte   $FF
+        .byte   $FF
+        .byte   $FF
+        .byte   $FF
+        .byte   $FF
+        .byte   $FF
+        .byte   $FF
+        .byte   $FF
+        brk
+        .byte   $FF
+        brk
+        .byte   $FF
+        ora     ($FF,x)
+        brk
+        .byte   $FF
+        brk
+        .byte   $0F
+        brk
+        .byte   $04
+        brk
+        .byte   $FF
+        .byte   $FF
+        .byte   $FF
+        brk
+        brk
+        brk
+        brk
+        brk
+        .byte   $FF
+        brk
+        .byte   $FF
+        brk
+        .byte   $FF
+        .byte   $FF
+        .byte   $FF
+        brk
+        .byte   $FF
+        .byte   $FF
+        .byte   $FF
+        .byte   $FF
+        .byte   $FF
+        .byte   $FF
+        .byte   $FF
+        .byte   $FF
+        .byte   $FF
+        brk
+        .byte   $FF
+        brk
+        brk
+        brk
+        brk
+        brk
+        .byte   $FF
+        .byte   $FF
+        ora     $00
+        brk
+        brk
+        brk
+        brk
+        .byte   $FF
+        brk
+        .byte   $FF
+        .byte   $FF
+        .byte   $FF
+        .byte   $FF
+        .byte   $FF
+        brk
+        .byte   $FF
+        brk
+        .byte   $FF
+        .byte   $FF
+        .byte   $FF
+        .byte   $FF
+        .byte   $FF
+        brk
+        .byte   $FF
+        ora     $00
+        asl     $0300
+        brk
+        brk
+        asl     a:$00
+        brk
+        .byte   $03
+        brk
+        asl     $FF00
+        .byte   $FF
+        .byte   $FF
+        .byte   $FF
+        .byte   $FF
+        .byte   $FF
+        .byte   $FF
+        .byte   $FF
+        .byte   $FF
+        .byte   $FF
+        .byte   $FF
+        .byte   $FF
+        .byte   $FF
+        .byte   $FF
+        .byte   $FF
+        .byte   $FF
+        .byte   $FF
+        .byte   $FF
+        .byte   $FF
+        .byte   $FF
+        brk
+        brk
+        brk
+        .byte   $FF
+        .byte   $FF
+        brk
+        brk
+        .byte   $03
+        brk
+        .byte   $FF
+        .byte   $FF
+        .byte   $FF
+        .byte   $FF
+        brk
+        brk
+        brk
+        brk
+        .byte   $FF
+        brk
+        .byte   $FF
+        .byte   $FF
+        ora     ($FF,x)
+        .byte   $FF
+        brk
+        .byte   $FF
+        .byte   $FF
+        ora     $0CFF
+        .byte   $FF
+        .byte   $FF
+        .byte   $FF
+        .byte   $FF
+        brk
+        brk
+        .byte   $FF
+        brk
+        .byte   $FF
+        .byte   $FF
+        brk
+        .byte   $FF
+        .byte   $FF
+        .byte   $02
+        .byte   $FF
+        .byte   $0C
+        .byte   $FF
+        .byte   $FF
+        brk
+        .byte   $FF
+        .byte   $FF
+        brk
+        brk
+        brk
+        .byte   $FF
+        .byte   $FF
+        brk
+        .byte   $03
+        brk
+        brk
+        .byte   $FF
+        brk
+        ora     ($00,x)
+        brk
+        brk
+        ora     ($00,x)
+        .byte   $FF
+        .byte   $FF
+        brk
+        .byte   $FF
+        .byte   $FF
+        .byte   $FF
+        .byte   $FF
+        .byte   $FF
+        .byte   $FF
+        brk
+        .byte   $FF
+        brk
+        .byte   $FF
+        brk
+        .byte   $FF
+        .byte   $FF
+        brk
+        .byte   $0F
+        brk
+        .byte   $0F
+        brk
+        brk
+        brk
+        brk
+        .byte   $FF
+        brk
+        brk
+        brk
+        .byte   $FF
+        .byte   $FF
+        .byte   $FF
+        brk
+        brk
+        .byte   $FF
+        .byte   $FF
+        .byte   $FF
+        brk
+        .byte   $FF
+        .byte   $FF
+        brk
+        .byte   $FF
+        .byte   $FF
+        brk
+        .byte   $FF
+        .byte   $FF
+        .byte   $FF
+        .byte   $FF
+        brk
+        .byte   $FF
+        .byte   $FF
+        .byte   $FF
+        .byte   $FF
+        brk
+        .byte   $04
+        brk
+        brk
+        .byte   $FF
+        .byte   $FF
+        brk
+        .byte   $FF
+        .byte   $FF
+        .byte   $FF
+        .byte   $FF
+        brk
+        brk
+        brk
+        brk
+        .byte   $03
+        brk
+        .byte   $FF
+        .byte   $FF
+        .byte   $04
+        .byte   $FF
+        brk
+        .byte   $03
+        brk
+        brk
+        brk
+        brk
+        brk
+        .byte   $FF
+        brk
+        .byte   $FF
+        .byte   $FF
+        .byte   $FF
+        .byte   $FF
+        .byte   $0F
+        brk
+        .byte   $FF
+        brk
+        .byte   $FF
+        .byte   $FF
+        .byte   $FF
+        brk
+        .byte   $FF
+        .byte   $FF
+        brk
+        brk
+        .byte   $0B
+        brk
+        brk
+        .byte   $04
+        brk
+        .byte   $FF
+        .byte   $FF
+        brk
+        brk
+        .byte   $0C
+        brk
+        brk
+        .byte   $FF
+        .byte   $FF
+        brk
+        .byte   $FF
+        .byte   $FF
+        .byte   $FF
+        brk
+        .byte   $FF
+        .byte   $FF
+        asl     a
+        .byte   $FF
+        ora     #$FF
+        .byte   $FF
+        .byte   $FF
+        brk
+        brk
+        brk
+        brk
+        .byte   $FF
+        .byte   $FF
+        brk
+        brk
+        .byte   $0B
+        brk
+        brk
+        .byte   $FF
+        brk
+        .byte   $FF
+        .byte   $FF
+        .byte   $FF
+        .byte   $FF
+        brk
+        .byte   $FF
+        brk
+        brk
+        brk
+        brk
+        .byte   $FF
+        .byte   $FF
+        .byte   $FF
+        .byte   $04
+        .byte   $FF
+        brk
+        brk
+        brk
+        brk
+        .byte   $0F
+        brk
+        .byte   $FF
+        .byte   $FF
+        .byte   $FF
+        .byte   $FF
+        brk
+        brk
+        brk
+        brk
+        brk
+        .byte   $FF
+        .byte   $FF
+        .byte   $FF
+        .byte   $FF
+        .byte   $FF
+        .byte   $FF
+        .byte   $FF
+        .byte   $FF
+        .byte   $FF
+        .byte   $FF
+        .byte   $FF
+        .byte   $FF
+        .byte   $FF
+        .byte   $FF
+        .byte   $FF
+        .byte   $FF
+        .byte   $FF
+        brk
+        ora     ($00,x)
+        brk
+        .byte   $FF
+        .byte   $FF
+        .byte   $FF
+        .byte   $FF
+        .byte   $FF
+        .byte   $FF
+        .byte   $FF
+        .byte   $FF
+        .byte   $FF
+        .byte   $FF
+        brk
+        .byte   $FF
+        brk
+        .byte   $FF
+        .byte   $FF
+        brk
+        brk
+        brk
+        brk
+        brk
+        brk
+        .byte   $FF
+        .byte   $FF
+        .byte   $FF
+        .byte   $FF
+        .byte   $FF
+        asl     a:$FF
+        .byte   $FF
+        .byte   $FF
+        .byte   $FF
+        .byte   $FF
+        .byte   $FF
+        brk
+        .byte   $FF
+        brk
+        .byte   $0F
+        brk
+        brk
+        brk
+        .byte   $FF
+        ora     a:$FF
+        .byte   $FF
+        brk
+        .byte   $03
+        brk
+        .byte   $FF
+        brk
+        .byte   $FF
+        .byte   $FF
+        .byte   $FF
+        .byte   $FF
+        .byte   $FF
+        brk
+        .byte   $FF
+        brk
+        .byte   $FF
+        ora     ($FF,x)
+        .byte   $0F
+        .byte   $FF
+        .byte   $03
+        .byte   $FF
+        brk
+        .byte   $FF
+        brk
+        brk
+        brk
+        brk
+        brk
+        .byte   $FF
+        brk
+        .byte   $FF
+        brk
+        .byte   $FF
+        brk
+        .byte   $03
+        brk
+        brk
+        brk
+        .byte   $FF
+        brk
+        .byte   $FF
+        .byte   $FF
+        .byte   $FF
+        .byte   $FF
+        .byte   $FF
+        .byte   $FF
+        .byte   $FF
+        brk
+        .byte   $FF
+        .byte   $FF
+        .byte   $FF
+        .byte   $FF
+        .byte   $FF
+        brk
+        .byte   $03
+        brk
+        brk
+        brk
+        .byte   $0B
+        brk
+        brk
+        .byte   $FF
+        .byte   $FF
+        ora     ($FF,x)
+        .byte   $FF
+        .byte   $FF
+        .byte   $FF
+        .byte   $FF
+        .byte   $FF
+        .byte   $FF
+        .byte   $FF
+        .byte   $FF
+        .byte   $FF
+        .byte   $FF
+        .byte   $FF
+        brk
+        brk
+        .byte   $FF
+        brk
+        ora     ($00,x)
+        asl     $0E00
+        brk
+        asl     $0E00
+        brk
+        asl     $FF00
+        brk
+        .byte   $FF
+        .byte   $FF
+        .byte   $FF
+        .byte   $FF
+        .byte   $FF
+        .byte   $FF
+        .byte   $FF
+        .byte   $FF
+        .byte   $FF
+        .byte   $FF
+        .byte   $FF
+        .byte   $FF
+        .byte   $FF
+        .byte   $FF
+        brk
+        brk
+        .byte   $FF
+        .byte   $FF
+        brk
+        brk
+        brk
+        .byte   $03
+        brk
+        brk
+        brk
+        brk
+        .byte   $0F
+        brk
+        brk
+        brk
+        brk
+        .byte   $FF
+        .byte   $FF
+        .byte   $FF
+        brk
+        .byte   $FF
+        .byte   $FF
+        .byte   $FF
+        brk
+        .byte   $FF
+        .byte   $FF
+        .byte   $FF
+        .byte   $FF
+        .byte   $FF
+        brk
+        .byte   $FF
+        .byte   $FF
+        ora     $FFFF
+        brk
+        brk
+        brk
+        .byte   $FF
+        brk
+        .byte   $FF
+        brk
+        .byte   $03
+        brk
+        .byte   $FF
+        brk
+        .byte   $FF
+        brk
+        brk
+        .byte   $FF
+        .byte   $04
+        brk
+        .byte   $FF
+        brk
+        brk
+        .byte   $FF
+        brk
+        brk
+        .byte   $FF
+        brk
+        brk
+        .byte   $FF
+        brk
+        ora     ($FF,x)
+        .byte   $FF
+        .byte   $FF
+        brk
+        .byte   $FF
+        .byte   $FF
+        brk
+        brk
+        brk
+        .byte   $FF
+        .byte   $FF
+        .byte   $FF
+        brk
+        brk
+        brk

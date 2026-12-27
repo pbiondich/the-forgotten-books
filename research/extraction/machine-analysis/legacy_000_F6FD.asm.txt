@@ -1,0 +1,222 @@
+; da65 V2.18 - N/A
+; Created:    2026-12-26 14:54:20
+; Input file: extraction/files/legacy/000_L.A_F6FD.bin
+; Page:       1
+
+
+        .setcpu "6502"
+
+L1FE0           := $1FE0
+L2A00           := $2A00
+LDF03           := $DF03
+        jmp     LF71E
+
+        jmp     LF7CA
+
+        jmp     LF71C
+
+LF706:  jmp     LF7A4
+
+        jmp     LF77B
+
+        jmp     LF7D0
+
+        jmp     LF7FA
+
+        jmp     LF83F
+
+        jmp     LF7CB
+
+        jmp     LF854
+
+        rti
+
+LF71C:  clc
+        rts
+
+LF71E:  sei
+        lda     #$1B
+        sta     $FFFA
+        sta     $FFFE
+        lda     #$F7
+        sta     $FFFB
+        sta     $FFFF
+        lda     #$06
+        ldy     #$00
+        ldx     #$FF
+        jsr     LDF03
+        lda     #$06
+        ldy     #$0F
+        ldx     #$F0
+        jsr     LDF03
+        lda     #$06
+        ldy     #$0F
+        ldx     #$F2
+        jsr     LDF03
+        lda     #$06
+        ldy     #$0F
+        ldx     #$F3
+        jsr     LDF03
+        lda     #$01
+        ldy     #$01
+        jsr     LF706
+        lda     #$02
+        ldy     #$01
+        jsr     LF706
+        lda     #$03
+        ldy     #$01
+        jsr     LF706
+        lda     #$08
+        ldy     #$01
+        jsr     LF706
+        ldx     #$D9
+        txs
+        lda     #$A4
+        pha
+        lda     #$98
+        pha
+        jmp     L1FE0
+
+LF77B:  sei
+        clc
+        ldy     #$00
+        sty     $FB
+LF781:  lda     ($BB),y
+        sec
+        sbc     #$30
+        cmp     #$0A
+        bcs     LF7A4
+        sta     $FA
+        lda     $FB
+        asl     a
+        sta     $F9
+        asl     a
+        asl     a
+        adc     $F9
+        adc     $FA
+        sta     $FB
+        iny
+        cpy     $B7
+        beq     LF7A2
+        cpy     #$0F
+        bne     LF781
+LF7A2:  lda     $FB
+LF7A4:  tax
+        lda     $01
+        pha
+        ora     #$01
+        sta     $01
+        php
+        sei
+        clc
+        cpy     #$00
+        beq     LF7BD
+        lda     #$06
+        ldy     #$01
+        jsr     LDF03
+        jmp     LF7C4
+
+LF7BD:  lda     #$09
+        ldy     #$01
+        jsr     LDF03
+LF7C4:  plp
+        pla
+        sta     $01
+        clc
+        rts
+
+LF7CA:  rts
+
+LF7CB:  lda     #$31
+        sta     $FF
+        rts
+
+LF7D0:  pha
+        stx     LF7EC
+        sty     LF7F3
+        lda     $01
+        sta     LF7F5
+        and     #$F0
+        ora     #$05
+        sta     $01
+        ldy     #$0E
+        ldx     #$FF
+        lda     #$1E
+        jsr     LDF03
+        .byte   $A2
+LF7EC:  .byte   $FF
+        lda     #$24
+        jsr     LDF03
+        .byte   $A0
+LF7F3:  .byte   $FF
+        .byte   $A9
+LF7F5:  brk
+        sta     $01
+        pla
+        rts
+
+LF7FA:  lda     $01
+        sta     LF809
+        and     #$F0
+        ora     #$05
+        sta     $01
+        jsr     LF80D
+        .byte   $A9
+LF809:  brk
+        sta     $01
+        rts
+
+LF80D:  sta     LF81C
+        stx     LF81E
+        sty     LF820
+        lda     #$21
+        jsr     LDF03
+        .byte   $A9
+LF81C:  .byte   $FF
+        .byte   $A2
+LF81E:  .byte   $FF
+        .byte   $A0
+LF820:  .byte   $FF
+        rts
+
+        ldx     #$00
+        ldy     #$F9
+LF826:  lda     #$18
+        sec
+        jsr     LDF03
+        lda     $F900
+        cmp     #$FF
+        bne     LF83B
+        txa
+        adc     #$0F
+        tax
+        bne     LF826
+        beq     LF83D
+LF83B:  clc
+        rts
+
+LF83D:  sec
+        rts
+
+LF83F:  lda     #$35
+        sta     $01
+        lda     #$06
+        ldy     #$0A
+        ldx     #$00
+        jsr     LDF03
+        jsr     L2A00
+        lda     #$34
+        sta     $01
+        rts
+
+LF854:  lda     #$35
+        sta     $01
+        lda     #$06
+        ldy     #$0A
+        ldx     #$01
+        jsr     LDF03
+        jsr     L2A00
+        lda     #$34
+        sta     $01
+        rts
+

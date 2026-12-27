@@ -1,0 +1,733 @@
+{
+  "schema_version": "1.0-checkpoint",
+  "game": "Legacy of the Ancients",
+  "platform": "Commodore 64 / EasyFlash",
+  "status": "partial_verified_checkpoint",
+  "source_authority": "/Users/paul/Downloads/Legacy+Legend-Saxxon.crt",
+  "secondary_reference": ".reference/Xle (cross-check only; never authoritative)",
+  "scope": {
+    "included": [
+      "persistent save/load",
+      "randomness and selection",
+      "combat and monster behavior",
+      "gameplay state rules"
+    ],
+    "excluded": [
+      "application code",
+      "map recovery",
+      "minigame physics"
+    ],
+    "unchanged_shared_files": [
+      "tools/recover_content.py",
+      "extraction/inventory.json"
+    ]
+  },
+  "verification": {
+    "method": "Read cartridge binaries and da65 disassembly; traced BASIC SYS vectors to machine-code implementations and compared gameplay formulas with BASIC callers.",
+    "primary_basic_report": "extraction/legacy-basic-analysis.json",
+    "machine_disassembly_directory": "extraction/machine-analysis",
+    "confidence": "All formulas and routine statements marked verified are supported by cited original cartridge code. No runtime emulation was performed.",
+    "important_corrections": [
+      "SYS 6217/6220 resolve to file 017_10F_1700.bin routines $28F1/$2909, not file 027_119_6C80.bin $6CD8/$6CDB. These are the equipment-stock bitfield iterator.",
+      "File 107_171_5000.bin is a sound-effects overlay. Its $03A6 calls randomize sound pointers/pitch; Stones of Wisdom bidding AI is BASIC program 14, not that overlay.",
+      "File 027_119_6C80.bin $7313 is deterministic dungeon-monster movement/chase and proximity maintenance, not shop inventory generation."
+    ]
+  },
+  "routines": [
+    {
+      "id": "save_sector_write",
+      "sys": 49281,
+      "vector": "$C081",
+      "implementation": "$A8CC",
+      "file": "extraction/files/legacy/005_101_A403.bin",
+      "disassembly": "extraction/machine-analysis/legacy_101_A403.asm.txt",
+      "verified": true,
+      "behavior": "SEI; set $01=$34; JSR $F718; restore $01=$36; CLI; RTS.",
+      "callees": [
+        "$A8D8 memory banking prologue",
+        "$F718 low-level character-block writer"
+      ],
+      "callers": [
+        "BASIC 19 line 8100 character erase",
+        "BASIC 44/45 line 400 persistent save"
+      ],
+      "pseudocode": "with RAM banked in and IRQs disabled: low_level_write_current_character_block(); restore_kernel_memory_mode();"
+    },
+    {
+      "id": "load_sector_read",
+      "sys": 49284,
+      "vector": "$C084",
+      "implementation": "$A8E8",
+      "file": "extraction/files/legacy/005_101_A403.bin",
+      "disassembly": "extraction/machine-analysis/legacy_101_A403.asm.txt",
+      "verified": true,
+      "behavior": "SEI; set $01=$34; JSR $F712; restore $01=$36; CLI; RTS.",
+      "callees": [
+        "$A8D8",
+        "$F712 low-level character-block reader"
+      ],
+      "callers": [
+        "BASIC 19 lines 980, 6450, 6850 character roster/restart"
+      ],
+      "pseudocode": "with RAM banked in and IRQs disabled: low_level_read_current_character_block(); restore_kernel_memory_mode();"
+    },
+    {
+      "id": "persistent_memory_copy",
+      "sys": 49245,
+      "vector": "$C05D -> $C607 -> $A90F",
+      "implementation": "$A90F",
+      "file": "extraction/files/legacy/005_101_A403.bin",
+      "disassembly": "extraction/machine-analysis/legacy_101_A403.asm.txt",
+      "verified": true,
+      "modes": {
+        "0": "fill destination with argument byte",
+        "1": "copy ($FC) to ($F9)",
+        "2": "swap ($FC) and ($F9)",
+        "3": "search/replace; returns offset or $FFFF",
+        "4_or_greater": "search/replace-all path"
+      },
+      "persistent_call": "SYS 49245,$002D,$0039,$9800 and reverse copies BASIC variable storage to/from the $9800 staging buffer.",
+      "evidence": [
+        "BASIC 22 line 1000 restores $9800..$980C through $002D",
+        "BASIC 44/45 line 300 copies $002D..$0039 to $9800 immediately before SYS 49281"
+      ],
+      "pseudocode": "if mode==1: while destination != end: *source++ = *destination++;"
+    },
+    {
+      "id": "low_level_flash_disk_vectors",
+      "file": "extraction/files/legacy/000_L.A_F6FD.bin",
+      "disassembly": "extraction/machine-analysis/legacy_000_F6FD.asm.txt",
+      "verified": true,
+      "entries": {
+        "$F6FD": "cold start",
+        "$F700": "warm reset",
+        "$F706": "cartridge bank switching through $DF03",
+        "$F712": "character-block read wrapper",
+        "$F718": "character-block write wrapper"
+      },
+      "behavior": "$F712/$F718 temporarily force a memory configuration, invoke banked services through $DF03, then restore $01. The underlying disk track/sector or flash offset mapping is not in this overlay."
+    },
+    {
+      "id": "prng_seed",
+      "address": "$0396",
+      "file": "extraction/files/legacy/012_109_033C.bin",
+      "disassembly": "extraction/machine-analysis/legacy_109_033C.asm.txt",
+      "verified": true,
+      "state": {
+        "$0393": "mixed output/state byte",
+        "$0394": "incrementing additive byte",
+        "$0395": "sub-counter"
+      },
+      "assembly": "LDA #$0A; STA $0395; LDA #$00; STA $0394; LDA $A2; STA $0393; RTS",
+      "formula": "counter=10; additive=0; state=PEEK($A2) (C64 jiffy-clock low byte)."
+    },
+    {
+      "id": "prng_step",
+      "address": "$03A6",
+      "file": "extraction/files/legacy/012_109_033C.bin",
+      "disassembly": "extraction/machine-analysis/legacy_109_033C.asm.txt",
+      "verified": true,
+      "assembly": "LDA $0393; ROL A; EOR $0393; ROR A; INC $0394; ADC $0394; BVC +; INC $0394; +: DEC $0395; BEQ reload; STA $0393; RTS; reload: PHA; LDA #$0D; STA $0395; LDA $0394; ADC #$05; STA $0394; PLA; JMP +",
+      "pseudocode": "a=rol8(state) XOR state; a=ror8(a); additive=(additive+1)&255; a=(a+additive)&255 with carry retained from ROR; if signed overflow: additive=(additive+1)&255; counter--; if counter==0: counter=13; additive=(additive+5+carry)&255; repeat counter branch; state=a; return a.",
+      "notes": "This is an 8-bit stateful mixed rotate/XOR/add generator, not BASIC RND and not a conventional LCG. Exact carry/overflow behavior above is required for bit-exact reproduction."
+    },
+    {
+      "id": "multiply_8x8",
+      "address": "$0346",
+      "file": "extraction/files/legacy/012_109_033C.bin",
+      "verified": true,
+      "behavior": "Unsigned 8-bit multiplication of $033C by $033D; 16-bit product in $033E/$033F. Used by map/NPC addressing."
+    },
+    {
+      "id": "divide_16_by_8",
+      "address": "$0370",
+      "file": "extraction/files/legacy/012_109_033C.bin",
+      "verified": true,
+      "behavior": "Eight-iteration restoring division using $0340/$0341 numerator and $0343 divisor; quotient/remainder work bytes $0342/$0344."
+    },
+    {
+      "id": "museum_offer_push",
+      "sys": 5952,
+      "vector": "$1740 -> $1AF7",
+      "file": "extraction/files/legacy/017_10F_1700.bin",
+      "verified": true,
+      "assembly": "for X=1 down to 0: mem[$1AF4+X]=mem[$1AF3+X]; arg=next_BASIC_byte; mem[$1AF3]=arg",
+      "formula": "queue[2]=queue[1]; queue[1]=queue[0]; queue[0]=coin_id. Queue storage is $1AF3..$1AF5."
+    },
+    {
+      "id": "museum_offer_pop",
+      "sys": 5955,
+      "vector": "$1743 -> $1B09",
+      "file": "extraction/files/legacy/017_10F_1700.bin",
+      "verified": true,
+      "assembly": "Y=mem[$1AF3]; for X=0..2: mem[$1AF3+X]=mem[$1AF4+X]; return Y through kernel result channel",
+      "formula": "result=queue[0]; queue[0]=queue[1]; queue[1]=queue[2]; queue[2]=queue[3]; return result. Zero means no offer."
+    },
+    {
+      "id": "equipment_stock_iteration_setup",
+      "sys": 6217,
+      "vector": "$1849 -> $28F1",
+      "file": "extraction/files/legacy/017_10F_1700.bin",
+      "verified": true,
+      "arguments": "BASIC supplies (base,type_or_high_index,quality_mask_index). Weapon shop uses (0,floor(S/5),S mod 5); armor uses (8,floor(S/5)+9,S mod 5).",
+      "behavior": "Stores three bytes at $28EA/$28E8/$28E9 and initializes $28EB=1."
+    },
+    {
+      "id": "equipment_stock_next",
+      "sys": 6220,
+      "vector": "$184C -> $2909",
+      "file": "extraction/files/legacy/017_10F_1700.bin",
+      "verified": true,
+      "tables": {
+        "$28EC..$28F0": [
+          1,
+          2,
+          4,
+          8,
+          16
+        ],
+        "$8EC2+type": "five quality bits per item type"
+      },
+      "pseudocode": "decrement subcounter; when it wraps, quality=(quality-1)&255 and on negative quality=4 then type--; stop at type<=0 or type==base. If ($8EC2[type] & (1<<quality))!=0 return (type,quality), otherwise continue. Returned zero denotes exhaustion.",
+      "evidence": "BASIC 9 lines 4570-4770 computes time-scaled stock bounds and calls SYS 6217 once then SYS 6220 until S1==0."
+    },
+    {
+      "id": "equipment_stock_random_thinning",
+      "address": "$2958",
+      "file": "extraction/files/legacy/017_10F_1700.bin",
+      "verified": true,
+      "behavior": "Seeds $0396, then makes five PRNG draws for each item type X=13,12,11,10,8,7,6,5,4,3,2 (type 9 skipped). For each quality bit mask [1,2,4,8,16], if returned A>=$BF (191), clears that bit in $8EC2+X.",
+      "formula": "for type in [13,12,11,10,8,7,6,5,4,3,2]: for mask in [16,8,4,2,1]: if prng()>=191: stock[type]&=~mask",
+      "probability_per_quality": "65/256 (approximately 25.390625 percent) cleared; 191/256 retained."
+    },
+    {
+      "id": "dungeon_monster_chase",
+      "sys": 27782,
+      "vector": "$6C86 -> $7313",
+      "file": "extraction/files/legacy/027_119_6C80.bin",
+      "verified": true,
+      "arguments": "player X, player Y, mode/floor selector",
+      "slots": {
+        "$6CB4..$6CBB": "8 monster X positions; $0F empty",
+        "$6CBC..$6CC3": "8 monster Y positions",
+        "$6CC4..$6CCB": "8 proximity/direction results",
+        "$6CCC..$6CD3": "8 monster type/HP-index bytes"
+      },
+      "pseudocode": "for each occupied monster: dx=abs(player_x-monster_x); dy=abs(player_y-monster_y); if dx+dy<2: report adjacent direction; else try horizontal/vertical steps in deterministic alternating order; if map cell at candidate is open, move one cell and refresh nearby bitfield markers. No PRNG is called.",
+      "helpers": {
+        "$73FA": "Manhattan distance and sign deltas",
+        "$7419": "sign/abs helper",
+        "$742D": "map-cell lookup",
+        "$7458": "write compact map nibble/marker"
+      },
+      "verification": "BASIC 27 line 407 invokes SYS 27782 each dungeon turn while monsters are active."
+    },
+    {
+      "id": "dungeon_monster_query",
+      "sys": 27785,
+      "vector": "$6C89 -> $7477",
+      "file": "extraction/files/legacy/027_119_6C80.bin",
+      "verified": true,
+      "behavior": "For slot X returns $6CC4[X] as first result and $6CCC[X] as second result. BASIC uses this for proximity, direction, attack targeting and monster identity."
+    },
+    {
+      "id": "dungeon_monster_spawn",
+      "sys": 27788,
+      "vector": "$6C8C -> $748E",
+      "file": "extraction/files/legacy/027_119_6C80.bin",
+      "verified": true,
+      "behavior": "Accepts X,Y,type; finds a free slot whose X marker is $0F, performs placement, and stores type in $6CCC[slot]. BASIC 27 line 6520 generates random coordinates/type and HP before this call."
+    },
+    {
+      "id": "dungeon_monster_remove",
+      "sys": 27791,
+      "vector": "$6C8F -> $74B7",
+      "file": "extraction/files/legacy/027_119_6C80.bin",
+      "verified": true,
+      "behavior": "Clears eight nearby map markers then resets slot X/Y to $0F. $74DE repeats removal for all eight slots."
+    },
+    {
+      "id": "sound_prng_pointer_selection",
+      "address": "$CA9C",
+      "file": "extraction/files/legacy/037_123_CA00.bin",
+      "verified": true,
+      "behavior": "Repeatedly calls $03A6 until ($0393 & mask)<limit, multiplies accepted value by eight, and copies an eight-byte sound record. This is audio selection, not gameplay AI."
+    },
+    {
+      "id": "sound_effect_random_pitch",
+      "addresses": [
+        "$5180/$51D4 region in 107_171_5000.bin",
+        "$CEE1 region in 029_11B_CE32.bin",
+        "$CF9F in 022_114_CE32.bin"
+      ],
+      "verified": true,
+      "behavior": "File 171 calls $03A6 for random sound table selection and pitch ($03A6&7 plus 8). File 11B uses ($DC04&15)+30 for SID frequency. File 114 uses $DC04&$2F plus $46 for timing/frequency and another masked timer read for modulation."
+    },
+    {
+      "id": "cia_timer_visual_jitter",
+      "addresses": [
+        "$3169 in 016_10D_2C00.bin",
+        "$7EAC in 054_13B_6000.bin"
+      ],
+      "verified": true,
+      "behavior": "Overworld water animation uses ($DC04&$0B)+$69 after a timer threshold. Stadium drawing loops until ($DC04&3)!=0 then adds it to a tile value. These are visual/audio entropy samples, not combat RNG."
+    }
+  ],
+  "persistence": {
+    "verified_flow": [
+      "On save, BASIC first serializes overworld coordinates ST%(25..29) through SYS 11309 and packs three museum-offer queue entries into ST%(30) as three five-bit digits.",
+      "BASIC copies the live variable region delimited by $002D/$0039 into $9800 using SYS 49245, then SYS 49281 writes the current character block.",
+      "On restart, BASIC 22 restores variables from $9800, reconstructs the three museum offers with SYS 5952, restores map positions with SYS 11270, and resumes according to ST%(34)/ST%(12).",
+      "Character roster entries are 32-byte strides in the title program. BASIC writes 16 name bytes at entry+1..16, an occupied marker at entry-2, and ordering data at entry+18. Eight character slots are managed."
+    ],
+    "st30_formula": "on entry S=ST%(30); repeat 3: SYS5952(S AND 31); S=S/32. On save S=0; repeat 3: SYS5955 -> offer; S=S*32+offer; ST%(30)=S.",
+    "overworld_coordinate_formula": "ST%(I)=32767; SYS11309(I-25); if S0!=255: ST%(I)=S0*256+S1-32767. Restore uses S=ST%(I)+32767; SYS11270(int(S/256),S mod 256).",
+    "unresolved": "Exact character-disk track/sector allocation, full byte-level BASIC variable snapshot layout, and SYS 49287/$C4A4 behavior remain to be traced. The $9800 copy endpoints are BASIC pointers, not fixed save-record field offsets."
+  },
+  "random_selection_rules": [
+    {
+      "name": "equipment_stock",
+      "formula": "Time bound weapon S=min(44,10+TQ/600), armor S=min(24,6+TQ/1133). Enumerate descending item/quality bits. Random thinning independently clears qualities with PRNG>=191.",
+      "source": "BASIC 9 lines 4570-4770 plus $28F1/$2909/$2958"
+    },
+    {
+      "name": "museum_coin_queue",
+      "formula": "Area-entry BASIC builds up to three offers according to ST%(10), ST%(11), EX%(3), PI%(10..17) and random gates. Offers are consumed FIFO by $1B09 and returned by $1AF7.",
+      "source": "BASIC 10 lines 1250-1299; BASIC 9 lines 9000-9090; BASIC 27 line 4580; BASIC 7 line 11100",
+      "exact_gates": "Level/stage 0 requires ST11 bit 3 clear, EX3==0 and no tulip; later stages test masks 56,192,768,2048,4096. Existing eligible coins can be randomly reoffered when PI*RND<.3 and RND<.4. Stage 3 also adds RND<.65 when SM<28."
+    },
+    {
+      "name": "town_coin_sale",
+      "formula": "On town movement, if RND<=.045 and guards are not alerted, price=(50+RND*LV*20)/(1-(price>GD)); pop an offer. If bought, PI%(coin)++; otherwise push it back.",
+      "source": "BASIC 9 lines 9000-9090"
+    },
+    {
+      "name": "blackjack",
+      "formula": "Card value=INT(RND*13+1), capped at 10. Dealer normally stands at 17. Dealer rerolls once with probability .3 when a new card would produce 17..21 above the player total; fifth dealer card forced to 10 below 17. Player bust with no ace rerolls with probability .35.",
+      "source": "BASIC 30 lines 900-987"
+    },
+    {
+      "name": "stones_of_wisdom",
+      "formula": "Both sides roll INT(RND*6+1). Dealer uses visible own-dice histogram, previous bids, binomial table AH%(25..49), adaptive threshold ST%(33) initially 50 clamped 40..67, and randomized raises/challenges. Exact BASIC AI is lines 7501-8520.",
+      "source": "BASIC 14; file 171 was checked and is audio only",
+      "key_probabilities": "Random bluff branch RND<.15 (before bid 4); candidate choice INT((1-RND*RND)*(SF-1)+1); dealer threshold *=1.2 after missed player bid and *=.95 after dealer challenge."
+    }
+  ],
+  "combat_formulas": [
+    {
+      "context": "overworld monster selection",
+      "source": "BASIC 10 lines 1300-1630",
+      "rules": [
+        "Encounter threshold S by terrain: grass .51; mixed/forest .67; swamp/foothills .9; desert/mountains 1.25; water .4. Encounter if RND*(LV+8)<=S.",
+        "Group size cap S%=min(7,TQ/2500+1); r=RND; V0%=r^(3.2*r+.83)*S%+1.",
+        "Terrain monster ranges: grass 3..6; mixed 11..16; forest 17..20; swamp 21..24; desert 25..27; mountains/foothills 28..31; water 7..10.",
+        "All-terrain branch probability S3=.22 grass,.25 mixed/forest,.35 swamp/foothills,.4 desert/mountains; friendly AF=12 probability S4=.4,.5,.55,.6 respectively. Friendly can instead select 0..2.",
+        "V8=MAS%(V%)&255; V9=MAS%(V%)/256; V4=INT(MWH%(V%)/256); each monster HP=(MWH%(V%)&255)*(.35+RND/4)*(2+ST%(12))."
+      ]
+    },
+    {
+      "context": "overworld monster attack",
+      "source": "BASIC 10 lines 1340-1380",
+      "formula": "S3=min(.75,V9/(AG+10)/2). For each of V0% monsters, a hit occurs if RND<=S3. Total damage=INT(.9999+sum(V8*1.7*(RND+.4)/EN/(V6+2)*(2+ST%(12)))).",
+      "unconscious": "If HP<=V5, HP=60+RND*50; independently halve food above 50 with p=.5, remove all gold with p=.5, and remove equipped weapon with p=.5."
+    },
+    {
+      "context": "overworld player attack",
+      "source": "BASIC 10 lines 8000-8050",
+      "hit": "S=AG^.8/V9*(18+V7)/11; if WT==V4 then S=1. Hit if RND>=S.",
+      "damage": "Normal S%=ZT*(V7/6+.5)/(1+2*RND). If V4<99 and WT!=V4: S%=RND*4+V7/1.3+1. If WT==V4: S%=ZT+RND*20.",
+      "equipment": "V6=PQ%(AN)/3.5+AT-9 when armor equipped; V7=WT+PQ%(WN)/2.8 when weapon equipped."
+    },
+    {
+      "context": "overworld rewards",
+      "source": "BASIC 10 lines 8100-8401",
+      "formulas": [
+        "Food offer if MFG%(V%)/256>=1 and RND>=.4-.2*(FO>200). Food=sum over initial monsters of (RND*.6+.7)*(food_stat&63).",
+        "Museum coin chance .01. Weapon drop if no flail and RND<.04.",
+        "Gold=(RND*.6+.7)*initial_monster_count*(MFG%(V%)&255)."
+      ]
+    },
+    {
+      "context": "overworld bandit ambush",
+      "source": "BASIC 10 lines 12000-12910",
+      "formula": "Requires compendium, TQ>500, LV<7 and (RND<.06 or LV>2). Removes compendium, sets ST%(22)=-3000. Seven hits: HP-=S%*RND where S%=HP/10, capped to 20 when HP>200."
+    },
+    {
+      "context": "dungeon spawn and traps",
+      "source": "BASIC 27 lines 1070-1181 and 6500-6530",
+      "formulas": [
+        "Step onto trap: damage=(RND*50+10)*V2^1.6*(1-.6*(TC==10)).",
+        "Spawn check RND<=.055, no existing overflow, and V3<2+2*V2. Random cell 1..14 until open and not player cell.",
+        "Monster type S%=(RND-(V5>4))*6; HP=(S%+15+15*RND)*2.4*V2."
+      ]
+    },
+    {
+      "context": "dungeon monster attack",
+      "source": "BASIC 27 lines 2050-2053 and 6000-6250",
+      "formula": "Armor VC=PQ%(AN)/3.5+AT-7 when equipped. Base V0%=10*(V2-(V2==3))/(VC+3)*(V5+6). Hit if RND*70>AG. Damage=(RND+.5)*V0%.",
+      "specials": [
+        "KNUCKLES: if weapon type nonzero, slot 1 occupied and RND>=.97, break equipped weapon.",
+        "GIANT SLUG: if armor type nonzero, slot 6 occupied and RND>=.97, consume equipped armor.",
+        "DANGLER: if RND>=.94 and ST%(20)>=3, endurance damage=1+RND*3 and ST%(20) reduced equally."
+      ]
+    },
+    {
+      "context": "dungeon player attack",
+      "source": "BASIC 27 lines 7000-7080",
+      "range": "Weapons 6 and 8 are ranged; otherwise target must be at least two cells away check VB>=2.",
+      "hit": "RND*70 < AG+30.",
+      "damage": "(RND+.5)/45*(ZT+30)*(VD+4)*(1.5-(VE>0)); VD=WT+1+PQ%(WN)/2.8 when equipped. Thus active psycho-strength VE>0 multiplies by .5, not 2.5."
+    },
+    {
+      "context": "dungeon magic",
+      "source": "BASIC 27 lines 8000-8260",
+      "formula": "Fizzle if RND*45>SM+15 or RND<.05. Damage=(1/VB+.3)*45*(1+RND)*(1-(MT==25)).",
+      "befuddle": "Backfire only if RND>=.93 and HP>=250: V1%=5+5*RND. Otherwise V1=V1/2+INT(25+RND*10).",
+      "psycho_strength": "VE=20+RND*10; recasting while active refunds the spell.",
+      "kill_flash": "Removes all dungeon monsters (V3=0 and SYS27794)."
+    },
+    {
+      "context": "town guards",
+      "source": "BASIC 9 lines 2000-3100 and 25320-25330",
+      "player_hit": "Melee RND<(AG+16)*(99+WT*8)/7000/VD; magic RND<sqrt(SM)*.15. VD=PEEK($8EC9)/99.",
+      "player_damage": "Melee base=ZT*(WT/2+1)/4 then damage=base/2+RND*base. Magic=(CH-7.5)*(22+RND*22).",
+      "guard_hit": "Miss if RND<AG/80.",
+      "guard_damage": "VB*(120+RND*250)/(AT+8*(AT>0)+3)^.8/EN^.8+3; VB=PEEK($8ECA)/99."
+    },
+    {
+      "context": "castle and fortress guards",
+      "source": "BASIC 7 lines 2400-3200 and 25810",
+      "player_hit": "Melee RND<(AG+13)*(99+WT*11)/7500/V5; magic RND<sqrt(SM)*.17. Castle V5=1; fortress V5=AG/26.",
+      "player_damage": "Melee base=ZT*(WT/2+1)/7; damage=base+2*RND*base. Magic=(CH-7.5)*(28+RND*28), divided by 5 in fortress.",
+      "guard_hit": "Miss if RND<AG/99.",
+      "guard_damage": "V1^1.8*V6*(300+RND*600)/(AT+8*(AT>0)+2)/EN^.9+2; castle V6=1, fortress V6=3.5.",
+      "gas": "Damage=V2+RND*50 each action while in gas."
+    },
+    {
+      "context": "fortress final attacks",
+      "source": "BASIC 7 lines 5500-5740",
+      "compendium": "Starts VD=140; damage=INT(VD/2+RND(0)*VD/2). If herbs>24, destroys INT(V0%/2+RND(0)*V0%/2), where V0%=INT(PI%(3)/9). Guard jewel reduces VD by 5%; matching scroll stand ends attack.",
+      "warlord": "Damage=INT(80+RND*99) each action while active."
+    },
+    {
+      "context": "dungeon chest",
+      "source": "BASIC 27 lines 4500-4630",
+      "formula": "At level>=3, booby trap chance .03; damage=HP/4 capped to 450+RND*50 when above 500. Otherwise 84% gold=(V5+V2*10)*20*RND+60; remaining branch can award equipment or coin. Box healing=(.5+RND)*LV*50+20; compass chance .4 at level>=2 without compass."
+    }
+  ],
+  "monster_tables": {
+    "overworld": {
+      "id_range": [
+        0,
+        31
+      ],
+      "name_table_json_pointer": "/decoded_item_monster_weapon_armor_tables/overworld_monsters/entries",
+      "name_table_file": "extraction/legacy-basic-analysis.json",
+      "stat_arrays": {
+        "MAS%(id)": "low byte V8 attack factor; high byte V9 defense/agility divisor",
+        "MWH%(id)": "low byte base HP; high byte V4 weapon vulnerability/special weapon id",
+        "MFG%(id)": "low byte gold factor; high byte food factor with low six bits used for flesh"
+      },
+      "terrain_selection_offsets": "Exact ranges are listed in combat_formulas/overworld monster selection. Names and decoded table provenance are already machine-readable at the JSON pointer above."
+    },
+    "dungeon": {
+      "source": "BASIC 27 DATA lines 32000-32001",
+      "names_by_id": {
+        "0": "NERVE STREAKER",
+        "1": "GNASHER TURTLE",
+        "2": "TENDRO SNAPPER",
+        "3": "NIGHT STALKER",
+        "4": "GRAPPLER",
+        "5": "KNUCKLES",
+        "6": "DANGLER",
+        "7": "MR POTATO",
+        "8": "RAKER BRUTE",
+        "9": "BLUE LION",
+        "10": "GIANT SLUG",
+        "11": "SLIME WART"
+      },
+      "stat_generation": "No fixed HP/attack table was found: BASIC generates HP from random type, dungeon depth and V2; attack uses V2,V5,armor and dungeon level. Special behavior is dispatched by monster ID in BASIC lines 6210-6232."
+    },
+    "town_guard_data": {
+      "source": "BASIC 9 lines 25320-25330",
+      "layout": "$8ED0=guard count VE; $8ED1/99=VD defense divisor; $8ED2/99=VB attack multiplier; $8ED3/99=V0 price multiplier. Guard HP is initialized to VE for each slot."
+    },
+    "equipment_names": {
+      "source": "extraction/legacy-basic-analysis.json decoded_item_monster_weapon_armor_tables",
+      "weapons_by_id": {
+        "0": "BARE HANDS",
+        "1": "KNIFE",
+        "2": "LEADED CLUB",
+        "3": "BLADED STAFF",
+        "4": "FLAIL",
+        "5": "WAR HAMMER",
+        "6": "BOW & ARROW",
+        "7": "BROADAXE",
+        "8": "COMPOUND BOW"
+      },
+      "armor_by_id": {
+        "1": "STUDDED HIDE",
+        "2": "RING MAIL",
+        "3": "DOUBLE MAIL",
+        "4": "PLATED MAIL",
+        "5": "MYTHAN PLATE"
+      },
+      "qualities_by_id": {
+        "0": "SHODDY",
+        "1": "FAIR",
+        "2": "GOOD",
+        "3": "GREAT",
+        "4": "SUPERB"
+      }
+    }
+  },
+  "state_fields": {
+    "ST%": {
+      "0": "Mint reserves. Rob awards ST0 gold then ST0*=.8; displayed bags=INT(ST0/99+1).",
+      "1": "Museum packed position X+Y*32+direction*1024.",
+      "2": "Museum plaque/display activation bitfield.",
+      "3": "Caretaker offer/quest bits (1,2,4,8 observed).",
+      "4": "Caretaker timed-message stage, incremented after ST22 timestamp.",
+      "5": "Lender outstanding debt; new debt=1.5*principal.",
+      "6": "Lender due day; new loans TM+120, qualifying overdue payment extends to TM+14.",
+      "7": "Mail destination town, -1 none; paid 95+15*INT(RND*3).",
+      "8": "Fortune paragraph index 1..36 with wrap.",
+      "9": "Raft/flight/transport state.",
+      "10": "Caretaker/museum progression stage controlling coin offers and messages.",
+      "11": "Quest completion bitfield. Observed masks 1,2,3,4,8,16,43,56,192,208,256,768,2048,4096,8192.",
+      "12": "World/transport map mode; 0 normal, 1 special overworld, 2 fortress/destroyed state, 3 Pegasus flight.",
+      "13": "Raft/seek-spell resource count.",
+      "14": "Flip-Flop accumulated wins/9; ratio with ST15 changes difficulty.",
+      "15": "Flip-Flop accumulated losses/9.",
+      "16": "Flip-Flop house difficulty/speed level.",
+      "17": "Fortress gas-room/door trap state.",
+      "18": "Guardians of the Scroll quest stage 0..4.",
+      "19": "Maximum HP. Level-up formula starts S=200,S%=0; for I=1..LV: S+=S%; S%+=100; then S+=100*(LV>5).",
+      "20": "Endurance training statistic; dungeon DANGLER drains it.",
+      "21": "Weapon/dexterity training statistic.",
+      "22": "Caretaker/bandit timestamp; bandit ambush sets -3000.",
+      "23": "Potion wizard one-time reward flag.",
+      "24": "Casandra one-time reward flag.",
+      "25": "Packed normal overworld coordinate, offset -32767.",
+      "26": "Packed special-world coordinate slot 0, offset -32767.",
+      "27": "Packed special-world coordinate slot 1, offset -32767.",
+      "28": "Packed special-world coordinate slot 2, offset -32767.",
+      "29": "Packed special-world coordinate slot 3, offset -32767.",
+      "30": "Three five-bit museum-coin offers packed base 32.",
+      "31": "Town hostility/memory; negative values encode town and alert state.",
+      "32": "Death/resurrection state; set -99 during museum resurrection.",
+      "33": "Stones of Wisdom dealer adaptive challenge threshold, initially 50 and clamped 40..67.",
+      "34": "Current map/return overlay selector.",
+      "35": "Town robbery/merchant-memory bitfield; bit 2^VC marks a town.",
+      "36": "Bank interest timestamp; interest uses INT(TM)-ST36.",
+      "37": "Dungeon-entry/progression flag set on dungeon driver load."
+    },
+    "PI%": {
+      "semantics": "Persistent item quantities indexed by item ID. Healing herbs ID3; climbing gear 2; keys 4..7; seeds 8; mail 9; tulip 10; compass 11; magic ice 12; scepter 13; guard jewel 14; compendium 15; crown 16; jade coin 17; topaz 18; amethyst 19; sapphire 20; ruby 22; diamond 23; general-purpose items 24..29.",
+      "herb_use": "Restores half maximum HP capped at ST19 and decrements PI3."
+    },
+    "PW%_PQ%": "Eight shared equipment slots hold weapon/armor type and quality. WN/WT are equipped weapon slot/type; AN/AT are equipped armor slot/type. PQ quality contributes /2.8 to weapon effective type and /3.5 to armor defense.",
+    "CC%": "Chest/container state for 42 entries. Positive values encode unopened gold or item; negative marks opened. Death resurrection randomly restores about half of deeply negative gold containers. Castle chests can produce a museum coin with RND(0)<.15 when CC>99.",
+    "EX%": "Museum exhibit usage/progress. EX0 final caretaker sequence; EX1 town; EX2 pirate; EX3 fountain/tulip; EX4 herb training; EX10 tapestry; EX11 knight/password; EX13 four-jewel display; EX14 caretaker summons; EX15 museum floor/step progression. Other indices are exhibit use counters and may be negative for closed exhibits.",
+    "AH%": "Scratch array. In combat holds monster/guard HP; in shops holds generated item, quality and price lists; in dice holds dice and histograms."
+  },
+  "economy_and_state_rules": [
+    {
+      "name": "lender",
+      "source": "BASIC 9 lines 8000-8270",
+      "rules": "Maximum principal=LV*200; debt=1.5*principal; due=TM+120. Partial payments reduce debt by payment*.8, while paying at least the displayed remaining debt clears it. Overdue minimum=INT(debt*.3)+1, constrained by gold and retaining 10 when gold>30. Qualifying overdue payment extends due date 14 days."
+    },
+    {
+      "name": "bank_interest",
+      "source": "BASIC 9 lines 5008-5070",
+      "formula": "On bank interaction BU=INT(BU+BU*(INT(TM)-ST36)/999); after transaction ST36=TM. Deposits/withdrawals otherwise directly transfer between GD and BU."
+    },
+    {
+      "name": "jail",
+      "source": "BASIC 9 lines 8900-8990",
+      "rules": "Release costs half gold if GD>149; otherwise all gold. If no gold, best equipment is taken; if no equipment, lender debt increases by 100 with due=TM+120."
+    },
+    {
+      "name": "equipment_prices",
+      "source": "BASIC 9 lines 4795-4798",
+      "retail": "For item<=8: (item^1.05+quality/2.8+2)^2.1*4-10; for item>8: (item^1.02+quality/3.5-6)^3.2.",
+      "direct_sale_offer": "INT(INT(retail*min(1,KA^.7/11))*.8)."
+    },
+    {
+      "name": "death_resurrection",
+      "source": "BASIC 10 lines 407-431",
+      "rules": "Museum resurrects with HP=max HP, food=38+RND*20, gold=20+RND*20, clears weapons and many quest items, resets dungeon/chest/quest state, randomizes overworld respawn, and may clear higher equipment slots with probability increasing by slot."
+    },
+    {
+      "name": "training",
+      "source": "BASIC 31 lines 500-2340",
+      "rules": "Each session costs 50. Stadium performance score S8 is compared to ST%(20+SF); higher raises the persistent stat and EN/AG equally, lower reduces them."
+    },
+    {
+      "name": "potion_wizard",
+      "source": "BASIC 40 lines 200-270",
+      "rules": "One-time 2500-gold purchase: if AG<=EN set AG=36 and EN+=5, else EN=36 and AG+=5."
+    },
+    {
+      "name": "casandra",
+      "source": "BASIC 40 lines 340-430",
+      "rules": "One-time choice of 5000 gold or +15 charm; sets ST24=1."
+    }
+  ],
+  "xle_cross_checks": [
+    {
+      "file": ".reference/Xle/LegacyOfTheAncients/MapExtenders/Outside/LotaOutsideEncounters.cs",
+      "differences": [
+        "Xle monster HP uses .8+.4*Random and omits cartridge multiplier (2+ST12); cartridge uses .35+.25*RND times that multiplier.",
+        "Xle group-count expression casts Pow(rnd,...) before multiplying by tier; cartridge multiplies before integer conversion.",
+        "Xle encounter type/friendly selection and bandit timing differ from exact BASIC state machines. Preserve cartridge formulas."
+      ]
+    },
+    {
+      "file": ".reference/Xle/LegacyOfTheAncients/MapExtenders/Dungeons/Commands/LotaDungeonFight.cs",
+      "differences": [
+        "Xle uses enchanted multiplier 2.5; cartridge factor is (1.5-(VE>0)), therefore .5 while active.",
+        "Cartridge hit test is RND*70<AG+30 and damage formula otherwise closely matches Xle structure."
+      ]
+    },
+    {
+      "file": ".reference/Xle/LegacyOfTheAncients/MapExtenders/Dungeons/LotaDungeon.cs",
+      "differences": [
+        "Xle spawn chance .07 versus cartridge .055; Xle deep-level threshold>=4 versus cartridge V5>4.",
+        "Xle spell fizzle omits cartridge's extra independent RND<.05 fizzle and uses SM rather than SM+15.",
+        "Xle Psycho Strength is unimplemented; cartridge gives VE=20+RND*10."
+      ]
+    },
+    {
+      "file": ".reference/Xle/LegacyOfTheAncients/MapExtenders/Castle/Commands/CastleFight.cs",
+      "differences": [
+        "Castle melee hit and damage formulas match the original structure; town combat uses different constants and must not reuse castle values."
+      ]
+    },
+    {
+      "file": ".reference/Xle/Xle/XleEventTypes/Stores/Extenders/StoreLending.cs",
+      "differences": [
+        "Xle subtracts full partial payments; cartridge subtracts only 80 percent from remaining debt. Original rounding/minimum formulas also differ slightly."
+      ]
+    },
+    {
+      "file": ".reference/Xle/Xle/XleEventTypes/Stores/Extenders/StoreBank.cs",
+      "differences": [
+        "Xle omits cartridge's timestamp-based bank interest at /999 per elapsed integer day."
+      ]
+    },
+    {
+      "file": ".reference/Xle/LegacyOfTheAncients/LotaMuseumCoinSale.cs",
+      "differences": [
+        "Xle reconstructs offers with story/level special cases; cartridge uses the exact area-entry bit masks and FIFO queue documented here."
+      ]
+    },
+    {
+      "file": ".reference/Xle/Xle/XleEventTypes/Stores/Extenders/StoreEquipmentExtender.cs",
+      "differences": [
+        "Xle independently skips stock around threshold 191, consistent with cartridge probability, but uses list filtering rather than cartridge's persistent five-bit-per-type stock bitfield and exact PRNG."
+      ]
+    }
+  ],
+  "unresolved_gaps": [
+    {
+      "severity": "high",
+      "area": "save/load",
+      "description": "Trace banked target behind $F712/$F718 to identify exact disk track/sector or EasyFlash character-block mapping and decode the raw saved variable stream byte offsets. SYS49287/$C4A4 still needs implementation tracing."
+    },
+    {
+      "severity": "medium",
+      "area": "overworld helpers",
+      "description": "SYS11264..11309 map/encounter state helpers remain partly semantic rather than fully named. Coordinate persistence and encounter formulas are verified, but their packed map-state side effects are not all documented."
+    },
+    {
+      "severity": "medium",
+      "area": "machine coverage",
+      "description": "Only relevant overlays were disassembled. Remaining graphics/map/sound data and minigame physics were intentionally excluded. File 027_119_6C80.bin's large display/raycast lookup tables $70D6..$7194 are not gameplay stat tables and remain unexpanded."
+    },
+    {
+      "severity": "medium",
+      "area": "state bits",
+      "description": "ST11 and EX use counters are mapped by observed quest masks, but a descriptive name for every individual quest bit is not yet assigned. ST32 and a few transient ST34 values remain incompletely named."
+    },
+    {
+      "severity": "low",
+      "area": "randomness",
+      "description": "Cycle structure of $03A6 is now recorded under prng_cycle_analysis. Still open: the carry-in each caller presents to the first ROL. CIA timer and sound-overlay reads are visual/audio jitter rather than additional gameplay rules."
+    },
+    {
+      "severity": "low",
+      "area": "gambling",
+      "description": "Stones of Wisdom's complete BASIC AI is present in legacy-basic-analysis.json; this checkpoint captures its state/thresholds and principal random branches but not a line-by-line pseudocode transcription of every raise formula. Flip-Flop physics is deliberately left to the other worker."
+    }
+  ],
+  "prng_cycle_analysis": {
+    "routine": "$03A6 (Legacy file 109; bytes 0396..03D3 are identical in Blacksilver file 10C)",
+    "tool": "tools/prng_cycle_analysis.py",
+    "method": "Exhaustive iteration from all 256 seeds that $0396 can produce (value=jiffy low byte, additive=0, countdown=10). LDA $0393 / ROL A takes the caller's carry into bit 0, so the recurrence was run with carry-in fixed at 0 and at 1.",
+    "results": {
+      "carry_in_0": [
+        {
+          "cycle_length": 444,
+          "seeds": 2,
+          "shortest_lead_in": 575,
+          "longest_lead_in": 575,
+          "distinct_output_bytes": 209,
+          "most_frequent_byte_count": 7
+        },
+        {
+          "cycle_length": 600,
+          "seeds": 39,
+          "shortest_lead_in": 275,
+          "longest_lead_in": 915,
+          "distinct_output_bytes": 217,
+          "most_frequent_byte_count": 8
+        },
+        {
+          "cycle_length": 612,
+          "seeds": 53,
+          "shortest_lead_in": 0,
+          "longest_lead_in": 524,
+          "distinct_output_bytes": 234,
+          "most_frequent_byte_count": 9
+        },
+        {
+          "cycle_length": 744,
+          "seeds": 162,
+          "shortest_lead_in": 0,
+          "longest_lead_in": 1811,
+          "distinct_output_bytes": 239,
+          "most_frequent_byte_count": 9
+        }
+      ],
+      "carry_in_1": [
+        {
+          "cycle_length": 156,
+          "seeds": 58,
+          "shortest_lead_in": 143,
+          "longest_lead_in": 1000,
+          "distinct_output_bytes": 112,
+          "most_frequent_byte_count": 6
+        },
+        {
+          "cycle_length": 300,
+          "seeds": 25,
+          "shortest_lead_in": 184,
+          "longest_lead_in": 1947,
+          "distinct_output_bytes": 173,
+          "most_frequent_byte_count": 5
+        },
+        {
+          "cycle_length": 456,
+          "seeds": 173,
+          "shortest_lead_in": 0,
+          "longest_lead_in": 2223,
+          "distinct_output_bytes": 217,
+          "most_frequent_byte_count": 6
+        }
+      ]
+    },
+    "reading": "The generator is short-period: every seed falls into one of four cycles of 444..744 steps (carry-in 0) or three cycles of 156..456 steps (carry-in 1), after a lead-in of at most 2223 steps, and a cycle never emits all 256 byte values. Routines that reseed through $0396 before drawing (for example equipment stock thinning at $2958) are determined by the jiffy byte and the carry each call presents.",
+    "not_established": "The carry flag each caller presents at $03A6 was not traced, so the fixed-carry cycles bound the behaviour rather than reproduce any one call sequence. No statistical test beyond output-byte coverage was run."
+  }
+}

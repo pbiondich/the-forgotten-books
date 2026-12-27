@@ -1,0 +1,23 @@
+{
+  "game": "blacksilver",
+  "file_id": "32A",
+  "name": "Ironwood",
+  "name_status": "verified",
+  "category": "town",
+  "width": 80,
+  "height": 40,
+  "tile_count": 3200,
+  "tile_encoding": "one unsigned byte per tile, row-major, no tile-value conversion",
+  "source_file": "extraction/files/blacksilver/148_32A_7E00.bin",
+  "source_load_address": "7E00",
+  "source_size": 3488,
+  "source_sha256": "11d6bed0155e1de10ad09a4cdcfe0616cdf82a8208c6ac1ad3cb8208b9ba83dd",
+  "map_offset": 0,
+  "map_length": 3200,
+  "trailing_bytes": 288,
+  "matrix_file": "maps/blacksilver_32A_town.bin",
+  "matrix_sha256": "3f91af9c3961382ab0e3729241db69ef7e000aef5ad1b6da6b8d964d99e86f1e",
+  "transformation": "none; exact source-byte slice",
+  "xmf_conversion_applied": false,
+  "trailing_purpose": "town parameters loaded at A300; not fully decoded"
+}

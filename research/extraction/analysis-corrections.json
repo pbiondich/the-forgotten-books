@@ -1,0 +1,78 @@
+{
+ "schema_version": 1,
+ "purpose": "Statements in older analysis files that the interface-ledger pass (December 26) found to be wrong. The older files were not rewritten; where they disagree with an entry here, this file and the cited ledger slice win.",
+ "corrections": [
+  {
+   "file": "blacksilver-machine-code-analysis.json",
+   "topic": "overworld encounter tables",
+   "wrong": "table bytes recorded for $3176 and $3183",
+   "right": "$3176 thresholds 86,65,86,115,160,115,160,51,0,0,0,0,0; $3183 values 30,20,40,60,65,55,70,0,...; the helper at $31EB is an unsigned 8x8 multiply, not a comparison: encounter if (LV+8)*r < threshold[class], r = random 0..127, never when AF is non-zero",
+   "source": "extraction/interface-ledger/blacksilver_low_1800-37FF.json (SYS10541)",
+   "checked": "table bytes re-read from file 10D by the main session"
+  },
+  {
+   "file": "blacksilver-machine-code-analysis.json",
+   "topic": "$2939",
+   "wrong": "contextual event index",
+   "right": "terrain class (0..13) of the party's cell",
+   "source": "extraction/interface-ledger/blacksilver_low_1800-37FF.json"
+  },
+  {
+   "file": "blacksilver-machine-code-analysis.json",
+   "topic": "dungeon jump-table targets",
+   "wrong": "SYS27160 -> $73A4",
+   "right": "jump table at $6A00 (file 12C/207): SYS27160 -> $6A8C (map lookup), SYS27163 -> $73A4 (save taken objects), SYS27166 -> $73DA (apply that bitmap)",
+   "source": "extraction/interface-ledger/blacksilver_7000-CFFF_and_variables.json, extraction/interface-ledger/blacksilver_5000-6FFF.json"
+  },
+  {
+   "file": "blacksilver-machine-code-analysis.json",
+   "topic": "dungeon monster occupancy mark",
+   "wrong": "bit $80 only",
+   "right": "top three bits hold slot+1, written on every floor",
+   "source": "extraction/interface-ledger/blacksilver_5000-6FFF.json"
+  },
+  {
+   "file": "minigame-machine-code-analysis.json",
+   "topic": "Legacy Flip-Flop (file 171)",
+   "wrong": "$500F and $5012 swapped; bucket mapping",
+   "right": "$500F drops the ball and returns S1 = bucket 1..6, S0 = colour; the 12 slots map to buckets 6 5 4 3 2 1 1 2 3 4 5 6",
+   "source": "extraction/interface-ledger/legacy_5000-7FFF.json"
+  },
+  {
+   "file": "minigame-machine-code-analysis.json",
+   "topic": "Legacy stadium training (file 173)",
+   "wrong": "$7050 arguments; fields 0 and 1 as target limits; separate records per mode",
+   "right": "$7050 takes no arguments; fields 0 and 1 are spawn chance and maximum failed draws; both modes use the records at $7EE2",
+   "source": "extraction/interface-ledger/legacy_5000-7FFF.json"
+  },
+  {
+   "file": "minigame-machine-code-analysis.json",
+   "topic": "Blacksilver Dragon Wheel (file 345)",
+   "wrong": "forced-reroll rule recorded backwards; reel offsets [10,19,24]",
+   "right": "with argument 1 the spin repeats until it is a win on symbols 0..5 (guaranteed win); BASIC passes 1 when Q>0.5 and RND(0)<Q, Q rising 0.1 per losing spin and reset by a win; reel offsets [14,19,24]",
+   "source": "extraction/interface-ledger/blacksilver_5000-6FFF.json"
+  },
+  {
+   "file": "minigame-machine-code-analysis.json",
+   "topic": "Blacksilver Hard Rock Melee (file 40F)",
+   "wrong": "dark chest swaps the lit chest",
+   "right": "touching the dark chest loses the coins and does not swap; touching the lit one swaps, even empty-handed",
+   "source": "extraction/interface-ledger/blacksilver_5000-6FFF.json"
+  },
+  {
+   "file": "blacksilver-finale-archive-analysis.json",
+   "topic": "Taragas fight (file 430)",
+   "wrong": "fight stops at HP 0; bands read per hit",
+   "right": "the routine stops when HP goes below 0 (BASIC still treats a returned 0 as defeat); damage and speed bands are read on room entry",
+   "source": "extraction/interface-ledger/blacksilver_5000-6FFF.json"
+  },
+  {
+   "file": "tools/trace_call_coverage.py (first version) and earlier handoff text",
+   "topic": "Legacy two-argument sound call",
+   "wrong": "no Legacy program uses SYS Q2",
+   "right": "Legacy uses it; Q1, Q2, Q3 are preset by the BASIC variable image in file 112. Fixed in the tool and the SID set on December 26.",
+   "source": "extraction/interface-ledger/legacy_8000-9FFF_and_variables.json",
+   "checked": "Q2 = 50944 read from file 112 at $90A8 by the main session"
+  }
+ ]
+}

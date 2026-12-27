@@ -1,0 +1,6366 @@
+{
+  "source": "/Users/paul/Downloads/Legacy+Legend-Saxxon.crt",
+  "source_sha256": "c08077445fb4c36136428fed8cb3448b4a6c4456e52859816f37a6dc214dc612",
+  "chip_count": 128,
+  "file_count": 356,
+  "classification_counts": {
+    "easyflash-loader": 2,
+    "data-or-machine-code": 207,
+    "fortune-and-exhibit-dialogue": 1,
+    "basic-program": 49,
+    "overworld-tile-expansion-table": 1,
+    "overworld-api": 3,
+    "graphics-data": 37,
+    "item-monster-equipment-name-tables": 1,
+    "map-data": 49,
+    "memory-initialization": 6
+  },
+  "files": [
+    {
+      "game": "legacy",
+      "index": 0,
+      "file_id": "L.A",
+      "bank": 7,
+      "mapped_offset": "BE8B",
+      "source_offset": "01FE8B",
+      "load_address": "F6FD",
+      "size": 364,
+      "sha256": "82ad8a2578af679711390889fd89d0f5a1de341cca7d894fa0a0f465f7a82265",
+      "extracted_file": "legacy/000_L.A_F6FD.bin",
+      "classification": "easyflash-loader",
+      "original_or_patch": "saxxon-patch",
+      "basic_requesters": []
+    },
+    {
+      "game": "legacy",
+      "index": 1,
+      "file_id": "0FF",
+      "bank": 60,
+      "mapped_offset": "93E4",
+      "source_offset": "0F13E4",
+      "load_address": "1FE0",
+      "size": 1006,
+      "sha256": "6ad6b003c47aaee9091b4ac7a9be69395dfae24779298f37b6d218b078b13210",
+      "extracted_file": "legacy/001_0FF_1FE0.bin",
+      "classification": "data-or-machine-code",
+      "original_or_patch": "unreviewed",
+      "basic_requesters": []
+    },
+    {
+      "game": "legacy",
+      "index": 2,
+      "file_id": "EFF",
+      "bank": 19,
+      "mapped_offset": "8154",
+      "source_offset": "04C154",
+      "load_address": "0000",
+      "size": 12954,
+      "sha256": "8965d7dd6dfe00d366fd77458020617beb4604a891eea27f0a1e6a06c544a523",
+      "extracted_file": "legacy/002_EFF_0000.bin",
+      "classification": "fortune-and-exhibit-dialogue",
+      "original_or_patch": "unreviewed",
+      "basic_requesters": []
+    },
+    {
+      "game": "legacy",
+      "index": 3,
+      "file_id": "100",
+      "bank": 60,
+      "mapped_offset": "97D4",
+      "source_offset": "0F17D4",
+      "load_address": "F50A",
+      "size": 1005,
+      "sha256": "4c869aeaa2bb9b52b2376c8454347ef6002e92956e0f19997f09bee27bd05d14",
+      "extracted_file": "legacy/003_100_F50A.bin",
+      "classification": "data-or-machine-code",
+      "original_or_patch": "unreviewed",
+      "basic_requesters": []
+    },
+    {
+      "game": "legacy",
+      "index": 4,
+      "file_id": "101",
+      "bank": 30,
+      "mapped_offset": "A7C4",
+      "source_offset": "07A7C4",
+      "load_address": "A403",
+      "size": 5236,
+      "sha256": "34bab2afb0df4c9f062e4818e46a278ec563250d170d4b7e13bdd1c46a7911f5",
+      "extracted_file": "legacy/004_101_A403.bin",
+      "classification": "data-or-machine-code",
+      "original_or_patch": "unreviewed",
+      "basic_requesters": []
+    },
+    {
+      "game": "legacy",
+      "index": 5,
+      "file_id": "102",
+      "bank": 55,
+      "mapped_offset": "9DC8",
+      "source_offset": "0DDDC8",
+      "load_address": "C000",
+      "size": 1792,
+      "sha256": "ed8427e4197e15818517fbb17fdfe7f4be6a4d2ca255585744ffb9163878f07f",
+      "extracted_file": "legacy/005_102_C000.bin",
+      "classification": "data-or-machine-code",
+      "original_or_patch": "unreviewed",
+      "basic_requesters": []
+    },
+    {
+      "game": "legacy",
+      "index": 6,
+      "file_id": "103",
+      "bank": 2,
+      "mapped_offset": "B59A",
+      "source_offset": "00B59A",
+      "load_address": "3C01",
+      "size": 31,
+      "sha256": "29781da185fa55dececdc99e800ee5dad7372d08122028d480627bb1408f6263",
+      "extracted_file": "legacy/006_103_3C01.bin",
+      "classification": "data-or-machine-code",
+      "original_or_patch": "unreviewed",
+      "basic_requesters": []
+    },
+    {
+      "game": "legacy",
+      "index": 7,
+      "file_id": "104",
+      "bank": 33,
+      "mapped_offset": "8002",
+      "source_offset": "084002",
+      "load_address": "3C01",
+      "size": 9573,
+      "sha256": "3d80b7ee5864c8f9c27b8b5b7361fda7dd186d6f7e64db5e98b283d688c92890",
+      "extracted_file": "legacy/007_104_3C01.bin",
+      "classification": "basic-program",
+      "original_or_patch": "unreviewed",
+      "basic_source": "/Users/paul/Downloads/Legacy+Legend-Saxxon_extracted/basic_source/program_019_off_084000_load_3C01.txt",
+      "basic_line_count": 268,
+      "basic_offset": "084000",
+      "basic_requesters": [
+        "117:1730"
+      ]
+    },
+    {
+      "game": "legacy",
+      "index": 8,
+      "file_id": "105",
+      "bank": 60,
+      "mapped_offset": "8C00",
+      "source_offset": "0F0C00",
+      "load_address": "0A08",
+      "size": 1008,
+      "sha256": "de886f0a4fb748abf6bdffa7568b9f1c6c56c4ab745b11286b0dcfa3bfa04b55",
+      "extracted_file": "legacy/008_105_0A08.bin",
+      "classification": "data-or-machine-code",
+      "original_or_patch": "unreviewed",
+      "basic_requesters": [
+        "104:25010@0C08"
+      ]
+    },
+    {
+      "game": "legacy",
+      "index": 9,
+      "file_id": "106",
+      "bank": 53,
+      "mapped_offset": "8A47",
+      "source_offset": "0D4A47",
+      "load_address": "85C0",
+      "size": 2616,
+      "sha256": "0a34e17e4f48d4e07f919e5db2849ea6c1ae07d1c8dc7b3cb82272ceb87a94d4",
+      "extracted_file": "legacy/009_106_85C0.bin",
+      "classification": "data-or-machine-code",
+      "original_or_patch": "unreviewed",
+      "basic_requesters": [
+        "104:25010",
+        "131:105"
+      ]
+    },
+    {
+      "game": "legacy",
+      "index": 10,
+      "file_id": "107",
+      "bank": 62,
+      "mapped_offset": "BEB6",
+      "source_offset": "0FBEB6",
+      "load_address": "CE32",
+      "size": 309,
+      "sha256": "f385ee5c4d8f3dded493f9705744b970b90f02011f3fac8b4659eb8ff5a58c33",
+      "extracted_file": "legacy/010_107_CE32.bin",
+      "classification": "data-or-machine-code",
+      "original_or_patch": "unreviewed",
+      "basic_requesters": [
+        "104:25010",
+        "131:105"
+      ]
+    },
+    {
+      "game": "legacy",
+      "index": 11,
+      "file_id": "108",
+      "bank": 63,
+      "mapped_offset": "94B3",
+      "source_offset": "0FD4B3",
+      "load_address": "0800",
+      "size": 512,
+      "sha256": "ab4671091e724f19e71dc0ac58cb85b6993386bd5bbf4fa8b0c34b04501d1e55",
+      "extracted_file": "legacy/011_108_0800.bin",
+      "classification": "data-or-machine-code",
+      "original_or_patch": "unreviewed",
+      "basic_requesters": [
+        "104:25020"
+      ]
+    },
+    {
+      "game": "legacy",
+      "index": 12,
+      "file_id": "109",
+      "bank": 63,
+      "mapped_offset": "B9B8",
+      "source_offset": "0FF9B8",
+      "load_address": "033C",
+      "size": 186,
+      "sha256": "eaa923092fcc7354220722f236c4309457db44723782b7ca0f7ae5c208f525c9",
+      "extracted_file": "legacy/012_109_033C.bin",
+      "classification": "data-or-machine-code",
+      "original_or_patch": "unreviewed",
+      "basic_requesters": [
+        "104:25020"
+      ]
+    },
+    {
+      "game": "legacy",
+      "index": 13,
+      "file_id": "10A",
+      "bank": 55,
+      "mapped_offset": "9694",
+      "source_offset": "0DD694",
+      "load_address": "C700",
+      "size": 1842,
+      "sha256": "99a5f85c99c2db1e21d97d39777d359ba57640e27a2d9634e1389227de4ae47b",
+      "extracted_file": "legacy/013_10A_C700.bin",
+      "classification": "data-or-machine-code",
+      "original_or_patch": "unreviewed",
+      "basic_requesters": [
+        "104:25020"
+      ]
+    },
+    {
+      "game": "legacy",
+      "index": 14,
+      "file_id": "10B",
+      "bank": 60,
+      "mapped_offset": "A781",
+      "source_offset": "0F2781",
+      "load_address": "1C00",
+      "size": 996,
+      "sha256": "5a4bc1d4b7e31f0bea1ce4b69be4e9a98b330a6de8778d75ccf98db948a82dff",
+      "extracted_file": "legacy/014_10B_1C00.bin",
+      "classification": "overworld-tile-expansion-table",
+      "original_or_patch": "unreviewed",
+      "basic_requesters": [
+        "104:25050@A000"
+      ]
+    },
+    {
+      "game": "legacy",
+      "index": 15,
+      "file_id": "10C",
+      "bank": 62,
+      "mapped_offset": "B828",
+      "source_offset": "0FB828",
+      "load_address": "10D0",
+      "size": 560,
+      "sha256": "19117a17a8960e740c5dd97533b90419f5b4d4d35dcfac5acb2aa2092ace95c4",
+      "extracted_file": "legacy/015_10C_10D0.bin",
+      "classification": "data-or-machine-code",
+      "original_or_patch": "unreviewed",
+      "basic_requesters": [
+        "14E:3111",
+        "14E:30461",
+        "104:25050@10D0"
+      ]
+    },
+    {
+      "game": "legacy",
+      "index": 16,
+      "file_id": "10D",
+      "bank": 54,
+      "mapped_offset": "97FE",
+      "source_offset": "0D97FE",
+      "load_address": "2C00",
+      "size": 2033,
+      "sha256": "5b21defca623198918e27b40254fbdf72cd32724e888c589f2634576fac3faa9",
+      "extracted_file": "legacy/016_10D_2C00.bin",
+      "classification": "overworld-api",
+      "original_or_patch": "unreviewed",
+      "basic_requesters": [
+        "104:25080"
+      ]
+    },
+    {
+      "game": "legacy",
+      "index": 17,
+      "file_id": "10F",
+      "bank": 37,
+      "mapped_offset": "A0F8",
+      "source_offset": "0960F8",
+      "load_address": "1700",
+      "size": 4737,
+      "sha256": "9f500bb297fa648e99e1c593730452e2e2cba9863965f62724812fe166f83604",
+      "extracted_file": "legacy/017_10F_1700.bin",
+      "classification": "data-or-machine-code",
+      "original_or_patch": "unreviewed",
+      "basic_requesters": [
+        "104:25080",
+        "118:3201"
+      ]
+    },
+    {
+      "game": "legacy",
+      "index": 18,
+      "file_id": "110",
+      "bank": 53,
+      "mapped_offset": "B920",
+      "source_offset": "0D7920",
+      "load_address": "0A00",
+      "size": 1730,
+      "sha256": "4f77cd4108c5d54bcf9652c7cfc1b66d88f7cacc64f6b1cb6e3a7f9e721ee49a",
+      "extracted_file": "legacy/018_110_0A00.bin",
+      "classification": "graphics-data",
+      "original_or_patch": "unreviewed",
+      "basic_requesters": [
+        "104:25110@3500"
+      ]
+    },
+    {
+      "game": "legacy",
+      "index": 19,
+      "file_id": "111",
+      "bank": 55,
+      "mapped_offset": "ABBD",
+      "source_offset": "0DEBBD",
+      "load_address": "0A00",
+      "size": 1730,
+      "sha256": "1eba425b47376ac14097ff0af60ebe42259422dcb5e4ccd6b693ba4b67093e8c",
+      "extracted_file": "legacy/019_111_0A00.bin",
+      "classification": "graphics-data",
+      "original_or_patch": "unreviewed",
+      "basic_requesters": [
+        "104:25110@E000"
+      ]
+    },
+    {
+      "game": "legacy",
+      "index": 20,
+      "file_id": "112",
+      "bank": 1,
+      "mapped_offset": "A48A",
+      "source_offset": "00648A",
+      "load_address": "9000",
+      "size": 4096,
+      "sha256": "c3fd8864ad5ea38bcc02763f9739dcd758df52ee04468007505843948fa2fa2e",
+      "extracted_file": "legacy/020_112_9000.bin",
+      "classification": "item-monster-equipment-name-tables",
+      "original_or_patch": "unreviewed",
+      "basic_requesters": [
+        "104:25150"
+      ]
+    },
+    {
+      "game": "legacy",
+      "index": 21,
+      "file_id": "113",
+      "bank": 38,
+      "mapped_offset": "A073",
+      "source_offset": "09A073",
+      "load_address": "6A00",
+      "size": 4620,
+      "sha256": "ee546f8b84bf2bde8258e0b9d0b8e3df4414a1dbab0465aba583a439b5f18487",
+      "extracted_file": "legacy/021_113_6A00.bin",
+      "classification": "data-or-machine-code",
+      "original_or_patch": "unreviewed",
+      "basic_requesters": [
+        "104:510"
+      ]
+    },
+    {
+      "game": "legacy",
+      "index": 22,
+      "file_id": "114",
+      "bank": 63,
+      "mapped_offset": "9C41",
+      "source_offset": "0FDC41",
+      "load_address": "CE32",
+      "size": 432,
+      "sha256": "ee96b4170ff6739be8dc775b751fb8eab44882e2444b71a59cc211a312fa33eb",
+      "extracted_file": "legacy/022_114_CE32.bin",
+      "classification": "data-or-machine-code",
+      "original_or_patch": "unreviewed",
+      "basic_requesters": [
+        "117:8030",
+        "122:1870",
+        "104:4120",
+        "104:6460",
+        "118:3210"
+      ]
+    },
+    {
+      "game": "legacy",
+      "index": 23,
+      "file_id": "115",
+      "bank": 59,
+      "mapped_offset": "AFEF",
+      "source_offset": "0EEFEF",
+      "load_address": "0B28",
+      "size": 1434,
+      "sha256": "1a9df9f5af3c8ba4b426a01983bd9353e842c9db397acc9a4565d7d1ee1b3067",
+      "extracted_file": "legacy/023_115_0B28.bin",
+      "classification": "data-or-machine-code",
+      "original_or_patch": "unreviewed",
+      "basic_requesters": [
+        "117:91@EA28",
+        "122:1860@BA28",
+        "116:3000@BA28"
+      ]
+    },
+    {
+      "game": "legacy",
+      "index": 24,
+      "file_id": "116",
+      "bank": 34,
+      "mapped_offset": "B7E4",
+      "source_offset": "08B7E4",
+      "load_address": "3C01",
+      "size": 2076,
+      "sha256": "5454461e1a05d7d5fd5b48a451e846d8a9deb8ddbaaffa687089994a9345f40b",
+      "extracted_file": "legacy/024_116_3C01.bin",
+      "classification": "basic-program",
+      "original_or_patch": "unreviewed",
+      "basic_source": "/Users/paul/Downloads/Legacy+Legend-Saxxon_extracted/basic_source/program_022_off_08B7E2_load_3C01.txt",
+      "basic_line_count": 52,
+      "basic_offset": "08B7E2",
+      "basic_requesters": [
+        "104:6460"
+      ]
+    },
+    {
+      "game": "legacy",
+      "index": 25,
+      "file_id": "117",
+      "bank": 8,
+      "mapped_offset": "A002",
+      "source_offset": "022002",
+      "load_address": "3C01",
+      "size": 7309,
+      "sha256": "77727a77fa2b97321bf534d1608820d2bef4a90c339dcf7fa7cc1dd183b67de2",
+      "extracted_file": "legacy/025_117_3C01.bin",
+      "classification": "basic-program",
+      "original_or_patch": "unreviewed",
+      "basic_source": "/Users/paul/Downloads/Legacy+Legend-Saxxon_extracted/basic_source/program_002_off_022000_load_3C01.txt",
+      "basic_line_count": 188,
+      "basic_offset": "022000",
+      "basic_requesters": [
+        "104:4130"
+      ]
+    },
+    {
+      "game": "legacy",
+      "index": 26,
+      "file_id": "118",
+      "bank": 38,
+      "mapped_offset": "8002",
+      "source_offset": "098002",
+      "load_address": "3C01",
+      "size": 8303,
+      "sha256": "b7b38e6b4af5d807c70b76e939baa64f421ac85d5ed132271d3f529bdc44460b",
+      "extracted_file": "legacy/026_118_3C01.bin",
+      "classification": "basic-program",
+      "original_or_patch": "unreviewed",
+      "basic_source": "/Users/paul/Downloads/Legacy+Legend-Saxxon_extracted/basic_source/program_027_off_098000_load_3C01.txt",
+      "basic_line_count": 223,
+      "basic_offset": "098000",
+      "basic_requesters": [
+        "14E:1221",
+        "116:4070",
+        "13A:8004"
+      ]
+    },
+    {
+      "game": "legacy",
+      "index": 27,
+      "file_id": "119",
+      "bank": 53,
+      "mapped_offset": "B0B3",
+      "source_offset": "0D70B3",
+      "load_address": "6C80",
+      "size": 2155,
+      "sha256": "5c1145f5812feba5e67d1034a46fc7d4d04024fac640564435b4abac0e4717f5",
+      "extracted_file": "legacy/027_119_6C80.bin",
+      "classification": "data-or-machine-code",
+      "original_or_patch": "unreviewed",
+      "basic_requesters": [
+        "117:8011",
+        "118:30002"
+      ]
+    },
+    {
+      "game": "legacy",
+      "index": 28,
+      "file_id": "11A",
+      "bank": 21,
+      "mapped_offset": "B34A",
+      "source_offset": "05734A",
+      "load_address": "6000",
+      "size": 3200,
+      "sha256": "84e564fc882958e5362a85b9aae79db808b0f65e03d57ee3e55738f12563dbe9",
+      "extracted_file": "legacy/028_11A_6000.bin",
+      "classification": "data-or-machine-code",
+      "original_or_patch": "unreviewed",
+      "basic_requesters": [
+        "117:8011",
+        "118:30003"
+      ]
+    },
+    {
+      "game": "legacy",
+      "index": 29,
+      "file_id": "11B",
+      "bank": 63,
+      "mapped_offset": "9A81",
+      "source_offset": "0FDA81",
+      "load_address": "CE32",
+      "size": 446,
+      "sha256": "ca8c72245f032aac136ab5b9acc642e99335864378fc9e6f8523e48bc8e7063c",
+      "extracted_file": "legacy/029_11B_CE32.bin",
+      "classification": "data-or-machine-code",
+      "original_or_patch": "unreviewed",
+      "basic_requesters": [
+        "117:8011",
+        "122:25140",
+        "118:30003"
+      ]
+    },
+    {
+      "game": "legacy",
+      "index": 30,
+      "file_id": "11C",
+      "bank": 54,
+      "mapped_offset": "9FF1",
+      "source_offset": "0D9FF1",
+      "load_address": "2200",
+      "size": 2029,
+      "sha256": "3c278b1ece16ae356dea53ac0befddc0b36543e9331813d3c4887ee4227d9491",
+      "extracted_file": "legacy/030_11C_2200.bin",
+      "classification": "data-or-machine-code",
+      "original_or_patch": "unreviewed",
+      "basic_requesters": [
+        "118:30004"
+      ]
+    },
+    {
+      "game": "legacy",
+      "index": 31,
+      "file_id": "11D",
+      "bank": 54,
+      "mapped_offset": "A7E0",
+      "source_offset": "0DA7E0",
+      "load_address": "2200",
+      "size": 2029,
+      "sha256": "5c9bb3585ec4ed7f7909c614d41e00fbc1be42680a7187c4fa721134f286157b",
+      "extracted_file": "legacy/031_11D_2200.bin",
+      "classification": "data-or-machine-code",
+      "original_or_patch": "unreviewed",
+      "basic_requesters": [
+        "117:8011",
+        "118:30004"
+      ]
+    },
+    {
+      "game": "legacy",
+      "index": 32,
+      "file_id": "11E",
+      "bank": 54,
+      "mapped_offset": "AFCF",
+      "source_offset": "0DAFCF",
+      "load_address": "2200",
+      "size": 2029,
+      "sha256": "62bf4e030d7525a51498b178bb45ecd43141721a8bb4ad897aece709160f4210",
+      "extracted_file": "legacy/032_11E_2200.bin",
+      "classification": "data-or-machine-code",
+      "original_or_patch": "unreviewed",
+      "basic_requesters": [
+        "118:30004"
+      ]
+    },
+    {
+      "game": "legacy",
+      "index": 33,
+      "file_id": "11F",
+      "bank": 55,
+      "mapped_offset": "B281",
+      "source_offset": "0DF281",
+      "load_address": "0A00",
+      "size": 1730,
+      "sha256": "614009088600e11901636a56284b645e57ec690dd805bc9b7eecc4fc359a1cde",
+      "extracted_file": "legacy/033_11F_0A00.bin",
+      "classification": "graphics-data",
+      "original_or_patch": "unreviewed",
+      "basic_requesters": [
+        "117:8014@B900",
+        "118:30021@B900",
+        "118:30025@0A00"
+      ]
+    },
+    {
+      "game": "legacy",
+      "index": 34,
+      "file_id": "120",
+      "bank": 10,
+      "mapped_offset": "A002",
+      "source_offset": "02A002",
+      "load_address": "54EE",
+      "size": 6930,
+      "sha256": "557916f7307320de0e1879935245d246639570ba9e2e13cc66447e40f2b25544",
+      "extracted_file": "legacy/034_120_54EE.bin",
+      "classification": "data-or-machine-code",
+      "original_or_patch": "unreviewed",
+      "basic_requesters": [
+        "118:3093@74EE"
+      ]
+    },
+    {
+      "game": "legacy",
+      "index": 35,
+      "file_id": "121",
+      "bank": 11,
+      "mapped_offset": "A002",
+      "source_offset": "02E002",
+      "load_address": "74EE",
+      "size": 6930,
+      "sha256": "39480ceace9efbe7600f398b5f867c2c37b8477ebd1cb1947b3b588be6a03237",
+      "extracted_file": "legacy/035_121_74EE.bin",
+      "classification": "data-or-machine-code",
+      "original_or_patch": "unreviewed",
+      "basic_requesters": [
+        "117:8014@74EE",
+        "118:3093@74EE"
+      ]
+    },
+    {
+      "game": "legacy",
+      "index": 36,
+      "file_id": "122",
+      "bank": 17,
+      "mapped_offset": "859C",
+      "source_offset": "04459C",
+      "load_address": "3C01",
+      "size": 13060,
+      "sha256": "38202341cda2ac55020cb01276a609e0a5df7343b6ce926f06636ec60c4d9c38",
+      "extracted_file": "legacy/036_122_3C01.bin",
+      "classification": "basic-program",
+      "original_or_patch": "unreviewed",
+      "basic_source": "/Users/paul/Downloads/Legacy+Legend-Saxxon_extracted/basic_source/program_007_off_04459A_load_3C01.txt",
+      "basic_line_count": 344,
+      "basic_offset": "04459A",
+      "basic_requesters": [
+        "14E:1221",
+        "12E:470"
+      ]
+    },
+    {
+      "game": "legacy",
+      "index": 37,
+      "file_id": "123",
+      "bank": 62,
+      "mapped_offset": "A83A",
+      "source_offset": "0FA83A",
+      "load_address": "CA00",
+      "size": 601,
+      "sha256": "8f56168772caf565cb9edc71a8c06d86c91abce289279e0d3ccff4623db10ae6",
+      "extracted_file": "legacy/037_123_CA00.bin",
+      "classification": "data-or-machine-code",
+      "original_or_patch": "unreviewed",
+      "basic_requesters": [
+        "117:3900@BA00",
+        "122:25000@BA00"
+      ]
+    },
+    {
+      "game": "legacy",
+      "index": 38,
+      "file_id": "124",
+      "bank": 42,
+      "mapped_offset": "8002",
+      "source_offset": "0A8002",
+      "load_address": "1100",
+      "size": 8191,
+      "sha256": "bd1d98bd1da58b28ee41ded325d0828f84f800d930825b3fff2505d0ad28df64",
+      "extracted_file": "legacy/038_124_1100.bin",
+      "classification": "map-data",
+      "original_or_patch": "unreviewed",
+      "basic_requesters": [
+        "117:3920@7000",
+        "122:1630@7000",
+        "122:25140@7000"
+      ],
+      "map_export": "maps/legacy_124_castle.bin"
+    },
+    {
+      "game": "legacy",
+      "index": 39,
+      "file_id": "125",
+      "bank": 63,
+      "mapped_offset": "B224",
+      "source_offset": "0FF224",
+      "load_address": "1446",
+      "size": 192,
+      "sha256": "ee7654fadc4bab2636a4a18e756d7a939dcd3ca4eec8d8304a76d4cbc0f26ed6",
+      "extracted_file": "legacy/039_125_1446.bin",
+      "classification": "data-or-machine-code",
+      "original_or_patch": "unreviewed",
+      "basic_requesters": [
+        "117:3940@174A",
+        "122:1635@174A",
+        "122:25160@174A"
+      ]
+    },
+    {
+      "game": "legacy",
+      "index": 40,
+      "file_id": "126",
+      "bank": 43,
+      "mapped_offset": "8002",
+      "source_offset": "0AC002",
+      "load_address": "1100",
+      "size": 8191,
+      "sha256": "2b9c9efd47df654d8451cfa3451fe63580f493580f4d263ff3f868f6fef4dfe6",
+      "extracted_file": "legacy/040_126_1100.bin",
+      "classification": "map-data",
+      "original_or_patch": "unreviewed",
+      "basic_requesters": [
+        "122:1630@7000"
+      ],
+      "map_export": "maps/legacy_126_castle.bin"
+    },
+    {
+      "game": "legacy",
+      "index": 41,
+      "file_id": "127",
+      "bank": 63,
+      "mapped_offset": "B2E6",
+      "source_offset": "0FF2E6",
+      "load_address": "1446",
+      "size": 192,
+      "sha256": "fd7c0581c03cae3f3efab28132a6ca6263b279bf2979ef675661cfaecb27ff9d",
+      "extracted_file": "legacy/041_127_1446.bin",
+      "classification": "data-or-machine-code",
+      "original_or_patch": "unreviewed",
+      "basic_requesters": [
+        "122:1635@174A"
+      ]
+    },
+    {
+      "game": "legacy",
+      "index": 42,
+      "file_id": "128",
+      "bank": 44,
+      "mapped_offset": "8002",
+      "source_offset": "0B0002",
+      "load_address": "1100",
+      "size": 8191,
+      "sha256": "cfe442b4f9eefc81ee89d6de0602920e2e87e8a15b0ff089315a7265430eff30",
+      "extracted_file": "legacy/042_128_1100.bin",
+      "classification": "map-data",
+      "original_or_patch": "unreviewed",
+      "basic_requesters": [
+        "122:25140@7000"
+      ],
+      "map_export": "maps/legacy_128_fortress.bin"
+    },
+    {
+      "game": "legacy",
+      "index": 43,
+      "file_id": "129",
+      "bank": 63,
+      "mapped_offset": "B3A8",
+      "source_offset": "0FF3A8",
+      "load_address": "1B46",
+      "size": 192,
+      "sha256": "0c1d3d0bd7a2d91a74875846ddd5136d2006f551049ac504091597b4f721eba4",
+      "extracted_file": "legacy/043_129_1B46.bin",
+      "classification": "data-or-machine-code",
+      "original_or_patch": "unreviewed",
+      "basic_requesters": [
+        "122:25160@174A"
+      ]
+    },
+    {
+      "game": "legacy",
+      "index": 44,
+      "file_id": "12A",
+      "bank": 45,
+      "mapped_offset": "8002",
+      "source_offset": "0B4002",
+      "load_address": "1100",
+      "size": 8191,
+      "sha256": "c8855dccba1dcded6c5cbee71e4f0d750fc0376c80b3752d467f76f0a9efac36",
+      "extracted_file": "legacy/044_12A_1100.bin",
+      "classification": "map-data",
+      "original_or_patch": "unreviewed",
+      "basic_requesters": [
+        "122:2310@7000"
+      ],
+      "map_export": "maps/legacy_12A_fortress.bin"
+    },
+    {
+      "game": "legacy",
+      "index": 45,
+      "file_id": "12B",
+      "bank": 63,
+      "mapped_offset": "B46A",
+      "source_offset": "0FF46A",
+      "load_address": "1B46",
+      "size": 192,
+      "sha256": "bf94bf15e85cf9210cf7a883b76c0402732eecbbd0e5d37848febdb6ed479ff1",
+      "extracted_file": "legacy/045_12B_1B46.bin",
+      "classification": "data-or-machine-code",
+      "original_or_patch": "unreviewed",
+      "basic_requesters": [
+        "122:25170@B900"
+      ]
+    },
+    {
+      "game": "legacy",
+      "index": 46,
+      "file_id": "12C",
+      "bank": 56,
+      "mapped_offset": "8002",
+      "source_offset": "0E0002",
+      "load_address": "0A00",
+      "size": 1730,
+      "sha256": "9ea97b73882420576b00aa02f07788e0b091df4951593c4b15c1969139084eb7",
+      "extracted_file": "legacy/046_12C_0A00.bin",
+      "classification": "graphics-data",
+      "original_or_patch": "unreviewed",
+      "basic_requesters": [
+        "117:3960@E000",
+        "122:25190"
+      ]
+    },
+    {
+      "game": "legacy",
+      "index": 47,
+      "file_id": "12D",
+      "bank": 56,
+      "mapped_offset": "86C6",
+      "source_offset": "0E06C6",
+      "load_address": "0A00",
+      "size": 1730,
+      "sha256": "aa8cf38dccf8d21e13751ad4eb10ddae5cb73a39f9e39f887d4aec68c590ae62",
+      "extracted_file": "legacy/047_12D_0A00.bin",
+      "classification": "graphics-data",
+      "original_or_patch": "unreviewed",
+      "basic_requesters": [
+        "117:3960@E000",
+        "122:25190"
+      ]
+    },
+    {
+      "game": "legacy",
+      "index": 48,
+      "file_id": "12E",
+      "bank": 55,
+      "mapped_offset": "8F46",
+      "source_offset": "0DCF46",
+      "load_address": "3C01",
+      "size": 1868,
+      "sha256": "a9ebd29799da1159c43697fcebfa31c2a0f7a11e2f9fa0efee278f92d3388e8b",
+      "extracted_file": "legacy/048_12E_3C01.bin",
+      "classification": "basic-program",
+      "original_or_patch": "unreviewed",
+      "basic_source": "/Users/paul/Downloads/Legacy+Legend-Saxxon_extracted/basic_source/program_040_off_0DCF44_load_3C01.txt",
+      "basic_line_count": 46,
+      "basic_offset": "0DCF44",
+      "basic_requesters": [
+        "122:4010"
+      ]
+    },
+    {
+      "game": "legacy",
+      "index": 49,
+      "file_id": "131",
+      "bank": 51,
+      "mapped_offset": "8002",
+      "source_offset": "0CC002",
+      "load_address": "3C01",
+      "size": 3396,
+      "sha256": "c9911f78a3fdebc6a899b4e67291647740b015493beddd77e6f4a8b759c456ab",
+      "extracted_file": "legacy/049_131_3C01.bin",
+      "classification": "basic-program",
+      "original_or_patch": "unreviewed",
+      "basic_source": "/Users/paul/Downloads/Legacy+Legend-Saxxon_extracted/basic_source/program_032_off_0CC000_load_3C01.txt",
+      "basic_line_count": 89,
+      "basic_offset": "0CC000",
+      "basic_requesters": [
+        "13A:8004"
+      ]
+    },
+    {
+      "game": "legacy",
+      "index": 50,
+      "file_id": "132",
+      "bank": 63,
+      "mapped_offset": "AE8E",
+      "source_offset": "0FEE8E",
+      "load_address": "1205",
+      "size": 251,
+      "sha256": "5802a500350d1c6cfd4d9b54d716b38e1fa2c97e61b05f8e991ab3125cedeeca",
+      "extracted_file": "legacy/050_132_1205.bin",
+      "classification": "data-or-machine-code",
+      "original_or_patch": "unreviewed",
+      "basic_requesters": [
+        "14E:30470",
+        "116:3010"
+      ]
+    },
+    {
+      "game": "legacy",
+      "index": 51,
+      "file_id": "133",
+      "bank": 52,
+      "mapped_offset": "B27F",
+      "source_offset": "0D327F",
+      "load_address": "5568",
+      "size": 2712,
+      "sha256": "7fa1e8def906a871f02780c4b171907f7974fcb7651f786f8430dd8216e141ad",
+      "extracted_file": "legacy/051_133_5568.bin",
+      "classification": "data-or-machine-code",
+      "original_or_patch": "unreviewed",
+      "basic_requesters": [
+        "131:105"
+      ]
+    },
+    {
+      "game": "legacy",
+      "index": 52,
+      "file_id": "134",
+      "bank": 53,
+      "mapped_offset": "9E6B",
+      "source_offset": "0D5E6B",
+      "load_address": "3C01",
+      "size": 2502,
+      "sha256": "32850c25f004b787d24e084d81176422bd1786dc3a6f0b502280efc74fe884a9",
+      "extracted_file": "legacy/052_134_3C01.bin",
+      "classification": "basic-program",
+      "original_or_patch": "unreviewed",
+      "basic_source": "/Users/paul/Downloads/Legacy+Legend-Saxxon_extracted/basic_source/program_037_off_0D5E69_load_3C01.txt",
+      "basic_line_count": 20,
+      "basic_offset": "0D5E69",
+      "basic_requesters": []
+    },
+    {
+      "game": "legacy",
+      "index": 53,
+      "file_id": "13A",
+      "bank": 35,
+      "mapped_offset": "8002",
+      "source_offset": "08C002",
+      "load_address": "3C01",
+      "size": 9040,
+      "sha256": "932ce8c0aec1614d42be07f6550b21d66edc5b10c4fde58ff282d723320ad626",
+      "extracted_file": "legacy/053_13A_3C01.bin",
+      "classification": "basic-program",
+      "original_or_patch": "unreviewed",
+      "basic_source": "/Users/paul/Downloads/Legacy+Legend-Saxxon_extracted/basic_source/program_023_off_08C000_load_3C01.txt",
+      "basic_line_count": 255,
+      "basic_offset": "08C000",
+      "basic_requesters": [
+        "14E:1221",
+        "177:29000",
+        "116:4050",
+        "118:3210"
+      ]
+    },
+    {
+      "game": "legacy",
+      "index": 54,
+      "file_id": "13B",
+      "bank": 34,
+      "mapped_offset": "8002",
+      "source_offset": "088002",
+      "load_address": "6000",
+      "size": 9216,
+      "sha256": "fdc4f870ceec0e769a86ee3241af04a35817baa2c74857dc3824074209e43484",
+      "extracted_file": "legacy/054_13B_6000.bin",
+      "classification": "data-or-machine-code",
+      "original_or_patch": "unreviewed",
+      "basic_requesters": [
+        "117:9000@6000",
+        "13A:30003@6000"
+      ]
+    },
+    {
+      "game": "legacy",
+      "index": 55,
+      "file_id": "13C",
+      "bank": 56,
+      "mapped_offset": "8D8A",
+      "source_offset": "0E0D8A",
+      "load_address": "0A00",
+      "size": 1730,
+      "sha256": "616018b63bca7965f8cb6c898aa2033e5fd469b3366bb908cf3f4e67093f2a7b",
+      "extracted_file": "legacy/055_13C_0A00.bin",
+      "classification": "graphics-data",
+      "original_or_patch": "unreviewed",
+      "basic_requesters": [
+        "117:9011@B900",
+        "13A:30073@B900",
+        "13A:30075"
+      ]
+    },
+    {
+      "game": "legacy",
+      "index": 56,
+      "file_id": "13D",
+      "bank": 29,
+      "mapped_offset": "BC5F",
+      "source_offset": "077C5F",
+      "load_address": "0AD7",
+      "size": 913,
+      "sha256": "838c8dd75ffc5cc47429133842ed544a8aa3cc39b0af4de6acabb852e025dfc9",
+      "extracted_file": "legacy/056_13D_0AD7.bin",
+      "classification": "data-or-machine-code",
+      "original_or_patch": "unreviewed",
+      "basic_requesters": [
+        "117:1093",
+        "13A:4715"
+      ]
+    },
+    {
+      "game": "legacy",
+      "index": 57,
+      "file_id": "13E",
+      "bank": 22,
+      "mapped_offset": "BEDD",
+      "source_offset": "05BEDD",
+      "load_address": "0D48",
+      "size": 288,
+      "sha256": "f2be2982290130b2791a6c954c2684cd9b83a0e836f4fde5269ba683ccdec638",
+      "extracted_file": "legacy/057_13E_0D48.bin",
+      "classification": "data-or-machine-code",
+      "original_or_patch": "unreviewed",
+      "basic_requesters": [
+        "117:1093",
+        "13A:4715"
+      ]
+    },
+    {
+      "game": "legacy",
+      "index": 58,
+      "file_id": "13F",
+      "bank": 1,
+      "mapped_offset": "B48C",
+      "source_offset": "00748C",
+      "load_address": "0D20",
+      "size": 328,
+      "sha256": "8f131c23d9eebb8fcebcfd1c46521b5e4d991ddf19ec476d2c86ce3554f70d4a",
+      "extracted_file": "legacy/058_13F_0D20.bin",
+      "classification": "data-or-machine-code",
+      "original_or_patch": "unreviewed",
+      "basic_requesters": [
+        "13A:4715"
+      ]
+    },
+    {
+      "game": "legacy",
+      "index": 59,
+      "file_id": "140",
+      "bank": 61,
+      "mapped_offset": "8002",
+      "source_offset": "0F4002",
+      "load_address": "0AD7",
+      "size": 913,
+      "sha256": "ee87c1cce8e8c4cf676eb5d0acd4cf6507db2cc400eaea21d5a0caa3db08bc33",
+      "extracted_file": "legacy/059_140_0AD7.bin",
+      "classification": "data-or-machine-code",
+      "original_or_patch": "unreviewed",
+      "basic_requesters": [
+        "117:1093",
+        "13A:4715"
+      ]
+    },
+    {
+      "game": "legacy",
+      "index": 60,
+      "file_id": "141",
+      "bank": 61,
+      "mapped_offset": "8395",
+      "source_offset": "0F4395",
+      "load_address": "0AD7",
+      "size": 913,
+      "sha256": "084406b94d1c59e981b63279096a7a9049b8c07b17458f7386453f7bc75b65ab",
+      "extracted_file": "legacy/060_141_0AD7.bin",
+      "classification": "data-or-machine-code",
+      "original_or_patch": "unreviewed",
+      "basic_requesters": [
+        "117:1093",
+        "13A:4715"
+      ]
+    },
+    {
+      "game": "legacy",
+      "index": 61,
+      "file_id": "142",
+      "bank": 63,
+      "mapped_offset": "A709",
+      "source_offset": "0FE709",
+      "load_address": "0D18",
+      "size": 336,
+      "sha256": "e4f4cfd4936107b900b5957c11ebb22f548aca1161c8a633c12b952e78a829e2",
+      "extracted_file": "legacy/061_142_0D18.bin",
+      "classification": "data-or-machine-code",
+      "original_or_patch": "unreviewed",
+      "basic_requesters": [
+        "117:1093",
+        "13A:4715"
+      ]
+    },
+    {
+      "game": "legacy",
+      "index": 62,
+      "file_id": "143",
+      "bank": 62,
+      "mapped_offset": "A0D3",
+      "source_offset": "0FA0D3",
+      "load_address": "0BE0",
+      "size": 648,
+      "sha256": "990603fd2d39a0a8aceeaf4fea5ad68a0a96bd363a4b5e33ee98248717e6d421",
+      "extracted_file": "legacy/062_143_0BE0.bin",
+      "classification": "data-or-machine-code",
+      "original_or_patch": "unreviewed",
+      "basic_requesters": [
+        "117:1093",
+        "13A:4715"
+      ]
+    },
+    {
+      "game": "legacy",
+      "index": 63,
+      "file_id": "144",
+      "bank": 63,
+      "mapped_offset": "98B7",
+      "source_offset": "0FD8B7",
+      "load_address": "0CA0",
+      "size": 456,
+      "sha256": "fc7eefe68d59c67c1e18ded449caa7844c9e6e5648ed9a3c96080457e875dfe8",
+      "extracted_file": "legacy/063_144_0CA0.bin",
+      "classification": "data-or-machine-code",
+      "original_or_patch": "unreviewed",
+      "basic_requesters": [
+        "117:1093",
+        "13A:4715"
+      ]
+    },
+    {
+      "game": "legacy",
+      "index": 64,
+      "file_id": "145",
+      "bank": 60,
+      "mapped_offset": "BE14",
+      "source_offset": "0F3E14",
+      "load_address": "0C88",
+      "size": 480,
+      "sha256": "434b40e41e8c6bea0ebd126b7bb14ab0ebf71915f98de0a38f0dc1ba42253bd9",
+      "extracted_file": "legacy/064_145_0C88.bin",
+      "classification": "data-or-machine-code",
+      "original_or_patch": "unreviewed",
+      "basic_requesters": [
+        "117:1093",
+        "13A:4715"
+      ]
+    },
+    {
+      "game": "legacy",
+      "index": 65,
+      "file_id": "146",
+      "bank": 62,
+      "mapped_offset": "AA95",
+      "source_offset": "0FAA95",
+      "load_address": "0C18",
+      "size": 592,
+      "sha256": "20b8e3f2f2732c24c82f8e427872deffb17f6425a799de58b4a284a42544b7cb",
+      "extracted_file": "legacy/065_146_0C18.bin",
+      "classification": "data-or-machine-code",
+      "original_or_patch": "unreviewed",
+      "basic_requesters": [
+        "117:1093",
+        "13A:4715"
+      ]
+    },
+    {
+      "game": "legacy",
+      "index": 66,
+      "file_id": "147",
+      "bank": 63,
+      "mapped_offset": "8002",
+      "source_offset": "0FC002",
+      "load_address": "0C48",
+      "size": 544,
+      "sha256": "4149db14a00d5f7c4d19d13a03874ad8b6dda7c9a852a5a7e3c8407c1ed665c8",
+      "extracted_file": "legacy/066_147_0C48.bin",
+      "classification": "data-or-machine-code",
+      "original_or_patch": "unreviewed",
+      "basic_requesters": [
+        "117:1093",
+        "13A:4455@8100",
+        "13A:4715"
+      ]
+    },
+    {
+      "game": "legacy",
+      "index": 67,
+      "file_id": "148",
+      "bank": 62,
+      "mapped_offset": "B5EE",
+      "source_offset": "0FB5EE",
+      "load_address": "0C30",
+      "size": 568,
+      "sha256": "5e6d0539e56ec0cfc3efbf4dfcd19cef45ac1c3bf0b47af2b22b2edce9b7444d",
+      "extracted_file": "legacy/067_148_0C30.bin",
+      "classification": "data-or-machine-code",
+      "original_or_patch": "unreviewed",
+      "basic_requesters": [
+        "117:1093",
+        "13A:4715"
+      ]
+    },
+    {
+      "game": "legacy",
+      "index": 68,
+      "file_id": "149",
+      "bank": 61,
+      "mapped_offset": "8728",
+      "source_offset": "0F4728",
+      "load_address": "0AD7",
+      "size": 913,
+      "sha256": "98ff00617063a344348ee3dbd864d9aac5d254f0c9e970406baa89c875d25061",
+      "extracted_file": "legacy/068_149_0AD7.bin",
+      "classification": "data-or-machine-code",
+      "original_or_patch": "unreviewed",
+      "basic_requesters": [
+        "117:1093",
+        "13A:4715"
+      ]
+    },
+    {
+      "game": "legacy",
+      "index": 69,
+      "file_id": "14A",
+      "bank": 63,
+      "mapped_offset": "8C8F",
+      "source_offset": "0FCC8F",
+      "load_address": "0C60",
+      "size": 520,
+      "sha256": "ab1b7201b05bc221f91589c0a7e15aac6cd3ee29bbf21bfcb5df47f4c450d5af",
+      "extracted_file": "legacy/069_14A_0C60.bin",
+      "classification": "data-or-machine-code",
+      "original_or_patch": "unreviewed",
+      "basic_requesters": [
+        "117:1093",
+        "13A:4715"
+      ]
+    },
+    {
+      "game": "legacy",
+      "index": 70,
+      "file_id": "14B",
+      "bank": 61,
+      "mapped_offset": "AA13",
+      "source_offset": "0F6A13",
+      "load_address": "0B28",
+      "size": 832,
+      "sha256": "b698c3ceefea5d931f4579e3a97a4bf227df23e79f50855380bbe05ee72dd8a1",
+      "extracted_file": "legacy/070_14B_0B28.bin",
+      "classification": "data-or-machine-code",
+      "original_or_patch": "unreviewed",
+      "basic_requesters": [
+        "117:1093",
+        "13A:4715"
+      ]
+    },
+    {
+      "game": "legacy",
+      "index": 71,
+      "file_id": "14C",
+      "bank": 61,
+      "mapped_offset": "8ABB",
+      "source_offset": "0F4ABB",
+      "load_address": "0AD7",
+      "size": 913,
+      "sha256": "0b4db4e492c6e0aaf32078130ff53a1bac179616f45c20a4d694ceb44033b2e7",
+      "extracted_file": "legacy/071_14C_0AD7.bin",
+      "classification": "data-or-machine-code",
+      "original_or_patch": "unreviewed",
+      "basic_requesters": [
+        "117:1093",
+        "13A:4715"
+      ]
+    },
+    {
+      "game": "legacy",
+      "index": 72,
+      "file_id": "14D",
+      "bank": 61,
+      "mapped_offset": "8E4E",
+      "source_offset": "0F4E4E",
+      "load_address": "0AD7",
+      "size": 913,
+      "sha256": "ecebec0835bd7a8f9294ddbc94b51bd6e05ef13ddfc674538e444e24660cfc76",
+      "extracted_file": "legacy/072_14D_0AD7.bin",
+      "classification": "data-or-machine-code",
+      "original_or_patch": "unreviewed",
+      "basic_requesters": [
+        "117:1093",
+        "13A:4715"
+      ]
+    },
+    {
+      "game": "legacy",
+      "index": 73,
+      "file_id": "14E",
+      "bank": 21,
+      "mapped_offset": "8120",
+      "source_offset": "054120",
+      "load_address": "3C01",
+      "size": 12840,
+      "sha256": "148584120eae905e3b8c55457cd8c1d8529f88c459cbd971c520c0af1c8605c2",
+      "extracted_file": "legacy/073_14E_3C01.bin",
+      "classification": "basic-program",
+      "original_or_patch": "unreviewed",
+      "basic_source": "/Users/paul/Downloads/Legacy+Legend-Saxxon_extracted/basic_source/program_010_off_05411E_load_3C01.txt",
+      "basic_line_count": 342,
+      "basic_offset": "05411E",
+      "basic_requesters": [
+        "122:1870",
+        "154:1790",
+        "116:4060",
+        "13A:8004",
+        "118:3210"
+      ]
+    },
+    {
+      "game": "legacy",
+      "index": 74,
+      "file_id": "14F",
+      "bank": 0,
+      "mapped_offset": "A4A6",
+      "source_offset": "0024A6",
+      "load_address": "7000",
+      "size": 4096,
+      "sha256": "c4786c68f9cc2ab1ec8de9e9b632f3849100976338a50be746205d0b9182ce33",
+      "extracted_file": "legacy/074_14F_7000.bin",
+      "classification": "map-data",
+      "original_or_patch": "unreviewed",
+      "basic_requesters": [
+        "117:6004@E000",
+        "14E:29000@E000",
+        "116:4040@E000"
+      ],
+      "map_export": "maps/legacy_14F_overworld.bin"
+    },
+    {
+      "game": "legacy",
+      "index": 75,
+      "file_id": "150",
+      "bank": 55,
+      "mapped_offset": "B945",
+      "source_offset": "0DF945",
+      "load_address": "7000",
+      "size": 1723,
+      "sha256": "424b86e788f31a5211632af590420abe6e73ce133821d5e9c66c4135d6522839",
+      "extracted_file": "legacy/075_150_7000.bin",
+      "classification": "map-data",
+      "original_or_patch": "unreviewed",
+      "basic_requesters": [
+        "116:4040@E000",
+        "13A:4423@E000"
+      ],
+      "map_export": "maps/legacy_150_overworld.bin"
+    },
+    {
+      "game": "legacy",
+      "index": 76,
+      "file_id": "151",
+      "bank": 62,
+      "mapped_offset": "90CA",
+      "source_offset": "0F90CA",
+      "load_address": "7000",
+      "size": 702,
+      "sha256": "c2a4f2c012281f335e2a466fbe98b2dc61f70909dd5f506edd6338ac8deaa60a",
+      "extracted_file": "legacy/076_151_7000.bin",
+      "classification": "map-data",
+      "original_or_patch": "unreviewed",
+      "basic_requesters": [
+        "14E:29000@E000",
+        "116:4040@E000"
+      ],
+      "map_export": "maps/legacy_151_overworld.bin"
+    },
+    {
+      "game": "legacy",
+      "index": 77,
+      "file_id": "153",
+      "bank": 63,
+      "mapped_offset": "9DF3",
+      "source_offset": "0FDDF3",
+      "load_address": "7201",
+      "size": 401,
+      "sha256": "bc6c7220107d75134858afb9bec7af188c7ab9d2221114ae021c4f1658d62061",
+      "extracted_file": "legacy/077_153_7201.bin",
+      "classification": "basic-program",
+      "original_or_patch": "unreviewed",
+      "basic_source": "/Users/paul/Downloads/Legacy+Legend-Saxxon_extracted/basic_source/program_044_off_0FDDF1_load_7201.txt",
+      "basic_line_count": 11,
+      "basic_offset": "0FDDF1",
+      "basic_requesters": [
+        "14E:3502"
+      ]
+    },
+    {
+      "game": "legacy",
+      "index": 78,
+      "file_id": "154",
+      "bank": 20,
+      "mapped_offset": "8002",
+      "source_offset": "050002",
+      "load_address": "3C01",
+      "size": 16668,
+      "sha256": "3f8f62e4b05bdfe6ce0ba705b917107508126b84c84e4093ff7c0afb38aa236d",
+      "extracted_file": "legacy/078_154_3C01.bin",
+      "classification": "basic-program",
+      "original_or_patch": "unreviewed",
+      "basic_source": "/Users/paul/Downloads/Legacy+Legend-Saxxon_extracted/basic_source/program_009_off_050000_load_3C01.txt",
+      "basic_line_count": 435,
+      "basic_offset": "050000",
+      "basic_requesters": [
+        "174:700",
+        "14E:1221",
+        "16F:4020",
+        "13A:8004",
+        "16D:2100",
+        "172:2970"
+      ]
+    },
+    {
+      "game": "legacy",
+      "index": 79,
+      "file_id": "155",
+      "bank": 61,
+      "mapped_offset": "AD55",
+      "source_offset": "0F6D55",
+      "load_address": "5000",
+      "size": 814,
+      "sha256": "ef6744af18875f66f35b10ac0ab9d72bdd68569b27e4720a5820fc93332807bc",
+      "extracted_file": "legacy/079_155_5000.bin",
+      "classification": "data-or-machine-code",
+      "original_or_patch": "unreviewed",
+      "basic_requesters": [
+        "117:3420@B900",
+        "154:25070@B900"
+      ]
+    },
+    {
+      "game": "legacy",
+      "index": 80,
+      "file_id": "156",
+      "bank": 42,
+      "mapped_offset": "A003",
+      "source_offset": "0AA003",
+      "load_address": "7000",
+      "size": 3488,
+      "sha256": "a6ebf3dce8cc63fafe7f8c6d8077c0e3d39689e2cd81f5c4fcfc854b6366be64",
+      "extracted_file": "legacy/080_156_7000.bin",
+      "classification": "map-data",
+      "original_or_patch": "unreviewed",
+      "basic_requesters": [
+        "117:3400@8200",
+        "154:25300@8200"
+      ],
+      "map_export": "maps/legacy_156_town.bin"
+    },
+    {
+      "game": "legacy",
+      "index": 81,
+      "file_id": "157",
+      "bank": 28,
+      "mapped_offset": "BCA2",
+      "source_offset": "073CA2",
+      "load_address": "5000",
+      "size": 838,
+      "sha256": "7da4e850a1753137cb532abefd7b77dc7da587b6f64323067b436ef0faac5af5",
+      "extracted_file": "legacy/081_157_5000.bin",
+      "classification": "data-or-machine-code",
+      "original_or_patch": "unreviewed",
+      "basic_requesters": [
+        "117:3420@B900",
+        "154:25070@B900"
+      ]
+    },
+    {
+      "game": "legacy",
+      "index": 82,
+      "file_id": "158",
+      "bank": 42,
+      "mapped_offset": "ADA5",
+      "source_offset": "0AADA5",
+      "load_address": "7000",
+      "size": 3488,
+      "sha256": "8de2d179556cb815a56b1180ec76cf5d079a3521e84738b940842400630f76d1",
+      "extracted_file": "legacy/082_158_7000.bin",
+      "classification": "map-data",
+      "original_or_patch": "unreviewed",
+      "basic_requesters": [
+        "117:3400@8200",
+        "154:25300@8200"
+      ],
+      "map_export": "maps/legacy_158_town.bin"
+    },
+    {
+      "game": "legacy",
+      "index": 83,
+      "file_id": "159",
+      "bank": 59,
+      "mapped_offset": "9EE4",
+      "source_offset": "0EDEE4",
+      "load_address": "5000",
+      "size": 1455,
+      "sha256": "0c63030eee2de78754fec2cda9e8ff363108e91f7f2b5b79ac07ce33eb389a5a",
+      "extracted_file": "legacy/083_159_5000.bin",
+      "classification": "data-or-machine-code",
+      "original_or_patch": "unreviewed",
+      "basic_requesters": [
+        "117:3420@B900",
+        "154:25070@B900"
+      ]
+    },
+    {
+      "game": "legacy",
+      "index": 84,
+      "file_id": "15A",
+      "bank": 51,
+      "mapped_offset": "8D48",
+      "source_offset": "0CCD48",
+      "load_address": "7000",
+      "size": 3392,
+      "sha256": "84ab8ac521782fc9d033aee435ebd454834dcc8590050e0e8846f0846ff4fd79",
+      "extracted_file": "legacy/084_15A_7000.bin",
+      "classification": "map-data",
+      "original_or_patch": "unreviewed",
+      "basic_requesters": [
+        "117:3400@8200",
+        "154:25300@8200"
+      ],
+      "map_export": "maps/legacy_15A_town.bin"
+    },
+    {
+      "game": "legacy",
+      "index": 85,
+      "file_id": "15B",
+      "bank": 61,
+      "mapped_offset": "9C73",
+      "source_offset": "0F5C73",
+      "load_address": "5000",
+      "size": 882,
+      "sha256": "f62f6c969117727c9aa3ed76116d869d39aa89dedb6dfd44f09a062a49376456",
+      "extracted_file": "legacy/085_15B_5000.bin",
+      "classification": "data-or-machine-code",
+      "original_or_patch": "unreviewed",
+      "basic_requesters": [
+        "117:3420@B900",
+        "154:25070@B900"
+      ]
+    },
+    {
+      "game": "legacy",
+      "index": 86,
+      "file_id": "15C",
+      "bank": 43,
+      "mapped_offset": "A003",
+      "source_offset": "0AE003",
+      "load_address": "7000",
+      "size": 3488,
+      "sha256": "a597443ae17d713dd32a5622d346f2018cc0c034c3099d32b42b77d1b281b887",
+      "extracted_file": "legacy/086_15C_7000.bin",
+      "classification": "map-data",
+      "original_or_patch": "unreviewed",
+      "basic_requesters": [
+        "117:3400@8200",
+        "154:25300@8200"
+      ],
+      "map_export": "maps/legacy_15C_town.bin"
+    },
+    {
+      "game": "legacy",
+      "index": 87,
+      "file_id": "15D",
+      "bank": 9,
+      "mapped_offset": "BC5A",
+      "source_offset": "027C5A",
+      "load_address": "5000",
+      "size": 926,
+      "sha256": "5de44e87238cd8e02260bf211bb732114da53b65c5a6bd5088ebd80107d6de56",
+      "extracted_file": "legacy/087_15D_5000.bin",
+      "classification": "data-or-machine-code",
+      "original_or_patch": "unreviewed",
+      "basic_requesters": [
+        "117:3420@B900",
+        "154:25070@B900"
+      ]
+    },
+    {
+      "game": "legacy",
+      "index": 88,
+      "file_id": "15E",
+      "bank": 43,
+      "mapped_offset": "ADA5",
+      "source_offset": "0AEDA5",
+      "load_address": "7000",
+      "size": 3488,
+      "sha256": "b11ea45743527b5b120fba1edfd0b44a2ac8f77d9fb28079b595eb6a7fc0d0bd",
+      "extracted_file": "legacy/088_15E_7000.bin",
+      "classification": "map-data",
+      "original_or_patch": "unreviewed",
+      "basic_requesters": [
+        "117:3400@8200",
+        "154:25300@8200"
+      ],
+      "map_export": "maps/legacy_15E_town.bin"
+    },
+    {
+      "game": "legacy",
+      "index": 89,
+      "file_id": "15F",
+      "bank": 60,
+      "mapped_offset": "B6BA",
+      "source_offset": "0F36BA",
+      "load_address": "5000",
+      "size": 942,
+      "sha256": "95d975bc293b704aa02fc1c0ced4ee01f379d19777fa14914c87ea07c2b376da",
+      "extracted_file": "legacy/089_15F_5000.bin",
+      "classification": "data-or-machine-code",
+      "original_or_patch": "unreviewed",
+      "basic_requesters": [
+        "117:3420@B900",
+        "154:25070@B900"
+      ]
+    },
+    {
+      "game": "legacy",
+      "index": 90,
+      "file_id": "160",
+      "bank": 44,
+      "mapped_offset": "A003",
+      "source_offset": "0B2003",
+      "load_address": "7000",
+      "size": 3488,
+      "sha256": "c84ce2369fe3d446cc520e58bf2aacf4d921583b93c25bfe3576ff57dc9bda09",
+      "extracted_file": "legacy/090_160_7000.bin",
+      "classification": "map-data",
+      "original_or_patch": "unreviewed",
+      "basic_requesters": [
+        "117:3400@8200",
+        "154:25300@8200"
+      ],
+      "map_export": "maps/legacy_160_town.bin"
+    },
+    {
+      "game": "legacy",
+      "index": 91,
+      "file_id": "161",
+      "bank": 27,
+      "mapped_offset": "BCC4",
+      "source_offset": "06FCC4",
+      "load_address": "5000",
+      "size": 821,
+      "sha256": "42aabd7c2c0d18d1186a9ab7f8727612c80920ae8b3c6f9d9def73b7ae883d97",
+      "extracted_file": "legacy/091_161_5000.bin",
+      "classification": "data-or-machine-code",
+      "original_or_patch": "unreviewed",
+      "basic_requesters": [
+        "117:3420@B900",
+        "154:25070@B900"
+      ]
+    },
+    {
+      "game": "legacy",
+      "index": 92,
+      "file_id": "162",
+      "bank": 44,
+      "mapped_offset": "ADA5",
+      "source_offset": "0B2DA5",
+      "load_address": "7000",
+      "size": 3488,
+      "sha256": "df4893b42d9d76490de47220673df6f5aaed59e57c1c08fc078a15d668a09e54",
+      "extracted_file": "legacy/092_162_7000.bin",
+      "classification": "map-data",
+      "original_or_patch": "unreviewed",
+      "basic_requesters": [
+        "117:3400@8200",
+        "154:25300@8200"
+      ],
+      "map_export": "maps/legacy_162_town.bin"
+    },
+    {
+      "game": "legacy",
+      "index": 93,
+      "file_id": "163",
+      "bank": 59,
+      "mapped_offset": "991B",
+      "source_offset": "0ED91B",
+      "load_address": "5000",
+      "size": 1479,
+      "sha256": "57615413a581d83f843876742ce6ae3137d2e6cedb8a350862621b4aa68d8586",
+      "extracted_file": "legacy/093_163_5000.bin",
+      "classification": "data-or-machine-code",
+      "original_or_patch": "unreviewed",
+      "basic_requesters": [
+        "117:3420@B900",
+        "154:25070@B900"
+      ]
+    },
+    {
+      "game": "legacy",
+      "index": 94,
+      "file_id": "164",
+      "bank": 51,
+      "mapped_offset": "A7C9",
+      "source_offset": "0CE7C9",
+      "load_address": "7000",
+      "size": 3372,
+      "sha256": "0ee77ad3983798b9c2f4a2224c9522b2b30aa80b8a06590ac420ccbbc9f8adb5",
+      "extracted_file": "legacy/094_164_7000.bin",
+      "classification": "map-data",
+      "original_or_patch": "unreviewed",
+      "basic_requesters": [
+        "117:3400@8200",
+        "154:25300@8200"
+      ],
+      "map_export": "maps/legacy_164_town.bin"
+    },
+    {
+      "game": "legacy",
+      "index": 95,
+      "file_id": "165",
+      "bank": 63,
+      "mapped_offset": "8442",
+      "source_offset": "0FC442",
+      "load_address": "5000",
+      "size": 536,
+      "sha256": "ad0e12532fb92ae39821cdd27fa06433ec56e45317992b5766bedcf1509c12f2",
+      "extracted_file": "legacy/095_165_5000.bin",
+      "classification": "data-or-machine-code",
+      "original_or_patch": "unreviewed",
+      "basic_requesters": [
+        "117:3420@B900",
+        "154:25070@B900"
+      ]
+    },
+    {
+      "game": "legacy",
+      "index": 96,
+      "file_id": "166",
+      "bank": 45,
+      "mapped_offset": "A003",
+      "source_offset": "0B6003",
+      "load_address": "7000",
+      "size": 3488,
+      "sha256": "3fcd3f2672e43573d7f042269e16b03964cf50329cac36e9920bf0434abf603e",
+      "extracted_file": "legacy/096_166_7000.bin",
+      "classification": "map-data",
+      "original_or_patch": "unreviewed",
+      "basic_requesters": [
+        "117:3400@8200",
+        "154:25300@8200"
+      ],
+      "map_export": "maps/legacy_166_town.bin"
+    },
+    {
+      "game": "legacy",
+      "index": 97,
+      "file_id": "167",
+      "bank": 62,
+      "mapped_offset": "B3B0",
+      "source_offset": "0FB3B0",
+      "load_address": "5000",
+      "size": 572,
+      "sha256": "0c978eda177e6f271bd912718748354322e9194f8dd1bcef0a285900eb22f356",
+      "extracted_file": "legacy/097_167_5000.bin",
+      "classification": "data-or-machine-code",
+      "original_or_patch": "unreviewed",
+      "basic_requesters": [
+        "117:3420@B900",
+        "154:25070@B900"
+      ]
+    },
+    {
+      "game": "legacy",
+      "index": 98,
+      "file_id": "168",
+      "bank": 45,
+      "mapped_offset": "ADA5",
+      "source_offset": "0B6DA5",
+      "load_address": "7000",
+      "size": 3488,
+      "sha256": "399de8afca3906de440d9777aa8efb2192047f9e82a2ed3eb21edd1c3526403b",
+      "extracted_file": "legacy/098_168_7000.bin",
+      "classification": "map-data",
+      "original_or_patch": "unreviewed",
+      "basic_requesters": [
+        "117:3400@8200",
+        "154:25300@8200"
+      ],
+      "map_export": "maps/legacy_168_town.bin"
+    },
+    {
+      "game": "legacy",
+      "index": 99,
+      "file_id": "169",
+      "bank": 45,
+      "mapped_offset": "BB47",
+      "source_offset": "0B7B47",
+      "load_address": "5000",
+      "size": 1074,
+      "sha256": "8fba1d8943a29b2fcda832971a05a763e513c0a657006be2019c8c3853aa1ecd",
+      "extracted_file": "legacy/099_169_5000.bin",
+      "classification": "data-or-machine-code",
+      "original_or_patch": "unreviewed",
+      "basic_requesters": [
+        "117:3420@B900",
+        "154:25070@B900"
+      ]
+    },
+    {
+      "game": "legacy",
+      "index": 100,
+      "file_id": "16A",
+      "bank": 50,
+      "mapped_offset": "9B26",
+      "source_offset": "0C9B26",
+      "load_address": "7000",
+      "size": 3423,
+      "sha256": "3da05057b15dcf5da5dbb893c9a70cea7de84fe6a429731d2fc4608cc04190ef",
+      "extracted_file": "legacy/100_16A_7000.bin",
+      "classification": "map-data",
+      "original_or_patch": "unreviewed",
+      "basic_requesters": [
+        "117:3400@8200",
+        "154:25300@8200"
+      ],
+      "map_export": "maps/legacy_16A_town.bin"
+    },
+    {
+      "game": "legacy",
+      "index": 101,
+      "file_id": "16B",
+      "bank": 62,
+      "mapped_offset": "9E43",
+      "source_offset": "0F9E43",
+      "load_address": "5000",
+      "size": 654,
+      "sha256": "36d46767371aab1167509d7207c226ba52546fa875debcf1b9e13dff1cb2bea8",
+      "extracted_file": "legacy/101_16B_5000.bin",
+      "classification": "data-or-machine-code",
+      "original_or_patch": "unreviewed",
+      "basic_requesters": [
+        "117:3420@B900",
+        "154:25070@B900"
+      ]
+    },
+    {
+      "game": "legacy",
+      "index": 102,
+      "file_id": "16C",
+      "bank": 46,
+      "mapped_offset": "8002",
+      "source_offset": "0B8002",
+      "load_address": "7000",
+      "size": 3488,
+      "sha256": "bd30c6eed6282689b72b86f09c6adfc1ea5b08ca95f06421210ca792eff9d044",
+      "extracted_file": "legacy/102_16C_7000.bin",
+      "classification": "map-data",
+      "original_or_patch": "unreviewed",
+      "basic_requesters": [
+        "117:3400@8200",
+        "154:25300@8200"
+      ],
+      "map_export": "maps/legacy_16C_town.bin"
+    },
+    {
+      "game": "legacy",
+      "index": 103,
+      "file_id": "16D",
+      "bank": 41,
+      "mapped_offset": "AF39",
+      "source_offset": "0A6F39",
+      "load_address": "3C01",
+      "size": 3548,
+      "sha256": "bb1c0f573d0935f7eabd9e94fa7e54d7e4495f3d691c66f19f36b26dee69cdd5",
+      "extracted_file": "legacy/103_16D_3C01.bin",
+      "classification": "basic-program",
+      "original_or_patch": "unreviewed",
+      "basic_source": "/Users/paul/Downloads/Legacy+Legend-Saxxon_extracted/basic_source/program_030_off_0A6F37_load_3C01.txt",
+      "basic_line_count": 94,
+      "basic_offset": "0A6F37",
+      "basic_requesters": [
+        "154:5540"
+      ]
+    },
+    {
+      "game": "legacy",
+      "index": 104,
+      "file_id": "16E",
+      "bank": 63,
+      "mapped_offset": "8E99",
+      "source_offset": "0FCE99",
+      "load_address": "0A00",
+      "size": 520,
+      "sha256": "99abc293f6bcda3a1c19d790f36f40f377e33851b7de76f79069397031ee2e9d",
+      "extracted_file": "legacy/104_16E_0A00.bin",
+      "classification": "data-or-machine-code",
+      "original_or_patch": "unreviewed",
+      "basic_requesters": [
+        "117:5000@7000",
+        "16D:115"
+      ]
+    },
+    {
+      "game": "legacy",
+      "index": 105,
+      "file_id": "16F",
+      "bank": 34,
+      "mapped_offset": "A404",
+      "source_offset": "08A404",
+      "load_address": "3C01",
+      "size": 5086,
+      "sha256": "295a7f2db93357482f7e85b5aefa4733ee68d382dc6f975286322b3308ba446f",
+      "extracted_file": "legacy/105_16F_3C01.bin",
+      "classification": "basic-program",
+      "original_or_patch": "unreviewed",
+      "basic_source": "/Users/paul/Downloads/Legacy+Legend-Saxxon_extracted/basic_source/program_021_off_08A402_load_3C01.txt",
+      "basic_line_count": 130,
+      "basic_offset": "08A402",
+      "basic_requesters": [
+        "154:5540"
+      ]
+    },
+    {
+      "game": "legacy",
+      "index": 106,
+      "file_id": "170",
+      "bank": 61,
+      "mapped_offset": "A6CD",
+      "source_offset": "0F66CD",
+      "load_address": "0A00",
+      "size": 836,
+      "sha256": "f5ffb062f47074303b9a57da29d9f835728391479af1085ebea7767712a276a0",
+      "extracted_file": "legacy/106_170_0A00.bin",
+      "classification": "data-or-machine-code",
+      "original_or_patch": "unreviewed",
+      "basic_requesters": [
+        "16F:113@6000"
+      ]
+    },
+    {
+      "game": "legacy",
+      "index": 107,
+      "file_id": "171",
+      "bank": 59,
+      "mapped_offset": "AA43",
+      "source_offset": "0EEA43",
+      "load_address": "5000",
+      "size": 1450,
+      "sha256": "a765003e714abf6e7f467ee9a9a9b4718456c733c2aa3a29a6468da33650816e",
+      "extracted_file": "legacy/107_171_5000.bin",
+      "classification": "data-or-machine-code",
+      "original_or_patch": "unreviewed",
+      "basic_requesters": [
+        "16F:114"
+      ]
+    },
+    {
+      "game": "legacy",
+      "index": 108,
+      "file_id": "172",
+      "bank": 50,
+      "mapped_offset": "A887",
+      "source_offset": "0CA887",
+      "load_address": "3C01",
+      "size": 3413,
+      "sha256": "3d141dc210dde6c3015632e0bb3c392bcd597a8957abf546f46af376a826f352",
+      "extracted_file": "legacy/108_172_3C01.bin",
+      "classification": "basic-program",
+      "original_or_patch": "unreviewed",
+      "basic_source": "/Users/paul/Downloads/Legacy+Legend-Saxxon_extracted/basic_source/program_031_off_0CA885_load_3C01.txt",
+      "basic_line_count": 85,
+      "basic_offset": "0CA885",
+      "basic_requesters": [
+        "154:5850"
+      ]
+    },
+    {
+      "game": "legacy",
+      "index": 109,
+      "file_id": "173",
+      "bank": 41,
+      "mapped_offset": "A004",
+      "source_offset": "0A6004",
+      "load_address": "7000",
+      "size": 3891,
+      "sha256": "94a04367a87c39e8f35048fc4c3cbba15c49a08f3dabbee0fb7dad1ddb66014a",
+      "extracted_file": "legacy/109_173_7000.bin",
+      "classification": "data-or-machine-code",
+      "original_or_patch": "unreviewed",
+      "basic_requesters": [
+        "117:4000",
+        "172:112"
+      ]
+    },
+    {
+      "game": "legacy",
+      "index": 110,
+      "file_id": "174",
+      "bank": 14,
+      "mapped_offset": "BB16",
+      "source_offset": "03BB16",
+      "load_address": "3C01",
+      "size": 1136,
+      "sha256": "1d9cb4fca0a3984df73de69442700f646630805e117d5343e190911c6147631d",
+      "extracted_file": "legacy/110_174_3C01.bin",
+      "classification": "basic-program",
+      "original_or_patch": "unreviewed",
+      "basic_source": "/Users/paul/Downloads/Legacy+Legend-Saxxon_extracted/basic_source/program_005_off_03BB14_load_3C01.txt",
+      "basic_line_count": 23,
+      "basic_offset": "03BB14",
+      "basic_requesters": [
+        "154:5490"
+      ]
+    },
+    {
+      "game": "legacy",
+      "index": 111,
+      "file_id": "175",
+      "bank": 14,
+      "mapped_offset": "BF88",
+      "source_offset": "03BF88",
+      "load_address": "0D98",
+      "size": 120,
+      "sha256": "7c0ac2a690d455a9e148119906769214e1a5b859d99f9c4a96de40a9ae6a6f86",
+      "extracted_file": "legacy/111_175_0D98.bin",
+      "classification": "data-or-machine-code",
+      "original_or_patch": "unreviewed",
+      "basic_requesters": [
+        "13A:4715"
+      ]
+    },
+    {
+      "game": "legacy",
+      "index": 112,
+      "file_id": "176",
+      "bank": 54,
+      "mapped_offset": "8804",
+      "source_offset": "0D8804",
+      "load_address": "6033",
+      "size": 2045,
+      "sha256": "20e65b672bf130d309df4e245ac217747539a707b33c3b89765e0ccb9e77b1e6",
+      "extracted_file": "legacy/112_176_6033.bin",
+      "classification": "data-or-machine-code",
+      "original_or_patch": "unreviewed",
+      "basic_requesters": [
+        "117:4000",
+        "172:112"
+      ]
+    },
+    {
+      "game": "legacy",
+      "index": 113,
+      "file_id": "177",
+      "bank": 29,
+      "mapped_offset": "A7C4",
+      "source_offset": "0767C4",
+      "load_address": "3C01",
+      "size": 5273,
+      "sha256": "c6158cff144bed062a841a73b15bc007b075d39680e517f7a856dfb06280f19c",
+      "extracted_file": "legacy/113_177_3C01.bin",
+      "classification": "basic-program",
+      "original_or_patch": "unreviewed",
+      "basic_source": "/Users/paul/Downloads/Legacy+Legend-Saxxon_extracted/basic_source/program_014_off_0767C2_load_3C01.txt",
+      "basic_line_count": 132,
+      "basic_offset": "0767C2",
+      "basic_requesters": [
+        "13A:8004"
+      ]
+    },
+    {
+      "game": "legacy",
+      "index": 114,
+      "file_id": "178",
+      "bank": 56,
+      "mapped_offset": "BCE6",
+      "source_offset": "0E3CE6",
+      "load_address": "0A00",
+      "size": 792,
+      "sha256": "2d0b3291809ba367832ba4b5d9271d886ddd2cedcf187cc4341040ba7fec5b29",
+      "extracted_file": "legacy/114_178_0A00.bin",
+      "classification": "data-or-machine-code",
+      "original_or_patch": "unreviewed",
+      "basic_requesters": [
+        "177:9000"
+      ]
+    },
+    {
+      "game": "legacy",
+      "index": 115,
+      "file_id": "179",
+      "bank": 59,
+      "mapped_offset": "B58B",
+      "source_offset": "0EF58B",
+      "load_address": "C6C0",
+      "size": 1344,
+      "sha256": "38c952b5d9a028c909c368c1bf26254f4549e5b6bb3fc4701c0807c1e708ed74",
+      "extracted_file": "legacy/115_179_C6C0.bin",
+      "classification": "data-or-machine-code",
+      "original_or_patch": "unreviewed",
+      "basic_requesters": [
+        "117:6004@86C0",
+        "14E:30110@86C0"
+      ]
+    },
+    {
+      "game": "legacy",
+      "index": 116,
+      "file_id": "17C",
+      "bank": 63,
+      "mapped_offset": "AD90",
+      "source_offset": "0FED90",
+      "load_address": "0901",
+      "size": 252,
+      "sha256": "be2fdcb881bec9e6df973577a4940c4dc8b4179fd817e395d789b2467fbe2a75",
+      "extracted_file": "legacy/116_17C_0901.bin",
+      "classification": "data-or-machine-code",
+      "original_or_patch": "unreviewed",
+      "basic_requesters": []
+    },
+    {
+      "game": "legacy",
+      "index": 117,
+      "file_id": "17E",
+      "bank": 63,
+      "mapped_offset": "9F86",
+      "source_offset": "0FDF86",
+      "load_address": "1C01",
+      "size": 401,
+      "sha256": "638b184734c7f88ab09e7cf40c81cd56f578543b007568c83ea45681ea336a4f",
+      "extracted_file": "legacy/117_17E_1C01.bin",
+      "classification": "basic-program",
+      "original_or_patch": "unreviewed",
+      "basic_source": "/Users/paul/Downloads/Legacy+Legend-Saxxon_extracted/basic_source/program_045_off_0FDF84_load_1C01.txt",
+      "basic_line_count": 11,
+      "basic_offset": "0FDF84",
+      "basic_requesters": [
+        "118:3510"
+      ]
+    },
+    {
+      "game": "legacy",
+      "index": 118,
+      "file_id": "A00",
+      "bank": 0,
+      "mapped_offset": "BF1C",
+      "source_offset": "003F1C",
+      "load_address": "2A00",
+      "size": 76,
+      "sha256": "83e592586ffd4def7af2dac161ff0d9c85d80aa1ae2e8dbaefcc58a06c7c328c",
+      "extracted_file": "legacy/118_A00_2A00.bin",
+      "classification": "data-or-machine-code",
+      "original_or_patch": "unreviewed",
+      "basic_requesters": []
+    },
+    {
+      "game": "legacy",
+      "index": 119,
+      "file_id": "A01",
+      "bank": 49,
+      "mapped_offset": "BF15",
+      "source_offset": "0C7F15",
+      "load_address": "2A00",
+      "size": 235,
+      "sha256": "f8995f799e184f7609584c3e65e8905ae1fe780083d384217908cf55115b9923",
+      "extracted_file": "legacy/119_A01_2A00.bin",
+      "classification": "data-or-machine-code",
+      "original_or_patch": "unreviewed",
+      "basic_requesters": []
+    },
+    {
+      "game": "legacy",
+      "index": 120,
+      "file_id": "FF0",
+      "bank": 63,
+      "mapped_offset": "AB90",
+      "source_offset": "0FEB90",
+      "load_address": "0002",
+      "size": 254,
+      "sha256": "a75012e1c2f9d68648d6d6afbdcb62a2e0b4b369b0269cec693841dbf5e0a014",
+      "extracted_file": "legacy/120_FF0_0002.bin",
+      "classification": "memory-initialization",
+      "original_or_patch": "unreviewed",
+      "basic_requesters": []
+    },
+    {
+      "game": "legacy",
+      "index": 121,
+      "file_id": "FF2",
+      "bank": 25,
+      "mapped_offset": "BEDF",
+      "source_offset": "067EDF",
+      "load_address": "0200",
+      "size": 256,
+      "sha256": "0a5390d7dbbf20e4b590dc6160bec522ab3052d4bc1f29b610a5fe5081f04703",
+      "extracted_file": "legacy/121_FF2_0200.bin",
+      "classification": "memory-initialization",
+      "original_or_patch": "unreviewed",
+      "basic_requesters": []
+    },
+    {
+      "game": "legacy",
+      "index": 122,
+      "file_id": "FF3",
+      "bank": 59,
+      "mapped_offset": "BEF7",
+      "source_offset": "0EFEF7",
+      "load_address": "0300",
+      "size": 256,
+      "sha256": "c73fd3a3e20d8ae5f440572852bb72f09f9a262b65595b69f9a4b17a4e5419cd",
+      "extracted_file": "legacy/122_FF3_0300.bin",
+      "classification": "memory-initialization",
+      "original_or_patch": "unreviewed",
+      "basic_requesters": []
+    },
+    {
+      "game": "blacksilver",
+      "index": 0,
+      "file_id": "L.B",
+      "bank": 63,
+      "mapped_offset": "865C",
+      "source_offset": "0FC65C",
+      "load_address": "F2FD",
+      "size": 530,
+      "sha256": "cd08130951a120524a611fd7651670f22713f1852084ba057369371b5fb9b130",
+      "extracted_file": "blacksilver/000_L.B_F2FD.bin",
+      "classification": "easyflash-loader",
+      "original_or_patch": "saxxon-patch",
+      "basic_requesters": []
+    },
+    {
+      "game": "blacksilver",
+      "index": 1,
+      "file_id": "100",
+      "bank": 23,
+      "mapped_offset": "BF1A",
+      "source_offset": "05FF1A",
+      "load_address": "5000",
+      "size": 224,
+      "sha256": "027a30ba9920a383742485e2ae6e9f970f47e5193ede95cb5bbc101f7b5d09be",
+      "extracted_file": "blacksilver/001_100_5000.bin",
+      "classification": "data-or-machine-code",
+      "original_or_patch": "unreviewed",
+      "basic_requesters": [
+        "303:1375",
+        "103:6"
+      ]
+    },
+    {
+      "game": "blacksilver",
+      "index": 2,
+      "file_id": "101",
+      "bank": 24,
+      "mapped_offset": "A804",
+      "source_offset": "062804",
+      "load_address": "A900",
+      "size": 6014,
+      "sha256": "ce2ee47831d34ecd140969c4a8a941620a6f31b53e862d3128f7e0a74c2aaab4",
+      "extracted_file": "blacksilver/002_101_A900.bin",
+      "classification": "data-or-machine-code",
+      "original_or_patch": "unreviewed",
+      "basic_requesters": []
+    },
+    {
+      "game": "blacksilver",
+      "index": 3,
+      "file_id": "102",
+      "bank": 55,
+      "mapped_offset": "87C6",
+      "source_offset": "0DC7C6",
+      "load_address": "C000",
+      "size": 1918,
+      "sha256": "fde8ddbeb32b96ee7b3bb0de6c08ae58c70b3ed72e6054ef2f4f7ea825e6f80e",
+      "extracted_file": "blacksilver/003_102_C000.bin",
+      "classification": "data-or-machine-code",
+      "original_or_patch": "unreviewed",
+      "basic_requesters": []
+    },
+    {
+      "game": "blacksilver",
+      "index": 4,
+      "file_id": "103",
+      "bank": 62,
+      "mapped_offset": "82EC",
+      "source_offset": "0F82EC",
+      "load_address": "3401",
+      "size": 724,
+      "sha256": "9dc524f2fe1317f3f5e820c74ff5884fb2b36ca8e42f5ac4091a3312c83ac191",
+      "extracted_file": "blacksilver/004_103_3401.bin",
+      "classification": "basic-program",
+      "original_or_patch": "unreviewed",
+      "basic_source": "/Users/paul/Downloads/Legacy+Legend-Saxxon_extracted/basic_source/program_042_off_0F82EA_load_3401.txt",
+      "basic_line_count": 35,
+      "basic_offset": "0F82EA",
+      "basic_requesters": [
+        "103:1"
+      ]
+    },
+    {
+      "game": "blacksilver",
+      "index": 5,
+      "file_id": "104",
+      "bank": 54,
+      "mapped_offset": "9003",
+      "source_offset": "0D9003",
+      "load_address": "3401",
+      "size": 2041,
+      "sha256": "760dd8356936c751d10cfe64552e4516a61ce81017c629bb287328837b50d043",
+      "extracted_file": "blacksilver/005_104_3401.bin",
+      "classification": "basic-program",
+      "original_or_patch": "unreviewed",
+      "basic_source": "/Users/paul/Downloads/Legacy+Legend-Saxxon_extracted/basic_source/program_038_off_0D9001_load_3401.txt",
+      "basic_line_count": 45,
+      "basic_offset": "0D9001",
+      "basic_requesters": [
+        "110:201"
+      ]
+    },
+    {
+      "game": "blacksilver",
+      "index": 6,
+      "file_id": "105",
+      "bank": 55,
+      "mapped_offset": "A4CA",
+      "source_offset": "0DE4CA",
+      "load_address": "C700",
+      "size": 1777,
+      "sha256": "38112f6383d9244d1f8a36be7a850012adc2adf545142ea7735f8cfde2e6c168",
+      "extracted_file": "blacksilver/006_105_C700.bin",
+      "classification": "data-or-machine-code",
+      "original_or_patch": "unreviewed",
+      "basic_requesters": [
+        "103:9"
+      ]
+    },
+    {
+      "game": "blacksilver",
+      "index": 7,
+      "file_id": "106",
+      "bank": 63,
+      "mapped_offset": "8A84",
+      "source_offset": "0FCA84",
+      "load_address": "CDF1",
+      "size": 521,
+      "sha256": "36573729003ab8f71528debbb6cbb7b8c2cf0350934049a9f208e4e0a4ee0ace",
+      "extracted_file": "blacksilver/007_106_CDF1.bin",
+      "classification": "data-or-machine-code",
+      "original_or_patch": "unreviewed",
+      "basic_requesters": [
+        "11B:6004"
+      ]
+    },
+    {
+      "game": "blacksilver",
+      "index": 8,
+      "file_id": "107",
+      "bank": 63,
+      "mapped_offset": "A5B1",
+      "source_offset": "0FE5B1",
+      "load_address": "CDF1",
+      "size": 342,
+      "sha256": "8219a0ad70e2ab0c5bbfa37a2d07dc9319e7b50cf5ee790edaf4dd92af5d8c64",
+      "extracted_file": "blacksilver/008_107_CDF1.bin",
+      "classification": "data-or-machine-code",
+      "original_or_patch": "unreviewed",
+      "basic_requesters": [
+        "11B:6040",
+        "103:10"
+      ]
+    },
+    {
+      "game": "blacksilver",
+      "index": 9,
+      "file_id": "108",
+      "bank": 62,
+      "mapped_offset": "BA5A",
+      "source_offset": "0FBA5A",
+      "load_address": "10D0",
+      "size": 560,
+      "sha256": "508c075a7ef08db1f6102b1e32e2eac5e7447ffb57f9bb6423862994e359588c",
+      "extracted_file": "blacksilver/009_108_10D0.bin",
+      "classification": "data-or-machine-code",
+      "original_or_patch": "unreviewed",
+      "basic_requesters": [
+        "103:11"
+      ]
+    },
+    {
+      "game": "blacksilver",
+      "index": 10,
+      "file_id": "109",
+      "bank": 27,
+      "mapped_offset": "A7C4",
+      "source_offset": "06E7C4",
+      "load_address": "13C0",
+      "size": 5374,
+      "sha256": "c59fdefa7f741fcb479d7ceff2e6d444bafb430a6e9b3699ee252aaf59dd26ed",
+      "extracted_file": "blacksilver/010_109_13C0.bin",
+      "classification": "data-or-machine-code",
+      "original_or_patch": "unreviewed",
+      "basic_requesters": [
+        "11B:8031",
+        "11B:9050",
+        "103:12"
+      ]
+    },
+    {
+      "game": "blacksilver",
+      "index": 11,
+      "file_id": "10A",
+      "bank": 0,
+      "mapped_offset": "BB1A",
+      "source_offset": "003B1A",
+      "load_address": "FC00",
+      "size": 1024,
+      "sha256": "241ba410b24c50e3086648bfdcb5efcffcbb9af9f519ec1e5f7d7b98e4a0ee63",
+      "extracted_file": "blacksilver/011_10A_FC00.bin",
+      "classification": "data-or-machine-code",
+      "original_or_patch": "unreviewed",
+      "basic_requesters": [
+        "103:13@FC00"
+      ]
+    },
+    {
+      "game": "blacksilver",
+      "index": 12,
+      "file_id": "10B",
+      "bank": 63,
+      "mapped_offset": "96B5",
+      "source_offset": "0FD6B5",
+      "load_address": "0800",
+      "size": 512,
+      "sha256": "7e03a7e32f0ea31e79892291122d78cc35edd045a77ef38b25e138b1256cd75e",
+      "extracted_file": "blacksilver/012_10B_0800.bin",
+      "classification": "data-or-machine-code",
+      "original_or_patch": "unreviewed",
+      "basic_requesters": [
+        "103:14"
+      ]
+    },
+    {
+      "game": "blacksilver",
+      "index": 13,
+      "file_id": "10C",
+      "bank": 63,
+      "mapped_offset": "B15E",
+      "source_offset": "0FF15E",
+      "load_address": "033C",
+      "size": 196,
+      "sha256": "fc65cd770f183e81bf094288abd0fc023fbdba655d4363dcb87c66de52c84de4",
+      "extracted_file": "blacksilver/013_10C_033C.bin",
+      "classification": "data-or-machine-code",
+      "original_or_patch": "unreviewed",
+      "basic_requesters": [
+        "103:15"
+      ]
+    },
+    {
+      "game": "blacksilver",
+      "index": 14,
+      "file_id": "10D",
+      "bank": 48,
+      "mapped_offset": "B68A",
+      "source_offset": "0C368A",
+      "load_address": "2900",
+      "size": 2291,
+      "sha256": "c80033418ef1eab5d2c0d59687c68ac6a55e3b2c42294968a3125a244b8609c0",
+      "extracted_file": "blacksilver/014_10D_2900.bin",
+      "classification": "overworld-api",
+      "original_or_patch": "unreviewed",
+      "basic_requesters": [
+        "11B:9050",
+        "103:16"
+      ]
+    },
+    {
+      "game": "blacksilver",
+      "index": 15,
+      "file_id": "10E",
+      "bank": 22,
+      "mapped_offset": "AEDB",
+      "source_offset": "05AEDB",
+      "load_address": "9000",
+      "size": 4096,
+      "sha256": "2f441b84ebbce577f55aca806adff1fec5727a97530562246964798f1c48cb86",
+      "extracted_file": "blacksilver/015_10E_9000.bin",
+      "classification": "data-or-machine-code",
+      "original_or_patch": "unreviewed",
+      "basic_requesters": [
+        "11B:1720",
+        "103:17"
+      ]
+    },
+    {
+      "game": "blacksilver",
+      "index": 16,
+      "file_id": "10F",
+      "bank": 15,
+      "mapped_offset": "BF72",
+      "source_offset": "03FF72",
+      "load_address": "9F10",
+      "size": 135,
+      "sha256": "93bc449d45e9d9e70c50d70443435a8bb32512188db24c5053586d3e51a65be6",
+      "extracted_file": "blacksilver/016_10F_9F10.bin",
+      "classification": "data-or-machine-code",
+      "original_or_patch": "unreviewed",
+      "basic_requesters": [
+        "11B:1730",
+        "103:18"
+      ]
+    },
+    {
+      "game": "blacksilver",
+      "index": 17,
+      "file_id": "110",
+      "bank": 25,
+      "mapped_offset": "A804",
+      "source_offset": "066804",
+      "load_address": "3401",
+      "size": 5849,
+      "sha256": "b5a665c05cd4d7f613f90e11cc4849a383dd1fa0bc1ca955468fc53e87e565b0",
+      "extracted_file": "blacksilver/017_110_3401.bin",
+      "classification": "basic-program",
+      "original_or_patch": "unreviewed",
+      "basic_source": "/Users/paul/Downloads/Legacy+Legend-Saxxon_extracted/basic_source/program_013_off_066802_load_3401.txt",
+      "basic_line_count": 236,
+      "basic_offset": "066802",
+      "basic_requesters": [
+        "11B:1740",
+        "103:5"
+      ]
+    },
+    {
+      "game": "blacksilver",
+      "index": 18,
+      "file_id": "111",
+      "bank": 40,
+      "mapped_offset": "A004",
+      "source_offset": "0A2004",
+      "load_address": "6000",
+      "size": 4416,
+      "sha256": "b49b451e27688b3fe0e554d86437a16083eab20d51f5d298b1fd6c913f6fef9c",
+      "extracted_file": "blacksilver/018_111_6000.bin",
+      "classification": "data-or-machine-code",
+      "original_or_patch": "unreviewed",
+      "basic_requesters": [
+        "110:230@6000"
+      ]
+    },
+    {
+      "game": "blacksilver",
+      "index": 19,
+      "file_id": "112",
+      "bank": 60,
+      "mapped_offset": "9BC3",
+      "source_offset": "0F1BC3",
+      "load_address": "8C00",
+      "size": 1000,
+      "sha256": "385359fda76b21f88f9a00e8c3fb021edce2ac6d980c8484c7638ae7f1a3e534",
+      "extracted_file": "blacksilver/019_112_8C00.bin",
+      "classification": "data-or-machine-code",
+      "original_or_patch": "unreviewed",
+      "basic_requesters": [
+        "110:231@8C00"
+      ]
+    },
+    {
+      "game": "blacksilver",
+      "index": 20,
+      "file_id": "113",
+      "bank": 62,
+      "mapped_offset": "A35D",
+      "source_offset": "0FA35D",
+      "load_address": "8000",
+      "size": 635,
+      "sha256": "18dabd0202e3a6b1de74b8640b631ece451a917bd1d4861c18fd06ce198da736",
+      "extracted_file": "blacksilver/020_113_8000.bin",
+      "classification": "data-or-machine-code",
+      "original_or_patch": "unreviewed",
+      "basic_requesters": [
+        "110:232"
+      ]
+    },
+    {
+      "game": "blacksilver",
+      "index": 21,
+      "file_id": "114",
+      "bank": 56,
+      "mapped_offset": "944E",
+      "source_offset": "0E144E",
+      "load_address": "0A00",
+      "size": 1730,
+      "sha256": "062c2bc58cdd97d99347e5fe5f176b671534658de2374c4994721ca09cadc6eb",
+      "extracted_file": "blacksilver/021_114_0A00.bin",
+      "classification": "graphics-data",
+      "original_or_patch": "unreviewed",
+      "basic_requesters": [
+        "110:233"
+      ]
+    },
+    {
+      "game": "blacksilver",
+      "index": 22,
+      "file_id": "115",
+      "bank": 63,
+      "mapped_offset": "A119",
+      "source_offset": "0FE119",
+      "load_address": "5E00",
+      "size": 400,
+      "sha256": "8adae607c9c6dabd8c3f54fc72c8527b9a4b03b47337f1c6f07742bdbb7ac888",
+      "extracted_file": "blacksilver/022_115_5E00.bin",
+      "classification": "data-or-machine-code",
+      "original_or_patch": "unreviewed",
+      "basic_requesters": [
+        "110:234@5E00"
+      ]
+    },
+    {
+      "game": "blacksilver",
+      "index": 23,
+      "file_id": "116",
+      "bank": 36,
+      "mapped_offset": "A270",
+      "source_offset": "092270",
+      "load_address": "E000",
+      "size": 4773,
+      "sha256": "57697302e8e90d7212f497e520d8c71ce505ea7a1969c25ba3cac06400dd151a",
+      "extracted_file": "blacksilver/023_116_E000.bin",
+      "classification": "data-or-machine-code",
+      "original_or_patch": "unreviewed",
+      "basic_requesters": [
+        "103:19"
+      ]
+    },
+    {
+      "game": "blacksilver",
+      "index": 24,
+      "file_id": "117",
+      "bank": 63,
+      "mapped_offset": "BA74",
+      "source_offset": "0FFA74",
+      "load_address": "5000",
+      "size": 160,
+      "sha256": "1741917d8767998daf3a663807db72bfcf5e8947ae85ea0db7d5df0d36261dce",
+      "extracted_file": "blacksilver/024_117_5000.bin",
+      "classification": "data-or-machine-code",
+      "original_or_patch": "unreviewed",
+      "basic_requesters": [
+        "103:20"
+      ]
+    },
+    {
+      "game": "blacksilver",
+      "index": 25,
+      "file_id": "118",
+      "bank": 31,
+      "mapped_offset": "8002",
+      "source_offset": "07C002",
+      "load_address": "6000",
+      "size": 10016,
+      "sha256": "4393efe9dbfd8ee7ddd3c44a14397f4c43b6a87abf1c9d0d7450d6cc397b63ad",
+      "extracted_file": "blacksilver/025_118_6000.bin",
+      "classification": "data-or-machine-code",
+      "original_or_patch": "unreviewed",
+      "basic_requesters": [
+        "103:21@6000"
+      ]
+    },
+    {
+      "game": "blacksilver",
+      "index": 26,
+      "file_id": "119",
+      "bank": 54,
+      "mapped_offset": "B7BE",
+      "source_offset": "0DB7BE",
+      "load_address": "A000",
+      "size": 2000,
+      "sha256": "a24e1e265ffa0b6516eb5ad982d66a6ea669c7047133cc300edc6496e4eff4f4",
+      "extracted_file": "blacksilver/026_119_A000.bin",
+      "classification": "data-or-machine-code",
+      "original_or_patch": "unreviewed",
+      "basic_requesters": []
+    },
+    {
+      "game": "blacksilver",
+      "index": 27,
+      "file_id": "11B",
+      "bank": 9,
+      "mapped_offset": "A002",
+      "source_offset": "026002",
+      "load_address": "3401",
+      "size": 7254,
+      "sha256": "1af13beebf3e9a1765d8466c7ced6dc9005e72d6b3d3a525111cf6ef93647417",
+      "extracted_file": "blacksilver/027_11B_3401.bin",
+      "classification": "basic-program",
+      "original_or_patch": "unreviewed",
+      "basic_source": "/Users/paul/Downloads/Legacy+Legend-Saxxon_extracted/basic_source/program_003_off_026000_load_3401.txt",
+      "basic_line_count": 235,
+      "basic_offset": "026000",
+      "basic_requesters": [
+        "110:121"
+      ]
+    },
+    {
+      "game": "blacksilver",
+      "index": 28,
+      "file_id": "11C",
+      "bank": 26,
+      "mapped_offset": "A7C4",
+      "source_offset": "06A7C4",
+      "load_address": "1300",
+      "size": 5378,
+      "sha256": "22358a8cd842e44d3e0ba3a5de191251a117221d460b6c07c69d1017321d949e",
+      "extracted_file": "blacksilver/028_11C_1300.bin",
+      "classification": "data-or-machine-code",
+      "original_or_patch": "unreviewed",
+      "basic_requesters": [
+        "11B:9000"
+      ]
+    },
+    {
+      "game": "blacksilver",
+      "index": 29,
+      "file_id": "11D",
+      "bank": 24,
+      "mapped_offset": "8002",
+      "source_offset": "060002",
+      "load_address": "6800",
+      "size": 10240,
+      "sha256": "c5b4df4bc3cbd202080b705e36faa35c14211f68b981ac22c730e77bc3e07d63",
+      "extracted_file": "blacksilver/029_11D_6800.bin",
+      "classification": "graphics-data",
+      "original_or_patch": "unreviewed",
+      "basic_requesters": [
+        "11B:9000"
+      ],
+      "map_export": "maps/blacksilver_11D_overworld-resource.bin"
+    },
+    {
+      "game": "blacksilver",
+      "index": 30,
+      "file_id": "11E",
+      "bank": 60,
+      "mapped_offset": "B308",
+      "source_offset": "0F3308",
+      "load_address": "0450",
+      "size": 944,
+      "sha256": "82c454613af5292753c8a917da9b2f4ac2b088f8319b650385a808ff347d5a77",
+      "extracted_file": "blacksilver/030_11E_0450.bin",
+      "classification": "data-or-machine-code",
+      "original_or_patch": "unreviewed",
+      "basic_requesters": [
+        "11B:1093"
+      ]
+    },
+    {
+      "game": "blacksilver",
+      "index": 31,
+      "file_id": "11F",
+      "bank": 41,
+      "mapped_offset": "BD17",
+      "source_offset": "0A7D17",
+      "load_address": "0518",
+      "size": 744,
+      "sha256": "dc02ddf275e2e8ecc49381e66429f766d54efcc663902096083980196f44e9d1",
+      "extracted_file": "blacksilver/031_11F_0518.bin",
+      "classification": "data-or-machine-code",
+      "original_or_patch": "unreviewed",
+      "basic_requesters": [
+        "11B:1093"
+      ]
+    },
+    {
+      "game": "blacksilver",
+      "index": 32,
+      "file_id": "120",
+      "bank": 62,
+      "mapped_offset": "9BA4",
+      "source_offset": "0F9BA4",
+      "load_address": "A000",
+      "size": 669,
+      "sha256": "ae93f240d857f321d2fa40433869af2e194cda684c46c7bf2275f9f594f2dea3",
+      "extracted_file": "blacksilver/032_120_A000.bin",
+      "classification": "data-or-machine-code",
+      "original_or_patch": "unreviewed",
+      "basic_requesters": [
+        "11B:3010",
+        "11B:3600",
+        "11B:3900"
+      ]
+    },
+    {
+      "game": "blacksilver",
+      "index": 33,
+      "file_id": "121",
+      "bank": 46,
+      "mapped_offset": "8DA4",
+      "source_offset": "0B8DA4",
+      "load_address": "7E00",
+      "size": 3488,
+      "sha256": "2a745e650d0c40bc0b92f9b74f6b3d8c7375d99d29213a0ccb9ebf55b7791ce5",
+      "extracted_file": "blacksilver/033_121_7E00.bin",
+      "classification": "map-data",
+      "original_or_patch": "unreviewed",
+      "basic_requesters": [
+        "11B:3110"
+      ],
+      "map_export": "maps/blacksilver_121_town.bin"
+    },
+    {
+      "game": "blacksilver",
+      "index": 34,
+      "file_id": "122",
+      "bank": 61,
+      "mapped_offset": "956B",
+      "source_offset": "0F556B",
+      "load_address": "A300",
+      "size": 900,
+      "sha256": "8f4f83bc98f579892e131ee58be3d123cfb2c5cd7022bba817bac80bf6b69f8a",
+      "extracted_file": "blacksilver/034_122_A300.bin",
+      "classification": "data-or-machine-code",
+      "original_or_patch": "unreviewed",
+      "basic_requesters": [
+        "11B:3120@A300"
+      ]
+    },
+    {
+      "game": "blacksilver",
+      "index": 35,
+      "file_id": "123",
+      "bank": 56,
+      "mapped_offset": "9B12",
+      "source_offset": "0E1B12",
+      "load_address": "0A00",
+      "size": 1730,
+      "sha256": "5f96ed220a5aa5e53dd45b328345d430db0e41bcfd6b32539da9e434c64a515b",
+      "extracted_file": "blacksilver/035_123_0A00.bin",
+      "classification": "graphics-data",
+      "original_or_patch": "unreviewed",
+      "basic_requesters": [
+        "11B:3140"
+      ]
+    },
+    {
+      "game": "blacksilver",
+      "index": 36,
+      "file_id": "124",
+      "bank": 46,
+      "mapped_offset": "9B46",
+      "source_offset": "0B9B46",
+      "load_address": "7E00",
+      "size": 3488,
+      "sha256": "11d6bed0155e1de10ad09a4cdcfe0616cdf82a8208c6ac1ad3cb8208b9ba83dd",
+      "extracted_file": "blacksilver/036_124_7E00.bin",
+      "classification": "map-data",
+      "original_or_patch": "unreviewed",
+      "basic_requesters": [
+        "11B:3110"
+      ],
+      "map_export": "maps/blacksilver_124_town.bin"
+    },
+    {
+      "game": "blacksilver",
+      "index": 37,
+      "file_id": "125",
+      "bank": 61,
+      "mapped_offset": "B085",
+      "source_offset": "0F7085",
+      "load_address": "A300",
+      "size": 812,
+      "sha256": "97c41fac83da73e9f938e8c44d8fa7800266c016e13e5dc984120ce2c7c07210",
+      "extracted_file": "blacksilver/037_125_A300.bin",
+      "classification": "data-or-machine-code",
+      "original_or_patch": "unreviewed",
+      "basic_requesters": [
+        "11B:3120@A300"
+      ]
+    },
+    {
+      "game": "blacksilver",
+      "index": 38,
+      "file_id": "126",
+      "bank": 56,
+      "mapped_offset": "A1D6",
+      "source_offset": "0E21D6",
+      "load_address": "0A00",
+      "size": 1730,
+      "sha256": "c24cb5c02250e2da570d8225d1f203a0273ae372da3c6dcdc293631f17097177",
+      "extracted_file": "blacksilver/038_126_0A00.bin",
+      "classification": "graphics-data",
+      "original_or_patch": "unreviewed",
+      "basic_requesters": [
+        "11B:3140"
+      ]
+    },
+    {
+      "game": "blacksilver",
+      "index": 39,
+      "file_id": "127",
+      "bank": 26,
+      "mapped_offset": "8002",
+      "source_offset": "068002",
+      "load_address": "6400",
+      "size": 10176,
+      "sha256": "3084ce2e19b64c489ac324af2c5d2668ff98c3704fbb31ce69028296571e4c17",
+      "extracted_file": "blacksilver/039_127_6400.bin",
+      "classification": "map-data",
+      "original_or_patch": "unreviewed",
+      "basic_requesters": [
+        "11B:3610@6400"
+      ],
+      "map_export": "maps/blacksilver_127_castle-citadel-labyrinth.bin"
+    },
+    {
+      "game": "blacksilver",
+      "index": 40,
+      "file_id": "128",
+      "bank": 63,
+      "mapped_offset": "B52C",
+      "source_offset": "0FF52C",
+      "load_address": "1300",
+      "size": 192,
+      "sha256": "5445e4352a13887c781aef0bbc3699a8d2835a956a0924bf00b52c01a7622d3f",
+      "extracted_file": "blacksilver/040_128_1300.bin",
+      "classification": "data-or-machine-code",
+      "original_or_patch": "unreviewed",
+      "basic_requesters": [
+        "11B:3630"
+      ]
+    },
+    {
+      "game": "blacksilver",
+      "index": 41,
+      "file_id": "129",
+      "bank": 56,
+      "mapped_offset": "A89A",
+      "source_offset": "0E289A",
+      "load_address": "0A00",
+      "size": 1730,
+      "sha256": "fdb6ac88d592047362848781131ff4bb40f9bb081f16dac30be738c837553913",
+      "extracted_file": "blacksilver/041_129_0A00.bin",
+      "classification": "graphics-data",
+      "original_or_patch": "unreviewed",
+      "basic_requesters": [
+        "11B:3640"
+      ]
+    },
+    {
+      "game": "blacksilver",
+      "index": 42,
+      "file_id": "12A",
+      "bank": 54,
+      "mapped_offset": "8002",
+      "source_offset": "0D8002",
+      "load_address": "1700",
+      "size": 2048,
+      "sha256": "af0ad0cc91ee180efb1128f482d3c1418f83df65c7c57a40a2d7be79ce623095",
+      "extracted_file": "blacksilver/042_12A_1700.bin",
+      "classification": "data-or-machine-code",
+      "original_or_patch": "unreviewed",
+      "basic_requesters": [
+        "11B:8000"
+      ]
+    },
+    {
+      "game": "blacksilver",
+      "index": 43,
+      "file_id": "12B",
+      "bank": 56,
+      "mapped_offset": "AF5E",
+      "source_offset": "0E2F5E",
+      "load_address": "0A00",
+      "size": 1730,
+      "sha256": "8e27536322cfebe700571daf927fa3b16a10a992a8ec56b6b9de52671e3eba79",
+      "extracted_file": "blacksilver/043_12B_0A00.bin",
+      "classification": "graphics-data",
+      "original_or_patch": "unreviewed",
+      "basic_requesters": [
+        "11B:8002"
+      ]
+    },
+    {
+      "game": "blacksilver",
+      "index": 44,
+      "file_id": "12C",
+      "bank": 51,
+      "mapped_offset": "B4F7",
+      "source_offset": "0CF4F7",
+      "load_address": "6A00",
+      "size": 2714,
+      "sha256": "12bb187b54e517b5a861f27de3a982d1053dcdb494e974b6f3946c80eb165ed2",
+      "extracted_file": "blacksilver/044_12C_6A00.bin",
+      "classification": "data-or-machine-code",
+      "original_or_patch": "unreviewed",
+      "basic_requesters": [
+        "11B:8002"
+      ]
+    },
+    {
+      "game": "blacksilver",
+      "index": 45,
+      "file_id": "12D",
+      "bank": 50,
+      "mapped_offset": "8DA4",
+      "source_offset": "0C8DA4",
+      "load_address": "5C80",
+      "size": 3456,
+      "sha256": "c584e9b14e3b0602b68ab7e571799d690f45cc2a22908750d661eba7d921ef35",
+      "extracted_file": "blacksilver/045_12D_5C80.bin",
+      "classification": "data-or-machine-code",
+      "original_or_patch": "unreviewed",
+      "basic_requesters": [
+        "11B:8002"
+      ]
+    },
+    {
+      "game": "blacksilver",
+      "index": 46,
+      "file_id": "12E",
+      "bank": 6,
+      "mapped_offset": "BEF3",
+      "source_offset": "01BEF3",
+      "load_address": "2300",
+      "size": 258,
+      "sha256": "6f0570d9d9d9390987c2cac040730932f1c22f36b287f36558ed288634da1263",
+      "extracted_file": "blacksilver/046_12E_2300.bin",
+      "classification": "data-or-machine-code",
+      "original_or_patch": "unreviewed",
+      "basic_requesters": [
+        "11B:8004"
+      ]
+    },
+    {
+      "game": "blacksilver",
+      "index": 47,
+      "file_id": "12F",
+      "bank": 12,
+      "mapped_offset": "A002",
+      "source_offset": "032002",
+      "load_address": "74EE",
+      "size": 6930,
+      "sha256": "bc05663812fa723050d2c0f60e7b025cd45a5f1957e5a9927fb26fbc63cb7751",
+      "extracted_file": "blacksilver/047_12F_74EE.bin",
+      "classification": "data-or-machine-code",
+      "original_or_patch": "unreviewed",
+      "basic_requesters": [
+        "11B:8004"
+      ]
+    },
+    {
+      "game": "blacksilver",
+      "index": 48,
+      "file_id": "130",
+      "bank": 59,
+      "mapped_offset": "8669",
+      "source_offset": "0EC669",
+      "load_address": "63AA",
+      "size": 1622,
+      "sha256": "bd69dbd8db2e06c5bec4bed59a7623795992d2bccdbfbe75e3ef53d578968402",
+      "extracted_file": "blacksilver/048_130_63AA.bin",
+      "classification": "data-or-machine-code",
+      "original_or_patch": "unreviewed",
+      "basic_requesters": [
+        "11B:8006"
+      ]
+    },
+    {
+      "game": "blacksilver",
+      "index": 49,
+      "file_id": "131",
+      "bank": 56,
+      "mapped_offset": "B622",
+      "source_offset": "0E3622",
+      "load_address": "A000",
+      "size": 1730,
+      "sha256": "6aaa0bb5e1fe05cf690a129d29c477b184b8aba84991f5cd0948cbdf2e343680",
+      "extracted_file": "blacksilver/049_131_A000.bin",
+      "classification": "graphics-data",
+      "original_or_patch": "unreviewed",
+      "basic_requesters": [
+        "11B:6002@A000"
+      ]
+    },
+    {
+      "game": "blacksilver",
+      "index": 50,
+      "file_id": "132",
+      "bank": 46,
+      "mapped_offset": "B68A",
+      "source_offset": "0BB68A",
+      "load_address": "86C0",
+      "size": 2368,
+      "sha256": "237f5e09bf9e6a3f4650708800d9f77feda03e4dccbcf3708edb303fa0ed6bdf",
+      "extracted_file": "blacksilver/050_132_86C0.bin",
+      "classification": "data-or-machine-code",
+      "original_or_patch": "unreviewed",
+      "basic_requesters": [
+        "11B:6002"
+      ]
+    },
+    {
+      "game": "blacksilver",
+      "index": 51,
+      "file_id": "133",
+      "bank": 39,
+      "mapped_offset": "8002",
+      "source_offset": "09C002",
+      "load_address": "6000",
+      "size": 8192,
+      "sha256": "9925dbcba6374cf09946b0fb6d335eaa10eba140b61bbb11d529a1d7a52fe4e3",
+      "extracted_file": "blacksilver/051_133_6000.bin",
+      "classification": "map-data",
+      "original_or_patch": "unreviewed",
+      "basic_requesters": [
+        "11B:6004@6000"
+      ],
+      "map_export": "maps/blacksilver_133_overworld-region.bin"
+    },
+    {
+      "game": "blacksilver",
+      "index": 52,
+      "file_id": "134",
+      "bank": 19,
+      "mapped_offset": "BF65",
+      "source_offset": "04FF65",
+      "load_address": "8380",
+      "size": 128,
+      "sha256": "5de7851c6cea29a472a71048538bff7226af41514372e8bf5a99214a8002d585",
+      "extracted_file": "blacksilver/052_134_8380.bin",
+      "classification": "data-or-machine-code",
+      "original_or_patch": "unreviewed",
+      "basic_requesters": [
+        "11B:6006"
+      ]
+    },
+    {
+      "game": "blacksilver",
+      "index": 53,
+      "file_id": "135",
+      "bank": 60,
+      "mapped_offset": "8002",
+      "source_offset": "0F0002",
+      "load_address": "7A00",
+      "size": 1024,
+      "sha256": "86a23e52abe2b917a39ce128e0d6ca5e06873eaf75d357f52a94e9be66fd3e1b",
+      "extracted_file": "blacksilver/053_135_7A00.bin",
+      "classification": "data-or-machine-code",
+      "original_or_patch": "unreviewed",
+      "basic_requesters": [
+        "11B:3900"
+      ]
+    },
+    {
+      "game": "blacksilver",
+      "index": 54,
+      "file_id": "136",
+      "bank": 37,
+      "mapped_offset": "B37B",
+      "source_offset": "09737B",
+      "load_address": "7E00",
+      "size": 3200,
+      "sha256": "e2adad15c4e8cbc6d97227d0775ff8a37cefd4b16a35f428834340a2d9f9404b",
+      "extracted_file": "blacksilver/054_136_7E00.bin",
+      "classification": "data-or-machine-code",
+      "original_or_patch": "unreviewed",
+      "basic_requesters": [
+        "11B:3910@7E00"
+      ]
+    },
+    {
+      "game": "blacksilver",
+      "index": 55,
+      "file_id": "137",
+      "bank": 57,
+      "mapped_offset": "8002",
+      "source_offset": "0E4002",
+      "load_address": "0A00",
+      "size": 1730,
+      "sha256": "f9bed4f0b4746a96ff1af2003a6f7790d33fda90b1210f763545f33bf59a03ff",
+      "extracted_file": "blacksilver/055_137_0A00.bin",
+      "classification": "graphics-data",
+      "original_or_patch": "unreviewed",
+      "basic_requesters": [
+        "11B:3940"
+      ]
+    },
+    {
+      "game": "blacksilver",
+      "index": 56,
+      "file_id": "200",
+      "bank": 63,
+      "mapped_offset": "A431",
+      "source_offset": "0FE431",
+      "load_address": "CDF1",
+      "size": 382,
+      "sha256": "7c43c67c8875c833939b0350b6691f358d852b22a951552d0cd9459be569427a",
+      "extracted_file": "blacksilver/056_200_CDF1.bin",
+      "classification": "data-or-machine-code",
+      "original_or_patch": "unreviewed",
+      "basic_requesters": [
+        "303:1375"
+      ]
+    },
+    {
+      "game": "blacksilver",
+      "index": 57,
+      "file_id": "201",
+      "bank": 59,
+      "mapped_offset": "BACD",
+      "source_offset": "0EFACD",
+      "load_address": "3401",
+      "size": 1064,
+      "sha256": "ada13bfd37e39c70f8d4aef578de28df41b558a4eb3f83a750f05fa7c17064dd",
+      "extracted_file": "blacksilver/057_201_3401.bin",
+      "classification": "basic-program",
+      "original_or_patch": "unreviewed",
+      "basic_source": "/Users/paul/Downloads/Legacy+Legend-Saxxon_extracted/basic_source/program_041_off_0EFACB_load_3401.txt",
+      "basic_line_count": 27,
+      "basic_offset": "0EFACB",
+      "basic_requesters": [
+        "303:1380",
+        "110:193"
+      ]
+    },
+    {
+      "game": "blacksilver",
+      "index": 58,
+      "file_id": "202",
+      "bank": 60,
+      "mapped_offset": "8404",
+      "source_offset": "0F0404",
+      "load_address": "1700",
+      "size": 1024,
+      "sha256": "9df200b1965084890147506055e1a71875e7290777edbb541f10f0b9efcaf5ab",
+      "extracted_file": "blacksilver/058_202_1700.bin",
+      "classification": "data-or-machine-code",
+      "original_or_patch": "unreviewed",
+      "basic_requesters": [
+        "201:30000"
+      ]
+    },
+    {
+      "game": "blacksilver",
+      "index": 59,
+      "file_id": "203",
+      "bank": 59,
+      "mapped_offset": "9319",
+      "source_offset": "0ED319",
+      "load_address": "1700",
+      "size": 1536,
+      "sha256": "a36acb0f50245360e6fed7e694e14705b5d1d547f05ac7e46649755ccb092d5f",
+      "extracted_file": "blacksilver/059_203_1700.bin",
+      "classification": "data-or-machine-code",
+      "original_or_patch": "unreviewed",
+      "basic_requesters": [
+        "201:30000"
+      ]
+    },
+    {
+      "game": "blacksilver",
+      "index": 60,
+      "file_id": "204",
+      "bank": 53,
+      "mapped_offset": "A833",
+      "source_offset": "0D6833",
+      "load_address": "1700",
+      "size": 2174,
+      "sha256": "5fad86292871704029262ce9133c2a8558b1242d92ce80f620c177bf280520f5",
+      "extracted_file": "blacksilver/060_204_1700.bin",
+      "classification": "data-or-machine-code",
+      "original_or_patch": "unreviewed",
+      "basic_requesters": [
+        "201:30000"
+      ]
+    },
+    {
+      "game": "blacksilver",
+      "index": 61,
+      "file_id": "205",
+      "bank": 50,
+      "mapped_offset": "B5DE",
+      "source_offset": "0CB5DE",
+      "load_address": "1700",
+      "size": 2560,
+      "sha256": "dd417c8ee1f65a6f9a5213568aa6c2b8ea7ea43b2a7d5daf0d8a01e29bb77462",
+      "extracted_file": "blacksilver/061_205_1700.bin",
+      "classification": "data-or-machine-code",
+      "original_or_patch": "unreviewed",
+      "basic_requesters": [
+        "201:30000"
+      ]
+    },
+    {
+      "game": "blacksilver",
+      "index": 62,
+      "file_id": "206",
+      "bank": 52,
+      "mapped_offset": "A5FF",
+      "source_offset": "0D25FF",
+      "load_address": "1700",
+      "size": 3198,
+      "sha256": "d4aa36cfa57f0b764f42355070e70689793793e4caf01ca95bd043baf2215ca9",
+      "extracted_file": "blacksilver/062_206_1700.bin",
+      "classification": "data-or-machine-code",
+      "original_or_patch": "unreviewed",
+      "basic_requesters": [
+        "201:30000"
+      ]
+    },
+    {
+      "game": "blacksilver",
+      "index": 63,
+      "file_id": "207",
+      "bank": 51,
+      "mapped_offset": "B4F7",
+      "source_offset": "0CF4F7",
+      "load_address": "6A00",
+      "size": 2714,
+      "sha256": "12bb187b54e517b5a861f27de3a982d1053dcdb494e974b6f3946c80eb165ed2",
+      "extracted_file": "blacksilver/063_207_6A00.bin",
+      "classification": "data-or-machine-code",
+      "original_or_patch": "unreviewed",
+      "basic_requesters": [
+        "201:30005"
+      ]
+    },
+    {
+      "game": "blacksilver",
+      "index": 64,
+      "file_id": "208",
+      "bank": 50,
+      "mapped_offset": "8DA4",
+      "source_offset": "0C8DA4",
+      "load_address": "5C80",
+      "size": 3456,
+      "sha256": "c584e9b14e3b0602b68ab7e571799d690f45cc2a22908750d661eba7d921ef35",
+      "extracted_file": "blacksilver/064_208_5C80.bin",
+      "classification": "data-or-machine-code",
+      "original_or_patch": "unreviewed",
+      "basic_requesters": [
+        "201:30060"
+      ]
+    },
+    {
+      "game": "blacksilver",
+      "index": 65,
+      "file_id": "209",
+      "bank": 59,
+      "mapped_offset": "8669",
+      "source_offset": "0EC669",
+      "load_address": "63AA",
+      "size": 1622,
+      "sha256": "bd69dbd8db2e06c5bec4bed59a7623795992d2bccdbfbe75e3ef53d578968402",
+      "extracted_file": "blacksilver/065_209_63AA.bin",
+      "classification": "data-or-machine-code",
+      "original_or_patch": "unreviewed",
+      "basic_requesters": [
+        "201:30110"
+      ]
+    },
+    {
+      "game": "blacksilver",
+      "index": 66,
+      "file_id": "20A",
+      "bank": 59,
+      "mapped_offset": "8CC1",
+      "source_offset": "0ECCC1",
+      "load_address": "63AA",
+      "size": 1622,
+      "sha256": "e7276a1f90c5d5632d3a1bd300145319151c625f8d535d2e9c353eff8ef75465",
+      "extracted_file": "blacksilver/066_20A_63AA.bin",
+      "classification": "data-or-machine-code",
+      "original_or_patch": "unreviewed",
+      "basic_requesters": [
+        "201:30110"
+      ]
+    },
+    {
+      "game": "blacksilver",
+      "index": 67,
+      "file_id": "20B",
+      "bank": 57,
+      "mapped_offset": "86C6",
+      "source_offset": "0E46C6",
+      "load_address": "A000",
+      "size": 1730,
+      "sha256": "0e27db220a028c06a444b970f83e80bc164a9b53e6bdf7fc6b71455986bcaf17",
+      "extracted_file": "blacksilver/067_20B_A000.bin",
+      "classification": "graphics-data",
+      "original_or_patch": "unreviewed",
+      "basic_requesters": [
+        "201:30120@A000"
+      ]
+    },
+    {
+      "game": "blacksilver",
+      "index": 68,
+      "file_id": "20C",
+      "bank": 57,
+      "mapped_offset": "8D8A",
+      "source_offset": "0E4D8A",
+      "load_address": "A000",
+      "size": 1730,
+      "sha256": "8e27536322cfebe700571daf927fa3b16a10a992a8ec56b6b9de52671e3eba79",
+      "extracted_file": "blacksilver/068_20C_A000.bin",
+      "classification": "graphics-data",
+      "original_or_patch": "unreviewed",
+      "basic_requesters": [
+        "201:30120@A000"
+      ]
+    },
+    {
+      "game": "blacksilver",
+      "index": 69,
+      "file_id": "20D",
+      "bank": 57,
+      "mapped_offset": "944E",
+      "source_offset": "0E544E",
+      "load_address": "A000",
+      "size": 1730,
+      "sha256": "7c8d726c5490a33602539e734e82dabc387b519477f0b97611f1f4577fb80589",
+      "extracted_file": "blacksilver/069_20D_A000.bin",
+      "classification": "graphics-data",
+      "original_or_patch": "unreviewed",
+      "basic_requesters": [
+        "201:30120@A000"
+      ]
+    },
+    {
+      "game": "blacksilver",
+      "index": 70,
+      "file_id": "20E",
+      "bank": 6,
+      "mapped_offset": "BEF3",
+      "source_offset": "01BEF3",
+      "load_address": "2300",
+      "size": 258,
+      "sha256": "6f0570d9d9d9390987c2cac040730932f1c22f36b287f36558ed288634da1263",
+      "extracted_file": "blacksilver/070_20E_2300.bin",
+      "classification": "data-or-machine-code",
+      "original_or_patch": "unreviewed",
+      "basic_requesters": [
+        "201:30220"
+      ]
+    },
+    {
+      "game": "blacksilver",
+      "index": 71,
+      "file_id": "20F",
+      "bank": 32,
+      "mapped_offset": "8002",
+      "source_offset": "080002",
+      "load_address": "3401",
+      "size": 9957,
+      "sha256": "d5fa12bf20ee44a2218a3715b335b34c033d7246876dfb033867e751579eaea9",
+      "extracted_file": "blacksilver/071_20F_3401.bin",
+      "classification": "basic-program",
+      "original_or_patch": "unreviewed",
+      "basic_source": "/Users/paul/Downloads/Legacy+Legend-Saxxon_extracted/basic_source/program_016_off_080000_load_3401.txt",
+      "basic_line_count": 284,
+      "basic_offset": "080000",
+      "basic_requesters": [
+        "201:300"
+      ]
+    },
+    {
+      "game": "blacksilver",
+      "index": 72,
+      "file_id": "210",
+      "bank": 13,
+      "mapped_offset": "A002",
+      "source_offset": "036002",
+      "load_address": "74EE",
+      "size": 6930,
+      "sha256": "5679986cf9fdcbf7cb10b465204001988995f23fbf6a2662e0d656fa19ae5185",
+      "extracted_file": "blacksilver/072_210_74EE.bin",
+      "classification": "data-or-machine-code",
+      "original_or_patch": "unreviewed",
+      "basic_requesters": [
+        "20F:3310"
+      ]
+    },
+    {
+      "game": "blacksilver",
+      "index": 73,
+      "file_id": "211",
+      "bank": 14,
+      "mapped_offset": "A002",
+      "source_offset": "03A002",
+      "load_address": "74EE",
+      "size": 6930,
+      "sha256": "26e59b1bd7c82c1a86ac3033476c09e8103f9bfd03a124ec5d6d765f0eb971f3",
+      "extracted_file": "blacksilver/073_211_74EE.bin",
+      "classification": "data-or-machine-code",
+      "original_or_patch": "unreviewed",
+      "basic_requesters": [
+        "20F:3310"
+      ]
+    },
+    {
+      "game": "blacksilver",
+      "index": 74,
+      "file_id": "212",
+      "bank": 15,
+      "mapped_offset": "A002",
+      "source_offset": "03E002",
+      "load_address": "74EE",
+      "size": 6930,
+      "sha256": "8183ed2731f025a16866c7e840cb8771f0bb74ff8129d26a42eacf24e45d334b",
+      "extracted_file": "blacksilver/074_212_74EE.bin",
+      "classification": "data-or-machine-code",
+      "original_or_patch": "unreviewed",
+      "basic_requesters": [
+        "20F:3310"
+      ]
+    },
+    {
+      "game": "blacksilver",
+      "index": 75,
+      "file_id": "213",
+      "bank": 63,
+      "mapped_offset": "8870",
+      "source_offset": "0FC870",
+      "load_address": "74EE",
+      "size": 530,
+      "sha256": "aa0fcfa333af5a51d394eedf904a09b880d0ea86ec95b77394fb1067b0d15699",
+      "extracted_file": "blacksilver/075_213_74EE.bin",
+      "classification": "data-or-machine-code",
+      "original_or_patch": "unreviewed",
+      "basic_requesters": [
+        "20F:3310"
+      ]
+    },
+    {
+      "game": "blacksilver",
+      "index": 76,
+      "file_id": "214",
+      "bank": 63,
+      "mapped_offset": "90A3",
+      "source_offset": "0FD0A3",
+      "load_address": "3401",
+      "size": 518,
+      "sha256": "64ea6852afe80fa38b4a38b82e355e90ae4cf6c24276657b3cbe96670a715a6d",
+      "extracted_file": "blacksilver/076_214_3401.bin",
+      "classification": "basic-program",
+      "original_or_patch": "unreviewed",
+      "basic_source": "/Users/paul/Downloads/Legacy+Legend-Saxxon_extracted/basic_source/program_043_off_0FD0A1_load_3401.txt",
+      "basic_line_count": 17,
+      "basic_offset": "0FD0A1",
+      "basic_requesters": [
+        "20F:3400"
+      ]
+    },
+    {
+      "game": "blacksilver",
+      "index": 77,
+      "file_id": "215",
+      "bank": 53,
+      "mapped_offset": "9481",
+      "source_offset": "0D5481",
+      "load_address": "2501",
+      "size": 2536,
+      "sha256": "a85f5c8e0921b5ca517ade07c5a7b7ae393e1a2c21a7e0d53e7c33fb510fcd88",
+      "extracted_file": "blacksilver/077_215_2501.bin",
+      "classification": "basic-program",
+      "original_or_patch": "unreviewed",
+      "basic_source": "/Users/paul/Downloads/Legacy+Legend-Saxxon_extracted/basic_source/program_036_off_0D547F_load_2501.txt",
+      "basic_line_count": 62,
+      "basic_offset": "0D547F",
+      "basic_requesters": [
+        "20F:4720"
+      ]
+    },
+    {
+      "game": "blacksilver",
+      "index": 78,
+      "file_id": "216",
+      "bank": 53,
+      "mapped_offset": "8002",
+      "source_offset": "0D4002",
+      "load_address": "2501",
+      "size": 2627,
+      "sha256": "844b700a0299833077813138916cb22b5e025e27138873ab7caef3f881486eee",
+      "extracted_file": "blacksilver/078_216_2501.bin",
+      "classification": "basic-program",
+      "original_or_patch": "unreviewed",
+      "basic_source": "/Users/paul/Downloads/Legacy+Legend-Saxxon_extracted/basic_source/program_035_off_0D4000_load_2501.txt",
+      "basic_line_count": 56,
+      "basic_offset": "0D4000",
+      "basic_requesters": [
+        "20F:4720"
+      ]
+    },
+    {
+      "game": "blacksilver",
+      "index": 79,
+      "file_id": "217",
+      "bank": 63,
+      "mapped_offset": "AF8B",
+      "source_offset": "0FEF8B",
+      "load_address": "1301",
+      "size": 250,
+      "sha256": "69fd4e9d8c81fa6056d3866fddfde35df00f74ac50361f04ba47d6d31a940b13",
+      "extracted_file": "blacksilver/079_217_1301.bin",
+      "classification": "basic-program",
+      "original_or_patch": "unreviewed",
+      "basic_source": "/Users/paul/Downloads/Legacy+Legend-Saxxon_extracted/basic_source/program_047_off_0FEF89_load_1301.txt",
+      "basic_line_count": 9,
+      "basic_offset": "0FEF89",
+      "basic_requesters": [
+        "20F:3550"
+      ]
+    },
+    {
+      "game": "blacksilver",
+      "index": 80,
+      "file_id": "218",
+      "bank": 22,
+      "mapped_offset": "8002",
+      "source_offset": "058002",
+      "load_address": "3401",
+      "size": 11991,
+      "sha256": "50c88ec560fe30ed30a509d4dbd7c112046bd629f7014e38f907c20a0717b3cd",
+      "extracted_file": "blacksilver/080_218_3401.bin",
+      "classification": "basic-program",
+      "original_or_patch": "unreviewed",
+      "basic_source": "/Users/paul/Downloads/Legacy+Legend-Saxxon_extracted/basic_source/program_011_off_058000_load_3401.txt",
+      "basic_line_count": 358,
+      "basic_offset": "058000",
+      "basic_requesters": [
+        "22B:200",
+        "303:1380",
+        "22C:200",
+        "22D:200",
+        "22E:150",
+        "22A:200",
+        "22F:3060"
+      ]
+    },
+    {
+      "game": "blacksilver",
+      "index": 81,
+      "file_id": "219",
+      "bank": 62,
+      "mapped_offset": "9BA4",
+      "source_offset": "0F9BA4",
+      "load_address": "A000",
+      "size": 669,
+      "sha256": "ae93f240d857f321d2fa40433869af2e194cda684c46c7bf2275f9f594f2dea3",
+      "extracted_file": "blacksilver/081_219_A000.bin",
+      "classification": "data-or-machine-code",
+      "original_or_patch": "unreviewed",
+      "basic_requesters": [
+        "218:25000"
+      ]
+    },
+    {
+      "game": "blacksilver",
+      "index": 82,
+      "file_id": "21A",
+      "bank": 27,
+      "mapped_offset": "8002",
+      "source_offset": "06C002",
+      "load_address": "6400",
+      "size": 10176,
+      "sha256": "7cdcf2d599ae4d1a3fb1b03002e4e02586314d308d14daadd871322a1796e5fb",
+      "extracted_file": "blacksilver/082_21A_6400.bin",
+      "classification": "map-data",
+      "original_or_patch": "unreviewed",
+      "basic_requesters": [
+        "218:25100@6400"
+      ],
+      "map_export": "maps/blacksilver_21A_castle-citadel-labyrinth.bin"
+    },
+    {
+      "game": "blacksilver",
+      "index": 83,
+      "file_id": "21B",
+      "bank": 63,
+      "mapped_offset": "B5EE",
+      "source_offset": "0FF5EE",
+      "load_address": "1300",
+      "size": 192,
+      "sha256": "2c4aac139cb818f58058c60a85bb510b85b6b6598b3a0029c9cdcf518fb3cefc",
+      "extracted_file": "blacksilver/083_21B_1300.bin",
+      "classification": "data-or-machine-code",
+      "original_or_patch": "unreviewed",
+      "basic_requesters": [
+        "218:1760",
+        "218:25140"
+      ]
+    },
+    {
+      "game": "blacksilver",
+      "index": 84,
+      "file_id": "21C",
+      "bank": 57,
+      "mapped_offset": "9B12",
+      "source_offset": "0E5B12",
+      "load_address": "0A00",
+      "size": 1730,
+      "sha256": "8b416adc236d229a82be6dc735941593231b533d7d2441fae0d9fe0d34acbed5",
+      "extracted_file": "blacksilver/084_21C_0A00.bin",
+      "classification": "graphics-data",
+      "original_or_patch": "unreviewed",
+      "basic_requesters": [
+        "218:26000",
+        "22F:3050"
+      ]
+    },
+    {
+      "game": "blacksilver",
+      "index": 85,
+      "file_id": "21D",
+      "bank": 28,
+      "mapped_offset": "8002",
+      "source_offset": "070002",
+      "load_address": "6400",
+      "size": 10176,
+      "sha256": "d3cbc3eb0e5c73ec2d1686f22f5c44a4fff5d9ec06c1483f4cb1c665765ab830",
+      "extracted_file": "blacksilver/085_21D_6400.bin",
+      "classification": "map-data",
+      "original_or_patch": "unreviewed",
+      "basic_requesters": [
+        "218:1750@6400",
+        "218:25100@6400"
+      ],
+      "map_export": "maps/blacksilver_21D_castle-citadel-labyrinth.bin"
+    },
+    {
+      "game": "blacksilver",
+      "index": 86,
+      "file_id": "21E",
+      "bank": 63,
+      "mapped_offset": "B6B0",
+      "source_offset": "0FF6B0",
+      "load_address": "1300",
+      "size": 192,
+      "sha256": "fc8446db4f936f84c0afd5bf63d9d287c50a0d2f566d156e55809b12e3a1a11e",
+      "extracted_file": "blacksilver/086_21E_1300.bin",
+      "classification": "data-or-machine-code",
+      "original_or_patch": "unreviewed",
+      "basic_requesters": [
+        "218:1760",
+        "218:25140"
+      ]
+    },
+    {
+      "game": "blacksilver",
+      "index": 87,
+      "file_id": "21F",
+      "bank": 57,
+      "mapped_offset": "A1D6",
+      "source_offset": "0E61D6",
+      "load_address": "0A00",
+      "size": 1730,
+      "sha256": "9041a31cb69add4f05ef97cebf7fe1cdbe99ff0d60883a7347501bf4fcdb9154",
+      "extracted_file": "blacksilver/087_21F_0A00.bin",
+      "classification": "graphics-data",
+      "original_or_patch": "unreviewed",
+      "basic_requesters": [
+        "218:26000"
+      ]
+    },
+    {
+      "game": "blacksilver",
+      "index": 88,
+      "file_id": "220",
+      "bank": 29,
+      "mapped_offset": "8002",
+      "source_offset": "074002",
+      "load_address": "6400",
+      "size": 10176,
+      "sha256": "28eac93945f92b7d78ac185d6822fe7cb45edfe1a725ccfaf1c8371e3a1b6bf5",
+      "extracted_file": "blacksilver/088_220_6400.bin",
+      "classification": "map-data",
+      "original_or_patch": "unreviewed",
+      "basic_requesters": [
+        "218:1750@6400",
+        "218:25100@6400"
+      ],
+      "map_export": "maps/blacksilver_220_castle-citadel-labyrinth.bin"
+    },
+    {
+      "game": "blacksilver",
+      "index": 89,
+      "file_id": "221",
+      "bank": 63,
+      "mapped_offset": "B772",
+      "source_offset": "0FF772",
+      "load_address": "1300",
+      "size": 192,
+      "sha256": "35b4448e45ac205ede22dfdfde6bbcbfe909b98ddeaa6d869a78a7f947bcc781",
+      "extracted_file": "blacksilver/089_221_1300.bin",
+      "classification": "data-or-machine-code",
+      "original_or_patch": "unreviewed",
+      "basic_requesters": [
+        "218:1760",
+        "218:25140"
+      ]
+    },
+    {
+      "game": "blacksilver",
+      "index": 90,
+      "file_id": "222",
+      "bank": 57,
+      "mapped_offset": "A89A",
+      "source_offset": "0E689A",
+      "load_address": "0A00",
+      "size": 1730,
+      "sha256": "0c9063c0fb28c3fc7c8cc2e63fa37f7bac25278888709a54b87e4751d3dea096",
+      "extracted_file": "blacksilver/090_222_0A00.bin",
+      "classification": "graphics-data",
+      "original_or_patch": "unreviewed",
+      "basic_requesters": [
+        "218:26000"
+      ]
+    },
+    {
+      "game": "blacksilver",
+      "index": 91,
+      "file_id": "223",
+      "bank": 26,
+      "mapped_offset": "8002",
+      "source_offset": "068002",
+      "load_address": "6400",
+      "size": 10176,
+      "sha256": "3084ce2e19b64c489ac324af2c5d2668ff98c3704fbb31ce69028296571e4c17",
+      "extracted_file": "blacksilver/091_223_6400.bin",
+      "classification": "map-data",
+      "original_or_patch": "unreviewed",
+      "basic_requesters": [
+        "218:1750@6400"
+      ],
+      "map_export": "maps/blacksilver_223_castle-citadel-labyrinth.bin"
+    },
+    {
+      "game": "blacksilver",
+      "index": 92,
+      "file_id": "224",
+      "bank": 63,
+      "mapped_offset": "B52C",
+      "source_offset": "0FF52C",
+      "load_address": "1300",
+      "size": 192,
+      "sha256": "5445e4352a13887c781aef0bbc3699a8d2835a956a0924bf00b52c01a7622d3f",
+      "extracted_file": "blacksilver/092_224_1300.bin",
+      "classification": "data-or-machine-code",
+      "original_or_patch": "unreviewed",
+      "basic_requesters": [
+        "218:1760"
+      ]
+    },
+    {
+      "game": "blacksilver",
+      "index": 93,
+      "file_id": "225",
+      "bank": 56,
+      "mapped_offset": "A89A",
+      "source_offset": "0E289A",
+      "load_address": "0A00",
+      "size": 1730,
+      "sha256": "fdb6ac88d592047362848781131ff4bb40f9bb081f16dac30be738c837553913",
+      "extracted_file": "blacksilver/093_225_0A00.bin",
+      "classification": "graphics-data",
+      "original_or_patch": "unreviewed",
+      "basic_requesters": [
+        "218:26000"
+      ]
+    },
+    {
+      "game": "blacksilver",
+      "index": 94,
+      "file_id": "226",
+      "bank": 30,
+      "mapped_offset": "8002",
+      "source_offset": "078002",
+      "load_address": "6400",
+      "size": 10176,
+      "sha256": "d9c3b23b2ed7e86be862f11dfd0130dc525cecc52ec8523a28531e967d175463",
+      "extracted_file": "blacksilver/094_226_6400.bin",
+      "classification": "map-data",
+      "original_or_patch": "unreviewed",
+      "basic_requesters": [
+        "218:1750@6400"
+      ],
+      "map_export": "maps/blacksilver_226_castle-citadel-labyrinth.bin"
+    },
+    {
+      "game": "blacksilver",
+      "index": 95,
+      "file_id": "227",
+      "bank": 63,
+      "mapped_offset": "B834",
+      "source_offset": "0FF834",
+      "load_address": "1300",
+      "size": 192,
+      "sha256": "fd8304d6a81c04c35682e5d7cfe452cd5060a60aa28b905365d04eee331cc6dd",
+      "extracted_file": "blacksilver/095_227_1300.bin",
+      "classification": "data-or-machine-code",
+      "original_or_patch": "unreviewed",
+      "basic_requesters": [
+        "218:1760"
+      ]
+    },
+    {
+      "game": "blacksilver",
+      "index": 96,
+      "file_id": "228",
+      "bank": 57,
+      "mapped_offset": "AF5E",
+      "source_offset": "0E6F5E",
+      "load_address": "0A00",
+      "size": 1730,
+      "sha256": "4975e725534bd50729a8af30d42266b4bb64964870993a871ef0e16a027108e9",
+      "extracted_file": "blacksilver/096_228_0A00.bin",
+      "classification": "graphics-data",
+      "original_or_patch": "unreviewed",
+      "basic_requesters": [
+        "218:26000"
+      ]
+    },
+    {
+      "game": "blacksilver",
+      "index": 97,
+      "file_id": "229",
+      "bank": 63,
+      "mapped_offset": "B8F6",
+      "source_offset": "0FF8F6",
+      "load_address": "1300",
+      "size": 192,
+      "sha256": "1d2aee468bad054067e9840d2cfedaef043a4f9456c69fbceffdabb94a797db7",
+      "extracted_file": "blacksilver/097_229_1300.bin",
+      "classification": "data-or-machine-code",
+      "original_or_patch": "unreviewed",
+      "basic_requesters": [
+        "218:232"
+      ]
+    },
+    {
+      "game": "blacksilver",
+      "index": 98,
+      "file_id": "22A",
+      "bank": 36,
+      "mapped_offset": "8002",
+      "source_offset": "090002",
+      "load_address": "3401",
+      "size": 8812,
+      "sha256": "ef50cb75e3ed4df7606334e420813d64c16d23fe7c36a718530c57bfeb05a01a",
+      "extracted_file": "blacksilver/098_22A_3401.bin",
+      "classification": "basic-program",
+      "original_or_patch": "unreviewed",
+      "basic_source": "/Users/paul/Downloads/Legacy+Legend-Saxxon_extracted/basic_source/program_025_off_090000_load_3401.txt",
+      "basic_line_count": 221,
+      "basic_offset": "090000",
+      "basic_requesters": [
+        "218:4095"
+      ]
+    },
+    {
+      "game": "blacksilver",
+      "index": 99,
+      "file_id": "22B",
+      "bank": 7,
+      "mapped_offset": "A002",
+      "source_offset": "01E002",
+      "load_address": "3401",
+      "size": 7815,
+      "sha256": "37a89d6c9a953b3fc7e19832a028d54d60080b4ea77ddd342ddb35ec3c104b88",
+      "extracted_file": "blacksilver/099_22B_3401.bin",
+      "classification": "basic-program",
+      "original_or_patch": "unreviewed",
+      "basic_source": "/Users/paul/Downloads/Legacy+Legend-Saxxon_extracted/basic_source/program_001_off_01E000_load_3401.txt",
+      "basic_line_count": 175,
+      "basic_offset": "01E000",
+      "basic_requesters": [
+        "218:4095"
+      ]
+    },
+    {
+      "game": "blacksilver",
+      "index": 100,
+      "file_id": "22C",
+      "bank": 31,
+      "mapped_offset": "A724",
+      "source_offset": "07E724",
+      "load_address": "3401",
+      "size": 5211,
+      "sha256": "d500f4143c0848ab56a33fdc909781c750ecd0f79c82611fc71d99b47fc44e7f",
+      "extracted_file": "blacksilver/100_22C_3401.bin",
+      "classification": "basic-program",
+      "original_or_patch": "unreviewed",
+      "basic_source": "/Users/paul/Downloads/Legacy+Legend-Saxxon_extracted/basic_source/program_015_off_07E722_load_3401.txt",
+      "basic_line_count": 129,
+      "basic_offset": "07E722",
+      "basic_requesters": [
+        "218:4095"
+      ]
+    },
+    {
+      "game": "blacksilver",
+      "index": 101,
+      "file_id": "22D",
+      "bank": 32,
+      "mapped_offset": "A6E9",
+      "source_offset": "0826E9",
+      "load_address": "3401",
+      "size": 5170,
+      "sha256": "4958076443bc80b2079f0b148449b5a37998bf3a29f6da64ef7f3079f659ba8b",
+      "extracted_file": "blacksilver/101_22D_3401.bin",
+      "classification": "basic-program",
+      "original_or_patch": "unreviewed",
+      "basic_source": "/Users/paul/Downloads/Legacy+Legend-Saxxon_extracted/basic_source/program_017_off_0826E7_load_3401.txt",
+      "basic_line_count": 128,
+      "basic_offset": "0826E7",
+      "basic_requesters": [
+        "218:4095"
+      ]
+    },
+    {
+      "game": "blacksilver",
+      "index": 102,
+      "file_id": "22E",
+      "bank": 32,
+      "mapped_offset": "BB1D",
+      "source_offset": "083B1D",
+      "load_address": "3401",
+      "size": 1090,
+      "sha256": "5bffd099c8506dc868d7fd4a20221e6abd766056e002003ebed0fe1228b6abd8",
+      "extracted_file": "blacksilver/102_22E_3401.bin",
+      "classification": "basic-program",
+      "original_or_patch": "unreviewed",
+      "basic_source": "/Users/paul/Downloads/Legacy+Legend-Saxxon_extracted/basic_source/program_018_off_083B1B_load_3401.txt",
+      "basic_line_count": 28,
+      "basic_offset": "083B1B",
+      "basic_requesters": [
+        "218:4095"
+      ]
+    },
+    {
+      "game": "blacksilver",
+      "index": 103,
+      "file_id": "22F",
+      "bank": 51,
+      "mapped_offset": "9A8A",
+      "source_offset": "0CDA8A",
+      "load_address": "3401",
+      "size": 3389,
+      "sha256": "ea4cab61a9f1c2f8511648de232675e8322a950a722f8ea44f6b936acfc5bd0f",
+      "extracted_file": "blacksilver/103_22F_3401.bin",
+      "classification": "basic-program",
+      "original_or_patch": "unreviewed",
+      "basic_source": "/Users/paul/Downloads/Legacy+Legend-Saxxon_extracted/basic_source/program_033_off_0CDA88_load_3401.txt",
+      "basic_line_count": 99,
+      "basic_offset": "0CDA88",
+      "basic_requesters": [
+        "218:4095"
+      ]
+    },
+    {
+      "game": "blacksilver",
+      "index": 104,
+      "file_id": "230",
+      "bank": 57,
+      "mapped_offset": "B622",
+      "source_offset": "0E7622",
+      "load_address": "0A00",
+      "size": 1730,
+      "sha256": "6771fd7eac63df07f2e006ee854eac9b080c2a176aca35473102008daecd76eb",
+      "extracted_file": "blacksilver/104_230_0A00.bin",
+      "classification": "graphics-data",
+      "original_or_patch": "unreviewed",
+      "basic_requesters": [
+        "22F:110"
+      ]
+    },
+    {
+      "game": "blacksilver",
+      "index": 105,
+      "file_id": "231",
+      "bank": 36,
+      "mapped_offset": "A270",
+      "source_offset": "092270",
+      "load_address": "E000",
+      "size": 4773,
+      "sha256": "57697302e8e90d7212f497e520d8c71ce505ea7a1969c25ba3cac06400dd151a",
+      "extracted_file": "blacksilver/105_231_E000.bin",
+      "classification": "data-or-machine-code",
+      "original_or_patch": "unreviewed",
+      "basic_requesters": [
+        "22F:110"
+      ]
+    },
+    {
+      "game": "blacksilver",
+      "index": 106,
+      "file_id": "232",
+      "bank": 63,
+      "mapped_offset": "A2AB",
+      "source_offset": "0FE2AB",
+      "load_address": "6000",
+      "size": 388,
+      "sha256": "6bf96d38f888dae0117b811b6d7cc6a74504b2ad78c244315f327140577b9a08",
+      "extracted_file": "blacksilver/106_232_6000.bin",
+      "classification": "data-or-machine-code",
+      "original_or_patch": "unreviewed",
+      "basic_requesters": [
+        "22F:110"
+      ]
+    },
+    {
+      "game": "blacksilver",
+      "index": 107,
+      "file_id": "301",
+      "bank": 27,
+      "mapped_offset": "A7C4",
+      "source_offset": "06E7C4",
+      "load_address": "13C0",
+      "size": 5374,
+      "sha256": "c59fdefa7f741fcb479d7ceff2e6d444bafb430a6e9b3699ee252aaf59dd26ed",
+      "extracted_file": "blacksilver/107_301_13C0.bin",
+      "classification": "data-or-machine-code",
+      "original_or_patch": "unreviewed",
+      "basic_requesters": [
+        "415:8020",
+        "214:520"
+      ]
+    },
+    {
+      "game": "blacksilver",
+      "index": 108,
+      "file_id": "302",
+      "bank": 48,
+      "mapped_offset": "B68A",
+      "source_offset": "0C368A",
+      "load_address": "2900",
+      "size": 2291,
+      "sha256": "c80033418ef1eab5d2c0d59687c68ac6a55e3b2c42294968a3125a244b8609c0",
+      "extracted_file": "blacksilver/108_302_2900.bin",
+      "classification": "overworld-api",
+      "original_or_patch": "unreviewed",
+      "basic_requesters": [
+        "415:8020",
+        "214:520"
+      ]
+    },
+    {
+      "game": "blacksilver",
+      "index": 109,
+      "file_id": "303",
+      "bank": 18,
+      "mapped_offset": "8002",
+      "source_offset": "048002",
+      "load_address": "3401",
+      "size": 16722,
+      "sha256": "310a61b00bb2288b2f44cf4d88ff949c1c5b49323c8bd3e88ccb2cb5f68bf208",
+      "extracted_file": "blacksilver/109_303_3401.bin",
+      "classification": "basic-program",
+      "original_or_patch": "unreviewed",
+      "basic_source": "/Users/paul/Downloads/Legacy+Legend-Saxxon_extracted/basic_source/program_008_off_048000_load_3401.txt",
+      "basic_line_count": 451,
+      "basic_offset": "048000",
+      "basic_requesters": [
+        "313:1790",
+        "218:2370",
+        "401:1790",
+        "110:196",
+        "415:8020",
+        "42F:1930",
+        "104:341",
+        "214:530"
+      ]
+    },
+    {
+      "game": "blacksilver",
+      "index": 110,
+      "file_id": "304",
+      "bank": 63,
+      "mapped_offset": "8A84",
+      "source_offset": "0FCA84",
+      "load_address": "CDF1",
+      "size": 521,
+      "sha256": "36573729003ab8f71528debbb6cbb7b8c2cf0350934049a9f208e4e0a4ee0ace",
+      "extracted_file": "blacksilver/110_304_CDF1.bin",
+      "classification": "data-or-machine-code",
+      "original_or_patch": "unreviewed",
+      "basic_requesters": [
+        "303:30110"
+      ]
+    },
+    {
+      "game": "blacksilver",
+      "index": 111,
+      "file_id": "305",
+      "bank": 63,
+      "mapped_offset": "A5B1",
+      "source_offset": "0FE5B1",
+      "load_address": "CDF1",
+      "size": 342,
+      "sha256": "8219a0ad70e2ab0c5bbfa37a2d07dc9319e7b50cf5ee790edaf4dd92af5d8c64",
+      "extracted_file": "blacksilver/111_305_CDF1.bin",
+      "classification": "data-or-machine-code",
+      "original_or_patch": "unreviewed",
+      "basic_requesters": [
+        "303:1376"
+      ]
+    },
+    {
+      "game": "blacksilver",
+      "index": 112,
+      "file_id": "306",
+      "bank": 19,
+      "mapped_offset": "BF65",
+      "source_offset": "04FF65",
+      "load_address": "8380",
+      "size": 128,
+      "sha256": "5de7851c6cea29a472a71048538bff7226af41514372e8bf5a99214a8002d585",
+      "extracted_file": "blacksilver/112_306_8380.bin",
+      "classification": "data-or-machine-code",
+      "original_or_patch": "unreviewed",
+      "basic_requesters": [
+        "303:30420",
+        "303:31015"
+      ]
+    },
+    {
+      "game": "blacksilver",
+      "index": 113,
+      "file_id": "307",
+      "bank": 40,
+      "mapped_offset": "8002",
+      "source_offset": "0A0002",
+      "load_address": "4000",
+      "size": 8192,
+      "sha256": "cb735b5b39c3353abbc40f400ee14a4b2e10dc77779be6267e678099f681f0af",
+      "extracted_file": "blacksilver/113_307_4000.bin",
+      "classification": "map-data",
+      "original_or_patch": "unreviewed",
+      "basic_requesters": [
+        "303:31003"
+      ],
+      "map_export": "maps/blacksilver_307_overworld-region.bin"
+    },
+    {
+      "game": "blacksilver",
+      "index": 114,
+      "file_id": "308",
+      "bank": 11,
+      "mapped_offset": "BB16",
+      "source_offset": "02FB16",
+      "load_address": "4000",
+      "size": 1235,
+      "sha256": "8a48ec85673f5ad234e18bb9db41fc1538760cb87535cbc8650ffba210243359",
+      "extracted_file": "blacksilver/114_308_4000.bin",
+      "classification": "data-or-machine-code",
+      "original_or_patch": "unreviewed",
+      "basic_requesters": [
+        "303:31003"
+      ]
+    },
+    {
+      "game": "blacksilver",
+      "index": 115,
+      "file_id": "309",
+      "bank": 59,
+      "mapped_offset": "8002",
+      "source_offset": "0EC002",
+      "load_address": "599B",
+      "size": 1637,
+      "sha256": "3768f4df1da617622b4e104e301604082d588af6cd741fc0c994d60bc09376f6",
+      "extracted_file": "blacksilver/115_309_599B.bin",
+      "classification": "data-or-machine-code",
+      "original_or_patch": "unreviewed",
+      "basic_requesters": [
+        "303:31003"
+      ]
+    },
+    {
+      "game": "blacksilver",
+      "index": 116,
+      "file_id": "30A",
+      "bank": 62,
+      "mapped_offset": "85C2",
+      "source_offset": "0F85C2",
+      "load_address": "8400",
+      "size": 704,
+      "sha256": "776b3dde5b05d77251cb9a72786c6f450f43a64857dfc22e9592d9113a2372c3",
+      "extracted_file": "blacksilver/116_30A_8400.bin",
+      "classification": "data-or-machine-code",
+      "original_or_patch": "unreviewed",
+      "basic_requesters": [
+        "303:31040"
+      ]
+    },
+    {
+      "game": "blacksilver",
+      "index": 117,
+      "file_id": "30B",
+      "bank": 46,
+      "mapped_offset": "B68A",
+      "source_offset": "0BB68A",
+      "load_address": "86C0",
+      "size": 2368,
+      "sha256": "237f5e09bf9e6a3f4650708800d9f77feda03e4dccbcf3708edb303fa0ed6bdf",
+      "extracted_file": "blacksilver/117_30B_86C0.bin",
+      "classification": "data-or-machine-code",
+      "original_or_patch": "unreviewed",
+      "basic_requesters": [
+        "303:31040"
+      ]
+    },
+    {
+      "game": "blacksilver",
+      "index": 118,
+      "file_id": "30C",
+      "bank": 56,
+      "mapped_offset": "B622",
+      "source_offset": "0E3622",
+      "load_address": "A000",
+      "size": 1730,
+      "sha256": "6aaa0bb5e1fe05cf690a129d29c477b184b8aba84991f5cd0948cbdf2e343680",
+      "extracted_file": "blacksilver/118_30C_A000.bin",
+      "classification": "graphics-data",
+      "original_or_patch": "unreviewed",
+      "basic_requesters": [
+        "303:31040@A000"
+      ]
+    },
+    {
+      "game": "blacksilver",
+      "index": 119,
+      "file_id": "30D",
+      "bank": 41,
+      "mapped_offset": "8002",
+      "source_offset": "0A4002",
+      "load_address": "4000",
+      "size": 8192,
+      "sha256": "bab6c5bd6cae9e2bec7643105cb0a129b6698f98fc1661b74f01be96965830df",
+      "extracted_file": "blacksilver/119_30D_4000.bin",
+      "classification": "map-data",
+      "original_or_patch": "unreviewed",
+      "basic_requesters": [
+        "303:31006"
+      ],
+      "map_export": "maps/blacksilver_30D_overworld-region.bin"
+    },
+    {
+      "game": "blacksilver",
+      "index": 120,
+      "file_id": "30E",
+      "bank": 49,
+      "mapped_offset": "B68A",
+      "source_offset": "0C768A",
+      "load_address": "4000",
+      "size": 2185,
+      "sha256": "3387e3951008ab7096d897697e4f29b87511a5dd87e6d52fcccd26e92e109686",
+      "extracted_file": "blacksilver/120_30E_4000.bin",
+      "classification": "data-or-machine-code",
+      "original_or_patch": "unreviewed",
+      "basic_requesters": [
+        "303:31006"
+      ]
+    },
+    {
+      "game": "blacksilver",
+      "index": 121,
+      "file_id": "30F",
+      "bank": 62,
+      "mapped_offset": "9644",
+      "source_offset": "0F9644",
+      "load_address": "4BE0",
+      "size": 692,
+      "sha256": "71cd24ae31f500de26aa4fac8301668f9b354f5d7e933d2d61040e610e868572",
+      "extracted_file": "blacksilver/121_30F_4BE0.bin",
+      "classification": "data-or-machine-code",
+      "original_or_patch": "unreviewed",
+      "basic_requesters": [
+        "303:31010"
+      ]
+    },
+    {
+      "game": "blacksilver",
+      "index": 122,
+      "file_id": "310",
+      "bank": 62,
+      "mapped_offset": "8884",
+      "source_offset": "0F8884",
+      "load_address": "8400",
+      "size": 704,
+      "sha256": "e3c4cf506240492ba439af45a12be9228c28cccd664685eed92a8029076425d5",
+      "extracted_file": "blacksilver/122_310_8400.bin",
+      "classification": "data-or-machine-code",
+      "original_or_patch": "unreviewed",
+      "basic_requesters": [
+        "303:31040"
+      ]
+    },
+    {
+      "game": "blacksilver",
+      "index": 123,
+      "file_id": "311",
+      "bank": 47,
+      "mapped_offset": "B68A",
+      "source_offset": "0BF68A",
+      "load_address": "86C0",
+      "size": 2368,
+      "sha256": "207f1e148c32ac38592b6200741b47aeb5fa85785d68c1864fd67e1b385a0012",
+      "extracted_file": "blacksilver/123_311_86C0.bin",
+      "classification": "data-or-machine-code",
+      "original_or_patch": "unreviewed",
+      "basic_requesters": [
+        "303:31040"
+      ]
+    },
+    {
+      "game": "blacksilver",
+      "index": 124,
+      "file_id": "312",
+      "bank": 58,
+      "mapped_offset": "8002",
+      "source_offset": "0E8002",
+      "load_address": "A000",
+      "size": 1730,
+      "sha256": "0d83f0019b321a96ba96547d8b6227230c873726aad3afad4558e3b43ddf2d64",
+      "extracted_file": "blacksilver/124_312_A000.bin",
+      "classification": "graphics-data",
+      "original_or_patch": "unreviewed",
+      "basic_requesters": [
+        "303:31040@A000"
+      ]
+    },
+    {
+      "game": "blacksilver",
+      "index": 125,
+      "file_id": "313",
+      "bank": 16,
+      "mapped_offset": "8002",
+      "source_offset": "040002",
+      "load_address": "3401",
+      "size": 17816,
+      "sha256": "f89e3ecb2598aa31133784609e317d70b71f7d72b68f2ee9427d1554bcfacab2",
+      "extracted_file": "blacksilver/125_313_3401.bin",
+      "classification": "basic-program",
+      "original_or_patch": "unreviewed",
+      "basic_source": "/Users/paul/Downloads/Legacy+Legend-Saxxon_extracted/basic_source/program_006_off_040000_load_3401.txt",
+      "basic_line_count": 482,
+      "basic_offset": "040000",
+      "basic_requesters": [
+        "33F:77",
+        "33E:5680",
+        "303:1380",
+        "342:33",
+        "347:42"
+      ]
+    },
+    {
+      "game": "blacksilver",
+      "index": 126,
+      "file_id": "314",
+      "bank": 62,
+      "mapped_offset": "9BA4",
+      "source_offset": "0F9BA4",
+      "load_address": "A000",
+      "size": 669,
+      "sha256": "ae93f240d857f321d2fa40433869af2e194cda684c46c7bf2275f9f594f2dea3",
+      "extracted_file": "blacksilver/126_314_A000.bin",
+      "classification": "data-or-machine-code",
+      "original_or_patch": "unreviewed",
+      "basic_requesters": [
+        "313:25005"
+      ]
+    },
+    {
+      "game": "blacksilver",
+      "index": 127,
+      "file_id": "315",
+      "bank": 60,
+      "mapped_offset": "AB67",
+      "source_offset": "0F2B67",
+      "load_address": "A300",
+      "size": 990,
+      "sha256": "9f6647ad75bf9f4df06992eb11f85f0ba94dcbb94eda01fcccfe5a0e980301ba",
+      "extracted_file": "blacksilver/127_315_A300.bin",
+      "classification": "data-or-machine-code",
+      "original_or_patch": "unreviewed",
+      "basic_requesters": [
+        "313:25080@A300"
+      ]
+    },
+    {
+      "game": "blacksilver",
+      "index": 128,
+      "file_id": "316",
+      "bank": 46,
+      "mapped_offset": "A8E8",
+      "source_offset": "0BA8E8",
+      "load_address": "7E00",
+      "size": 3488,
+      "sha256": "80dfb7046f8e24c0d907548818dfdc62ce4b2c4316e885e353036ee9f36d4275",
+      "extracted_file": "blacksilver/128_316_7E00.bin",
+      "classification": "map-data",
+      "original_or_patch": "unreviewed",
+      "basic_requesters": [
+        "313:25300@7E00"
+      ],
+      "map_export": "maps/blacksilver_316_town.bin"
+    },
+    {
+      "game": "blacksilver",
+      "index": 129,
+      "file_id": "317",
+      "bank": 15,
+      "mapped_offset": "BB16",
+      "source_offset": "03FB16",
+      "load_address": "A300",
+      "size": 1114,
+      "sha256": "b9b070309051e08ae77ddbbf515bed87c6d2e4c458fdc380961e628eb4d3f274",
+      "extracted_file": "blacksilver/129_317_A300.bin",
+      "classification": "data-or-machine-code",
+      "original_or_patch": "unreviewed",
+      "basic_requesters": [
+        "313:25080@A300"
+      ]
+    },
+    {
+      "game": "blacksilver",
+      "index": 130,
+      "file_id": "318",
+      "bank": 47,
+      "mapped_offset": "8002",
+      "source_offset": "0BC002",
+      "load_address": "7E00",
+      "size": 3488,
+      "sha256": "78ee842cd811cc78e988c9e84c9ec0e7c83eda218451cd8914b2f56ce51076c6",
+      "extracted_file": "blacksilver/130_318_7E00.bin",
+      "classification": "map-data",
+      "original_or_patch": "unreviewed",
+      "basic_requesters": [
+        "313:25300@7E00"
+      ],
+      "map_export": "maps/blacksilver_318_town.bin"
+    },
+    {
+      "game": "blacksilver",
+      "index": 131,
+      "file_id": "319",
+      "bank": 52,
+      "mapped_offset": "BD19",
+      "source_offset": "0D3D19",
+      "load_address": "A300",
+      "size": 725,
+      "sha256": "cb9d89c5e1c51e6f0a12e074d1ff4be1be01cff52d364134672851c172f6c539",
+      "extracted_file": "blacksilver/131_319_A300.bin",
+      "classification": "data-or-machine-code",
+      "original_or_patch": "unreviewed",
+      "basic_requesters": [
+        "313:25080@A300"
+      ]
+    },
+    {
+      "game": "blacksilver",
+      "index": 132,
+      "file_id": "31A",
+      "bank": 47,
+      "mapped_offset": "8DA4",
+      "source_offset": "0BCDA4",
+      "load_address": "7E00",
+      "size": 3488,
+      "sha256": "bc7dfa3d51e00d2d674fe5f4b792f718a269d2b5c3984f0129de0c6b96c136de",
+      "extracted_file": "blacksilver/132_31A_7E00.bin",
+      "classification": "map-data",
+      "original_or_patch": "unreviewed",
+      "basic_requesters": [
+        "313:25300@7E00"
+      ],
+      "map_export": "maps/blacksilver_31A_town.bin"
+    },
+    {
+      "game": "blacksilver",
+      "index": 133,
+      "file_id": "31B",
+      "bank": 8,
+      "mapped_offset": "BC91",
+      "source_offset": "023C91",
+      "load_address": "A300",
+      "size": 879,
+      "sha256": "a8563fc7f2edd3d1719e0f648f314a8ef61705911ae70e7477d70ab50582ae2b",
+      "extracted_file": "blacksilver/133_31B_A300.bin",
+      "classification": "data-or-machine-code",
+      "original_or_patch": "unreviewed",
+      "basic_requesters": [
+        "313:25080@A300"
+      ]
+    },
+    {
+      "game": "blacksilver",
+      "index": 134,
+      "file_id": "31C",
+      "bank": 47,
+      "mapped_offset": "9B46",
+      "source_offset": "0BDB46",
+      "load_address": "7E00",
+      "size": 3488,
+      "sha256": "3eca002471f5f730fe1afd01713eb7598f9a3f3167c5f9042404aea2645891e1",
+      "extracted_file": "blacksilver/134_31C_7E00.bin",
+      "classification": "map-data",
+      "original_or_patch": "unreviewed",
+      "basic_requesters": [
+        "313:25300@7E00"
+      ],
+      "map_export": "maps/blacksilver_31C_town.bin"
+    },
+    {
+      "game": "blacksilver",
+      "index": 135,
+      "file_id": "31D",
+      "bank": 43,
+      "mapped_offset": "BB47",
+      "source_offset": "0AFB47",
+      "load_address": "A300",
+      "size": 1084,
+      "sha256": "feb9e75c680ef323b73d8804e4f251a44c3c751dd4dfc22fb435c27efb6817f4",
+      "extracted_file": "blacksilver/135_31D_A300.bin",
+      "classification": "data-or-machine-code",
+      "original_or_patch": "unreviewed",
+      "basic_requesters": [
+        "313:25080@A300"
+      ]
+    },
+    {
+      "game": "blacksilver",
+      "index": 136,
+      "file_id": "31E",
+      "bank": 47,
+      "mapped_offset": "A8E8",
+      "source_offset": "0BE8E8",
+      "load_address": "7E00",
+      "size": 3488,
+      "sha256": "3360b8757f566f26535b5d324b664b85c88fb3ce9e517e7ce893cf7fe08f2533",
+      "extracted_file": "blacksilver/136_31E_7E00.bin",
+      "classification": "map-data",
+      "original_or_patch": "unreviewed",
+      "basic_requesters": [
+        "313:25300@7E00"
+      ],
+      "map_export": "maps/blacksilver_31E_town.bin"
+    },
+    {
+      "game": "blacksilver",
+      "index": 137,
+      "file_id": "31F",
+      "bank": 26,
+      "mapped_offset": "BCC8",
+      "source_offset": "06BCC8",
+      "load_address": "A300",
+      "size": 824,
+      "sha256": "e5d80bcd9ca3b0f6881f4a7bd03f83fbd055204fe526f788de2732c241cdd6d9",
+      "extracted_file": "blacksilver/137_31F_A300.bin",
+      "classification": "data-or-machine-code",
+      "original_or_patch": "unreviewed",
+      "basic_requesters": [
+        "313:25080@A300"
+      ]
+    },
+    {
+      "game": "blacksilver",
+      "index": 138,
+      "file_id": "320",
+      "bank": 48,
+      "mapped_offset": "8002",
+      "source_offset": "0C0002",
+      "load_address": "7E00",
+      "size": 3488,
+      "sha256": "ca85a72d853a15615546f07a8bc5d45653dff1f96b16c65037db530a435afd6d",
+      "extracted_file": "blacksilver/138_320_7E00.bin",
+      "classification": "map-data",
+      "original_or_patch": "unreviewed",
+      "basic_requesters": [
+        "313:25300@7E00"
+      ],
+      "map_export": "maps/blacksilver_320_town.bin"
+    },
+    {
+      "game": "blacksilver",
+      "index": 139,
+      "file_id": "321",
+      "bank": 30,
+      "mapped_offset": "BC3A",
+      "source_offset": "07BC3A",
+      "load_address": "A300",
+      "size": 960,
+      "sha256": "e88882410a2624aa63917f5d6add9f3e0bedfc669047d221521983a60045da4a",
+      "extracted_file": "blacksilver/139_321_A300.bin",
+      "classification": "data-or-machine-code",
+      "original_or_patch": "unreviewed",
+      "basic_requesters": [
+        "313:25080@A300"
+      ]
+    },
+    {
+      "game": "blacksilver",
+      "index": 140,
+      "file_id": "322",
+      "bank": 48,
+      "mapped_offset": "8DA4",
+      "source_offset": "0C0DA4",
+      "load_address": "7E00",
+      "size": 3488,
+      "sha256": "8e8d4c23adc28c3aa095e09e17b14ecbd59328cc44bc95f2770abcf617d1c79d",
+      "extracted_file": "blacksilver/140_322_7E00.bin",
+      "classification": "map-data",
+      "original_or_patch": "unreviewed",
+      "basic_requesters": [
+        "313:25300@7E00"
+      ],
+      "map_export": "maps/blacksilver_322_town.bin"
+    },
+    {
+      "game": "blacksilver",
+      "index": 141,
+      "file_id": "323",
+      "bank": 61,
+      "mapped_offset": "956B",
+      "source_offset": "0F556B",
+      "load_address": "A300",
+      "size": 900,
+      "sha256": "8f4f83bc98f579892e131ee58be3d123cfb2c5cd7022bba817bac80bf6b69f8a",
+      "extracted_file": "blacksilver/141_323_A300.bin",
+      "classification": "data-or-machine-code",
+      "original_or_patch": "unreviewed",
+      "basic_requesters": [
+        "313:25080@A300"
+      ]
+    },
+    {
+      "game": "blacksilver",
+      "index": 142,
+      "file_id": "324",
+      "bank": 46,
+      "mapped_offset": "8DA4",
+      "source_offset": "0B8DA4",
+      "load_address": "7E00",
+      "size": 3488,
+      "sha256": "2a745e650d0c40bc0b92f9b74f6b3d8c7375d99d29213a0ccb9ebf55b7791ce5",
+      "extracted_file": "blacksilver/142_324_7E00.bin",
+      "classification": "map-data",
+      "original_or_patch": "unreviewed",
+      "basic_requesters": [
+        "313:25300@7E00"
+      ],
+      "map_export": "maps/blacksilver_324_town.bin"
+    },
+    {
+      "game": "blacksilver",
+      "index": 143,
+      "file_id": "325",
+      "bank": 59,
+      "mapped_offset": "A495",
+      "source_offset": "0EE495",
+      "load_address": "A300",
+      "size": 1452,
+      "sha256": "e21d54a82aabf62f46d096740819df088f076234e18f5b3a9be56354e736d763",
+      "extracted_file": "blacksilver/143_325_A300.bin",
+      "classification": "data-or-machine-code",
+      "original_or_patch": "unreviewed",
+      "basic_requesters": [
+        "313:25080@A300"
+      ]
+    },
+    {
+      "game": "blacksilver",
+      "index": 144,
+      "file_id": "326",
+      "bank": 48,
+      "mapped_offset": "9B46",
+      "source_offset": "0C1B46",
+      "load_address": "7E00",
+      "size": 3488,
+      "sha256": "ff23ae94e5a67ffb0f7612aae7ae36ab45d3e89847465a4d6348d35e65930ac1",
+      "extracted_file": "blacksilver/144_326_7E00.bin",
+      "classification": "map-data",
+      "original_or_patch": "unreviewed",
+      "basic_requesters": [
+        "313:25300@7E00"
+      ],
+      "map_export": "maps/blacksilver_326_town.bin"
+    },
+    {
+      "game": "blacksilver",
+      "index": 145,
+      "file_id": "327",
+      "bank": 2,
+      "mapped_offset": "B374",
+      "source_offset": "00B374",
+      "load_address": "A300",
+      "size": 548,
+      "sha256": "f3025893b33fd3b8cdc52f198d9071ba03d6e2c760ff8ed3dea28452e7571d68",
+      "extracted_file": "blacksilver/145_327_A300.bin",
+      "classification": "data-or-machine-code",
+      "original_or_patch": "unreviewed",
+      "basic_requesters": [
+        "313:25080@A300"
+      ]
+    },
+    {
+      "game": "blacksilver",
+      "index": 146,
+      "file_id": "328",
+      "bank": 48,
+      "mapped_offset": "A8E8",
+      "source_offset": "0C28E8",
+      "load_address": "7E00",
+      "size": 3488,
+      "sha256": "f2ee16740985042c580ee964942565b4503424446ef8a362505aa82f7fc85eb9",
+      "extracted_file": "blacksilver/146_328_7E00.bin",
+      "classification": "map-data",
+      "original_or_patch": "unreviewed",
+      "basic_requesters": [
+        "313:25300@7E00"
+      ],
+      "map_export": "maps/blacksilver_328_town.bin"
+    },
+    {
+      "game": "blacksilver",
+      "index": 147,
+      "file_id": "329",
+      "bank": 61,
+      "mapped_offset": "B085",
+      "source_offset": "0F7085",
+      "load_address": "A300",
+      "size": 812,
+      "sha256": "97c41fac83da73e9f938e8c44d8fa7800266c016e13e5dc984120ce2c7c07210",
+      "extracted_file": "blacksilver/147_329_A300.bin",
+      "classification": "data-or-machine-code",
+      "original_or_patch": "unreviewed",
+      "basic_requesters": [
+        "313:25080@A300"
+      ]
+    },
+    {
+      "game": "blacksilver",
+      "index": 148,
+      "file_id": "32A",
+      "bank": 46,
+      "mapped_offset": "9B46",
+      "source_offset": "0B9B46",
+      "load_address": "7E00",
+      "size": 3488,
+      "sha256": "11d6bed0155e1de10ad09a4cdcfe0616cdf82a8208c6ac1ad3cb8208b9ba83dd",
+      "extracted_file": "blacksilver/148_32A_7E00.bin",
+      "classification": "map-data",
+      "original_or_patch": "unreviewed",
+      "basic_requesters": [
+        "313:25300@7E00"
+      ],
+      "map_export": "maps/blacksilver_32A_town.bin"
+    },
+    {
+      "game": "blacksilver",
+      "index": 149,
+      "file_id": "32B",
+      "bank": 62,
+      "mapped_offset": "A5DA",
+      "source_offset": "0FA5DA",
+      "load_address": "A300",
+      "size": 606,
+      "sha256": "183ca05d459f6a5930b2e5e5306eea09205b5acfc171a0b88e17c11223fb5f7f",
+      "extracted_file": "blacksilver/149_32B_A300.bin",
+      "classification": "data-or-machine-code",
+      "original_or_patch": "unreviewed",
+      "basic_requesters": [
+        "313:25080@A300"
+      ]
+    },
+    {
+      "game": "blacksilver",
+      "index": 150,
+      "file_id": "32C",
+      "bank": 49,
+      "mapped_offset": "8002",
+      "source_offset": "0C4002",
+      "load_address": "7E00",
+      "size": 3488,
+      "sha256": "8fd5f50bb69213fd368a321b68bad1e7eec89b4f2e26606a802c242747a68ab7",
+      "extracted_file": "blacksilver/150_32C_7E00.bin",
+      "classification": "map-data",
+      "original_or_patch": "unreviewed",
+      "basic_requesters": [
+        "313:25300@7E00"
+      ],
+      "map_export": "maps/blacksilver_32C_town.bin"
+    },
+    {
+      "game": "blacksilver",
+      "index": 151,
+      "file_id": "32D",
+      "bank": 61,
+      "mapped_offset": "9FE7",
+      "source_offset": "0F5FE7",
+      "load_address": "A300",
+      "size": 882,
+      "sha256": "4c6d52d5029dfd8eaf0a09b98b05daaa86dcdffbe16c4baace7d2e4b695afa51",
+      "extracted_file": "blacksilver/151_32D_A300.bin",
+      "classification": "data-or-machine-code",
+      "original_or_patch": "unreviewed",
+      "basic_requesters": [
+        "313:25080@A300"
+      ]
+    },
+    {
+      "game": "blacksilver",
+      "index": 152,
+      "file_id": "32E",
+      "bank": 49,
+      "mapped_offset": "8DA4",
+      "source_offset": "0C4DA4",
+      "load_address": "7E00",
+      "size": 3488,
+      "sha256": "e6fa9eadd40579b683bb83d8eca8aee35a62c46ea7318206bee710af2abf4132",
+      "extracted_file": "blacksilver/152_32E_7E00.bin",
+      "classification": "map-data",
+      "original_or_patch": "unreviewed",
+      "basic_requesters": [
+        "313:25300@7E00"
+      ],
+      "map_export": "maps/blacksilver_32E_town.bin"
+    },
+    {
+      "game": "blacksilver",
+      "index": 153,
+      "file_id": "32F",
+      "bank": 61,
+      "mapped_offset": "B6B5",
+      "source_offset": "0F76B5",
+      "load_address": "A300",
+      "size": 760,
+      "sha256": "4b769f5bbd96ea29b54136ea0a57cd28179b9acb1132cb95e6b913aad08b5186",
+      "extracted_file": "blacksilver/153_32F_A300.bin",
+      "classification": "data-or-machine-code",
+      "original_or_patch": "unreviewed",
+      "basic_requesters": [
+        "313:25080@A300"
+      ]
+    },
+    {
+      "game": "blacksilver",
+      "index": 154,
+      "file_id": "330",
+      "bank": 49,
+      "mapped_offset": "9B46",
+      "source_offset": "0C5B46",
+      "load_address": "7E00",
+      "size": 3488,
+      "sha256": "d0d9ac612afbbdc7c1ac8a1656988deb2ceb4f64c41171a473aec07aadf91d67",
+      "extracted_file": "blacksilver/154_330_7E00.bin",
+      "classification": "map-data",
+      "original_or_patch": "unreviewed",
+      "basic_requesters": [
+        "313:25300@7E00"
+      ],
+      "map_export": "maps/blacksilver_330_town.bin"
+    },
+    {
+      "game": "blacksilver",
+      "index": 155,
+      "file_id": "331",
+      "bank": 44,
+      "mapped_offset": "BB47",
+      "source_offset": "0B3B47",
+      "load_address": "A300",
+      "size": 1084,
+      "sha256": "b569bd6eb2d12042d6f65f565d033c833fe3b9f872e36e2b5b1d3fc52224d073",
+      "extracted_file": "blacksilver/155_331_A300.bin",
+      "classification": "data-or-machine-code",
+      "original_or_patch": "unreviewed",
+      "basic_requesters": [
+        "313:25080@A300"
+      ]
+    },
+    {
+      "game": "blacksilver",
+      "index": 156,
+      "file_id": "332",
+      "bank": 49,
+      "mapped_offset": "A8E8",
+      "source_offset": "0C68E8",
+      "load_address": "7E00",
+      "size": 3488,
+      "sha256": "481485848881373b8e79eacd8c34781cc3ca8b919ef07b4f91b063eafdfeca50",
+      "extracted_file": "blacksilver/156_332_7E00.bin",
+      "classification": "map-data",
+      "original_or_patch": "unreviewed",
+      "basic_requesters": [
+        "313:25300@7E00"
+      ],
+      "map_export": "maps/blacksilver_332_town.bin"
+    },
+    {
+      "game": "blacksilver",
+      "index": 157,
+      "file_id": "333",
+      "bank": 60,
+      "mapped_offset": "AF47",
+      "source_offset": "0F2F47",
+      "load_address": "A300",
+      "size": 959,
+      "sha256": "1596fd0dbd4cbc8b9005d23b7407194f0f286ce11f06de7548626a8eb98c3958",
+      "extracted_file": "blacksilver/157_333_A300.bin",
+      "classification": "data-or-machine-code",
+      "original_or_patch": "unreviewed",
+      "basic_requesters": [
+        "313:25080@A300"
+      ]
+    },
+    {
+      "game": "blacksilver",
+      "index": 158,
+      "file_id": "334",
+      "bank": 50,
+      "mapped_offset": "8002",
+      "source_offset": "0C8002",
+      "load_address": "7E00",
+      "size": 3488,
+      "sha256": "777c993bb595675a2118446034ecda887c5ab1f6d660fef68eb619e4b65b9838",
+      "extracted_file": "blacksilver/158_334_7E00.bin",
+      "classification": "map-data",
+      "original_or_patch": "unreviewed",
+      "basic_requesters": [
+        "313:25300@7E00"
+      ],
+      "map_export": "maps/blacksilver_334_town.bin"
+    },
+    {
+      "game": "blacksilver",
+      "index": 159,
+      "file_id": "335",
+      "bank": 60,
+      "mapped_offset": "8002",
+      "source_offset": "0F0002",
+      "load_address": "7A00",
+      "size": 1024,
+      "sha256": "86a23e52abe2b917a39ce128e0d6ca5e06873eaf75d357f52a94e9be66fd3e1b",
+      "extracted_file": "blacksilver/159_335_7A00.bin",
+      "classification": "data-or-machine-code",
+      "original_or_patch": "unreviewed",
+      "basic_requesters": [
+        "313:25310"
+      ]
+    },
+    {
+      "game": "blacksilver",
+      "index": 160,
+      "file_id": "336",
+      "bank": 62,
+      "mapped_offset": "ACE7",
+      "source_offset": "0FACE7",
+      "load_address": "F000",
+      "size": 579,
+      "sha256": "0328ed58ae6f6bec58f9c18b82286816900150fef78e7a5f8a10b5ba26a59e62",
+      "extracted_file": "blacksilver/160_336_F000.bin",
+      "classification": "data-or-machine-code",
+      "original_or_patch": "unreviewed",
+      "basic_requesters": [
+        "313:25340"
+      ]
+    },
+    {
+      "game": "blacksilver",
+      "index": 161,
+      "file_id": "337",
+      "bank": 63,
+      "mapped_offset": "92AB",
+      "source_offset": "0FD2AB",
+      "load_address": "F000",
+      "size": 518,
+      "sha256": "cefdb70a82d65aab72057954c4706f1a06dc04c36654671added966f3c37890a",
+      "extracted_file": "blacksilver/161_337_F000.bin",
+      "classification": "data-or-machine-code",
+      "original_or_patch": "unreviewed",
+      "basic_requesters": [
+        "313:25340"
+      ]
+    },
+    {
+      "game": "blacksilver",
+      "index": 162,
+      "file_id": "338",
+      "bank": 63,
+      "mapped_offset": "8224",
+      "source_offset": "0FC224",
+      "load_address": "F000",
+      "size": 540,
+      "sha256": "73e52743a9b110f3fa02bdd70430dfd2b3daa603e05f2956664100255ac168e7",
+      "extracted_file": "blacksilver/162_338_F000.bin",
+      "classification": "data-or-machine-code",
+      "original_or_patch": "unreviewed",
+      "basic_requesters": [
+        "313:25340"
+      ]
+    },
+    {
+      "game": "blacksilver",
+      "index": 163,
+      "file_id": "339",
+      "bank": 56,
+      "mapped_offset": "9B12",
+      "source_offset": "0E1B12",
+      "load_address": "0A00",
+      "size": 1730,
+      "sha256": "5f96ed220a5aa5e53dd45b328345d430db0e41bcfd6b32539da9e434c64a515b",
+      "extracted_file": "blacksilver/163_339_0A00.bin",
+      "classification": "graphics-data",
+      "original_or_patch": "unreviewed",
+      "basic_requesters": [
+        "313:25430"
+      ]
+    },
+    {
+      "game": "blacksilver",
+      "index": 164,
+      "file_id": "33A",
+      "bank": 58,
+      "mapped_offset": "86C6",
+      "source_offset": "0E86C6",
+      "load_address": "0A00",
+      "size": 1730,
+      "sha256": "75b29c3a6540614a5a98d2c98cba371ed49e44fc82167481f1f0b1bb9e6252f2",
+      "extracted_file": "blacksilver/164_33A_0A00.bin",
+      "classification": "graphics-data",
+      "original_or_patch": "unreviewed",
+      "basic_requesters": [
+        "313:25430"
+      ]
+    },
+    {
+      "game": "blacksilver",
+      "index": 165,
+      "file_id": "33B",
+      "bank": 58,
+      "mapped_offset": "8D8A",
+      "source_offset": "0E8D8A",
+      "load_address": "0A00",
+      "size": 1730,
+      "sha256": "af334f679597b6ac8c3e6fefd74f3189c54b0d53bfc21f7672586bb751833b61",
+      "extracted_file": "blacksilver/165_33B_0A00.bin",
+      "classification": "graphics-data",
+      "original_or_patch": "unreviewed",
+      "basic_requesters": [
+        "313:25430"
+      ]
+    },
+    {
+      "game": "blacksilver",
+      "index": 166,
+      "file_id": "33C",
+      "bank": 56,
+      "mapped_offset": "A1D6",
+      "source_offset": "0E21D6",
+      "load_address": "0A00",
+      "size": 1730,
+      "sha256": "c24cb5c02250e2da570d8225d1f203a0273ae372da3c6dcdc293631f17097177",
+      "extracted_file": "blacksilver/166_33C_0A00.bin",
+      "classification": "graphics-data",
+      "original_or_patch": "unreviewed",
+      "basic_requesters": [
+        "313:25430"
+      ]
+    },
+    {
+      "game": "blacksilver",
+      "index": 167,
+      "file_id": "33D",
+      "bank": 63,
+      "mapped_offset": "A85B",
+      "source_offset": "0FE85B",
+      "load_address": "7801",
+      "size": 303,
+      "sha256": "e304f7a61a8218eaff6a90ec7051db0349a3708cc1486a032509e32830bdac09",
+      "extracted_file": "blacksilver/167_33D_7801.bin",
+      "classification": "basic-program",
+      "original_or_patch": "unreviewed",
+      "basic_source": "/Users/paul/Downloads/Legacy+Legend-Saxxon_extracted/basic_source/program_046_off_0FE859_load_7801.txt",
+      "basic_line_count": 12,
+      "basic_offset": "0FE859",
+      "basic_requesters": [
+        "303:9502"
+      ]
+    },
+    {
+      "game": "blacksilver",
+      "index": 168,
+      "file_id": "33E",
+      "bank": 13,
+      "mapped_offset": "BB16",
+      "source_offset": "037B16",
+      "load_address": "3401",
+      "size": 1170,
+      "sha256": "bd0ba29adca0cdfbe54e6ee6877e9acc50763045332cd0c54006fd09fa49bf0a",
+      "extracted_file": "blacksilver/168_33E_3401.bin",
+      "classification": "basic-program",
+      "original_or_patch": "unreviewed",
+      "basic_source": "/Users/paul/Downloads/Legacy+Legend-Saxxon_extracted/basic_source/program_004_off_037B14_load_3401.txt",
+      "basic_line_count": 23,
+      "basic_offset": "037B14",
+      "basic_requesters": [
+        "313:4070"
+      ]
+    },
+    {
+      "game": "blacksilver",
+      "index": 169,
+      "file_id": "33F",
+      "bank": 2,
+      "mapped_offset": "A328",
+      "source_offset": "00A328",
+      "load_address": "3401",
+      "size": 4170,
+      "sha256": "301a5f7822df47f72d268f043a184c201bce24db52de01ea20b470ed433f4858",
+      "extracted_file": "blacksilver/169_33F_3401.bin",
+      "classification": "basic-program",
+      "original_or_patch": "unreviewed",
+      "basic_source": "/Users/paul/Downloads/Legacy+Legend-Saxxon_extracted/basic_source/program_000_off_00A326_load_3401.txt",
+      "basic_line_count": 83,
+      "basic_offset": "00A326",
+      "basic_requesters": [
+        "313:5450"
+      ]
+    },
+    {
+      "game": "blacksilver",
+      "index": 170,
+      "file_id": "340",
+      "bank": 10,
+      "mapped_offset": "BB16",
+      "source_offset": "02BB16",
+      "load_address": "6000",
+      "size": 1238,
+      "sha256": "3be9ad4014d360de8da5c2a2acbc9a6b390431680d19081c69be5bd5fea40422",
+      "extracted_file": "blacksilver/170_340_6000.bin",
+      "classification": "data-or-machine-code",
+      "original_or_patch": "unreviewed",
+      "basic_requesters": [
+        "33F:18",
+        "347:14"
+      ]
+    },
+    {
+      "game": "blacksilver",
+      "index": 171,
+      "file_id": "341",
+      "bank": 58,
+      "mapped_offset": "944E",
+      "source_offset": "0E944E",
+      "load_address": "0A00",
+      "size": 1730,
+      "sha256": "b8e28b1ec606b0066c05905b69e20c1ac439d334fdebb22f05ff0b4ddca41a7d",
+      "extracted_file": "blacksilver/171_341_0A00.bin",
+      "classification": "graphics-data",
+      "original_or_patch": "unreviewed",
+      "basic_requesters": [
+        "33F:18",
+        "347:14"
+      ]
+    },
+    {
+      "game": "blacksilver",
+      "index": 172,
+      "file_id": "342",
+      "bank": 38,
+      "mapped_offset": "B281",
+      "source_offset": "09B281",
+      "load_address": "3401",
+      "size": 3432,
+      "sha256": "59b215f0831ca7f222d84a86efe58831d9a2ef167e63633f97622d5aa170a73e",
+      "extracted_file": "blacksilver/172_342_3401.bin",
+      "classification": "basic-program",
+      "original_or_patch": "unreviewed",
+      "basic_source": "/Users/paul/Downloads/Legacy+Legend-Saxxon_extracted/basic_source/program_028_off_09B27F_load_3401.txt",
+      "basic_line_count": 55,
+      "basic_offset": "09B27F",
+      "basic_requesters": [
+        "313:5450"
+      ]
+    },
+    {
+      "game": "blacksilver",
+      "index": 173,
+      "file_id": "343",
+      "bank": 58,
+      "mapped_offset": "9B12",
+      "source_offset": "0E9B12",
+      "load_address": "0A00",
+      "size": 1730,
+      "sha256": "7e6c6347604f64acb4eab3814442e1593f8f7e99d5b45efe3d9091f01dff6b4f",
+      "extracted_file": "blacksilver/173_343_0A00.bin",
+      "classification": "graphics-data",
+      "original_or_patch": "unreviewed",
+      "basic_requesters": [
+        "342:7"
+      ]
+    },
+    {
+      "game": "blacksilver",
+      "index": 174,
+      "file_id": "344",
+      "bank": 42,
+      "mapped_offset": "BB47",
+      "source_offset": "0ABB47",
+      "load_address": "6000",
+      "size": 1090,
+      "sha256": "ba74bf98d919126cffba6b42f8fe935078b46346af4aa4a60a71eda913a9c256",
+      "extracted_file": "blacksilver/174_344_6000.bin",
+      "classification": "data-or-machine-code",
+      "original_or_patch": "unreviewed",
+      "basic_requesters": [
+        "342:7"
+      ]
+    },
+    {
+      "game": "blacksilver",
+      "index": 175,
+      "file_id": "345",
+      "bank": 12,
+      "mapped_offset": "BB16",
+      "source_offset": "033B16",
+      "load_address": "6000",
+      "size": 1179,
+      "sha256": "b59ca9c9c2842a81aa6d41abd694e5b56680579a3ba91b9050363b27ee0a89f1",
+      "extracted_file": "blacksilver/175_345_6000.bin",
+      "classification": "data-or-machine-code",
+      "original_or_patch": "unreviewed",
+      "basic_requesters": [
+        "342:7"
+      ]
+    },
+    {
+      "game": "blacksilver",
+      "index": 176,
+      "file_id": "346",
+      "bank": 62,
+      "mapped_offset": "AF2C",
+      "source_offset": "0FAF2C",
+      "load_address": "31C0",
+      "size": 576,
+      "sha256": "d0d3b88c3470ae62ba7dc3cd7a50ace1691dc76cb13a2e61b030f0cd3b1c64eb",
+      "extracted_file": "blacksilver/176_346_31C0.bin",
+      "classification": "data-or-machine-code",
+      "original_or_patch": "unreviewed",
+      "basic_requesters": [
+        "342:7"
+      ]
+    },
+    {
+      "game": "blacksilver",
+      "index": 177,
+      "file_id": "347",
+      "bank": 39,
+      "mapped_offset": "A004",
+      "source_offset": "09E004",
+      "load_address": "3401",
+      "size": 4545,
+      "sha256": "4b99ad00b42ef6c23f5257e7d1b20b4ede74f29decb0d8a67011dd465bb4c636",
+      "extracted_file": "blacksilver/177_347_3401.bin",
+      "classification": "basic-program",
+      "original_or_patch": "unreviewed",
+      "basic_source": "/Users/paul/Downloads/Legacy+Legend-Saxxon_extracted/basic_source/program_029_off_09E002_load_3401.txt",
+      "basic_line_count": 58,
+      "basic_offset": "09E002",
+      "basic_requesters": [
+        "313:5450"
+      ]
+    },
+    {
+      "game": "blacksilver",
+      "index": 178,
+      "file_id": "400",
+      "bank": 63,
+      "mapped_offset": "A431",
+      "source_offset": "0FE431",
+      "load_address": "CDF1",
+      "size": 382,
+      "sha256": "7c43c67c8875c833939b0350b6691f358d852b22a951552d0cd9459be569427a",
+      "extracted_file": "blacksilver/178_400_CDF1.bin",
+      "classification": "data-or-machine-code",
+      "original_or_patch": "unreviewed",
+      "basic_requesters": [
+        "303:1375"
+      ]
+    },
+    {
+      "game": "blacksilver",
+      "index": 179,
+      "file_id": "401",
+      "bank": 23,
+      "mapped_offset": "8002",
+      "source_offset": "05C002",
+      "load_address": "3401",
+      "size": 10755,
+      "sha256": "fc20a73b445b3b20366dc28330acaef4d5740747fd03bbc0072dcc9c88701f07",
+      "extracted_file": "blacksilver/179_401_3401.bin",
+      "classification": "basic-program",
+      "original_or_patch": "unreviewed",
+      "basic_source": "/Users/paul/Downloads/Legacy+Legend-Saxxon_extracted/basic_source/program_012_off_05C000_load_3401.txt",
+      "basic_line_count": 288,
+      "basic_offset": "05C000",
+      "basic_requesters": [
+        "303:1380",
+        "408:51",
+        "40C:21",
+        "411:21"
+      ]
+    },
+    {
+      "game": "blacksilver",
+      "index": 180,
+      "file_id": "402",
+      "bank": 62,
+      "mapped_offset": "9BA4",
+      "source_offset": "0F9BA4",
+      "load_address": "A000",
+      "size": 669,
+      "sha256": "ae93f240d857f321d2fa40433869af2e194cda684c46c7bf2275f9f594f2dea3",
+      "extracted_file": "blacksilver/180_402_A000.bin",
+      "classification": "data-or-machine-code",
+      "original_or_patch": "unreviewed",
+      "basic_requesters": [
+        "401:25320"
+      ]
+    },
+    {
+      "game": "blacksilver",
+      "index": 181,
+      "file_id": "403",
+      "bank": 60,
+      "mapped_offset": "8002",
+      "source_offset": "0F0002",
+      "load_address": "7A00",
+      "size": 1024,
+      "sha256": "86a23e52abe2b917a39ce128e0d6ca5e06873eaf75d357f52a94e9be66fd3e1b",
+      "extracted_file": "blacksilver/181_403_7A00.bin",
+      "classification": "data-or-machine-code",
+      "original_or_patch": "unreviewed",
+      "basic_requesters": [
+        "401:25330"
+      ]
+    },
+    {
+      "game": "blacksilver",
+      "index": 182,
+      "file_id": "404",
+      "bank": 57,
+      "mapped_offset": "8002",
+      "source_offset": "0E4002",
+      "load_address": "0A00",
+      "size": 1730,
+      "sha256": "f9bed4f0b4746a96ff1af2003a6f7790d33fda90b1210f763545f33bf59a03ff",
+      "extracted_file": "blacksilver/182_404_0A00.bin",
+      "classification": "graphics-data",
+      "original_or_patch": "unreviewed",
+      "basic_requesters": [
+        "401:25070"
+      ]
+    },
+    {
+      "game": "blacksilver",
+      "index": 183,
+      "file_id": "405",
+      "bank": 52,
+      "mapped_offset": "8CFB",
+      "source_offset": "0D0CFB",
+      "load_address": "7E00",
+      "size": 3200,
+      "sha256": "13489e1dfedf5bd5f905ee054ef4c296d0235a900cb61f459d5cbc16d393a566",
+      "extracted_file": "blacksilver/183_405_7E00.bin",
+      "classification": "map-data",
+      "original_or_patch": "unreviewed",
+      "basic_requesters": [
+        "401:25300@7E00"
+      ],
+      "map_export": "maps/blacksilver_405_temple.bin"
+    },
+    {
+      "game": "blacksilver",
+      "index": 184,
+      "file_id": "406",
+      "bank": 37,
+      "mapped_offset": "B37B",
+      "source_offset": "09737B",
+      "load_address": "7E00",
+      "size": 3200,
+      "sha256": "e2adad15c4e8cbc6d97227d0775ff8a37cefd4b16a35f428834340a2d9f9404b",
+      "extracted_file": "blacksilver/184_406_7E00.bin",
+      "classification": "map-data",
+      "original_or_patch": "unreviewed",
+      "basic_requesters": [
+        "401:25300@7E00"
+      ],
+      "map_export": "maps/blacksilver_406_temple.bin"
+    },
+    {
+      "game": "blacksilver",
+      "index": 185,
+      "file_id": "407",
+      "bank": 52,
+      "mapped_offset": "997D",
+      "source_offset": "0D197D",
+      "load_address": "7E00",
+      "size": 3200,
+      "sha256": "dfc904e3c56eeb1ae943ee563dd2cb7663829405f8e72802431a146e68eb8abc",
+      "extracted_file": "blacksilver/185_407_7E00.bin",
+      "classification": "map-data",
+      "original_or_patch": "unreviewed",
+      "basic_requesters": [
+        "401:25300@7E00"
+      ],
+      "map_export": "maps/blacksilver_407_temple.bin"
+    },
+    {
+      "game": "blacksilver",
+      "index": 186,
+      "file_id": "408",
+      "bank": 37,
+      "mapped_offset": "8002",
+      "source_offset": "094002",
+      "load_address": "3401",
+      "size": 8436,
+      "sha256": "bf52bc2ea8feb3343c24b286c26bf7715de1a59520de85cf632f8bbd3f7073e9",
+      "extracted_file": "blacksilver/186_408_3401.bin",
+      "classification": "basic-program",
+      "original_or_patch": "unreviewed",
+      "basic_source": "/Users/paul/Downloads/Legacy+Legend-Saxxon_extracted/basic_source/program_026_off_094000_load_3401.txt",
+      "basic_line_count": 109,
+      "basic_offset": "094000",
+      "basic_requesters": [
+        "401:4720"
+      ]
+    },
+    {
+      "game": "blacksilver",
+      "index": 187,
+      "file_id": "409",
+      "bank": 60,
+      "mapped_offset": "9FAD",
+      "source_offset": "0F1FAD",
+      "load_address": "5C00",
+      "size": 1000,
+      "sha256": "001525275ccc63886b7675f04e46c30cbf61c196f524184dc2772129c79a911b",
+      "extracted_file": "blacksilver/187_409_5C00.bin",
+      "classification": "data-or-machine-code",
+      "original_or_patch": "unreviewed",
+      "basic_requesters": [
+        "408:34@5C00"
+      ]
+    },
+    {
+      "game": "blacksilver",
+      "index": 188,
+      "file_id": "40A",
+      "bank": 17,
+      "mapped_offset": "B8A2",
+      "source_offset": "0478A2",
+      "load_address": "6000",
+      "size": 1877,
+      "sha256": "3e4a5a7bb452d42a1dbd39bf2d493c308d15074638ff1a991dd18767df6698f8",
+      "extracted_file": "blacksilver/188_40A_6000.bin",
+      "classification": "data-or-machine-code",
+      "original_or_patch": "unreviewed",
+      "basic_requesters": [
+        "408:34"
+      ]
+    },
+    {
+      "game": "blacksilver",
+      "index": 189,
+      "file_id": "40B",
+      "bank": 58,
+      "mapped_offset": "A1D6",
+      "source_offset": "0EA1D6",
+      "load_address": "0A00",
+      "size": 1730,
+      "sha256": "cf8b0e97cc02e89ce31735a06deb7e99eae08b1a02c792b2f938d2906fc0f062",
+      "extracted_file": "blacksilver/189_40B_0A00.bin",
+      "classification": "graphics-data",
+      "original_or_patch": "unreviewed",
+      "basic_requesters": [
+        "408:34"
+      ]
+    },
+    {
+      "game": "blacksilver",
+      "index": 190,
+      "file_id": "40C",
+      "bank": 52,
+      "mapped_offset": "8002",
+      "source_offset": "0D0002",
+      "load_address": "3401",
+      "size": 3319,
+      "sha256": "aca557bbe6a50ff1e336fcf7276e2456a940cb77349f7b46e399e05fcbbb857a",
+      "extracted_file": "blacksilver/190_40C_3401.bin",
+      "classification": "basic-program",
+      "original_or_patch": "unreviewed",
+      "basic_source": "/Users/paul/Downloads/Legacy+Legend-Saxxon_extracted/basic_source/program_034_off_0D0000_load_3401.txt",
+      "basic_line_count": 35,
+      "basic_offset": "0D0000",
+      "basic_requesters": [
+        "401:4710"
+      ]
+    },
+    {
+      "game": "blacksilver",
+      "index": 191,
+      "file_id": "40D",
+      "bank": 60,
+      "mapped_offset": "A397",
+      "source_offset": "0F2397",
+      "load_address": "5800",
+      "size": 1000,
+      "sha256": "c36cdc0e5c461e58c7680dafa7748c36f22fb1654c763ab087055f4bc4896800",
+      "extracted_file": "blacksilver/191_40D_5800.bin",
+      "classification": "data-or-machine-code",
+      "original_or_patch": "unreviewed",
+      "basic_requesters": [
+        "40C:10@5800"
+      ]
+    },
+    {
+      "game": "blacksilver",
+      "index": 192,
+      "file_id": "40E",
+      "bank": 35,
+      "mapped_offset": "B6C4",
+      "source_offset": "08F6C4",
+      "load_address": "2900",
+      "size": 2304,
+      "sha256": "52d19d1ad246ee24f20ca6a276ef19f4e159127d63d56cc8753c2ec2a227a3e5",
+      "extracted_file": "blacksilver/192_40E_2900.bin",
+      "classification": "data-or-machine-code",
+      "original_or_patch": "unreviewed",
+      "basic_requesters": [
+        "40C:10"
+      ]
+    },
+    {
+      "game": "blacksilver",
+      "index": 193,
+      "file_id": "40F",
+      "bank": 19,
+      "mapped_offset": "B3F0",
+      "source_offset": "04F3F0",
+      "load_address": "6000",
+      "size": 2931,
+      "sha256": "6bfa9f7cb8bfda36bfb0e6d502840ca5120a4e37c1a41b9ba74a040f9c2fa939",
+      "extracted_file": "blacksilver/193_40F_6000.bin",
+      "classification": "data-or-machine-code",
+      "original_or_patch": "unreviewed",
+      "basic_requesters": [
+        "40C:10"
+      ]
+    },
+    {
+      "game": "blacksilver",
+      "index": 194,
+      "file_id": "410",
+      "bank": 58,
+      "mapped_offset": "A89A",
+      "source_offset": "0EA89A",
+      "load_address": "0A00",
+      "size": 1730,
+      "sha256": "91c99a788dc0df9f98d954b2ffa59de4dd20b8e624b6867e2babd57261bf4cbf",
+      "extracted_file": "blacksilver/194_410_0A00.bin",
+      "classification": "graphics-data",
+      "original_or_patch": "unreviewed",
+      "basic_requesters": [
+        "40C:10"
+      ]
+    },
+    {
+      "game": "blacksilver",
+      "index": 195,
+      "file_id": "411",
+      "bank": 55,
+      "mapped_offset": "8002",
+      "source_offset": "0DC002",
+      "load_address": "3401",
+      "size": 1986,
+      "sha256": "b5851470b286d1dae9b2c5bbf2913eb0ef3ab6107d21a2ba63abf374aca514c0",
+      "extracted_file": "blacksilver/195_411_3401.bin",
+      "classification": "basic-program",
+      "original_or_patch": "unreviewed",
+      "basic_source": "/Users/paul/Downloads/Legacy+Legend-Saxxon_extracted/basic_source/program_039_off_0DC000_load_3401.txt",
+      "basic_line_count": 26,
+      "basic_offset": "0DC000",
+      "basic_requesters": [
+        "401:4700"
+      ]
+    },
+    {
+      "game": "blacksilver",
+      "index": 196,
+      "file_id": "412",
+      "bank": 31,
+      "mapped_offset": "BB81",
+      "source_offset": "07FB81",
+      "load_address": "5000",
+      "size": 1095,
+      "sha256": "4fa664ea93a4f1b34832d36da16ac904a4e8c856ef8f0fd2f1c6d3e29de0c7b9",
+      "extracted_file": "blacksilver/196_412_5000.bin",
+      "classification": "data-or-machine-code",
+      "original_or_patch": "unreviewed",
+      "basic_requesters": [
+        "411:9"
+      ]
+    },
+    {
+      "game": "blacksilver",
+      "index": 197,
+      "file_id": "413",
+      "bank": 6,
+      "mapped_offset": "A23C",
+      "source_offset": "01A23C",
+      "load_address": "5800",
+      "size": 7349,
+      "sha256": "5d492493984b45b5c4184d8dfe780f4dbae6465a7b2e33e16724bda962a5dc52",
+      "extracted_file": "blacksilver/197_413_5800.bin",
+      "classification": "data-or-machine-code",
+      "original_or_patch": "unreviewed",
+      "basic_requesters": [
+        "411:9"
+      ]
+    },
+    {
+      "game": "blacksilver",
+      "index": 198,
+      "file_id": "414",
+      "bank": 58,
+      "mapped_offset": "AF5E",
+      "source_offset": "0EAF5E",
+      "load_address": "0A00",
+      "size": 1730,
+      "sha256": "0c9c4b08733a081b4cb03d47626045fa75e22848e218539a08ae05250a1a5b18",
+      "extracted_file": "blacksilver/198_414_0A00.bin",
+      "classification": "graphics-data",
+      "original_or_patch": "unreviewed",
+      "basic_requesters": [
+        "411:9"
+      ]
+    },
+    {
+      "game": "blacksilver",
+      "index": 199,
+      "file_id": "415",
+      "bank": 33,
+      "mapped_offset": "A569",
+      "source_offset": "086569",
+      "load_address": "3401",
+      "size": 6748,
+      "sha256": "9359cd1a9d4058858aa2da4e60c48d0e67ad9a062b3f73ceeb845b381d034689",
+      "extracted_file": "blacksilver/199_415_3401.bin",
+      "classification": "basic-program",
+      "original_or_patch": "unreviewed",
+      "basic_source": "/Users/paul/Downloads/Legacy+Legend-Saxxon_extracted/basic_source/program_020_off_086567_load_3401.txt",
+      "basic_line_count": 178,
+      "basic_offset": "086567",
+      "basic_requesters": [
+        "303:1380",
+        "401:2530"
+      ]
+    },
+    {
+      "game": "blacksilver",
+      "index": 200,
+      "file_id": "416",
+      "bank": 23,
+      "mapped_offset": "AA07",
+      "source_offset": "05EA07",
+      "load_address": "1300",
+      "size": 5393,
+      "sha256": "f49bdb5fedb1191bcedfa2d76a775148298bf72e1d4b9e0b4b97db1f1d6fcb33",
+      "extracted_file": "blacksilver/200_416_1300.bin",
+      "classification": "data-or-machine-code",
+      "original_or_patch": "unreviewed",
+      "basic_requesters": [
+        "415:30010"
+      ]
+    },
+    {
+      "game": "blacksilver",
+      "index": 201,
+      "file_id": "417",
+      "bank": 25,
+      "mapped_offset": "8002",
+      "source_offset": "064002",
+      "load_address": "6800",
+      "size": 10240,
+      "sha256": "938dbfbeba12bd6403e1308baec1cd38b9e621193eaee19ebd15d969fb63794d",
+      "extracted_file": "blacksilver/201_417_6800.bin",
+      "classification": "graphics-data",
+      "original_or_patch": "unreviewed",
+      "basic_requesters": [
+        "415:30010"
+      ],
+      "map_export": "maps/blacksilver_417_overworld-resource.bin"
+    },
+    {
+      "game": "blacksilver",
+      "index": 202,
+      "file_id": "418",
+      "bank": 36,
+      "mapped_offset": "B517",
+      "source_offset": "093517",
+      "load_address": "E000",
+      "size": 2775,
+      "sha256": "0463f68b9bee1025081df98c6d18e728a45752377900edc294640256adc41f15",
+      "extracted_file": "blacksilver/202_418_E000.bin",
+      "classification": "data-or-machine-code",
+      "original_or_patch": "unreviewed",
+      "basic_requesters": [
+        "415:30020@E000"
+      ]
+    },
+    {
+      "game": "blacksilver",
+      "index": 203,
+      "file_id": "419",
+      "bank": 39,
+      "mapped_offset": "B1C7",
+      "source_offset": "09F1C7",
+      "load_address": "E000",
+      "size": 3595,
+      "sha256": "21daf4b7d535c64a0ddb6cf61281c1c7bcd531333be2b5c0dc4d3247ce2ab2cb",
+      "extracted_file": "blacksilver/203_419_E000.bin",
+      "classification": "data-or-machine-code",
+      "original_or_patch": "unreviewed",
+      "basic_requesters": [
+        "415:30020@E000"
+      ]
+    },
+    {
+      "game": "blacksilver",
+      "index": 204,
+      "file_id": "41A",
+      "bank": 61,
+      "mapped_offset": "B3B3",
+      "source_offset": "0F73B3",
+      "load_address": "8D00",
+      "size": 768,
+      "sha256": "d1a2dc87d3c9a33f855d781af862effdaff3956998ac95b616294983fa3ce2f9",
+      "extracted_file": "blacksilver/204_41A_8D00.bin",
+      "classification": "data-or-machine-code",
+      "original_or_patch": "unreviewed",
+      "basic_requesters": [
+        "415:30030"
+      ]
+    },
+    {
+      "game": "blacksilver",
+      "index": 205,
+      "file_id": "41B",
+      "bank": 61,
+      "mapped_offset": "A35B",
+      "source_offset": "0F635B",
+      "load_address": "0490",
+      "size": 880,
+      "sha256": "987b5a97f11634db7a11720ab4ffd4122edb96e236fce725f8af629d6c6f5320",
+      "extracted_file": "blacksilver/205_41B_0490.bin",
+      "classification": "data-or-machine-code",
+      "original_or_patch": "unreviewed",
+      "basic_requesters": [
+        "415:4720"
+      ]
+    },
+    {
+      "game": "blacksilver",
+      "index": 206,
+      "file_id": "41C",
+      "bank": 62,
+      "mapped_offset": "938A",
+      "source_offset": "0F938A",
+      "load_address": "0548",
+      "size": 696,
+      "sha256": "3b9e9ea240770f0347bd09fb49fab9d7cf32b5392cf33fcceb3133cb0674797d",
+      "extracted_file": "blacksilver/206_41C_0548.bin",
+      "classification": "data-or-machine-code",
+      "original_or_patch": "unreviewed",
+      "basic_requesters": [
+        "415:4720"
+      ]
+    },
+    {
+      "game": "blacksilver",
+      "index": 207,
+      "file_id": "41D",
+      "bank": 62,
+      "mapped_offset": "98FA",
+      "source_offset": "0F98FA",
+      "load_address": "0558",
+      "size": 680,
+      "sha256": "54c36a6df7f73065f956df152893dbd86545d8ee16be6b8094e88f277830609e",
+      "extracted_file": "blacksilver/207_41D_0558.bin",
+      "classification": "data-or-machine-code",
+      "original_or_patch": "unreviewed",
+      "basic_requesters": [
+        "415:4720"
+      ]
+    },
+    {
+      "game": "blacksilver",
+      "index": 208,
+      "file_id": "41E",
+      "bank": 60,
+      "mapped_offset": "B308",
+      "source_offset": "0F3308",
+      "load_address": "0450",
+      "size": 944,
+      "sha256": "82c454613af5292753c8a917da9b2f4ac2b088f8319b650385a808ff347d5a77",
+      "extracted_file": "blacksilver/208_41E_0450.bin",
+      "classification": "data-or-machine-code",
+      "original_or_patch": "unreviewed",
+      "basic_requesters": [
+        "415:4720"
+      ]
+    },
+    {
+      "game": "blacksilver",
+      "index": 209,
+      "file_id": "41F",
+      "bank": 62,
+      "mapped_offset": "B16E",
+      "source_offset": "0FB16E",
+      "load_address": "05C0",
+      "size": 576,
+      "sha256": "797bd2c429e2541bd3a1ec8e58e1d2b95a42789901419da8e94e9f6260e34848",
+      "extracted_file": "blacksilver/209_41F_05C0.bin",
+      "classification": "data-or-machine-code",
+      "original_or_patch": "unreviewed",
+      "basic_requesters": [
+        "415:4720"
+      ]
+    },
+    {
+      "game": "blacksilver",
+      "index": 210,
+      "file_id": "420",
+      "bank": 62,
+      "mapped_offset": "8B46",
+      "source_offset": "0F8B46",
+      "load_address": "0540",
+      "size": 704,
+      "sha256": "6423326a62579800d5a52eaa8a2b5fb9b3f1491b60ad9d3674225694a7950fa6",
+      "extracted_file": "blacksilver/210_420_0540.bin",
+      "classification": "data-or-machine-code",
+      "original_or_patch": "unreviewed",
+      "basic_requesters": [
+        "415:4720"
+      ]
+    },
+    {
+      "game": "blacksilver",
+      "index": 211,
+      "file_id": "421",
+      "bank": 41,
+      "mapped_offset": "BD17",
+      "source_offset": "0A7D17",
+      "load_address": "0518",
+      "size": 744,
+      "sha256": "dc02ddf275e2e8ecc49381e66429f766d54efcc663902096083980196f44e9d1",
+      "extracted_file": "blacksilver/211_421_0518.bin",
+      "classification": "data-or-machine-code",
+      "original_or_patch": "unreviewed",
+      "basic_requesters": [
+        "415:4720"
+      ]
+    },
+    {
+      "game": "blacksilver",
+      "index": 212,
+      "file_id": "422",
+      "bank": 57,
+      "mapped_offset": "BCE6",
+      "source_offset": "0E7CE6",
+      "load_address": "04E8",
+      "size": 792,
+      "sha256": "cf864c9c1f5d4e724cbabc0a0fcbe2ecfb4a55de55695075aa966a3ff6232ed6",
+      "extracted_file": "blacksilver/212_422_04E8.bin",
+      "classification": "data-or-machine-code",
+      "original_or_patch": "unreviewed",
+      "basic_requesters": [
+        "415:4720"
+      ]
+    },
+    {
+      "game": "blacksilver",
+      "index": 213,
+      "file_id": "423",
+      "bank": 62,
+      "mapped_offset": "8E08",
+      "source_offset": "0F8E08",
+      "load_address": "0540",
+      "size": 704,
+      "sha256": "ba056080f4e777a864b8357e0c2ede768e4c5ffbb23feccee6b607ed8e743417",
+      "extracted_file": "blacksilver/213_423_0540.bin",
+      "classification": "data-or-machine-code",
+      "original_or_patch": "unreviewed",
+      "basic_requesters": [
+        "415:4720"
+      ]
+    },
+    {
+      "game": "blacksilver",
+      "index": 214,
+      "file_id": "424",
+      "bank": 62,
+      "mapped_offset": "BC8C",
+      "source_offset": "0FBC8C",
+      "load_address": "05D8",
+      "size": 552,
+      "sha256": "8f9918a5a01b76c7871eb44331f8b9fe91d31c5e76e08586a5ef126406726fb3",
+      "extracted_file": "blacksilver/214_424_05D8.bin",
+      "classification": "data-or-machine-code",
+      "original_or_patch": "unreviewed",
+      "basic_requesters": [
+        "415:4720"
+      ]
+    },
+    {
+      "game": "blacksilver",
+      "index": 215,
+      "file_id": "425",
+      "bank": 61,
+      "mapped_offset": "B9AF",
+      "source_offset": "0F79AF",
+      "load_address": "0508",
+      "size": 760,
+      "sha256": "3668bbd54a690df9e2c42be2bcbcd31525ee292e7ddd3b951ec19c11bf8ae7d5",
+      "extracted_file": "blacksilver/215_425_0508.bin",
+      "classification": "data-or-machine-code",
+      "original_or_patch": "unreviewed",
+      "basic_requesters": [
+        "415:4720"
+      ]
+    },
+    {
+      "game": "blacksilver",
+      "index": 216,
+      "file_id": "426",
+      "bank": 62,
+      "mapped_offset": "8002",
+      "source_offset": "0F8002",
+      "load_address": "0518",
+      "size": 744,
+      "sha256": "3a9847ebc31df2a15b7ccb0f150ed5a9f599ec3e4f1b2057520cc48af2eae57a",
+      "extracted_file": "blacksilver/216_426_0518.bin",
+      "classification": "data-or-machine-code",
+      "original_or_patch": "unreviewed",
+      "basic_requesters": [
+        "415:4720"
+      ]
+    },
+    {
+      "game": "blacksilver",
+      "index": 217,
+      "file_id": "427",
+      "bank": 58,
+      "mapped_offset": "BCE6",
+      "source_offset": "0EBCE6",
+      "load_address": "04E8",
+      "size": 792,
+      "sha256": "7781eee61fb1c20c0f971bcc94a922c55b801ed2ecc189d2c9d8f87efa2a977e",
+      "extracted_file": "blacksilver/217_427_04E8.bin",
+      "classification": "data-or-machine-code",
+      "original_or_patch": "unreviewed",
+      "basic_requesters": [
+        "415:4720"
+      ]
+    },
+    {
+      "game": "blacksilver",
+      "index": 218,
+      "file_id": "428",
+      "bank": 60,
+      "mapped_offset": "8806",
+      "source_offset": "0F0806",
+      "load_address": "0408",
+      "size": 1016,
+      "sha256": "3918a6b70d63066c57de6899f5939e78e96cedd60f874859f1da8b099c708a57",
+      "extracted_file": "blacksilver/218_428_0408.bin",
+      "classification": "data-or-machine-code",
+      "original_or_patch": "unreviewed",
+      "basic_requesters": [
+        "415:4720"
+      ]
+    },
+    {
+      "game": "blacksilver",
+      "index": 219,
+      "file_id": "429",
+      "bank": 61,
+      "mapped_offset": "98F1",
+      "source_offset": "0F58F1",
+      "load_address": "0480",
+      "size": 896,
+      "sha256": "cffa3b84eb5eeeb426a6fc6c0595d538d353994a281ab84ef6aa66e97f1a42d3",
+      "extracted_file": "blacksilver/219_429_0480.bin",
+      "classification": "data-or-machine-code",
+      "original_or_patch": "unreviewed",
+      "basic_requesters": [
+        "415:4720"
+      ]
+    },
+    {
+      "game": "blacksilver",
+      "index": 220,
+      "file_id": "42A",
+      "bank": 60,
+      "mapped_offset": "8FF2",
+      "source_offset": "0F0FF2",
+      "load_address": "0410",
+      "size": 1008,
+      "sha256": "3cb49a2f9d445960bd1fb66b2ac213d99fa5e7d109dd95c91651dd44ae1afae4",
+      "extracted_file": "blacksilver/220_42A_0410.bin",
+      "classification": "data-or-machine-code",
+      "original_or_patch": "unreviewed",
+      "basic_requesters": [
+        "415:4720"
+      ]
+    },
+    {
+      "game": "blacksilver",
+      "index": 221,
+      "file_id": "42B",
+      "bank": 61,
+      "mapped_offset": "91E1",
+      "source_offset": "0F51E1",
+      "load_address": "0478",
+      "size": 904,
+      "sha256": "15170dc2f8aff7c574b334126a97665c5b0340b5c119d08a5cc3064e8fa8d918",
+      "extracted_file": "blacksilver/221_42B_0478.bin",
+      "classification": "data-or-machine-code",
+      "original_or_patch": "unreviewed",
+      "basic_requesters": [
+        "415:4720"
+      ]
+    },
+    {
+      "game": "blacksilver",
+      "index": 222,
+      "file_id": "42C",
+      "bank": 61,
+      "mapped_offset": "BCA9",
+      "source_offset": "0F7CA9",
+      "load_address": "0510",
+      "size": 752,
+      "sha256": "5b8e3347a59642445b3a93f5d40dba272309d51c77949597283c1fd29a4e951f",
+      "extracted_file": "blacksilver/222_42C_0510.bin",
+      "classification": "data-or-machine-code",
+      "original_or_patch": "unreviewed",
+      "basic_requesters": [
+        "415:4720"
+      ]
+    },
+    {
+      "game": "blacksilver",
+      "index": 223,
+      "file_id": "42D",
+      "bank": 60,
+      "mapped_offset": "BA6A",
+      "source_offset": "0F3A6A",
+      "load_address": "0458",
+      "size": 936,
+      "sha256": "a69fcd230a571889546c55f06dd5bbcd0c8047bf8b800c31df446c748c275e22",
+      "extracted_file": "blacksilver/223_42D_0458.bin",
+      "classification": "data-or-machine-code",
+      "original_or_patch": "unreviewed",
+      "basic_requesters": [
+        "415:4720"
+      ]
+    },
+    {
+      "game": "blacksilver",
+      "index": 224,
+      "file_id": "42E",
+      "bank": 0,
+      "mapped_offset": "B4A8",
+      "source_offset": "0034A8",
+      "load_address": "06C8",
+      "size": 312,
+      "sha256": "546f4ff01d48f36b51715f0e3b1ff593fe2fc08a5734d962021ff8f2cf5fb905",
+      "extracted_file": "blacksilver/224_42E_06C8.bin",
+      "classification": "data-or-machine-code",
+      "original_or_patch": "unreviewed",
+      "basic_requesters": [
+        "415:4720"
+      ]
+    },
+    {
+      "game": "blacksilver",
+      "index": 225,
+      "file_id": "42F",
+      "bank": 35,
+      "mapped_offset": "A354",
+      "source_offset": "08E354",
+      "load_address": "3401",
+      "size": 4974,
+      "sha256": "40c5639ceccc9b1b65ca0a3cae76bed70f4cf6fece48e70c826669c1c1633aa2",
+      "extracted_file": "blacksilver/225_42F_3401.bin",
+      "classification": "basic-program",
+      "original_or_patch": "unreviewed",
+      "basic_source": "/Users/paul/Downloads/Legacy+Legend-Saxxon_extracted/basic_source/program_024_off_08E352_load_3401.txt",
+      "basic_line_count": 139,
+      "basic_offset": "08E352",
+      "basic_requesters": [
+        "110:207",
+        "214:550"
+      ]
+    },
+    {
+      "game": "blacksilver",
+      "index": 226,
+      "file_id": "430",
+      "bank": 40,
+      "mapped_offset": "B146",
+      "source_offset": "0A3146",
+      "load_address": "6000",
+      "size": 3736,
+      "sha256": "b7aeb8b5e5f038d3b8488efc0695ac383c0713e65593e21625a7277dd7202a2d",
+      "extracted_file": "blacksilver/226_430_6000.bin",
+      "classification": "data-or-machine-code",
+      "original_or_patch": "unreviewed",
+      "basic_requesters": [
+        "42F:25000"
+      ]
+    },
+    {
+      "game": "blacksilver",
+      "index": 227,
+      "file_id": "431",
+      "bank": 28,
+      "mapped_offset": "A7C4",
+      "source_offset": "0727C4",
+      "load_address": "4800",
+      "size": 5340,
+      "sha256": "07247ad46de84e60a7db6277577cea88f56c5b0b84beb179b52987065d1596fe",
+      "extracted_file": "blacksilver/227_431_4800.bin",
+      "classification": "data-or-machine-code",
+      "original_or_patch": "unreviewed",
+      "basic_requesters": [
+        "42F:25010"
+      ]
+    },
+    {
+      "game": "blacksilver",
+      "index": 228,
+      "file_id": "432",
+      "bank": 58,
+      "mapped_offset": "B622",
+      "source_offset": "0EB622",
+      "load_address": "0A00",
+      "size": 1730,
+      "sha256": "d9e1d64dc637ae3677cb61da58e10a714ff044fb16a0b51afbc42d8d3d05507a",
+      "extracted_file": "blacksilver/228_432_0A00.bin",
+      "classification": "graphics-data",
+      "original_or_patch": "unreviewed",
+      "basic_requesters": [
+        "42F:25030"
+      ]
+    },
+    {
+      "game": "blacksilver",
+      "index": 229,
+      "file_id": "433",
+      "bank": 63,
+      "mapped_offset": "B087",
+      "source_offset": "0FF087",
+      "load_address": "8001",
+      "size": 213,
+      "sha256": "f08e1ac13adbe87eb4c0655814d9a60bb42c81f7d8459a91c687cc31fa69b8f3",
+      "extracted_file": "blacksilver/229_433_8001.bin",
+      "classification": "basic-program",
+      "original_or_patch": "unreviewed",
+      "basic_source": "/Users/paul/Downloads/Legacy+Legend-Saxxon_extracted/basic_source/program_048_off_0FF085_load_8001.txt",
+      "basic_line_count": 8,
+      "basic_offset": "0FF085",
+      "basic_requesters": [
+        "42F:942"
+      ]
+    },
+    {
+      "game": "blacksilver",
+      "index": 230,
+      "file_id": "FF0",
+      "bank": 63,
+      "mapped_offset": "AC90",
+      "source_offset": "0FEC90",
+      "load_address": "0002",
+      "size": 254,
+      "sha256": "61fa2ae15c6b23a01fb23b42529adc86ce0ca4f628b1e7224e1a4c2eb92c11a8",
+      "extracted_file": "blacksilver/230_FF0_0002.bin",
+      "classification": "memory-initialization",
+      "original_or_patch": "unreviewed",
+      "basic_requesters": []
+    },
+    {
+      "game": "blacksilver",
+      "index": 231,
+      "file_id": "FF2",
+      "bank": 63,
+      "mapped_offset": "A98C",
+      "source_offset": "0FE98C",
+      "load_address": "0200",
+      "size": 256,
+      "sha256": "acaaf6d12e1c677ca80cd88a8f12bc829f896a8a4e97770bd8213add5d45f6f8",
+      "extracted_file": "blacksilver/231_FF2_0200.bin",
+      "classification": "memory-initialization",
+      "original_or_patch": "unreviewed",
+      "basic_requesters": []
+    },
+    {
+      "game": "blacksilver",
+      "index": 232,
+      "file_id": "FF3",
+      "bank": 63,
+      "mapped_offset": "AA8E",
+      "source_offset": "0FEA8E",
+      "load_address": "0300",
+      "size": 256,
+      "sha256": "f708bbdf868791545716f177e4c7ac2011a2f3a03d31a54092e470989cb3ae72",
+      "extracted_file": "blacksilver/232_FF3_0300.bin",
+      "classification": "memory-initialization",
+      "original_or_patch": "unreviewed",
+      "basic_requesters": []
+    }
+  ]
+}

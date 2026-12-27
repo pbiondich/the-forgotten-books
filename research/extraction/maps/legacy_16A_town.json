@@ -1,0 +1,23 @@
+{
+  "game": "legacy",
+  "file_id": "16A",
+  "name": "Holy Point",
+  "name_status": "verified",
+  "category": "town",
+  "width": 80,
+  "height": 40,
+  "tile_count": 3200,
+  "tile_encoding": "one unsigned byte per tile, row-major, no tile-value conversion",
+  "source_file": "extraction/files/legacy/100_16A_7000.bin",
+  "source_load_address": "7000",
+  "source_size": 3423,
+  "source_sha256": "3da05057b15dcf5da5dbb893c9a70cea7de84fe6a429731d2fc4608cc04190ef",
+  "map_offset": 0,
+  "map_length": 3200,
+  "trailing_bytes": 223,
+  "matrix_file": "maps/legacy_16A_town.bin",
+  "matrix_sha256": "8b4bd267411323b6bdff6f8e29f0d24527c92730c7e79938454f38d23c6a7a2c",
+  "transformation": "none; exact source-byte slice",
+  "xmf_conversion_applied": false,
+  "trailing_purpose": "town warp destinations, roof overlays, and NPC spawn parameters; not fully decoded"
+}

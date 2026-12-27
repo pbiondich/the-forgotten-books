@@ -1,0 +1,75 @@
+{
+ "schema_version": 1,
+ "purpose": "Where the Saxxon cartridge and the disk release of Legacy of the Ancients differ in a game rule, this file records which one the recreation follows. Everything not listed here follows the cartridge.",
+ "decided_by": "Paul, 2026-12-26: follow the disk release for the listed rule differences.",
+ "evidence": "extraction/original-disk-comparison.json; decoded disk files in extraction/original-disk/legacy/; tools/decode_legacy_iffl.py",
+ "caveat": "The disk release is a 2007 crack re-release (trainer, 'loader fixes', 'bugfix'). Which side is the 1987 publisher's text is not established for any of these.",
+ "decisions": [
+  {
+   "id": "bank_interest_cap",
+   "file": "154 (town driver)",
+   "lines": "5007, 5008; 4120 enters at 5007 on the disk, 5008 on the cartridge",
+   "disk": "N=BU:IFN>5000THENN=5000 / BU=INT(BU+N*(INT(TM)-ST%(36))/999)",
+   "cartridge": "BU=INT(BU+BU*(INT(TM)-ST%(36))/999)",
+   "follow": "disk",
+   "effect": "interest is computed on at most 5000 of the bank balance",
+   "overrides": "legacy-machine-code-analysis.json economy rule 'bank_interest', which records the cartridge formula"
+  },
+  {
+   "id": "town_exit_theft_condition",
+   "file": "154 (town driver)",
+   "lines": "1700",
+   "disk": "PRINTCM$(CM);:SYS6202,X,Y:IFS0<>215ANDAF=0ANDV8=0THEN1730",
+   "cartridge": "PRINTCM$(CM);:SYS6202,X,Y:IFS0<>215ANDAF=0THEN1730",
+   "follow": "disk",
+   "effect": "the jump to 1730 additionally requires V8=0 (V8 is the theft / 'DISCOVERED!!' counter set at lines 2100, 2110)"
+  },
+  {
+   "id": "exhibit_unused_message",
+   "file": "13A (museum driver)",
+   "lines": "4162",
+   "disk": "IFV4>0AND(V2<>1ORV4<>1)THENPRINT:GOTO4164",
+   "cartridge": "IFV4>0THENPRINT:GOTO4164",
+   "follow": "disk",
+   "effect": "for exhibit V2=1 with V4=1 the line falls through to 4163 and prints YOU HAVEN'T USED THIS EXHIBIT."
+  },
+  {
+   "id": "fortune_text",
+   "file": "message text (disk members 134..136, cartridge EFF), offset 969",
+   "disk": "YOU MUST USE EACH MUSEUM*DISPLAY TO ITS FULLEST.",
+   "cartridge": "THE WINGED HORSE CAN*FLY ACROSS THE SEA.",
+   "follow": "disk",
+   "effect": "one fortune message differs; the disk text does not contain the cartridge sentence and the cartridge text does not contain the disk sentence"
+  },
+  {
+   "id": "pegasus_outbound_landing_message",
+   "file": "14E (overworld driver)",
+   "lines": "3010 (subroutine 3450 prints the text)",
+   "disk": "NEXT:SYSQ1,2:XP=S3:SYS11270,175,76:GOSUB3450:GOTO3299",
+   "cartridge": "NEXT:SYSQ1,2:XP=S3:SYS11270,175,76:GOTO3299",
+   "follow": "disk",
+   "decided": "Paul, 2026-12-26 (for consistency with the other disk choices)",
+   "effect": "at the end of the outbound Pegasus flight (lines 3000..3010, landing at 175,76) the text PEGASUS SETS YOU DOWN is printed. The return flight (lines 3100..3111) prints PEGASUS SETS YOU DOWN IN THE MUSEUM. in both versions."
+  }
+ ],
+ "pending": [],
+ "not_rules": "Other cartridge/disk differences (loader and device-8 calls, save-program selection, release-group museum screen and tamper checks, moved POKE, name read order in 116) are listed in RECOVERY_NEXT.md section 5 and need no decision.",
+ "read_and_found_not_to_be_rules": [
+  {
+   "id": "10F_store",
+   "file": "10F",
+   "address": "$1B1E..$1B56",
+   "facts": "The routine plays a short voice-3 blip, copies the BASIC array-area pointer ($2F/$30) to $F7/$F8, reads a byte through a self-modified LDA and a table at $16EB, and stores it at offset 4 from that pointer, which is the dimension-count byte in the header of the first BASIC array. The cartridge replaces the store with two NOPs.",
+   "reading": "A write into a BASIC array header is not game state. It has the shape of a tamper trap (a wrong value would break array access later); that purpose is inferred, not proven.",
+   "decision": "Paul, 2026-12-26: the write does not matter; leave it out."
+  },
+  {
+   "id": "casino_random_source",
+   "file": "173",
+   "address": "$7868, $7886, disk-only $7F33",
+   "facts": "Both versions take random bytes from the voice-3 oscillator read-back ($D41B) with voice 3 set to noise at maximum frequency, then mask them (AND #$03; AND #$1F plus the value at $7E2C). The disk re-runs the voice-3 setup (noise, gate off) before every read; the cartridge sets it up once (noise, gate on) and reads directly.",
+   "reading": "Same intended distribution (a uniform random byte). The disk version only protects the source from sound effects that reprogram voice 3.",
+   "decision": "Paul, 2026-12-26: the casino should be truly random. Use a proper uniform random source; do not reproduce the voice-3 read-back or its quirks. Ranges stay as in the code (AND #$03; AND #$1F plus the value at $7E2C)."
+  }
+ ]
+}

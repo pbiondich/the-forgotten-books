@@ -1,0 +1,11 @@
+.reference/
+__pycache__/
+*.pyc
+.DS_Store
+
+node_modules/
+home-build/
+site/
+
+# rendered again from the SID files by research/tools/render_with_vsid.py
+research/extraction/media/audio-renders-resid/*.wav

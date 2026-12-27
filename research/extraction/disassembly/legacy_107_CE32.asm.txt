@@ -1,0 +1,202 @@
+; da65 V2.18 - N/A
+; Created:    2026-12-26 16:42:45
+; Input file: /Users/paul/Projects/the-forgotten-books/extraction/disassembly/legacy_107_CE32.bin
+; Page:       1
+
+
+        .setcpu "6502"
+
+LC90E           := $C90E
+LCA8C           := $CA8C
+LCDD9           := $CDD9
+        .byte   $03
+        .byte   $02
+        iny
+        .byte   $3A
+        iny
+        .byte   $5B
+        iny
+        .byte   $02
+        iny
+        .byte   $02
+        iny
+        lsr     a
+        dex
+        .byte   $02
+        iny
+        .byte   $02
+        iny
+        .byte   $02
+        iny
+        .byte   $92
+        dex
+        eor     $BCCC
+        stx     $E6
+        stx     $F9
+        .byte   $87
+        bvs     LCDD9
+        .byte   $3F
+        txa
+        .byte   $64
+        .byte   $8B
+        .byte   $0B
+        stx     $CBB2
+        iny
+        .byte   $CB
+        .byte   $0B
+        cpy     $CE1C
+        asl     a
+        dec     $CCFD
+        and     $6DCC
+        cpy     $CDF6
+        .byte   $89
+        cpy     $CCA5
+        .byte   $E7
+        cpy     $CD11
+        adc     $CB,x
+        and     $CD
+        .byte   $9B
+        cmp     $CDC3
+        .byte   $1F
+        .byte   $CB
+        .byte   $2F
+        cmp     $87F4
+        cmp     $2FCB,y
+        cmp     $CAB2
+        and     $7FCC,x
+        .byte   $CB
+        cmp     $CD,x
+        .byte   $AB
+        cmp     $CAB2
+        .byte   $02
+        iny
+        .byte   $3A
+        iny
+        .byte   $5B
+        iny
+        .byte   $02
+        iny
+        .byte   $02
+        iny
+        .byte   $3A
+        dex
+        .byte   $02
+        iny
+        .byte   $02
+        iny
+        .byte   $02
+        iny
+        brk
+        brk
+        brk
+        brk
+        brk
+        brk
+        brk
+        .byte   $04
+        sty     $F4
+        brk
+        brk
+        brk
+        brk
+        brk
+        brk
+        brk
+        brk
+        brk
+        brk
+        brk
+        brk
+        brk
+        brk
+        brk
+        brk
+        brk
+        .byte   $04
+        .byte   $C3
+        dec     LCF09
+        sbc     $ADCE,x
+        .byte   $FC
+        dec     $2FF0
+        sta     LCEF8
+        lda     $D41C
+        sta     LCEF9
+        lda     #$00
+        sta     LCEFA
+        ldx     #$08
+LCED8:  asl     a
+        rol     LCEFA
+        asl     LCEF9
+        bcc     LCEEA
+        clc
+        adc     LCEF8
+        bcc     LCEEA
+        inc     LCEFA
+LCEEA:  dex
+        bne     LCED8
+        lda     LCEFA
+        clc
+        adc     LCEFB
+        sta     $D416
+        rts
+
+LCEF8:  brk
+LCEF9:  brk
+LCEFA:  brk
+LCEFB:  brk
+        brk
+        and     #$0F
+        tax
+        lda     ($A5),y
+        iny
+        sta     LCEFB,x
+        jmp     LC90E
+
+LCF09:  lda     $CA1D
+        bne     LCF34
+        txa
+        and     #$0F
+        clc
+        adc     #$04
+        tax
+        lda     $CA1E,x
+        and     #$FE
+        sta     $D400,x
+        iny
+        lda     ($A5),y
+        tax
+        and     #$F0
+        cmp     #$50
+        bne     LCF2B
+        iny
+        jmp     LCA8C
+
+LCF2B:  lda     #$02
+        sta     $C77C
+        sta     $CA1D
+        rts
+
+LCF34:  txa
+        and     #$0F
+        tax
+        lda     ($A5),y
+        cmp     #$FF
+        bne     LCF42
+        iny
+        jmp     LC90E
+
+LCF42:  iny
+        sty     $CA1C
+        tay
+        lda     $85C0,y
+        sta     $CA1E,x
+        sta     $D400,x
+        lda     $85C1,y
+        sta     $CA1F,x
+        sta     $D401,x
+        lda     $CA22,x
+        ora     #$01
+        sta     $D404,x
+        ldy     $CA1C
+        jmp     LC90E
+

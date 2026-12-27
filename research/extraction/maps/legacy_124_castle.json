@@ -1,0 +1,23 @@
+{
+  "game": "legacy",
+  "file_id": "124",
+  "name": "Isle City Castle Ground",
+  "name_status": "verified",
+  "category": "castle",
+  "width": 90,
+  "height": 91,
+  "tile_count": 8190,
+  "tile_encoding": "one unsigned byte per tile, row-major, no tile-value conversion",
+  "source_file": "extraction/files/legacy/038_124_1100.bin",
+  "source_load_address": "1100",
+  "source_size": 8191,
+  "source_sha256": "bd1d98bd1da58b28ee41ded325d0828f84f800d930825b3fff2505d0ad28df64",
+  "map_offset": 0,
+  "map_length": 8190,
+  "trailing_bytes": 1,
+  "matrix_file": "maps/legacy_124_castle.bin",
+  "matrix_sha256": "cb60957a435f7a615f41ccae6ce38183d775b5e5dc116a1ea23276fb819aa097",
+  "transformation": "none; exact source-byte slice",
+  "xmf_conversion_applied": false,
+  "trailing_purpose": "delimiter/parameters; not map tiles"
+}

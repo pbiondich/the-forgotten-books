@@ -1,0 +1,563 @@
+{
+ "game": "legacy",
+ "range": "$5000..$7FFF",
+ "entries": [
+  {
+   "kind": "SYS",
+   "address": 20480,
+   "hex": "$5000",
+   "role": "loader_or_setup",
+   "summary": "Draws the Flip-Flop board and sets all 32 bumpers to state 1 (points right). Does not flip anything itself.",
+   "arguments": [],
+   "returns": null,
+   "state_effects": "32 bumper cells (screen addresses in word table $5112) get code $59; bit 0 of that code is the bumper direction, 1 = right, 0 = left. Called once per visit, so bumper states persist from ball to ball.",
+   "evidence": "File 171 ($5000, loaded by 16F:114). $5240-$5304, bumper init $52B4; 16F:1010",
+   "confidence": "emulated",
+   "open_questions": []
+  },
+  {
+   "kind": "SYS",
+   "address": 20483,
+   "hex": "$5003",
+   "role": "changes_state",
+   "summary": "Starts the background process that flips random bumpers, with the given interval.",
+   "arguments": [
+    "interval I (ST%(16) level 1..8 -> S6 = 70,52,46,40,38,36,34,31; practice 70; 2 = rapid scramble)"
+   ],
+   "returns": null,
+   "state_effects": "Every I+1 interrupts (KERNAL timer, 60/s) one bumper chosen uniformly from 0..31 has bit 0 toggled. This keeps running during bet entry, bucket choice and while the ball falls.",
+   "rule": "counter++; if counter > I: counter=0; bumper[rnd(0..31)] ^= 1. Emulated with I=70: one flip at ticks 71,142,213,...",
+   "open_questions": [
+    "The flip draw uses the $03A6 generator in file 109 AND #$1F; intended range is uniform 0..31. Its own distribution was not measured (the recreation uses a true uniform source)."
+   ],
+   "evidence": "File 171 ($5000, loaded by 16F:114). $51EC installs IRQ $5152; $515F-$5186 flips; 16F:1040, 16F:1070, 16F:2100",
+   "confidence": "emulated"
+  },
+  {
+   "kind": "SYS",
+   "address": 20486,
+   "hex": "$5006",
+   "role": "changes_state",
+   "summary": "Stops the bumper-flipping process (restores the old interrupt vector) and silences its sound. Bumper states are kept.",
+   "arguments": [],
+   "returns": null,
+   "state_effects": "No more flips until $5003 is called again. Line 2100 calls $5006 then $5003 so the process runs once, not twice.",
+   "evidence": "File 171 ($5000, loaded by 16F:114). $5229; 16F:1010, 2100, 4000",
+   "confidence": "emulated",
+   "open_questions": []
+  },
+  {
+   "kind": "SYS",
+   "address": 20489,
+   "hex": "$5009",
+   "role": "changes_state",
+   "summary": "Changes the flip interval while the process runs.",
+   "arguments": [
+    "new interval I, same meaning as $5003"
+   ],
+   "returns": null,
+   "state_effects": "2180: interval 2 for a 1500-count loop before each ball (rapid re-scramble), then back to S6. 2310: 8 after the ball has landed. 3205: 50 between practice balls.",
+   "evidence": "File 171 ($5000, loaded by 16F:114). $5325 (STX $501C); 16F:2180, 2310, 3205",
+   "confidence": "emulated",
+   "open_questions": []
+  },
+  {
+   "kind": "SYS",
+   "address": 20492,
+   "hex": "$500C",
+   "role": "presentation_only",
+   "summary": "Turns the click sound of the flipping bumpers on (1) or off (0). Flipping itself is unaffected.",
+   "evidence": "File 171 ($5000, loaded by 16F:114). $532C sets $5022, tested at $51A4 after the flip; 16F:1040, 2330, 3020",
+   "confidence": "emulated",
+   "open_questions": []
+  },
+  {
+   "kind": "SYS",
+   "address": 20495,
+   "hex": "$500F",
+   "role": "returns_value",
+   "summary": "Drops the ball through the bumper board, waits until it lands, and tells BASIC the bucket and its colour.",
+   "arguments": [],
+   "returns": "BASIC variables: S1 = bucket number 1..6, S0 = colour (1 = red, 0 = white). Win if S5=S1; colour bonus INT(SF*.5) if S0=S4.",
+   "state_effects": "None on the bumpers; the ball does not flip them. The background flips continue during the fall.",
+   "rule": "Bumpers are numbered 0..31 in rows of 1,2,3,4,5,6,5,6. c=0. Rows 1..6: y = bumper[start[row]+c] with start = 0,1,3,6,10,15; c += y. Row 7: if c==0 y=1 (left wall), if c==6 y=0 (right wall), else y = bumper[20+c]. k = c+y-1 (0..5). Row 8: y = bumper[26+k]. slot = 2*k+y (0..11). S1 = [6,5,4,3,2,1,1,2,3,4,5,6][slot]; S0 = slot AND 1 (= y of the last bumper). Each bumper is read at the moment the ball reaches it.",
+   "timing": "In jiffies (1/60 s) from the call, without time spent in interrupts: bumpers read at about 16, 50, 84, 118, 152, 187, (221), 255; return at about 286 (4.8 s).",
+   "verification": "All 256 combinations of row directions were run; the model above matches bucket, colour, path and final ball X in 256/256. With all bumpers independent and fair the odds are: buckets 1 and 2 70/256 each, 3 and 4 42/256 each, 5 and 6 16/256 each, colour 50/50 within every bucket.",
+   "corrects": "minigame-machine-code-analysis.json has $500F and $5012 swapped and gives a bucket mapping (index 0..5 direct, 6 -> 1) that does not match the emulated result.",
+   "evidence": "File 171 ($5000, loaded by 16F:114). $53A7-$5442, row routine $54AC-$554F, thresholds $5344; 16F:2310, 2340, 3000, 10130",
+   "confidence": "emulated",
+   "open_questions": []
+  },
+  {
+   "kind": "SYS",
+   "address": 20498,
+   "hex": "$5012",
+   "role": "loader_or_setup",
+   "summary": "Builds the ball sprite and places it at the top of the board (X=199, Y=51). The drop is a separate call ($500F, which also repeats this set-up).",
+   "arguments": [],
+   "returns": null,
+   "state_effects": "Sprite position and velocity cells only; no effect on the result.",
+   "evidence": "File 171 ($5000, loaded by 16F:114). $5350-$53A6; 16F:2210",
+   "confidence": "read_from_code",
+   "open_questions": []
+  },
+  {
+   "kind": "SYS",
+   "address": 27776,
+   "hex": "$6C80",
+   "role": "presentation_only",
+   "summary": "Redraws the whole dungeon 3D view (walls, features, monsters) for level, X, Y, facing. Nothing is reported to BASIC and the map is not changed.",
+   "arguments": [
+    "V5 dungeon level 1..8",
+    "X",
+    "Y",
+    "V6 facing 0=N 1=E 2=S 3=W"
+   ],
+   "view_rule": "For the redraw: the view covers three parallel lines of 6 cells, starting at the player and going forward. $FF = wall; low nibble 8..15 = visible feature; high nibble = monster slot+1. BASIC reads the same map bytes itself for all decisions.",
+   "evidence": "File 119 ($6C80, loaded by 118:30002 and 117:8011). $6CD8-$6E5C; 118:1200; one emulated call made no variable return and wrote only work cells, screen, colour and sprite memory",
+   "confidence": "emulated",
+   "open_questions": []
+  },
+  {
+   "kind": "SYS",
+   "address": 27779,
+   "hex": "$6C83",
+   "role": "presentation_only",
+   "summary": "Same as $6C80 but updates only the objects and monsters in the corridor ahead, not the walls. Same four arguments, nothing returned.",
+   "evidence": "File 119 ($6C80, loaded by 118:30002 and 117:8011). $6CDB (flag $6CA0=1); 118:1250, 118:408",
+   "confidence": "emulated",
+   "open_questions": []
+  },
+  {
+   "kind": "SYS",
+   "address": 27782,
+   "hex": "$6C86",
+   "role": "mixed",
+   "summary": "Moves every dungeon monster one step toward the player and reports how many stand next to the player. Called once per turn unless monsters are confused (V1>0).",
+   "arguments": [
+    "player X",
+    "player Y",
+    "level-1 (0..7)"
+   ],
+   "returns": "BASIC variable V0 = number of monsters adjacent to the player (each may attack). Per-slot direction is stored for $6C89.",
+   "state_effects": "Monster positions $6CB4+slot (X), $6CBC+slot (Y), and the high nibble of the map bytes: $2200 + level*256 + Y*16 + X.",
+   "rule": "Slots are processed 7 down to 0; empty slots have X=15. dx=playerX-mX, dy=playerY-mY. If |dx|+|dy| < 2: the monster does not move; unless its own cell on this level is $FF (wall) it counts in V0 and its direction code is set: dx=+1 -> 4 (monster is west), dx=-1 -> 2 (east), dy=+1 -> 1 (north), dy=-1 -> 3 (south), same cell -> 2. Otherwise direction code is 0 and it tries one step: along X first if |dx|>=|dy|, else along Y first; if that cell is not free it tries the other axis; if that is not free either it stays. A cell is free when its byte is < 16 (no wall, no monster); features, including hidden ones, do not block. No randomness and no diagonal steps; one step per call; a monster that arrives next to the player this turn attacks only from the next turn.\nMarker: the slot is written as (slot+1)*16 into the same X,Y cell on ALL 8 levels where that cell is not $FF.",
+   "verification": "900 randomised calls over the three dungeon maps 11C, 11D, 11E compared with an independent model of this rule: V0, all direction codes, and all 2048 map bytes identical every time.",
+   "evidence": "File 119 ($6C80, loaded by 118:30002 and 117:8011). $7313-$7476; 118:407, 118:6000",
+   "confidence": "emulated",
+   "open_questions": []
+  },
+  {
+   "kind": "SYS",
+   "address": 27785,
+   "hex": "$6C89",
+   "role": "returns_value",
+   "summary": "Looks up one monster slot: where it is relative to the player, and what kind it is.",
+   "arguments": [
+    "slot 0..7 (BASIC gets it from the map byte as VA/16-1)"
+   ],
+   "returns": "S0 = direction code from the last $6C86 call: 0 not adjacent, 1 N, 2 E, 3 S, 4 W (compare with facing+1). S1 = monster type 0..11, index into B$() (order of the DATA in 118:32000).",
+   "state_effects": "None. S0 is only refreshed by $6C86; S1 of an empty slot is a stale value.",
+   "evidence": "File 119 ($6C80, loaded by 118:30002 and 117:8011). $7477; 118:6010, 118:4020, 118:4240",
+   "confidence": "emulated",
+   "open_questions": []
+  },
+  {
+   "kind": "SYS",
+   "address": 27788,
+   "hex": "$6C8C",
+   "role": "mixed",
+   "summary": "Creates a monster of a given type at a given cell and reports the slot used.",
+   "arguments": [
+    "X 1..14",
+    "Y 1..14",
+    "type = INT((RND(1)-(V5>4))*6): 0..5 on levels 1-4, 6..11 on levels 5-8"
+   ],
+   "returns": "S0 = slot (highest empty slot, 7 first). BASIC stores hit points in AH%(S0). If all 8 slots are used nothing happens and S0 keeps its old value (BASIC allows at most 2+2*V2 monsters).",
+   "state_effects": "Slot X/Y/type set; marker (slot+1)*16 put on that cell on all 8 levels. The caller, not this routine, checks that the cell is free on the current level.",
+   "evidence": "File 119 ($6C80, loaded by 118:30002 and 117:8011). $748E-$74B6; 118:6520",
+   "confidence": "emulated",
+   "open_questions": []
+  },
+  {
+   "kind": "SYS",
+   "address": 27791,
+   "hex": "$6C8F",
+   "role": "changes_state",
+   "summary": "Removes one monster (it died).",
+   "arguments": [
+    "slot 0..7"
+   ],
+   "returns": null,
+   "state_effects": "Clears the high nibble at its cell on all 8 levels (walls untouched, features kept) and marks the slot empty (X=Y=15).",
+   "evidence": "File 119 ($6C80, loaded by 118:30002 and 117:8011). $74B7-$74DD; 118:7080",
+   "confidence": "emulated",
+   "open_questions": []
+  },
+  {
+   "kind": "SYS",
+   "address": 27794,
+   "hex": "$6C92",
+   "role": "changes_state",
+   "summary": "Removes all monsters (dungeon entry, change of monster set, spell of BASIC line 8250).",
+   "arguments": [],
+   "returns": null,
+   "state_effects": "As $6C8F for slots 7..0. BASIC sets its count V3=0 itself.",
+   "evidence": "File 119 ($6C80, loaded by 118:30002 and 117:8011). $74DE-$74EA; 118:3093, 118:8260",
+   "confidence": "emulated",
+   "open_questions": []
+  },
+  {
+   "kind": "SYS",
+   "address": 28672,
+   "hex": "$7000",
+   "role": "loader_or_setup",
+   "summary": "Demo only: patches the stadium engine so that it plays by itself. Never called in the real game.",
+   "arguments": [],
+   "returns": null,
+   "state_effects": "None for play.",
+   "evidence": "File 173 ($7000, loaded by 172:112 and 117:4000). $7000-$7046 (redirects IRQ to $7016, which feeds invented stick input); 117:4000",
+   "confidence": "read_from_code",
+   "open_questions": []
+  },
+  {
+   "kind": "SYS",
+   "address": 28752,
+   "hex": "$7050",
+   "role": "presentation_only",
+   "summary": "Draws the empty stadium screen and the player figure. It takes no arguments.",
+   "corrects": "minigame-machine-code-analysis.json says it reads three arguments; the code has no argument fetch.",
+   "evidence": "File 173 ($7000, loaded by 172:112 and 117:4000). $7050 -> $782A -> $7B5D, $7831; 172:130",
+   "confidence": "read_from_code",
+   "open_questions": []
+  },
+  {
+   "kind": "SYS",
+   "address": 28755,
+   "hex": "$7053",
+   "role": "mixed",
+   "summary": "Runs one complete wave of the armor or weapon training game and returns when the wave is over or the hit limit is passed.",
+   "arguments": [
+    "S1 = number of attackers in the wave (max 6 on screen)",
+    "hit limit L (4 in play, 10 in practice)",
+    "SB = speed level 0..7 (0 = practice)",
+    "SA = hits already taken, carried over from earlier waves",
+    "SF = 0 armor (block), 1 weapon (shoot)"
+   ],
+   "returns": "Total hits in $7E42, read by BASIC with PEEK(32322). See that entry.",
+   "state_effects": "Only cells inside file 173; the last direction ($7E31) carries over from wave to wave.",
+   "rule": "Per interrupt: input is read; arrows move every interrupt. Every D interrupts there is one 'step' (D = divider field):\nSPAWN: if a slot is free and attackers remain: while delay>0, delay--. Otherwise draw r = 0..255; if r < CHANCE or the number of failed draws has reached MAXFAIL, spawn (failed=0), else failed++. On a spawn the direction is uniform 0..3 redrawn until it differs from the previous one, and delay = BASE + uniform(0..31). The first delay uses the same formula.\nMOVE: every attacker advances one step; it reaches the player after exactly 70 steps.\nCONTACT: armor and facing == direction -> blocked, no hit. Otherwise (always in weapon mode) a hit: if hits == L already, hits += 2 and the session ends at once; else hits += 1. The attacker is gone either way.\nSHOOTING (weapon mode): fire is held; up to two arrows in flight, each flies 34 interrupts in the direction faced when fired. After a release the button must be held for DEBOUNCE polls; after each arrow LOCKOUT polls pass. An arrow destroys an attacker only if they overlap and the attacker comes from the arrow's direction.\nEND: all attackers spawned and none active.\nFacing: 0 up, 1 right, 2 down, 3 left; it stays as last set; diagonals do nothing. Joystick has priority; keys: @ up, / down, : left, ; right; fire = space, return, F or either shift.",
+   "parameters_by_SB": {
+    "columns": [
+     "CHANCE",
+     "MAXFAIL",
+     "BASE",
+     "DEBOUNCE",
+     "LOCKOUT",
+     "arrow_divider",
+     "animation_divider",
+     "raster_step",
+     "D"
+    ],
+    "0": [
+     39,
+     25,
+     35,
+     1,
+     41,
+     1,
+     1,
+     160,
+     3
+    ],
+    "1": [
+     39,
+     30,
+     35,
+     3,
+     41,
+     1,
+     1,
+     176,
+     2
+    ],
+    "2": [
+     80,
+     25,
+     20,
+     3,
+     41,
+     1,
+     1,
+     160,
+     2
+    ],
+    "3": [
+     204,
+     30,
+     13,
+     3,
+     41,
+     1,
+     1,
+     160,
+     2
+    ],
+    "4": [
+     65,
+     17,
+     14,
+     3,
+     22,
+     1,
+     1,
+     230,
+     1
+    ],
+    "5": [
+     235,
+     27,
+     12,
+     3,
+     22,
+     1,
+     1,
+     230,
+     1
+    ],
+    "6": [
+     217,
+     29,
+     7,
+     3,
+     22,
+     1,
+     1,
+     230,
+     1
+    ],
+    "7": [
+     255,
+     23,
+     5,
+     3,
+     22,
+     1,
+     1,
+     176,
+     1
+    ]
+   },
+   "parameters_source": "$7E92+SB gives the offset, records start at $7EE2 for BOTH modes (code $70B6 and $70C8 load the same base). The eight records at $7E9A are not reached by this code.",
+   "timing": "Derived, not measured: the raster interrupt moves on by raster_step of 262 lines, so about 15734/raster_step interrupts per second on NTSC (160: 98, 176: 89, 230: 68). Flight time of an attacker = 70*D interrupts: SB0 2.1 s, SB1 1.6 s, SB2-3 1.4 s, SB4-6 1.0 s, SB7 0.8 s.",
+   "random": "Ranges to reproduce with a uniform source: 0..255 (spawn test), 0..3 without repeat (direction), 0..31 (added to BASE).",
+   "verification": "Emulated: 20-25 attackers appear as requested; idle armor player ends with $7E42=6 on the fifth hit, also when SA starts at 2; always facing the oldest attacker gives 0 hits at SB 1, 4, 7; contact after 138 (D=2), 69 (D=1), 207 (D=3) interrupts; idle practice wave of 10 gave 8 hits, the 2 from above being blocked. Weapon mode ran with an approximated sprite-overlap test and gave 0 hits with an aiming player.",
+   "corrects": "minigame-machine-code-analysis.json: fields 0 and 1 are spawn chance and maximum failed draws, not target limits; the record set is $7EE2, not 8*SB+mode; attacker count is argument 1. The random byte is also used unmasked (0..255) for the spawn test.",
+   "open_questions": [
+    "Exact arrow/attacker overlap depends on sprite pixels and the VIC collision latch; approximated here by a box."
+   ],
+   "evidence": "File 173 ($7000, loaded by 172:112 and 117:4000). $7053-$71CD set-up, $721F frame, $72C1 spawn, $7752 contact, $749B/$750B arrow hit, $7658 input; 172:550, 172:9310, 117:4010 (demo)",
+   "confidence": "emulated"
+  },
+  {
+   "kind": "POKE",
+   "address": 29184,
+   "hex": "$7200",
+   "role": "loader_or_setup",
+   "summary": "Prepares the start of BASIC memory for the save program (file 153, load address $7201): zero byte before the program, with POKE44,114.",
+   "arguments": [
+    "0"
+   ],
+   "returns": null,
+   "state_effects": "None in the game; not needed with a new save system.",
+   "evidence": "14E:3502; file 153 loads at $7201 (inventory)",
+   "confidence": "read_from_code",
+   "open_questions": []
+  },
+  {
+   "kind": "POKE",
+   "address": 29466,
+   "hex": "$731A",
+   "role": "changes_state",
+   "summary": "Closes the way behind the player on arrival on the second floor of the second castle map: map cell (10,7) becomes a wall.",
+   "arguments": [
+    "54"
+   ],
+   "returns": null,
+   "state_effects": "map[y=7][x=10] = 54 (was 255, walkable; now blocked). Player stands at X=11,Y=7 and occupies 2x2 cells, so with its partner cell the 2-high opening is shut.",
+   "evidence": "Map at $7000, width 112 for V%=2 (122:25810). 122:2300-2340 after loading map 12A; original byte 255, new byte 54; walkability test 10F $1F4A-$1F77 (tiles $20..$BF block)",
+   "confidence": "read_from_code",
+   "open_questions": []
+  },
+  {
+   "kind": "POKE",
+   "address": 29578,
+   "hex": "$738A",
+   "role": "changes_state",
+   "summary": "Closes the way behind the player on arrival on the second floor of the second castle map: map cell (10,8) becomes a wall.",
+   "arguments": [
+    "55"
+   ],
+   "returns": null,
+   "state_effects": "map[y=8][x=10] = 55 (was 245, walkable; now blocked). Player stands at X=11,Y=7 and occupies 2x2 cells, so with its partner cell the 2-high opening is shut.",
+   "evidence": "Map at $7000, width 112 for V%=2 (122:25810). 122:2300-2340 after loading map 12A; original byte 245, new byte 55; walkability test 10F $1F4A-$1F77 (tiles $20..$BF block)",
+   "confidence": "read_from_code",
+   "open_questions": []
+  },
+  {
+   "kind": "PEEK",
+   "address": 29934,
+   "hex": "$74EE",
+   "role": "returns_value",
+   "summary": "First byte of the loaded monster picture file, used as an ID of the monster set in memory: 9 = file 120 (levels 1-4), 5 = file 121 (levels 5-8).",
+   "returns": "If it already matches the set needed for the level, 118:3092 returns at once.",
+   "rule": "GAME RULE hidden here: changing level within 1-4 or within 5-8 does NOT remove monsters; they keep slot, X, Y, hit points and count V3 and appear at the same X,Y on the new level (a monster whose cell is a wall there cannot attack until it steps out). Crossing between level 4 and 5, or entering the dungeon, removes all monsters ($6C92, V3=0).",
+   "state_effects": "None by itself.",
+   "evidence": "118:3091-3093; first bytes of files 120 and 121 are 9 and 5",
+   "confidence": "read_from_code",
+   "open_questions": []
+  },
+  {
+   "kind": "POKE",
+   "address": 29934,
+   "hex": "$74EE",
+   "role": "changes_state",
+   "summary": "Writes 0 on dungeon entry so that the following check always reloads the monster set and clears all monsters.",
+   "arguments": [
+    "0"
+   ],
+   "returns": null,
+   "state_effects": "Forces V3=0 and $6C92 at dungeon entry. Entry with a saved game also goes through this, so monsters are not kept across a load.",
+   "evidence": "118:3090, called from 118:30006",
+   "confidence": "read_from_code",
+   "open_questions": []
+  },
+  {
+   "kind": "SYS",
+   "address": 30048,
+   "hex": "$7560",
+   "role": "presentation_only",
+   "summary": "Draws the museum 3D view for X, Y, facing. Nothing is returned; walls, torches and display cases are looked up by BASIC itself in the map at $8100 (33024+X+Y*24).",
+   "open_questions": [
+    "The nested call $C0CD (a sound/text helper) was stubbed, not run."
+   ],
+   "evidence": "File 13B ($6000, loaded by 13A:30003 and 117:9000). $7876-$7960 read, whole call run: no variable return, no write to $8100-$83FF; 13A:1210, 13A:1310",
+   "confidence": "emulated"
+  },
+  {
+   "kind": "SYS",
+   "address": 30054,
+   "hex": "$7566",
+   "role": "presentation_only",
+   "summary": "Draws the empty display-case frame and the exhibit title for exhibit number V2.",
+   "evidence": "File 13B ($6000, loaded by 13A:30003 and 117:9000). $7E5B-$7ED1, title strings from $7F59; 13A:4110",
+   "confidence": "emulated",
+   "open_questions": []
+  },
+  {
+   "kind": "SYS",
+   "address": 30057,
+   "hex": "$7569",
+   "role": "presentation_only",
+   "summary": "Copies the loaded exhibit picture (15x8 characters) into the frame and starts its animation at the speed stored at $0AD7. Also used for the pictures of the victory sequence.",
+   "open_questions": [
+    "For 131 the file in memory was taken to be 13B left over from 13A (131 loads only 133, 106, 107)."
+   ],
+   "evidence": "File 13B ($6000, loaded by 13A:30003 and 117:9000). $7ED2-$7F22; 13A:4720, 131:220",
+   "confidence": "emulated"
+  },
+  {
+   "kind": "POKE",
+   "address": 30060,
+   "hex": "$756C",
+   "role": "presentation_only",
+   "summary": "Countdown of the first museum background animation, set to 1 so that it starts at once.",
+   "evidence": "File 13B ($6000, loaded by 13A:30003 and 117:9000). $7575-$75FB, run as interrupt routine via SYS49330,2,30051; 13A:30017, 117:9011",
+   "confidence": "read_from_code",
+   "open_questions": []
+  },
+  {
+   "kind": "POKE",
+   "address": 30061,
+   "hex": "$756D",
+   "role": "presentation_only",
+   "summary": "Countdown of the second museum background animation, set to 1 so that it starts at once.",
+   "evidence": "File 13B ($6000, loaded by 13A:30003 and 117:9000). $7575-$75FB, run as interrupt routine via SYS49330,2,30051; 13A:30017, 117:9011",
+   "confidence": "read_from_code",
+   "open_questions": []
+  },
+  {
+   "kind": "POKE",
+   "address": 30062,
+   "hex": "$756E",
+   "role": "presentation_only",
+   "summary": "Reload value (3 frames) of the first museum background animation.",
+   "evidence": "File 13B ($6000, loaded by 13A:30003 and 117:9000). $7575-$75FB, run as interrupt routine via SYS49330,2,30051; 13A:30017, 117:9011",
+   "confidence": "read_from_code",
+   "open_questions": []
+  },
+  {
+   "kind": "POKE",
+   "address": 30064,
+   "hex": "$7570",
+   "role": "presentation_only",
+   "summary": "Reload value (2 frames) of the second museum background animation.",
+   "evidence": "File 13B ($6000, loaded by 13A:30003 and 117:9000). $7575-$75FB, run as interrupt routine via SYS49330,2,30051; 13A:30017, 117:9011",
+   "confidence": "read_from_code",
+   "open_questions": []
+  },
+  {
+   "kind": "POKE",
+   "address": 31164,
+   "hex": "$79BC",
+   "role": "presentation_only",
+   "summary": "Shows the armor box as open: map cell (28,22) of the second castle map (file 128) changes from tile 144 to 148. Both tiles block movement, and the \"box is open\" fact is the BASIC variable V9.",
+   "evidence": "Map at $7000, width 112 for V%=2 (122:25810). 122:11300-11320, 11010; tiles $20..$BF block (10F $1F4A)",
+   "confidence": "read_from_code",
+   "open_questions": []
+  },
+  {
+   "kind": "POKE",
+   "address": 31165,
+   "hex": "$79BD",
+   "role": "presentation_only",
+   "summary": "Shows the armor box as open: map cell (29,22) of the second castle map (file 128) changes from tile 145 to 149. Both tiles block movement, and the \"box is open\" fact is the BASIC variable V9.",
+   "evidence": "Map at $7000, width 112 for V%=2 (122:25810). 122:11300-11320, 11010; tiles $20..$BF block (10F $1F4A)",
+   "confidence": "read_from_code",
+   "open_questions": []
+  },
+  {
+   "kind": "POKE",
+   "address": 31276,
+   "hex": "$7A2C",
+   "role": "presentation_only",
+   "summary": "Shows the armor box as open: map cell (28,23) of the second castle map (file 128) changes from tile 146 to 150. Both tiles block movement, and the \"box is open\" fact is the BASIC variable V9.",
+   "evidence": "Map at $7000, width 112 for V%=2 (122:25810). 122:11300-11320, 11010; tiles $20..$BF block (10F $1F4A)",
+   "confidence": "read_from_code",
+   "open_questions": []
+  },
+  {
+   "kind": "POKE",
+   "address": 31277,
+   "hex": "$7A2D",
+   "role": "presentation_only",
+   "summary": "Shows the armor box as open: map cell (29,23) of the second castle map (file 128) changes from tile 147 to 151. Both tiles block movement, and the \"box is open\" fact is the BASIC variable V9.",
+   "evidence": "Map at $7000, width 112 for V%=2 (122:25810). 122:11300-11320, 11010; tiles $20..$BF block (10F $1F4A)",
+   "confidence": "read_from_code",
+   "open_questions": []
+  },
+  {
+   "kind": "PEEK",
+   "address": 32322,
+   "hex": "$7E42",
+   "role": "returns_value",
+   "summary": "Total number of hits taken so far in the training session, after a wave.",
+   "returns": "0..4 = hits, session goes on to the next wave; 6 = the fifth hit was taken (limit 4). BASIC turns anything above 4 into 5 and ends the session (SA>4 -> 2000).",
+   "evidence": "File 173 ($7000, loaded by 172:112 and 117:4000). $7767-$779F, $780A; 172:560-600",
+   "confidence": "emulated",
+   "open_questions": []
+  }
+ ],
+ "not_done": [],
+ "notes": "Which file is in memory was taken from the load statements: 16F -> 171; 172 and 117:4000 -> 173; 118 and 117:8011 -> 119 (then 120/121 at $74EE); 13A and 117:9000 -> 13B; 122 -> castle maps 124/126 (V%=1, floor V1=1/2, width 90) and 128/12A (V%=2, width 112) at $7000.\nCastle tile rule used above (10F $1EEF-$1F77): a step is blocked if any of the player's 2x2 cells has a tile $20..$BF. $174A is a colour table, not walkability.\nComputed map POKEs in 122 that the ledger does not list because the address is all variables (base S4 or S3 = 28672, cell = $7000 + y*VE + x); read from BASIC, original tiles checked in the map files:\n- 1900-1905 (trigger S0=5 or 6): rows 13..26, columns 2..16 become tile 6 = everything walkable (150 of 210 cells were blocked in map 124).\n- 1910 (S0=5 only): rows 6..20, columns 7..10 become tile 2 = walkable.\n- 1930-1940/1990 (trap room): tiles 107,108,107 at columns S..S+2, S=39 (34 if S0=9), rows 22 and 27 = both exits blocked. 1940 then fills rows 23..26 of those columns with tiles 23..25 (gas, walkable).\n- 1960 (after waking): columns 39..41 and 44..46, rows 22..27 become tile 12 = walkable again.\n- 7250 (after taking the item of 7210): cells (12..14,36) become tile 40 = blocked; (12,36) was walkable (tile 8), the other two were already blocked.\nDungeon map byte: $FF wall; low nibble 0 empty, 1..7 hidden feature, 8..15 visible feature (meaning in 118:1130-1160 and 4100); high nibble monster slot+1. Address $2200 + (level-1)*256 + Y*16 + X.\nMachine code returns values by writing BASIC variables: $C066 with X=n, Y=value sets S<n>; $C063 sets V<n>. Read from code: resident file 101, $B473 builds the name 'S'+digit, $B465 'V'+digit ($B481).\nEmulation used tools/mos6502.py with argument fetch and return service replaced by hooks."
+}

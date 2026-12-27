@@ -1,0 +1,612 @@
+; da65 V2.18 - N/A
+; Created:    2026-12-26 14:46:00
+; Input file: /Users/paul/Projects/the-forgotten-books/extraction/disassembly/legacy_178_0A00.bin
+; Page:       1
+
+
+        .setcpu "6502"
+
+        brk
+        brk
+        brk
+        brk
+        brk
+        brk
+        brk
+        brk
+        eor     $55,x
+        eor     $55,x
+        eor     $55,x
+        eor     $55,x
+        eor     $41,x
+        brk
+        brk
+        bmi     L0A16
+L0A16:  eor     ($55,x)
+        .byte   $C3
+        .byte   $C3
+        .byte   $D7
+        .byte   $3C
+        .byte   $3C
+        .byte   $D7
+        .byte   $C3
+        .byte   $C3
+        brk
+        ora     ($07,x)
+        .byte   $0F
+        .byte   $0F
+        .byte   $0F
+        .byte   $0F
+        .byte   $0F
+        .byte   $0F
+        .byte   $0F
+        .byte   $0F
+        .byte   $0F
+        .byte   $0F
+        .byte   $0F
+        .byte   $0F
+        .byte   $0F
+        ora     a:$07
+        brk
+        brk
+        brk
+        brk
+        brk
+        .byte   $FF
+        .byte   $FF
+        brk
+        brk
+        brk
+        brk
+        brk
+        brk
+        .byte   $C3
+        .byte   $C3
+        .byte   $D7
+        .byte   $3C
+        .byte   $3C
+        .byte   $D7
+        .byte   $C3
+        .byte   $C3
+        sbc     a:$F4,x
+        brk
+        brk
+        brk
+        brk
+        brk
+        rti
+
+        rti
+
+        rti
+
+        rti
+
+        rti
+
+        rti
+
+        rti
+
+        rti
+
+        brk
+        brk
+        brk
+        brk
+        brk
+        brk
+        brk
+        brk
+        tax
+        brk
+        tax
+        .byte   $FF
+        tax
+        tax
+        tax
+        brk
+        brk
+        brk
+        tax
+        .byte   $FF
+        ldx     $AEAE
+        ldy     a:$00
+        tax
+        .byte   $FF
+        .byte   $AB
+        .byte   $AB
+        .byte   $AB
+        .byte   $2B
+        brk
+        brk
+        tax
+        .byte   $FF
+        tax
+        tax
+        tax
+        brk
+        .byte   $2B
+        .byte   $2B
+        .byte   $2B
+        .byte   $2B
+        .byte   $2B
+        .byte   $2B
+        .byte   $2B
+        .byte   $2B
+        brk
+        brk
+        tax
+        .byte   $AF
+        ldx     $AEAE
+        ldy     $ACAC
+        ldx     $AAAF
+        tax
+        tax
+        brk
+        .byte   $2B
+        .byte   $2B
+        .byte   $AB
+        .byte   $FF
+        .byte   $AB
+        .byte   $AB
+        .byte   $AB
+        .byte   $2B
+        .byte   $2B
+        .byte   $2B
+        .byte   $AB
+        .byte   $FF
+        tax
+        tax
+        tax
+        brk
+        brk
+        brk
+        tax
+        .byte   $FF
+        .byte   $AB
+        .byte   $AB
+        .byte   $AB
+        .byte   $2B
+        ldy     $ACAC
+        ldy     $ACAC
+        ldy     $ACAC
+        ldy     $AFAE
+        ldx     $AEAE
+        ldy     $AFAA
+        ldx     $BABA,y
+        ldx     $ABAF,y
+        tax
+        .byte   $FA
+        ldx     $BFAE,y
+        tax
+        tax
+        nop
+        tax
+        tax
+        tax
+        tax
+        tax
+        .byte   $BF
+        .byte   $BB
+        .byte   $AB
+        tax
+        tax
+        tax
+        tax
+        tax
+        inc     $EAEE,x
+        tax
+        tax
+        tax
+        tax
+        tax
+        .byte   $AF
+        ldx     $AABA,y
+        tax
+        tax
+        tax
+        tax
+        .byte   $FA
+        ldx     $AAAE,y
+        tax
+        tax
+        tax
+        tax
+        .byte   $FA
+        ldx     $AABE,y
+        tax
+        tax
+        tax
+        tax
+        .byte   $BF
+        ldx     $AAAE
+        tax
+        tax
+        tax
+        tax
+        .byte   $BF
+        ldx     $AAAE
+        tax
+        tax
+        tax
+        tax
+        inc     $AAAE,x
+        tax
+        tax
+        tax
+        tax
+        tax
+        .byte   $AF
+        ldx     $AABA,y
+        tax
+        tax
+        tax
+        tax
+        .byte   $FA
+        ldx     $AAAE,y
+        tax
+        tax
+        tax
+        tax
+        tax
+        tax
+        tax
+        tax
+        tax
+        tax
+        tax
+        tax
+        tax
+        tax
+        tax
+        tax
+        tax
+        tax
+        tax
+        tax
+        .byte   $AF
+        ldx     $AABA,y
+        tax
+        tax
+        tax
+        tax
+        .byte   $FA
+        ldx     $AAAE,y
+        tax
+        tax
+        tax
+        tax
+        .byte   $BF
+        ldx     $AAAE
+        tax
+        tax
+        tax
+        tax
+        .byte   $FA
+        tsx
+        tax
+        tax
+        tax
+        tax
+        tax
+        tax
+        tax
+        tax
+        tax
+        tax
+        tax
+        tax
+        tax
+        tax
+        tax
+        tax
+        tax
+        tax
+        inc     $BABA,x
+        tsx
+        tsx
+        tsx
+        tsx
+        tax
+        .byte   $BF
+        ldx     $AEAE
+        ldx     $AEAE
+        tax
+        tax
+        tax
+        tax
+        tax
+        .byte   $AF
+        .byte   $AB
+        .byte   $AB
+        tax
+        tax
+        tax
+        tax
+        tax
+        .byte   $FA
+        nop
+        nop
+        tax
+        tax
+        tax
+        tax
+        tax
+        .byte   $AF
+        ldx     $AABA,y
+        tax
+        tax
+        tax
+        tax
+        .byte   $FA
+        ldx     $AAAE,y
+        tax
+        tax
+        tax
+        tax
+        .byte   $BF
+        ldx     $AAAE
+        tax
+        tax
+        tax
+        tax
+        .byte   $FA
+        ldx     $AAAE,y
+        tax
+        tax
+        tax
+        tax
+        .byte   $AF
+        ldx     $AABA,y
+        tax
+        tax
+        tax
+        tax
+        .byte   $FA
+        ldx     $AAAE,y
+        tax
+        tax
+        tax
+        tax
+        tsx
+        ldx     $AABF,y
+        tax
+        tax
+        tax
+        tax
+        ldx     $FEBE
+        tax
+        tax
+        tax
+        inc     $BEBA,x
+        .byte   $AF
+        tax
+        .byte   $FA
+        ldx     $AEAE,y
+        ldx     $FABE
+        tax
+        .byte   $AB
+        .byte   $AB
+        .byte   $AB
+        .byte   $AB
+        .byte   $AB
+        .byte   $AB
+        .byte   $AF
+        tax
+        nop
+        nop
+        nop
+        nop
+        nop
+        nop
+        .byte   $FA
+        tax
+        tsx
+        tsx
+        tsx
+        tsx
+        tsx
+        ldx     $AAAF,y
+        ldx     $AEAE
+        ldx     $BEAE
+        .byte   $FA
+        tax
+        .byte   $BB
+        .byte   $BB
+        tsx
+        tsx
+        tsx
+        tsx
+        inc     $AEAA,x
+        ldx     $EEEE
+        ldx     $AFBE,y
+        tax
+        ldx     $AEAF
+        ldx     $AEAE
+        .byte   $BF
+        tax
+        nop
+        nop
+        nop
+        tax
+        tax
+        ldx     $AAFE
+        ldx     $AAAF,y
+        tax
+        tsx
+        ldx     $AAAF,y
+        tax
+        .byte   $FA
+        ldx     $AEAE,y
+        ldx     $AAFA,y
+        tax
+        tax
+        tax
+        tax
+        tax
+        tax
+        tax
+        tax
+        tax
+        tax
+        tax
+        tax
+        tax
+        tax
+        tax
+        tax
+        tsx
+        tsx
+        tsx
+        tsx
+        tsx
+        ldx     $AAAF,y
+        ldx     $AEAE
+        ldx     $BEAE
+        .byte   $FA
+        tax
+        ldx     $AEAF
+        ldx     $AEAE
+        .byte   $BF
+        tax
+        nop
+        nop
+        nop
+        tax
+        tax
+        tax
+        tax
+        tax
+        tax
+        tax
+        tax
+        tax
+        tax
+        tax
+        tax
+        tax
+        tax
+        tax
+        tax
+        tax
+        tax
+        tax
+        tax
+        tax
+        .byte   $BB
+        .byte   $BB
+        .byte   $BB
+        .byte   $BF
+        .byte   $BF
+        ldx     $AAAE
+        inc     $EEEE
+        inc     $BAFE,x
+        tsx
+        tax
+        .byte   $AB
+        .byte   $AB
+        .byte   $AB
+        .byte   $AB
+        .byte   $AB
+        .byte   $AB
+        .byte   $AF
+        tax
+        nop
+        nop
+        nop
+        nop
+        nop
+        nop
+        .byte   $FA
+        tax
+        ldx     $AAAF,y
+        tax
+        tsx
+        ldx     $AAAF,y
+        tax
+        .byte   $FA
+        ldx     $AEAE,y
+        ldx     $AAFA,y
+        ldx     $AEAE
+        ldx     $AEAE
+        .byte   $BF
+        tax
+        ldx     $AEAE
+        ldx     $BEAE
+        .byte   $FA
+        tax
+        tsx
+        tsx
+        tsx
+        tsx
+        tsx
+        ldx     $AAAF,y
+        ldx     $AEAE
+        ldx     $BEAE
+        .byte   $FA
+        tax
+        .byte   $BB
+        tsx
+        tsx
+        tsx
+        tsx
+        tsx
+        inc     $EEAA,x
+        ldx     $AEAE
+        ldx     $BFAE
+        tax
+        .byte   $0F
+        asl     a
+        .byte   $0F
+        ora     #$0A
+        asl     a
+        asl     a
+        asl     a
+        ora     #$0A
+        asl     a
+        php
+        .byte   $0F
+        .byte   $0F
+        .byte   $0F
+        .byte   $0F
+        .byte   $0F
+        .byte   $0F
+        .byte   $0F
+        .byte   $0F
+        .byte   $0F
+        .byte   $0F
+        .byte   $0F
+        .byte   $0F
+        ora     #$09
+        ora     #$09
+        ora     #$09
+        ora     #$09
+        ora     #$09
+        ora     #$09
+        ora     #$09
+        ora     #$09
+        ora     #$09
+        ora     #$09
+        ora     #$09
+        ora     #$09
+        ora     #$09
+        ora     #$09
+        ora     #$09
+        ora     #$09
+        ora     #$09
+        ora     #$09
+        ora     #$09
+        ora     #$09
+        ora     #$09
+        ora     #$09
+        ora     #$09
+        ora     #$09
+        ora     #$09
+        ora     #$09
+        ora     #$09
+        ora     #$09
+        ora     #$09
+        ora     #$09
+        ora     #$09
+        ora     #$09

@@ -1,0 +1,451 @@
+; da65 V2.18 - N/A
+; Created:    2026-12-26 14:45:07
+; Input file: /Users/paul/Projects/the-forgotten-books/extraction/disassembly/blacksilver_346_31C0.bin
+; Page:       1
+
+
+        .setcpu "6502"
+
+L0000           := $0000
+L050B           := $050B
+L440B           := $440B
+L442C           := $442C
+        brk
+        brk
+        brk
+        brk
+L31C4:  brk
+        brk
+        brk
+        brk
+        brk
+        brk
+        .byte   $DC
+        brk
+        .byte   $02
+        lda     L0000
+        .byte   $02
+        eor     L0000,x
+        brk
+        sty     L0000,x
+        brk
+        tya
+        brk
+        brk
+        ldy     L0000
+        .byte   $02
+        rol     a
+        brk
+        php
+        ldx     $80
+        php
+        sta     $0A80,y
+        ldx     $40
+        asl     a
+        sta     $0A80,y
+        ldx     $40
+        .byte   $02
+        lda     #$80
+        .byte   $02
+        tax
+        brk
+        brk
+        sty     L0000,x
+        brk
+        brk
+        brk
+        brk
+        brk
+        brk
+        brk
+        brk
+        brk
+        .byte   $04
+        brk
+        brk
+        brk
+        asl     $AA
+        bcc     L31C4
+        tax
+        lda     $AA55
+        lda     $15
+        eor     $54,x
+        .byte   $1A
+        tax
+        bcc     L322D
+        ror     $90
+        .byte   $1A
+        tax
+        bcc     L3233
+        sta     $06A4,y
+        tax
+        ldy     $06
+        eor     $0664,y
+        tax
+        ldy     $06
+        stx     $A4,y
+        .byte   $1A
+        tax
+        sty     $1A,x
+        ror     a
+        .byte   $90
+L322D:  ora     $55,x
+        bvc     L3246
+        tax
+        .byte   $A4
+L3233:  lda     $AA,x
+        .byte   $97
+        lsr     $AA,x
+        sta     $05,x
+        eor     $50,x
+        brk
+        brk
+        brk
+        .byte   $07
+        brk
+        brk
+        brk
+        brk
+        brk
+        brk
+L3246:  plp
+        brk
+        ldy     a:$08
+        bcs     L3257
+        tax
+        bcs     L327C
+        .byte   $44
+        jmp     (L442C)
+
+        jmp     (L442C)
+
+L3257:  jmp     (L442C)
+
+        jmp     (L442C)
+
+        jmp     (L442C)
+
+        jmp     (L442C)
+
+        jmp     (L440B)
+
+        ldy     L440B,x
+        bcs     L326D
+        lsr     $C0
+L326D:  .byte   $02
+        tax
+        cpy     #$00
+        .byte   $AB
+        brk
+        .byte   $02
+        tax
+        cpy     #$02
+        tax
+        cpy     #$00
+        brk
+        brk
+L327C:  brk
+        brk
+        brk
+        .byte   $07
+        brk
+        brk
+        brk
+        brk
+        brk
+        brk
+        brk
+        brk
+        brk
+        brk
+        .byte   $0B
+        brk
+        brk
+        ora     L0000
+        brk
+        .byte   $0B
+        brk
+        brk
+        ora     L0000
+        brk
+        .byte   $0B
+        brk
+        ora     #$05
+        brk
+        ora     $0B
+        bit     L050B
+        .byte   $14
+        lda     $BB,x
+        bit     $555B
+        .byte   $14
+        lda     $BB,x
+        bit     $5559
+        .byte   $14
+        lda     $BB,x
+        jmp     (L050B)
+
+        .byte   $54
+        brk
+        .byte   $0B
+        jmp     (L0000)
+
+        brk
+        brk
+        brk
+        brk
+        brk
+        brk
+        brk
+        .byte   $07
+        brk
+        brk
+        brk
+        brk
+        brk
+        brk
+        brk
+        brk
+        brk
+        brk
+        brk
+        brk
+        ora     $5055
+        and     $5055,x
+        .byte   $34
+        brk
+        rti
+
+        .byte   $12
+        .byte   $3B
+        brk
+        .byte   $33
+        ldx     $3EC0
+        .byte   $FB
+        bcs     L331C
+        eor     $50,x
+        and     $D0FF,x
+        and     $D0DD,x
+        ora     $D0C4,x
+        ora     $D0D1,x
+        ora     $F7
+        bne     L32F2
+        .byte   $55
+L32F2:  bvc     L32F4
+L32F4:  brk
+        brk
+        brk
+        brk
+        brk
+        brk
+        brk
+        brk
+        brk
+        brk
+        brk
+        .byte   $07
+        brk
+        brk
+        brk
+        brk
+        .byte   $2B
+        brk
+        brk
+        ldx     a:$C0,y
+        ldx     $C0,y
+        brk
+        .byte   $2B
+        brk
+        rol     a
+        .byte   $2B
+        tay
+        .byte   $9F
+        tax
+        ror     $E9B7,x
+        dec     $EBBF,x
+        inc     $BF,x
+L331C:  adc     #$FE
+        .byte   $9F
+        .byte   $EB
+        ror     $BF,x
+        .byte   $EB
+        dec     $9F,x
+        .byte   $EB
+        inc     $EB25,x
+        sed
+        asl     a
+        tax
+        ldy     #$05
+        eor     $50,x
+        asl     a
+        tax
+        ldy     #$36
+        ldx     $B4,y
+        asl     a
+        tax
+        ldy     #$00
+        brk
+        brk
+        brk
+        brk
+        brk
+        .byte   $07
+        brk
+        ora     (L0000),y
+        brk
+        asl     $50,x
+        brk
+        .byte   $1A
+        bcc     L334A
+L334A:  ror     $0190
+        lda     #$94
+        cpy     #$E5
+        ldy     $03
+        ora     ($A4),y
+        cpy     $A001
+        .byte   $FC
+        cmp     ($A4,x)
+        beq     L3363
+        ldy     $3F
+        asl     $90
+        .byte   $0C
+        .byte   $1A
+L3363:  sty     L0000,x
+        .byte   $1A
+        eor     L0000,x
+        ror     a
+        adc     #$00
+        ror     a
+        tax
+        brk
+        ror     a
+        tax
+        brk
+        ror     a
+        ror     a
+        brk
+        .byte   $1A
+        ror     a
+        brk
+        ora     $AA,y
+        ora     $6A,y
+        adc     #$1A
+        ora     L0000
+        brk
+        brk
+        .byte   $02
+        tay
+        brk
+        asl     a
+        tax
+        brk
+        asl     a
+        tax
+        .byte   $80
+        asl     a
+        tax
+        .byte   $80
+        rol     a
+        tax
+        bvc     L33B8
+        lda     #$90
+        and     $65
+        rts
+
+        and     $65
+        rts
+
+        and     #$A9
+        rts
+
+        rol     a
+        txs
+        ldy     #$05
+        stx     $50,y
+        asl     $56
+        rti
+
+        ora     #$A9
+        rti
+
+        ora     #$99
+        .byte   $80
+        ora     #$55
+        .byte   $80
+        ora     #$55
+        .byte   $80
+        .byte   $02
+        ror     a
+        rti
+
+        brk
+        .byte   $99
+L33B8:  brk
+        brk
+        lda     #$00
+        brk
+        brk
+        brk
+        ora     ($AA,x)
+        tax
+        tax
+        tax
+        tax
+        tax
+        tax
+        tax
+        tax
+        tax
+        tax
+        tax
+        tax
+        tax
+        tax
+        tax
+        tax
+        tax
+        tax
+        tax
+        tax
+        tax
+        tax
+        tax
+        tax
+        tax
+        tax
+        tax
+        tax
+        tax
+        tax
+        tax
+        tax
+        tax
+        tax
+        tax
+        tax
+        tax
+        tax
+        tax
+        tax
+        tax
+        tax
+        tax
+        tax
+        tax
+        tax
+        tax
+        tax
+        tax
+        tax
+        tax
+        tax
+        tax
+        tax
+        tax
+        tax
+        tax
+        tax
+        tax
+        tax
+        tax
+        tax
+        .byte   $0C

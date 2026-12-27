@@ -1,0 +1,892 @@
+; da65 V2.18 - N/A
+; Created:    2026-12-26 14:45:07
+; Input file: /Users/paul/Projects/the-forgotten-books/extraction/disassembly/blacksilver_412_5000.bin
+; Page:       1
+
+
+        .setcpu "6502"
+
+        lda     #$00
+        sta     $D015
+        lda     #$0B
+        sta     $D020
+        lda     #$00
+        sta     $D021
+        lda     #$0B
+        sta     $D022
+        lda     #$02
+        sta     $D023
+        lda     #$5F
+        sta     $F7
+        lda     #$50
+        sta     $F8
+        lda     #$00
+        sta     $F9
+        lda     #$04
+        sta     $FA
+        lda     #$00
+        sta     $FB
+        lda     #$D8
+        sta     $FC
+        ldy     #$00
+L5033:  lda     ($F7),y
+        tax
+        clc
+        adc     #$40
+        sta     ($F9),y
+        lda     $1000,x
+        sta     ($FB),y
+        inc     $F7
+        bne     L5046
+        inc     $F8
+L5046:  inc     $FB
+        bne     L504C
+        inc     $FC
+L504C:  inc     $F9
+        bne     L5052
+        inc     $FA
+L5052:  lda     $F9
+        cmp     #$E8
+        bne     L5033
+        lda     $FA
+        cmp     #$07
+        bne     L5033
+        rts
+
+        php
+        php
+        php
+        php
+        php
+        php
+        php
+        php
+        php
+        php
+        php
+        php
+        php
+        php
+        php
+        php
+        php
+        php
+        php
+        php
+        php
+        php
+        php
+        php
+        php
+        php
+        php
+        php
+        php
+        php
+        php
+        php
+        php
+        php
+        php
+        php
+        php
+        php
+        php
+        php
+        php
+        php
+        php
+        php
+        php
+        php
+        php
+        php
+        php
+        php
+        php
+        php
+        php
+        php
+        php
+        php
+        php
+        php
+        php
+        php
+        php
+        php
+        php
+        php
+        php
+        php
+        php
+        php
+        php
+        php
+        php
+        php
+        php
+        php
+        php
+        php
+        php
+        php
+        php
+        php
+        php
+        php
+        php
+        php
+        php
+        php
+        php
+        php
+        php
+        php
+        php
+        php
+        php
+        php
+        php
+        php
+        php
+        php
+        php
+        php
+        php
+        php
+        php
+        php
+        php
+        php
+        php
+        php
+        php
+        php
+        php
+        php
+        php
+        php
+        php
+        php
+        php
+        php
+        php
+        php
+        php
+        php
+        php
+        php
+        php
+        php
+        php
+        php
+        php
+        php
+        php
+        php
+        php
+        php
+        php
+        php
+        php
+        php
+        php
+        php
+        php
+        php
+        php
+        php
+        php
+        php
+        php
+        php
+        php
+        php
+        php
+        php
+        php
+        php
+        php
+        php
+        php
+        php
+        php
+        php
+        php
+        php
+        php
+        php
+        php
+        php
+        php
+        php
+        php
+        php
+        php
+        php
+        php
+        php
+        php
+        php
+        php
+        php
+        php
+        php
+        php
+        php
+        php
+        php
+        php
+        php
+        php
+        php
+        php
+        php
+        php
+        php
+        php
+        php
+        php
+        php
+        php
+        php
+        php
+        php
+        php
+        php
+        php
+        php
+        php
+        php
+        php
+        php
+        php
+        php
+        php
+        php
+        php
+        php
+        php
+        php
+        php
+        php
+        php
+        php
+        php
+        php
+        php
+        php
+        php
+        php
+        php
+        php
+        php
+        php
+        php
+        php
+        php
+        php
+        php
+        php
+        php
+        php
+        php
+        php
+        php
+        php
+        php
+        php
+        php
+        php
+        php
+        ora     ($08),y
+        php
+        php
+        php
+        php
+        php
+        php
+        php
+        php
+        php
+        php
+        php
+        php
+        php
+        php
+        php
+        php
+        php
+        php
+        php
+        php
+        php
+        php
+        php
+        php
+        php
+        php
+        php
+        php
+        php
+        php
+        php
+        php
+        php
+        php
+        php
+        php
+        ora     ($10),y
+        ora     #$13
+        php
+        php
+        php
+        php
+        php
+        php
+        php
+        php
+        php
+        php
+        php
+        php
+        php
+        php
+        php
+        php
+        php
+        php
+        php
+        php
+        php
+        php
+        php
+        php
+        php
+        php
+        php
+        php
+        php
+        php
+        php
+        php
+        php
+        php
+        php
+        .byte   $12
+        ora     #$09
+        ora     #$09
+        ora     #$13
+        php
+        ora     ($08),y
+        php
+        php
+        php
+        php
+        php
+        php
+        php
+        php
+        php
+        php
+        php
+        php
+        php
+        php
+        php
+        php
+        php
+        php
+        php
+        php
+        php
+        .byte   $23
+        bit     $08
+        php
+        php
+        php
+        php
+        bpl     L51D4
+        ora     #$09
+        ora     #$09
+        ora     #$09
+        ora     #$09
+        .byte   $09
+L51D4:  .byte   $13
+        php
+        php
+        php
+        php
+        php
+        php
+        php
+        php
+        ora     ($10),y
+        ora     #$13
+        php
+        php
+        php
+        php
+        php
+        php
+        php
+        php
+        php
+        .byte   $07
+        .byte   $07
+        and     $25
+        and     $10
+        ora     #$09
+        ora     #$09
+        ora     #$09
+        ora     #$09
+        ora     #$09
+        ora     #$09
+        ora     #$09
+        ora     $16,x
+        php
+        php
+        php
+        php
+        bpl     L520F
+        ora     #$09
+        ora     #$09
+        ora     #$15
+        asl     $08,x
+        php
+L520F:  php
+        php
+        php
+        .byte   $07
+        .byte   $07
+        .byte   $07
+        .byte   $07
+        .byte   $07
+        ora     #$09
+        ora     #$09
+        ora     #$09
+        ora     #$09
+        ora     #$09
+        ora     #$09
+        ora     #$09
+        ora     #$09
+        ora     #$17
+        clc
+        ora     $0917,y
+        ora     #$09
+        ora     #$09
+        ora     #$09
+        ora     #$09
+        .byte   $17
+        clc
+        ora     $1B1A,y
+        .byte   $07
+        .byte   $07
+        .byte   $07
+        .byte   $07
+        .byte   $07
+        ora     #$09
+        ora     #$09
+        ora     #$09
+        ora     #$09
+        ora     #$09
+        ora     #$09
+        ora     #$09
+        ora     #$09
+        ora     #$09
+        ora     #$09
+        ora     #$09
+        ora     #$09
+        ora     #$09
+        ora     #$09
+        ora     #$09
+        ora     #$09
+        ora     #$09
+        ora     #$07
+        .byte   $07
+        .byte   $07
+        .byte   $07
+        .byte   $07
+        ora     #$09
+        ora     #$09
+        ora     #$09
+        ora     #$22
+        and     ($20,x)
+        .byte   $43
+        eor     $46
+        pha
+        .byte   $07
+        .byte   $1C
+        ora     $090F,x
+        ora     #$09
+        ora     #$09
+        ora     #$09
+        ora     #$09
+        ora     #$09
+        ora     #$09
+        ora     #$09
+        ora     #$22
+        .byte   $07
+        .byte   $07
+        .byte   $07
+        .byte   $07
+        .byte   $07
+        ora     #$09
+        .byte   $22
+        and     ($20,x)
+        .byte   $44
+        eor     $3D
+        rol     $0747,x
+        .byte   $47
+        .byte   $07
+        .byte   $07
+        .byte   $07
+        .byte   $07
+        .byte   $07
+        .byte   $07
+        .byte   $1C
+        rol     $1D
+        ora     $1F1E,x
+        ora     #$09
+        ora     #$09
+        ora     #$09
+        .byte   $22
+        and     ($20,x)
+        lsr     $07
+        .byte   $07
+        .byte   $07
+        .byte   $07
+        plp
+        .byte   $07
+        .byte   $2B
+        .byte   $2F
+        .byte   $07
+        .byte   $07
+        .byte   $42
+        .byte   $07
+        .byte   $07
+        .byte   $07
+        .byte   $07
+        .byte   $07
+        .byte   $07
+        .byte   $07
+        .byte   $07
+        .byte   $07
+        .byte   $07
+        .byte   $07
+        .byte   $07
+        .byte   $07
+        rti
+
+        .byte   $07
+        .byte   $07
+        .byte   $07
+        .byte   $07
+        eor     ($1C,x)
+        ora     $221E,x
+        .byte   $27
+        .byte   $3F
+        .byte   $07
+        .byte   $42
+        .byte   $07
+        .byte   $07
+        .byte   $07
+        .byte   $07
+        .byte   $07
+        rol     $2B2C
+        bit     $302B
+        .byte   $47
+        .byte   $07
+        .byte   $07
+        .byte   $07
+        .byte   $07
+        .byte   $07
+        .byte   $07
+        eor     ($07,x)
+        .byte   $07
+        .byte   $07
+        .byte   $07
+        .byte   $07
+        .byte   $07
+        .byte   $44
+        .byte   $07
+        .byte   $07
+        .byte   $07
+        .byte   $07
+        .byte   $07
+        .byte   $07
+        .byte   $07
+        .byte   $07
+        .byte   $07
+        rol     $0740,x
+        .byte   $07
+        .byte   $07
+        .byte   $07
+        .byte   $07
+        .byte   $07
+        .byte   $07
+        .byte   $07
+        bit     $2B2B
+        .byte   $2B
+        bit     $0731
+        .byte   $07
+        .byte   $07
+        .byte   $07
+        .byte   $07
+        .byte   $07
+        .byte   $07
+        .byte   $07
+        .byte   $07
+        .byte   $07
+        .byte   $07
+        .byte   $07
+        .byte   $07
+        .byte   $07
+        .byte   $07
+        .byte   $07
+        .byte   $07
+        pha
+        .byte   $07
+        .byte   $07
+        .byte   $07
+        .byte   $07
+        .byte   $07
+        .byte   $07
+        .byte   $07
+        .byte   $07
+        .byte   $07
+        .byte   $07
+        .byte   $07
+        .byte   $07
+        .byte   $07
+        .byte   $07
+        .byte   $07
+        .byte   $07
+        and     $2C2C
+        and     #$06
+        .byte   $07
+        .byte   $07
+        .byte   $07
+        .byte   $07
+        .byte   $07
+        .byte   $07
+        .byte   $07
+        .byte   $07
+        .byte   $07
+        .byte   $07
+        .byte   $07
+        .byte   $07
+        .byte   $07
+        .byte   $07
+        .byte   $07
+        .byte   $07
+        .byte   $07
+        .byte   $07
+        .byte   $07
+        .byte   $07
+        .byte   $07
+        .byte   $07
+        .byte   $07
+        .byte   $07
+        .byte   $07
+        .byte   $07
+        .byte   $07
+        .byte   $07
+        .byte   $07
+        .byte   $07
+        .byte   $07
+        .byte   $07
+        .byte   $07
+        .byte   $07
+        .byte   $07
+        rol     $2B2B
+        rol     a
+        .byte   $03
+        .byte   $0B
+        .byte   $03
+        .byte   $02
+        .byte   $0B
+        .byte   $0C
+        .byte   $0B
+        .byte   $03
+        .byte   $03
+        .byte   $0B
+        .byte   $0C
+        .byte   $0B
+        .byte   $02
+        .byte   $0B
+        .byte   $02
+        .byte   $0B
+        .byte   $0B
+        .byte   $0C
+        .byte   $0B
+        .byte   $02
+        .byte   $0B
+        .byte   $0C
+        .byte   $04
+        .byte   $0B
+        .byte   $0B
+        .byte   $0C
+        .byte   $0C
+        .byte   $0B
+        .byte   $03
+        .byte   $0B
+        .byte   $0C
+        .byte   $03
+        .byte   $0B
+        .byte   $0B
+        .byte   $0B
+        .byte   $0C
+        .byte   $0C
+        .byte   $14
+        asl     a
+        .byte   $03
+        ora     ($02,x)
+        ora     ($02,x)
+        .byte   $03
+        .byte   $03
+        .byte   $03
+        .byte   $02
+        ora     ($03,x)
+        .byte   $02
+        .byte   $03
+        .byte   $03
+        .byte   $03
+        ora     ($02,x)
+        .byte   $02
+        .byte   $03
+        .byte   $02
+        .byte   $02
+        ora     ($02,x)
+        .byte   $02
+        .byte   $02
+        ora     ($01,x)
+        ora     ($03,x)
+        .byte   $02
+        .byte   $02
+        .byte   $02
+        .byte   $03
+        ora     ($03,x)
+        ora     ($03,x)
+        .byte   $02
+        .byte   $03
+        rol     a
+        ora     ($03,x)
+        ora     ($01,x)
+        .byte   $02
+        .byte   $03
+        .byte   $02
+        ora     ($01,x)
+        .byte   $03
+        ora     ($01,x)
+        .byte   $02
+        ora     ($02,x)
+        ora     ($02,x)
+        .byte   $02
+        ora     ($01,x)
+        .byte   $02
+        .byte   $02
+        .byte   $02
+        .byte   $02
+        ora     ($03,x)
+        .byte   $03
+        .byte   $02
+        .byte   $03
+        .byte   $03
+        .byte   $03
+        .byte   $02
+        .byte   $03
+        .byte   $03
+        ora     ($02,x)
+        .byte   $03
+        .byte   $03
+        .byte   $02
+        .byte   $03
+        ora     ($01,x)
+        .byte   $03
+        ora     $050E
+        ora     ($01,x)
+        ora     $050E
+        .byte   $03
+        .byte   $02
+        .byte   $02
+        ora     ($03,x)
+        ora     ($01,x)
+        .byte   $37
+        .byte   $02
+        .byte   $02
+        .byte   $03
+        ora     ($03,x)
+        .byte   $03
+        .byte   $03
+        .byte   $02
+        .byte   $02
+        .byte   $03
+        ora     ($0D,x)
+        asl     $0205
+        ora     ($0D,x)
+        asl     $0205
+        .byte   $02
+        .byte   $02
+        ora     ($03,x)
+        ora     ($03,x)
+        .byte   $02
+        .byte   $02
+        ora     ($03,x)
+        .byte   $02
+        ora     ($01,x)
+        ora     ($01,x)
+        .byte   $03
+        .byte   $02
+        .byte   $3B
+        rol     $4B,x
+        lsr     a
+        lsr     a
+        eor     #$35
+        .byte   $34
+        .byte   $03
+        .byte   $02
+        .byte   $02
+        .byte   $03
+        .byte   $02
+        .byte   $03
+        .byte   $02
+        ora     ($03,x)
+        .byte   $02
+        .byte   $03
+        .byte   $02
+        .byte   $03
+        .byte   $03
+        .byte   $03
+        .byte   $03
+        ora     ($03,x)
+        .byte   $02
+        .byte   $02
+        .byte   $02
+        .byte   $03
+        .byte   $02
+        ora     ($01,x)
+        .byte   $03
+        .byte   $03
+        .byte   $02
+        ora     ($01,x)
+        .byte   $02
+        .byte   $03
+        .byte   $3C
+        sec
+        and     $3A39,y
+        and     $3332,y
+        .byte   $02
+        .byte   $02
+        .byte   $03
+        ora     ($03,x)
+        .byte   $02
+        .byte   $03
+        .byte   $03
+        .byte   $02
+        ora     ($01,x)
+        .byte   $02
+        .byte   $03
+        .byte   $02
+        ora     ($03,x)

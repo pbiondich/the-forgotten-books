@@ -1,0 +1,4620 @@
+{
+ "schema_version": 3,
+ "method": "BASIC is the only thing that loads the effect-table overlays (Legacy 107/114/11B at $CE32, Blacksilver\n106/107/200/304/305/400 at $CDF1; 106=304, 107=305 and 200=400 are byte-identical pairs). The overlays\ndiffer in length, so a shorter one leaves the tail of the longer one before it in memory. The state at a\nrequest is therefore a stack of loads, written oldest-newest (\"304-200\"), derived from BASIC program flow:\n  * a program's overlay load is an \"exit\" load when a line that LOADs another program follows within\n    three lines: it is meant for the program being chained to. Other loads are \"resident\".\n  * a program starts with every stack a parent can hand it: the parent's final stack, plus the parent's\n    exit overlay. Blacksilver exit overlays go only to programs of the overlay's own disk side (first\n    digit of the file ID), because 303 line 1375/1376 picks the overlay by side; a program reached\n    without one (110 line 193 -> 201 when a saved game resumes) keeps the parent's stack unchanged.\n  * the program that loads the engine file ($C700) is the boot program and starts with an empty stack\n  * resident loads are applied in line order; the program can issue requests in each state after a load\n  * a layer is dropped when a later layer is at least as long (it is completely overwritten)\nEvery SYS $C706 request with a literal id, or an id chosen by a single comparison (\"38+8*(TN>15)\" is 38\nor 30), is traced under each stack its program can have. Other variable ids are listed by\ntools/trace_call_coverage.py.\n\"fallback\": the id's table entry is one that four or more ids of that table share and that points into\nthe resident engine, i.e. the table has no data for it and the engine plays its stock blip.\n\"music\": Legacy ids 11 and 12 under table 107 are the theme (see tools/trace_legacy_music.py).\nWrites extraction/media/audio-traces/<game>_sfx_contexts.json (traces) and sfx_request_contexts.json (index).",
+ "games": {
+  "legacy": {
+   "overlay_bytes": {
+    "107": 309,
+    "114": 432,
+    "11B": 446
+   },
+   "program_contexts": {
+    "104": {
+     "stacks": [
+      "107",
+      "11B-114-107"
+     ],
+     "resident_loads_in_line_order": [
+      "107"
+     ],
+     "exit_loads": [
+      "114"
+     ]
+    },
+    "116": {
+     "stacks": [
+      "114",
+      "11B-114"
+     ],
+     "resident_loads_in_line_order": [],
+     "exit_loads": []
+    },
+    "117": {
+     "stacks": [
+      "11B",
+      "11B-114"
+     ],
+     "resident_loads_in_line_order": [
+      "11B",
+      "114"
+     ],
+     "exit_loads": []
+    },
+    "118": {
+     "stacks": [
+      "11B"
+     ],
+     "resident_loads_in_line_order": [
+      "11B"
+     ],
+     "exit_loads": [
+      "114"
+     ]
+    },
+    "122": {
+     "stacks": [
+      "11B"
+     ],
+     "resident_loads_in_line_order": [
+      "11B"
+     ],
+     "exit_loads": [
+      "114"
+     ]
+    },
+    "12E": {
+     "stacks": [
+      "11B-114"
+     ],
+     "resident_loads_in_line_order": [],
+     "exit_loads": []
+    },
+    "131": {
+     "stacks": [
+      "114-107",
+      "11B-114-107"
+     ],
+     "resident_loads_in_line_order": [
+      "107"
+     ],
+     "exit_loads": []
+    },
+    "134": {
+     "stacks": [],
+     "resident_loads_in_line_order": [],
+     "exit_loads": []
+    },
+    "13A": {
+     "stacks": [
+      "114",
+      "11B-114"
+     ],
+     "resident_loads_in_line_order": [],
+     "exit_loads": []
+    },
+    "14E": {
+     "stacks": [
+      "114",
+      "11B-114"
+     ],
+     "resident_loads_in_line_order": [],
+     "exit_loads": []
+    },
+    "153": {
+     "stacks": [
+      "114",
+      "11B-114"
+     ],
+     "resident_loads_in_line_order": [],
+     "exit_loads": []
+    },
+    "154": {
+     "stacks": [
+      "114",
+      "11B-114"
+     ],
+     "resident_loads_in_line_order": [],
+     "exit_loads": []
+    },
+    "16D": {
+     "stacks": [
+      "114",
+      "11B-114"
+     ],
+     "resident_loads_in_line_order": [],
+     "exit_loads": []
+    },
+    "16F": {
+     "stacks": [
+      "114",
+      "11B-114"
+     ],
+     "resident_loads_in_line_order": [],
+     "exit_loads": []
+    },
+    "172": {
+     "stacks": [
+      "114",
+      "11B-114"
+     ],
+     "resident_loads_in_line_order": [],
+     "exit_loads": []
+    },
+    "174": {
+     "stacks": [
+      "114",
+      "11B-114"
+     ],
+     "resident_loads_in_line_order": [],
+     "exit_loads": []
+    },
+    "177": {
+     "stacks": [
+      "114",
+      "11B-114"
+     ],
+     "resident_loads_in_line_order": [],
+     "exit_loads": []
+    },
+    "17E": {
+     "stacks": [
+      "11B-114"
+     ],
+     "resident_loads_in_line_order": [],
+     "exit_loads": []
+    }
+   },
+   "programs_without_context": [
+    "134"
+   ],
+   "requests": [
+    {
+     "program": "117",
+     "line": 90,
+     "id": 1,
+     "contexts": [
+      "11B",
+      "11B-114"
+     ]
+    },
+    {
+     "program": "117",
+     "line": 1052,
+     "id": 2,
+     "contexts": [
+      "11B",
+      "11B-114"
+     ]
+    },
+    {
+     "program": "117",
+     "line": 1072,
+     "id": 17,
+     "contexts": [
+      "11B",
+      "11B-114"
+     ]
+    },
+    {
+     "program": "117",
+     "line": 1082,
+     "id": 23,
+     "contexts": [
+      "11B",
+      "11B-114"
+     ]
+    },
+    {
+     "program": "117",
+     "line": 1092,
+     "id": 2,
+     "contexts": [
+      "11B",
+      "11B-114"
+     ]
+    },
+    {
+     "program": "117",
+     "line": 1220,
+     "id": 2,
+     "contexts": [
+      "11B",
+      "11B-114"
+     ]
+    },
+    {
+     "program": "117",
+     "line": 1273,
+     "id": 38,
+     "contexts": [
+      "11B",
+      "11B-114"
+     ]
+    },
+    {
+     "program": "117",
+     "line": 1281,
+     "id": 2,
+     "contexts": [
+      "11B",
+      "11B-114"
+     ]
+    },
+    {
+     "program": "117",
+     "line": 1285,
+     "id": 19,
+     "contexts": [
+      "11B",
+      "11B-114"
+     ]
+    },
+    {
+     "program": "117",
+     "line": 1311,
+     "id": 23,
+     "contexts": [
+      "11B",
+      "11B-114"
+     ]
+    },
+    {
+     "program": "117",
+     "line": 1710,
+     "id": 1,
+     "contexts": [
+      "11B",
+      "11B-114"
+     ]
+    },
+    {
+     "program": "117",
+     "line": 4012,
+     "id": 36,
+     "contexts": [
+      "11B",
+      "11B-114"
+     ]
+    },
+    {
+     "program": "117",
+     "line": 4200,
+     "id": 24,
+     "contexts": [
+      "11B",
+      "11B-114"
+     ]
+    },
+    {
+     "program": "117",
+     "line": 4300,
+     "id": 15,
+     "contexts": [
+      "11B",
+      "11B-114"
+     ]
+    },
+    {
+     "program": "117",
+     "line": 5140,
+     "id": 25,
+     "contexts": [
+      "11B",
+      "11B-114"
+     ]
+    },
+    {
+     "program": "117",
+     "line": 8020,
+     "id": 6,
+     "contexts": [
+      "11B",
+      "11B-114"
+     ]
+    },
+    {
+     "program": "174",
+     "line": 240,
+     "id": 36,
+     "contexts": [
+      "114",
+      "11B-114"
+     ]
+    },
+    {
+     "program": "174",
+     "line": 300,
+     "id": 36,
+     "contexts": [
+      "114",
+      "11B-114"
+     ]
+    },
+    {
+     "program": "174",
+     "line": 500,
+     "id": 36,
+     "contexts": [
+      "114",
+      "11B-114"
+     ]
+    },
+    {
+     "program": "122",
+     "line": 40,
+     "id": 39,
+     "contexts": [
+      "11B"
+     ]
+    },
+    {
+     "program": "122",
+     "line": 1600,
+     "id": 30,
+     "contexts": [
+      "11B"
+     ]
+    },
+    {
+     "program": "122",
+     "line": 1603,
+     "id": 20,
+     "contexts": [
+      "11B"
+     ]
+    },
+    {
+     "program": "122",
+     "line": 1700,
+     "id": 35,
+     "contexts": [
+      "11B"
+     ]
+    },
+    {
+     "program": "122",
+     "line": 1800,
+     "id": 2,
+     "contexts": [
+      "11B"
+     ]
+    },
+    {
+     "program": "122",
+     "line": 1860,
+     "id": 1,
+     "contexts": [
+      "11B"
+     ]
+    },
+    {
+     "program": "122",
+     "line": 1880,
+     "id": 37,
+     "contexts": [
+      "11B"
+     ]
+    },
+    {
+     "program": "122",
+     "line": 1900,
+     "id": 35,
+     "contexts": [
+      "11B"
+     ],
+     "chosen_by": "35-4*(S0=5)"
+    },
+    {
+     "program": "122",
+     "line": 1900,
+     "id": 39,
+     "contexts": [
+      "11B"
+     ],
+     "chosen_by": "35-4*(S0=5)"
+    },
+    {
+     "program": "122",
+     "line": 1905,
+     "id": 2,
+     "contexts": [
+      "11B"
+     ]
+    },
+    {
+     "program": "122",
+     "line": 1940,
+     "id": 20,
+     "contexts": [
+      "11B"
+     ]
+    },
+    {
+     "program": "122",
+     "line": 2030,
+     "id": 2,
+     "contexts": [
+      "11B"
+     ]
+    },
+    {
+     "program": "122",
+     "line": 2210,
+     "id": 35,
+     "contexts": [
+      "11B"
+     ]
+    },
+    {
+     "program": "122",
+     "line": 2340,
+     "id": 20,
+     "contexts": [
+      "11B"
+     ]
+    },
+    {
+     "program": "122",
+     "line": 2415,
+     "id": 13,
+     "contexts": [
+      "11B"
+     ]
+    },
+    {
+     "program": "122",
+     "line": 2480,
+     "id": 30,
+     "contexts": [
+      "11B"
+     ]
+    },
+    {
+     "program": "122",
+     "line": 2520,
+     "id": 13,
+     "contexts": [
+      "11B"
+     ]
+    },
+    {
+     "program": "122",
+     "line": 2580,
+     "id": 2,
+     "contexts": [
+      "11B"
+     ]
+    },
+    {
+     "program": "122",
+     "line": 2580,
+     "id": 10,
+     "contexts": [
+      "11B"
+     ]
+    },
+    {
+     "program": "122",
+     "line": 2585,
+     "id": 15,
+     "contexts": [
+      "11B"
+     ]
+    },
+    {
+     "program": "122",
+     "line": 2910,
+     "id": 28,
+     "contexts": [
+      "11B"
+     ]
+    },
+    {
+     "program": "122",
+     "line": 2910,
+     "id": 36,
+     "contexts": [
+      "11B"
+     ]
+    },
+    {
+     "program": "122",
+     "line": 3020,
+     "id": 14,
+     "contexts": [
+      "11B"
+     ]
+    },
+    {
+     "program": "122",
+     "line": 3210,
+     "id": 12,
+     "contexts": [
+      "11B"
+     ]
+    },
+    {
+     "program": "122",
+     "line": 4510,
+     "id": 15,
+     "contexts": [
+      "11B"
+     ]
+    },
+    {
+     "program": "122",
+     "line": 4540,
+     "id": 36,
+     "contexts": [
+      "11B"
+     ]
+    },
+    {
+     "program": "122",
+     "line": 4560,
+     "id": 36,
+     "contexts": [
+      "11B"
+     ]
+    },
+    {
+     "program": "122",
+     "line": 5060,
+     "id": 17,
+     "contexts": [
+      "11B"
+     ]
+    },
+    {
+     "program": "122",
+     "line": 5210,
+     "id": 17,
+     "contexts": [
+      "11B"
+     ]
+    },
+    {
+     "program": "122",
+     "line": 5510,
+     "id": 2,
+     "contexts": [
+      "11B"
+     ]
+    },
+    {
+     "program": "122",
+     "line": 7210,
+     "id": 2,
+     "contexts": [
+      "11B"
+     ]
+    },
+    {
+     "program": "122",
+     "line": 7250,
+     "id": 20,
+     "contexts": [
+      "11B"
+     ]
+    },
+    {
+     "program": "122",
+     "line": 11065,
+     "id": 23,
+     "contexts": [
+      "11B"
+     ]
+    },
+    {
+     "program": "122",
+     "line": 11105,
+     "id": 25,
+     "contexts": [
+      "11B"
+     ]
+    },
+    {
+     "program": "122",
+     "line": 11320,
+     "id": 23,
+     "contexts": [
+      "11B"
+     ]
+    },
+    {
+     "program": "122",
+     "line": 20410,
+     "id": 28,
+     "contexts": [
+      "11B"
+     ]
+    },
+    {
+     "program": "154",
+     "line": 21,
+     "id": 24,
+     "contexts": [
+      "114",
+      "11B-114"
+     ]
+    },
+    {
+     "program": "154",
+     "line": 100,
+     "id": 1,
+     "contexts": [
+      "114",
+      "11B-114"
+     ]
+    },
+    {
+     "program": "154",
+     "line": 950,
+     "id": 1,
+     "contexts": [
+      "114",
+      "11B-114"
+     ]
+    },
+    {
+     "program": "154",
+     "line": 950,
+     "id": 10,
+     "contexts": [
+      "114",
+      "11B-114"
+     ]
+    },
+    {
+     "program": "154",
+     "line": 1720,
+     "id": 27,
+     "contexts": [
+      "114",
+      "11B-114"
+     ]
+    },
+    {
+     "program": "154",
+     "line": 1790,
+     "id": 2,
+     "contexts": [
+      "114",
+      "11B-114"
+     ]
+    },
+    {
+     "program": "154",
+     "line": 2050,
+     "id": 30,
+     "contexts": [
+      "114",
+      "11B-114"
+     ]
+    },
+    {
+     "program": "154",
+     "line": 2150,
+     "id": 15,
+     "contexts": [
+      "114",
+      "11B-114"
+     ]
+    },
+    {
+     "program": "154",
+     "line": 2510,
+     "id": 13,
+     "contexts": [
+      "114",
+      "11B-114"
+     ]
+    },
+    {
+     "program": "154",
+     "line": 2550,
+     "id": 10,
+     "contexts": [
+      "114",
+      "11B-114"
+     ]
+    },
+    {
+     "program": "154",
+     "line": 2580,
+     "id": 15,
+     "contexts": [
+      "114",
+      "11B-114"
+     ]
+    },
+    {
+     "program": "154",
+     "line": 3020,
+     "id": 14,
+     "contexts": [
+      "114",
+      "11B-114"
+     ]
+    },
+    {
+     "program": "154",
+     "line": 3040,
+     "id": 12,
+     "contexts": [
+      "114",
+      "11B-114"
+     ]
+    },
+    {
+     "program": "154",
+     "line": 4302,
+     "id": 28,
+     "contexts": [
+      "114",
+      "11B-114"
+     ]
+    },
+    {
+     "program": "154",
+     "line": 4380,
+     "id": 25,
+     "contexts": [
+      "114",
+      "11B-114"
+     ],
+     "chosen_by": "25-(S0<1)"
+    },
+    {
+     "program": "154",
+     "line": 4380,
+     "id": 26,
+     "contexts": [
+      "114",
+      "11B-114"
+     ],
+     "chosen_by": "25-(S0<1)"
+    },
+    {
+     "program": "154",
+     "line": 5060,
+     "id": 25,
+     "contexts": [
+      "114",
+      "11B-114"
+     ]
+    },
+    {
+     "program": "154",
+     "line": 5356,
+     "id": 36,
+     "contexts": [
+      "114",
+      "11B-114"
+     ]
+    },
+    {
+     "program": "154",
+     "line": 5400,
+     "id": 39,
+     "contexts": [
+      "114",
+      "11B-114"
+     ]
+    },
+    {
+     "program": "154",
+     "line": 6130,
+     "id": 26,
+     "contexts": [
+      "114",
+      "11B-114"
+     ]
+    },
+    {
+     "program": "154",
+     "line": 6312,
+     "id": 26,
+     "contexts": [
+      "114",
+      "11B-114"
+     ]
+    },
+    {
+     "program": "154",
+     "line": 6401,
+     "id": 25,
+     "contexts": [
+      "114",
+      "11B-114"
+     ]
+    },
+    {
+     "program": "154",
+     "line": 6480,
+     "id": 26,
+     "contexts": [
+      "114",
+      "11B-114"
+     ]
+    },
+    {
+     "program": "154",
+     "line": 7600,
+     "id": 25,
+     "contexts": [
+      "114",
+      "11B-114"
+     ]
+    },
+    {
+     "program": "154",
+     "line": 7840,
+     "id": 26,
+     "contexts": [
+      "114",
+      "11B-114"
+     ]
+    },
+    {
+     "program": "154",
+     "line": 8095,
+     "id": 25,
+     "contexts": [
+      "114",
+      "11B-114"
+     ]
+    },
+    {
+     "program": "154",
+     "line": 8110,
+     "id": 25,
+     "contexts": [
+      "114",
+      "11B-114"
+     ]
+    },
+    {
+     "program": "154",
+     "line": 8130,
+     "id": 25,
+     "contexts": [
+      "114",
+      "11B-114"
+     ]
+    },
+    {
+     "program": "154",
+     "line": 8140,
+     "id": 29,
+     "contexts": [
+      "114",
+      "11B-114"
+     ]
+    },
+    {
+     "program": "154",
+     "line": 8260,
+     "id": 29,
+     "contexts": [
+      "114",
+      "11B-114"
+     ]
+    },
+    {
+     "program": "154",
+     "line": 8800,
+     "id": 2,
+     "contexts": [
+      "114",
+      "11B-114"
+     ]
+    },
+    {
+     "program": "154",
+     "line": 8800,
+     "id": 12,
+     "contexts": [
+      "114",
+      "11B-114"
+     ]
+    },
+    {
+     "program": "154",
+     "line": 8850,
+     "id": 35,
+     "contexts": [
+      "114",
+      "11B-114"
+     ]
+    },
+    {
+     "program": "154",
+     "line": 9020,
+     "id": 21,
+     "contexts": [
+      "114",
+      "11B-114"
+     ]
+    },
+    {
+     "program": "154",
+     "line": 9050,
+     "id": 25,
+     "contexts": [
+      "114",
+      "11B-114"
+     ]
+    },
+    {
+     "program": "154",
+     "line": 12210,
+     "id": 36,
+     "contexts": [
+      "114",
+      "11B-114"
+     ]
+    },
+    {
+     "program": "154",
+     "line": 20020,
+     "id": 28,
+     "contexts": [
+      "114",
+      "11B-114"
+     ]
+    },
+    {
+     "program": "154",
+     "line": 25120,
+     "id": 29,
+     "contexts": [
+      "114",
+      "11B-114"
+     ]
+    },
+    {
+     "program": "14E",
+     "line": 409,
+     "id": 2,
+     "contexts": [
+      "114",
+      "11B-114"
+     ]
+    },
+    {
+     "program": "14E",
+     "line": 409,
+     "id": 35,
+     "contexts": [
+      "114",
+      "11B-114"
+     ]
+    },
+    {
+     "program": "14E",
+     "line": 413,
+     "id": 2,
+     "contexts": [
+      "114",
+      "11B-114"
+     ]
+    },
+    {
+     "program": "14E",
+     "line": 431,
+     "id": 36,
+     "contexts": [
+      "114",
+      "11B-114"
+     ]
+    },
+    {
+     "program": "14E",
+     "line": 1003,
+     "id": 30,
+     "contexts": [
+      "114",
+      "11B-114"
+     ]
+    },
+    {
+     "program": "14E",
+     "line": 1072,
+     "id": 30,
+     "contexts": [
+      "114",
+      "11B-114"
+     ]
+    },
+    {
+     "program": "14E",
+     "line": 1200,
+     "id": 21,
+     "contexts": [
+      "114",
+      "11B-114"
+     ]
+    },
+    {
+     "program": "14E",
+     "line": 1220,
+     "id": 2,
+     "contexts": [
+      "114",
+      "11B-114"
+     ]
+    },
+    {
+     "program": "14E",
+     "line": 1312,
+     "id": 24,
+     "contexts": [
+      "114",
+      "11B-114"
+     ]
+    },
+    {
+     "program": "14E",
+     "line": 1329,
+     "id": 24,
+     "contexts": [
+      "114",
+      "11B-114"
+     ]
+    },
+    {
+     "program": "14E",
+     "line": 1912,
+     "id": 2,
+     "contexts": [
+      "114",
+      "11B-114"
+     ]
+    },
+    {
+     "program": "14E",
+     "line": 3010,
+     "id": 2,
+     "contexts": [
+      "114",
+      "11B-114"
+     ]
+    },
+    {
+     "program": "14E",
+     "line": 3299,
+     "id": 2,
+     "contexts": [
+      "114",
+      "11B-114"
+     ]
+    },
+    {
+     "program": "14E",
+     "line": 4500,
+     "id": 25,
+     "contexts": [
+      "114",
+      "11B-114"
+     ]
+    },
+    {
+     "program": "14E",
+     "line": 4501,
+     "id": 26,
+     "contexts": [
+      "114",
+      "11B-114"
+     ]
+    },
+    {
+     "program": "14E",
+     "line": 5006,
+     "id": 28,
+     "contexts": [
+      "114",
+      "11B-114"
+     ]
+    },
+    {
+     "program": "14E",
+     "line": 7210,
+     "id": 2,
+     "contexts": [
+      "114",
+      "11B-114"
+     ]
+    },
+    {
+     "program": "14E",
+     "line": 7210,
+     "id": 39,
+     "contexts": [
+      "114",
+      "11B-114"
+     ]
+    },
+    {
+     "program": "14E",
+     "line": 8030,
+     "id": 13,
+     "contexts": [
+      "114",
+      "11B-114"
+     ]
+    },
+    {
+     "program": "14E",
+     "line": 8041,
+     "id": 11,
+     "contexts": [
+      "114",
+      "11B-114"
+     ]
+    },
+    {
+     "program": "14E",
+     "line": 8060,
+     "id": 15,
+     "contexts": [
+      "114",
+      "11B-114"
+     ]
+    },
+    {
+     "program": "14E",
+     "line": 8401,
+     "id": 36,
+     "contexts": [
+      "114",
+      "11B-114"
+     ]
+    },
+    {
+     "program": "14E",
+     "line": 12000,
+     "id": 24,
+     "contexts": [
+      "114",
+      "11B-114"
+     ]
+    },
+    {
+     "program": "14E",
+     "line": 12010,
+     "id": 12,
+     "contexts": [
+      "114",
+      "11B-114"
+     ]
+    },
+    {
+     "program": "14E",
+     "line": 12030,
+     "id": 35,
+     "contexts": [
+      "114",
+      "11B-114"
+     ]
+    },
+    {
+     "program": "177",
+     "line": 8030,
+     "id": 29,
+     "contexts": [
+      "114",
+      "11B-114"
+     ]
+    },
+    {
+     "program": "177",
+     "line": 8035,
+     "id": 28,
+     "contexts": [
+      "114",
+      "11B-114"
+     ]
+    },
+    {
+     "program": "177",
+     "line": 8052,
+     "id": 35,
+     "contexts": [
+      "114",
+      "11B-114"
+     ],
+     "chosen_by": "35-(I>0)"
+    },
+    {
+     "program": "177",
+     "line": 8052,
+     "id": 36,
+     "contexts": [
+      "114",
+      "11B-114"
+     ],
+     "chosen_by": "35-(I>0)"
+    },
+    {
+     "program": "177",
+     "line": 9065,
+     "id": 39,
+     "contexts": [
+      "114",
+      "11B-114"
+     ]
+    },
+    {
+     "program": "104",
+     "line": 190,
+     "id": 1,
+     "contexts": [
+      "107",
+      "11B-114-107"
+     ]
+    },
+    {
+     "program": "104",
+     "line": 190,
+     "id": 24,
+     "contexts": [
+      "107",
+      "11B-114-107"
+     ]
+    },
+    {
+     "program": "104",
+     "line": 530,
+     "id": 11,
+     "contexts": [
+      "107",
+      "11B-114-107"
+     ]
+    },
+    {
+     "program": "104",
+     "line": 2060,
+     "id": 27,
+     "contexts": [
+      "107",
+      "11B-114-107"
+     ]
+    },
+    {
+     "program": "104",
+     "line": 2200,
+     "id": 1,
+     "contexts": [
+      "107",
+      "11B-114-107"
+     ]
+    },
+    {
+     "program": "104",
+     "line": 6150,
+     "id": 27,
+     "contexts": [
+      "107",
+      "11B-114-107"
+     ]
+    },
+    {
+     "program": "104",
+     "line": 6160,
+     "id": 27,
+     "contexts": [
+      "107",
+      "11B-114-107"
+     ]
+    },
+    {
+     "program": "104",
+     "line": 6410,
+     "id": 36,
+     "contexts": [
+      "107",
+      "11B-114-107"
+     ]
+    },
+    {
+     "program": "104",
+     "line": 6610,
+     "id": 27,
+     "contexts": [
+      "107",
+      "11B-114-107"
+     ]
+    },
+    {
+     "program": "104",
+     "line": 6980,
+     "id": 27,
+     "contexts": [
+      "107",
+      "11B-114-107"
+     ]
+    },
+    {
+     "program": "104",
+     "line": 9100,
+     "id": 27,
+     "contexts": [
+      "107",
+      "11B-114-107"
+     ]
+    },
+    {
+     "program": "16F",
+     "line": 2350,
+     "id": 29,
+     "contexts": [
+      "114",
+      "11B-114"
+     ]
+    },
+    {
+     "program": "16F",
+     "line": 3020,
+     "id": 28,
+     "contexts": [
+      "114",
+      "11B-114"
+     ],
+     "chosen_by": "28-11*(S5>4)"
+    },
+    {
+     "program": "16F",
+     "line": 3020,
+     "id": 39,
+     "contexts": [
+      "114",
+      "11B-114"
+     ],
+     "chosen_by": "28-11*(S5>4)"
+    },
+    {
+     "program": "16F",
+     "line": 3205,
+     "id": 1,
+     "contexts": [
+      "114",
+      "11B-114"
+     ]
+    },
+    {
+     "program": "13A",
+     "line": 1030,
+     "id": 19,
+     "contexts": [
+      "114",
+      "11B-114"
+     ]
+    },
+    {
+     "program": "13A",
+     "line": 1202,
+     "id": 2,
+     "contexts": [
+      "114",
+      "11B-114"
+     ]
+    },
+    {
+     "program": "13A",
+     "line": 4442,
+     "id": 28,
+     "contexts": [
+      "114",
+      "11B-114"
+     ]
+    },
+    {
+     "program": "13A",
+     "line": 4454,
+     "id": 36,
+     "contexts": [
+      "114",
+      "11B-114"
+     ]
+    },
+    {
+     "program": "13A",
+     "line": 4460,
+     "id": 39,
+     "contexts": [
+      "114",
+      "11B-114"
+     ]
+    },
+    {
+     "program": "13A",
+     "line": 4495,
+     "id": 39,
+     "contexts": [
+      "114",
+      "11B-114"
+     ]
+    },
+    {
+     "program": "13A",
+     "line": 4502,
+     "id": 39,
+     "contexts": [
+      "114",
+      "11B-114"
+     ]
+    },
+    {
+     "program": "13A",
+     "line": 4720,
+     "id": 2,
+     "contexts": [
+      "114",
+      "11B-114"
+     ]
+    },
+    {
+     "program": "13A",
+     "line": 5006,
+     "id": 28,
+     "contexts": [
+      "114",
+      "11B-114"
+     ]
+    },
+    {
+     "program": "13A",
+     "line": 5110,
+     "id": 11,
+     "contexts": [
+      "114",
+      "11B-114"
+     ]
+    },
+    {
+     "program": "13A",
+     "line": 5220,
+     "id": 16,
+     "contexts": [
+      "114",
+      "11B-114"
+     ]
+    },
+    {
+     "program": "13A",
+     "line": 8002,
+     "id": 2,
+     "contexts": [
+      "114",
+      "11B-114"
+     ]
+    },
+    {
+     "program": "13A",
+     "line": 9002,
+     "id": 39,
+     "contexts": [
+      "114",
+      "11B-114"
+     ]
+    },
+    {
+     "program": "13A",
+     "line": 30083,
+     "id": 28,
+     "contexts": [
+      "114",
+      "11B-114"
+     ]
+    },
+    {
+     "program": "118",
+     "line": 400,
+     "id": 27,
+     "contexts": [
+      "11B"
+     ]
+    },
+    {
+     "program": "118",
+     "line": 1110,
+     "id": 38,
+     "contexts": [
+      "11B"
+     ],
+     "chosen_by": "38+8*(TN>15)"
+    },
+    {
+     "program": "118",
+     "line": 1110,
+     "id": 30,
+     "contexts": [
+      "11B"
+     ],
+     "chosen_by": "38+8*(TN>15)"
+    },
+    {
+     "program": "118",
+     "line": 1140,
+     "id": 12,
+     "contexts": [
+      "11B"
+     ]
+    },
+    {
+     "program": "118",
+     "line": 3120,
+     "id": 36,
+     "contexts": [
+      "11B"
+     ]
+    },
+    {
+     "program": "118",
+     "line": 3120,
+     "id": 2,
+     "contexts": [
+      "11B"
+     ]
+    },
+    {
+     "program": "118",
+     "line": 4510,
+     "id": 23,
+     "contexts": [
+      "11B"
+     ]
+    },
+    {
+     "program": "118",
+     "line": 4524,
+     "id": 12,
+     "contexts": [
+      "11B"
+     ]
+    },
+    {
+     "program": "118",
+     "line": 4598,
+     "id": 39,
+     "contexts": [
+      "11B"
+     ]
+    },
+    {
+     "program": "118",
+     "line": 4605,
+     "id": 39,
+     "contexts": [
+      "11B"
+     ]
+    },
+    {
+     "program": "118",
+     "line": 4620,
+     "id": 28,
+     "contexts": [
+      "11B"
+     ]
+    },
+    {
+     "program": "118",
+     "line": 5006,
+     "id": 28,
+     "contexts": [
+      "11B"
+     ]
+    },
+    {
+     "program": "118",
+     "line": 6040,
+     "id": 14,
+     "contexts": [
+      "11B"
+     ]
+    },
+    {
+     "program": "118",
+     "line": 6055,
+     "id": 12,
+     "contexts": [
+      "11B"
+     ]
+    },
+    {
+     "program": "118",
+     "line": 6231,
+     "id": 18,
+     "contexts": [
+      "11B"
+     ]
+    },
+    {
+     "program": "118",
+     "line": 7025,
+     "id": 13,
+     "contexts": [
+      "11B"
+     ]
+    },
+    {
+     "program": "118",
+     "line": 7030,
+     "id": 11,
+     "contexts": [
+      "11B"
+     ]
+    },
+    {
+     "program": "118",
+     "line": 7080,
+     "id": 15,
+     "contexts": [
+      "11B"
+     ]
+    },
+    {
+     "program": "118",
+     "line": 8155,
+     "id": 12,
+     "contexts": [
+      "11B"
+     ]
+    },
+    {
+     "program": "118",
+     "line": 8210,
+     "id": 28,
+     "contexts": [
+      "11B"
+     ]
+    },
+    {
+     "program": "118",
+     "line": 8250,
+     "id": 35,
+     "contexts": [
+      "11B"
+     ]
+    },
+    {
+     "program": "118",
+     "line": 30006,
+     "id": 6,
+     "contexts": [
+      "11B"
+     ]
+    },
+    {
+     "program": "16D",
+     "line": 590,
+     "id": 29,
+     "contexts": [
+      "114",
+      "11B-114"
+     ]
+    },
+    {
+     "program": "16D",
+     "line": 595,
+     "id": 28,
+     "contexts": [
+      "114",
+      "11B-114"
+     ]
+    },
+    {
+     "program": "16D",
+     "line": 600,
+     "id": 21,
+     "contexts": [
+      "114",
+      "11B-114"
+     ]
+    },
+    {
+     "program": "16D",
+     "line": 610,
+     "id": 28,
+     "contexts": [
+      "114",
+      "11B-114"
+     ]
+    },
+    {
+     "program": "16D",
+     "line": 620,
+     "id": 29,
+     "contexts": [
+      "114",
+      "11B-114"
+     ]
+    },
+    {
+     "program": "16D",
+     "line": 630,
+     "id": 36,
+     "contexts": [
+      "114",
+      "11B-114"
+     ]
+    },
+    {
+     "program": "16D",
+     "line": 640,
+     "id": 28,
+     "contexts": [
+      "114",
+      "11B-114"
+     ]
+    },
+    {
+     "program": "16D",
+     "line": 814,
+     "id": 29,
+     "contexts": [
+      "114",
+      "11B-114"
+     ]
+    },
+    {
+     "program": "172",
+     "line": 170,
+     "id": 39,
+     "contexts": [
+      "114",
+      "11B-114"
+     ]
+    },
+    {
+     "program": "172",
+     "line": 2100,
+     "id": 30,
+     "contexts": [
+      "114",
+      "11B-114"
+     ]
+    },
+    {
+     "program": "172",
+     "line": 2200,
+     "id": 29,
+     "contexts": [
+      "114",
+      "11B-114"
+     ]
+    },
+    {
+     "program": "172",
+     "line": 2300,
+     "id": 36,
+     "contexts": [
+      "114",
+      "11B-114"
+     ]
+    },
+    {
+     "program": "172",
+     "line": 2340,
+     "id": 2,
+     "contexts": [
+      "114",
+      "11B-114"
+     ]
+    },
+    {
+     "program": "172",
+     "line": 2960,
+     "id": 1,
+     "contexts": [
+      "114",
+      "11B-114"
+     ]
+    },
+    {
+     "program": "172",
+     "line": 5000,
+     "id": 1,
+     "contexts": [
+      "114",
+      "11B-114"
+     ]
+    },
+    {
+     "program": "172",
+     "line": 5210,
+     "id": 1,
+     "contexts": [
+      "114",
+      "11B-114"
+     ]
+    },
+    {
+     "program": "172",
+     "line": 9000,
+     "id": 1,
+     "contexts": [
+      "114",
+      "11B-114"
+     ]
+    },
+    {
+     "program": "131",
+     "line": 120,
+     "id": 11,
+     "contexts": [
+      "114-107",
+      "11B-114-107"
+     ]
+    },
+    {
+     "program": "131",
+     "line": 206,
+     "id": 12,
+     "contexts": [
+      "114-107",
+      "11B-114-107"
+     ]
+    },
+    {
+     "program": "12E",
+     "line": 150,
+     "id": 39,
+     "contexts": [
+      "11B-114"
+     ]
+    },
+    {
+     "program": "12E",
+     "line": 170,
+     "id": 39,
+     "contexts": [
+      "11B-114"
+     ]
+    },
+    {
+     "program": "12E",
+     "line": 420,
+     "id": 36,
+     "contexts": [
+      "11B-114"
+     ]
+    },
+    {
+     "program": "153",
+     "line": 430,
+     "id": 28,
+     "contexts": [
+      "114",
+      "11B-114"
+     ]
+    },
+    {
+     "program": "17E",
+     "line": 430,
+     "id": 28,
+     "contexts": [
+      "11B-114"
+     ]
+    }
+   ]
+  },
+  "blacksilver": {
+   "overlay_bytes": {
+    "106": 521,
+    "107": 342,
+    "200": 382,
+    "304": 521,
+    "305": 342,
+    "400": 382
+   },
+   "program_contexts": {
+    "103": {
+     "stacks": [
+      "107"
+     ],
+     "resident_loads_in_line_order": [
+      "107"
+     ],
+     "exit_loads": []
+    },
+    "104": {
+     "stacks": [
+      "106-107",
+      "107"
+     ],
+     "resident_loads_in_line_order": [],
+     "exit_loads": []
+    },
+    "110": {
+     "stacks": [
+      "106-107",
+      "107"
+     ],
+     "resident_loads_in_line_order": [],
+     "exit_loads": []
+    },
+    "11B": {
+     "stacks": [
+      "106",
+      "106-107"
+     ],
+     "resident_loads_in_line_order": [
+      "106",
+      "107"
+     ],
+     "exit_loads": []
+    },
+    "201": {
+     "stacks": [
+      "106-107",
+      "107",
+      "304-200"
+     ],
+     "resident_loads_in_line_order": [],
+     "exit_loads": []
+    },
+    "20F": {
+     "stacks": [
+      "106-107",
+      "107",
+      "304-200"
+     ],
+     "resident_loads_in_line_order": [],
+     "exit_loads": []
+    },
+    "214": {
+     "stacks": [
+      "106-107",
+      "107",
+      "304-200"
+     ],
+     "resident_loads_in_line_order": [],
+     "exit_loads": []
+    },
+    "215": {
+     "stacks": [
+      "106-107",
+      "107",
+      "304-200"
+     ],
+     "resident_loads_in_line_order": [],
+     "exit_loads": []
+    },
+    "216": {
+     "stacks": [
+      "106-107",
+      "107",
+      "304-200"
+     ],
+     "resident_loads_in_line_order": [],
+     "exit_loads": []
+    },
+    "217": {
+     "stacks": [
+      "106-107",
+      "107",
+      "304-200"
+     ],
+     "resident_loads_in_line_order": [],
+     "exit_loads": []
+    },
+    "218": {
+     "stacks": [
+      "304-200"
+     ],
+     "resident_loads_in_line_order": [],
+     "exit_loads": []
+    },
+    "22A": {
+     "stacks": [
+      "304-200"
+     ],
+     "resident_loads_in_line_order": [],
+     "exit_loads": []
+    },
+    "22B": {
+     "stacks": [
+      "304-200"
+     ],
+     "resident_loads_in_line_order": [],
+     "exit_loads": []
+    },
+    "22C": {
+     "stacks": [
+      "304-200"
+     ],
+     "resident_loads_in_line_order": [],
+     "exit_loads": []
+    },
+    "22D": {
+     "stacks": [
+      "304-200"
+     ],
+     "resident_loads_in_line_order": [],
+     "exit_loads": []
+    },
+    "22E": {
+     "stacks": [
+      "304-200"
+     ],
+     "resident_loads_in_line_order": [],
+     "exit_loads": []
+    },
+    "22F": {
+     "stacks": [
+      "304-200"
+     ],
+     "resident_loads_in_line_order": [],
+     "exit_loads": []
+    },
+    "303": {
+     "stacks": [
+      "304"
+     ],
+     "resident_loads_in_line_order": [
+      "304"
+     ],
+     "exit_loads": [
+      "200",
+      "305",
+      "400"
+     ]
+    },
+    "313": {
+     "stacks": [
+      "304-305"
+     ],
+     "resident_loads_in_line_order": [],
+     "exit_loads": []
+    },
+    "33D": {
+     "stacks": [
+      "304-305"
+     ],
+     "resident_loads_in_line_order": [],
+     "exit_loads": []
+    },
+    "33E": {
+     "stacks": [
+      "304-305"
+     ],
+     "resident_loads_in_line_order": [],
+     "exit_loads": []
+    },
+    "33F": {
+     "stacks": [
+      "304-305"
+     ],
+     "resident_loads_in_line_order": [],
+     "exit_loads": []
+    },
+    "342": {
+     "stacks": [
+      "304-305"
+     ],
+     "resident_loads_in_line_order": [],
+     "exit_loads": []
+    },
+    "347": {
+     "stacks": [
+      "304-305"
+     ],
+     "resident_loads_in_line_order": [],
+     "exit_loads": []
+    },
+    "401": {
+     "stacks": [
+      "304-400"
+     ],
+     "resident_loads_in_line_order": [],
+     "exit_loads": []
+    },
+    "408": {
+     "stacks": [
+      "304-400"
+     ],
+     "resident_loads_in_line_order": [],
+     "exit_loads": []
+    },
+    "40C": {
+     "stacks": [
+      "304-400"
+     ],
+     "resident_loads_in_line_order": [],
+     "exit_loads": []
+    },
+    "411": {
+     "stacks": [
+      "304-400"
+     ],
+     "resident_loads_in_line_order": [],
+     "exit_loads": []
+    },
+    "415": {
+     "stacks": [
+      "304-400"
+     ],
+     "resident_loads_in_line_order": [],
+     "exit_loads": []
+    },
+    "42F": {
+     "stacks": [
+      "106-107",
+      "107",
+      "304-200"
+     ],
+     "resident_loads_in_line_order": [],
+     "exit_loads": []
+    },
+    "433": {
+     "stacks": [
+      "106-107",
+      "107",
+      "304-200"
+     ],
+     "resident_loads_in_line_order": [],
+     "exit_loads": []
+    }
+   },
+   "programs_without_context": [],
+   "requests": [
+    {
+     "program": "33F",
+     "line": 18,
+     "id": 39,
+     "contexts": [
+      "304-305"
+     ]
+    },
+    {
+     "program": "33F",
+     "line": 25,
+     "id": 27,
+     "contexts": [
+      "304-305"
+     ]
+    },
+    {
+     "program": "33F",
+     "line": 26,
+     "id": 27,
+     "contexts": [
+      "304-305"
+     ]
+    },
+    {
+     "program": "33F",
+     "line": 61,
+     "id": 39,
+     "contexts": [
+      "304-305"
+     ]
+    },
+    {
+     "program": "22B",
+     "line": 1000,
+     "id": 39,
+     "contexts": [
+      "304-200"
+     ]
+    },
+    {
+     "program": "22B",
+     "line": 3550,
+     "id": 39,
+     "contexts": [
+      "304-200"
+     ]
+    },
+    {
+     "program": "22B",
+     "line": 4680,
+     "id": 39,
+     "contexts": [
+      "304-200"
+     ]
+    },
+    {
+     "program": "22B",
+     "line": 4685,
+     "id": 28,
+     "contexts": [
+      "304-200"
+     ]
+    },
+    {
+     "program": "11B",
+     "line": 90,
+     "id": 1,
+     "contexts": [
+      "106",
+      "106-107"
+     ]
+    },
+    {
+     "program": "11B",
+     "line": 1052,
+     "id": 2,
+     "contexts": [
+      "106",
+      "106-107"
+     ]
+    },
+    {
+     "program": "11B",
+     "line": 1072,
+     "id": 17,
+     "contexts": [
+      "106",
+      "106-107"
+     ]
+    },
+    {
+     "program": "11B",
+     "line": 1082,
+     "id": 23,
+     "contexts": [
+      "106",
+      "106-107"
+     ]
+    },
+    {
+     "program": "11B",
+     "line": 1220,
+     "id": 2,
+     "contexts": [
+      "106",
+      "106-107"
+     ]
+    },
+    {
+     "program": "11B",
+     "line": 1275,
+     "id": 38,
+     "contexts": [
+      "106",
+      "106-107"
+     ]
+    },
+    {
+     "program": "11B",
+     "line": 1281,
+     "id": 2,
+     "contexts": [
+      "106",
+      "106-107"
+     ]
+    },
+    {
+     "program": "11B",
+     "line": 1285,
+     "id": 19,
+     "contexts": [
+      "106",
+      "106-107"
+     ]
+    },
+    {
+     "program": "11B",
+     "line": 1311,
+     "id": 23,
+     "contexts": [
+      "106",
+      "106-107"
+     ]
+    },
+    {
+     "program": "11B",
+     "line": 1710,
+     "id": 1,
+     "contexts": [
+      "106",
+      "106-107"
+     ]
+    },
+    {
+     "program": "11B",
+     "line": 4140,
+     "id": 21,
+     "contexts": [
+      "106",
+      "106-107"
+     ]
+    },
+    {
+     "program": "11B",
+     "line": 4200,
+     "id": 22,
+     "contexts": [
+      "106",
+      "106-107"
+     ]
+    },
+    {
+     "program": "11B",
+     "line": 4300,
+     "id": 15,
+     "contexts": [
+      "106",
+      "106-107"
+     ]
+    },
+    {
+     "program": "33E",
+     "line": 5500,
+     "id": 39,
+     "contexts": [
+      "304-305"
+     ]
+    },
+    {
+     "program": "33E",
+     "line": 5640,
+     "id": 39,
+     "contexts": [
+      "304-305"
+     ]
+    },
+    {
+     "program": "313",
+     "line": 21,
+     "id": 24,
+     "contexts": [
+      "304-305"
+     ]
+    },
+    {
+     "program": "313",
+     "line": 100,
+     "id": 1,
+     "contexts": [
+      "304-305"
+     ]
+    },
+    {
+     "program": "313",
+     "line": 110,
+     "id": 24,
+     "contexts": [
+      "304-305"
+     ]
+    },
+    {
+     "program": "313",
+     "line": 950,
+     "id": 1,
+     "contexts": [
+      "304-305"
+     ]
+    },
+    {
+     "program": "313",
+     "line": 950,
+     "id": 10,
+     "contexts": [
+      "304-305"
+     ]
+    },
+    {
+     "program": "313",
+     "line": 950,
+     "id": 2,
+     "contexts": [
+      "304-305"
+     ]
+    },
+    {
+     "program": "313",
+     "line": 1720,
+     "id": 27,
+     "contexts": [
+      "304-305"
+     ]
+    },
+    {
+     "program": "313",
+     "line": 1790,
+     "id": 2,
+     "contexts": [
+      "304-305"
+     ]
+    },
+    {
+     "program": "313",
+     "line": 2050,
+     "id": 30,
+     "contexts": [
+      "304-305"
+     ]
+    },
+    {
+     "program": "313",
+     "line": 2150,
+     "id": 15,
+     "contexts": [
+      "304-305"
+     ]
+    },
+    {
+     "program": "313",
+     "line": 2510,
+     "id": 13,
+     "contexts": [
+      "304-305"
+     ]
+    },
+    {
+     "program": "313",
+     "line": 2580,
+     "id": 15,
+     "contexts": [
+      "304-305"
+     ]
+    },
+    {
+     "program": "313",
+     "line": 2980,
+     "id": 28,
+     "contexts": [
+      "304-305"
+     ]
+    },
+    {
+     "program": "313",
+     "line": 3020,
+     "id": 14,
+     "contexts": [
+      "304-305"
+     ]
+    },
+    {
+     "program": "313",
+     "line": 3040,
+     "id": 12,
+     "contexts": [
+      "304-305"
+     ]
+    },
+    {
+     "program": "313",
+     "line": 4380,
+     "id": 25,
+     "contexts": [
+      "304-305"
+     ],
+     "chosen_by": "25-(S0<1)"
+    },
+    {
+     "program": "313",
+     "line": 4380,
+     "id": 26,
+     "contexts": [
+      "304-305"
+     ],
+     "chosen_by": "25-(S0<1)"
+    },
+    {
+     "program": "313",
+     "line": 4700,
+     "id": 25,
+     "contexts": [
+      "304-305"
+     ]
+    },
+    {
+     "program": "313",
+     "line": 5060,
+     "id": 25,
+     "contexts": [
+      "304-305"
+     ]
+    },
+    {
+     "program": "313",
+     "line": 6130,
+     "id": 26,
+     "contexts": [
+      "304-305"
+     ]
+    },
+    {
+     "program": "313",
+     "line": 6312,
+     "id": 26,
+     "contexts": [
+      "304-305"
+     ]
+    },
+    {
+     "program": "313",
+     "line": 6401,
+     "id": 25,
+     "contexts": [
+      "304-305"
+     ]
+    },
+    {
+     "program": "313",
+     "line": 6480,
+     "id": 26,
+     "contexts": [
+      "304-305"
+     ]
+    },
+    {
+     "program": "313",
+     "line": 7600,
+     "id": 25,
+     "contexts": [
+      "304-305"
+     ]
+    },
+    {
+     "program": "313",
+     "line": 7840,
+     "id": 26,
+     "contexts": [
+      "304-305"
+     ]
+    },
+    {
+     "program": "313",
+     "line": 8095,
+     "id": 25,
+     "contexts": [
+      "304-305"
+     ]
+    },
+    {
+     "program": "313",
+     "line": 8110,
+     "id": 25,
+     "contexts": [
+      "304-305"
+     ]
+    },
+    {
+     "program": "313",
+     "line": 8130,
+     "id": 25,
+     "contexts": [
+      "304-305"
+     ]
+    },
+    {
+     "program": "313",
+     "line": 8140,
+     "id": 29,
+     "contexts": [
+      "304-305"
+     ]
+    },
+    {
+     "program": "313",
+     "line": 8360,
+     "id": 25,
+     "contexts": [
+      "304-305"
+     ]
+    },
+    {
+     "program": "313",
+     "line": 8540,
+     "id": 10,
+     "contexts": [
+      "304-305"
+     ]
+    },
+    {
+     "program": "313",
+     "line": 8550,
+     "id": 2,
+     "contexts": [
+      "304-305"
+     ]
+    },
+    {
+     "program": "313",
+     "line": 8550,
+     "id": 2,
+     "contexts": [
+      "304-305"
+     ]
+    },
+    {
+     "program": "313",
+     "line": 9050,
+     "id": 21,
+     "contexts": [
+      "304-305"
+     ]
+    },
+    {
+     "program": "313",
+     "line": 9080,
+     "id": 25,
+     "contexts": [
+      "304-305"
+     ]
+    },
+    {
+     "program": "313",
+     "line": 9110,
+     "id": 28,
+     "contexts": [
+      "304-305"
+     ]
+    },
+    {
+     "program": "313",
+     "line": 9370,
+     "id": 25,
+     "contexts": [
+      "304-305"
+     ]
+    },
+    {
+     "program": "313",
+     "line": 9600,
+     "id": 28,
+     "contexts": [
+      "304-305"
+     ]
+    },
+    {
+     "program": "313",
+     "line": 10000,
+     "id": 24,
+     "contexts": [
+      "304-305"
+     ]
+    },
+    {
+     "program": "313",
+     "line": 12210,
+     "id": 39,
+     "contexts": [
+      "304-305"
+     ]
+    },
+    {
+     "program": "313",
+     "line": 20070,
+     "id": 28,
+     "contexts": [
+      "304-305"
+     ]
+    },
+    {
+     "program": "313",
+     "line": 20110,
+     "id": 28,
+     "contexts": [
+      "304-305"
+     ]
+    },
+    {
+     "program": "313",
+     "line": 25120,
+     "id": 29,
+     "contexts": [
+      "304-305"
+     ]
+    },
+    {
+     "program": "303",
+     "line": 410,
+     "id": 2,
+     "contexts": [
+      "304"
+     ]
+    },
+    {
+     "program": "303",
+     "line": 415,
+     "id": 35,
+     "contexts": [
+      "304"
+     ]
+    },
+    {
+     "program": "303",
+     "line": 1073,
+     "id": 30,
+     "contexts": [
+      "304"
+     ]
+    },
+    {
+     "program": "303",
+     "line": 1076,
+     "id": 30,
+     "contexts": [
+      "304"
+     ]
+    },
+    {
+     "program": "303",
+     "line": 1093,
+     "id": 30,
+     "contexts": [
+      "304"
+     ]
+    },
+    {
+     "program": "303",
+     "line": 1205,
+     "id": 21,
+     "contexts": [
+      "304"
+     ]
+    },
+    {
+     "program": "303",
+     "line": 1300,
+     "id": 2,
+     "contexts": [
+      "304"
+     ]
+    },
+    {
+     "program": "303",
+     "line": 1370,
+     "id": 2,
+     "contexts": [
+      "304"
+     ]
+    },
+    {
+     "program": "303",
+     "line": 1505,
+     "id": 21,
+     "contexts": [
+      "304"
+     ]
+    },
+    {
+     "program": "303",
+     "line": 1510,
+     "id": 29,
+     "contexts": [
+      "304"
+     ]
+    },
+    {
+     "program": "303",
+     "line": 1904,
+     "id": 2,
+     "contexts": [
+      "304"
+     ]
+    },
+    {
+     "program": "303",
+     "line": 3007,
+     "id": 24,
+     "contexts": [
+      "304"
+     ]
+    },
+    {
+     "program": "303",
+     "line": 4225,
+     "id": 25,
+     "contexts": [
+      "304"
+     ]
+    },
+    {
+     "program": "303",
+     "line": 4800,
+     "id": 25,
+     "contexts": [
+      "304"
+     ]
+    },
+    {
+     "program": "303",
+     "line": 4810,
+     "id": 26,
+     "contexts": [
+      "304"
+     ]
+    },
+    {
+     "program": "303",
+     "line": 5006,
+     "id": 28,
+     "contexts": [
+      "304"
+     ]
+    },
+    {
+     "program": "303",
+     "line": 7250,
+     "id": 24,
+     "contexts": [
+      "304"
+     ]
+    },
+    {
+     "program": "303",
+     "line": 7255,
+     "id": 28,
+     "contexts": [
+      "304"
+     ]
+    },
+    {
+     "program": "303",
+     "line": 8070,
+     "id": 13,
+     "contexts": [
+      "304"
+     ]
+    },
+    {
+     "program": "303",
+     "line": 8075,
+     "id": 11,
+     "contexts": [
+      "304"
+     ]
+    },
+    {
+     "program": "303",
+     "line": 8090,
+     "id": 15,
+     "contexts": [
+      "304"
+     ]
+    },
+    {
+     "program": "303",
+     "line": 8600,
+     "id": 35,
+     "contexts": [
+      "304"
+     ]
+    },
+    {
+     "program": "303",
+     "line": 9415,
+     "id": 2,
+     "contexts": [
+      "304"
+     ]
+    },
+    {
+     "program": "303",
+     "line": 9460,
+     "id": 36,
+     "contexts": [
+      "304"
+     ]
+    },
+    {
+     "program": "303",
+     "line": 12001,
+     "id": 35,
+     "contexts": [
+      "304"
+     ]
+    },
+    {
+     "program": "303",
+     "line": 12020,
+     "id": 9,
+     "contexts": [
+      "304"
+     ]
+    },
+    {
+     "program": "303",
+     "line": 12210,
+     "id": 2,
+     "contexts": [
+      "304"
+     ]
+    },
+    {
+     "program": "303",
+     "line": 13002,
+     "id": 24,
+     "contexts": [
+      "304"
+     ]
+    },
+    {
+     "program": "303",
+     "line": 13011,
+     "id": 28,
+     "contexts": [
+      "304"
+     ]
+    },
+    {
+     "program": "303",
+     "line": 30000,
+     "id": 1,
+     "contexts": [
+      "304"
+     ]
+    },
+    {
+     "program": "218",
+     "line": 40,
+     "id": 39,
+     "contexts": [
+      "304-200"
+     ]
+    },
+    {
+     "program": "218",
+     "line": 100,
+     "id": 1,
+     "contexts": [
+      "304-200"
+     ]
+    },
+    {
+     "program": "218",
+     "line": 1600,
+     "id": 30,
+     "contexts": [
+      "304-200"
+     ]
+    },
+    {
+     "program": "218",
+     "line": 1703,
+     "id": 1,
+     "contexts": [
+      "304-200"
+     ]
+    },
+    {
+     "program": "218",
+     "line": 1910,
+     "id": 35,
+     "contexts": [
+      "304-200"
+     ]
+    },
+    {
+     "program": "218",
+     "line": 2010,
+     "id": 39,
+     "contexts": [
+      "304-200"
+     ]
+    },
+    {
+     "program": "218",
+     "line": 2300,
+     "id": 2,
+     "contexts": [
+      "304-200"
+     ]
+    },
+    {
+     "program": "218",
+     "line": 2360,
+     "id": 1,
+     "contexts": [
+      "304-200"
+     ]
+    },
+    {
+     "program": "218",
+     "line": 2480,
+     "id": 30,
+     "contexts": [
+      "304-200"
+     ]
+    },
+    {
+     "program": "218",
+     "line": 2520,
+     "id": 13,
+     "contexts": [
+      "304-200"
+     ]
+    },
+    {
+     "program": "218",
+     "line": 2580,
+     "id": 2,
+     "contexts": [
+      "304-200"
+     ]
+    },
+    {
+     "program": "218",
+     "line": 2585,
+     "id": 15,
+     "contexts": [
+      "304-200"
+     ]
+    },
+    {
+     "program": "218",
+     "line": 2980,
+     "id": 28,
+     "contexts": [
+      "304-200"
+     ]
+    },
+    {
+     "program": "218",
+     "line": 3020,
+     "id": 14,
+     "contexts": [
+      "304-200"
+     ]
+    },
+    {
+     "program": "218",
+     "line": 3210,
+     "id": 12,
+     "contexts": [
+      "304-200"
+     ]
+    },
+    {
+     "program": "218",
+     "line": 4410,
+     "id": 28,
+     "contexts": [
+      "304-200"
+     ]
+    },
+    {
+     "program": "218",
+     "line": 10000,
+     "id": 24,
+     "contexts": [
+      "304-200"
+     ]
+    },
+    {
+     "program": "218",
+     "line": 11040,
+     "id": 23,
+     "contexts": [
+      "304-200"
+     ]
+    },
+    {
+     "program": "218",
+     "line": 11160,
+     "id": 25,
+     "contexts": [
+      "304-200"
+     ]
+    },
+    {
+     "program": "218",
+     "line": 20070,
+     "id": 28,
+     "contexts": [
+      "304-200"
+     ]
+    },
+    {
+     "program": "218",
+     "line": 20220,
+     "id": 35,
+     "contexts": [
+      "304-200"
+     ]
+    },
+    {
+     "program": "218",
+     "line": 20410,
+     "id": 28,
+     "contexts": [
+      "304-200"
+     ]
+    },
+    {
+     "program": "218",
+     "line": 20420,
+     "id": 28,
+     "contexts": [
+      "304-200"
+     ]
+    },
+    {
+     "program": "401",
+     "line": 21,
+     "id": 24,
+     "contexts": [
+      "304-400"
+     ]
+    },
+    {
+     "program": "401",
+     "line": 100,
+     "id": 1,
+     "contexts": [
+      "304-400"
+     ]
+    },
+    {
+     "program": "401",
+     "line": 1725,
+     "id": 27,
+     "contexts": [
+      "304-400"
+     ]
+    },
+    {
+     "program": "401",
+     "line": 1790,
+     "id": 2,
+     "contexts": [
+      "304-400"
+     ]
+    },
+    {
+     "program": "401",
+     "line": 1805,
+     "id": 28,
+     "contexts": [
+      "304-400"
+     ]
+    },
+    {
+     "program": "401",
+     "line": 1810,
+     "id": 35,
+     "contexts": [
+      "304-400"
+     ]
+    },
+    {
+     "program": "401",
+     "line": 2020,
+     "id": 30,
+     "contexts": [
+      "304-400"
+     ]
+    },
+    {
+     "program": "401",
+     "line": 2980,
+     "id": 28,
+     "contexts": [
+      "304-400"
+     ]
+    },
+    {
+     "program": "401",
+     "line": 4220,
+     "id": 39,
+     "contexts": [
+      "304-400"
+     ]
+    },
+    {
+     "program": "401",
+     "line": 4340,
+     "id": 39,
+     "contexts": [
+      "304-400"
+     ]
+    },
+    {
+     "program": "401",
+     "line": 5030,
+     "id": 39,
+     "contexts": [
+      "304-400"
+     ]
+    },
+    {
+     "program": "401",
+     "line": 5150,
+     "id": 28,
+     "contexts": [
+      "304-400"
+     ]
+    },
+    {
+     "program": "401",
+     "line": 5190,
+     "id": 28,
+     "contexts": [
+      "304-400"
+     ]
+    },
+    {
+     "program": "401",
+     "line": 5210,
+     "id": 28,
+     "contexts": [
+      "304-400"
+     ]
+    },
+    {
+     "program": "401",
+     "line": 5230,
+     "id": 39,
+     "contexts": [
+      "304-400"
+     ]
+    },
+    {
+     "program": "401",
+     "line": 5470,
+     "id": 36,
+     "contexts": [
+      "304-400"
+     ]
+    },
+    {
+     "program": "401",
+     "line": 5530,
+     "id": 35,
+     "contexts": [
+      "304-400"
+     ]
+    },
+    {
+     "program": "401",
+     "line": 5580,
+     "id": 36,
+     "contexts": [
+      "304-400"
+     ]
+    },
+    {
+     "program": "401",
+     "line": 5600,
+     "id": 39,
+     "contexts": [
+      "304-400"
+     ]
+    },
+    {
+     "program": "401",
+     "line": 5760,
+     "id": 28,
+     "contexts": [
+      "304-400"
+     ]
+    },
+    {
+     "program": "401",
+     "line": 8000,
+     "id": 39,
+     "contexts": [
+      "304-400"
+     ]
+    },
+    {
+     "program": "401",
+     "line": 8450,
+     "id": 28,
+     "contexts": [
+      "304-400"
+     ]
+    },
+    {
+     "program": "401",
+     "line": 20050,
+     "id": 28,
+     "contexts": [
+      "304-400"
+     ]
+    },
+    {
+     "program": "110",
+     "line": 2,
+     "id": 1,
+     "contexts": [
+      "106-107",
+      "107"
+     ]
+    },
+    {
+     "program": "110",
+     "line": 7,
+     "id": 2,
+     "contexts": [
+      "106-107",
+      "107"
+     ]
+    },
+    {
+     "program": "110",
+     "line": 22,
+     "id": 27,
+     "contexts": [
+      "106-107",
+      "107"
+     ]
+    },
+    {
+     "program": "110",
+     "line": 84,
+     "id": 21,
+     "contexts": [
+      "106-107",
+      "107"
+     ]
+    },
+    {
+     "program": "110",
+     "line": 96,
+     "id": 24,
+     "contexts": [
+      "106-107",
+      "107"
+     ]
+    },
+    {
+     "program": "110",
+     "line": 101,
+     "id": 1,
+     "contexts": [
+      "106-107",
+      "107"
+     ]
+    },
+    {
+     "program": "110",
+     "line": 108,
+     "id": 2,
+     "contexts": [
+      "106-107",
+      "107"
+     ]
+    },
+    {
+     "program": "110",
+     "line": 111,
+     "id": 24,
+     "contexts": [
+      "106-107",
+      "107"
+     ]
+    },
+    {
+     "program": "110",
+     "line": 122,
+     "id": 24,
+     "contexts": [
+      "106-107",
+      "107"
+     ]
+    },
+    {
+     "program": "110",
+     "line": 129,
+     "id": 24,
+     "contexts": [
+      "106-107",
+      "107"
+     ]
+    },
+    {
+     "program": "110",
+     "line": 135,
+     "id": 24,
+     "contexts": [
+      "106-107",
+      "107"
+     ]
+    },
+    {
+     "program": "110",
+     "line": 142,
+     "id": 24,
+     "contexts": [
+      "106-107",
+      "107"
+     ]
+    },
+    {
+     "program": "110",
+     "line": 148,
+     "id": 24,
+     "contexts": [
+      "106-107",
+      "107"
+     ]
+    },
+    {
+     "program": "110",
+     "line": 156,
+     "id": 24,
+     "contexts": [
+      "106-107",
+      "107"
+     ]
+    },
+    {
+     "program": "110",
+     "line": 164,
+     "id": 24,
+     "contexts": [
+      "106-107",
+      "107"
+     ]
+    },
+    {
+     "program": "110",
+     "line": 171,
+     "id": 1,
+     "contexts": [
+      "106-107",
+      "107"
+     ]
+    },
+    {
+     "program": "110",
+     "line": 222,
+     "id": 2,
+     "contexts": [
+      "106-107",
+      "107"
+     ]
+    },
+    {
+     "program": "22C",
+     "line": 2000,
+     "id": 28,
+     "contexts": [
+      "304-200"
+     ]
+    },
+    {
+     "program": "22C",
+     "line": 2100,
+     "id": 35,
+     "contexts": [
+      "304-200"
+     ]
+    },
+    {
+     "program": "22C",
+     "line": 2350,
+     "id": 28,
+     "contexts": [
+      "304-200"
+     ]
+    },
+    {
+     "program": "22C",
+     "line": 3010,
+     "id": 28,
+     "contexts": [
+      "304-200"
+     ]
+    },
+    {
+     "program": "22C",
+     "line": 3080,
+     "id": 39,
+     "contexts": [
+      "304-200"
+     ]
+    },
+    {
+     "program": "22C",
+     "line": 4000,
+     "id": 39,
+     "contexts": [
+      "304-200"
+     ]
+    },
+    {
+     "program": "22C",
+     "line": 4025,
+     "id": 24,
+     "contexts": [
+      "304-200"
+     ]
+    },
+    {
+     "program": "22C",
+     "line": 4090,
+     "id": 28,
+     "contexts": [
+      "304-200"
+     ]
+    },
+    {
+     "program": "22C",
+     "line": 4400,
+     "id": 39,
+     "contexts": [
+      "304-200"
+     ]
+    },
+    {
+     "program": "20F",
+     "line": 400,
+     "id": 27,
+     "contexts": [
+      "106-107",
+      "107",
+      "304-200"
+     ]
+    },
+    {
+     "program": "20F",
+     "line": 1110,
+     "id": 38,
+     "contexts": [
+      "106-107",
+      "107",
+      "304-200"
+     ],
+     "chosen_by": "38+8*(TN>31)"
+    },
+    {
+     "program": "20F",
+     "line": 1110,
+     "id": 30,
+     "contexts": [
+      "106-107",
+      "107",
+      "304-200"
+     ],
+     "chosen_by": "38+8*(TN>31)"
+    },
+    {
+     "program": "20F",
+     "line": 1135,
+     "id": 24,
+     "contexts": [
+      "106-107",
+      "107",
+      "304-200"
+     ]
+    },
+    {
+     "program": "20F",
+     "line": 1140,
+     "id": 12,
+     "contexts": [
+      "106-107",
+      "107",
+      "304-200"
+     ]
+    },
+    {
+     "program": "20F",
+     "line": 4501,
+     "id": 23,
+     "contexts": [
+      "106-107",
+      "107",
+      "304-200"
+     ]
+    },
+    {
+     "program": "20F",
+     "line": 4600,
+     "id": 39,
+     "contexts": [
+      "106-107",
+      "107",
+      "304-200"
+     ]
+    },
+    {
+     "program": "20F",
+     "line": 4820,
+     "id": 28,
+     "contexts": [
+      "106-107",
+      "107",
+      "304-200"
+     ]
+    },
+    {
+     "program": "20F",
+     "line": 5006,
+     "id": 28,
+     "contexts": [
+      "106-107",
+      "107",
+      "304-200"
+     ]
+    },
+    {
+     "program": "20F",
+     "line": 6040,
+     "id": 14,
+     "contexts": [
+      "106-107",
+      "107",
+      "304-200"
+     ]
+    },
+    {
+     "program": "20F",
+     "line": 6055,
+     "id": 12,
+     "contexts": [
+      "106-107",
+      "107",
+      "304-200"
+     ]
+    },
+    {
+     "program": "20F",
+     "line": 6302,
+     "id": 35,
+     "contexts": [
+      "106-107",
+      "107",
+      "304-200"
+     ]
+    },
+    {
+     "program": "20F",
+     "line": 6321,
+     "id": 18,
+     "contexts": [
+      "106-107",
+      "107",
+      "304-200"
+     ]
+    },
+    {
+     "program": "20F",
+     "line": 6331,
+     "id": 24,
+     "contexts": [
+      "106-107",
+      "107",
+      "304-200"
+     ]
+    },
+    {
+     "program": "20F",
+     "line": 6352,
+     "id": 18,
+     "contexts": [
+      "106-107",
+      "107",
+      "304-200"
+     ]
+    },
+    {
+     "program": "20F",
+     "line": 7025,
+     "id": 13,
+     "contexts": [
+      "106-107",
+      "107",
+      "304-200"
+     ]
+    },
+    {
+     "program": "20F",
+     "line": 7030,
+     "id": 11,
+     "contexts": [
+      "106-107",
+      "107",
+      "304-200"
+     ]
+    },
+    {
+     "program": "20F",
+     "line": 7080,
+     "id": 15,
+     "contexts": [
+      "106-107",
+      "107",
+      "304-200"
+     ]
+    },
+    {
+     "program": "20F",
+     "line": 8150,
+     "id": 24,
+     "contexts": [
+      "106-107",
+      "107",
+      "304-200"
+     ]
+    },
+    {
+     "program": "20F",
+     "line": 8153,
+     "id": 28,
+     "contexts": [
+      "106-107",
+      "107",
+      "304-200"
+     ]
+    },
+    {
+     "program": "20F",
+     "line": 8350,
+     "id": 35,
+     "contexts": [
+      "106-107",
+      "107",
+      "304-200"
+     ]
+    },
+    {
+     "program": "20F",
+     "line": 13002,
+     "id": 24,
+     "contexts": [
+      "106-107",
+      "107",
+      "304-200"
+     ]
+    },
+    {
+     "program": "20F",
+     "line": 13011,
+     "id": 28,
+     "contexts": [
+      "106-107",
+      "107",
+      "304-200"
+     ]
+    },
+    {
+     "program": "22D",
+     "line": 100,
+     "id": 39,
+     "contexts": [
+      "304-200"
+     ]
+    },
+    {
+     "program": "22D",
+     "line": 1090,
+     "id": 24,
+     "contexts": [
+      "304-200"
+     ]
+    },
+    {
+     "program": "22D",
+     "line": 2100,
+     "id": 28,
+     "contexts": [
+      "304-200"
+     ]
+    },
+    {
+     "program": "22D",
+     "line": 2230,
+     "id": 39,
+     "contexts": [
+      "304-200"
+     ]
+    },
+    {
+     "program": "22D",
+     "line": 2300,
+     "id": 35,
+     "contexts": [
+      "304-200"
+     ]
+    },
+    {
+     "program": "22D",
+     "line": 3100,
+     "id": 39,
+     "contexts": [
+      "304-200"
+     ]
+    },
+    {
+     "program": "22D",
+     "line": 4060,
+     "id": 39,
+     "contexts": [
+      "304-200"
+     ]
+    },
+    {
+     "program": "22D",
+     "line": 5080,
+     "id": 28,
+     "contexts": [
+      "304-200"
+     ]
+    },
+    {
+     "program": "22D",
+     "line": 5100,
+     "id": 39,
+     "contexts": [
+      "304-200"
+     ]
+    },
+    {
+     "program": "22D",
+     "line": 6110,
+     "id": 28,
+     "contexts": [
+      "304-200"
+     ]
+    },
+    {
+     "program": "22D",
+     "line": 7060,
+     "id": 32,
+     "contexts": [
+      "304-200"
+     ]
+    },
+    {
+     "program": "22D",
+     "line": 7110,
+     "id": 35,
+     "contexts": [
+      "304-200"
+     ]
+    },
+    {
+     "program": "415",
+     "line": 1030,
+     "id": 19,
+     "contexts": [
+      "304-400"
+     ]
+    },
+    {
+     "program": "415",
+     "line": 1200,
+     "id": 2,
+     "contexts": [
+      "304-400"
+     ]
+    },
+    {
+     "program": "415",
+     "line": 4750,
+     "id": 2,
+     "contexts": [
+      "304-400"
+     ]
+    },
+    {
+     "program": "415",
+     "line": 5006,
+     "id": 28,
+     "contexts": [
+      "304-400"
+     ]
+    },
+    {
+     "program": "415",
+     "line": 5110,
+     "id": 11,
+     "contexts": [
+      "304-400"
+     ]
+    },
+    {
+     "program": "415",
+     "line": 5220,
+     "id": 14,
+     "contexts": [
+      "304-400"
+     ]
+    },
+    {
+     "program": "415",
+     "line": 6540,
+     "id": 2,
+     "contexts": [
+      "304-400"
+     ]
+    },
+    {
+     "program": "415",
+     "line": 6540,
+     "id": 39,
+     "contexts": [
+      "304-400"
+     ]
+    },
+    {
+     "program": "415",
+     "line": 8010,
+     "id": 2,
+     "contexts": [
+      "304-400"
+     ]
+    },
+    {
+     "program": "42F",
+     "line": 532,
+     "id": 29,
+     "contexts": [
+      "106-107",
+      "107",
+      "304-200"
+     ]
+    },
+    {
+     "program": "42F",
+     "line": 532,
+     "id": 10,
+     "contexts": [
+      "106-107",
+      "107",
+      "304-200"
+     ]
+    },
+    {
+     "program": "42F",
+     "line": 650,
+     "id": 28,
+     "contexts": [
+      "106-107",
+      "107",
+      "304-200"
+     ]
+    },
+    {
+     "program": "42F",
+     "line": 650,
+     "id": 10,
+     "contexts": [
+      "106-107",
+      "107",
+      "304-200"
+     ]
+    },
+    {
+     "program": "42F",
+     "line": 1010,
+     "id": 2,
+     "contexts": [
+      "106-107",
+      "107",
+      "304-200"
+     ]
+    },
+    {
+     "program": "42F",
+     "line": 1030,
+     "id": 39,
+     "contexts": [
+      "106-107",
+      "107",
+      "304-200"
+     ]
+    },
+    {
+     "program": "42F",
+     "line": 1400,
+     "id": 39,
+     "contexts": [
+      "106-107",
+      "107",
+      "304-200"
+     ]
+    },
+    {
+     "program": "42F",
+     "line": 1900,
+     "id": 1,
+     "contexts": [
+      "106-107",
+      "107",
+      "304-200"
+     ]
+    },
+    {
+     "program": "42F",
+     "line": 10000,
+     "id": 10,
+     "contexts": [
+      "106-107",
+      "107",
+      "304-200"
+     ]
+    },
+    {
+     "program": "42F",
+     "line": 11000,
+     "id": 35,
+     "contexts": [
+      "106-107",
+      "107",
+      "304-200"
+     ]
+    },
+    {
+     "program": "22A",
+     "line": 1000,
+     "id": 39,
+     "contexts": [
+      "304-200"
+     ]
+    },
+    {
+     "program": "22A",
+     "line": 3240,
+     "id": 39,
+     "contexts": [
+      "304-200"
+     ]
+    },
+    {
+     "program": "22A",
+     "line": 3270,
+     "id": 28,
+     "contexts": [
+      "304-200"
+     ]
+    },
+    {
+     "program": "22A",
+     "line": 3480,
+     "id": 39,
+     "contexts": [
+      "304-200"
+     ]
+    },
+    {
+     "program": "22A",
+     "line": 3600,
+     "id": 28,
+     "contexts": [
+      "304-200"
+     ]
+    },
+    {
+     "program": "22A",
+     "line": 3620,
+     "id": 28,
+     "contexts": [
+      "304-200"
+     ]
+    },
+    {
+     "program": "22A",
+     "line": 3910,
+     "id": 28,
+     "contexts": [
+      "304-200"
+     ]
+    },
+    {
+     "program": "22A",
+     "line": 4110,
+     "id": 28,
+     "contexts": [
+      "304-200"
+     ]
+    },
+    {
+     "program": "22A",
+     "line": 4120,
+     "id": 28,
+     "contexts": [
+      "304-200"
+     ]
+    },
+    {
+     "program": "22A",
+     "line": 4126,
+     "id": 28,
+     "contexts": [
+      "304-200"
+     ]
+    },
+    {
+     "program": "22A",
+     "line": 4410,
+     "id": 28,
+     "contexts": [
+      "304-200"
+     ]
+    },
+    {
+     "program": "22A",
+     "line": 4420,
+     "id": 28,
+     "contexts": [
+      "304-200"
+     ]
+    },
+    {
+     "program": "22A",
+     "line": 4540,
+     "id": 39,
+     "contexts": [
+      "304-200"
+     ]
+    },
+    {
+     "program": "22A",
+     "line": 4550,
+     "id": 28,
+     "contexts": [
+      "304-200"
+     ]
+    },
+    {
+     "program": "22A",
+     "line": 4900,
+     "id": 28,
+     "contexts": [
+      "304-200"
+     ]
+    },
+    {
+     "program": "22A",
+     "line": 4910,
+     "id": 28,
+     "contexts": [
+      "304-200"
+     ]
+    },
+    {
+     "program": "22A",
+     "line": 4920,
+     "id": 28,
+     "contexts": [
+      "304-200"
+     ]
+    },
+    {
+     "program": "22A",
+     "line": 4930,
+     "id": 28,
+     "contexts": [
+      "304-200"
+     ]
+    },
+    {
+     "program": "22A",
+     "line": 4940,
+     "id": 28,
+     "contexts": [
+      "304-200"
+     ]
+    },
+    {
+     "program": "22A",
+     "line": 7010,
+     "id": 28,
+     "contexts": [
+      "304-200"
+     ]
+    },
+    {
+     "program": "22A",
+     "line": 7180,
+     "id": 39,
+     "contexts": [
+      "304-200"
+     ]
+    },
+    {
+     "program": "408",
+     "line": 67,
+     "id": 28,
+     "contexts": [
+      "304-400"
+     ]
+    },
+    {
+     "program": "408",
+     "line": 71,
+     "id": 29,
+     "contexts": [
+      "304-400"
+     ]
+    },
+    {
+     "program": "408",
+     "line": 75,
+     "id": 39,
+     "contexts": [
+      "304-400"
+     ]
+    },
+    {
+     "program": "342",
+     "line": 11,
+     "id": 27,
+     "contexts": [
+      "304-305"
+     ]
+    },
+    {
+     "program": "342",
+     "line": 12,
+     "id": 27,
+     "contexts": [
+      "304-305"
+     ]
+    },
+    {
+     "program": "342",
+     "line": 18,
+     "id": 28,
+     "contexts": [
+      "304-305"
+     ],
+     "chosen_by": "28-11*(S1>8)"
+    },
+    {
+     "program": "342",
+     "line": 18,
+     "id": 39,
+     "contexts": [
+      "304-305"
+     ],
+     "chosen_by": "28-11*(S1>8)"
+    },
+    {
+     "program": "342",
+     "line": 19,
+     "id": 26,
+     "contexts": [
+      "304-305"
+     ],
+     "chosen_by": "26-9*(S2>5)"
+    },
+    {
+     "program": "342",
+     "line": 19,
+     "id": 35,
+     "contexts": [
+      "304-305"
+     ],
+     "chosen_by": "26-9*(S2>5)"
+    },
+    {
+     "program": "342",
+     "line": 26,
+     "id": 35,
+     "contexts": [
+      "304-305"
+     ]
+    },
+    {
+     "program": "342",
+     "line": 36,
+     "id": 28,
+     "contexts": [
+      "304-305"
+     ]
+    },
+    {
+     "program": "342",
+     "line": 37,
+     "id": 35,
+     "contexts": [
+      "304-305"
+     ]
+    },
+    {
+     "program": "342",
+     "line": 37,
+     "id": 28,
+     "contexts": [
+      "304-305"
+     ]
+    },
+    {
+     "program": "342",
+     "line": 38,
+     "id": 26,
+     "contexts": [
+      "304-305"
+     ]
+    },
+    {
+     "program": "342",
+     "line": 39,
+     "id": 39,
+     "contexts": [
+      "304-305"
+     ]
+    },
+    {
+     "program": "347",
+     "line": 14,
+     "id": 39,
+     "contexts": [
+      "304-305"
+     ]
+    },
+    {
+     "program": "347",
+     "line": 20,
+     "id": 27,
+     "contexts": [
+      "304-305"
+     ]
+    },
+    {
+     "program": "347",
+     "line": 21,
+     "id": 27,
+     "contexts": [
+      "304-305"
+     ]
+    },
+    {
+     "program": "347",
+     "line": 29,
+     "id": 26,
+     "contexts": [
+      "304-305"
+     ]
+    },
+    {
+     "program": "347",
+     "line": 32,
+     "id": 28,
+     "contexts": [
+      "304-305"
+     ]
+    },
+    {
+     "program": "216",
+     "line": 70,
+     "id": 36,
+     "contexts": [
+      "106-107",
+      "107",
+      "304-200"
+     ]
+    },
+    {
+     "program": "216",
+     "line": 71,
+     "id": 28,
+     "contexts": [
+      "106-107",
+      "107",
+      "304-200"
+     ]
+    },
+    {
+     "program": "216",
+     "line": 100,
+     "id": 35,
+     "contexts": [
+      "106-107",
+      "107",
+      "304-200"
+     ]
+    },
+    {
+     "program": "216",
+     "line": 120,
+     "id": 14,
+     "contexts": [
+      "106-107",
+      "107",
+      "304-200"
+     ]
+    },
+    {
+     "program": "216",
+     "line": 130,
+     "id": 37,
+     "contexts": [
+      "106-107",
+      "107",
+      "304-200"
+     ]
+    },
+    {
+     "program": "216",
+     "line": 140,
+     "id": 14,
+     "contexts": [
+      "106-107",
+      "107",
+      "304-200"
+     ]
+    },
+    {
+     "program": "216",
+     "line": 161,
+     "id": 35,
+     "contexts": [
+      "106-107",
+      "107",
+      "304-200"
+     ]
+    },
+    {
+     "program": "216",
+     "line": 190,
+     "id": 35,
+     "contexts": [
+      "106-107",
+      "107",
+      "304-200"
+     ]
+    },
+    {
+     "program": "216",
+     "line": 210,
+     "id": 35,
+     "contexts": [
+      "106-107",
+      "107",
+      "304-200"
+     ]
+    },
+    {
+     "program": "216",
+     "line": 220,
+     "id": 12,
+     "contexts": [
+      "106-107",
+      "107",
+      "304-200"
+     ]
+    },
+    {
+     "program": "216",
+     "line": 221,
+     "id": 12,
+     "contexts": [
+      "106-107",
+      "107",
+      "304-200"
+     ]
+    },
+    {
+     "program": "216",
+     "line": 232,
+     "id": 35,
+     "contexts": [
+      "106-107",
+      "107",
+      "304-200"
+     ]
+    },
+    {
+     "program": "216",
+     "line": 240,
+     "id": 35,
+     "contexts": [
+      "106-107",
+      "107",
+      "304-200"
+     ]
+    },
+    {
+     "program": "216",
+     "line": 241,
+     "id": 12,
+     "contexts": [
+      "106-107",
+      "107",
+      "304-200"
+     ]
+    },
+    {
+     "program": "215",
+     "line": 180,
+     "id": 39,
+     "contexts": [
+      "106-107",
+      "107",
+      "304-200"
+     ]
+    },
+    {
+     "program": "215",
+     "line": 402,
+     "id": 39,
+     "contexts": [
+      "106-107",
+      "107",
+      "304-200"
+     ]
+    },
+    {
+     "program": "215",
+     "line": 480,
+     "id": 14,
+     "contexts": [
+      "106-107",
+      "107",
+      "304-200"
+     ]
+    },
+    {
+     "program": "215",
+     "line": 700,
+     "id": 35,
+     "contexts": [
+      "106-107",
+      "107",
+      "304-200"
+     ]
+    },
+    {
+     "program": "215",
+     "line": 820,
+     "id": 34,
+     "contexts": [
+      "106-107",
+      "107",
+      "304-200"
+     ]
+    },
+    {
+     "program": "215",
+     "line": 840,
+     "id": 36,
+     "contexts": [
+      "106-107",
+      "107",
+      "304-200"
+     ]
+    },
+    {
+     "program": "215",
+     "line": 900,
+     "id": 35,
+     "contexts": [
+      "106-107",
+      "107",
+      "304-200"
+     ]
+    },
+    {
+     "program": "411",
+     "line": 22,
+     "id": 24,
+     "contexts": [
+      "304-400"
+     ]
+    },
+    {
+     "program": "214",
+     "line": 530,
+     "id": 1,
+     "contexts": [
+      "106-107",
+      "107",
+      "304-200"
+     ]
+    },
+    {
+     "program": "33D",
+     "line": 10,
+     "id": 28,
+     "contexts": [
+      "304-305"
+     ]
+    },
+    {
+     "program": "217",
+     "line": 7,
+     "id": 28,
+     "contexts": [
+      "106-107",
+      "107",
+      "304-200"
+     ]
+    }
+   ]
+  }
+ }
+}

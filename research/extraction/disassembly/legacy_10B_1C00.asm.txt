@@ -1,0 +1,618 @@
+; da65 V2.18 - N/A
+; Created:    2026-12-26 15:40:13
+; Input file: extraction/files/legacy/014_10B_1C00.bin
+; Page:       1
+
+
+        .setcpu "6502"
+
+L2537           := $2537
+L254C           := $254C
+L685F           := $685F
+L6C5F           := $6C5F
+        and     $25
+        and     $25
+        and     $25
+        rol     $25
+        and     $25
+        and     $25
+        and     $25
+        and     $25
+        and     $3D
+        and     $3E5F,x
+        and     $5F
+        rol     $5F3F,x
+        and     $3F
+        .byte   $5F
+        rti
+
+        rti
+
+        and     $25
+        and     $35
+        and     $43
+        .byte   $5F
+        .byte   $5F
+        .byte   $5F
+        .byte   $5F
+        .byte   $43
+        .byte   $5F
+        .byte   $5F
+        .byte   $43
+        rol     $5F5F,x
+        and     $5F43,x
+        .byte   $5F
+        and     $25
+        and     $3D,x
+        and     $25
+        rol     $2535,x
+        and     $5F43,x
+        rol     $5F25,x
+        .byte   $43
+        and     $36
+        and     $25
+        .byte   $5F
+        .byte   $5F
+        .byte   $44
+        .byte   $5F
+        .byte   $5F
+        .byte   $5F
+        .byte   $5F
+        .byte   $44
+        .byte   $5F
+        .byte   $5F
+        .byte   $44
+        rti
+
+        .byte   $5F
+        .byte   $5F
+        .byte   $3F
+        .byte   $44
+        .byte   $44
+        rti
+
+        and     $25
+        .byte   $3F
+        .byte   $44
+        and     $25
+        .byte   $44
+        .byte   $5F
+        and     $3F
+        .byte   $5F
+        .byte   $44
+        rti
+
+        and     $25
+        lsr     $25,x
+        and     $41
+        .byte   $5F
+        .byte   $5F
+        .byte   $5F
+        .byte   $5F
+        .byte   $5F
+        eor     ($5F,x)
+        eor     ($5F,x)
+        .byte   $3F
+        .byte   $5F
+        and     $415F,x
+        .byte   $5F
+        and     $3F
+        and     $56
+        and     $56
+        and     $3D
+        and     $41
+        and     $3F5F,x
+        .byte   $5F
+        and     $41
+        and     $25
+        eor     $25,x
+        .byte   $5F
+        .byte   $42
+        .byte   $5F
+        .byte   $5F
+        .byte   $5F
+        .byte   $5F
+        .byte   $5F
+        .byte   $42
+        .byte   $5F
+        .byte   $42
+        .byte   $5F
+        rti
+
+        .byte   $5F
+        rol     $425F,x
+        .byte   $42
+        and     $40
+        and     $3E
+        and     $42
+        and     $42
+        and     $5F
+        rol     $405F,x
+        .byte   $42
+        and     $5F
+        .byte   $5F
+        .byte   $5F
+        .byte   $5F
+        .byte   $5F
+        .byte   $5F
+        .byte   $92
+        .byte   $5F
+        .byte   $5F
+        .byte   $92
+        .byte   $5F
+        .byte   $5F
+        eor     $5D5E,x
+        eor     $5D5E,x
+        eor     $5E5E,x
+        eor     $5D5E,x
+        lsr     $5D5D,x
+        eor     $4D25,x
+        eor     $4E5D
+        and     $5E
+        lsr     $5D4F
+        and     $4F
+        lsr     $5050,x
+        and     $3C
+        eor     $5E5D
+        lsr     $5E3C
+        eor     $2525,x
+        .byte   $3C
+        eor     $2525
+        lsr     $533C
+        lsr     $5D5D
+        eor     $5D53
+        lsr     $5D5E,x
+        .byte   $3B
+        .byte   $4F
+        eor     $505E,x
+        .byte   $3B
+        .byte   $3B
+        .byte   $4F
+        and     $25
+        bvc     L1B3D
+        and     $25
+        lsr     $545E,x
+        bvc     L1B67
+        eor     $544F,x
+        .byte   $4F
+        eor     $5E5A,x
+        .byte   $5A
+        lsr     $5D4D,x
+        and     $4F
+        and     $5A
+        and     $5A
+        and     $4D
+        eor     $515E
+        eor     $5E51,x
+        .byte   $4F
+        eor     $505D,x
+        lsr     $5E59,x
+        eor     $4E5E,y
+        bvc     L1B53
+        eor     $5925,y
+        and     $4E
+        and     $5D
+        lsr     $525E
+        eor     $5E52,x
+        bvc     L1B9C
+L1B3D:  rts
+
+        rts
+
+        eor     $5F61,x
+        eor     $6261,x
+        lsr     $625F,x
+        eor     $6363,x
+        .byte   $5F
+        .byte   $5F
+        .byte   $64
+        .byte   $5F
+        rts
+
+        .byte   $5F
+        .byte   $62
+        .byte   $5F
+L1B53:  .byte   $64
+        .byte   $5F
+        eor     $5E60,x
+        .byte   $62
+        lsr     $5D5F,x
+        adc     $5F
+        adc     ($5F,x)
+        .byte   $63
+        .byte   $5F
+        adc     $5F
+        eor     $5E5F,x
+L1B67:  adc     ($5E,x)
+        .byte   $63
+        eor     $5F5F,x
+        .byte   $5F
+        .byte   $5F
+        rts
+
+        .byte   $5F
+        .byte   $5F
+        adc     ($5F,x)
+        .byte   $5F
+        rts
+
+        lsr     $615D,x
+        .byte   $5F
+        eor     $5F5E,x
+        .byte   $62
+        .byte   $5F
+        .byte   $5F
+        .byte   $63
+        .byte   $5F
+        .byte   $5F
+        .byte   $5F
+        lsr     $5F5D,x
+        .byte   $62
+        eor     $635E,x
+        .byte   $5F
+        ror     $67
+        .byte   $67
+        ror     $66
+        ror     $67
+        .byte   $67
+        .byte   $67
+        ror     $66
+        ror     $67
+        .byte   $67
+        ror     $67
+L1B9C:  and     $49
+        eor     #$67
+        lsr     a
+        and     $66
+        lsr     a
+        .byte   $4B
+        .byte   $67
+        and     $4B
+        .byte   $67
+        jmp     L254C
+
+        and     $58
+        and     $49
+        and     $4B
+        and     $58
+        and     $58
+        and     $58
+        .byte   $57
+        and     $4A
+        and     $4C
+        and     $57
+        and     $57
+        and     $57
+        and     $25
+        and     $4A
+        sec
+        and     $25
+        sec
+        eor     #$25
+        and     $38
+        sec
+        jmp     L2537
+
+        and     $37
+        .byte   $4B
+        and     $25
+        .byte   $37
+        .byte   $37
+        and     $25
+        .byte   $5F
+        pla
+        pla
+        .byte   $67
+        adc     #$5F
+        .byte   $67
+        adc     #$6A
+        ror     $5F
+        ror     a
+        .byte   $67
+        .byte   $6B
+        .byte   $6B
+        .byte   $5F
+        .byte   $5F
+        jmp     (L685F)
+
+        .byte   $5F
+        ror     a
+        .byte   $5F
+        jmp     (L6C5F)
+
+        pla
+        .byte   $67
+        adc     $695F
+        .byte   $5F
+        .byte   $6B
+        .byte   $5F
+        adc     $665F
+        .byte   $6B
+        adc     $5F5F
+        .byte   $5F
+        adc     #$6F
+        .byte   $5F
+        .byte   $5F
+        .byte   $6F
+        pla
+        adc     #$5F
+        .byte   $67
+        pla
+        .byte   $6B
+        ror     $5F5F
+        ror     $5F6A
+        .byte   $5F
+        ror     $5F67
+        ror     a
+        eor     $7070,x
+        .byte   $67
+        adc     ($5D),y
+        .byte   $67
+        adc     ($72),y
+        .byte   $67
+        eor     $6772,x
+        .byte   $73
+        .byte   $73
+        eor     $755D,x
+        eor     $5D70,x
+        .byte   $72
+        eor     $7275,x
+        .byte   $67
+        eor     $7475,x
+        eor     $5D71,x
+        .byte   $73
+        eor     $5D74,x
+        .byte   $74
+        eor     $7167,x
+        eor     $715D,x
+        .byte   $77
+        eor     $775D,x
+        bvs     L1CAA
+        bvs     L1CC6
+        .byte   $67
+        .byte   $73
+        ror     $5D,x
+        eor     $7276,x
+        eor     $675D,x
+        ror     $73,x
+        eor     $7978,x
+        adc     $7978,y
+        adc     $7878,y
+        sei
+        adc     $7879,y
+        adc     $7978,y
+        adc     $7A5F,y
+        .byte   $7A
+        sei
+        .byte   $7B
+        .byte   $5F
+        sei
+        .byte   $7B
+        .byte   $7C
+        sei
+        .byte   $5F
+        .byte   $7C
+        sei
+        adc     $5F7D,x
+        .byte   $5F
+        .byte   $82
+        .byte   $5F
+        .byte   $7A
+        .byte   $5F
+        .byte   $7C
+        .byte   $5F
+        .byte   $82
+        .byte   $5F
+        .byte   $82
+        .byte   $7A
+        sei
+        .byte   $83
+        .byte   $5F
+        .byte   $7B
+        .byte   $5F
+        adc     $835F,x
+        .byte   $5F
+        adc     $837D,y
+        .byte   $5F
+        .byte   $5F
+        .byte   $5F
+        .byte   $7B
+        sty     $5F
+        .byte   $5F
+        sty     $7A
+        .byte   $7B
+        .byte   $5F
+        adc     $7D84,y
+        sta     $5F
+        .byte   $5F
+        sta     $7C
+L1CA6:  .byte   $5F
+        .byte   $5F
+        sta     $79
+L1CAA:  .byte   $5F
+        .byte   $7C
+        eor     $7E7E,x
+        sei
+        .byte   $7F
+        eor     $7F78,x
+        .byte   $80
+        sei
+        eor     $7880,x
+        sta     ($81,x)
+        eor     $865D,x
+        eor     $5D7E,x
+        .byte   $80
+        eor     $5D86,x
+        .byte   $86
+L1CC6:  ror     $8778,x
+        eor     $5D7F,x
+        sta     ($5D,x)
+        .byte   $87
+        eor     $8179,x
+        .byte   $87
+        eor     $5E5D,x
+        .byte   $7F
+        dey
+        eor     $885D,x
+        ror     $5D7F,x
+        adc     $8188,y
+        .byte   $89
+        eor     $895D,x
+        .byte   $80
+        eor     $895D,x
+        adc     $805D,y
+        .byte   $67
+        txa
+        txa
+        sei
+        .byte   $8B
+        .byte   $67
+        sei
+        .byte   $8B
+        sty     $6778
+        sty     $8D78
+        sta     $6767
+        stx     $8A67
+        .byte   $67
+        sty     $8E67
+        .byte   $67
+        stx     $788A
+        .byte   $8F
+        .byte   $67
+        .byte   $8B
+        .byte   $67
+        sta     $8F67
+        .byte   $67
+        adc     $8F8D,y
+        .byte   $67
+        .byte   $67
+        .byte   $67
+        .byte   $8B
+        bcc     L1D80
+        .byte   $67
+        bcc     L1CA6
+        .byte   $8B
+        .byte   $67
+        adc     $8D90,y
+        sta     ($67),y
+        .byte   $67
+        sta     ($8C),y
+        .byte   $67
+        .byte   $67
+        sta     ($79),y
+        .byte   $67
+        sty     $9393
+        sty     $93,x
+        sty     $94,x
+        .byte   $93
+        .byte   $93
+        sty     $93,x
+        sty     $93,x
+        .byte   $93
+        sty     $94,x
+        .byte   $93
+        and     $45
+        eor     $93
+        lsr     $25
+        .byte   $93
+        lsr     $47
+        .byte   $93
+        and     $47
+        .byte   $93
+        pha
+        pha
+        and     $25
+        .byte   $5C
+        and     $45
+        and     $47
+        and     $5C
+        and     $5C
+        eor     $93
+        .byte   $5B
+        and     $46
+        and     $48
+        and     $5B
+        and     $94
+        pha
+        .byte   $5B
+        and     $25
+        and     $46
+        .byte   $3C
+        and     $25
+        .byte   $3C
+        eor     $46
+        and     $94
+        .byte   $3C
+        pha
+        .byte   $3B
+        and     $25
+        .byte   $3B
+        .byte   $47
+        and     $25
+        .byte   $3B
+        sty     $25,x
+        .byte   $47
+        .byte   $5F
+        txs
+        txs
+        .byte   $94
+L1D80:  sty     $5F,x
+        sty     $94,x
+        sty     $94,x
+        .byte   $5F
+        sty     $94,x
+        sta     $5F99,y
+        .byte   $5F
+        stx     $93,y
+        .byte   $94
+L1D90:  .byte   $5F
+        .byte   $5F
+        .byte   $93
+        stx     $94,y
+        .byte   $93
+        sta     $5F,x
+        sta     $93,x
+        .byte   $5F
+        .byte   $5F
+        .byte   $93
+        .byte   $97
+        sty     $5F,x
+        .byte   $97
+        .byte   $5F
+        sty     $5F,x
+        .byte   $5F
+        sty     $98,x
+        sty     $5F,x
+        .byte   $93
+        .byte   $5F
+        tya
+        eor     $9493,x
+        .byte   $93
+        .byte   $93
+        lsr     $9394,x
+        sty     $93,x
+        lsr     $9494,x
+        .byte   $93
+        sty     $5E,x
+        eor     $9B9B,x
+        .byte   $93
+        .byte   $9C
+        eor     $9C93,x
+        sta     $5D93,x
+        sta     $9E93,x
+        .byte   $9E
+        eor     $A09F,x
+        lda     ($A2,x)
+        .byte   $A3
+        ldy     $A5
+        ldx     $A7
+        tay
+        lda     #$AA
+        .byte   $AB
+        ldy     $AEAD
+        .byte   $AF
+        bcs     L1D90
+        .byte   $B2
+        .byte   $B3
+        ldy     $B5,x
+        .byte   $B6

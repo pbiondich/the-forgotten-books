@@ -1,0 +1,1136 @@
+{
+ "game": "blacksilver",
+ "range": "$0000..$0FFF, $1800..$37FF",
+ "entries": [
+  {
+   "kind": "SYS",
+   "address": 910,
+   "hex": "$038E",
+   "role": "presentation_only",
+   "summary": "Original typo for GOSUB910 (a short pause). It jumps into the middle of the divide routine ($038E operand byte), executes SLO ($AE,X); EOR $03; RTS, and returns. Implement as the pause (or nothing): no result is read. It can left-shift one stray byte of memory.",
+   "inference_basis": "Bytes read from file 10C. 'Typo for GOSUB910' is an inference: every sibling message line ends in GOTO910/GOSUB910.",
+   "evidence": [
+    "$038E-$0392 (bytes 03 AE 45 03 60)",
+    "303:5128",
+    "303:910 (SYS49197,50,2)"
+   ],
+   "confidence": "inferred",
+   "open_questions": [
+    "X on entry depends on the last SYS49xxx/ROM state, so which byte the stray ASL hits was not determined. Not worth reproducing."
+   ]
+  },
+  {
+   "kind": "SYS",
+   "address": 918,
+   "hex": "$0396",
+   "role": "loader_or_setup",
+   "summary": "Seeds the shared pseudo-random generator at boot.",
+   "arguments": "none",
+   "returns": "nothing",
+   "state_effects": "$0395 (rounds)=10, $0394 (counter)=0, $0393 (state)=jiffy clock low byte $A2.",
+   "rule": "Generator at $03A6 (called with JSR by files 109/301 and 11C/416, never by BASIC): t=ROL(state) XOR state (carry in from caller); ROR t; counter++; state=t+counter+carry; on signed overflow counter++; rounds--; when rounds reaches 0: rounds=13, counter+=5(+carry), decrement again. Result in A and $0393. A modern RNG byte 0-255 is an adequate replacement.",
+   "evidence": [
+    "$0396-$03A5",
+    "$03A6-$03D3",
+    "103:15"
+   ],
+   "confidence": "emulated",
+   "open_questions": []
+  },
+  {
+   "kind": "SYS",
+   "address": 980,
+   "hex": "$03D4",
+   "role": "changes_state",
+   "summary": "POP for BASIC: discards the innermost pending GOSUB (and any FOR loops opened inside it) and continues with the next statement. A following RETURN therefore goes to the caller's caller. Used to abandon menus and sub-actions; repeated calls discard several levels.",
+   "arguments": "none",
+   "returns": "nothing",
+   "state_effects": "BASIC control stack only. Sets $4A=$FF, calls ROM FNDFOR $A38A, and if the frame token is $8D (GOSUB) drops its 5 bytes. If no GOSUB is pending it does nothing and raises no error.",
+   "rule": "for each SYS980: pop one GOSUB frame; FOR frames above it are lost. At driver top level (lines like 303:400) it is a harmless stack clean-up.",
+   "verification_note": "Relies on the known C64 ROM routine $A38A; no ROM is available to the emulator.",
+   "evidence": [
+    "$03D4-$03F5",
+    "303:7250 (SPELL FIZZLES:SYS980:GOTO910)",
+    "313:7620",
+    "303:8510"
+   ],
+   "confidence": "read_from_code",
+   "open_questions": []
+  },
+  {
+   "kind": "POKE",
+   "address": 1061,
+   "hex": "$0425",
+   "role": "presentation_only",
+   "summary": "Writes the hot-key letters P,N,V / D / F beside the weapon/armour sale list.",
+   "inference_basis": "Codes 80,78,86,68,70 read from BASIC. No BASIC PEEK of $0400-$07FF exists in the ledger.",
+   "evidence": [
+    "313:7805"
+   ],
+   "confidence": "inferred",
+   "open_questions": []
+  },
+  {
+   "kind": "POKE",
+   "address": 1062,
+   "hex": "$0426",
+   "role": "presentation_only",
+   "summary": "Writes the hot-key letters P,N,V / D / F beside the weapon/armour sale list.",
+   "inference_basis": "Codes 80,78,86,68,70 read from BASIC. No BASIC PEEK of $0400-$07FF exists in the ledger.",
+   "evidence": [
+    "313:7805"
+   ],
+   "confidence": "inferred",
+   "open_questions": []
+  },
+  {
+   "kind": "POKE",
+   "address": 1063,
+   "hex": "$0427",
+   "role": "presentation_only",
+   "summary": "Writes the hot-key letters P,N,V / D / F beside the weapon/armour sale list.",
+   "inference_basis": "Codes 80,78,86,68,70 read from BASIC. No BASIC PEEK of $0400-$07FF exists in the ledger.",
+   "evidence": [
+    "313:7805"
+   ],
+   "confidence": "inferred",
+   "open_questions": []
+  },
+  {
+   "kind": "POKE",
+   "address": 1103,
+   "hex": "$044F",
+   "role": "presentation_only",
+   "summary": "Writes the hot-key letters P,N,V / D / F beside the weapon/armour sale list.",
+   "inference_basis": "Codes 80,78,86,68,70 read from BASIC. No BASIC PEEK of $0400-$07FF exists in the ledger.",
+   "evidence": [
+    "313:7805"
+   ],
+   "confidence": "inferred",
+   "open_questions": []
+  },
+  {
+   "kind": "POKE",
+   "address": 1143,
+   "hex": "$0477",
+   "role": "presentation_only",
+   "summary": "Writes the hot-key letters P,N,V / D / F beside the weapon/armour sale list.",
+   "inference_basis": "Codes 80,78,86,68,70 read from BASIC. No BASIC PEEK of $0400-$07FF exists in the ledger.",
+   "evidence": [
+    "313:7805"
+   ],
+   "confidence": "inferred",
+   "open_questions": []
+  },
+  {
+   "kind": "POKE",
+   "address": 1196,
+   "hex": "$04AC",
+   "role": "presentation_only",
+   "summary": "Clears / draws the selection arrow of the 5-line start menu (64 blank, 73 arrow, row = SL*160). The choice itself is BASIC variable SL.",
+   "evidence": [
+    "110:51",
+    "110:52"
+   ],
+   "confidence": "read_from_code",
+   "open_questions": []
+  },
+  {
+   "kind": "POKE",
+   "address": 1356,
+   "hex": "$054C",
+   "role": "presentation_only",
+   "summary": "Clears / draws the selection arrow of the 5-line start menu (64 blank, 73 arrow, row = SL*160). The choice itself is BASIC variable SL.",
+   "evidence": [
+    "110:51",
+    "110:52"
+   ],
+   "confidence": "read_from_code",
+   "open_questions": []
+  },
+  {
+   "kind": "POKE",
+   "address": 1516,
+   "hex": "$05EC",
+   "role": "presentation_only",
+   "summary": "Clears / draws the selection arrow of the 5-line start menu (64 blank, 73 arrow, row = SL*160). The choice itself is BASIC variable SL.",
+   "evidence": [
+    "110:51",
+    "110:52"
+   ],
+   "confidence": "read_from_code",
+   "open_questions": []
+  },
+  {
+   "kind": "POKE",
+   "address": 1676,
+   "hex": "$068C",
+   "role": "presentation_only",
+   "summary": "Clears / draws the selection arrow of the 5-line start menu (64 blank, 73 arrow, row = SL*160). The choice itself is BASIC variable SL.",
+   "evidence": [
+    "110:51",
+    "110:52"
+   ],
+   "confidence": "read_from_code",
+   "open_questions": []
+  },
+  {
+   "kind": "POKE",
+   "address": 1836,
+   "hex": "$072C",
+   "role": "presentation_only",
+   "summary": "Clears / draws the selection arrow of the 5-line start menu (64 blank, 73 arrow, row = SL*160). The choice itself is BASIC variable SL.",
+   "evidence": [
+    "110:51",
+    "110:52"
+   ],
+   "confidence": "read_from_code",
+   "open_questions": []
+  },
+  {
+   "kind": "POKE",
+   "address": 1825,
+   "hex": "$0721",
+   "role": "presentation_only",
+   "summary": "Blanks column 1 of four text rows when a temple screen is built.",
+   "evidence": [
+    "401:1005"
+   ],
+   "confidence": "read_from_code",
+   "open_questions": []
+  },
+  {
+   "kind": "POKE",
+   "address": 1865,
+   "hex": "$0749",
+   "role": "presentation_only",
+   "summary": "Blanks column 1 of four text rows when a temple screen is built.",
+   "evidence": [
+    "401:1005"
+   ],
+   "confidence": "read_from_code",
+   "open_questions": []
+  },
+  {
+   "kind": "POKE",
+   "address": 1905,
+   "hex": "$0771",
+   "role": "presentation_only",
+   "summary": "Blanks column 1 of four text rows when a temple screen is built.",
+   "evidence": [
+    "401:1005"
+   ],
+   "confidence": "read_from_code",
+   "open_questions": []
+  },
+  {
+   "kind": "POKE",
+   "address": 1945,
+   "hex": "$0799",
+   "role": "presentation_only",
+   "summary": "Blanks column 1 of four text rows when a temple screen is built.",
+   "evidence": [
+    "401:1005"
+   ],
+   "confidence": "read_from_code",
+   "open_questions": []
+  },
+  {
+   "kind": "POKE",
+   "address": 2408,
+   "hex": "$0968",
+   "role": "presentation_only",
+   "summary": "Edits rows 0 and 3 of the '-' glyph in the text font at $0800 (file 10B), moving the dash between the middle and the top of its cell for the name-entry screens.",
+   "evidence": [
+    "file 10B offset $168 (char $2D)",
+    "110:15",
+    "110:56"
+   ],
+   "confidence": "read_from_code",
+   "open_questions": []
+  },
+  {
+   "kind": "POKE",
+   "address": 2411,
+   "hex": "$096B",
+   "role": "presentation_only",
+   "summary": "Edits rows 0 and 3 of the '-' glyph in the text font at $0800 (file 10B), moving the dash between the middle and the top of its cell for the name-entry screens.",
+   "evidence": [
+    "file 10B offset $168 (char $2D)",
+    "110:15",
+    "110:56"
+   ],
+   "confidence": "read_from_code",
+   "open_questions": []
+  },
+  {
+   "kind": "PEEK",
+   "address": 2768,
+   "hex": "$0AD0",
+   "role": "input",
+   "summary": "Museum exhibit: draw the exhibit panel only if the byte at $0AD0 is non-zero. The byte is left-over overworld tile graphics (copied to $0A00 by 303:31050), not a game flag. Treat the test as always true.",
+   "arguments": "read only",
+   "returns": "non-zero -> SYS6806,V2,0 is called (drawing only)",
+   "state_effects": "none",
+   "rule": "No rule depends on it: only a drawing call is skipped.",
+   "inference_basis": "No write to $0AD0 found in file 416; byte values taken from candidate files.",
+   "evidence": [
+    "415:4110",
+    "303:31050"
+   ],
+   "confidence": "inferred",
+   "open_questions": [
+    "Which file last filled $0A00 differs by entry route. Byte is 102 (file 312), 154 (30C), 255 (414), 170 (404): non-zero in each; other routes not traced."
+   ]
+  },
+  {
+   "kind": "PEEK",
+   "address": 3900,
+   "hex": "$0F3C",
+   "role": "input",
+   "summary": "Castle/citadel barrier test. $0F3C+S0 = colour table entry $1000+(S0-196) for the map tile S0 returned by SYS5135,X,Y (largest tile code of the 2x2 block at X,Y). Colour 14 marks a removable barrier; BASIC then turns it into floor.",
+   "arguments": "index S0 = tile code",
+   "returns": "colour nibble 0-15; compared with 14",
+   "state_effects": "none itself; on 14 the BASIC scans X..X+1,Y..Y+1 for a map byte $6400+x+106*y > 192, aligns to its 2x2 block (x odd, y even) and sets the 4 bytes to 5.",
+   "rule": "barrier removable iff S0 in: VC=1 {199,200,204}; VC=2,V1=1 {201,220,253,254}; VC=3,V1=1 {196,197,199,200,201}; VC=2,V1=2 {224..236}; VC=3,V1=2 {224..235}. (From files 21C,21F,222,225,228.) Otherwise lines 1910-1920 run.",
+   "table_note": "Sets were computed from the file bytes for every S0 0-255; many members may never occur at event 17.",
+   "evidence": [
+    "$21F6-$2234 (SYS5135)",
+    "$1CB8 (colour table $0FC0,X)",
+    "218:1900",
+    "218:1950-1990"
+   ],
+   "confidence": "read_from_code",
+   "open_questions": []
+  },
+  {
+   "kind": "SYS",
+   "address": 6187,
+   "hex": "$182B",
+   "role": "presentation_only",
+   "summary": "Unreachable in the shipped program: 11B lines 1220 and 1510 follow a RETURN and nothing jumps to them (1220 even begins with STOP). The addresses are not valid entry points in the resident file 109. Ignore.",
+   "inference_basis": "Text search of 11B for GOTO/GOSUB/THEN/ON lists naming 1220 or 1510 found none.",
+   "evidence": [
+    "11B:1210-1220",
+    "11B:1505-1510",
+    "file 109 $182B = 17 A9 01"
+   ],
+   "confidence": "inferred",
+   "open_questions": []
+  },
+  {
+   "kind": "SYS",
+   "address": 6190,
+   "hex": "$182E",
+   "role": "presentation_only",
+   "summary": "Unreachable in the shipped program: 11B lines 1220 and 1510 follow a RETURN and nothing jumps to them (1220 even begins with STOP). The addresses are not valid entry points in the resident file 109. Ignore.",
+   "inference_basis": "Text search of 11B for GOTO/GOSUB/THEN/ON lists naming 1220 or 1510 found none.",
+   "evidence": [
+    "11B:1210-1220",
+    "11B:1505-1510",
+    "file 109 $182B = 17 A9 01"
+   ],
+   "confidence": "inferred",
+   "open_questions": []
+  },
+  {
+   "kind": "PEEK",
+   "address": 6350,
+   "hex": "$18CE",
+   "role": "input",
+   "summary": "Dungeon map cell level 2, x=14, y=12, dungeon V2=4 (map $1700+256*(level-1)+16*y+x). Tested for tile 18.",
+   "arguments": "read only",
+   "returns": "tile code 0-255; 18 is the tested value",
+   "state_effects": "none",
+   "rule": "Before leaving or saving, if this cell is 18 it is set to 27, SYS27163,V2 rebuilds the object-present bitmap (tiles &31 in 23..30 set their bit, 15 clears it), so the special object at this cell stays recorded as present; 20F then restores 18, 214 does not (it is leaving).",
+   "evidence": [
+    "$18CE",
+    "20F:3520",
+    "214:500",
+    "207:$73A4-$73D7"
+   ],
+   "confidence": "read_from_code",
+   "open_questions": [
+    "What gameplay event turns the original tile 27 into 18 at this cell was not traced; TN OR 16 (line 1140) gives 18 only from a tile 2. What object 27 is belongs to the dungeon-tile slice."
+   ]
+  },
+  {
+   "kind": "POKE",
+   "address": 6350,
+   "hex": "$18CE",
+   "role": "changes_state",
+   "summary": "Same cell: temporarily set to 27, the value it has in file 205, so the object is saved as still present.",
+   "arguments": "27 or 18",
+   "returns": "n/a",
+   "state_effects": "map tile; through SYS27163 the per-dungeon object bitmap at $9FA0+",
+   "rule": "Before leaving or saving, if this cell is 18 it is set to 27, SYS27163,V2 rebuilds the object-present bitmap (tiles &31 in 23..30 set their bit, 15 clears it), so the special object at this cell stays recorded as present; 20F then restores 18, 214 does not (it is leaving).",
+   "evidence": [
+    "$18CE",
+    "20F:3520",
+    "214:500",
+    "file 205 byte = 27"
+   ],
+   "confidence": "read_from_code",
+   "open_questions": [
+    "What gameplay event turns the original tile 27 into 18 at this cell was not traced; TN OR 16 (line 1140) gives 18 only from a tile 2. What object 27 is belongs to the dungeon-tile slice."
+   ]
+  },
+  {
+   "kind": "PEEK",
+   "address": 8899,
+   "hex": "$22C3",
+   "role": "input",
+   "summary": "Dungeon map cell level 12, x=3, y=12, dungeon V2=5 (map $1700+256*(level-1)+16*y+x). Tested for tile 18.",
+   "arguments": "read only",
+   "returns": "tile code 0-255; 18 is the tested value",
+   "state_effects": "none",
+   "rule": "Before leaving or saving, if this cell is 18 it is set to 27, SYS27163,V2 rebuilds the object-present bitmap (tiles &31 in 23..30 set their bit, 15 clears it), so the special object at this cell stays recorded as present; 20F then restores 18, 214 does not (it is leaving).",
+   "evidence": [
+    "$22C3",
+    "20F:3530",
+    "214:501",
+    "207:$73A4-$73D7"
+   ],
+   "confidence": "read_from_code",
+   "open_questions": [
+    "What gameplay event turns the original tile 27 into 18 at this cell was not traced; TN OR 16 (line 1140) gives 18 only from a tile 2. What object 27 is belongs to the dungeon-tile slice."
+   ]
+  },
+  {
+   "kind": "POKE",
+   "address": 8899,
+   "hex": "$22C3",
+   "role": "changes_state",
+   "summary": "Same cell: temporarily set to 27, the value it has in file 206, so the object is saved as still present.",
+   "arguments": "27 or 18",
+   "returns": "n/a",
+   "state_effects": "map tile; through SYS27163 the per-dungeon object bitmap at $9FA0+",
+   "rule": "Before leaving or saving, if this cell is 18 it is set to 27, SYS27163,V2 rebuilds the object-present bitmap (tiles &31 in 23..30 set their bit, 15 clears it), so the special object at this cell stays recorded as present; 20F then restores 18, 214 does not (it is leaving).",
+   "evidence": [
+    "$22C3",
+    "20F:3530",
+    "214:501",
+    "file 206 byte = 27"
+   ],
+   "confidence": "read_from_code",
+   "open_questions": [
+    "What gameplay event turns the original tile 27 into 18 at this cell was not traced; TN OR 16 (line 1140) gives 18 only from a tile 2. What object 27 is belongs to the dungeon-tile slice."
+   ]
+  },
+  {
+   "kind": "SYS",
+   "address": 6800,
+   "hex": "$1A90",
+   "role": "presentation_only",
+   "summary": "Draws the first-person museum view for X,Y and facing. No value returned; BASIC reads the map itself (PEEK 36096+x+24*y).",
+   "evidence": [
+    "$1A90 jump table (files 11C and 416)",
+    "$1EE7-$1F54",
+    "11B:1280",
+    "415:1210"
+   ],
+   "confidence": "read_from_code",
+   "open_questions": []
+  },
+  {
+   "kind": "SYS",
+   "address": 6806,
+   "hex": "$1A96",
+   "role": "presentation_only",
+   "summary": "Draws exhibit V2: second argument 0 = panel/frame, 1 = the exhibit picture. No value returned.",
+   "evidence": [
+    "$1A90 jump table (files 11C and 416)",
+    "$250A-$2575",
+    "415:4110",
+    "415:4720"
+   ],
+   "confidence": "read_from_code",
+   "open_questions": [
+    "11C and 416 bodies differ (targets $24FE vs $250A); only 416 was read in detail."
+   ]
+  },
+  {
+   "kind": "SYS",
+   "address": 6809,
+   "hex": "$1A99",
+   "role": "presentation_only",
+   "summary": "Copies the prepared exhibit picture to the display.",
+   "evidence": [
+    "$1A90 jump table (files 11C and 416)",
+    "$25E5",
+    "415:4720"
+   ],
+   "confidence": "read_from_code",
+   "open_questions": []
+  },
+  {
+   "kind": "SYS",
+   "address": 6812,
+   "hex": "$1A9C",
+   "role": "presentation_only",
+   "summary": "Points the VIC and the BASIC screen editor at the museum display (bank 2, screen page $64).",
+   "evidence": [
+    "$1A90 jump table (files 11C and 416)",
+    "$1DBA",
+    "415:30060"
+   ],
+   "confidence": "read_from_code",
+   "open_questions": []
+  },
+  {
+   "kind": "SYS",
+   "address": 6815,
+   "hex": "$1A9F",
+   "role": "presentation_only",
+   "summary": "Restores the normal text display (screen $0400).",
+   "evidence": [
+    "$1A90 jump table (files 11C and 416)",
+    "$1E33",
+    "415:8010"
+   ],
+   "confidence": "read_from_code",
+   "open_questions": []
+  },
+  {
+   "kind": "SYS",
+   "address": 6818,
+   "hex": "$1AA2",
+   "role": "returns_value",
+   "summary": "Fetches the first page of exhibit text number S into A$ and tells BASIC whether another page follows.",
+   "arguments": "1: text number S (0-18), counted by zero terminators",
+   "returns": "A$ = page text (buffer $6300); S0 = terminator: 255 = more pages, 0 = last page",
+   "state_effects": "none beyond the text cursor $1E54/$1E55",
+   "rule": "Museum text pages: file 418 (VC=0) or 419 (VC=1) at $E000 holds zero-terminated entries; within an entry a byte 255 separates pages.",
+   "verification_note": "Ran for S=0,1,7 with file 418.",
+   "evidence": [
+    "$1A90 jump table (files 11C and 416)",
+    "$1E56-$1ED7",
+    "415:4901",
+    "415:4903"
+   ],
+   "confidence": "emulated",
+   "open_questions": []
+  },
+  {
+   "kind": "SYS",
+   "address": 6821,
+   "hex": "$1AA5",
+   "role": "returns_value",
+   "summary": "Fetches the next page of the same exhibit text.",
+   "arguments": "none",
+   "returns": "as SYS6818: A$ and S0",
+   "state_effects": "advances the text cursor $1E54/$1E55",
+   "rule": "Museum text pages: file 418 (VC=0) or 419 (VC=1) at $E000 holds zero-terminated entries; within an entry a byte 255 separates pages.",
+   "evidence": [
+    "$1A90 jump table (files 11C and 416)",
+    "$1ED8-$1EE5",
+    "415:4903"
+   ],
+   "confidence": "read_from_code",
+   "open_questions": []
+  },
+  {
+   "kind": "POKE",
+   "address": 7307,
+   "hex": "$1C8B",
+   "role": "changes_state",
+   "summary": "Attract-mode demo only: puts tile 25 in the demo dungeon map (level 6, x=11, y=8; file 12A holds 35 there).",
+   "arguments": "25",
+   "returns": "n/a",
+   "state_effects": "one demo map tile; no effect on a real game",
+   "evidence": [
+    "11B:8020",
+    "file 12A $1C8B"
+   ],
+   "confidence": "read_from_code",
+   "open_questions": []
+  },
+  {
+   "kind": "POKE",
+   "address": 9472,
+   "hex": "$2500",
+   "role": "loader_or_setup",
+   "summary": "Zero byte before the BASIC start address $2501 when chaining to another BASIC overlay (POKE44,37). No game meaning.",
+   "evidence": [
+    "20F:4720"
+   ],
+   "confidence": "read_from_code",
+   "open_questions": []
+  },
+  {
+   "kind": "POKE",
+   "address": 13312,
+   "hex": "$3400",
+   "role": "loader_or_setup",
+   "summary": "Zero byte before the BASIC start address $3401 at boot. No game meaning.",
+   "evidence": [
+    "103:1"
+   ],
+   "confidence": "read_from_code",
+   "open_questions": []
+  },
+  {
+   "kind": "SYS",
+   "address": 10496,
+   "hex": "$2900",
+   "role": "mixed",
+   "summary": "Overworld step: moves the party one cell, decides whether the move is allowed, updates XP/YP, boards a raft if one is there, and redraws the 13x9 view.",
+   "arguments": "6: XP, YP, raft flag (1 = on raft), item in use IT (3 = climbing gear, 255 = redraw without checks), continent ST%(18), direction MC (0 none, 1 y-1, 2 x+1, 3 y+1, 4 x-1)",
+   "returns": "S0 = terrain class of the destination cell; S1 = result: 0 moved, 1 blocked, 2 boarded a raft, 3 entered a location tile, 4 blocked by ice, 5 crossed to the other continent. XP/YP are written to the new cell for S1 0,2,3 and left unchanged for 1,4,5.",
+   "state_effects": "XP, YP; on boarding the raft slot is removed from the table at $9FF0; terrain class kept in $2939, continent $2937, raft flag $2935 for SYS10535/10541.",
+   "rule": "IT=255 -> 0. On foot: raft at (x,y,continent) -> 2; class 7 -> 1; class>=8 -> 3; class 6 and IT<>3 -> 1; else 0. On raft: class not 0 or 7 -> 1; else y<10 or y>=155 -> 4; else x<10 or x>=165 -> 5; else 0. Tile class = nibble table $8380 (file 306): high nibble for even tile numbers, low nibble for odd. Classes: 0 mixed terrain, 1 grassland, 2 forest, 3 swamp/marsh, 4 desert/scrub, 5 foothills, 6 mountains, 7 water, 8 town, 9 castle, 10 temple, 11 dungeon, 12 citadel/labyrinth, 13 museum/return portal. Map = 95 columns x 86 rows at $D000, tile(x,y) at (y-40)*95+(x-40); outside it tile 0, which is class 7.",
+   "verification_note": "2,500 random calls on map 307 matched a Python model of this rule with no mismatch.",
+   "evidence": [
+    "$293F-$2960",
+    "$2961-$29E9",
+    "$2B83-$2C1D",
+    "$2C1E",
+    "303:1010",
+    "303:1070"
+   ],
+   "confidence": "emulated",
+   "open_questions": [
+    "Class 13's label is inferred from the BASIC text 'RETURN TO' (303:1205). Classes 0-7 names come from 303:6010-6024, 8-12 from 303:6110-6150."
+   ]
+  },
+  {
+   "kind": "SYS",
+   "address": 10502,
+   "hex": "$2906",
+   "role": "changes_state",
+   "summary": "Parks a raft at a map position.",
+   "arguments": "3: x, y, continent",
+   "returns": "nothing",
+   "state_effects": "5 raft slots of 3 bytes {x,y,continent} at $9FF0; continent 255 = empty.",
+   "rule": "Use the highest-numbered empty slot. If none, overwrite one: scan slots 4..0 with dc=(slot continent - continent) mod 256 and d=dist x + dist y (a negative difference counts as |diff|-1); keep the slot when dc>best dc or d>=best d. Practically: a raft on another continent goes first, otherwise the farthest one.",
+   "verification_note": "2,000 random tables matched the model exactly.",
+   "evidence": [
+    "$2CE2-$2D62",
+    "303:1904 (disembark)",
+    "313:5250 (raft bought in town)"
+   ],
+   "confidence": "emulated",
+   "open_questions": [
+    "Slot addresses $9FF0-$9FFE lie in the $9000-$A000 area noted elsewhere as persistent; whether the save routine really writes them is outside this slice."
+   ]
+  },
+  {
+   "kind": "SYS",
+   "address": 10505,
+   "hex": "$2909",
+   "role": "changes_state",
+   "summary": "Deletes raft slot n (new game / restart clears 0-4).",
+   "arguments": "1: slot 0-4; 5 or more ignored",
+   "returns": "nothing",
+   "state_effects": "slot bytes $9FF0+3n..+2 = 255",
+   "evidence": [
+    "$2D8C-$2DA7",
+    "303:9440",
+    "11B:1062"
+   ],
+   "confidence": "emulated",
+   "open_questions": []
+  },
+  {
+   "kind": "SYS",
+   "address": 10511,
+   "hex": "$290F",
+   "role": "presentation_only",
+   "summary": "Initialises water sparkle and raft sprites (arguments: sparkle threshold, period).",
+   "evidence": [
+    "$2E69-$2EBC",
+    "303:30400"
+   ],
+   "confidence": "read_from_code",
+   "open_questions": []
+  },
+  {
+   "kind": "SYS",
+   "address": 10520,
+   "hex": "$2918",
+   "role": "returns_value",
+   "summary": "Identifies the location at a map position.",
+   "arguments": "2: x, y",
+   "returns": "S0 = location index 0-23, or 99 when no entry matches",
+   "state_effects": "none",
+   "rule": "Exact match in the coordinate table; the continent is not checked. 0-15 towns (VC=S0), 16-18 temples (VC=S0-15), 19-23 dungeons (V2=S0-18). Names come from SYS10544,1,S0.",
+   "location_table_index_x_y": [
+    [
+     0,
+     61,
+     46
+    ],
+    [
+     1,
+     94,
+     42
+    ],
+    [
+     2,
+     121,
+     54
+    ],
+    [
+     3,
+     88,
+     68
+    ],
+    [
+     4,
+     106,
+     95
+    ],
+    [
+     5,
+     132,
+     116
+    ],
+    [
+     6,
+     100,
+     113
+    ],
+    [
+     7,
+     63,
+     97
+    ],
+    [
+     8,
+     47,
+     124
+    ],
+    [
+     9,
+     44,
+     84
+    ],
+    [
+     10,
+     57,
+     68
+    ],
+    [
+     11,
+     118,
+     62
+    ],
+    [
+     12,
+     113,
+     116
+    ],
+    [
+     13,
+     51,
+     109
+    ],
+    [
+     14,
+     65,
+     59
+    ],
+    [
+     15,
+     80,
+     46
+    ],
+    [
+     16,
+     123,
+     48
+    ],
+    [
+     17,
+     65,
+     104
+    ],
+    [
+     18,
+     85,
+     82
+    ],
+    [
+     19,
+     63,
+     50
+    ],
+    [
+     20,
+     45,
+     48
+    ],
+    [
+     21,
+     68,
+     76
+    ],
+    [
+     22,
+     125,
+     50
+    ],
+    [
+     23,
+     90,
+     109
+    ]
+   ],
+   "evidence": [
+    "$2EC2-$2EEC",
+    "$2EED table",
+    "303:6120",
+    "303:6140",
+    "303:6150"
+   ],
+   "confidence": "emulated",
+   "open_questions": [
+    "Returns 99 when nothing matches; BASIC does not test for 99.",
+    "Checked against the base maps: indices 0-10,16-20 sit on location tiles of continent 0 (file 307), 11-14,21-23 on continent 1 (file 30D). Index 15 (LOST CRAG, 80,46) is on neither base map; patch file 30E (request 314, loaded by 303:31006 on continent 1 when ST%(36)>49) puts a town tile (249, class 8) there."
+   ]
+  },
+  {
+   "kind": "SYS",
+   "address": 10523,
+   "hex": "$291B",
+   "role": "presentation_only",
+   "summary": "Shows the sprite of monster V% next to the party on the side given by MC.",
+   "evidence": [
+    "$2F1D-$2FB8",
+    "303:3320"
+   ],
+   "confidence": "emulated",
+   "open_questions": []
+  },
+  {
+   "kind": "SYS",
+   "address": 10526,
+   "hex": "$291E",
+   "role": "presentation_only",
+   "summary": "Hides the encounter sprite.",
+   "evidence": [
+    "$2FB9-$2FC1",
+    "303:4650"
+   ],
+   "confidence": "emulated",
+   "open_questions": []
+  },
+  {
+   "kind": "SYS",
+   "address": 10529,
+   "hex": "$2921",
+   "role": "returns_value",
+   "summary": "Reads the raw map tile at a position.",
+   "arguments": "2: x, y (40-134, 40-125)",
+   "returns": "S0 = tile number at $D000+(y-40)*95+(x-40)",
+   "state_effects": "none",
+   "rule": "When resurrecting the party BASIC draws x=50+INT(RND*70), y=55+INT(RND*55) until the tile is 41-47 (all class 1, grassland).",
+   "evidence": [
+    "$2FC2-$300A",
+    "303:9450-9451"
+   ],
+   "confidence": "emulated",
+   "open_questions": []
+  },
+  {
+   "kind": "SYS",
+   "address": 10535,
+   "hex": "$2927",
+   "role": "returns_value",
+   "summary": "Returns the travel cost of the cell just entered and starts the matching footstep sound.",
+   "arguments": "none (uses $2939, $2935, $2937 and the view buffer from SYS10496)",
+   "returns": "S0 = cost. BASIC: S=S0/20; food FO-=S; time TM+=S/2.",
+   "state_effects": "sound state only",
+   "rule": "class 0:10, 1:5, 2:5, 3:10, 4:20 on continent 0 else 10, 5:10, 6:40, 7 and above:2. Exception: on foot on class 6, if 2 or more cells of the 3x3 block centred on the party are class 0 or 7, cost is 2 instead of 40.",
+   "verification_note": "All classes 0-13, both raft flags and continents 0-1, plus 300 random views for the mountain exception.",
+   "evidence": [
+    "$3011-$309D",
+    "$30BF-$3103",
+    "303:1050"
+   ],
+   "confidence": "emulated",
+   "open_questions": [
+    "The cheap mountain cost beside water looks like an original quirk; it is in the code."
+   ]
+  },
+  {
+   "kind": "SYS",
+   "address": 10538,
+   "hex": "$292A",
+   "role": "presentation_only",
+   "summary": "Resets the footstep/ambient sound selector ($3107=99) so the next step restarts it.",
+   "evidence": [
+    "$300B-$3010",
+    "303:30110",
+    "303:1904"
+   ],
+   "confidence": "emulated",
+   "open_questions": []
+  },
+  {
+   "kind": "SYS",
+   "address": 10541,
+   "hex": "$292D",
+   "role": "mixed",
+   "summary": "Random-encounter roll made once per overworld turn.",
+   "arguments": "2: LV (character level), AF (non-zero = never, encounter already active)",
+   "returns": "S0 = 1 encounter, 0 none. S3 = percent-like value, written only when S0=1; BASIC tests RND<S3/200 to use the general monster group (0-6) instead of the terrain group.",
+   "state_effects": "none",
+   "rule": "r = random 0..127 (CIA timer A low AND 127). Encounter iff (LV+8)*r < threshold[class], as a 16-bit product. $31EB is an unsigned 8x8 multiply, not a comparison; $2939 is the terrain class index, not an event name.",
+   "thresholds_class_0_to_12": [
+    86,
+    65,
+    86,
+    115,
+    160,
+    115,
+    160,
+    51,
+    0,
+    0,
+    0,
+    0,
+    0
+   ],
+   "s3_class_0_to_12": [
+    30,
+    20,
+    40,
+    60,
+    65,
+    55,
+    70,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0
+   ],
+   "probability": "ceil(threshold/(LV+8))/128",
+   "quirk": "Class 13 reads past both tables: threshold 30, S3 32. Reachable only when BASIC treats class 13 as ordinary ground (303:1200, ST%(18)=1).",
+   "correction": "blacksilver-machine-code-analysis.json lists different bytes for both tables ([65,46,115,...] and [20,40,60,...]); they do not match file 10D.",
+   "verification_note": "Every timer value 0-255 for classes 0-13 at levels 0,1,5,12,30,60; classes 0-12 matched, 13 explained by the overrun.",
+   "evidence": [
+    "$3117-$3171",
+    "$3176 thresholds",
+    "$3183 S3 values",
+    "$31EB (JSR $0346; LDA $033E)",
+    "303:404",
+    "303:3005"
+   ],
+   "confidence": "emulated",
+   "open_questions": [
+    "CIA timer A low byte is modelled as uniform 0-127; its real distribution was not measured."
+   ]
+  },
+  {
+   "kind": "SYS",
+   "address": 10544,
+   "hex": "$2930",
+   "role": "returns_value",
+   "summary": "Returns a monster or location name in A$.",
+   "arguments": "2: list (0 = monsters, non-zero = locations), index",
+   "returns": "A$ = name (points into the table at $8400)",
+   "state_effects": "none",
+   "rule": "Zero-separated strings at $8400; entry number = index, plus 32 for locations. Continent 0 (ST%(18)=0) loads request 310 = file 30A; the other continent (ST%(18)=1) loads request 316 = file 310 (303:31025-31040).",
+   "names_continent_0_file_30A": {
+    "monsters_0_31": [
+     "PEASANT",
+     "TRAPPER",
+     "AMAZAR",
+     "ENZOD WARRIOR",
+     "SLOME",
+     "TRILP",
+     "RAGYN KNIGHT",
+     "FLEMMIX",
+     "CHIPPER",
+     "RAMMER",
+     "NIGHT HOWL",
+     "KRAKYL",
+     "LYPNOPOD",
+     "QUASIT HOUND",
+     "SQUEEZER",
+     "SNAP FIEND",
+     "TINGLER",
+     "BRAIN SPATE",
+     "FETID WHEEZE",
+     "BLOOD PUP",
+     "BONE WORM",
+     "BANTOG",
+     "STENCH CREEP",
+     "BOWEL ROOT",
+     "SPINE QUIVER",
+     "THEMERON",
+     "MAMMOTH GULP",
+     "SAND SWEEP",
+     "FLUME",
+     "SNIFFLER",
+     "WILD TENCH",
+     "SCREAMING NUG"
+    ],
+    "locations_0_23": [
+     "RIVERBEND",
+     "APPIA",
+     "IRON FORGE",
+     "CLISSOLD CREEK",
+     "TUMANIS",
+     "GLEN LAKE",
+     "CRYSTAL SUMMIT",
+     "RIDGEPORT",
+     "BEAVERTON",
+     "BAD AXE",
+     "IRONWOOD",
+     "MURKWATER",
+     "RATVILLE",
+     "THORTON HOLLOW",
+     "BEGGAR'S COVE",
+     "LOST CRAG",
+     "EAGLE",
+     "HAWK",
+     "OWL",
+     "ISLAND CAVERNS",
+     "TARAGAS MINES",
+     "MARTHBANE TUNNELS",
+     "PITS OF BLACKMIRE",
+     "DEATHSPIRE CHASM"
+    ]
+   },
+   "names_continent_1_file_310": {
+    "monsters_0_31": [
+     "HOODED MONK",
+     "BRANDYX",
+     "SYLVAN TRADER",
+     "APPARITION",
+     "WORLAN FIGHTER",
+     "BANDIT",
+     "SPELL BINDER",
+     "HYPNOFIEND",
+     "GAS DRONE",
+     "TENDRO PIERCER",
+     "WAVE THRASHER",
+     "GERVIN",
+     "STILTED RYKE",
+     "STUN FLOWER",
+     "CARRION CRAWLER",
+     "INCUBAL",
+     "SNITEWAKE",
+     "SHADOW PUFF",
+     "WYNSEL",
+     "BLOOD LEAKER",
+     "CENTIGRUB",
+     "MUD WALKER",
+     "ROCK WART",
+     "CLOWNWEED",
+     "CHRONDILE",
+     "FURRED CLEVORT",
+     "STENCHEON",
+     "BOAR WEASEL",
+     "ICE MONGER",
+     "NIMBUS CLIMBER",
+     "BABBLER",
+     "WIND WIDOW"
+    ],
+    "locations_0_23": [
+     "RIVERBEND",
+     "APPIA",
+     "IRON FORGE",
+     "CLISSOLD CREEK",
+     "TUMANIS",
+     "GLEN LAKE",
+     "CRYSTAL SUMMIT",
+     "RIDGEPORT",
+     "BEAVERTON",
+     "BAD AXE",
+     "IRONWOOD",
+     "MURKWATER",
+     "RATVILLE",
+     "THORTON HOLLOW",
+     "BEGGAR'S COVE",
+     "LOST CRAG",
+     "EAGLE",
+     "HAWK",
+     "OWL",
+     "ISLAND CAVERNS",
+     "TARAGAS MINES",
+     "MARTHBANE TUNNELS",
+     "PITS OF BLACKMIRE",
+     "DEATHSPIRE CHASM"
+    ]
+   },
+   "evidence": [
+    "$3190-$31EA",
+    "303:3008",
+    "303:6120"
+   ],
+   "confidence": "emulated",
+   "open_questions": []
+  },
+  {
+   "kind": "POKE",
+   "address": 12826,
+   "hex": "$321A",
+   "role": "presentation_only",
+   "summary": "Changes four bytes of the dungeon monster sprite for an animation frame and restores them; the weapon-shatter roll in the same routine is plain BASIC.",
+   "inference_basis": "Paired set/restore values and sprite-page address $3200; no PEEK of these cells in the ledger.",
+   "evidence": [
+    "20F:6300",
+    "20F:6305"
+   ],
+   "confidence": "inferred",
+   "open_questions": [
+    "Which file supplies the $3200 sprite block in the dungeon was not traced."
+   ]
+  },
+  {
+   "kind": "POKE",
+   "address": 12829,
+   "hex": "$321D",
+   "role": "presentation_only",
+   "summary": "Changes four bytes of the dungeon monster sprite for an animation frame and restores them; the weapon-shatter roll in the same routine is plain BASIC.",
+   "inference_basis": "Paired set/restore values and sprite-page address $3200; no PEEK of these cells in the ledger.",
+   "evidence": [
+    "20F:6300",
+    "20F:6305"
+   ],
+   "confidence": "inferred",
+   "open_questions": [
+    "Which file supplies the $3200 sprite block in the dungeon was not traced."
+   ]
+  },
+  {
+   "kind": "POKE",
+   "address": 12888,
+   "hex": "$3258",
+   "role": "presentation_only",
+   "summary": "Changes four bytes of the dungeon monster sprite for an animation frame and restores them; the weapon-shatter roll in the same routine is plain BASIC.",
+   "inference_basis": "Paired set/restore values and sprite-page address $3200; no PEEK of these cells in the ledger.",
+   "evidence": [
+    "20F:6300",
+    "20F:6305"
+   ],
+   "confidence": "inferred",
+   "open_questions": [
+    "Which file supplies the $3200 sprite block in the dungeon was not traced."
+   ]
+  },
+  {
+   "kind": "POKE",
+   "address": 12891,
+   "hex": "$325B",
+   "role": "presentation_only",
+   "summary": "Changes four bytes of the dungeon monster sprite for an animation frame and restores them; the weapon-shatter roll in the same routine is plain BASIC.",
+   "inference_basis": "Paired set/restore values and sprite-page address $3200; no PEEK of these cells in the ledger.",
+   "evidence": [
+    "20F:6300",
+    "20F:6305"
+   ],
+   "confidence": "inferred",
+   "open_questions": [
+    "Which file supplies the $3200 sprite block in the dungeon was not traced."
+   ]
+  }
+ ],
+ "not_done": [],
+ "notes": "No PEEK of screen memory exists in this slice. Returned numbers: helper $C066 stores Y in the BASIC variable 'S'+digit X. $C0AF fetches the next SYS argument. Related correction: SYS27163 enters $73A4 (rebuild object-present bitmap) and SYS27166 enters $73DA; blacksilver-machine-code-analysis.json lists both three bytes too low (27160/27163), read from the jump table at $6A00 in file 207. Emulation hooked $C0AF, $C066, $C00C, $C015 and the banking helpers instead of running BASIC."
+}

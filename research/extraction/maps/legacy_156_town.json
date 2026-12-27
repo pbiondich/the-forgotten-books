@@ -1,0 +1,23 @@
+{
+  "game": "legacy",
+  "file_id": "156",
+  "name": "Isle City",
+  "name_status": "verified",
+  "category": "town",
+  "width": 80,
+  "height": 40,
+  "tile_count": 3200,
+  "tile_encoding": "one unsigned byte per tile, row-major, no tile-value conversion",
+  "source_file": "extraction/files/legacy/080_156_7000.bin",
+  "source_load_address": "7000",
+  "source_size": 3488,
+  "source_sha256": "a6ebf3dce8cc63fafe7f8c6d8077c0e3d39689e2cd81f5c4fcfc854b6366be64",
+  "map_offset": 0,
+  "map_length": 3200,
+  "trailing_bytes": 288,
+  "matrix_file": "maps/legacy_156_town.bin",
+  "matrix_sha256": "e0bef7c076b1fa1d303094f150c2e4b943b2973b05ff747d9a8efafc806b158a",
+  "transformation": "none; exact source-byte slice",
+  "xmf_conversion_applied": false,
+  "trailing_purpose": "town warp destinations, roof overlays, and NPC spawn parameters; not fully decoded"
+}

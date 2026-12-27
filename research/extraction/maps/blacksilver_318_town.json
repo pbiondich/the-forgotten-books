@@ -1,0 +1,23 @@
+{
+  "game": "blacksilver",
+  "file_id": "318",
+  "name": "Appia",
+  "name_status": "verified",
+  "category": "town",
+  "width": 80,
+  "height": 40,
+  "tile_count": 3200,
+  "tile_encoding": "one unsigned byte per tile, row-major, no tile-value conversion",
+  "source_file": "extraction/files/blacksilver/130_318_7E00.bin",
+  "source_load_address": "7E00",
+  "source_size": 3488,
+  "source_sha256": "78ee842cd811cc78e988c9e84c9ec0e7c83eda218451cd8914b2f56ce51076c6",
+  "map_offset": 0,
+  "map_length": 3200,
+  "trailing_bytes": 288,
+  "matrix_file": "maps/blacksilver_318_town.bin",
+  "matrix_sha256": "60b60c29a1081149d172fa230fd53e0c7b0ada0fa54a42b359d0ef77f78d7120",
+  "transformation": "none; exact source-byte slice",
+  "xmf_conversion_applied": false,
+  "trailing_purpose": "town parameters loaded at A300; not fully decoded"
+}

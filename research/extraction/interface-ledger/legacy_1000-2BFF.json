@@ -1,0 +1,869 @@
+{
+ "game": "legacy",
+ "range": "$1000..$2BFF",
+ "entries": [
+  {
+   "kind": "PEEK",
+   "address": 4288,
+   "hex": "$10C0",
+   "role": "presentation_only",
+   "summary": "Background colour 1 for the current map graphics; last-but-one byte of the graphics file loaded at $0A00 (110/111/115/11F/12C/12D/13C). BASIC only copies it to VIC register 53282.",
+   "evidence": [
+    "154:1000",
+    "122:1000",
+    "117:1415"
+   ],
+   "confidence": "read_from_code",
+   "open_questions": []
+  },
+  {
+   "kind": "PEEK",
+   "address": 4289,
+   "hex": "$10C1",
+   "role": "presentation_only",
+   "summary": "Background colour 2, last byte of the same graphics file; BASIC only copies it to VIC register 53283.",
+   "evidence": [
+    "154:1000",
+    "122:1000",
+    "117:1415"
+   ],
+   "confidence": "read_from_code",
+   "open_questions": []
+  },
+  {
+   "kind": "POKE",
+   "address": 4289,
+   "hex": "$10C1",
+   "role": "changes_state",
+   "summary": "Computed POKE base: POKE 4289+N writes the new character name (up to 14 characters, then a 0) at $10C2 onward before the save routine is called.",
+   "arguments": "N=1..LEN(A$) -> character code; N=LEN+1 -> 0",
+   "returns": "none",
+   "state_effects": "$10C2.. = character name, zero terminated. A 14-character name puts its terminator on $10D0.",
+   "oq": [
+    "Which routine reads $10C2 back was not found (no absolute reference to it in the files searched). For a new save system: simply store the name string."
+   ],
+   "evidence": [
+    "104:6430",
+    "104:6150 (14-character limit)"
+   ],
+   "confidence": "read_from_code",
+   "open_questions": [
+    "Which routine reads $10C2 back was not found (no absolute reference to it in the files searched). For a new save system: simply store the name string."
+   ]
+  },
+  {
+   "kind": "POKE",
+   "address": 4304,
+   "hex": "$10D0",
+   "role": "presentation_only",
+   "summary": "Writes 1 to $10D0, the first byte of the walking-figure sprite data (file 10C, whose own first byte is already 1).",
+   "oq": [
+    "Purpose inferred: it repairs the byte that the terminator of a 14-character name overwrites (see POKE 4289). It was not seen to be read as a flag anywhere."
+   ],
+   "evidence": [
+    "116:4050",
+    "file 10C byte 0 = $01",
+    "file 10F $1706/$1707 = $10D0 sprite pointer"
+   ],
+   "confidence": "inferred",
+   "open_questions": [
+    "Purpose inferred: it repairs the byte that the terminator of a 14-character name overwrites (see POKE 4289). It was not seen to be read as a flag anywhere."
+   ]
+  },
+  {
+   "kind": "SYS",
+   "address": 4864,
+   "hex": "$1300",
+   "role": "presentation_only",
+   "summary": "Title screen setup. Program 104 first copies $7940-$7C0C of file 113 to $1300; entry jumps to $13C2, which sets VIC registers and draws the title picture.",
+   "evidence": [
+    "104:510-520",
+    "file 113 $7940 -> $1300, code $7A02-$7ABC"
+   ],
+   "confidence": "read_from_code",
+   "open_questions": []
+  },
+  {
+   "kind": "SYS",
+   "address": 4867,
+   "hex": "$1303",
+   "role": "presentation_only",
+   "summary": "Title screen teardown: waits for the raster, stops the interrupt player and restores normal screen registers, colours and clear screen.",
+   "evidence": [
+    "104:530",
+    "file 113 $7BE0-$7C09 (runs at $15A0)"
+   ],
+   "confidence": "read_from_code",
+   "open_questions": []
+  },
+  {
+   "kind": "SYS",
+   "address": 5891,
+   "hex": "$1703",
+   "role": "presentation_only",
+   "summary": "Selects the player figure: sprite data address (0 = keep the current one), figure colour, second colour; resets the walk animation.",
+   "arguments": "sprite address, colour, colour",
+   "evidence": [
+    "154:920",
+    "122:320",
+    "117:1505",
+    "file 10F $1864-$18A4"
+   ],
+   "confidence": "emulated",
+   "open_questions": []
+  },
+  {
+   "kind": "POKE",
+   "address": 5896,
+   "hex": "$1708",
+   "role": "presentation_only",
+   "summary": "Walk animation command cell ($1708): 255 = stand still, otherwise a facing/step code that SYS 6199 also sets. Read by the interrupt animation code only.",
+   "evidence": [
+    "154:920",
+    "122:5000",
+    "14E:1329",
+    "file 10F $18DF-$18EE, $25F1"
+   ],
+   "confidence": "read_from_code",
+   "open_questions": []
+  },
+  {
+   "kind": "SYS",
+   "address": 5952,
+   "hex": "$1740",
+   "role": "changes_state",
+   "summary": "Pushes one coin number onto the front of a three-entry museum-coin queue; the oldest entry falls off.",
+   "arguments": "1: coin/item number (0 = none)",
+   "returns": "none",
+   "state_effects": "$1AF3-$1AF5: q2=q1, q1=q0, q0=arg. Saved by programs 153/17E as ST%(30) = q0*1024+q1*32+q2 and restored by 116.",
+   "rule": "Previously documented as museum_offer_push; rechecked here.",
+   "evidence": [
+    "14E:1257",
+    "154:9090",
+    "116:3600",
+    "file 10F $1AF7-$1B08"
+   ],
+   "confidence": "emulated",
+   "open_questions": []
+  },
+  {
+   "kind": "SYS",
+   "address": 5955,
+   "hex": "$1743",
+   "role": "mixed",
+   "summary": "Pops the front of the museum-coin queue into SF.",
+   "arguments": "none",
+   "returns": "BASIC variable SF = front entry; 0 = nothing on offer",
+   "state_effects": "q0=q1, q1=q2, q2=0 ($1AF6 is a constant 0 in the file).",
+   "evidence": [
+    "122:11100",
+    "154:9010",
+    "118:4580",
+    "14E:4020",
+    "153:220",
+    "file 10F $1B09-$1B1B"
+   ],
+   "confidence": "emulated",
+   "open_questions": []
+  },
+  {
+   "kind": "POKE",
+   "address": 6026,
+   "hex": "$178A",
+   "role": "changes_state",
+   "summary": "X position of creature number 0 (table $178A). Used to place the Warlord for the scripted scene.",
+   "arguments": "X map column",
+   "returns": "none",
+   "state_effects": "Creature 0 stands at the new X. Creature X table is $178A+i, Y table $17CA+i, i=0..63.",
+   "evidence": [
+    "122:5060 (106)",
+    "122:7240 (5)",
+    "file 10F position tables $178A / $17CA"
+   ],
+   "confidence": "read_from_code",
+   "open_questions": []
+  },
+  {
+   "kind": "POKE",
+   "address": 6090,
+   "hex": "$17CA",
+   "role": "changes_state",
+   "summary": "Y position of creature number 0 (table $17CA); pair of POKE 6026.",
+   "arguments": "Y map row",
+   "returns": "none",
+   "state_effects": "See POKE 6026. A Y (or X) of 255 means the creature is gone.",
+   "evidence": [
+    "122:5060 (47)",
+    "122:7240 (45)"
+   ],
+   "confidence": "read_from_code",
+   "open_questions": []
+  },
+  {
+   "kind": "SYS",
+   "address": 6154,
+   "hex": "$180A",
+   "role": "returns_value",
+   "summary": "Selects the map type and counts the creatures on it.",
+   "arguments": "1: V% = 0 town, 1 castle, 2 fortress",
+   "returns": "S0 = number of creatures whose Y is below 128 (64 entries examined)",
+   "state_effects": "Sets map width/height/base: 0 -> 80x40 at $8200; 1 -> 90x91 at $7000; 2 -> 112x73 at $7000. Stores the count at $1B79; it is the loop limit for every later creature routine. Seeds the random generator from the jiffy clock.",
+   "rule": "tile(x,y) = mem[base + y*width + x]. Because the count is used as an index limit, a gap in the list hides later entries (town VC=5: entries 25-27, town VC=9: entry 9 are never active). The count is NOT lowered when a creature is removed; only another SYS 6154 recounts.",
+   "evidence": [
+    "154:25030",
+    "122:360",
+    "117:1505",
+    "file 10F $1BA7-$1BDE"
+   ],
+   "confidence": "emulated",
+   "open_questions": []
+  },
+  {
+   "kind": "SYS",
+   "address": 6157,
+   "hex": "$180D",
+   "role": "mixed",
+   "summary": "The creature turn: every creature near the player takes one step toward the given position, and the number touching it is returned in VF. With argument 4 = 0 it only redraws.",
+   "arguments": "4: target X, target Y, keep-closing flag (BASIC passes 1 only in the fortress, V%=2), active flag (alarm AF; in 122 also requires V3=1, i.e. no disguise)",
+   "returns": "VF = number of adjacent creatures (attackers). VF is left unchanged when argument 4 is 0 or there are no creatures.",
+   "state_effects": "Creature X/Y tables $178A+i / $17CA+i.",
+   "rule": [
+    "One pass over creatures i=0..count-1 (skip if Y>=128), only when argument 4 is nonzero.",
+    "dx=playerX-x, dy=playerY-y. sx,sy = sign; a zero difference takes a random sign (random byte: 0 = draw again, 1..127 -> +1, 128..255 -> -1).",
+    "ax=max(|dx|-1,0), ay=max(|dy|-1,0). If ax>16 or ay>16 the creature does nothing.",
+    "If ax<=1 and ay<=1 it counts as adjacent: VF=VF+1. It then stays put if ax+ay==1 or argument 3 is 0; otherwise (e.g. diagonal corner contact, argument 3 = 1) it may still move.",
+    "Otherwise it moves one cell on one axis: vertical first when ay>=ax, else horizontal first; if that is blocked it tries the other axis; if both fail it stays.",
+    "A vertical move is also blocked if 3 or more creatures already have the target Y and an X in [max(playerX-11,0), min(playerX+13,width)) (a sprite-hardware limit that affects play).",
+    "Blocked test for a creature: another creature within 1 in both X and Y of the target, or any of the 4 tiles of its 2x2 footprint solid. Town: solid = $2D..$BF. Castle/fortress: solid = $20..$C0 (one more than for the player: tile $C0, a closed door type, stops creatures).",
+    "A move onto X=width or Y=height is discarded. Creatures move in index order, so earlier moves affect later ones. Adjacency ignores walls."
+   ],
+   "evidence": [
+    "154:450",
+    "154:720",
+    "122:450",
+    "122:720",
+    "122:4440 (scripted walks use a target other than the player)",
+    "file 10F $1C03-$1EDB"
+   ],
+   "confidence": "emulated",
+   "open_questions": []
+  },
+  {
+   "kind": "SYS",
+   "address": 6160,
+   "hex": "$1810",
+   "role": "presentation_only",
+   "summary": "Resets all creature sprite frames to the standing pose and rebuilds the sprite list.",
+   "evidence": [
+    "122:7025",
+    "122:20302",
+    "154:8850",
+    "file 10F $1BEA, $1BDF, $1C4F"
+   ],
+   "confidence": "emulated",
+   "open_questions": []
+  },
+  {
+   "kind": "SYS",
+   "address": 6166,
+   "hex": "$1816",
+   "role": "mixed",
+   "summary": "Traces a melee blow, arrow or spell from the player in one direction and reports what it meets first.",
+   "arguments": "4: X, Y, direction (0 north, 1 east, 2 south, 3 west), range (1 = hand weapon, 9/10 = bow or spell)",
+   "returns": "S0 = 0..63: number of the creature hit; 253: town merchant hit; 254: solid tile hit; 255: nothing (range used up or map edge). S1 = tile code when S0=254; when S0=253, the number of $B2 tiles erased. S2 = distance counter, starts at 1.",
+   "state_effects": "Only for S0=253: in the 5-wide, 4-high block (hit position X-1..X+3, Y-1..Y+2) every tile $B2..$B6 is replaced: by the value from the last SYS 6202 if that is >=$C0 (154:2030 calls it just before with the player position), else by 0. This removes the merchant from the map.",
+   "rule": [
+    "For step k=1..range: move one cell; stop with 255 if X or Y would leave 0..width-2 / 0..height-2; if a creature is within 1 in X and Y (highest index first) return it; then test the two cells of the 2x2 footprint on the trailing side (order north BR,BL; east BL,TL; south TL,TR; west TR,BR).",
+    "After the last step one further step is made that tests tiles only, so a wall directly at the end of the range is still reported.",
+    "Town tiles: $2D..$B1 -> 254, $B2..$BF -> 253, others pass. Castle/fortress: $20..$BF -> 254, others pass.",
+    "BASIC uses S1 on a merchant kill: S1=0 sets V8=18, S1=1 sets V8=1 (countdown to discovery, 154:2100-2110; discovery fires when V8 passes 19). Castle doors: 254 with S1 165..171, fortress 79..80 -> \"HIT DOOR. IT HOLDS\" (122:2450). Town jail bars: 154/155."
+   ],
+   "evidence": [
+    "154:2030",
+    "122:2430",
+    "117:4100",
+    "file 10F $1FE8-$2133"
+   ],
+   "confidence": "emulated",
+   "open_questions": []
+  },
+  {
+   "kind": "SYS",
+   "address": 6169,
+   "hex": "$1819",
+   "role": "changes_state",
+   "summary": "Removes one creature from the map.",
+   "arguments": "1: creature number (S0 from SYS 6166)",
+   "returns": "none",
+   "state_effects": "$178A+i and $17CA+i become 255 (no effect if already gone). The creature count is not changed.",
+   "evidence": [
+    "154:2590",
+    "122:2590",
+    "122:4520",
+    "file 10F $2134-$214A"
+   ],
+   "confidence": "emulated",
+   "open_questions": []
+  },
+  {
+   "kind": "SYS",
+   "address": 6172,
+   "hex": "$181C",
+   "role": "presentation_only",
+   "summary": "Exchanges (argument 0-1) or copies (2-7) blocks of character-set/graphics data so indoor/outdoor or alternate tile pictures are in place.",
+   "oq": [
+    "Exact picture sets exchanged were not traced (graphics are redrawn)."
+   ],
+   "evidence": [
+    "154:930-931",
+    "154:1740",
+    "117:3310-3320",
+    "file 10F $215B-$2187, file 101 $A90F"
+   ],
+   "confidence": "read_from_code",
+   "open_questions": [
+    "Exact picture sets exchanged were not traced (graphics are redrawn)."
+   ]
+  },
+  {
+   "kind": "SYS",
+   "address": 6175,
+   "hex": "$181F",
+   "role": "loader_or_setup",
+   "summary": "Loads the town creature positions: clears the 64-entry tables, then copies 32 X bytes and 32 Y bytes out of the loaded town file.",
+   "arguments": "none",
+   "returns": "none",
+   "state_effects": "$178A+i = mem[$8E82+i], $17CA+i = mem[$8EA2+i] for i=0..31; the rest 255. Town file offsets $0C82 and $0CA2 (file loads at $8200). Castles get theirs from their own files loaded at $174A.",
+   "evidence": [
+    "154:25030",
+    "117:3430",
+    "file 10F $1B88-$1BA6"
+   ],
+   "confidence": "emulated",
+   "open_questions": []
+  },
+  {
+   "kind": "SYS",
+   "address": 6184,
+   "hex": "$1828",
+   "role": "input",
+   "summary": "Draws the map window around a position (25 x 17 cells) and refreshes sprites. It also remembers the position that SYS 6187 uses next. Drawing itself is presentation-only.",
+   "arguments": "X, Y",
+   "state_effects": "$2188/$2189 = X,Y, used as the door position by SYS 6187. No value returned to BASIC.",
+   "evidence": [
+    "154:450",
+    "122:450",
+    "154:8820",
+    "file 10F $219B-$23AE"
+   ],
+   "confidence": "emulated",
+   "open_questions": []
+  },
+  {
+   "kind": "SYS",
+   "address": 6187,
+   "hex": "$182B",
+   "role": "changes_state",
+   "summary": "Swaps a building between closed (roof) and open (interior) by exchanging a rectangle of map tiles with stored tiles. It changes what is walkable, not only what is seen.",
+   "arguments": "1: AF; nonzero makes the change permanent",
+   "returns": "none",
+   "state_effects": "Map bytes of the building rectangle(s) at $8200, and the stored copy at $B900. With a nonzero argument the record is then disabled by writing 255 to its first tile byte, so later calls do nothing for that building.",
+   "rule": [
+    "Door list at $B900 (files 155,157,...,16B): 4-byte entries X, Y, offset low, offset high; the list ends where the first record begins (no terminator). Record = $B900+offset.",
+    "Use the FIRST entry with |doorX-X|<4 and |doorY-Y|<4, X/Y being the position of the last SYS 6184.",
+    "Record: X, Y, width, then rows of width tiles going down; $FF at the start of a row ends it, $FE ends it and another X,Y,width block follows.",
+    "Each stored tile is exchanged with the map tile, so the same call opens and closes. Several doors may share one record.",
+    "BASIC calls it when S1 from SYS 6199 says the player crossed: S1=1 with V2=0 -> open (V2=1); S1=2 with V2=1 -> close (V2=0)."
+   ],
+   "evidence": [
+    "154:902 and 904",
+    "117:1220",
+    "154:8820",
+    "file 10F $23FA-$24ED"
+   ],
+   "confidence": "emulated",
+   "open_questions": []
+  },
+  {
+   "kind": "SYS",
+   "address": 6190,
+   "hex": "$182E",
+   "role": "input",
+   "summary": "Sets the drawing limits for the map type and the tile drawn outside the map edge.",
+   "arguments": "2: V% (0,1,2), tile code for outside the map (towns: PEEK(36546) from the town file; castle 104, lower level 191; fortress 133)",
+   "returns": "none",
+   "state_effects": "Also stores the map width at $1B6A again (80/90/112). Otherwise presentation only.",
+   "evidence": [
+    "154:25060",
+    "122:160",
+    "122:1640",
+    "117:1510",
+    "file 10F $2506-$253D, table $24EE"
+   ],
+   "confidence": "read_from_code",
+   "open_questions": []
+  },
+  {
+   "kind": "SYS",
+   "address": 6193,
+   "hex": "$1831",
+   "role": "changes_state",
+   "summary": "Makes the most recently swapped building permanent (it stays open).",
+   "arguments": "none",
+   "returns": "none",
+   "state_effects": "Writes 255 to the first tile byte of the record last used by SYS 6187, so it is never swapped back. BASIC calls it after fighting indoors and on a robbery.",
+   "evidence": [
+    "154:2700",
+    "154:12030",
+    "file 10F $24CD-$24DD"
+   ],
+   "confidence": "read_from_code",
+   "open_questions": []
+  },
+  {
+   "kind": "SYS",
+   "address": 6199,
+   "hex": "$1837",
+   "role": "mixed",
+   "summary": "Player movement: tests one step, moves the player if allowed, and reports blocks, exits, special tiles and indoor/outdoor floor.",
+   "arguments": "3: X, Y, direction (0 north, 1 east, 2 south, 3 west)",
+   "returns": {
+    "X,Y": "BASIC variables X and Y are rewritten when the step succeeds",
+    "S0": {
+     "0": "moved, nothing special",
+     "1": "blocked by a solid tile",
+     "2": "blocked by a creature",
+     "3": "leaving the map: target outside 0..width-2 / 0..height-2, or (town only) any target tile is $DA. Player not moved",
+     "4-7": "castle (V%=1), moved onto special tile {4: '$E3', 5: '$D9', 6: '$CA', 7: '$C8'}",
+     "8-19": "fortress (V%=2), moved onto special tile {8: '$CC', 9: '$CD', 10: '$CA', 11: '$CB', 12: '$C1', 13: '$FF', 14: '$C4', 15: '$C5', 16: '$DD', 17: '$C7', 18: '$C8', 19: '$C9'}"
+    },
+    "S1": "town only, from the 4 target tiles even when blocked: 1 if any is $20-$27, else 2 if any is $28-$2C, else 0. Always 0 in castles. (When S0=3 because of the outer map edge, S1 is left over from the previous test; ignore it.)"
+   },
+   "state_effects": "Player X,Y; walk animation cell $1708.",
+   "rule": [
+    "The player covers 2x2 tiles: (X,Y) is the top left.",
+    "Order: map edge, creature within 1 in X and Y of the target, then tiles. Town $DA is checked before both of the last two.",
+    "Player-solid: town $2D..$BF; castle/fortress $20..$BF.",
+    "Special tile: footprint cells are examined bottom-right, bottom-left, top-right, top-left; the first cell holding any listed tile decides S0."
+   ],
+   "evidence": [
+    "154:420",
+    "122:420",
+    "117:1200",
+    "122:1600-1610 (dispatch on S0)",
+    "file 10F $2542-$2681, $1EEF-$1FB9"
+   ],
+   "confidence": "emulated",
+   "open_questions": []
+  },
+  {
+   "kind": "SYS",
+   "address": 6202,
+   "hex": "$183A",
+   "role": "returns_value",
+   "summary": "Returns the highest tile code under the player; BASIC uses it for all \"what am I standing on\" checks.",
+   "arguments": "2: X, Y",
+   "returns": "S0 = max of the 4 tiles in the 2x2 footprint",
+   "state_effects": "Remembers the value at $2192, later used by SYS 6166 as the replacement for merchant tiles.",
+   "evidence": [
+    "154:2030",
+    "154:4000",
+    "122:3800",
+    "122:11000",
+    "file 10F $2684-$26AF"
+   ],
+   "confidence": "emulated",
+   "open_questions": []
+  },
+  {
+   "kind": "SYS",
+   "address": 6205,
+   "hex": "$183D",
+   "role": "returns_value",
+   "summary": "Tells whether there is anyone near enough to talk to.",
+   "arguments": "2: X, Y",
+   "returns": "S1 = 2 if any creature is within 2 in both X and Y, else 0. It does not say which one.",
+   "state_effects": "none",
+   "evidence": [
+    "154:4130",
+    "122:4060",
+    "file 10F $26B3-$2700"
+   ],
+   "confidence": "emulated",
+   "open_questions": []
+  },
+  {
+   "kind": "SYS",
+   "address": 6208,
+   "hex": "$1840",
+   "role": "mixed",
+   "summary": "Tries a key (or password) on the door the player is standing at.",
+   "arguments": "3: X, Y, item number",
+   "returns": "S1 = 0: no such door here; 1: opened; 2: wrong key; 3: item is not 3..8",
+   "state_effects": "On success every tile $A5..$AB in columns X-1..X+4, rows Y-1..Y+3 becomes a floor tile.",
+   "rule": "Door type = highest tile under the player: $C0 needs item 4 (floor 2), $C1 item 7 (floor 2), $DA item 7 (floor 6), $CB item 8 (floor 3), $E6 item 5 (floor 2), $E7 item 6 (floor 3).",
+   "oq": [
+    "In the fortress maps the routine reports success at $C0/$C1/$CB tiles but there are no $A5-$AB tiles there, so nothing changes; those doors are presumably opened by other fortress code."
+   ],
+   "evidence": [
+    "122:20100",
+    "122:4050 (password uses item 8)",
+    "117:1300",
+    "file 10F $2702-$2798"
+   ],
+   "confidence": "emulated",
+   "open_questions": [
+    "In the fortress maps the routine reports success at $C0/$C1/$CB tiles but there are no $A5-$AB tiles there, so nothing changes; those doors are presumably opened by other fortress code."
+   ]
+  },
+  {
+   "kind": "SYS",
+   "address": 6211,
+   "hex": "$1843",
+   "role": "mixed",
+   "summary": "Opens a chest next to the player in the castle and says which chest it is.",
+   "arguments": "2: X, Y",
+   "returns": "S1 = 0: no chest; 1: already open; 2: opened now; 3: in front of a chest but too far. S0 = chest number when S1=2, index into CC%(); 0 when the position is not in the table.",
+   "state_effects": "The six closed-chest tiles $99..$9E become $9F..$A4 (+6).",
+   "rule": [
+    "Base codes b = $C3,$CD,$D4,$DB,$ED. Highest tile under player: b -> too far (S1=3).",
+    "b+1 -> chest search origin (X-1,Y+2); b+2 -> (X-3,Y-1); b+3 -> (X-1,Y-2); b+4 -> (X+1,Y-1). A 4x4 block from that origin is scanned (rows down, each right to left).",
+    "The position of tile $99 (top-left of the chest) is looked up in the chest table, numbers 41 down to 1."
+   ],
+   "chest_table_number_x_y": [
+    [
+     0,
+     7,
+     13
+    ],
+    [
+     1,
+     81,
+     12
+    ],
+    [
+     2,
+     28,
+     23
+    ],
+    [
+     3,
+     58,
+     27
+    ],
+    [
+     4,
+     7,
+     35
+    ],
+    [
+     5,
+     58,
+     35
+    ],
+    [
+     6,
+     64,
+     40
+    ],
+    [
+     7,
+     1,
+     45
+    ],
+    [
+     8,
+     10,
+     45
+    ],
+    [
+     9,
+     62,
+     45
+    ],
+    [
+     10,
+     46,
+     51
+    ],
+    [
+     11,
+     52,
+     51
+    ],
+    [
+     12,
+     76,
+     48
+    ],
+    [
+     13,
+     62,
+     54
+    ],
+    [
+     14,
+     67,
+     58
+    ],
+    [
+     15,
+     76,
+     56
+    ],
+    [
+     16,
+     19,
+     62
+    ],
+    [
+     17,
+     79,
+     60
+    ],
+    [
+     18,
+     1,
+     66
+    ],
+    [
+     19,
+     86,
+     67
+    ],
+    [
+     20,
+     85,
+     71
+    ],
+    [
+     21,
+     86,
+     76
+    ],
+    [
+     22,
+     78,
+     78
+    ],
+    [
+     23,
+     66,
+     80
+    ],
+    [
+     24,
+     57,
+     87
+    ],
+    [
+     25,
+     73,
+     87
+    ],
+    [
+     26,
+     86,
+     87
+    ],
+    [
+     27,
+     7,
+     84
+    ],
+    [
+     28,
+     80,
+     4
+    ],
+    [
+     29,
+     65,
+     36
+    ],
+    [
+     30,
+     86,
+     36
+    ],
+    [
+     31,
+     55,
+     44
+    ],
+    [
+     32,
+     55,
+     48
+    ],
+    [
+     33,
+     86,
+     49
+    ],
+    [
+     34,
+     85,
+     59
+    ],
+    [
+     35,
+     3,
+     68
+    ],
+    [
+     36,
+     10,
+     68
+    ],
+    [
+     37,
+     16,
+     68
+    ],
+    [
+     38,
+     10,
+     75
+    ],
+    [
+     39,
+     16,
+     75
+    ],
+    [
+     40,
+     1,
+     1
+    ],
+    [
+     41,
+     81,
+     83
+    ]
+   ],
+   "oq": [
+    "122:11020 prints \"NOTHING OPENS\" for V%=2 whatever the result, but the routine has already run; in the fortress it found no chest tiles."
+   ],
+   "evidence": [
+    "122:11020-11100",
+    "117:1300",
+    "file 10F $27F4-$28B6"
+   ],
+   "confidence": "emulated",
+   "open_questions": [
+    "122:11020 prints \"NOTHING OPENS\" for V%=2 whatever the result, but the routine has already run; in the fortress it found no chest tiles."
+   ]
+  },
+  {
+   "kind": "SYS",
+   "address": 6214,
+   "hex": "$1846",
+   "role": "changes_state",
+   "summary": "Draws one already-emptied chest as open when the castle is loaded.",
+   "arguments": "1: chest number N; called for every N with CC%(N)<0 (0-28 upper level, 29-41 lower level)",
+   "returns": "none",
+   "state_effects": "Six map tiles at the chest position from the table under SYS 6211 become $9F,$A0,$A1 (top row) and $A4,$A3,$A2 (bottom row, left to right).",
+   "evidence": [
+    "122:380",
+    "file 10F $28B7-$28E7"
+   ],
+   "confidence": "read_from_code",
+   "open_questions": []
+  },
+  {
+   "kind": "SYS",
+   "address": 6217,
+   "hex": "$1849",
+   "role": "input",
+   "summary": "Starts the shop-stock listing (first half of SYS 6220).",
+   "arguments": "3: base (0 weapons, 8 armour), highest type S3, quality S4",
+   "returns": "none",
+   "state_effects": "Iterator cells $28E8-$28EB",
+   "rule": "Already documented in legacy-machine-code-analysis.json (equipment_stock_iteration_setup). S3/S4 come from elapsed time: weapons S=min(44,10+TQ/600), armour S=min(24,6+TQ/1133); S3=INT(S/5) (+9 for armour), S4=S mod 5.",
+   "evidence": [
+    "154:4700",
+    "file 10F $28F1-$2908"
+   ],
+   "confidence": "emulated",
+   "open_questions": []
+  },
+  {
+   "kind": "SYS",
+   "address": 6220,
+   "hex": "$184C",
+   "role": "returns_value",
+   "summary": "Returns the next item the shop has in stock, best first.",
+   "arguments": "none",
+   "returns": "S1 = item type, S2 = quality 0..4; S1=0 means no more",
+   "state_effects": "Advances the iterator",
+   "rule": "First looks at (S3,S4) itself, then quality down to 0, then the next lower type from quality 4, stopping at the base type. In stock when bit (1<<quality) of mem[$8EC2+type] is set. Stock bytes come from the town file and are thinned by SYS 6223.",
+   "evidence": [
+    "154:4700-4720",
+    "file 10F $2909-$2957"
+   ],
+   "confidence": "emulated",
+   "open_questions": []
+  },
+  {
+   "kind": "SYS",
+   "address": 6223,
+   "hex": "$184F",
+   "role": "changes_state",
+   "summary": "Randomly removes items from the shop stock each time a town is loaded.",
+   "arguments": "none",
+   "returns": "none",
+   "state_effects": "$8EC2+type for types 2-8 and 10-13: each of the 5 quality bits is cleared when a random byte is >=191 (65/256, about 25%). Types 0, 1 and 9 are never touched. 55 draws.",
+   "rule": "Already documented as equipment_stock_random_thinning; rechecked. The town file is reloaded on entry, so thinning starts from the full list every visit.",
+   "evidence": [
+    "154:25310",
+    "117:3430",
+    "file 10F $2958-$2980"
+   ],
+   "confidence": "emulated",
+   "open_questions": []
+  },
+  {
+   "kind": "POKE",
+   "address": 7168,
+   "hex": "$1C00",
+   "role": "loader_or_setup",
+   "summary": "Writes the zero byte BASIC needs just before its program area when program 118 moves the start of BASIC to $1C01 (POKE 44,28) and loads the save program.",
+   "arguments": "0",
+   "returns": "none",
+   "state_effects": "none for the game",
+   "oq": [
+    "Inference rests on the standard BASIC requirement and the POKE 44,28 beside it."
+   ],
+   "evidence": [
+    "118:3510"
+   ],
+   "confidence": "inferred",
+   "open_questions": [
+    "Inference rests on the standard BASIC requirement and the POKE 44,28 beside it."
+   ]
+  },
+  {
+   "kind": "POKE",
+   "address": 9216,
+   "hex": "$2400",
+   "role": "changes_state",
+   "summary": "Demo program only: patches 7 cells of the dungeon map at $2400 before the scripted dungeon tour.",
+   "arguments": "offset X, cell value Y: (183,11) (182,15) (181,11) (134,14) (118,13) (74,14) (1076,10)",
+   "returns": "none",
+   "state_effects": "Dungeon map cells in the demo; not used in play.",
+   "oq": [
+    "That $2400 is the dungeon map is inferred from file 11D (loads $2200, one of the dungeon files 11C-11E that 118:30004 loads); its layout was not analysed here."
+   ],
+   "evidence": [
+    "117:8022, DATA 117:2300"
+   ],
+   "confidence": "inferred",
+   "open_questions": [
+    "That $2400 is the dungeon map is inferred from file 11D (loads $2200, one of the dungeon files 11C-11E that 118:30004 loads); its layout was not analysed here."
+   ]
+  }
+ ],
+ "not_done": [],
+ "notes": "Variable names returned by machine code: vector $C066 writes S<n> (index 15 = SF), $C063 writes V<n> (index 15 = VF); $C00C/$C015 write a named variable (X, Y). SYS 6199/6166/6202/6205/6157 were compared with an independent Python model on real town and castle maps with no mismatches. Creature and player footprint is 2x2 tiles everywhere in this overlay. The random generator is the one in file 109 ($0396 seed, $03A6 next)."
+}

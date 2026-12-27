@@ -1,0 +1,23 @@
+{
+  "game": "blacksilver",
+  "file_id": "31A",
+  "name": "Iron Forge",
+  "name_status": "verified",
+  "category": "town",
+  "width": 80,
+  "height": 40,
+  "tile_count": 3200,
+  "tile_encoding": "one unsigned byte per tile, row-major, no tile-value conversion",
+  "source_file": "extraction/files/blacksilver/132_31A_7E00.bin",
+  "source_load_address": "7E00",
+  "source_size": 3488,
+  "source_sha256": "bc7dfa3d51e00d2d674fe5f4b792f718a269d2b5c3984f0129de0c6b96c136de",
+  "map_offset": 0,
+  "map_length": 3200,
+  "trailing_bytes": 288,
+  "matrix_file": "maps/blacksilver_31A_town.bin",
+  "matrix_sha256": "522d4e84f4ddbcd52761aa8c757876d40ed79bf10cd8627e8f3867728e0b4336",
+  "transformation": "none; exact source-byte slice",
+  "xmf_conversion_applied": false,
+  "trailing_purpose": "town parameters loaded at A300; not fully decoded"
+}

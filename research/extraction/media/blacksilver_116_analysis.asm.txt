@@ -1,0 +1,2799 @@
+; da65 V2.18 - N/A
+; Created:    2026-12-26 14:49:07
+; Input file: extraction/files/blacksilver/023_116_E000.bin
+; Page:       1
+
+
+        .setcpu "6502"
+
+LAB01           := $AB01
+LB201           := $B201
+LB504           := $B504
+LB701           := $B701
+        jmp     LEB6F
+
+        jmp     LE712
+
+        jmp     LE60A
+
+        jmp     LE63C
+
+        jmp     LE651
+
+        jmp     LE614
+
+        jmp     LE61A
+
+        jmp     LE636
+
+        jmp     LEEC8
+
+        jmp     LEEF6
+
+        jmp     LEEEC
+
+        jmp     LEE92
+
+        jmp     LEF0B
+
+        jmp     LF19E
+
+        jmp     LF1FB
+
+        jmp     LE691
+
+        jmp     LE695
+
+        jmp     LE6AD
+
+LE036:  brk
+        php
+        brk
+        .byte   $04
+        .byte   $0B
+        .byte   $0C
+        sbc     $56
+        brk
+        brk
+        .byte   $02
+        .byte   $04
+        .byte   $FF
+        .byte   $0C
+        brk
+        brk
+        sbc     $4001,y
+        .byte   $43
+        .byte   $67
+        .byte   $1C
+        .byte   $23
+        brk
+        .byte   $1F
+        .byte   $04
+        ora     ($02),y
+        and     $00
+        brk
+        lsr     $00
+        ora     ($04,x)
+        brk
+        rol     $BA
+        .byte   $FF
+        ora     ($04,x)
+        brk
+        rol     $46
+        brk
+        ora     ($10,x)
+        brk
+        and     $4B
+        .byte   $FB
+        .byte   $80
+        brk
+        php
+        iny
+        brk
+        and     $022E
+        ldx     $BE06,y
+        asl     $D3
+        ora     ($D1,x)
+        ora     ($CF,x)
+        ora     ($D3,x)
+        ora     ($D1,x)
+        ora     ($CF,x)
+        ora     ($D3,x)
+        ora     ($D1,x)
+        ora     ($CF,x)
+        ora     ($CF,x)
+        ora     ($FE,x)
+        ora     ($D3,x)
+        ora     ($D1,x)
+        asl     $BE
+        asl     $BE
+        asl     $BE
+        asl     $B2
+        asl     $BE
+        asl     $D3
+        ora     ($D1,x)
+        ora     ($CF,x)
+        ora     ($D3,x)
+        ora     ($D1,x)
+        ora     ($CF,x)
+        ora     ($D3,x)
+        ora     ($D1,x)
+        ora     ($CF,x)
+        ora     ($CF,x)
+        ora     ($FE,x)
+        ora     ($D3,x)
+        ora     ($D1,x)
+        asl     $BE
+        ora     $B0
+        ora     ($B2,x)
+        ora     $B0
+        ora     ($B2,x)
+        asl     $B2
+        asl     $BE
+        asl     $BE
+        .byte   $03
+        .byte   $B2
+        ora     ($B7,x)
+        ora     ($B9,x)
+        ora     ($BC,x)
+        .byte   $03
+        ldx     $B903,y
+        asl     $BE
+        ora     $B0
+        ora     ($B2,x)
+        ora     $B0
+        ora     ($B2,x)
+        asl     $B2
+        asl     $BE
+        asl     $D3
+        ora     ($D1,x)
+        ora     ($CF,x)
+        ora     ($D3,x)
+        ora     ($D1,x)
+        ora     ($CF,x)
+        ora     ($D3,x)
+        ora     ($D1,x)
+        ora     ($CF,x)
+        ora     ($CF,x)
+LE0F0:  ora     ($FE,x)
+        ora     ($D3,x)
+        ora     ($D1,x)
+        asl     $BE
+        ora     $B0
+        ora     ($B2,x)
+        ora     $B0
+        ora     ($B2,x)
+        asl     $FE
+        asl     $03
+        sbc     $1201,y
+        .byte   $03
+        .byte   $67
+        ora     ($02),y
+        and     $00
+        brk
+        plp
+        brk
+        ora     ($08,x)
+        brk
+        rol     $D8
+        .byte   $FF
+        ora     ($08,x)
+        brk
+        rol     $28
+        brk
+        ora     ($10,x)
+        brk
+        rol     $D8
+        .byte   $FF
+        ora     ($10,x)
+        brk
+        rol     $28
+        brk
+        ora     ($10,x)
+        brk
+        rol     $D8
+        .byte   $FF
+        ora     ($10,x)
+        brk
+        rol     $28
+        brk
+        ora     ($10,x)
+        brk
+        rol     $D8
+        .byte   $FF
+        ora     ($10,x)
+        brk
+        rol     $28
+        brk
+        ora     ($10,x)
+        brk
+        rol     $D8
+        .byte   $FF
+        ora     ($10,x)
+        brk
+        rol     $28
+        brk
+        ora     ($10,x)
+        brk
+        rol     $D8
+        .byte   $FF
+        ora     ($08,x)
+        brk
+        rol     $28
+        brk
+        ora     ($08,x)
+        brk
+        rol     $D8
+        .byte   $FF
+        ora     ($08,x)
+        brk
+        rol     $28
+        brk
+        ora     ($08,x)
+        brk
+        and     $0CFE
+        ldx     $C501,y
+        ora     ($CC,x)
+        ora     ($D1,x)
+        ora     ($FE,x)
+        ora     ($D4,x)
+        ora     ($D3,x)
+        .byte   $0C
+        inc     $030C,x
+        iny
+        brk
+        cmp     $01
+        cmp     $01
+        .byte   $C3
+        ora     ($C5,x)
+        ora     ($C5,x)
+        ora     ($C3,x)
+        ora     ($C5,x)
+        ora     ($C5,x)
+        ora     ($C3,x)
+        ora     ($C5,x)
+        ora     ($C5,x)
+        ora     ($C3,x)
+        ora     ($C5,x)
+        ora     $FE
+        ora     ($03,x)
+        sbc     $BE01,y
+        ora     ($C5,x)
+        ora     ($CC,x)
+        ora     ($D1,x)
+        ora     ($FE,x)
+        ora     ($D4,x)
+        ora     ($D3,x)
+        .byte   $0C
+        .byte   $CF
+        .byte   $0C
+        .byte   $03
+        iny
+        brk
+        iny
+        ora     ($C8,x)
+        ora     ($C7,x)
+        ora     ($C8,x)
+        ora     ($C8,x)
+        ora     ($C7,x)
+        ora     ($C8,x)
+        ora     ($C8,x)
+        ora     ($C7,x)
+        ora     ($C8,x)
+        ora     ($C8,x)
+        ora     ($C7,x)
+        ora     ($C8,x)
+        ora     $FE
+        ora     ($03,x)
+        sbc     $BE01,y
+        ora     ($C5,x)
+        ora     ($CC,x)
+        ora     ($D1,x)
+        ora     ($FE,x)
+        ora     ($D4,x)
+        ora     ($D3,x)
+        .byte   $0C
+        .byte   $D4
+        .byte   $0C
+        .byte   $03
+        iny
+        brk
+        dex
+        ora     ($CA,x)
+        ora     ($C8,x)
+        ora     ($CA,x)
+        ora     ($CA,x)
+        ora     ($C8,x)
+        ora     ($CA,x)
+        ora     ($CA,x)
+        ora     ($C8,x)
+        ora     ($CA,x)
+        ora     ($FE,x)
+        ora     ($C8,x)
+        ora     ($CA,x)
+        asl     $03
+        sbc     $BE01,y
+        ora     ($C5,x)
+        ora     ($CC,x)
+        ora     ($D1,x)
+        ora     ($FE,x)
+        ora     ($D4,x)
+        ora     ($D3,x)
+        .byte   $0C
+        inc     $030C,x
+        .byte   $64
+        brk
+        .byte   $12
+        .byte   $04
+        .byte   $44
+        ldx     $BE03,y
+        .byte   $03
+        ldx     $BE03,y
+        .byte   $03
+        ldx     $BE03,y
+        .byte   $03
+        ldx     $BE03,y
+        .byte   $03
+        .byte   $1F
+        .byte   $04
+        .byte   $03
+        rti
+
+        brk
+        .byte   $12
+        .byte   $04
+        adc     $11
+        .byte   $02
+        and     $00
+        brk
+        lsr     $00
+        ora     ($04,x)
+        brk
+        rol     $BA
+        .byte   $FF
+        ora     ($04,x)
+        brk
+        rol     $46
+        brk
+        ora     ($10,x)
+        brk
+        and     $4B
+        .byte   $FB
+        brk
+        ora     ($08,x)
+        php
+        brk
+        and     $C0
+        .byte   $FF
+        ora     ($00),y
+        ora     ($D0,x)
+        .byte   $07
+        and     $B207
+        ora     ($B7,x)
+        ora     ($B9,x)
+        ora     ($BE,x)
+        ora     #$C0
+        ora     ($BE,x)
+        ora     ($BC,x)
+        ora     ($BE,x)
+        ora     #$C0
+        ora     ($BE,x)
+        ora     ($BC,x)
+        ora     ($C3,x)
+        ora     ($C0,x)
+        ora     ($BC,x)
+        ora     ($C0,x)
+        ora     ($BE,x)
+        ora     ($BC,x)
+        ora     ($B7,x)
+        ora     ($BC,x)
+        ora     ($C0,x)
+        ora     ($BE,x)
+        ora     ($FE,x)
+        ora     ($BE,x)
+        ora     ($BE,x)
+        ora     #$03
+        cmp     #$09
+        php
+        .byte   $02
+        .byte   $03
+        sbc     ($05,x)
+        ldy     $BC03,x
+        .byte   $03
+        ldy     $03,x
+        lda     $03,x
+        .byte   $B7
+        asl     $12
+        asl     $76
+        .byte   $1F
+        .byte   $03
+        .byte   $03
+        brk
+        php
+        .byte   $B7
+        ora     ($BC,x)
+        ora     ($BE,x)
+        ora     ($C3,x)
+        ora     ($BC,x)
+        ora     ($BE,x)
+        ora     ($12,x)
+        .byte   $04
+        adc     $03
+        sbc     ($05,x)
+        .byte   $1F
+        .byte   $04
+        bcs     LE2B7
+        ldy     $B403,x
+LE2B7:  .byte   $03
+        lda     $03,x
+        .byte   $B7
+        asl     $12
+        asl     $76
+        .byte   $03
+        brk
+        php
+        .byte   $1F
+        .byte   $03
+        .byte   $B7
+        ora     ($BC,x)
+        ora     ($BE,x)
+        ora     ($C3,x)
+        ora     ($BC,x)
+        ora     ($BE,x)
+        ora     ($12,x)
+        .byte   $04
+        adc     $03
+        sbc     ($05,x)
+        .byte   $1F
+        .byte   $04
+        bcs     LE2DD
+        ldy     $B403,x
+LE2DD:  .byte   $03
+        lda     $03,x
+        .byte   $B7
+        asl     $12
+        asl     $76
+        .byte   $03
+        brk
+        php
+        .byte   $1F
+        .byte   $03
+        .byte   $B7
+        ora     ($BC,x)
+        ora     ($BE,x)
+        ora     ($C3,x)
+        ora     ($BC,x)
+        ora     ($BE,x)
+        ora     ($12,x)
+        .byte   $04
+        adc     $03
+        sbc     ($05,x)
+        .byte   $1F
+        .byte   $04
+        ldy     $BC03,x
+        .byte   $03
+        ldy     $03,x
+        lda     $03,x
+        .byte   $B7
+        .byte   $03
+        .byte   $B7
+        ora     ($B7,x)
+        ora     ($B7,x)
+        ora     ($B7,x)
+        .byte   $03
+        .byte   $B7
+        ora     ($B7,x)
+        ora     ($B7,x)
+        ora     ($03,x)
+        jmp     (LB701)
+
+        ora     $24,x
+        .byte   $0C
+        brk
+        brk
+        ldy     $04,x
+        rti
+
+        .byte   $04
+        adc     $1C,x
+        .byte   $23
+        brk
+        .byte   $1F
+        .byte   $04
+        ora     ($01),y
+        and     $00
+        brk
+        .byte   $32
+        brk
+        ora     ($0C,x)
+        brk
+        rol     $CE
+        .byte   $FF
+        ora     ($0C,x)
+        brk
+        rol     $80
+        brk
+        php
+        iny
+        brk
+        and     $012E
+        .byte   $07
+        .byte   $B2
+        ora     #$B2
+        ora     ($B2,x)
+        ora     ($B2,x)
+        ora     ($B9,x)
+        .byte   $03
+        .byte   $B2
+        ora     ($B2,x)
+        ora     ($B2,x)
+        ora     ($B9,x)
+        .byte   $03
+        .byte   $B2
+        .byte   $03
+        .byte   $B2
+        ora     #$B2
+        ora     ($B2,x)
+        ora     ($B2,x)
+        ora     ($B9,x)
+        .byte   $03
+        .byte   $B2
+        ora     ($B2,x)
+        ora     ($B2,x)
+        ora     ($B9,x)
+        asl     $08
+        .byte   $02
+        .byte   $07
+        dex
+        .byte   $0C
+        cmp     $01
+        .byte   $C3
+        ora     ($BE,x)
+        ora     ($C5,x)
+        ora     ($C3,x)
+        ora     ($BE,x)
+        ora     ($C5,x)
+        ora     ($C3,x)
+        ora     ($BE,x)
+        ora     ($CC,x)
+        .byte   $03
+        php
+        .byte   $02
+        dex
+        .byte   $0C
+        .byte   $23
+        .byte   $F4
+        cmp     $01
+        .byte   $C3
+        ora     ($BE,x)
+        ora     ($C5,x)
+        ora     ($C3,x)
+        ora     ($BE,x)
+        ora     ($C5,x)
+        ora     ($C3,x)
+        ora     ($BE,x)
+        ora     ($CC,x)
+        .byte   $03
+        .byte   $23
+        brk
+        dex
+        .byte   $0C
+        ora     ($01),y
+        and     $00
+        brk
+        bvc     LE3A7
+LE3A7:  ora     ($18,x)
+        brk
+        and     $0CFE
+        .byte   $07
+        ldy     $BC01,x
+        ora     ($BC,x)
+        ora     ($BB,x)
+        ora     ($BB,x)
+        ora     ($BB,x)
+        ora     ($BC,x)
+        ora     ($BC,x)
+        ora     ($BC,x)
+        ora     ($B9,x)
+        ora     ($B9,x)
+        ora     ($B9,x)
+        ora     ($BC,x)
+        ora     ($BC,x)
+        ora     ($BC,x)
+        ora     ($BB,x)
+        ora     ($BB,x)
+        ora     ($BB,x)
+        ora     ($BC,x)
+        ora     ($BC,x)
+        ora     ($BC,x)
+        ora     ($BE,x)
+        ora     ($BE,x)
+        ora     ($BE,x)
+        ora     ($08,x)
+        .byte   $04
+        .byte   $12
+        asl     $86
+        .byte   $03
+        iny
+        brk
+        .byte   $07
+        bcs     LE3EA
+        .byte   $B0
+LE3EA:  ora     ($B0,x)
+        ora     ($AF,x)
+        ora     ($AF,x)
+        ora     ($AF,x)
+        ora     ($B0,x)
+        ora     ($B0,x)
+        ora     ($B0,x)
+        ora     ($AD,x)
+        ora     ($AD,x)
+        ora     ($AD,x)
+        ora     ($B0,x)
+        ora     ($B0,x)
+        ora     ($B0,x)
+        ora     ($AF,x)
+        ora     ($AF,x)
+        ora     ($AF,x)
+        ora     ($B0,x)
+        ora     ($B0,x)
+        ora     ($B0,x)
+        ora     ($B2,x)
+        ora     ($B2,x)
+        ora     ($B2,x)
+        ora     ($08,x)
+        .byte   $04
+        .byte   $12
+        ora     #$07
+        .byte   $03
+        asl     $FE00,x
+        .byte   $0C
+        ora     ($01),y
+        and     $00
+        brk
+        .byte   $14
+        brk
+        ora     ($18,x)
+        brk
+        rol     $EC
+        .byte   $FF
+        ora     ($18,x)
+        brk
+        and     $B207
+        .byte   $03
+        .byte   $B2
+        .byte   $03
+        .byte   $B2
+        .byte   $03
+        .byte   $B2
+        .byte   $03
+        php
+        ora     #$12
+        ora     $64
+        .byte   $03
+        bit     $1101
+        ora     ($25,x)
+        brk
+        brk
+        .byte   $32
+        brk
+        ora     ($0C,x)
+        brk
+        rol     $CE
+        .byte   $FF
+        ora     ($0C,x)
+        brk
+        rol     $00
+        ora     ($08,x)
+        php
+        brk
+        and     $C0
+        .byte   $FF
+        ora     ($00),y
+        ora     ($D0,x)
+        .byte   $07
+        and     $C107
+        .byte   $03
+        cpy     #$03
+        ldy     $B903,x
+        .byte   $03
+        .byte   $AB
+        .byte   $0C
+        php
+        .byte   $03
+        cmp     ($03,x)
+        cpy     #$03
+        ldy     $B903,x
+        .byte   $03
+        .byte   $AB
+        .byte   $03
+        .byte   $AB
+        ora     ($AB,x)
+        ora     ($AB,x)
+        ora     ($AB,x)
+        .byte   $03
+        .byte   $AB
+        ora     ($AB,x)
+        ora     ($AB,x)
+        ora     ($03,x)
+        jmp     (LB201)
+
+        ora     $24,x
+        .byte   $0C
+        brk
+        brk
+        brk
+        .byte   $04
+        jsr     LB504
+        .byte   $1C
+        .byte   $23
+        brk
+        .byte   $1F
+        .byte   $04
+        .byte   $22
+        .byte   $F4
+        ora     ($00),y
+        and     $00
+        brk
+        .byte   $14
+        brk
+        ora     ($0C,x)
+        brk
+        rol     $EC
+        .byte   $FF
+        ora     ($0C,x)
+        brk
+        rol     $14
+        brk
+        ora     ($0C,x)
+        brk
+        rol     $EC
+        .byte   $FF
+        ora     ($0C,x)
+        brk
+        rol     $14
+        brk
+        ora     ($0C,x)
+        brk
+        rol     $EC
+        .byte   $FF
+        ora     ($0C,x)
+        brk
+        rol     $14
+        brk
+        ora     ($0C,x)
+        brk
+        rol     $EC
+        .byte   $FF
+        ora     ($0C,x)
+        brk
+        rol     $14
+        brk
+        ora     ($0C,x)
+        brk
+        rol     $EC
+        .byte   $FF
+        ora     ($0C,x)
+        brk
+        rol     $14
+        brk
+        ora     ($0C,x)
+        brk
+        rol     $EC
+        .byte   $FF
+        ora     ($0C,x)
+        brk
+        rol     $14
+        brk
+        ora     ($0C,x)
+        brk
+        rol     $EC
+        .byte   $FF
+        ora     ($0C,x)
+        brk
+        rol     $14
+        brk
+        ora     ($0C,x)
+        brk
+        rol     $EC
+        .byte   $FF
+        ora     ($0C,x)
+        brk
+        and     a:$2E
+        .byte   $07
+        ldx     $16
+        inc     $0802,x
+        .byte   $07
+        ldx     $16
+        inc     $0402,x
+        rti
+
+        .byte   $03
+        brk
+        .byte   $04
+        .byte   $12
+        ldy     $114C
+        brk
+        and     $00
+        brk
+        asl     $0100,x
+        bmi     LE520
+LE520:  rol     $E2
+        .byte   $FF
+        ora     ($30,x)
+        brk
+        rol     $1E
+        brk
+        ora     ($30,x)
+        brk
+        rol     $E2
+        .byte   $FF
+        ora     ($30,x)
+        brk
+        rol     $1E
+        brk
+        ora     ($30,x)
+        brk
+        and     $18AD
+        lda     #$18
+        lda     $A918
+        clc
+        .byte   $12
+        .byte   $0C
+        .byte   $7C
+        .byte   $03
+        brk
+        php
+        ora     ($00),y
+        and     $00
+        brk
+        plp
+        brk
+        ora     ($30,x)
+        brk
+        rol     $D8
+        .byte   $FF
+        ora     ($30,x)
+        brk
+        rol     $28
+        brk
+        ora     ($30,x)
+        brk
+        rol     $D8
+        .byte   $FF
+        ora     ($30,x)
+        brk
+        and     $18A1
+        sta     $A118,x
+        clc
+        sta     $1218,x
+        .byte   $04
+        .byte   $64
+        .byte   $03
+        plp
+        brk
+        ora     ($00),y
+        and     $00
+        brk
+        .byte   $0F
+        brk
+        ora     ($30,x)
+        brk
+        rol     $F1
+        .byte   $FF
+        ora     ($30,x)
+        brk
+        rol     $0F
+        brk
+        ora     ($30,x)
+        brk
+        rol     $F1
+        .byte   $FF
+        ora     ($30,x)
+        brk
+        rol     $0F
+        brk
+        ora     ($30,x)
+        brk
+        rol     $F1
+        .byte   $FF
+        ora     ($30,x)
+        brk
+        rol     $0F
+        brk
+        ora     ($30,x)
+        brk
+        and     $AB07
+        .byte   $03
+        .byte   $AB
+        .byte   $03
+        php
+        .byte   $14
+        .byte   $03
+        brk
+        php
+        ora     ($00),y
+        and     $00
+        brk
+        .byte   $32
+        brk
+        ora     ($0C,x)
+        brk
+        rol     $CE
+        .byte   $FF
+        ora     ($0C,x)
+        brk
+        and     $2C
+        sbc     $0100,y
+        php
+        php
+        brk
+        and     $C0
+        .byte   $FF
+        ora     ($00),y
+        ora     ($D0,x)
+        .byte   $07
+        and     $B007
+        .byte   $03
+        bcs     LE5D4
+        lda     $A903
+LE5D4:  .byte   $03
+        .byte   $B2
+        .byte   $03
+        .byte   $B2
+        ora     ($B2,x)
+        ora     ($B2,x)
+        ora     ($B2,x)
+        .byte   $03
+        .byte   $B2
+        .byte   $03
+        php
+        .byte   $03
+        bcs     LE5E8
+        bcs     LE5EA
+        .byte   $AD
+LE5E8:  .byte   $03
+        .byte   $A9
+LE5EA:  .byte   $03
+        .byte   $B2
+        .byte   $03
+        .byte   $B2
+        ora     ($B2,x)
+        ora     ($B2,x)
+        ora     ($B2,x)
+        .byte   $03
+        .byte   $B2
+        ora     ($B2,x)
+        ora     ($B2,x)
+        ora     ($03,x)
+        jmp     (LAB01)
+
+        ora     $FE,x
+        .byte   $03
+        ora     #$06
+        inc     $24
+        inc     LE036
+        rts
+
+LE60A:  jsr     LE614
+        jsr     LE61A
+        jsr     LE636
+        rts
+
+LE614:  ldy     #$00
+        sty     LF099
+        rts
+
+LE61A:  jsr     LE651
+LE61D:  sta     LF113,x
+        lda     #$03
+        sta     LF0E0,x
+        lda     #$FF
+        sta     LF100,x
+        lda     LF0AF
+        bne     LE635
+        sta     LF123,x
+        sta     LF11D,x
+LE635:  rts
+
+LE636:  lda     #$01
+        sta     LF099
+        rts
+
+LE63C:  stx     LF09B
+        jsr     LE614
+        ldx     #$02
+LE644:  jsr     LE651
+        dex
+        bpl     LE644
+        jsr     LE636
+        ldx     LF09B
+        rts
+
+LE651:  pha
+        stx     LF09A
+        jsr     LEB14
+        ldx     LF09A
+        lda     #$00
+        sta     LF0E0,x
+        jsr     LEB3B
+        lda     #$FF
+        sta     LF0F0,x
+        ldy     LF0AA,x
+        lda     #$00
+        sta     $D400,y
+        sta     $D401,y
+        ldy     LF0A7,x
+        sta     $D401,y
+        sta     $D402,y
+        sta     LF0C1,x
+        ldy     LF0E4,x
+        lda     LF0A7,y
+        tay
+        lda     LF0C1,x
+        sta     $D400,y
+        ldx     LF09A
+        pla
+        rts
+
+LE691:  sta     LE749
+        rts
+
+LE695:  cpy     #$00
+        bne     LE6A6
+        ldy     #$E6
+        sty     LE74C
+        ldy     #$AC
+        sty     LE74B
+        ldy     #$00
+        rts
+
+LE6A6:  sty     LE74C
+        stx     LE74B
+        rts
+
+LE6AD:  cpx     #$00
+        bne     LE6C8
+        ldx     #$EF
+        stx     LEE05
+        ldx     #$3C
+        stx     LEE04
+        ldx     #$EF
+        stx     LEDFF
+        ldx     #$9C
+        stx     LEDFE
+        ldx     #$00
+        rts
+
+LE6C8:  stx     LEE05
+        sta     LEE04
+        pla
+        sta     LF0B0
+        pla
+        sta     LF0B1
+        pla
+        sta     LEDFF
+        sty     LEDFE
+        lda     LF0B1
+        pha
+        lda     LF0B0
+        pha
+        lda     LEDFF
+        rts
+
+LE6E9:  lda     LF2A3
+        sta     $02
+        lda     LF2A4
+        sta     $03
+LE6F3:  lda     $F2A5
+        sta     $04
+        lda     $F2A6
+        sta     $05
+        lda     $F2A7
+        sta     $06
+        lda     $F2A8
+        sta     $07
+        lda     $F2A9
+        sta     $08
+        lda     $F2AA
+        sta     $09
+        rts
+
+LE712:  lda     $02
+        sta     LF2A3
+        lda     $03
+        sta     LF2A4
+        lda     $04
+        sta     $F2A5
+        lda     $05
+        sta     $F2A6
+        lda     $06
+        sta     $F2A7
+        lda     $07
+        sta     $F2A8
+        lda     $08
+        sta     $F2A9
+        lda     $09
+        sta     $F2AA
+        lda     LF099
+        beq     LE78F
+        lda     LF0AE
+        bne     LE78F
+        lda     #$01
+        sta     LF0AE
+LE749:  nop
+        .byte   $20
+LE74B:  .byte   $AC
+LE74C:  inc     $A2
+        .byte   $02
+LE74F:  lda     LF0E0,x
+        cmp     #$03
+        bne     LE75F
+        jsr     LE793
+        inc     LF0AE
+        jmp     LE763
+
+LE75F:  cmp     #$01
+        beq     LE7B9
+LE763:  dex
+        bpl     LE74F
+        dec     LF0AE
+        beq     LE78F
+        jsr     LE822
+        ldx     #$02
+LE770:  lda     LF117,x
+        beq     LE787
+        jsr     LEE92
+        lda     LF0E0,x
+        cmp     #$03
+        bne     LE787
+        lda     #$00
+        sta     LF117,x
+        jsr     LE793
+LE787:  dex
+        bpl     LE770
+        lda     #$00
+        sta     LF0AE
+LE78F:  jsr     LE6E9
+        rts
+
+LE793:  ldy     LF113,x
+        .byte   $B9
+LE797:  .byte   $11
+LE798:  ora     ($9D),y
+        dec     $B9F0
+LE79D:  .byte   $11
+LE79E:  ora     ($9D),y
+        dex
+        beq     LE74C
+        ora     ($8D,x)
+        lda     $A9F0
+        brk
+        sta     LF0A4
+        txa
+        sta     LF0E4,x
+        lda     #$01
+        sta     LF0E0,x
+        jsr     LE915
+        rts
+
+LE7B9:  inc     LF0AE
+        lda     LF100,x
+        cmp     #$FF
+        bne     LE7E0
+        lda     LF0D2,x
+        bne     LE7D4
+        lda     LF0D6,x
+        bne     LE7D1
+        sec
+        jmp     LE7D8
+
+LE7D1:  dec     LF0D6,x
+LE7D4:  dec     LF0D2,x
+        clc
+LE7D8:  bcc     LE763
+        jsr     LE915
+        jmp     LE763
+
+LE7E0:  lda     LF0D2,x
+        bne     LE7F1
+        lda     LF0D6,x
+        bne     LE7EE
+        sec
+        jmp     LE7F5
+
+LE7EE:  dec     LF0D6,x
+LE7F1:  dec     LF0D2,x
+        clc
+LE7F5:  bcc     LE809
+        ldy     LF0E4,x
+        lda     LF0A7,y
+        tay
+        lda     LF0C1,x
+        and     #$FE
+        sta     LF0C1,x
+        sta     $D400,y
+LE809:  lda     LF0DA,x
+        bne     LE81C
+        lda     LF0DD,x
+        bne     LE819
+        jsr     LE915
+        jmp     LE763
+
+LE819:  dec     LF0DD,x
+LE81C:  dec     LF0DA,x
+        jmp     LE763
+
+LE822:  ldx     #$05
+LE824:  lda     LF198,x
+        bne     LE82F
+        sta     LF18C,x
+        sta     LF192,x
+LE82F:  dex
+        bpl     LE824
+        ldx     #$05
+LE834:  lda     LF168,x
+        cmp     #$01
+        bne     LE86F
+        dec     LF16E,x
+        bne     LE86F
+        clc
+        lda     LF144,x
+        adc     LF15C,x
+        sta     LF144,x
+        lda     LF14A,x
+        adc     LF162,x
+        sta     LF14A,x
+        lda     LF150,x
+        bne     LE866
+        lda     LF156,x
+        bne     LE863
+        jsr     LE8EF
+        jmp     LE86F
+
+LE863:  dec     LF156,x
+LE866:  dec     LF150,x
+        lda     LF13E,x
+        sta     LF16E,x
+LE86F:  lda     LF168,x
+        cmp     #$04
+        beq     LE890
+        cmp     #$00
+        beq     LE890
+        ldy     LF174,x
+        lda     LF18C,y
+        clc
+        adc     LF144,x
+        sta     LF18C,y
+        lda     LF192,y
+        adc     LF14A,x
+        sta     LF192,y
+LE890:  dex
+        bpl     LE834
+        ldy     #$05
+LE895:  ldx     LF180,y
+        cpx     #$FF
+        beq     LE8EB
+        ldx     LF17A,y
+        lda     LF0E4,x
+        sta     LF0A1
+        lda     LF186,y
+        cmp     #$01
+        bne     LE8CD
+        clc
+        lda     LF0B5,x
+        adc     LF18C,y
+        pha
+        lda     LF0B8,x
+        adc     LF192,y
+        pha
+        ldx     LF0A1
+        lda     LF0AA,x
+        tax
+        pla
+        sta     $D401,x
+        pla
+        sta     $D400,x
+        jmp     LE8EB
+
+LE8CD:  clc
+        lda     LF0BB,x
+        adc     LF18C,y
+        pha
+        lda     LF0BE,x
+        adc     LF192,y
+        pha
+        ldx     LF0A1
+        lda     LF0AA,x
+        tax
+        pla
+        sta     $D403,x
+        pla
+        sta     $D402,x
+LE8EB:  dey
+        bpl     LE895
+        rts
+
+LE8EF:  lda     LF126,x
+        sta     $02
+        lda     LF12C,x
+        sta     $03
+        stx     LF0A5
+        lda     #$01
+        sta     LF0A4
+        lda     #$00
+        sta     LF0AD
+        jsr     LE92F
+        lda     #$00
+        sta     LF0A4
+        sta     LF0AD
+        ldx     LF0A5
+        rts
+
+LE915:  lda     LF0CA,x
+        sta     $02
+        lda     LF0CE,x
+        sta     $03
+        stx     LF0B4
+        lda     #$00
+        sta     LF0A4
+        sta     LF090
+        lda     #$01
+        sta     LF0AD
+LE92F:  ldy     #$00
+        lda     ($02),y
+        bpl     LE965
+        cmp     #$FF
+        beq     LE93C
+        jmp     LEDDD
+
+LE93C:  lda     LF0A6
+        bne     LE964
+        ldx     LF0B4
+        sta     LF0E0,x
+        jsr     LEB3B
+        jsr     LEB14
+        lda     LF10F,x
+        cmp     #$FF
+        beq     LE964
+        ldy     LF0E4,x
+        tax
+        tya
+        sta     LF0E4,x
+        lda     #$01
+        sta     LF0E0,x
+        jsr     LEB3B
+LE964:  rts
+
+LE965:  sta     LF09D
+        tay
+        lda     LEA3E,y
+        sta     LE979
+        lda     LEA06,y
+        sta     LE978
+        ldy     #$01
+        .byte   $20
+LE978:  .byte   $11
+LE979:  ora     ($AE),y
+        sta     LE0F0,x
+        .byte   $FF
+        beq     LE93C
+        cpx     #$24
+        beq     LE93C
+        lda     LEA76,x
+        clc
+        adc     $02
+        sta     $02
+        bcc     LE991
+        inc     $03
+LE991:  ldy     LF0AD
+        lda     LF0A4
+        bne     LE9AA
+        ldx     LF0B4
+        lda     $02
+        sta     LF0CA,x
+        lda     $03
+        sta     LF0CE,x
+        cpy     #$01
+        beq     LE9C0
+LE9AA:  ldx     LF0A5
+        lda     $02
+        sta     LF126,x
+        lda     $03
+        sta     LF12C,x
+        cpy     #$02
+        bne     LE9C0
+        lda     #$01
+        sta     LF0AD
+LE9C0:  ldx     LF0B4
+        lda     LF09D
+        cmp     #$06
+        beq     LE9F2
+        cmp     #$0A
+        beq     LEA05
+        ldy     LF0A4
+        cpy     #$01
+        beq     LE9D8
+        jmp     LE92F
+
+LE9D8:  cmp     #$2D
+        bne     LE9E8
+        lda     #$00
+        ldx     LF0A5
+        sta     LF168,x
+        sta     LF0A4
+        rts
+
+LE9E8:  ldy     LF09F
+        cpy     #$01
+        beq     LEA05
+        jmp     LE92F
+
+LE9F2:  lda     LF0A4
+        bne     LEA05
+LE9F7:  lda     LF090
+        beq     LEA02
+        jsr     LEAE8
+        ldx     LF0B4
+LEA02:  jsr     LEAAE
+LEA05:  rts
+
+LEA06:  brk
+        ora     #$00
+        .byte   $12
+        asl     a:$00,x
+        .byte   $2F
+        .byte   $3A
+        sei
+        brk
+        brk
+        .byte   $8B
+        brk
+        brk
+        brk
+        brk
+        and     ($43),y
+        brk
+        brk
+        brk
+        brk
+        brk
+        brk
+        brk
+        brk
+        brk
+        .byte   $4F
+        brk
+        brk
+        .byte   $5F
+        brk
+        brk
+        ror     a
+        bvs     LEAA1
+        .byte   $7C
+        .byte   $BB
+        brk
+        brk
+        brk
+        brk
+        brk
+        brk
+        .byte   $C7
+        .byte   $D7
+        brk
+        brk
+        brk
+        brk
+        brk
+        brk
+        brk
+        brk
+        brk
+LEA3E:  brk
+        cpx     LEC00
+        cpx     a:$00
+        cpx     LECEC
+        brk
+        brk
+        cpx     a:$00
+        brk
+        brk
+        sbc     a:$ED
+        brk
+        brk
+        brk
+        brk
+        brk
+        brk
+        brk
+        brk
+        sbc     a:$00
+        sbc     a:$00
+        sbc     LEDED
+        sbc     a:$ED
+        brk
+        brk
+        brk
+        brk
+        brk
+        sbc     a:$ED
+        brk
+        brk
+        brk
+        brk
+        brk
+        brk
+        brk
+        brk
+LEA76:  ora     ($01,x)
+        .byte   $03
+        .byte   $03
+        .byte   $02
+        .byte   $02
+        .byte   $03
+        ora     ($02,x)
+        .byte   $03
+        .byte   $02
+        .byte   $02
+        php
+        .byte   $02
+        .byte   $02
+        .byte   $02
+        .byte   $02
+        .byte   $02
+        .byte   $03
+        .byte   $02
+        ora     ($01,x)
+        ora     ($01,x)
+        .byte   $03
+        .byte   $02
+        .byte   $02
+        ora     ($01,x)
+        .byte   $02
+        .byte   $02
+        .byte   $02
+        .byte   $02
+        .byte   $02
+        .byte   $02
+        .byte   $02
+        ora     ($08,x)
+        asl     $03
+        .byte   $03
+        ora     ($02,x)
+LEAA1:  ora     ($01,x)
+        ora     ($02,x)
+        .byte   $02
+        .byte   $02
+        .byte   $02
+        .byte   $02
+        .byte   $02
+        ora     ($02,x)
+        ora     $03
+LEAAE:  ldy     LF0E4,x
+        lda     LF0AA,y
+        tay
+        lda     LF0B5,x
+        sta     $D400,y
+        iny
+        lda     LF0B8,x
+        sta     $D400,y
+        iny
+        lda     LF0BB,x
+        sta     $D400,y
+        iny
+        lda     LF0BE,x
+        sta     $D400,y
+        iny
+        lda     LF0C1,x
+        and     #$F7
+        sta     $D400,y
+        iny
+        lda     LF0C4,x
+        sta     $D400,y
+        iny
+        lda     LF0C7,x
+        sta     $D400,y
+        rts
+
+LEAE8:  lda     LF093
+        sta     $D415
+        lda     LF094
+        sta     $D416
+        lda     LF092
+        and     #$07
+        ora     LF095
+        sta     $D417
+        lda     LF096
+        cmp     LF09C
+        beq     LEB13
+        sta     LF09C
+        lda     LF098
+        ora     LF09C
+        sta     $D418
+LEB13:  rts
+
+LEB14:  ldy     LF0E4,x
+        stx     LF0B1
+        ldx     LF0AA,y
+        lda     #$00
+        sta     $D400,x
+        sta     $D401,x
+        sta     $D405,x
+        sta     $D406,x
+        ldx     LF0A7,y
+        ldy     LF0B1
+        sta     LF0C1,y
+        sta     $D400,x
+        ldx     LF0B1
+        rts
+
+LEB3B:  sta     LF07E
+        stx     LF07F
+        ldy     #$05
+LEB43:  lda     LF17A,y
+        cmp     LF07F
+        bne     LEB68
+        ldx     #$05
+LEB4D:  tya
+        cmp     LF174,x
+        bne     LEB59
+        lda     LF07E
+        sta     LF168,x
+LEB59:  dex
+        bpl     LEB4D
+        lda     LF07E
+        cmp     #$00
+        bne     LEB68
+        lda     #$FF
+        sta     LF180,y
+LEB68:  dey
+        bpl     LEB43
+        ldx     LF07F
+        rts
+
+LEB6F:  lda     #$00
+        ldy     #$17
+LEB73:  sta     $D400,y
+        dey
+        bpl     LEB73
+        sta     LE036
+        lda     #$0F
+        sta     $D418
+        sta     LF098
+        ldy     #$02
+LEB86:  lda     #$00
+        sta     LF0CE,y
+        sta     LF0CA,y
+        lda     #$00
+        sta     LF0E0,y
+        lda     #$FF
+        sta     LF0E4,y
+        lda     #$FF
+        sta     LF0F0,y
+        lda     #$FF
+        sta     LF100,y
+        lda     #$FF
+        sta     LF10F,y
+        lda     #$02
+        sta     LF103,y
+        lda     #$00
+        sta     LF106,y
+        sta     LF109,y
+        lda     #$FF
+        sta     LF10C,y
+        lda     #$00
+        sta     LF117,y
+        dey
+        bpl     LEB86
+        ldy     #$05
+        lda     #$00
+LEBC5:  sta     LF168,y
+        dey
+        bpl     LEBC5
+        ldy     #$05
+LEBCD:  tya
+        sta     LF17A,y
+        lda     #$FF
+        sta     LF180,y
+        lda     #$01
+        sta     LF186,y
+        lda     #$00
+        sta     LF198,y
+        dey
+        bpl     LEBCD
+        ldy     #$02
+LEBE5:  lda     #$02
+        sta     LF189,y
+        tya
+        sta     LF17D,y
+        dey
+        bpl     LEBE5
+        lda     #$01
+        sta     LF099
+        lda     #$00
+        sta     LF097
+        sta     LF0AF
+        lda     #$40
+LEC00:  sta     LF09C
+        lda     #$EA
+        sta     LE749
+        rts
+
+        lda     LF0C1,x
+        and     #$FE
+        sta     LF0C1,x
+        rts
+
+        lda     ($02),y
+        sta     LF0BB,x
+        iny
+        lda     ($02),y
+        sta     LF0BE,x
+        rts
+
+        lda     ($02),y
+        sta     LF0B0
+        lda     LF0C1,x
+        and     #$0F
+        ora     LF0B0
+        sta     LF0C1,x
+        rts
+
+        lda     $02
+        sta     LF0E8,x
+        lda     $03
+        sta     LF0EC,x
+        rts
+
+        lda     LF0F0,x
+        cmp     #$FF
+        bne     LEC50
+        lda     ($02),y
+        cmp     #$FE
+        beq     LEC4A
+        sec
+        sbc     #$01
+LEC4A:  sta     LF0F0,x
+        jmp     LEC5C
+
+LEC50:  lda     LF0F0,x
+        cmp     #$FE
+        beq     LEC5C
+        dec     LF0F0,x
+        beq     LEC72
+LEC5C:  lda     LF0E8,x
+        sta     LF0CA,x
+        sta     $02
+        lda     LF0EC,x
+        sta     LF0CE,x
+        sta     $03
+        lda     #$07
+        sta     LF09D
+        rts
+
+LEC72:  lda     #$FF
+        sta     LF0F0,x
+        rts
+
+        lda     ($02),y
+        sta     LEC86
+        iny
+        lda     ($02),y
+        sta     LEC87
+        txa
+        pha
+        .byte   $20
+LEC86:  .byte   $11
+LEC87:  ora     ($68),y
+        tax
+        rts
+
+        lda     ($02),y
+        sta     LF0B5,x
+        iny
+        lda     ($02),y
+        sta     LF0B8,x
+        iny
+        lda     ($02),y
+        sta     LF0BB,x
+        iny
+        lda     ($02),y
+        sta     LF0BE,x
+        iny
+        lda     ($02),y
+        and     #$F7
+        sta     LF0C1,x
+        iny
+        lda     ($02),y
+        sta     LF0C4,x
+        iny
+        lda     ($02),y
+        sta     LF0C7,x
+        rts
+
+LECB7:  pha
+        tax
+        lda     LF132,x
+        sta     LF126,x
+        lda     LF138,x
+        sta     LF12C,x
+        lda     #$01
+        sta     LF168,x
+        lda     #$00
+        sta     LF144,x
+        sta     LF14A,x
+        lda     LF174,x
+        tax
+        lda     #$01
+        sta     LF180,x
+        pla
+        tax
+        lda     #$00
+        sta     LF150,x
+        sta     LF156,x
+        lda     #$01
+        sta     LF16E,x
+        rts
+
+LECEB:  .byte   $A9
+LECEC:  ora     ($9D,x)
+        .byte   $80
+        sbc     ($A9),y
+        brk
+        sta     LF18C,x
+        sta     LF192,x
+        lda     #$00
+        sta     LF198,x
+        txa
+        ldx     LF0A5
+        sta     LF174,x
+        lda     #$00
+        sta     LF15C,x
+        sta     LF162,x
+        lda     #$01
+        sta     LF168,x
+        lda     $02
+        clc
+        adc     #$02
+        sta     LF132,x
+        sta     LF126,x
+        ldy     $03
+        bcc     LED21
+        iny
+LED21:  tya
+        sta     LF138,x
+        sta     LF12C,x
+        lda     #$00
+        sta     LF0AD
+        sta     LF0A4
+        rts
+
+        lda     ($02),y
+        sta     LF0A5
+        stx     LF0B1
+        lda     #$03
+        clc
+        adc     LF0B1
+        tax
+        jmp     LECEB
+
+        lda     ($02),y
+        sta     LF0C4,x
+        iny
+        lda     ($02),y
+        sta     LF0C7,x
+        rts
+
+        ldy     LF0E4,x
+        lda     LF092
+        and     LF088,y
+        sta     LF092
+        inc     LF090
+        rts
+
+        lda     #$01
+        sta     LF103,x
+        lda     ($02),y
+        sta     LF106,x
+        rts
+
+        lda     ($02),y
+        sta     LF097
+        rts
+
+        lda     ($02),y
+        sta     LF109,x
+        rts
+
+        lda     #$01
+        sta     LF117,x
+        rts
+
+        lda     LF0AD
+        bne     LEDBA
+        ldx     LF0A5
+        lda     ($02),y
+        sta     LF144,x
+        iny
+        lda     ($02),y
+        sta     LF14A,x
+        iny
+LED90:  lda     ($02),y
+        sta     LF15C,x
+        iny
+        lda     ($02),y
+        sta     LF162,x
+        iny
+        lda     ($02),y
+        sta     LF13E,x
+        sta     LF16E,x
+        iny
+        lda     ($02),y
+        sta     LF150,x
+        iny
+        lda     ($02),y
+        sta     LF156,x
+        lda     #$02
+        sta     LF0AD
+        lda     #$01
+        sta     LF09F
+LEDBA:  rts
+
+        lda     LF0AD
+        bne     LEDC6
+        ldx     LF0A5
+        jmp     LED90
+
+LEDC6:  rts
+
+        lda     LF0A4
+        bne     LEDD6
+        lda     LF0AD
+        bne     LEDD6
+        lda     #$02
+        sta     LF0AD
+LEDD6:  rts
+
+        lda     ($02),y
+        sta     LF10C,x
+        rts
+
+LEDDD:  sta     LF100,x
+        cmp     #$FE
+        bne     LEDEF
+        lda     LF0C1,x
+        and     #$FE
+        sta     LF0C1,x
+        .byte   $4C
+LEDED:  and     $EE
+LEDEF:  and     #$7F
+        sty     LF0A0
+        clc
+        adc     LF109,x
+        clc
+        adc     LF097
+        tay
+        .byte   $B9
+LEDFE:  .byte   $9C
+LEDFF:  .byte   $EF
+        sta     LF0B8,x
+        .byte   $B9
+LEE04:  .byte   $3C
+LEE05:  .byte   $EF
+        sta     LF0B5,x
+        lda     LF0C1,x
+        ora     #$01
+        sta     LF0C1,x
+        ldy     LF10C,x
+        cpy     #$FF
+        beq     LEE22
+        stx     LF0B3
+        tya
+        jsr     LECB7
+        ldx     LF0B3
+LEE22:  ldy     LF0A0
+        iny
+        lda     ($02),y
+        tay
+        lda     LEFFC,y
+        sta     LF0DA,x
+        lda     LF03D,y
+        sta     LF0DD,x
+        lda     LF103,x
+        cmp     #$00
+        bne     LEE4A
+        lda     LF106,x
+        sta     LF0D2,x
+        lda     #$00
+        sta     LF0D6,x
+        jmp     LEE7E
+
+LEE4A:  cmp     #$01
+        bne     LEE63
+        lda     LF0DA,x
+        sec
+        sbc     LF106,x
+        sta     LF0D2,x
+        lda     LF0DD,x
+        sbc     #$00
+        sta     LF0D6,x
+        jmp     LEE7E
+
+LEE63:  lda     LF0DD,x
+        sta     LF0D6,x
+        lda     LF0DA,x
+        sta     LF0D2,x
+        ldy     LF106,x
+        beq     LEE7E
+LEE74:  clc
+        ror     LF0D6,x
+        ror     LF0D2,x
+        dey
+        bpl     LEE74
+LEE7E:  lda     #$02
+        clc
+        adc     $02
+        sta     $02
+        sta     LF0CA,x
+        bcc     LEE8F
+        inc     $03
+        inc     LF0CE,x
+LEE8F:  jmp     LE9F7
+
+LEE92:  lda     LF11D,x
+        beq     LEEC7
+        sta     $05
+        lda     LF11A,x
+        sta     $04
+        ldy     LF120,x
+        lda     ($04),y
+        cmp     #$FF
+        bne     LEEAB
+        jsr     LE651
+        rts
+
+LEEAB:  cmp     #$FE
+        bne     LEEB7
+        ldy     #$00
+        tya
+        sta     LF120,x
+        lda     ($04),y
+LEEB7:  ldy     #$01
+        sty     LF0AF
+        jsr     LE61D
+        ldy     #$00
+        sty     LF0AF
+        inc     LF120,x
+LEEC7:  rts
+
+LEEC8:  tay
+        .byte   $B9
+LEECA:  .byte   $11
+LEECB:  ora     ($F0),y
+        sbc     $1D9D,y
+        sbc     ($B9),y
+LEED2:  .byte   $11
+LEED3:  ora     ($9D),y
+        .byte   $1A
+        .byte   $F1
+LEED7:  lda     #$00
+        jsr     LEB3B
+        lda     #$01
+        sta     LF123,x
+        lda     #$00
+        sta     LF120,x
+        sta     LF117,x
+        jmp     LEE92
+
+LEEEC:  sta     LF11A,x
+        tya
+        sta     LF11D,x
+        jmp     LEED7
+
+LEEF6:  tay
+        .byte   $B9
+LEEF8:  .byte   $11
+LEEF9:  ora     ($F0),y
+        asl     $1D9D
+        sbc     ($B9),y
+LEF00:  .byte   $11
+LEF01:  ora     ($9D),y
+        .byte   $1A
+        sbc     ($A9),y
+        brk
+        sta     LF120,x
+LEF0A:  rts
+
+LEF0B:  rts
+
+LEF0C:  sta     LF09E
+        txa
+        pha
+        lda     #$00
+        sta     LEFFC
+        .byte   $8D
+        .byte   $3D
+LEF18:  beq     $EEC3
+        .byte   $FF
+        sta     LF0B0
+        ldy     #$01
+LEF20:  clc
+        adc     LF09E
+        sta     LEFFC,y
+        bcc     LEF2C
+        inc     LF0B0
+LEF2C:  tax
+        lda     LF0B0
+        sta     LF03D,y
+        txa
+        iny
+        cpy     #$41
+        bmi     LEF20
+        pla
+        tax
+        rts
+
+        .byte   $0C
+        .byte   $1C
+        and     $513E
+LEF41:  ror     $7B
+        sta     ($A9),y
+        .byte   $C3
+        cmp     $18FA,x
+        sec
+        .byte   $5A
+        adc     $CCA3,x
+        inc     $23,x
+        .byte   $53
+        stx     $BB
+        .byte   $F4
+        bmi     LEFC6
+        ldy     $FB,x
+        .byte   $47
+        tya
+        sbc     $A747
+        .byte   $0C
+        .byte   $77
+        sbc     #$61
+        sbc     ($68,x)
+        .byte   $F7
+        .byte   $8F
+        bmi     LEF41
+        .byte   $8F
+        lsr     LEF18
+        .byte   $D2
+        .byte   $C3
+        .byte   $C3
+        cmp     ($EF),y
+        .byte   $1F
+        rts
+
+        lda     $1E,x
+        .byte   $9C
+        and     ($DF),y
+        lda     $87
+        stx     $A2
+        .byte   $DF
+        rol     $6BC1,x
+        .byte   $3C
+        and     $BE63,y
+        .byte   $4B
+        .byte   $0F
+        .byte   $0C
+        eor     $BF
+        adc     $D683,x
+        adc     $C773,y
+        .byte   $7C
+        .byte   $97
+        asl     $8B18,x
+        ror     $06FA,x
+        ldy     LE6F3
+        .byte   $8F
+        sed
+        rol     $0101
+        ora     ($01,x)
+        ora     ($01,x)
+        ora     ($01,x)
+        ora     ($01,x)
+        ora     ($01,x)
+        .byte   $02
+        .byte   $02
+        .byte   $02
+        .byte   $02
+        .byte   $02
+        .byte   $02
+        .byte   $02
+        .byte   $03
+        .byte   $03
+        .byte   $03
+        .byte   $03
+        .byte   $03
+        .byte   $04
+        .byte   $04
+        .byte   $04
+        .byte   $04
+        ora     $05
+        ora     $06
+        asl     $07
+        .byte   $07
+        .byte   $07
+        php
+        php
+        ora     #$09
+        asl     a
+        .byte   $0B
+LEFC6:  .byte   $0B
+        .byte   $0C
+        ora     $0E0E
+        .byte   $0F
+        bpl     LEFDF
+        .byte   $12
+        .byte   $13
+        ora     $16,x
+        .byte   $17
+        ora     $1C1A,y
+        ora     $211F,x
+        .byte   $23
+        and     $27
+        rol     a
+        .byte   $2C
+        .byte   $2F
+LEFDF:  .byte   $32
+        and     $38,x
+        .byte   $3B
+        .byte   $3F
+        .byte   $43
+        .byte   $47
+        .byte   $4B
+        .byte   $4F
+        .byte   $54
+        eor     $645E,y
+        ror     a
+        bvs     LF066
+        ror     $8E86,x
+        stx     $9F,y
+        tay
+        .byte   $B3
+        lda     $D4C8,x
+        sbc     ($EE,x)
+        .byte   $FD
+LEFFC:  brk
+        brk
+        brk
+        brk
+        brk
+        brk
+        brk
+        brk
+        brk
+        brk
+        brk
+        brk
+        brk
+        brk
+        brk
+        brk
+        brk
+        brk
+        brk
+        brk
+        brk
+        brk
+        brk
+        brk
+        brk
+        brk
+        brk
+        brk
+        brk
+        brk
+        brk
+        brk
+        brk
+        brk
+        brk
+        brk
+        brk
+        brk
+        brk
+        brk
+        brk
+        brk
+        brk
+        brk
+        brk
+        brk
+        brk
+        brk
+        brk
+        brk
+        brk
+        brk
+        brk
+        brk
+        brk
+        brk
+        brk
+        brk
+        brk
+        brk
+        brk
+        brk
+        brk
+        brk
+        brk
+LF03D:  brk
+        brk
+        brk
+        brk
+        brk
+        brk
+        brk
+        brk
+        brk
+        brk
+        brk
+        brk
+        brk
+        brk
+        brk
+        brk
+        brk
+        brk
+        brk
+        brk
+        brk
+        brk
+        brk
+        brk
+        brk
+        brk
+        brk
+        brk
+        brk
+        brk
+        brk
+        brk
+        brk
+        brk
+        brk
+        brk
+        brk
+        brk
+        brk
+        brk
+        brk
+LF066:  brk
+        brk
+        brk
+        brk
+        brk
+        brk
+        brk
+        brk
+        brk
+        brk
+        brk
+        brk
+        brk
+        brk
+        brk
+        brk
+        brk
+        brk
+        brk
+        brk
+        brk
+        brk
+        brk
+        brk
+LF07E:  brk
+LF07F:  brk
+        ora     ($02,x)
+        .byte   $04
+        php
+        bpl     LF0A6
+        rti
+
+        .byte   $80
+LF088:  inc     $FBFD,x
+        .byte   $F7
+        .byte   $EF
+        .byte   $DF
+        .byte   $BF
+        .byte   $7F
+LF090:  brk
+        brk
+LF092:  brk
+LF093:  brk
+LF094:  brk
+LF095:  brk
+LF096:  brk
+LF097:  brk
+LF098:  brk
+LF099:  brk
+LF09A:  brk
+LF09B:  brk
+LF09C:  brk
+LF09D:  brk
+LF09E:  brk
+LF09F:  brk
+LF0A0:  brk
+LF0A1:  brk
+        brk
+        brk
+LF0A4:  brk
+LF0A5:  brk
+LF0A6:  brk
+LF0A7:  .byte   $04
+        .byte   $0B
+        .byte   $12
+LF0AA:  brk
+        .byte   $07
+        .byte   $0E
+LF0AD:  brk
+LF0AE:  brk
+LF0AF:  brk
+LF0B0:  brk
+LF0B1:  brk
+        brk
+LF0B3:  brk
+LF0B4:  brk
+LF0B5:  brk
+        brk
+        brk
+LF0B8:  brk
+        brk
+        brk
+LF0BB:  brk
+        brk
+        brk
+LF0BE:  brk
+        brk
+        brk
+LF0C1:  brk
+        brk
+        brk
+LF0C4:  brk
+        brk
+        brk
+LF0C7:  brk
+        brk
+        brk
+LF0CA:  brk
+        brk
+        brk
+        brk
+LF0CE:  brk
+        brk
+        brk
+        brk
+LF0D2:  brk
+        brk
+        brk
+        brk
+LF0D6:  brk
+        brk
+        brk
+        brk
+LF0DA:  brk
+        brk
+        brk
+LF0DD:  brk
+        brk
+        brk
+LF0E0:  brk
+        brk
+        brk
+        brk
+LF0E4:  brk
+        brk
+        brk
+        brk
+LF0E8:  brk
+        brk
+        brk
+        brk
+LF0EC:  brk
+        brk
+        brk
+        brk
+LF0F0:  brk
+        brk
+        brk
+        brk
+        brk
+        brk
+        brk
+        brk
+        brk
+        brk
+        brk
+        brk
+        brk
+        brk
+        brk
+        brk
+LF100:  brk
+        brk
+        brk
+LF103:  brk
+        brk
+        brk
+LF106:  brk
+        brk
+        brk
+LF109:  brk
+        brk
+        brk
+LF10C:  brk
+        brk
+        brk
+LF10F:  brk
+        brk
+        brk
+        brk
+LF113:  brk
+        brk
+        brk
+        brk
+LF117:  brk
+        brk
+        brk
+LF11A:  brk
+        brk
+        brk
+LF11D:  brk
+        brk
+        brk
+LF120:  brk
+        brk
+        brk
+LF123:  brk
+        brk
+        brk
+LF126:  brk
+        brk
+        brk
+        brk
+        brk
+        brk
+LF12C:  brk
+        brk
+        brk
+        brk
+        brk
+        brk
+LF132:  brk
+        brk
+        brk
+        brk
+        brk
+        brk
+LF138:  brk
+        brk
+        brk
+        brk
+        brk
+        brk
+LF13E:  brk
+        brk
+        brk
+        brk
+        brk
+        brk
+LF144:  brk
+        brk
+        brk
+        brk
+        brk
+        brk
+LF14A:  brk
+        brk
+        brk
+        brk
+        brk
+        brk
+LF150:  brk
+        brk
+        brk
+        brk
+        brk
+        brk
+LF156:  brk
+        brk
+        brk
+        brk
+        brk
+        brk
+LF15C:  brk
+        brk
+        brk
+        brk
+        brk
+        brk
+LF162:  brk
+        brk
+        brk
+        brk
+        brk
+        brk
+LF168:  brk
+        brk
+        brk
+        brk
+        brk
+        brk
+LF16E:  brk
+        brk
+        brk
+        brk
+        brk
+        brk
+LF174:  brk
+        brk
+        brk
+        brk
+        brk
+        brk
+LF17A:  brk
+        brk
+        brk
+LF17D:  brk
+        brk
+        brk
+LF180:  brk
+        brk
+        brk
+        brk
+        brk
+        brk
+LF186:  brk
+        brk
+        brk
+LF189:  brk
+        brk
+        brk
+LF18C:  brk
+        brk
+        brk
+        brk
+        brk
+        brk
+LF192:  brk
+        brk
+        brk
+        brk
+        brk
+        brk
+LF198:  brk
+        brk
+        brk
+        brk
+        brk
+        brk
+LF19E:  jsr     LF267
+        lda     $06
+        clc
+        adc     #$03
+        sta     $06
+        lda     $07
+        adc     #$00
+        sta     $07
+        lda     LF29C
+        clc
+        adc     $06
+        sta     $08
+        lda     $07
+        adc     #$00
+        sta     $09
+        ldy     LF29C
+        dey
+        jsr     LF289
+        lda     LF29C
+        asl     a
+        clc
+        adc     $06
+        sta     $06
+        lda     $07
+        adc     #$00
+        sta     $07
+        lda     LF29C
+        clc
+        adc     $08
+        sta     $08
+        lda     $09
+        adc     #$00
+        sta     $09
+        lda     $08
+        clc
+        adc     LF29D
+        sta     $08
+        lda     $09
+        adc     #$00
+        sta     $09
+        ldy     LF29D
+        dey
+        jsr     LF289
+        lda     LF29E
+        jmp     LF1FE
+
+LF1FB:  jsr     LF267
+LF1FE:  jsr     LEF0C
+        lda     LF29F
+        clc
+        adc     #$03
+        sta     LEF00
+        sta     LEED2
+        sta     LF2A1
+        lda     LF2A0
+        adc     #$00
+        sta     LEF01
+        sta     LEED3
+        sta     LF2A2
+        lda     LF2A1
+        clc
+        adc     LF29C
+        sta     LEEF8
+        sta     LEECA
+        sta     LF2A1
+        lda     LF2A2
+        adc     #$00
+        sta     LEEF9
+        sta     LEECB
+        sta     LF2A2
+        lda     LF2A1
+        clc
+        adc     LF29C
+        sta     LE79D
+        sta     LF2A1
+        lda     LF2A2
+        adc     #$00
+        sta     LE79E
+        sta     LF2A2
+        lda     LF2A1
+        clc
+        adc     LF29D
+        sta     LE797
+        lda     LF2A2
+        adc     #$00
+        sta     LE798
+        rts
+
+LF267:  stx     $06
+        stx     $08
+        stx     LF29F
+        sty     $07
+        sty     $09
+        sty     LF2A0
+        ldy     #$02
+        lda     ($06),y
+        sta     LF29D
+        dey
+        lda     ($06),y
+        sta     LF29C
+        dey
+        lda     ($06),y
+        sta     LF29E
+        rts
+
+LF289:  clc
+        lda     ($06),y
+        adc     LF29F
+        sta     ($06),y
+        lda     ($08),y
+        adc     LF2A0
+        sta     ($08),y
+        dey
+        bpl     LF289
+        rts
+
+LF29C:  brk
+LF29D:  brk
+LF29E:  brk
+LF29F:  brk
+LF2A0:  brk
+LF2A1:  brk
+LF2A2:  brk
+LF2A3:  .byte   $CD
+LF2A4:  .byte   $20

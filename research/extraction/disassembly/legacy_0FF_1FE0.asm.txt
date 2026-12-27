@@ -1,0 +1,577 @@
+; da65 V2.18 - N/A
+; Created:    2026-12-26 16:42:45
+; Input file: /Users/paul/Projects/the-forgotten-books/extraction/disassembly/legacy_0FF_1FE0.bin
+; Page:       1
+
+
+        .setcpu "6502"
+
+L0200           := $0200
+L0302           := $0302
+L4459           := $4459
+L465F           := $465F
+LA483           := $A483
+LA65E           := $A65E
+LF71B           := $F71B
+LF742           := $F742
+LF746           := $F746
+LF75B           := $F75B
+LF77E           := $F77E
+LF843           := $F843
+LF84F           := $F84F
+LF866           := $F866
+LF88A           := $F88A
+LF8A2           := $F8A2
+LF92F           := $F92F
+LF957           := $F957
+LF96E           := $F96E
+LF990           := $F990
+LF9A8           := $F9A8
+LF9C0           := $F9C0
+        sei
+        lda     #$35
+        sta     $01
+        lda     #$EA
+        sta     $0328
+        lda     #$F6
+        sta     $0329
+        lda     #$C1
+        sta     $0318
+        lda     #$FE
+        sta     $0319
+        lda     #$80
+        sta     $0291
+        lda     #$B7
+        sta     $DD00
+        nop
+        lda     #$00
+        sta     $0286
+        nop
+        nop
+        nop
+        nop
+        lda     #$7C
+        sta     $0304
+        lda     #$A5
+        sta     $0305
+        lda     #$37
+        sta     $01
+        cli
+        lda     #$01
+        sta     $2B
+        lda     #$3C
+        sta     $2C
+        lda     #$00
+        sta     $3C00
+        ldx     #$00
+L202B:  lda     L20A2,x
+        sta     $0277,x
+        inx
+        cpx     #$04
+        bcc     L202B
+        stx     $C6
+        lda     #$3C
+        sta     $FA
+        lda     #$00
+        sta     $F9
+        tay
+        tax
+L2042:  lda     ($F9),y
+        beq     L2053
+        ldx     #$00
+        jsr     L204D
+        bne     L2042
+L204D:  iny
+        bne     L2052
+        inc     $FA
+L2052:  rts
+
+L2053:  jsr     L204D
+        inx
+        cpx     #$03
+        bne     L2042
+        sty     $2D
+        lda     $FA
+        sta     $2E
+        lda     #$00
+        sta     $0330
+        lda     #$C0
+        sta     $0331
+        lda     #$00
+        sta     $D021
+        jsr     LA65E
+        lda     #$C8
+        sta     $D016
+        lda     #$15
+        sta     $D018
+        lda     #$1B
+        sta     $D011
+        lda     #$81
+        sta     $DC0D
+        lda     L0302
+        sta     L20A0
+        lda     $0303
+        sta     L20A1
+        lda     #$80
+        sta     L0302
+        lda     #$A4
+        sta     $0303
+        jmp     LA483
+
+L20A0:  brk
+L20A1:  brk
+L20A2:  .byte   $52
+        eor     $4E,x
+        ora     $7823
+        .byte   $22
+        sta     $D922,y
+        ora     ($59,x)
+        .byte   $07
+        eor     $5C27,x
+        .byte   $44
+        sec
+        lsr     $5D
+        eor     $5C
+        jsr     L4459
+        .byte   $5C
+        jsr     L465F
+        sec
+        rts
+
+        rts
+
+        rts
+
+        rts
+
+        rts
+
+        rts
+
+        rts
+
+        rts
+
+        rts
+
+        rts
+
+        rts
+
+        rts
+
+        rts
+
+        rts
+
+        rts
+
+        rts
+
+        rts
+
+        rts
+
+        rts
+
+        jmp     (L0302)
+
+        .byte   $52
+        eor     $4E,x
+        .byte   $0D
+L20DA:  inc     $7A
+        bne     L20E0
+        inc     $7B
+L20E0:  lda     $EA60
+        cmp     #$3A
+        bcs     L20F1
+        cmp     #$20
+        beq     L20DA
+        sec
+        sbc     #$30
+        sec
+        sbc     #$D0
+L20F1:  rts
+
+        .byte   $9B
+        clc
+        cmp     #$2F
+        bne     L211E
+        lda     $086D
+        sec
+        sbc     $0854
+        sta     $524C
+        .byte   $F7
+        jmp     LF8A2
+
+        jmp     LF742
+
+        jmp     LF71B
+
+        jmp     LF92F
+
+        jmp     LF957
+
+        jmp     LF990
+
+        jmp     LF9C0
+
+        jmp     LF9A8
+
+        ldy     #$00
+        .byte   $84
+L211E:  .byte   $FB
+L211F:  lda     ($BB),y
+        sec
+        sbc     #$30
+        cmp     #$0A
+        bcs     L2146
+        sta     $FA
+        lda     $FB
+        asl     a
+        sta     $F9
+        asl     a
+        asl     a
+        adc     $F9
+        adc     $FA
+        sta     $FB
+        iny
+        cpy     $B7
+        beq     L2140
+        cpy     #$0F
+        bne     L211F
+L2140:  lda     $FB
+        cmp     #$7C
+        bcc     L2149
+L2146:  jmp     LF746
+
+L2149:  asl     a
+        tax
+        ldy     $2B00,x
+        lda     $2B01,x
+        tax
+        sty     $F862
+        stx     $F863
+        jsr     LF866
+        ldy     $F862
+        ldx     $F863
+        sty     $F864
+        stx     $F865
+        lda     #$00
+        sta     $F860
+        sta     $FC
+        lda     $B9
+        sta     $FD
+        jsr     LF8A2
+        lda     #$00
+        ldx     #$00
+        ldy     #$2A
+        jsr     L0200
+L217E:  lda     #$80
+        ldy     $F864
+        ldx     $F865
+        jsr     L0200
+        sei
+        bcs     L217E
+        ldy     #$01
+        sty     $F9
+        ldy     #$13
+L2192:  lda     $2A00,y
+        clc
+        bit     $F9
+        beq     L219B
+        sec
+L219B:  ror     a
+        eor     #$4E
+        sta     $2A00,y
+        dey
+        bpl     L2192
+        ldx     #$FF
+        lda     $2A00
+        bne     L21AE
+        ldx     $2A01
+L21AE:  stx     $F9
+        ldx     #$01
+        lda     $FC
+        bne     L21D0
+        inc     $FC
+        lda     $FD
+        beq     L21C6
+        lda     $2A02
+        sta     $C3
+        lda     $2A03
+        sta     $C4
+L21C6:  ldx     #$03
+        lda     $C3
+        sta     $AE
+        lda     $C4
+        sta     $AF
+L21D0:  ldy     #$00
+L21D2:  inx
+        lda     $2A00,x
+        sta     ($AE),y
+        inc     $AE
+        bne     L21DE
+        inc     $AF
+L21DE:  cpx     $F9
+        bcc     L21D2
+        ldx     $2A00
+        beq     L220A
+        cpx     $F864
+        beq     L21F4
+        inc     $F864
+        cpx     $F864
+        bne     L2204
+L21F4:  stx     $F864
+        ldx     $2A01
+        stx     $F865
+        cpx     #$15
+        bcs     L2204
+        jmp     LF77E
+
+L2204:  jsr     LF8A2
+        jmp     LF843
+
+L220A:  jsr     LF8A2
+        jsr     LF84F
+L2210:  eor     ($F9),y
+        iny
+        bne     L2217
+        inc     $FA
+L2217:  cpy     $AE
+        bne     L2210
+        cpx     $FA
+        bne     L2210
+        cmp     $2AFF
+        bne     L2243
+        lda     $2A01
+        cmp     #$FE
+        beq     L2246
+        jsr     LF84F
+L222E:  clc
+        adc     ($F9),y
+        iny
+        bne     L2236
+        inc     $FA
+L2236:  cpy     $AE
+        bne     L222E
+        cpx     $FA
+        bne     L222E
+        cmp     $2AFE
+        beq     L2246
+L2243:  jmp     LF75B
+
+L2246:  jsr     LF88A
+        clc
+        ldx     $AE
+        ldy     $AF
+        rts
+
+        ldx     $AF
+        ldy     $C3
+        lda     $C4
+        sta     $FA
+        lda     #$00
+        sta     $F9
+        rts
+
+        ora     $00
+        brk
+        brk
+        brk
+        brk
+        brk
+        brk
+        brk
+        brk
+        lda     $01
+        sta     $F85D
+        lda     #$35
+        sta     $01
+        lda     $D020
+        sta     $F861
+        lda     $D015
+        sta     $F85F
+        lda     $D01A
+        sta     $F85E
+        lda     #$00
+        sta     $D01A
+        sta     $D015
+        rts
+
+        lda     $F861
+        sta     $D020
+        lda     $F85E
+        sta     $D01A
+        lda     $F85F
+        sta     $D015
+        lda     $F85D
+        sta     $01
+        rts
+
+        lda     $01
+        pha
+        lda     #$35
+        sta     $01
+        stx     $F9
+        sty     $FA
+        ldx     #$14
+L22AF:  lda     L0200,x
+        pha
+        lda     $F906,x
+        sta     L0200,x
+        pla
+        sta     $F906,x
+        dex
+        bpl     L22AF
+        ldx     #$05
+L22C2:  lda     $02,x
+        ldy     $F91B,x
+        sta     $F91B,x
+        sty     $02,x
+        lda     $B7,x
+        ldy     $F921,x
+        sta     $F921,x
+        sty     $B7,x
+        lda     $F252,x
+        ldy     $F927,x
+        sta     $F927,x
+        tya
+        sta     $F252,x
+        dex
+        bpl     L22C2
+        lda     $F92D
+        ldx     $DD00
+        stx     $F92D
+        sta     $DD00
+        lda     $F92E
+        ldx     $DD02
+        stx     $F92E
+        sta     $DD02
+        ldx     $F9
+        ldy     $FA
+        pla
+        sta     $01
+        rts
+
+        brk
+        brk
+        brk
+        brk
+        brk
+        brk
+        brk
+        brk
+        brk
+        brk
+        brk
+        brk
+        brk
+        brk
+        brk
+        brk
+        brk
+        brk
+        brk
+        brk
+        brk
+        brk
+        tax
+        lda     ($91),y
+        .byte   $B3
+        brk
+        brk
+        brk
+        brk
+        brk
+        brk
+        brk
+        brk
+        brk
+        brk
+        brk
+        brk
+        brk
+        ldy     $3F,x
+        txa
+        pha
+L2331:  ldy     $2BF8
+        ldx     $2BF9
+        jsr     LF990
+        lda     $FF
+        bne     L2331
+        pla
+        sta     $F9
+        asl     a
+        clc
+        adc     $F9
+        tax
+        lda     $2A04,x
+        sta     $F98D
+        ldy     $2A02,x
+        lda     $2A03,x
+        tax
+        pha
+        jmp     LF96E
+
+        ldy     $F98D
+        lda     $2A00,y
+        pha
+        inc     $F98D
+        bne     L2389
+        lda     #$02
+        sta     $F98D
+        ldy     $F98E
+        ldx     $F98F
+L236E:  tya
+        pha
+        txa
+        pha
+        jsr     LF990
+        pla
+        tax
+        pla
+        tay
+        lda     $FF
+        bne     L236E
+        lda     $2A00
+        sta     $F98E
+        lda     $2A01
+        sta     $F98F
+L2389:  pla
+        sta     $FF
+        rts
+
+        brk
+        brk
+        brk
+        jsr     LF866
+        jsr     LF8A2
+        lda     #$80
+        jsr     L0200
+        sei
+        bcs     L23A0
+        lda     #$00
+L23A0:  sta     $FF
+        jsr     LF8A2
+        jmp     LF88A
+
+        jsr     LF866
+        jsr     LF8A2
+        lda     #$90
+        jsr     L0200
+        sei
+        bcs     L23B8
+        lda     #$00
+L23B8:  sta     $FF
+        jsr     LF8A2
+        jmp     LF88A
+
+        ldy     #$12
+        ldx     #$00
+        jsr     LF990
+        ldx     $2A90
+        stx     $FF
+        rts
+
+        .byte   $5C

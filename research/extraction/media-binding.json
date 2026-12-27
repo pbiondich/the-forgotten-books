@@ -1,0 +1,2376 @@
+{
+  "schema_version": 1,
+  "method": "Join of media-recovery.json exports with inventory.json (classification, BASIC requesters) and map-recovery.json. No pixels were re-rendered.",
+  "summary": {
+    "format decoded by media-recovery; loader recorded here": 76,
+    "layout unresolved": 14,
+    "superseded: source is a tile matrix": 80,
+    "frames exported; sequencing lives in the minigame routines (minigame-machine-code-analysis.json)": 5,
+    "not a per-file export": 36
+  },
+  "superseded_sources": [
+    "blacksilver/121",
+    "blacksilver/124",
+    "blacksilver/127",
+    "blacksilver/133",
+    "blacksilver/136",
+    "blacksilver/21A",
+    "blacksilver/21D",
+    "blacksilver/220",
+    "blacksilver/223",
+    "blacksilver/226",
+    "blacksilver/307",
+    "blacksilver/30D",
+    "blacksilver/316",
+    "blacksilver/318",
+    "blacksilver/31A",
+    "blacksilver/31C",
+    "blacksilver/31E",
+    "blacksilver/320",
+    "blacksilver/322",
+    "blacksilver/324",
+    "blacksilver/326",
+    "blacksilver/328",
+    "blacksilver/32A",
+    "blacksilver/32C",
+    "blacksilver/32E",
+    "blacksilver/330",
+    "blacksilver/332",
+    "blacksilver/334",
+    "blacksilver/405",
+    "blacksilver/406",
+    "blacksilver/407",
+    "legacy/124",
+    "legacy/126",
+    "legacy/128",
+    "legacy/12A",
+    "legacy/14F",
+    "legacy/150",
+    "legacy/151",
+    "legacy/156",
+    "legacy/158",
+    "legacy/15A",
+    "legacy/15C",
+    "legacy/15E",
+    "legacy/160",
+    "legacy/162",
+    "legacy/164",
+    "legacy/166",
+    "legacy/168",
+    "legacy/16A",
+    "legacy/16C"
+  ],
+  "layout_unresolved_sources": [
+    {
+      "game": "blacksilver",
+      "file_id": "111",
+      "load_address": "6000",
+      "size": 4416,
+      "basic_requesters": [
+        "110:230@6000"
+      ]
+    },
+    {
+      "game": "blacksilver",
+      "file_id": "118",
+      "load_address": "6000",
+      "size": 10016,
+      "basic_requesters": [
+        "103:21@6000"
+      ]
+    },
+    {
+      "game": "blacksilver",
+      "file_id": "431",
+      "load_address": "4800",
+      "size": 5340,
+      "basic_requesters": [
+        "42F:25010"
+      ]
+    },
+    {
+      "game": "legacy",
+      "file_id": "11A",
+      "load_address": "6000",
+      "size": 3200,
+      "basic_requesters": [
+        "117:8011",
+        "118:30003"
+      ]
+    },
+    {
+      "game": "legacy",
+      "file_id": "133",
+      "load_address": "5568",
+      "size": 2712,
+      "basic_requesters": [
+        "131:105"
+      ]
+    },
+    {
+      "game": "legacy",
+      "file_id": "13B",
+      "load_address": "6000",
+      "size": 9216,
+      "basic_requesters": [
+        "117:9000@6000",
+        "13A:30003@6000"
+      ]
+    },
+    {
+      "game": "legacy",
+      "file_id": "176",
+      "load_address": "6033",
+      "size": 2045,
+      "basic_requesters": [
+        "117:4000",
+        "172:112"
+      ]
+    }
+  ],
+  "consequences": [
+    "The 'sprite_frames' group in media-recovery.json (64-byte frames in 3488/3200-byte blocks at 7E00/7000) is the town, temple and Legacy outdoor map matrices read as sprite data. Those sheets hold no sprites, so there are no animations to reconstruct from them.",
+    "The three 'full_screen_bitmaps' are the Blacksilver overworld matrices 133/307/30D read as 8192-byte bitmaps.",
+    "The 'char_or_bitmap_data' sheets are the castle, fortress, citadel and labyrinth matrices.",
+    "Sprites that are proven so far: the overworld encounter sprites (tools/export_overworld_sprites.py) and the frames embedded in the minigame binaries."
+  ],
+  "bindings": [
+    {
+      "export": "blacksilver/10A_hires_charset.bin",
+      "kind": "hires_charset",
+      "game": "blacksilver",
+      "file_id": "10A",
+      "load_address": "FC00",
+      "size": 1024,
+      "basic_requesters": [
+        "103:13@FC00"
+      ],
+      "status": "format decoded by media-recovery; loader recorded here"
+    },
+    {
+      "export": "blacksilver/10A_hires_charset.png",
+      "kind": "hires_charset",
+      "game": "blacksilver",
+      "file_id": "10A",
+      "load_address": "FC00",
+      "size": 1024,
+      "basic_requesters": [
+        "103:13@FC00"
+      ],
+      "status": "format decoded by media-recovery; loader recorded here"
+    },
+    {
+      "export": "blacksilver/111_hires_data_sheet.png",
+      "kind": "hires_data_sheet",
+      "game": "blacksilver",
+      "file_id": "111",
+      "load_address": "6000",
+      "size": 4416,
+      "basic_requesters": [
+        "110:230@6000"
+      ],
+      "status": "layout unresolved"
+    },
+    {
+      "export": "blacksilver/111_multicolor_data_sheet.png",
+      "kind": "multicolor_data_sheet",
+      "game": "blacksilver",
+      "file_id": "111",
+      "load_address": "6000",
+      "size": 4416,
+      "basic_requesters": [
+        "110:230@6000"
+      ],
+      "status": "layout unresolved"
+    },
+    {
+      "export": "blacksilver/114_multicolor_charset.bin",
+      "kind": "multicolor_charset",
+      "game": "blacksilver",
+      "file_id": "114",
+      "load_address": "0A00",
+      "size": 1730,
+      "basic_requesters": [
+        "110:233"
+      ],
+      "status": "format decoded by media-recovery; loader recorded here"
+    },
+    {
+      "export": "blacksilver/114_multicolor_charset.png",
+      "kind": "multicolor_charset",
+      "game": "blacksilver",
+      "file_id": "114",
+      "load_address": "0A00",
+      "size": 1730,
+      "basic_requesters": [
+        "110:233"
+      ],
+      "status": "format decoded by media-recovery; loader recorded here"
+    },
+    {
+      "export": "blacksilver/118_hires_data_sheet.png",
+      "kind": "hires_data_sheet",
+      "game": "blacksilver",
+      "file_id": "118",
+      "load_address": "6000",
+      "size": 10016,
+      "basic_requesters": [
+        "103:21@6000"
+      ],
+      "status": "layout unresolved"
+    },
+    {
+      "export": "blacksilver/118_multicolor_data_sheet.png",
+      "kind": "multicolor_data_sheet",
+      "game": "blacksilver",
+      "file_id": "118",
+      "load_address": "6000",
+      "size": 10016,
+      "basic_requesters": [
+        "103:21@6000"
+      ],
+      "status": "layout unresolved"
+    },
+    {
+      "export": "blacksilver/11D_hires_font_5pages.png",
+      "kind": "hires_font_5pages",
+      "game": "blacksilver",
+      "file_id": "11D",
+      "load_address": "6800",
+      "size": 10240,
+      "basic_requesters": [
+        "11B:9000"
+      ],
+      "status": "format decoded by media-recovery; loader recorded here"
+    },
+    {
+      "export": "blacksilver/121_sprites.png",
+      "kind": "sprites",
+      "game": "blacksilver",
+      "file_id": "121",
+      "load_address": "7E00",
+      "size": 3488,
+      "basic_requesters": [
+        "11B:3110"
+      ],
+      "status": "superseded: source is a tile matrix",
+      "source_role": "town map 'Ridgeport (demo side-1 copy of 324)' (maps/blacksilver_121_town.bin)"
+    },
+    {
+      "export": "blacksilver/123_multicolor_charset.bin",
+      "kind": "multicolor_charset",
+      "game": "blacksilver",
+      "file_id": "123",
+      "load_address": "0A00",
+      "size": 1730,
+      "basic_requesters": [
+        "11B:3140"
+      ],
+      "status": "format decoded by media-recovery; loader recorded here"
+    },
+    {
+      "export": "blacksilver/123_multicolor_charset.png",
+      "kind": "multicolor_charset",
+      "game": "blacksilver",
+      "file_id": "123",
+      "load_address": "0A00",
+      "size": 1730,
+      "basic_requesters": [
+        "11B:3140"
+      ],
+      "status": "format decoded by media-recovery; loader recorded here"
+    },
+    {
+      "export": "blacksilver/124_sprites.png",
+      "kind": "sprites",
+      "game": "blacksilver",
+      "file_id": "124",
+      "load_address": "7E00",
+      "size": 3488,
+      "basic_requesters": [
+        "11B:3110"
+      ],
+      "status": "superseded: source is a tile matrix",
+      "source_role": "town map 'Ironwood (demo side-1 copy of 32A)' (maps/blacksilver_124_town.bin)"
+    },
+    {
+      "export": "blacksilver/126_multicolor_charset.bin",
+      "kind": "multicolor_charset",
+      "game": "blacksilver",
+      "file_id": "126",
+      "load_address": "0A00",
+      "size": 1730,
+      "basic_requesters": [
+        "11B:3140"
+      ],
+      "status": "format decoded by media-recovery; loader recorded here"
+    },
+    {
+      "export": "blacksilver/126_multicolor_charset.png",
+      "kind": "multicolor_charset",
+      "game": "blacksilver",
+      "file_id": "126",
+      "load_address": "0A00",
+      "size": 1730,
+      "basic_requesters": [
+        "11B:3140"
+      ],
+      "status": "format decoded by media-recovery; loader recorded here"
+    },
+    {
+      "export": "blacksilver/127_char_or_bitmap_data.png",
+      "kind": "char_or_bitmap_data",
+      "game": "blacksilver",
+      "file_id": "127",
+      "load_address": "6400",
+      "size": 10176,
+      "basic_requesters": [
+        "11B:3610@6400"
+      ],
+      "status": "superseded: source is a tile matrix",
+      "source_role": "castle-citadel-labyrinth map 'Citadel 2' (maps/blacksilver_127_castle-citadel-labyrinth.bin)"
+    },
+    {
+      "export": "blacksilver/127_hires_data_sheet.png",
+      "kind": "hires_data_sheet",
+      "game": "blacksilver",
+      "file_id": "127",
+      "load_address": "6400",
+      "size": 10176,
+      "basic_requesters": [
+        "11B:3610@6400"
+      ],
+      "status": "superseded: source is a tile matrix",
+      "source_role": "castle-citadel-labyrinth map 'Citadel 2' (maps/blacksilver_127_castle-citadel-labyrinth.bin)"
+    },
+    {
+      "export": "blacksilver/127_multicolor_data_sheet.png",
+      "kind": "multicolor_data_sheet",
+      "game": "blacksilver",
+      "file_id": "127",
+      "load_address": "6400",
+      "size": 10176,
+      "basic_requesters": [
+        "11B:3610@6400"
+      ],
+      "status": "superseded: source is a tile matrix",
+      "source_role": "castle-citadel-labyrinth map 'Citadel 2' (maps/blacksilver_127_castle-citadel-labyrinth.bin)"
+    },
+    {
+      "export": "blacksilver/129_multicolor_charset.bin",
+      "kind": "multicolor_charset",
+      "game": "blacksilver",
+      "file_id": "129",
+      "load_address": "0A00",
+      "size": 1730,
+      "basic_requesters": [
+        "11B:3640"
+      ],
+      "status": "format decoded by media-recovery; loader recorded here"
+    },
+    {
+      "export": "blacksilver/129_multicolor_charset.png",
+      "kind": "multicolor_charset",
+      "game": "blacksilver",
+      "file_id": "129",
+      "load_address": "0A00",
+      "size": 1730,
+      "basic_requesters": [
+        "11B:3640"
+      ],
+      "status": "format decoded by media-recovery; loader recorded here"
+    },
+    {
+      "export": "blacksilver/12B_multicolor_charset.bin",
+      "kind": "multicolor_charset",
+      "game": "blacksilver",
+      "file_id": "12B",
+      "load_address": "0A00",
+      "size": 1730,
+      "basic_requesters": [
+        "11B:8002"
+      ],
+      "status": "format decoded by media-recovery; loader recorded here"
+    },
+    {
+      "export": "blacksilver/12B_multicolor_charset.png",
+      "kind": "multicolor_charset",
+      "game": "blacksilver",
+      "file_id": "12B",
+      "load_address": "0A00",
+      "size": 1730,
+      "basic_requesters": [
+        "11B:8002"
+      ],
+      "status": "format decoded by media-recovery; loader recorded here"
+    },
+    {
+      "export": "blacksilver/131_multicolor_charset.bin",
+      "kind": "multicolor_charset",
+      "game": "blacksilver",
+      "file_id": "131",
+      "load_address": "A000",
+      "size": 1730,
+      "basic_requesters": [
+        "11B:6002@A000"
+      ],
+      "status": "format decoded by media-recovery; loader recorded here"
+    },
+    {
+      "export": "blacksilver/131_multicolor_charset.png",
+      "kind": "multicolor_charset",
+      "game": "blacksilver",
+      "file_id": "131",
+      "load_address": "A000",
+      "size": 1730,
+      "basic_requesters": [
+        "11B:6002@A000"
+      ],
+      "status": "format decoded by media-recovery; loader recorded here"
+    },
+    {
+      "export": "blacksilver/133_hires_bitmap.png",
+      "kind": "hires_bitmap",
+      "game": "blacksilver",
+      "file_id": "133",
+      "load_address": "6000",
+      "size": 8192,
+      "basic_requesters": [
+        "11B:6004@6000"
+      ],
+      "status": "superseded: source is a tile matrix",
+      "source_role": "overworld-region map 'Thalen1 Overworld Earlier Revision' (maps/blacksilver_133_overworld-region.bin)"
+    },
+    {
+      "export": "blacksilver/133_hires_bitmap_2x.png",
+      "kind": "hires_bitmap_2x",
+      "game": "blacksilver",
+      "file_id": "133",
+      "load_address": "6000",
+      "size": 8192,
+      "basic_requesters": [
+        "11B:6004@6000"
+      ],
+      "status": "superseded: source is a tile matrix",
+      "source_role": "overworld-region map 'Thalen1 Overworld Earlier Revision' (maps/blacksilver_133_overworld-region.bin)"
+    },
+    {
+      "export": "blacksilver/133_multicolor_bitmap.png",
+      "kind": "multicolor_bitmap",
+      "game": "blacksilver",
+      "file_id": "133",
+      "load_address": "6000",
+      "size": 8192,
+      "basic_requesters": [
+        "11B:6004@6000"
+      ],
+      "status": "superseded: source is a tile matrix",
+      "source_role": "overworld-region map 'Thalen1 Overworld Earlier Revision' (maps/blacksilver_133_overworld-region.bin)"
+    },
+    {
+      "export": "blacksilver/133_multicolor_bitmap_2x.png",
+      "kind": "multicolor_bitmap_2x",
+      "game": "blacksilver",
+      "file_id": "133",
+      "load_address": "6000",
+      "size": 8192,
+      "basic_requesters": [
+        "11B:6004@6000"
+      ],
+      "status": "superseded: source is a tile matrix",
+      "source_role": "overworld-region map 'Thalen1 Overworld Earlier Revision' (maps/blacksilver_133_overworld-region.bin)"
+    },
+    {
+      "export": "blacksilver/136_sprites.png",
+      "kind": "sprites",
+      "game": "blacksilver",
+      "file_id": "136",
+      "load_address": "7E00",
+      "size": 3200,
+      "basic_requesters": [
+        "11B:3910@7E00"
+      ],
+      "status": "superseded: source is a tile matrix",
+      "source_role": "byte-identical to the 3200-byte matrix of blacksilver 406 'Hawk Temple'"
+    },
+    {
+      "export": "blacksilver/137_multicolor_charset.bin",
+      "kind": "multicolor_charset",
+      "game": "blacksilver",
+      "file_id": "137",
+      "load_address": "0A00",
+      "size": 1730,
+      "basic_requesters": [
+        "11B:3940"
+      ],
+      "status": "format decoded by media-recovery; loader recorded here"
+    },
+    {
+      "export": "blacksilver/137_multicolor_charset.png",
+      "kind": "multicolor_charset",
+      "game": "blacksilver",
+      "file_id": "137",
+      "load_address": "0A00",
+      "size": 1730,
+      "basic_requesters": [
+        "11B:3940"
+      ],
+      "status": "format decoded by media-recovery; loader recorded here"
+    },
+    {
+      "export": "blacksilver/20B_multicolor_charset.bin",
+      "kind": "multicolor_charset",
+      "game": "blacksilver",
+      "file_id": "20B",
+      "load_address": "A000",
+      "size": 1730,
+      "basic_requesters": [
+        "201:30120@A000"
+      ],
+      "status": "format decoded by media-recovery; loader recorded here"
+    },
+    {
+      "export": "blacksilver/20B_multicolor_charset.png",
+      "kind": "multicolor_charset",
+      "game": "blacksilver",
+      "file_id": "20B",
+      "load_address": "A000",
+      "size": 1730,
+      "basic_requesters": [
+        "201:30120@A000"
+      ],
+      "status": "format decoded by media-recovery; loader recorded here"
+    },
+    {
+      "export": "blacksilver/20C_multicolor_charset.bin",
+      "kind": "multicolor_charset",
+      "game": "blacksilver",
+      "file_id": "20C",
+      "load_address": "A000",
+      "size": 1730,
+      "basic_requesters": [
+        "201:30120@A000"
+      ],
+      "status": "format decoded by media-recovery; loader recorded here"
+    },
+    {
+      "export": "blacksilver/20C_multicolor_charset.png",
+      "kind": "multicolor_charset",
+      "game": "blacksilver",
+      "file_id": "20C",
+      "load_address": "A000",
+      "size": 1730,
+      "basic_requesters": [
+        "201:30120@A000"
+      ],
+      "status": "format decoded by media-recovery; loader recorded here"
+    },
+    {
+      "export": "blacksilver/20D_multicolor_charset.bin",
+      "kind": "multicolor_charset",
+      "game": "blacksilver",
+      "file_id": "20D",
+      "load_address": "A000",
+      "size": 1730,
+      "basic_requesters": [
+        "201:30120@A000"
+      ],
+      "status": "format decoded by media-recovery; loader recorded here"
+    },
+    {
+      "export": "blacksilver/20D_multicolor_charset.png",
+      "kind": "multicolor_charset",
+      "game": "blacksilver",
+      "file_id": "20D",
+      "load_address": "A000",
+      "size": 1730,
+      "basic_requesters": [
+        "201:30120@A000"
+      ],
+      "status": "format decoded by media-recovery; loader recorded here"
+    },
+    {
+      "export": "blacksilver/21A_char_or_bitmap_data.png",
+      "kind": "char_or_bitmap_data",
+      "game": "blacksilver",
+      "file_id": "21A",
+      "load_address": "6400",
+      "size": 10176,
+      "basic_requesters": [
+        "218:25100@6400"
+      ],
+      "status": "superseded: source is a tile matrix",
+      "source_role": "castle-citadel-labyrinth map 'Castle' (maps/blacksilver_21A_castle-citadel-labyrinth.bin)"
+    },
+    {
+      "export": "blacksilver/21A_hires_data_sheet.png",
+      "kind": "hires_data_sheet",
+      "game": "blacksilver",
+      "file_id": "21A",
+      "load_address": "6400",
+      "size": 10176,
+      "basic_requesters": [
+        "218:25100@6400"
+      ],
+      "status": "superseded: source is a tile matrix",
+      "source_role": "castle-citadel-labyrinth map 'Castle' (maps/blacksilver_21A_castle-citadel-labyrinth.bin)"
+    },
+    {
+      "export": "blacksilver/21A_multicolor_data_sheet.png",
+      "kind": "multicolor_data_sheet",
+      "game": "blacksilver",
+      "file_id": "21A",
+      "load_address": "6400",
+      "size": 10176,
+      "basic_requesters": [
+        "218:25100@6400"
+      ],
+      "status": "superseded: source is a tile matrix",
+      "source_role": "castle-citadel-labyrinth map 'Castle' (maps/blacksilver_21A_castle-citadel-labyrinth.bin)"
+    },
+    {
+      "export": "blacksilver/21C_multicolor_charset.bin",
+      "kind": "multicolor_charset",
+      "game": "blacksilver",
+      "file_id": "21C",
+      "load_address": "0A00",
+      "size": 1730,
+      "basic_requesters": [
+        "218:26000",
+        "22F:3050"
+      ],
+      "status": "format decoded by media-recovery; loader recorded here"
+    },
+    {
+      "export": "blacksilver/21C_multicolor_charset.png",
+      "kind": "multicolor_charset",
+      "game": "blacksilver",
+      "file_id": "21C",
+      "load_address": "0A00",
+      "size": 1730,
+      "basic_requesters": [
+        "218:26000",
+        "22F:3050"
+      ],
+      "status": "format decoded by media-recovery; loader recorded here"
+    },
+    {
+      "export": "blacksilver/21D_char_or_bitmap_data.png",
+      "kind": "char_or_bitmap_data",
+      "game": "blacksilver",
+      "file_id": "21D",
+      "load_address": "6400",
+      "size": 10176,
+      "basic_requesters": [
+        "218:1750@6400",
+        "218:25100@6400"
+      ],
+      "status": "superseded: source is a tile matrix",
+      "source_role": "castle-citadel-labyrinth map 'Citadel 1' (maps/blacksilver_21D_castle-citadel-labyrinth.bin)"
+    },
+    {
+      "export": "blacksilver/21D_hires_data_sheet.png",
+      "kind": "hires_data_sheet",
+      "game": "blacksilver",
+      "file_id": "21D",
+      "load_address": "6400",
+      "size": 10176,
+      "basic_requesters": [
+        "218:1750@6400",
+        "218:25100@6400"
+      ],
+      "status": "superseded: source is a tile matrix",
+      "source_role": "castle-citadel-labyrinth map 'Citadel 1' (maps/blacksilver_21D_castle-citadel-labyrinth.bin)"
+    },
+    {
+      "export": "blacksilver/21D_multicolor_data_sheet.png",
+      "kind": "multicolor_data_sheet",
+      "game": "blacksilver",
+      "file_id": "21D",
+      "load_address": "6400",
+      "size": 10176,
+      "basic_requesters": [
+        "218:1750@6400",
+        "218:25100@6400"
+      ],
+      "status": "superseded: source is a tile matrix",
+      "source_role": "castle-citadel-labyrinth map 'Citadel 1' (maps/blacksilver_21D_castle-citadel-labyrinth.bin)"
+    },
+    {
+      "export": "blacksilver/21F_multicolor_charset.bin",
+      "kind": "multicolor_charset",
+      "game": "blacksilver",
+      "file_id": "21F",
+      "load_address": "0A00",
+      "size": 1730,
+      "basic_requesters": [
+        "218:26000"
+      ],
+      "status": "format decoded by media-recovery; loader recorded here"
+    },
+    {
+      "export": "blacksilver/21F_multicolor_charset.png",
+      "kind": "multicolor_charset",
+      "game": "blacksilver",
+      "file_id": "21F",
+      "load_address": "0A00",
+      "size": 1730,
+      "basic_requesters": [
+        "218:26000"
+      ],
+      "status": "format decoded by media-recovery; loader recorded here"
+    },
+    {
+      "export": "blacksilver/220_char_or_bitmap_data.png",
+      "kind": "char_or_bitmap_data",
+      "game": "blacksilver",
+      "file_id": "220",
+      "load_address": "6400",
+      "size": 10176,
+      "basic_requesters": [
+        "218:1750@6400",
+        "218:25100@6400"
+      ],
+      "status": "superseded: source is a tile matrix",
+      "source_role": "castle-citadel-labyrinth map 'Labyrinth 1' (maps/blacksilver_220_castle-citadel-labyrinth.bin)"
+    },
+    {
+      "export": "blacksilver/220_hires_data_sheet.png",
+      "kind": "hires_data_sheet",
+      "game": "blacksilver",
+      "file_id": "220",
+      "load_address": "6400",
+      "size": 10176,
+      "basic_requesters": [
+        "218:1750@6400",
+        "218:25100@6400"
+      ],
+      "status": "superseded: source is a tile matrix",
+      "source_role": "castle-citadel-labyrinth map 'Labyrinth 1' (maps/blacksilver_220_castle-citadel-labyrinth.bin)"
+    },
+    {
+      "export": "blacksilver/220_multicolor_data_sheet.png",
+      "kind": "multicolor_data_sheet",
+      "game": "blacksilver",
+      "file_id": "220",
+      "load_address": "6400",
+      "size": 10176,
+      "basic_requesters": [
+        "218:1750@6400",
+        "218:25100@6400"
+      ],
+      "status": "superseded: source is a tile matrix",
+      "source_role": "castle-citadel-labyrinth map 'Labyrinth 1' (maps/blacksilver_220_castle-citadel-labyrinth.bin)"
+    },
+    {
+      "export": "blacksilver/222_multicolor_charset.bin",
+      "kind": "multicolor_charset",
+      "game": "blacksilver",
+      "file_id": "222",
+      "load_address": "0A00",
+      "size": 1730,
+      "basic_requesters": [
+        "218:26000"
+      ],
+      "status": "format decoded by media-recovery; loader recorded here"
+    },
+    {
+      "export": "blacksilver/222_multicolor_charset.png",
+      "kind": "multicolor_charset",
+      "game": "blacksilver",
+      "file_id": "222",
+      "load_address": "0A00",
+      "size": 1730,
+      "basic_requesters": [
+        "218:26000"
+      ],
+      "status": "format decoded by media-recovery; loader recorded here"
+    },
+    {
+      "export": "blacksilver/223_char_or_bitmap_data.png",
+      "kind": "char_or_bitmap_data",
+      "game": "blacksilver",
+      "file_id": "223",
+      "load_address": "6400",
+      "size": 10176,
+      "basic_requesters": [
+        "218:1750@6400"
+      ],
+      "status": "superseded: source is a tile matrix",
+      "source_role": "castle-citadel-labyrinth map 'Citadel 2' (maps/blacksilver_223_castle-citadel-labyrinth.bin)"
+    },
+    {
+      "export": "blacksilver/223_hires_data_sheet.png",
+      "kind": "hires_data_sheet",
+      "game": "blacksilver",
+      "file_id": "223",
+      "load_address": "6400",
+      "size": 10176,
+      "basic_requesters": [
+        "218:1750@6400"
+      ],
+      "status": "superseded: source is a tile matrix",
+      "source_role": "castle-citadel-labyrinth map 'Citadel 2' (maps/blacksilver_223_castle-citadel-labyrinth.bin)"
+    },
+    {
+      "export": "blacksilver/223_multicolor_data_sheet.png",
+      "kind": "multicolor_data_sheet",
+      "game": "blacksilver",
+      "file_id": "223",
+      "load_address": "6400",
+      "size": 10176,
+      "basic_requesters": [
+        "218:1750@6400"
+      ],
+      "status": "superseded: source is a tile matrix",
+      "source_role": "castle-citadel-labyrinth map 'Citadel 2' (maps/blacksilver_223_castle-citadel-labyrinth.bin)"
+    },
+    {
+      "export": "blacksilver/225_multicolor_charset.bin",
+      "kind": "multicolor_charset",
+      "game": "blacksilver",
+      "file_id": "225",
+      "load_address": "0A00",
+      "size": 1730,
+      "basic_requesters": [
+        "218:26000"
+      ],
+      "status": "format decoded by media-recovery; loader recorded here"
+    },
+    {
+      "export": "blacksilver/225_multicolor_charset.png",
+      "kind": "multicolor_charset",
+      "game": "blacksilver",
+      "file_id": "225",
+      "load_address": "0A00",
+      "size": 1730,
+      "basic_requesters": [
+        "218:26000"
+      ],
+      "status": "format decoded by media-recovery; loader recorded here"
+    },
+    {
+      "export": "blacksilver/226_char_or_bitmap_data.png",
+      "kind": "char_or_bitmap_data",
+      "game": "blacksilver",
+      "file_id": "226",
+      "load_address": "6400",
+      "size": 10176,
+      "basic_requesters": [
+        "218:1750@6400"
+      ],
+      "status": "superseded: source is a tile matrix",
+      "source_role": "castle-citadel-labyrinth map 'Labyrinth 2' (maps/blacksilver_226_castle-citadel-labyrinth.bin)"
+    },
+    {
+      "export": "blacksilver/226_hires_data_sheet.png",
+      "kind": "hires_data_sheet",
+      "game": "blacksilver",
+      "file_id": "226",
+      "load_address": "6400",
+      "size": 10176,
+      "basic_requesters": [
+        "218:1750@6400"
+      ],
+      "status": "superseded: source is a tile matrix",
+      "source_role": "castle-citadel-labyrinth map 'Labyrinth 2' (maps/blacksilver_226_castle-citadel-labyrinth.bin)"
+    },
+    {
+      "export": "blacksilver/226_multicolor_data_sheet.png",
+      "kind": "multicolor_data_sheet",
+      "game": "blacksilver",
+      "file_id": "226",
+      "load_address": "6400",
+      "size": 10176,
+      "basic_requesters": [
+        "218:1750@6400"
+      ],
+      "status": "superseded: source is a tile matrix",
+      "source_role": "castle-citadel-labyrinth map 'Labyrinth 2' (maps/blacksilver_226_castle-citadel-labyrinth.bin)"
+    },
+    {
+      "export": "blacksilver/228_multicolor_charset.bin",
+      "kind": "multicolor_charset",
+      "game": "blacksilver",
+      "file_id": "228",
+      "load_address": "0A00",
+      "size": 1730,
+      "basic_requesters": [
+        "218:26000"
+      ],
+      "status": "format decoded by media-recovery; loader recorded here"
+    },
+    {
+      "export": "blacksilver/228_multicolor_charset.png",
+      "kind": "multicolor_charset",
+      "game": "blacksilver",
+      "file_id": "228",
+      "load_address": "0A00",
+      "size": 1730,
+      "basic_requesters": [
+        "218:26000"
+      ],
+      "status": "format decoded by media-recovery; loader recorded here"
+    },
+    {
+      "export": "blacksilver/230_multicolor_charset.bin",
+      "kind": "multicolor_charset",
+      "game": "blacksilver",
+      "file_id": "230",
+      "load_address": "0A00",
+      "size": 1730,
+      "basic_requesters": [
+        "22F:110"
+      ],
+      "status": "format decoded by media-recovery; loader recorded here"
+    },
+    {
+      "export": "blacksilver/230_multicolor_charset.png",
+      "kind": "multicolor_charset",
+      "game": "blacksilver",
+      "file_id": "230",
+      "load_address": "0A00",
+      "size": 1730,
+      "basic_requesters": [
+        "22F:110"
+      ],
+      "status": "format decoded by media-recovery; loader recorded here"
+    },
+    {
+      "export": "blacksilver/307_hires_bitmap.png",
+      "kind": "hires_bitmap",
+      "game": "blacksilver",
+      "file_id": "307",
+      "load_address": "4000",
+      "size": 8192,
+      "basic_requesters": [
+        "303:31003"
+      ],
+      "status": "superseded: source is a tile matrix",
+      "source_role": "overworld-region map 'Thalen1 Overworld' (maps/blacksilver_307_overworld-region.bin)"
+    },
+    {
+      "export": "blacksilver/307_hires_bitmap_2x.png",
+      "kind": "hires_bitmap_2x",
+      "game": "blacksilver",
+      "file_id": "307",
+      "load_address": "4000",
+      "size": 8192,
+      "basic_requesters": [
+        "303:31003"
+      ],
+      "status": "superseded: source is a tile matrix",
+      "source_role": "overworld-region map 'Thalen1 Overworld' (maps/blacksilver_307_overworld-region.bin)"
+    },
+    {
+      "export": "blacksilver/307_multicolor_bitmap.png",
+      "kind": "multicolor_bitmap",
+      "game": "blacksilver",
+      "file_id": "307",
+      "load_address": "4000",
+      "size": 8192,
+      "basic_requesters": [
+        "303:31003"
+      ],
+      "status": "superseded: source is a tile matrix",
+      "source_role": "overworld-region map 'Thalen1 Overworld' (maps/blacksilver_307_overworld-region.bin)"
+    },
+    {
+      "export": "blacksilver/307_multicolor_bitmap_2x.png",
+      "kind": "multicolor_bitmap_2x",
+      "game": "blacksilver",
+      "file_id": "307",
+      "load_address": "4000",
+      "size": 8192,
+      "basic_requesters": [
+        "303:31003"
+      ],
+      "status": "superseded: source is a tile matrix",
+      "source_role": "overworld-region map 'Thalen1 Overworld' (maps/blacksilver_307_overworld-region.bin)"
+    },
+    {
+      "export": "blacksilver/30C_multicolor_charset.bin",
+      "kind": "multicolor_charset",
+      "game": "blacksilver",
+      "file_id": "30C",
+      "load_address": "A000",
+      "size": 1730,
+      "basic_requesters": [
+        "303:31040@A000"
+      ],
+      "status": "format decoded by media-recovery; loader recorded here"
+    },
+    {
+      "export": "blacksilver/30C_multicolor_charset.png",
+      "kind": "multicolor_charset",
+      "game": "blacksilver",
+      "file_id": "30C",
+      "load_address": "A000",
+      "size": 1730,
+      "basic_requesters": [
+        "303:31040@A000"
+      ],
+      "status": "format decoded by media-recovery; loader recorded here"
+    },
+    {
+      "export": "blacksilver/30D_hires_bitmap.png",
+      "kind": "hires_bitmap",
+      "game": "blacksilver",
+      "file_id": "30D",
+      "load_address": "4000",
+      "size": 8192,
+      "basic_requesters": [
+        "303:31006"
+      ],
+      "status": "superseded: source is a tile matrix",
+      "source_role": "overworld-region map 'Maelbane2 Overworld' (maps/blacksilver_30D_overworld-region.bin)"
+    },
+    {
+      "export": "blacksilver/30D_hires_bitmap_2x.png",
+      "kind": "hires_bitmap_2x",
+      "game": "blacksilver",
+      "file_id": "30D",
+      "load_address": "4000",
+      "size": 8192,
+      "basic_requesters": [
+        "303:31006"
+      ],
+      "status": "superseded: source is a tile matrix",
+      "source_role": "overworld-region map 'Maelbane2 Overworld' (maps/blacksilver_30D_overworld-region.bin)"
+    },
+    {
+      "export": "blacksilver/30D_multicolor_bitmap.png",
+      "kind": "multicolor_bitmap",
+      "game": "blacksilver",
+      "file_id": "30D",
+      "load_address": "4000",
+      "size": 8192,
+      "basic_requesters": [
+        "303:31006"
+      ],
+      "status": "superseded: source is a tile matrix",
+      "source_role": "overworld-region map 'Maelbane2 Overworld' (maps/blacksilver_30D_overworld-region.bin)"
+    },
+    {
+      "export": "blacksilver/30D_multicolor_bitmap_2x.png",
+      "kind": "multicolor_bitmap_2x",
+      "game": "blacksilver",
+      "file_id": "30D",
+      "load_address": "4000",
+      "size": 8192,
+      "basic_requesters": [
+        "303:31006"
+      ],
+      "status": "superseded: source is a tile matrix",
+      "source_role": "overworld-region map 'Maelbane2 Overworld' (maps/blacksilver_30D_overworld-region.bin)"
+    },
+    {
+      "export": "blacksilver/312_multicolor_charset.bin",
+      "kind": "multicolor_charset",
+      "game": "blacksilver",
+      "file_id": "312",
+      "load_address": "A000",
+      "size": 1730,
+      "basic_requesters": [
+        "303:31040@A000"
+      ],
+      "status": "format decoded by media-recovery; loader recorded here"
+    },
+    {
+      "export": "blacksilver/312_multicolor_charset.png",
+      "kind": "multicolor_charset",
+      "game": "blacksilver",
+      "file_id": "312",
+      "load_address": "A000",
+      "size": 1730,
+      "basic_requesters": [
+        "303:31040@A000"
+      ],
+      "status": "format decoded by media-recovery; loader recorded here"
+    },
+    {
+      "export": "blacksilver/316_sprites.png",
+      "kind": "sprites",
+      "game": "blacksilver",
+      "file_id": "316",
+      "load_address": "7E00",
+      "size": 3488,
+      "basic_requesters": [
+        "313:25300@7E00"
+      ],
+      "status": "superseded: source is a tile matrix",
+      "source_role": "town map 'Riverbend' (maps/blacksilver_316_town.bin)"
+    },
+    {
+      "export": "blacksilver/318_sprites.png",
+      "kind": "sprites",
+      "game": "blacksilver",
+      "file_id": "318",
+      "load_address": "7E00",
+      "size": 3488,
+      "basic_requesters": [
+        "313:25300@7E00"
+      ],
+      "status": "superseded: source is a tile matrix",
+      "source_role": "town map 'Appia' (maps/blacksilver_318_town.bin)"
+    },
+    {
+      "export": "blacksilver/31A_sprites.png",
+      "kind": "sprites",
+      "game": "blacksilver",
+      "file_id": "31A",
+      "load_address": "7E00",
+      "size": 3488,
+      "basic_requesters": [
+        "313:25300@7E00"
+      ],
+      "status": "superseded: source is a tile matrix",
+      "source_role": "town map 'Iron Forge' (maps/blacksilver_31A_town.bin)"
+    },
+    {
+      "export": "blacksilver/31C_sprites.png",
+      "kind": "sprites",
+      "game": "blacksilver",
+      "file_id": "31C",
+      "load_address": "7E00",
+      "size": 3488,
+      "basic_requesters": [
+        "313:25300@7E00"
+      ],
+      "status": "superseded: source is a tile matrix",
+      "source_role": "town map 'Clissold Creek' (maps/blacksilver_31C_town.bin)"
+    },
+    {
+      "export": "blacksilver/31E_sprites.png",
+      "kind": "sprites",
+      "game": "blacksilver",
+      "file_id": "31E",
+      "load_address": "7E00",
+      "size": 3488,
+      "basic_requesters": [
+        "313:25300@7E00"
+      ],
+      "status": "superseded: source is a tile matrix",
+      "source_role": "town map 'Tumanis' (maps/blacksilver_31E_town.bin)"
+    },
+    {
+      "export": "blacksilver/320_sprites.png",
+      "kind": "sprites",
+      "game": "blacksilver",
+      "file_id": "320",
+      "load_address": "7E00",
+      "size": 3488,
+      "basic_requesters": [
+        "313:25300@7E00"
+      ],
+      "status": "superseded: source is a tile matrix",
+      "source_role": "town map 'Glen Lake' (maps/blacksilver_320_town.bin)"
+    },
+    {
+      "export": "blacksilver/322_sprites.png",
+      "kind": "sprites",
+      "game": "blacksilver",
+      "file_id": "322",
+      "load_address": "7E00",
+      "size": 3488,
+      "basic_requesters": [
+        "313:25300@7E00"
+      ],
+      "status": "superseded: source is a tile matrix",
+      "source_role": "town map 'Crystal Summit' (maps/blacksilver_322_town.bin)"
+    },
+    {
+      "export": "blacksilver/324_sprites.png",
+      "kind": "sprites",
+      "game": "blacksilver",
+      "file_id": "324",
+      "load_address": "7E00",
+      "size": 3488,
+      "basic_requesters": [
+        "313:25300@7E00"
+      ],
+      "status": "superseded: source is a tile matrix",
+      "source_role": "town map 'Ridgeport' (maps/blacksilver_324_town.bin)"
+    },
+    {
+      "export": "blacksilver/326_sprites.png",
+      "kind": "sprites",
+      "game": "blacksilver",
+      "file_id": "326",
+      "load_address": "7E00",
+      "size": 3488,
+      "basic_requesters": [
+        "313:25300@7E00"
+      ],
+      "status": "superseded: source is a tile matrix",
+      "source_role": "town map 'Beaverton' (maps/blacksilver_326_town.bin)"
+    },
+    {
+      "export": "blacksilver/328_sprites.png",
+      "kind": "sprites",
+      "game": "blacksilver",
+      "file_id": "328",
+      "load_address": "7E00",
+      "size": 3488,
+      "basic_requesters": [
+        "313:25300@7E00"
+      ],
+      "status": "superseded: source is a tile matrix",
+      "source_role": "town map 'Bad Axe' (maps/blacksilver_328_town.bin)"
+    },
+    {
+      "export": "blacksilver/32A_sprites.png",
+      "kind": "sprites",
+      "game": "blacksilver",
+      "file_id": "32A",
+      "load_address": "7E00",
+      "size": 3488,
+      "basic_requesters": [
+        "313:25300@7E00"
+      ],
+      "status": "superseded: source is a tile matrix",
+      "source_role": "town map 'Ironwood' (maps/blacksilver_32A_town.bin)"
+    },
+    {
+      "export": "blacksilver/32C_sprites.png",
+      "kind": "sprites",
+      "game": "blacksilver",
+      "file_id": "32C",
+      "load_address": "7E00",
+      "size": 3488,
+      "basic_requesters": [
+        "313:25300@7E00"
+      ],
+      "status": "superseded: source is a tile matrix",
+      "source_role": "town map 'Murkwater' (maps/blacksilver_32C_town.bin)"
+    },
+    {
+      "export": "blacksilver/32E_sprites.png",
+      "kind": "sprites",
+      "game": "blacksilver",
+      "file_id": "32E",
+      "load_address": "7E00",
+      "size": 3488,
+      "basic_requesters": [
+        "313:25300@7E00"
+      ],
+      "status": "superseded: source is a tile matrix",
+      "source_role": "town map 'Ratville' (maps/blacksilver_32E_town.bin)"
+    },
+    {
+      "export": "blacksilver/330_sprites.png",
+      "kind": "sprites",
+      "game": "blacksilver",
+      "file_id": "330",
+      "load_address": "7E00",
+      "size": 3488,
+      "basic_requesters": [
+        "313:25300@7E00"
+      ],
+      "status": "superseded: source is a tile matrix",
+      "source_role": "town map 'Thorton Hollow' (maps/blacksilver_330_town.bin)"
+    },
+    {
+      "export": "blacksilver/332_sprites.png",
+      "kind": "sprites",
+      "game": "blacksilver",
+      "file_id": "332",
+      "load_address": "7E00",
+      "size": 3488,
+      "basic_requesters": [
+        "313:25300@7E00"
+      ],
+      "status": "superseded: source is a tile matrix",
+      "source_role": "town map 'Beggar's Cove' (maps/blacksilver_332_town.bin)"
+    },
+    {
+      "export": "blacksilver/334_sprites.png",
+      "kind": "sprites",
+      "game": "blacksilver",
+      "file_id": "334",
+      "load_address": "7E00",
+      "size": 3488,
+      "basic_requesters": [
+        "313:25300@7E00"
+      ],
+      "status": "superseded: source is a tile matrix",
+      "source_role": "town map 'Lost Crag' (maps/blacksilver_334_town.bin)"
+    },
+    {
+      "export": "blacksilver/339_multicolor_charset.bin",
+      "kind": "multicolor_charset",
+      "game": "blacksilver",
+      "file_id": "339",
+      "load_address": "0A00",
+      "size": 1730,
+      "basic_requesters": [
+        "313:25430"
+      ],
+      "status": "format decoded by media-recovery; loader recorded here"
+    },
+    {
+      "export": "blacksilver/339_multicolor_charset.png",
+      "kind": "multicolor_charset",
+      "game": "blacksilver",
+      "file_id": "339",
+      "load_address": "0A00",
+      "size": 1730,
+      "basic_requesters": [
+        "313:25430"
+      ],
+      "status": "format decoded by media-recovery; loader recorded here"
+    },
+    {
+      "export": "blacksilver/33A_multicolor_charset.bin",
+      "kind": "multicolor_charset",
+      "game": "blacksilver",
+      "file_id": "33A",
+      "load_address": "0A00",
+      "size": 1730,
+      "basic_requesters": [
+        "313:25430"
+      ],
+      "status": "format decoded by media-recovery; loader recorded here"
+    },
+    {
+      "export": "blacksilver/33A_multicolor_charset.png",
+      "kind": "multicolor_charset",
+      "game": "blacksilver",
+      "file_id": "33A",
+      "load_address": "0A00",
+      "size": 1730,
+      "basic_requesters": [
+        "313:25430"
+      ],
+      "status": "format decoded by media-recovery; loader recorded here"
+    },
+    {
+      "export": "blacksilver/33B_multicolor_charset.bin",
+      "kind": "multicolor_charset",
+      "game": "blacksilver",
+      "file_id": "33B",
+      "load_address": "0A00",
+      "size": 1730,
+      "basic_requesters": [
+        "313:25430"
+      ],
+      "status": "format decoded by media-recovery; loader recorded here"
+    },
+    {
+      "export": "blacksilver/33B_multicolor_charset.png",
+      "kind": "multicolor_charset",
+      "game": "blacksilver",
+      "file_id": "33B",
+      "load_address": "0A00",
+      "size": 1730,
+      "basic_requesters": [
+        "313:25430"
+      ],
+      "status": "format decoded by media-recovery; loader recorded here"
+    },
+    {
+      "export": "blacksilver/33C_multicolor_charset.bin",
+      "kind": "multicolor_charset",
+      "game": "blacksilver",
+      "file_id": "33C",
+      "load_address": "0A00",
+      "size": 1730,
+      "basic_requesters": [
+        "313:25430"
+      ],
+      "status": "format decoded by media-recovery; loader recorded here"
+    },
+    {
+      "export": "blacksilver/33C_multicolor_charset.png",
+      "kind": "multicolor_charset",
+      "game": "blacksilver",
+      "file_id": "33C",
+      "load_address": "0A00",
+      "size": 1730,
+      "basic_requesters": [
+        "313:25430"
+      ],
+      "status": "format decoded by media-recovery; loader recorded here"
+    },
+    {
+      "export": "blacksilver/340_embedded_sprites.png",
+      "kind": "embedded_sprites",
+      "game": "blacksilver",
+      "file_id": "340",
+      "load_address": "6000",
+      "size": 1238,
+      "basic_requesters": [
+        "33F:18",
+        "347:14"
+      ],
+      "status": "frames exported; sequencing lives in the minigame routines (minigame-machine-code-analysis.json)"
+    },
+    {
+      "export": "blacksilver/341_multicolor_charset.bin",
+      "kind": "multicolor_charset",
+      "game": "blacksilver",
+      "file_id": "341",
+      "load_address": "0A00",
+      "size": 1730,
+      "basic_requesters": [
+        "33F:18",
+        "347:14"
+      ],
+      "status": "format decoded by media-recovery; loader recorded here"
+    },
+    {
+      "export": "blacksilver/341_multicolor_charset.png",
+      "kind": "multicolor_charset",
+      "game": "blacksilver",
+      "file_id": "341",
+      "load_address": "0A00",
+      "size": 1730,
+      "basic_requesters": [
+        "33F:18",
+        "347:14"
+      ],
+      "status": "format decoded by media-recovery; loader recorded here"
+    },
+    {
+      "export": "blacksilver/343_multicolor_charset.bin",
+      "kind": "multicolor_charset",
+      "game": "blacksilver",
+      "file_id": "343",
+      "load_address": "0A00",
+      "size": 1730,
+      "basic_requesters": [
+        "342:7"
+      ],
+      "status": "format decoded by media-recovery; loader recorded here"
+    },
+    {
+      "export": "blacksilver/343_multicolor_charset.png",
+      "kind": "multicolor_charset",
+      "game": "blacksilver",
+      "file_id": "343",
+      "load_address": "0A00",
+      "size": 1730,
+      "basic_requesters": [
+        "342:7"
+      ],
+      "status": "format decoded by media-recovery; loader recorded here"
+    },
+    {
+      "export": "blacksilver/345_embedded_sprites.png",
+      "kind": "embedded_sprites",
+      "game": "blacksilver",
+      "file_id": "345",
+      "load_address": "6000",
+      "size": 1179,
+      "basic_requesters": [
+        "342:7"
+      ],
+      "status": "frames exported; sequencing lives in the minigame routines (minigame-machine-code-analysis.json)"
+    },
+    {
+      "export": "blacksilver/404_multicolor_charset.bin",
+      "kind": "multicolor_charset",
+      "game": "blacksilver",
+      "file_id": "404",
+      "load_address": "0A00",
+      "size": 1730,
+      "basic_requesters": [
+        "401:25070"
+      ],
+      "status": "format decoded by media-recovery; loader recorded here"
+    },
+    {
+      "export": "blacksilver/404_multicolor_charset.png",
+      "kind": "multicolor_charset",
+      "game": "blacksilver",
+      "file_id": "404",
+      "load_address": "0A00",
+      "size": 1730,
+      "basic_requesters": [
+        "401:25070"
+      ],
+      "status": "format decoded by media-recovery; loader recorded here"
+    },
+    {
+      "export": "blacksilver/405_sprites.png",
+      "kind": "sprites",
+      "game": "blacksilver",
+      "file_id": "405",
+      "load_address": "7E00",
+      "size": 3200,
+      "basic_requesters": [
+        "401:25300@7E00"
+      ],
+      "status": "superseded: source is a tile matrix",
+      "source_role": "temple map 'Eagle Temple' (maps/blacksilver_405_temple.bin)"
+    },
+    {
+      "export": "blacksilver/406_sprites.png",
+      "kind": "sprites",
+      "game": "blacksilver",
+      "file_id": "406",
+      "load_address": "7E00",
+      "size": 3200,
+      "basic_requesters": [
+        "401:25300@7E00"
+      ],
+      "status": "superseded: source is a tile matrix",
+      "source_role": "temple map 'Hawk Temple' (maps/blacksilver_406_temple.bin)"
+    },
+    {
+      "export": "blacksilver/407_sprites.png",
+      "kind": "sprites",
+      "game": "blacksilver",
+      "file_id": "407",
+      "load_address": "7E00",
+      "size": 3200,
+      "basic_requesters": [
+        "401:25300@7E00"
+      ],
+      "status": "superseded: source is a tile matrix",
+      "source_role": "temple map 'Owl Temple' (maps/blacksilver_407_temple.bin)"
+    },
+    {
+      "export": "blacksilver/40A_embedded_sprites.png",
+      "kind": "embedded_sprites",
+      "game": "blacksilver",
+      "file_id": "40A",
+      "load_address": "6000",
+      "size": 1877,
+      "basic_requesters": [
+        "408:34"
+      ],
+      "status": "frames exported; sequencing lives in the minigame routines (minigame-machine-code-analysis.json)"
+    },
+    {
+      "export": "blacksilver/40B_multicolor_charset.bin",
+      "kind": "multicolor_charset",
+      "game": "blacksilver",
+      "file_id": "40B",
+      "load_address": "0A00",
+      "size": 1730,
+      "basic_requesters": [
+        "408:34"
+      ],
+      "status": "format decoded by media-recovery; loader recorded here"
+    },
+    {
+      "export": "blacksilver/40B_multicolor_charset.png",
+      "kind": "multicolor_charset",
+      "game": "blacksilver",
+      "file_id": "40B",
+      "load_address": "0A00",
+      "size": 1730,
+      "basic_requesters": [
+        "408:34"
+      ],
+      "status": "format decoded by media-recovery; loader recorded here"
+    },
+    {
+      "export": "blacksilver/40F_embedded_sprites.png",
+      "kind": "embedded_sprites",
+      "game": "blacksilver",
+      "file_id": "40F",
+      "load_address": "6000",
+      "size": 2931,
+      "basic_requesters": [
+        "40C:10"
+      ],
+      "status": "frames exported; sequencing lives in the minigame routines (minigame-machine-code-analysis.json)"
+    },
+    {
+      "export": "blacksilver/410_multicolor_charset.bin",
+      "kind": "multicolor_charset",
+      "game": "blacksilver",
+      "file_id": "410",
+      "load_address": "0A00",
+      "size": 1730,
+      "basic_requesters": [
+        "40C:10"
+      ],
+      "status": "format decoded by media-recovery; loader recorded here"
+    },
+    {
+      "export": "blacksilver/410_multicolor_charset.png",
+      "kind": "multicolor_charset",
+      "game": "blacksilver",
+      "file_id": "410",
+      "load_address": "0A00",
+      "size": 1730,
+      "basic_requesters": [
+        "40C:10"
+      ],
+      "status": "format decoded by media-recovery; loader recorded here"
+    },
+    {
+      "export": "blacksilver/413_embedded_sprites.png",
+      "kind": "embedded_sprites",
+      "game": "blacksilver",
+      "file_id": "413",
+      "load_address": "5800",
+      "size": 7349,
+      "basic_requesters": [
+        "411:9"
+      ],
+      "status": "frames exported; sequencing lives in the minigame routines (minigame-machine-code-analysis.json)"
+    },
+    {
+      "export": "blacksilver/414_multicolor_charset.bin",
+      "kind": "multicolor_charset",
+      "game": "blacksilver",
+      "file_id": "414",
+      "load_address": "0A00",
+      "size": 1730,
+      "basic_requesters": [
+        "411:9"
+      ],
+      "status": "format decoded by media-recovery; loader recorded here"
+    },
+    {
+      "export": "blacksilver/414_multicolor_charset.png",
+      "kind": "multicolor_charset",
+      "game": "blacksilver",
+      "file_id": "414",
+      "load_address": "0A00",
+      "size": 1730,
+      "basic_requesters": [
+        "411:9"
+      ],
+      "status": "format decoded by media-recovery; loader recorded here"
+    },
+    {
+      "export": "blacksilver/417_hires_font_5pages.png",
+      "kind": "hires_font_5pages",
+      "game": "blacksilver",
+      "file_id": "417",
+      "load_address": "6800",
+      "size": 10240,
+      "basic_requesters": [
+        "415:30010"
+      ],
+      "status": "format decoded by media-recovery; loader recorded here"
+    },
+    {
+      "export": "blacksilver/431_hires_data_sheet.png",
+      "kind": "hires_data_sheet",
+      "game": "blacksilver",
+      "file_id": "431",
+      "load_address": "4800",
+      "size": 5340,
+      "basic_requesters": [
+        "42F:25010"
+      ],
+      "status": "layout unresolved"
+    },
+    {
+      "export": "blacksilver/431_multicolor_data_sheet.png",
+      "kind": "multicolor_data_sheet",
+      "game": "blacksilver",
+      "file_id": "431",
+      "load_address": "4800",
+      "size": 5340,
+      "basic_requesters": [
+        "42F:25010"
+      ],
+      "status": "layout unresolved"
+    },
+    {
+      "export": "blacksilver/432_multicolor_charset.bin",
+      "kind": "multicolor_charset",
+      "game": "blacksilver",
+      "file_id": "432",
+      "load_address": "0A00",
+      "size": 1730,
+      "basic_requesters": [
+        "42F:25030"
+      ],
+      "status": "format decoded by media-recovery; loader recorded here"
+    },
+    {
+      "export": "blacksilver/432_multicolor_charset.png",
+      "kind": "multicolor_charset",
+      "game": "blacksilver",
+      "file_id": "432",
+      "load_address": "0A00",
+      "size": 1730,
+      "basic_requesters": [
+        "42F:25030"
+      ],
+      "status": "format decoded by media-recovery; loader recorded here"
+    },
+    {
+      "export": "legacy/110_multicolor_charset.bin",
+      "kind": "multicolor_charset",
+      "game": "legacy",
+      "file_id": "110",
+      "load_address": "0A00",
+      "size": 1730,
+      "basic_requesters": [
+        "104:25110@3500"
+      ],
+      "status": "format decoded by media-recovery; loader recorded here"
+    },
+    {
+      "export": "legacy/110_multicolor_charset.png",
+      "kind": "multicolor_charset",
+      "game": "legacy",
+      "file_id": "110",
+      "load_address": "0A00",
+      "size": 1730,
+      "basic_requesters": [
+        "104:25110@3500"
+      ],
+      "status": "format decoded by media-recovery; loader recorded here"
+    },
+    {
+      "export": "legacy/111_multicolor_charset.bin",
+      "kind": "multicolor_charset",
+      "game": "legacy",
+      "file_id": "111",
+      "load_address": "0A00",
+      "size": 1730,
+      "basic_requesters": [
+        "104:25110@E000"
+      ],
+      "status": "format decoded by media-recovery; loader recorded here"
+    },
+    {
+      "export": "legacy/111_multicolor_charset.png",
+      "kind": "multicolor_charset",
+      "game": "legacy",
+      "file_id": "111",
+      "load_address": "0A00",
+      "size": 1730,
+      "basic_requesters": [
+        "104:25110@E000"
+      ],
+      "status": "format decoded by media-recovery; loader recorded here"
+    },
+    {
+      "export": "legacy/115_hires_charset.bin",
+      "kind": "hires_charset",
+      "game": "legacy",
+      "file_id": "115",
+      "load_address": "0B28",
+      "size": 1434,
+      "basic_requesters": [
+        "117:91@EA28",
+        "122:1860@BA28",
+        "116:3000@BA28"
+      ],
+      "status": "format decoded by media-recovery; loader recorded here"
+    },
+    {
+      "export": "legacy/115_hires_charset.png",
+      "kind": "hires_charset",
+      "game": "legacy",
+      "file_id": "115",
+      "load_address": "0B28",
+      "size": 1434,
+      "basic_requesters": [
+        "117:91@EA28",
+        "122:1860@BA28",
+        "116:3000@BA28"
+      ],
+      "status": "format decoded by media-recovery; loader recorded here"
+    },
+    {
+      "export": "legacy/11A_hires_data_sheet.png",
+      "kind": "hires_data_sheet",
+      "game": "legacy",
+      "file_id": "11A",
+      "load_address": "6000",
+      "size": 3200,
+      "basic_requesters": [
+        "117:8011",
+        "118:30003"
+      ],
+      "status": "layout unresolved"
+    },
+    {
+      "export": "legacy/11A_multicolor_data_sheet.png",
+      "kind": "multicolor_data_sheet",
+      "game": "legacy",
+      "file_id": "11A",
+      "load_address": "6000",
+      "size": 3200,
+      "basic_requesters": [
+        "117:8011",
+        "118:30003"
+      ],
+      "status": "layout unresolved"
+    },
+    {
+      "export": "legacy/11F_multicolor_charset.bin",
+      "kind": "multicolor_charset",
+      "game": "legacy",
+      "file_id": "11F",
+      "load_address": "0A00",
+      "size": 1730,
+      "basic_requesters": [
+        "117:8014@B900",
+        "118:30021@B900",
+        "118:30025@0A00"
+      ],
+      "status": "format decoded by media-recovery; loader recorded here"
+    },
+    {
+      "export": "legacy/11F_multicolor_charset.png",
+      "kind": "multicolor_charset",
+      "game": "legacy",
+      "file_id": "11F",
+      "load_address": "0A00",
+      "size": 1730,
+      "basic_requesters": [
+        "117:8014@B900",
+        "118:30021@B900",
+        "118:30025@0A00"
+      ],
+      "status": "format decoded by media-recovery; loader recorded here"
+    },
+    {
+      "export": "legacy/124_char_or_bitmap_data.png",
+      "kind": "char_or_bitmap_data",
+      "game": "legacy",
+      "file_id": "124",
+      "load_address": "1100",
+      "size": 8191,
+      "basic_requesters": [
+        "117:3920@7000",
+        "122:1630@7000",
+        "122:25140@7000"
+      ],
+      "status": "superseded: source is a tile matrix",
+      "source_role": "castle map 'Isle City Castle Ground' (maps/legacy_124_castle.bin)"
+    },
+    {
+      "export": "legacy/124_hires_data_sheet.png",
+      "kind": "hires_data_sheet",
+      "game": "legacy",
+      "file_id": "124",
+      "load_address": "1100",
+      "size": 8191,
+      "basic_requesters": [
+        "117:3920@7000",
+        "122:1630@7000",
+        "122:25140@7000"
+      ],
+      "status": "superseded: source is a tile matrix",
+      "source_role": "castle map 'Isle City Castle Ground' (maps/legacy_124_castle.bin)"
+    },
+    {
+      "export": "legacy/124_multicolor_data_sheet.png",
+      "kind": "multicolor_data_sheet",
+      "game": "legacy",
+      "file_id": "124",
+      "load_address": "1100",
+      "size": 8191,
+      "basic_requesters": [
+        "117:3920@7000",
+        "122:1630@7000",
+        "122:25140@7000"
+      ],
+      "status": "superseded: source is a tile matrix",
+      "source_role": "castle map 'Isle City Castle Ground' (maps/legacy_124_castle.bin)"
+    },
+    {
+      "export": "legacy/126_char_or_bitmap_data.png",
+      "kind": "char_or_bitmap_data",
+      "game": "legacy",
+      "file_id": "126",
+      "load_address": "1100",
+      "size": 8191,
+      "basic_requesters": [
+        "122:1630@7000"
+      ],
+      "status": "superseded: source is a tile matrix",
+      "source_role": "castle map 'Isle City Castle Upper' (maps/legacy_126_castle.bin)"
+    },
+    {
+      "export": "legacy/126_hires_data_sheet.png",
+      "kind": "hires_data_sheet",
+      "game": "legacy",
+      "file_id": "126",
+      "load_address": "1100",
+      "size": 8191,
+      "basic_requesters": [
+        "122:1630@7000"
+      ],
+      "status": "superseded: source is a tile matrix",
+      "source_role": "castle map 'Isle City Castle Upper' (maps/legacy_126_castle.bin)"
+    },
+    {
+      "export": "legacy/126_multicolor_data_sheet.png",
+      "kind": "multicolor_data_sheet",
+      "game": "legacy",
+      "file_id": "126",
+      "load_address": "1100",
+      "size": 8191,
+      "basic_requesters": [
+        "122:1630@7000"
+      ],
+      "status": "superseded: source is a tile matrix",
+      "source_role": "castle map 'Isle City Castle Upper' (maps/legacy_126_castle.bin)"
+    },
+    {
+      "export": "legacy/128_char_or_bitmap_data.png",
+      "kind": "char_or_bitmap_data",
+      "game": "legacy",
+      "file_id": "128",
+      "load_address": "1100",
+      "size": 8191,
+      "basic_requesters": [
+        "122:25140@7000"
+      ],
+      "status": "superseded: source is a tile matrix",
+      "source_role": "fortress map 'Fortress Ground' (maps/legacy_128_fortress.bin)"
+    },
+    {
+      "export": "legacy/128_hires_data_sheet.png",
+      "kind": "hires_data_sheet",
+      "game": "legacy",
+      "file_id": "128",
+      "load_address": "1100",
+      "size": 8191,
+      "basic_requesters": [
+        "122:25140@7000"
+      ],
+      "status": "superseded: source is a tile matrix",
+      "source_role": "fortress map 'Fortress Ground' (maps/legacy_128_fortress.bin)"
+    },
+    {
+      "export": "legacy/128_multicolor_data_sheet.png",
+      "kind": "multicolor_data_sheet",
+      "game": "legacy",
+      "file_id": "128",
+      "load_address": "1100",
+      "size": 8191,
+      "basic_requesters": [
+        "122:25140@7000"
+      ],
+      "status": "superseded: source is a tile matrix",
+      "source_role": "fortress map 'Fortress Ground' (maps/legacy_128_fortress.bin)"
+    },
+    {
+      "export": "legacy/12A_char_or_bitmap_data.png",
+      "kind": "char_or_bitmap_data",
+      "game": "legacy",
+      "file_id": "12A",
+      "load_address": "1100",
+      "size": 8191,
+      "basic_requesters": [
+        "122:2310@7000"
+      ],
+      "status": "superseded: source is a tile matrix",
+      "source_role": "fortress map 'Fortress Upper' (maps/legacy_12A_fortress.bin)"
+    },
+    {
+      "export": "legacy/12A_hires_data_sheet.png",
+      "kind": "hires_data_sheet",
+      "game": "legacy",
+      "file_id": "12A",
+      "load_address": "1100",
+      "size": 8191,
+      "basic_requesters": [
+        "122:2310@7000"
+      ],
+      "status": "superseded: source is a tile matrix",
+      "source_role": "fortress map 'Fortress Upper' (maps/legacy_12A_fortress.bin)"
+    },
+    {
+      "export": "legacy/12A_multicolor_data_sheet.png",
+      "kind": "multicolor_data_sheet",
+      "game": "legacy",
+      "file_id": "12A",
+      "load_address": "1100",
+      "size": 8191,
+      "basic_requesters": [
+        "122:2310@7000"
+      ],
+      "status": "superseded: source is a tile matrix",
+      "source_role": "fortress map 'Fortress Upper' (maps/legacy_12A_fortress.bin)"
+    },
+    {
+      "export": "legacy/12C_multicolor_charset.bin",
+      "kind": "multicolor_charset",
+      "game": "legacy",
+      "file_id": "12C",
+      "load_address": "0A00",
+      "size": 1730,
+      "basic_requesters": [
+        "117:3960@E000",
+        "122:25190"
+      ],
+      "status": "format decoded by media-recovery; loader recorded here"
+    },
+    {
+      "export": "legacy/12C_multicolor_charset.png",
+      "kind": "multicolor_charset",
+      "game": "legacy",
+      "file_id": "12C",
+      "load_address": "0A00",
+      "size": 1730,
+      "basic_requesters": [
+        "117:3960@E000",
+        "122:25190"
+      ],
+      "status": "format decoded by media-recovery; loader recorded here"
+    },
+    {
+      "export": "legacy/12D_multicolor_charset.bin",
+      "kind": "multicolor_charset",
+      "game": "legacy",
+      "file_id": "12D",
+      "load_address": "0A00",
+      "size": 1730,
+      "basic_requesters": [
+        "117:3960@E000",
+        "122:25190"
+      ],
+      "status": "format decoded by media-recovery; loader recorded here"
+    },
+    {
+      "export": "legacy/12D_multicolor_charset.png",
+      "kind": "multicolor_charset",
+      "game": "legacy",
+      "file_id": "12D",
+      "load_address": "0A00",
+      "size": 1730,
+      "basic_requesters": [
+        "117:3960@E000",
+        "122:25190"
+      ],
+      "status": "format decoded by media-recovery; loader recorded here"
+    },
+    {
+      "export": "legacy/133_hires_data_sheet.png",
+      "kind": "hires_data_sheet",
+      "game": "legacy",
+      "file_id": "133",
+      "load_address": "5568",
+      "size": 2712,
+      "basic_requesters": [
+        "131:105"
+      ],
+      "status": "layout unresolved"
+    },
+    {
+      "export": "legacy/133_multicolor_data_sheet.png",
+      "kind": "multicolor_data_sheet",
+      "game": "legacy",
+      "file_id": "133",
+      "load_address": "5568",
+      "size": 2712,
+      "basic_requesters": [
+        "131:105"
+      ],
+      "status": "layout unresolved"
+    },
+    {
+      "export": "legacy/13B_hires_data_sheet.png",
+      "kind": "hires_data_sheet",
+      "game": "legacy",
+      "file_id": "13B",
+      "load_address": "6000",
+      "size": 9216,
+      "basic_requesters": [
+        "117:9000@6000",
+        "13A:30003@6000"
+      ],
+      "status": "layout unresolved"
+    },
+    {
+      "export": "legacy/13B_multicolor_data_sheet.png",
+      "kind": "multicolor_data_sheet",
+      "game": "legacy",
+      "file_id": "13B",
+      "load_address": "6000",
+      "size": 9216,
+      "basic_requesters": [
+        "117:9000@6000",
+        "13A:30003@6000"
+      ],
+      "status": "layout unresolved"
+    },
+    {
+      "export": "legacy/13C_multicolor_charset.bin",
+      "kind": "multicolor_charset",
+      "game": "legacy",
+      "file_id": "13C",
+      "load_address": "0A00",
+      "size": 1730,
+      "basic_requesters": [
+        "117:9011@B900",
+        "13A:30073@B900",
+        "13A:30075"
+      ],
+      "status": "format decoded by media-recovery; loader recorded here"
+    },
+    {
+      "export": "legacy/13C_multicolor_charset.png",
+      "kind": "multicolor_charset",
+      "game": "legacy",
+      "file_id": "13C",
+      "load_address": "0A00",
+      "size": 1730,
+      "basic_requesters": [
+        "117:9011@B900",
+        "13A:30073@B900",
+        "13A:30075"
+      ],
+      "status": "format decoded by media-recovery; loader recorded here"
+    },
+    {
+      "export": "legacy/14F_hires_data_sheet.png",
+      "kind": "hires_data_sheet",
+      "game": "legacy",
+      "file_id": "14F",
+      "load_address": "7000",
+      "size": 4096,
+      "basic_requesters": [
+        "117:6004@E000",
+        "14E:29000@E000",
+        "116:4040@E000"
+      ],
+      "status": "superseded: source is a tile matrix",
+      "source_role": "overworld map 'Tarmalon Overworld' (maps/legacy_14F_overworld.bin)"
+    },
+    {
+      "export": "legacy/14F_multicolor_data_sheet.png",
+      "kind": "multicolor_data_sheet",
+      "game": "legacy",
+      "file_id": "14F",
+      "load_address": "7000",
+      "size": 4096,
+      "basic_requesters": [
+        "117:6004@E000",
+        "14E:29000@E000",
+        "116:4040@E000"
+      ],
+      "status": "superseded: source is a tile matrix",
+      "source_role": "overworld map 'Tarmalon Overworld' (maps/legacy_14F_overworld.bin)"
+    },
+    {
+      "export": "legacy/150_sprites.png",
+      "kind": "sprites",
+      "game": "legacy",
+      "file_id": "150",
+      "load_address": "7000",
+      "size": 1723,
+      "basic_requesters": [
+        "116:4040@E000",
+        "13A:4423@E000"
+      ],
+      "status": "superseded: source is a tile matrix",
+      "source_role": "overworld map 'Three Sisters Overworld' (maps/legacy_150_overworld.bin)"
+    },
+    {
+      "export": "legacy/151_sprites.png",
+      "kind": "sprites",
+      "game": "legacy",
+      "file_id": "151",
+      "load_address": "7000",
+      "size": 702,
+      "basic_requesters": [
+        "14E:29000@E000",
+        "116:4040@E000"
+      ],
+      "status": "superseded: source is a tile matrix",
+      "source_role": "overworld map 'Flight Overworld' (maps/legacy_151_overworld.bin)"
+    },
+    {
+      "export": "legacy/156_sprites.png",
+      "kind": "sprites",
+      "game": "legacy",
+      "file_id": "156",
+      "load_address": "7000",
+      "size": 3488,
+      "basic_requesters": [
+        "117:3400@8200",
+        "154:25300@8200"
+      ],
+      "status": "superseded: source is a tile matrix",
+      "source_role": "town map 'Isle City' (maps/legacy_156_town.bin)"
+    },
+    {
+      "export": "legacy/158_sprites.png",
+      "kind": "sprites",
+      "game": "legacy",
+      "file_id": "158",
+      "load_address": "7000",
+      "size": 3488,
+      "basic_requesters": [
+        "117:3400@8200",
+        "154:25300@8200"
+      ],
+      "status": "superseded: source is a tile matrix",
+      "source_role": "town map 'Cobbleton' (maps/legacy_158_town.bin)"
+    },
+    {
+      "export": "legacy/15A_sprites.png",
+      "kind": "sprites",
+      "game": "legacy",
+      "file_id": "15A",
+      "load_address": "7000",
+      "size": 3392,
+      "basic_requesters": [
+        "117:3400@8200",
+        "154:25300@8200"
+      ],
+      "status": "superseded: source is a tile matrix",
+      "source_role": "town map 'Alanville' (maps/legacy_15A_town.bin)"
+    },
+    {
+      "export": "legacy/15C_sprites.png",
+      "kind": "sprites",
+      "game": "legacy",
+      "file_id": "15C",
+      "load_address": "7000",
+      "size": 3488,
+      "basic_requesters": [
+        "117:3400@8200",
+        "154:25300@8200"
+      ],
+      "status": "superseded: source is a tile matrix",
+      "source_role": "town map 'Grand Ledge' (maps/legacy_15C_town.bin)"
+    },
+    {
+      "export": "legacy/15E_sprites.png",
+      "kind": "sprites",
+      "game": "legacy",
+      "file_id": "15E",
+      "load_address": "7000",
+      "size": 3488,
+      "basic_requesters": [
+        "117:3400@8200",
+        "154:25300@8200"
+      ],
+      "status": "superseded: source is a tile matrix",
+      "source_role": "town map 'Big Rapids' (maps/legacy_15E_town.bin)"
+    },
+    {
+      "export": "legacy/160_sprites.png",
+      "kind": "sprites",
+      "game": "legacy",
+      "file_id": "160",
+      "load_address": "7000",
+      "size": 3488,
+      "basic_requesters": [
+        "117:3400@8200",
+        "154:25300@8200"
+      ],
+      "status": "superseded: source is a tile matrix",
+      "source_role": "town map 'Thornberry' (maps/legacy_160_town.bin)"
+    },
+    {
+      "export": "legacy/162_sprites.png",
+      "kind": "sprites",
+      "game": "legacy",
+      "file_id": "162",
+      "load_address": "7000",
+      "size": 3488,
+      "basic_requesters": [
+        "117:3400@8200",
+        "154:25300@8200"
+      ],
+      "status": "superseded: source is a tile matrix",
+      "source_role": "town map 'Mazelton' (maps/legacy_162_town.bin)"
+    },
+    {
+      "export": "legacy/164_sprites.png",
+      "kind": "sprites",
+      "game": "legacy",
+      "file_id": "164",
+      "load_address": "7000",
+      "size": 3372,
+      "basic_requesters": [
+        "117:3400@8200",
+        "154:25300@8200"
+      ],
+      "status": "superseded: source is a tile matrix",
+      "source_role": "town map 'Thompson Crossing' (maps/legacy_164_town.bin)"
+    },
+    {
+      "export": "legacy/166_sprites.png",
+      "kind": "sprites",
+      "game": "legacy",
+      "file_id": "166",
+      "load_address": "7000",
+      "size": 3488,
+      "basic_requesters": [
+        "117:3400@8200",
+        "154:25300@8200"
+      ],
+      "status": "superseded: source is a tile matrix",
+      "source_role": "town map 'Merchant Square' (maps/legacy_166_town.bin)"
+    },
+    {
+      "export": "legacy/168_sprites.png",
+      "kind": "sprites",
+      "game": "legacy",
+      "file_id": "168",
+      "load_address": "7000",
+      "size": 3488,
+      "basic_requesters": [
+        "117:3400@8200",
+        "154:25300@8200"
+      ],
+      "status": "superseded: source is a tile matrix",
+      "source_role": "town map 'Laingsburg' (maps/legacy_168_town.bin)"
+    },
+    {
+      "export": "legacy/16A_sprites.png",
+      "kind": "sprites",
+      "game": "legacy",
+      "file_id": "16A",
+      "load_address": "7000",
+      "size": 3423,
+      "basic_requesters": [
+        "117:3400@8200",
+        "154:25300@8200"
+      ],
+      "status": "superseded: source is a tile matrix",
+      "source_role": "town map 'Holy Point' (maps/legacy_16A_town.bin)"
+    },
+    {
+      "export": "legacy/16C_sprites.png",
+      "kind": "sprites",
+      "game": "legacy",
+      "file_id": "16C",
+      "load_address": "7000",
+      "size": 3488,
+      "basic_requesters": [
+        "117:3400@8200",
+        "154:25300@8200"
+      ],
+      "status": "superseded: source is a tile matrix",
+      "source_role": "town map 'Eagle Hollow' (maps/legacy_16C_town.bin)"
+    },
+    {
+      "export": "legacy/176_hires_data_sheet.png",
+      "kind": "hires_data_sheet",
+      "game": "legacy",
+      "file_id": "176",
+      "load_address": "6033",
+      "size": 2045,
+      "basic_requesters": [
+        "117:4000",
+        "172:112"
+      ],
+      "status": "layout unresolved"
+    },
+    {
+      "export": "legacy/176_multicolor_data_sheet.png",
+      "kind": "multicolor_data_sheet",
+      "game": "legacy",
+      "file_id": "176",
+      "load_address": "6033",
+      "size": 2045,
+      "basic_requesters": [
+        "117:4000",
+        "172:112"
+      ],
+      "status": "layout unresolved"
+    }
+  ]
+}

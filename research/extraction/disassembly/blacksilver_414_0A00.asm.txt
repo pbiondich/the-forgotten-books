@@ -1,0 +1,1268 @@
+; da65 V2.18 - N/A
+; Created:    2026-12-26 14:46:00
+; Input file: /Users/paul/Projects/the-forgotten-books/extraction/disassembly/blacksilver_414_0A00.bin
+; Page:       1
+
+
+        .setcpu "6502"
+
+L4044           := $4044
+L66FF           := $66FF
+L6C6C           := $6C6C
+        brk
+        brk
+        brk
+        brk
+        brk
+        brk
+        brk
+        brk
+        .byte   $7B
+        cmp     $ED77,x
+        .byte   $77
+        dec     $ED77,x
+        .byte   $77
+        dec     $DDB7,x
+        .byte   $77
+        sbc     $DDB7
+        .byte   $B7
+        cmp     $DE77,x
+        .byte   $77
+        sbc     $DE77
+        eor     $D5,x
+        .byte   $77
+        eor     $DEB7,x
+        .byte   $77
+        sbc     $DE77
+        .byte   $77
+        cmp     $6D77,x
+        .byte   $77
+        cmp     $15F7,x
+        eor     $DDF5,x
+        .byte   $57
+        eor     $55,x
+        eor     $55,x
+        eor     $55,x
+        eor     $55,x
+        eor     $55,x
+        .byte   $FF
+        .byte   $FF
+        .byte   $FF
+        .byte   $FF
+        .byte   $FF
+        .byte   $FF
+        .byte   $FF
+        .byte   $FF
+        .byte   $77
+        cmp     $DD77,x
+        .byte   $77
+        cmp     $DD77,x
+        .byte   $33
+        cmp     $73FC
+        cmp     $6143,x
+        cmp     ($55,x)
+        cmp     $77,x
+        cmp     $DEB7,x
+        .byte   $77
+        sbc     $5555
+        eor     $DD,x
+        .byte   $B7
+        cmp     $DD7B,x
+        ldy     #$A0
+        tax
+        ror     $99
+        ror     $55
+        cmp     $0809,x
+        tay
+        .byte   $64
+        tya
+        .byte   $64
+        eor     $DD,x
+        .byte   $77
+        cmp     $DD77,x
+        .byte   $77
+        eor     $5557,x
+        .byte   $FF
+        sbc     $FDF7,x
+        .byte   $77
+        cmp     $DD77,x
+        .byte   $FF
+        .byte   $FF
+        .byte   $FF
+        .byte   $FF
+        .byte   $FF
+        .byte   $FF
+        .byte   $F7
+        cmp     $FDFF,x
+        .byte   $FF
+        sbc     $FDF7,x
+        .byte   $F7
+        cmp     $DF7F,x
+        .byte   $7F
+        .byte   $DF
+        .byte   $77
+        cmp     $DD77,x
+        .byte   $DF
+        .byte   $54
+        adc     $5F,x
+        .byte   $77
+        adc     $57,x
+        sbc     $DF7F
+        .byte   $77
+        cmp     $DD77,x
+        .byte   $77
+        cmp     $FFFF,x
+        .byte   $FF
+        .byte   $FF
+        .byte   $7F
+        .byte   $FF
+        .byte   $7F
+        .byte   $DF
+        .byte   $FF
+        sbc     $DD77,x
+        .byte   $77
+        cmp     $DD77,x
+        .byte   $FF
+        .byte   $FF
+        .byte   $7F
+        cmp     $DD77,x
+        .byte   $77
+        cmp     $FFFF,x
+        .byte   $FF
+        .byte   $FF
+        .byte   $77
+        cmp     $DD77,x
+        .byte   $FF
+        .byte   $FF
+        .byte   $FF
+        .byte   $FF
+        .byte   $FF
+        cmp     $DD77,x
+        .byte   $FF
+        .byte   $FF
+        .byte   $FF
+        .byte   $FF
+        .byte   $FF
+        sbc     $DD77,x
+        .byte   $77
+        eor     $5557,x
+        eor     $55,x
+        eor     $55,x
+        .byte   $77
+        cmp     $9E77,x
+        adc     $55
+        eor     $55,x
+        .byte   $77
+        cmp     $DD77,x
+        .byte   $77
+        eor     $5555,x
+        .byte   $77
+        cmp     $DD77,x
+        .byte   $77
+        cmp     $9557,x
+        .byte   $77
+        cmp     $9565,y
+        eor     $55,x
+        eor     $55,x
+        .byte   $77
+        cmp     $D976,x
+        sta     $55,x
+        eor     $55,x
+        .byte   $77
+        cmp     $DD77,x
+        adc     $D9,x
+        sta     $55,x
+        adc     $557D,x
+        eor     $55,x
+        cmp     $D5,x
+        cmp     $7D,x
+        adc     $5555,x
+        eor     $57,x
+        .byte   $57
+        .byte   $57
+        .byte   $FF
+        .byte   $FF
+        .byte   $FF
+        .byte   $FF
+        .byte   $FF
+        .byte   $FF
+        .byte   $5F
+        .byte   $5F
+        .byte   $77
+        cmp     $DD77,x
+        ror     $59,x
+        eor     $55,x
+        adc     $65D5,y
+        sta     $55,x
+        eor     $55,x
+        eor     $55,x
+        eor     $55,x
+        eor     $55,x
+        eor     $57,x
+        .byte   $77
+        .byte   $33
+        cmp     $73FC
+        sbc     $6143,x
+        eor     ($63,x)
+        cmp     ($63,x)
+        cmp     ($63,x)
+        cmp     ($00,x)
+        eor     $9EE6
+        .byte   $89
+        sbc     #$1B
+        ldy     $66,x
+        asl     $E99B,x
+        .byte   $89
+        .byte   $9E
+        inc     $1E
+        ror     $B4
+        adc     $57F5,x
+        eor     $5555,x
+        eor     $57,x
+        eor     $55,x
+        eor     $5D,x
+        .byte   $57
+        .byte   $5F
+        .byte   $57
+        eor     $65,x
+        sta     $55,x
+        eor     $55,x
+        eor     $75,x
+        .byte   $F7
+        eor     $55,x
+        cmp     $55,x
+        cmp     $F5,x
+        adc     $D5,x
+        eor     $55,x
+        cmp     $F5,x
+        adc     $55,x
+        eor     $55,x
+        sta     $5665,y
+        adc     #$67
+        cmp     $DD7B,x
+        .byte   $B7
+        ror     $DDB7
+        .byte   $7B
+        cmp     $ED77,x
+        .byte   $77
+        dec     $DD77,x
+        .byte   $F7
+        adc     $6DB7
+        .byte   $77
+        sbc     $677B
+        sta     $66,x
+        eor     $B765,y
+        cmp     $99F5,x
+        lsr     $99,x
+        adc     $59
+        .byte   $77
+        dec     $DDB7,x
+        .byte   $77
+        cmp     $DDB7,x
+        ror     $59
+        sta     $59,x
+        inc     $DD
+        .byte   $B7
+        cmp     $9566,x
+        ror     $59
+        adc     $9A
+        .byte   $77
+        dec     $5965,x
+        ror     $95
+        lsr     $99,x
+        .byte   $77
+        sbc     $DD7B
+        .byte   $77
+        cmp     $DD77,x
+        ror     $ED,x
+        ror     $DD,x
+        .byte   $77
+        sbc     $DE7B
+        .byte   $77
+        sbc     $5DD5
+        .byte   $57
+        eor     $55,x
+        eor     $55,x
+        eor     $55,x
+        eor     $55,x
+        adc     $55,x
+        eor     $5755,x
+        .byte   $57
+        eor     $7555,x
+        eor     $75,x
+        eor     $D5,x
+        .byte   $57
+        eor     $7575,x
+        eor     $D5,x
+        eor     $55,x
+        eor     $55,x
+        cmp     $75,x
+        eor     $5D,x
+        .byte   $57
+        eor     $55,x
+        eor     $D557,x
+        eor     $5775,x
+        eor     $55,x
+        cmp     $55,x
+        adc     $57,x
+        cmp     $75,x
+        eor     $DD,x
+        adc     $57,x
+        eor     $55,x
+        eor     $55,x
+        eor     $DD,x
+        .byte   $77
+        eor     $57,x
+        eor     $55,x
+        eor     $55,x
+        cmp     $D555,x
+        .byte   $57
+        eor     $5555,x
+        eor     $5D,x
+        eor     $55,x
+        eor     $55,x
+        eor     $55,x
+        eor     $D5,x
+        adc     $55,x
+        eor     $55,x
+        eor     $55,x
+        eor     $77,x
+        sta     $9956,x
+        adc     $99
+        ror     $59
+        .byte   $B7
+        ror     $95
+        ror     $59
+        ror     $99
+        adc     $B7
+        inc     $95
+        ror     $59
+        ror     $99
+        adc     $55
+        adc     #$BF
+        .byte   $FF
+        .byte   $7C
+        eor     ($55,x)
+        eor     $55,x
+        adc     #$BF
+        .byte   $FF
+        .byte   $7C
+        eor     ($55,x)
+        eor     $00,x
+        brk
+        brk
+        brk
+        brk
+        brk
+        brk
+        brk
+        brk
+        brk
+        brk
+        brk
+        brk
+        brk
+        brk
+        brk
+        .byte   $FF
+        .byte   $03
+        and     $0339,y
+        .byte   $3F
+        .byte   $3F
+        .byte   $3F
+        .byte   $FF
+        .byte   $33
+        .byte   $33
+        .byte   $33
+        .byte   $33
+        .byte   $33
+        .byte   $33
+        .byte   $87
+        .byte   $FF
+        .byte   $3F
+        .byte   $3F
+        .byte   $3F
+        .byte   $3F
+        .byte   $3F
+        .byte   $3F
+        .byte   $03
+        .byte   $FF
+        .byte   $C7
+        .byte   $3B
+        .byte   $3F
+        .byte   $C7
+        .byte   $F3
+        .byte   $33
+        .byte   $87
+        .byte   $FF
+        .byte   $FF
+        .byte   $CF
+        .byte   $FF
+        .byte   $FF
+        .byte   $CF
+        .byte   $FF
+        .byte   $FF
+        .byte   $FF
+        .byte   $FF
+        .byte   $FF
+        .byte   $FF
+        .byte   $FF
+        .byte   $FF
+        .byte   $FF
+        .byte   $FF
+        .byte   $FF
+        .byte   $CF
+        .byte   $33
+        .byte   $3F
+        .byte   $3F
+        .byte   $3F
+        .byte   $33
+        .byte   $CF
+        .byte   $FF
+        .byte   $CF
+        .byte   $33
+        .byte   $33
+        .byte   $33
+        .byte   $33
+        .byte   $33
+        .byte   $CF
+        .byte   $FF
+        .byte   $0F
+        .byte   $33
+        .byte   $33
+        .byte   $0F
+        .byte   $33
+        .byte   $33
+        .byte   $33
+        .byte   $FF
+        .byte   $03
+        .byte   $3F
+        .byte   $3F
+        .byte   $0F
+        .byte   $3F
+        .byte   $3F
+        .byte   $03
+        .byte   $FF
+        .byte   $CF
+        .byte   $33
+        .byte   $33
+        .byte   $33
+        .byte   $33
+        .byte   $33
+        .byte   $CF
+        .byte   $FF
+        .byte   $CF
+        .byte   $0F
+        .byte   $CF
+        .byte   $CF
+        .byte   $CF
+        .byte   $CF
+        .byte   $03
+        .byte   $FF
+        .byte   $CF
+        .byte   $33
+        .byte   $F3
+        .byte   $CF
+        .byte   $3F
+        .byte   $3F
+        .byte   $03
+        .byte   $FF
+        .byte   $CF
+        .byte   $33
+        .byte   $F3
+        .byte   $CF
+        .byte   $F3
+        .byte   $33
+        .byte   $CF
+        .byte   $FF
+        .byte   $3F
+        .byte   $33
+        .byte   $33
+        .byte   $03
+        .byte   $F3
+        .byte   $F3
+        .byte   $F3
+        .byte   $FF
+        .byte   $03
+        .byte   $3F
+        .byte   $3F
+        .byte   $CF
+        .byte   $F3
+        .byte   $33
+        .byte   $CF
+        .byte   $FF
+        .byte   $CF
+        .byte   $3F
+        .byte   $3F
+        .byte   $0F
+        .byte   $33
+        .byte   $33
+        .byte   $CF
+        .byte   $FF
+        .byte   $03
+        .byte   $F3
+        .byte   $F3
+        .byte   $CF
+L0D0D:  .byte   $CF
+L0D0E:  .byte   $CF
+        .byte   $CF
+        .byte   $FF
+        .byte   $CF
+        .byte   $33
+        .byte   $33
+        .byte   $CF
+        .byte   $33
+        .byte   $33
+        .byte   $CF
+        .byte   $FF
+        .byte   $CF
+        .byte   $33
+        .byte   $33
+        .byte   $C3
+        .byte   $F3
+        .byte   $F3
+        .byte   $CF
+        brk
+        brk
+        brk
+        brk
+        brk
+        brk
+        brk
+        brk
+        brk
+        brk
+        brk
+        brk
+        brk
+        brk
+        brk
+        brk
+        brk
+        brk
+        brk
+        brk
+        brk
+        brk
+        brk
+        brk
+        brk
+        brk
+        brk
+        brk
+        brk
+        brk
+        brk
+        brk
+        brk
+        brk
+        brk
+        brk
+        brk
+        brk
+        brk
+        brk
+        brk
+        brk
+        brk
+        brk
+        brk
+        brk
+        brk
+        brk
+        brk
+        brk
+        brk
+        brk
+        brk
+        brk
+        brk
+        brk
+        brk
+        brk
+        brk
+        brk
+        brk
+        brk
+        brk
+        brk
+        brk
+        brk
+        brk
+        brk
+        brk
+        brk
+        brk
+        brk
+        brk
+        brk
+        brk
+        brk
+        brk
+        brk
+        brk
+        brk
+        brk
+        brk
+        brk
+        brk
+        brk
+        brk
+        brk
+        brk
+        brk
+        brk
+        brk
+        brk
+        brk
+        brk
+        brk
+        brk
+        brk
+        brk
+        brk
+        brk
+        brk
+        brk
+        brk
+        brk
+        brk
+        brk
+        brk
+        brk
+        brk
+        brk
+        brk
+        brk
+        brk
+        brk
+        brk
+        brk
+        brk
+        brk
+        brk
+        brk
+        brk
+        brk
+        brk
+        brk
+        brk
+        brk
+        brk
+        brk
+        brk
+        brk
+        brk
+        brk
+        brk
+        brk
+        brk
+        brk
+        brk
+        brk
+        brk
+        brk
+        brk
+        brk
+        brk
+        brk
+        brk
+        brk
+        brk
+        brk
+        brk
+        brk
+        brk
+        brk
+        brk
+        brk
+        brk
+        brk
+        brk
+        brk
+        brk
+        brk
+        brk
+        brk
+        brk
+        brk
+        brk
+        brk
+        brk
+        brk
+        brk
+        brk
+        brk
+        brk
+        brk
+        brk
+        brk
+        brk
+        brk
+        brk
+        brk
+        brk
+        brk
+        brk
+        brk
+        brk
+        brk
+        brk
+        brk
+        brk
+        brk
+        brk
+        brk
+        brk
+        brk
+        brk
+        brk
+        brk
+        brk
+        brk
+        brk
+        brk
+        brk
+        brk
+        brk
+        brk
+        brk
+        brk
+        brk
+        brk
+        brk
+        brk
+        brk
+        brk
+        brk
+        brk
+        brk
+        brk
+        brk
+        brk
+        brk
+        brk
+        brk
+        brk
+        brk
+        brk
+        .byte   $C3
+        ror     $62
+        .byte   $62
+        .byte   $6F
+        ror     $FFC3
+        .byte   $DB
+        .byte   $C3
+        ror     $42
+        ror     $66
+L0E0E:  ror     $FF
+        .byte   $43
+        ror     $66
+        .byte   $43
+        ror     $66
+        .byte   $43
+        .byte   $FF
+        .byte   $C3
+        ror     $6F
+        .byte   $6F
+        .byte   $6F
+        ror     $C3
+        .byte   $FF
+        .byte   $4B
+        .byte   $63
+        ror     $66
+        ror     $63
+        .byte   $4B
+        .byte   $FF
+        .byte   $42
+        .byte   $6F
+        .byte   $6F
+        .byte   $4B
+        .byte   $6F
+        .byte   $6F
+        .byte   $42
+        .byte   $FF
+        .byte   $42
+        .byte   $6F
+        .byte   $6F
+        .byte   $4B
+        .byte   $6F
+        .byte   $6F
+        .byte   $6F
+        .byte   $FF
+        .byte   $C3
+        ror     $6F
+        .byte   $62
+        ror     $66
+        .byte   $C3
+        .byte   $FF
+        ror     $66
+        ror     $42
+        ror     $66
+        ror     $FF
+        .byte   $C3
+        .byte   $DB
+        .byte   $DB
+        .byte   $DB
+        .byte   $DB
+        .byte   $DB
+        .byte   $C3
+        .byte   $FF
+        .byte   $D2
+        .byte   $F3
+        .byte   $F3
+        .byte   $F3
+        .byte   $F3
+        .byte   $63
+        .byte   $CB
+        .byte   $FF
+        ror     $63
+        .byte   $4B
+        .byte   $4F
+        .byte   $4B
+        .byte   $63
+        ror     $FF
+        .byte   $6F
+        .byte   $6F
+        .byte   $6F
+        .byte   $6F
+        .byte   $6F
+        .byte   $6F
+        .byte   $42
+        .byte   $FF
+        jmp     (L4044)
+
+        pla
+        jmp     (L6C6C)
+
+        .byte   $FF
+        ror     $46
+        .byte   $42
+        .byte   $42
+        .byte   $62
+        ror     $66
+        .byte   $FF
+        .byte   $C3
+        ror     $66
+        ror     $66
+        ror     $C3
+        .byte   $FF
+        .byte   $43
+        ror     $66
+        .byte   $43
+        .byte   $6F
+        .byte   $6F
+        .byte   $6F
+        .byte   $FF
+        .byte   $C3
+        ror     $66
+        ror     $66
+        .byte   $C3
+        .byte   $F2
+        .byte   $FF
+        .byte   $43
+        ror     $66
+        .byte   $43
+        .byte   $4B
+        .byte   $63
+        ror     $FF
+        .byte   $C3
+        ror     $6F
+        .byte   $C3
+        inc     $66,x
+        .byte   $C3
+        .byte   $FF
+        .byte   $42
+        .byte   $DB
+        .byte   $DB
+        .byte   $DB
+        .byte   $DB
+        .byte   $DB
+        .byte   $DB
+        .byte   $FF
+        ror     $66
+        ror     $66
+        ror     $66
+        .byte   $C3
+        .byte   $FF
+        ror     $66
+        ror     $66
+        ror     $C3
+        .byte   $DB
+        .byte   $FF
+        jmp     (L6C6C)
+
+        pla
+        rti
+
+        .byte   $44
+        jmp     (L66FF)
+
+        ror     $C3
+        .byte   $DB
+        .byte   $C3
+        ror     $66
+        .byte   $FF
+        ror     $66
+        ror     $C3
+        .byte   $DB
+        .byte   $DB
+        .byte   $DB
+        .byte   $FF
+        .byte   $42
+        inc     $F3,x
+        .byte   $DB
+        .byte   $CF
+        .byte   $6F
+        .byte   $42
+        .byte   $FF
+        .byte   $C3
+        .byte   $CF
+        .byte   $CF
+        .byte   $CF
+        .byte   $CF
+        .byte   $CF
+        .byte   $C3
+        .byte   $FF
+        .byte   $F3
+        dec     $43CF,x
+        .byte   $CF
+        ror     $FF03
+        .byte   $C3
+        .byte   $F3
+        .byte   $F3
+        .byte   $F3
+        .byte   $F3
+        .byte   $F3
+        .byte   $C3
+        .byte   $FF
+        .byte   $FF
+        .byte   $DB
+        .byte   $C3
+        .byte   $42
+        .byte   $DB
+        .byte   $DB
+        .byte   $DB
+        .byte   $DB
+        .byte   $FF
+        .byte   $DF
+        .byte   $CF
+        rti
+
+        rti
+
+        .byte   $CF
+        .byte   $DF
+        .byte   $FF
+        .byte   $FF
+        .byte   $FF
+        .byte   $FF
+        .byte   $FF
+        .byte   $FF
+        .byte   $FF
+        .byte   $FF
+        .byte   $FF
+        brk
+        and     $3D3D,x
+        and     $3D3D,x
+        and     $BD00,x
+        lda     $BDBD,x
+        lda     $BDBD,x
+        .byte   $BF
+        .byte   $BF
+        .byte   $BF
+        .byte   $BF
+        .byte   $BF
+        .byte   $BF
+        .byte   $BF
+        .byte   $BF
+        brk
+        .byte   $FF
+        .byte   $FF
+        .byte   $FF
+        .byte   $FF
+        .byte   $FF
+        .byte   $FF
+        .byte   $FF
+        brk
+        brk
+        brk
+        brk
+        brk
+        brk
+        brk
+        brk
+        .byte   $C3
+        ror     $C3
+        .byte   $CB
+        .byte   $64
+        ror     $C0
+        .byte   $FF
+        inc     $F3,x
+        .byte   $DB
+        .byte   $FF
+        .byte   $FF
+        .byte   $FF
+        .byte   $FF
+        .byte   $FF
+        .byte   $F3
+        .byte   $DB
+        .byte   $CF
+        .byte   $CF
+        .byte   $CF
+        .byte   $DB
+        .byte   $F3
+        .byte   $FF
+        .byte   $CF
+        .byte   $DB
+        .byte   $F3
+        .byte   $F3
+        .byte   $F3
+        .byte   $DB
+        .byte   $CF
+        .byte   $FF
+        .byte   $FF
+        ror     $C3
+        brk
+        .byte   $C3
+        ror     $FF
+        .byte   $FF
+        .byte   $FF
+        .byte   $DB
+        .byte   $DB
+        .byte   $42
+        .byte   $DB
+        .byte   $DB
+        .byte   $FF
+        .byte   $FF
+        .byte   $FF
+        .byte   $FF
+        .byte   $FF
+        .byte   $FF
+        .byte   $FF
+        .byte   $DB
+        .byte   $DB
+        .byte   $CF
+        .byte   $FF
+        .byte   $FF
+        .byte   $FF
+        .byte   $42
+        .byte   $FF
+        .byte   $FF
+        .byte   $FF
+        .byte   $FF
+        .byte   $FF
+        .byte   $FF
+        .byte   $FF
+        .byte   $FF
+        .byte   $FF
+        .byte   $DB
+        .byte   $DB
+        .byte   $FF
+        brk
+        brk
+        bmi     L0F7C
+L0F7C:  brk
+        bmi     L0F7F
+L0F7F:  brk
+        .byte   $C3
+        ror     $62
+        lsr     $66
+        ror     $C3
+        .byte   $FF
+        .byte   $DB
+        .byte   $DB
+        .byte   $CB
+        .byte   $DB
+        .byte   $DB
+        .byte   $DB
+        .byte   $42
+        .byte   $FF
+        .byte   $C3
+        ror     $F6
+        .byte   $F3
+        .byte   $CF
+        .byte   $6F
+        .byte   $42
+        .byte   $FF
+        .byte   $C3
+        ror     $F6
+        .byte   $D3
+        inc     $66,x
+        .byte   $C3
+        .byte   $FF
+        inc     $F2,x
+        .byte   $D2
+        ror     $40
+        inc     $F6,x
+        .byte   $FF
+        .byte   $42
+        .byte   $6F
+        .byte   $43
+        inc     $F6,x
+        ror     $C3
+        .byte   $FF
+        .byte   $C3
+        ror     $6F
+        .byte   $43
+        ror     $66
+        .byte   $C3
+        .byte   $FF
+        .byte   $42
+        ror     $F3
+        .byte   $DB
+        .byte   $DB
+        .byte   $DB
+        .byte   $DB
+        .byte   $FF
+        .byte   $C3
+        ror     $66
+        .byte   $C3
+        ror     $66
+        .byte   $C3
+        .byte   $FF
+        .byte   $C3
+        ror     $66
+        .byte   $C2
+        inc     $66,x
+        .byte   $C3
+        .byte   $FF
+        .byte   $FF
+        .byte   $FF
+        .byte   $DB
+        .byte   $FF
+        .byte   $FF
+        .byte   $DB
+        .byte   $FF
+        .byte   $FF
+        .byte   $FF
+        .byte   $FF
+        .byte   $DB
+        .byte   $FF
+        .byte   $FF
+        .byte   $DB
+        .byte   $DB
+        .byte   $CF
+        eor     $55,x
+        eor     $55,x
+        eor     $55,x
+        eor     $55,x
+        tax
+        tax
+        tax
+        tax
+        tax
+        tax
+        tax
+        tax
+        brk
+        brk
+        brk
+        brk
+        brk
+        brk
+        brk
+        brk
+        .byte   $C3
+        ror     $F6
+        .byte   $F3
+        .byte   $DB
+        .byte   $FF
+        .byte   $DB
+        .byte   $FF
+        brk
+        ora     L0D0D
+        ora     L0D0D
+        asl     a
+        asl     L0D0E
+        ora     L0D0D
+        ora     L0E0E
+        asl     L0E0E
+        ora     L0E0E
+        asl     L0E0E
+        asl     L0E0E
+        asl     L0E0E
+        asl     L0E0E
+        asl     L0E0E
+        asl     L0D0E
+        ora     $050D
+        ora     $0D
+        ora     L0D0D
+        ora     L0D0D
+        ora     L0D0D
+        ora     L0D0D
+        ora     L0D0D
+        asl     a
+        asl     a
+        asl     a
+        asl     a
+        asl     a
+        asl     a
+        asl     a
+        asl     a
+        asl     a
+        asl     a
+        asl     a
+        asl     a
+        ora     L0D0D
+        .byte   $0F
+        .byte   $0B
+        php
+        php
+        ora     $05
+        ora     $05
+        ora     $05
+        ora     L0D0D
+        ora     L0D0D
+        ora     L0D0D
+        ora     L0D0D
+        ora     $080D
+        php
+        php
+        php
+        php
+        brk
+        brk
+        brk
+        brk
+        brk
+        brk
+        brk
+        brk
+        brk
+        brk
+        brk
+        brk
+        brk
+        brk
+        brk
+        .byte   $0F
+        .byte   $0F
+        .byte   $0F
+        brk
+        brk
+        brk
+        brk
+        brk
+        ora     L0D0D
+        ora     L0D0D
+        ora     L0D0D
+        ora     L0D0D
+        ora     L0D0D
+        ora     L0D0D
+        ora     L0D0D
+        ora     L0D0D
+        ora     L0D0D
+        ora     L0D0D
+        ora     L0D0D
+        ora     L0D0D
+        ora     L0D0D
+        ora     L0D0D
+        ora     L0D0D
+        ora     L0D0D
+        ora     L0D0D
+        ora     L0D0D
+        ora     L0D0D
+        ora     L0D0D
+        ora     L0D0D
+        ora     $F2FB

@@ -1,0 +1,7047 @@
+{
+  "schema_version": 1,
+  "method": "Every LOAD and SYS49185 statement in the recovered BASIC of both games, resolved to cartridge directory IDs. Static requests are exact; dynamic expressions are enumerated over the stated domains.",
+  "id_rules": {
+    "legacy": "request n -> '1' + two hex digits of n (79 -> 14F); every Legacy file request uses this form regardless of SYS49272 disk side",
+    "blacksilver": "request s*100+k -> digit s + two hex digits of k (319 -> 313); requests below 100 are side 1 (27 -> 11B)",
+    "basic_truth": "comparisons evaluate to -1, so X-3*(S0=215) adds 3 when the comparison holds",
+    "consistency_check": "no request in either game resolves to an ID missing from the directory"
+  },
+  "games": {
+    "legacy": {
+      "summary": {
+        "request_statements": 107,
+        "dynamic_request_statements": 23,
+        "files_in_directory": 123,
+        "files_with_basic_requester": 109,
+        "absent_ids": []
+      },
+      "files_without_basic_requester": [
+        {
+          "file_id": "L.A",
+          "load_address": "F6FD",
+          "size": 364,
+          "note": "EasyFlash loader (Saxxon)"
+        },
+        {
+          "file_id": "0FF",
+          "load_address": "1FE0",
+          "size": 1006,
+          "note": "no BASIC requester; loader not identified"
+        },
+        {
+          "file_id": "EFF",
+          "load_address": "0000",
+          "size": 12954,
+          "note": "fortune and exhibit paragraph store (see legacy-basic-analysis binary_dialogue_tables); not requested by file number"
+        },
+        {
+          "file_id": "100",
+          "load_address": "F50A",
+          "size": 1005,
+          "note": "resident at F50A..F8F6, the range holding the F706 load entry that A9EC calls"
+        },
+        {
+          "file_id": "101",
+          "load_address": "A403",
+          "size": 5236,
+          "note": "resident kernel (SYS49185..49296 dispatch targets)"
+        },
+        {
+          "file_id": "102",
+          "load_address": "C000",
+          "size": 1792,
+          "note": "resident kernel jump table at C000"
+        },
+        {
+          "file_id": "103",
+          "load_address": "3C01",
+          "size": 31,
+          "note": "boot stub: 30 POKE45,224:POKE46,105:CLR:LOAD\"4\",8"
+        },
+        {
+          "file_id": "134",
+          "load_address": "3C01",
+          "size": 2502,
+          "note": "SINSTR BASIC program (request 52); no LOAD\"52\" or SYS49185,52 exists in the recovered Legacy BASIC"
+        },
+        {
+          "file_id": "17C",
+          "load_address": "0901",
+          "size": 252,
+          "note": "no BASIC requester; loader not identified"
+        },
+        {
+          "file_id": "A00",
+          "load_address": "2A00",
+          "size": 76,
+          "note": "no BASIC requester; loader not identified"
+        },
+        {
+          "file_id": "A01",
+          "load_address": "2A00",
+          "size": 235,
+          "note": "no BASIC requester; loader not identified"
+        },
+        {
+          "file_id": "FF0",
+          "load_address": "0002",
+          "size": 254,
+          "note": "memory-initialization image"
+        },
+        {
+          "file_id": "FF2",
+          "load_address": "0200",
+          "size": 256,
+          "note": "memory-initialization image"
+        },
+        {
+          "file_id": "FF3",
+          "load_address": "0300",
+          "size": 256,
+          "note": "memory-initialization image"
+        }
+      ],
+      "requests": [
+        {
+          "program": "117",
+          "line": 91,
+          "call": "SYS49185",
+          "expression": "21",
+          "explicit_load_address": "EA28",
+          "requested_decimals": [
+            21
+          ],
+          "resolved_ids": [
+            "115"
+          ],
+          "absent_ids": []
+        },
+        {
+          "program": "117",
+          "line": 1093,
+          "call": "SYS49185",
+          "expression": "N",
+          "explicit_load_address": null,
+          "requested_decimals": [
+            61,
+            62,
+            64,
+            65,
+            66,
+            67,
+            68,
+            69,
+            70,
+            71,
+            72,
+            73,
+            74,
+            75,
+            76,
+            77
+          ],
+          "resolved_ids": [
+            "13D",
+            "13E",
+            "140",
+            "141",
+            "142",
+            "143",
+            "144",
+            "145",
+            "146",
+            "147",
+            "148",
+            "149",
+            "14A",
+            "14B",
+            "14C",
+            "14D"
+          ],
+          "absent_ids": [],
+          "domain": "N=61+S-(S>1); S 0..15 (demo subset not narrowed)"
+        },
+        {
+          "program": "117",
+          "line": 1730,
+          "call": "LOAD",
+          "expression": "\"4\"",
+          "explicit_load_address": null,
+          "requested_decimals": [
+            4
+          ],
+          "resolved_ids": [
+            "104"
+          ],
+          "absent_ids": []
+        },
+        {
+          "program": "117",
+          "line": 3400,
+          "call": "SYS49185",
+          "expression": "N",
+          "explicit_load_address": "8200",
+          "requested_decimals": [
+            86,
+            88,
+            90,
+            92,
+            94,
+            96,
+            98,
+            100,
+            102,
+            104,
+            106,
+            108
+          ],
+          "resolved_ids": [
+            "156",
+            "158",
+            "15A",
+            "15C",
+            "15E",
+            "160",
+            "162",
+            "164",
+            "166",
+            "168",
+            "16A",
+            "16C"
+          ],
+          "absent_ids": [],
+          "domain": "N=86+2*VC; VC 0..11 (demo subset not narrowed)"
+        },
+        {
+          "program": "117",
+          "line": 3420,
+          "call": "SYS49185",
+          "expression": "N",
+          "explicit_load_address": "B900",
+          "requested_decimals": [
+            85,
+            87,
+            89,
+            91,
+            93,
+            95,
+            97,
+            99,
+            101,
+            103,
+            105,
+            107
+          ],
+          "resolved_ids": [
+            "155",
+            "157",
+            "159",
+            "15B",
+            "15D",
+            "15F",
+            "161",
+            "163",
+            "165",
+            "167",
+            "169",
+            "16B"
+          ],
+          "absent_ids": [],
+          "domain": "N=85+2*VC; VC 0..11 (demo subset not narrowed)"
+        },
+        {
+          "program": "117",
+          "line": 3900,
+          "call": "SYS49185",
+          "expression": "35",
+          "explicit_load_address": "BA00",
+          "requested_decimals": [
+            35
+          ],
+          "resolved_ids": [
+            "123"
+          ],
+          "absent_ids": []
+        },
+        {
+          "program": "117",
+          "line": 3920,
+          "call": "SYS49185",
+          "expression": "N",
+          "explicit_load_address": "7000",
+          "requested_decimals": [
+            36
+          ],
+          "resolved_ids": [
+            "124"
+          ],
+          "absent_ids": [],
+          "domain": "N=36 (line 3910)"
+        },
+        {
+          "program": "117",
+          "line": 3940,
+          "call": "SYS49185",
+          "expression": "N",
+          "explicit_load_address": "174A",
+          "requested_decimals": [
+            37
+          ],
+          "resolved_ids": [
+            "125"
+          ],
+          "absent_ids": [],
+          "domain": "N=37 (line 3930)"
+        },
+        {
+          "program": "117",
+          "line": 3960,
+          "call": "SYS49185",
+          "expression": "N",
+          "explicit_load_address": "E000",
+          "requested_decimals": [
+            44,
+            45
+          ],
+          "resolved_ids": [
+            "12C",
+            "12D"
+          ],
+          "absent_ids": [],
+          "domain": "N=43+V% (line 3950); V% 1..2"
+        },
+        {
+          "program": "117",
+          "line": 4000,
+          "call": "SYS49185",
+          "expression": "115",
+          "explicit_load_address": null,
+          "requested_decimals": [
+            115
+          ],
+          "resolved_ids": [
+            "173"
+          ],
+          "absent_ids": []
+        },
+        {
+          "program": "117",
+          "line": 4000,
+          "call": "SYS49185",
+          "expression": "118",
+          "explicit_load_address": null,
+          "requested_decimals": [
+            118
+          ],
+          "resolved_ids": [
+            "176"
+          ],
+          "absent_ids": []
+        },
+        {
+          "program": "117",
+          "line": 5000,
+          "call": "SYS49185",
+          "expression": "110",
+          "explicit_load_address": "7000",
+          "requested_decimals": [
+            110
+          ],
+          "resolved_ids": [
+            "16E"
+          ],
+          "absent_ids": []
+        },
+        {
+          "program": "117",
+          "line": 6004,
+          "call": "SYS49185",
+          "expression": "121",
+          "explicit_load_address": "86C0",
+          "requested_decimals": [
+            121
+          ],
+          "resolved_ids": [
+            "179"
+          ],
+          "absent_ids": []
+        },
+        {
+          "program": "117",
+          "line": 6004,
+          "call": "SYS49185",
+          "expression": "79",
+          "explicit_load_address": "E000",
+          "requested_decimals": [
+            79
+          ],
+          "resolved_ids": [
+            "14F"
+          ],
+          "absent_ids": []
+        },
+        {
+          "program": "117",
+          "line": 8011,
+          "call": "SYS49185",
+          "expression": "25",
+          "explicit_load_address": null,
+          "requested_decimals": [
+            25
+          ],
+          "resolved_ids": [
+            "119"
+          ],
+          "absent_ids": []
+        },
+        {
+          "program": "117",
+          "line": 8011,
+          "call": "SYS49185",
+          "expression": "26",
+          "explicit_load_address": null,
+          "requested_decimals": [
+            26
+          ],
+          "resolved_ids": [
+            "11A"
+          ],
+          "absent_ids": []
+        },
+        {
+          "program": "117",
+          "line": 8011,
+          "call": "SYS49185",
+          "expression": "27",
+          "explicit_load_address": null,
+          "requested_decimals": [
+            27
+          ],
+          "resolved_ids": [
+            "11B"
+          ],
+          "absent_ids": []
+        },
+        {
+          "program": "117",
+          "line": 8011,
+          "call": "SYS49185",
+          "expression": "29",
+          "explicit_load_address": null,
+          "requested_decimals": [
+            29
+          ],
+          "resolved_ids": [
+            "11D"
+          ],
+          "absent_ids": []
+        },
+        {
+          "program": "117",
+          "line": 8014,
+          "call": "SYS49185",
+          "expression": "31",
+          "explicit_load_address": "B900",
+          "requested_decimals": [
+            31
+          ],
+          "resolved_ids": [
+            "11F"
+          ],
+          "absent_ids": []
+        },
+        {
+          "program": "117",
+          "line": 8014,
+          "call": "SYS49185",
+          "expression": "33",
+          "explicit_load_address": "74EE",
+          "requested_decimals": [
+            33
+          ],
+          "resolved_ids": [
+            "121"
+          ],
+          "absent_ids": []
+        },
+        {
+          "program": "117",
+          "line": 8030,
+          "call": "SYS49185",
+          "expression": "20",
+          "explicit_load_address": null,
+          "requested_decimals": [
+            20
+          ],
+          "resolved_ids": [
+            "114"
+          ],
+          "absent_ids": []
+        },
+        {
+          "program": "117",
+          "line": 9000,
+          "call": "SYS49185",
+          "expression": "59",
+          "explicit_load_address": "6000",
+          "requested_decimals": [
+            59
+          ],
+          "resolved_ids": [
+            "13B"
+          ],
+          "absent_ids": []
+        },
+        {
+          "program": "117",
+          "line": 9011,
+          "call": "SYS49185",
+          "expression": "60",
+          "explicit_load_address": "B900",
+          "requested_decimals": [
+            60
+          ],
+          "resolved_ids": [
+            "13C"
+          ],
+          "absent_ids": []
+        },
+        {
+          "program": "174",
+          "line": 700,
+          "call": "LOAD",
+          "expression": "\"84\"",
+          "explicit_load_address": null,
+          "requested_decimals": [
+            84
+          ],
+          "resolved_ids": [
+            "154"
+          ],
+          "absent_ids": []
+        },
+        {
+          "program": "122",
+          "line": 1630,
+          "call": "SYS49185",
+          "expression": "N",
+          "explicit_load_address": "7000",
+          "requested_decimals": [
+            36,
+            38
+          ],
+          "resolved_ids": [
+            "124",
+            "126"
+          ],
+          "absent_ids": [],
+          "domain": "N=34+2*V1; V1 1..2"
+        },
+        {
+          "program": "122",
+          "line": 1635,
+          "call": "SYS49185",
+          "expression": "N",
+          "explicit_load_address": "174A",
+          "requested_decimals": [
+            37,
+            39
+          ],
+          "resolved_ids": [
+            "125",
+            "127"
+          ],
+          "absent_ids": [],
+          "domain": "N=35+2*V1; V1 1..2"
+        },
+        {
+          "program": "122",
+          "line": 1860,
+          "call": "SYS49185",
+          "expression": "21",
+          "explicit_load_address": "BA28",
+          "requested_decimals": [
+            21
+          ],
+          "resolved_ids": [
+            "115"
+          ],
+          "absent_ids": []
+        },
+        {
+          "program": "122",
+          "line": 1870,
+          "call": "SYS49185",
+          "expression": "20",
+          "explicit_load_address": null,
+          "requested_decimals": [
+            20
+          ],
+          "resolved_ids": [
+            "114"
+          ],
+          "absent_ids": []
+        },
+        {
+          "program": "122",
+          "line": 1870,
+          "call": "LOAD",
+          "expression": "\"78\"",
+          "explicit_load_address": null,
+          "requested_decimals": [
+            78
+          ],
+          "resolved_ids": [
+            "14E"
+          ],
+          "absent_ids": []
+        },
+        {
+          "program": "122",
+          "line": 2310,
+          "call": "SYS49185",
+          "expression": "42",
+          "explicit_load_address": "7000",
+          "requested_decimals": [
+            42
+          ],
+          "resolved_ids": [
+            "12A"
+          ],
+          "absent_ids": []
+        },
+        {
+          "program": "122",
+          "line": 4010,
+          "call": "LOAD",
+          "expression": "\"46\"",
+          "explicit_load_address": null,
+          "requested_decimals": [
+            46
+          ],
+          "resolved_ids": [
+            "12E"
+          ],
+          "absent_ids": []
+        },
+        {
+          "program": "122",
+          "line": 25000,
+          "call": "SYS49185",
+          "expression": "35",
+          "explicit_load_address": "BA00",
+          "requested_decimals": [
+            35
+          ],
+          "resolved_ids": [
+            "123"
+          ],
+          "absent_ids": []
+        },
+        {
+          "program": "122",
+          "line": 25140,
+          "call": "SYS49185",
+          "expression": "N",
+          "explicit_load_address": "7000",
+          "requested_decimals": [
+            36,
+            40
+          ],
+          "resolved_ids": [
+            "124",
+            "128"
+          ],
+          "absent_ids": [],
+          "domain": "N=32+4*V% (line 25130); V% 1..2"
+        },
+        {
+          "program": "122",
+          "line": 25140,
+          "call": "SYS49185",
+          "expression": "27",
+          "explicit_load_address": null,
+          "requested_decimals": [
+            27
+          ],
+          "resolved_ids": [
+            "11B"
+          ],
+          "absent_ids": []
+        },
+        {
+          "program": "122",
+          "line": 25160,
+          "call": "SYS49185",
+          "expression": "N",
+          "explicit_load_address": "174A",
+          "requested_decimals": [
+            37,
+            41
+          ],
+          "resolved_ids": [
+            "125",
+            "129"
+          ],
+          "absent_ids": [],
+          "domain": "N=33+4*V% (line 25150); V% 1..2"
+        },
+        {
+          "program": "122",
+          "line": 25170,
+          "call": "SYS49185",
+          "expression": "N",
+          "explicit_load_address": "B900",
+          "requested_decimals": [
+            43
+          ],
+          "resolved_ids": [
+            "12B"
+          ],
+          "absent_ids": [],
+          "domain": "IF V%=2 THEN N=43"
+        },
+        {
+          "program": "122",
+          "line": 25190,
+          "call": "SYS49185",
+          "expression": "N",
+          "explicit_load_address": null,
+          "requested_decimals": [
+            44,
+            45
+          ],
+          "resolved_ids": [
+            "12C",
+            "12D"
+          ],
+          "absent_ids": [],
+          "domain": "N=43+V% (line 25180); V% 1..2"
+        },
+        {
+          "program": "154",
+          "line": 1790,
+          "call": "LOAD",
+          "expression": "\"78\"",
+          "explicit_load_address": null,
+          "requested_decimals": [
+            78
+          ],
+          "resolved_ids": [
+            "14E"
+          ],
+          "absent_ids": []
+        },
+        {
+          "program": "154",
+          "line": 5490,
+          "call": "LOAD",
+          "expression": "\"116\"",
+          "explicit_load_address": null,
+          "requested_decimals": [
+            116
+          ],
+          "resolved_ids": [
+            "174"
+          ],
+          "absent_ids": []
+        },
+        {
+          "program": "154",
+          "line": 5540,
+          "call": "LOAD",
+          "expression": "A$",
+          "explicit_load_address": null,
+          "requested_decimals": [
+            109,
+            111
+          ],
+          "resolved_ids": [
+            "16D",
+            "16F"
+          ],
+          "absent_ids": [],
+          "domain": "A$=STR$(S0-105); S0=216 is Flip-Flop (line 5500), otherwise Blackjack (S0=214)"
+        },
+        {
+          "program": "154",
+          "line": 5850,
+          "call": "LOAD",
+          "expression": "\"114\"",
+          "explicit_load_address": null,
+          "requested_decimals": [
+            114
+          ],
+          "resolved_ids": [
+            "172"
+          ],
+          "absent_ids": []
+        },
+        {
+          "program": "154",
+          "line": 25070,
+          "call": "SYS49185",
+          "expression": "85+2*VC",
+          "explicit_load_address": "B900",
+          "requested_decimals": [
+            85,
+            87,
+            89,
+            91,
+            93,
+            95,
+            97,
+            99,
+            101,
+            103,
+            105,
+            107
+          ],
+          "resolved_ids": [
+            "155",
+            "157",
+            "159",
+            "15B",
+            "15D",
+            "15F",
+            "161",
+            "163",
+            "165",
+            "167",
+            "169",
+            "16B"
+          ],
+          "absent_ids": [],
+          "domain": "VC 0..11"
+        },
+        {
+          "program": "154",
+          "line": 25300,
+          "call": "SYS49185",
+          "expression": "86+2*VC",
+          "explicit_load_address": "8200",
+          "requested_decimals": [
+            86,
+            88,
+            90,
+            92,
+            94,
+            96,
+            98,
+            100,
+            102,
+            104,
+            106,
+            108
+          ],
+          "resolved_ids": [
+            "156",
+            "158",
+            "15A",
+            "15C",
+            "15E",
+            "160",
+            "162",
+            "164",
+            "166",
+            "168",
+            "16A",
+            "16C"
+          ],
+          "absent_ids": [],
+          "domain": "VC 0..11"
+        },
+        {
+          "program": "14E",
+          "line": 1221,
+          "call": "LOAD",
+          "expression": "B$(0)",
+          "explicit_load_address": null,
+          "requested_decimals": [
+            24,
+            34,
+            58,
+            84
+          ],
+          "resolved_ids": [
+            "118",
+            "122",
+            "13A",
+            "154"
+          ],
+          "absent_ids": [],
+          "domain": "B$(0) set at lines 3115, 6102..6105"
+        },
+        {
+          "program": "14E",
+          "line": 3111,
+          "call": "SYS49185",
+          "expression": "12",
+          "explicit_load_address": null,
+          "requested_decimals": [
+            12
+          ],
+          "resolved_ids": [
+            "10C"
+          ],
+          "absent_ids": []
+        },
+        {
+          "program": "14E",
+          "line": 3502,
+          "call": "LOAD",
+          "expression": "\"83\"",
+          "explicit_load_address": null,
+          "requested_decimals": [
+            83
+          ],
+          "resolved_ids": [
+            "153"
+          ],
+          "absent_ids": []
+        },
+        {
+          "program": "14E",
+          "line": 29000,
+          "call": "SYS49185",
+          "expression": "79+S",
+          "explicit_load_address": "E000",
+          "requested_decimals": [
+            79,
+            81
+          ],
+          "resolved_ids": [
+            "14F",
+            "151"
+          ],
+          "absent_ids": [],
+          "domain": "S=0 (line 28003) or S=2 (line 30470)"
+        },
+        {
+          "program": "14E",
+          "line": 30110,
+          "call": "SYS49185",
+          "expression": "121",
+          "explicit_load_address": "86C0",
+          "requested_decimals": [
+            121
+          ],
+          "resolved_ids": [
+            "179"
+          ],
+          "absent_ids": []
+        },
+        {
+          "program": "14E",
+          "line": 30461,
+          "call": "SYS49185",
+          "expression": "12",
+          "explicit_load_address": null,
+          "requested_decimals": [
+            12
+          ],
+          "resolved_ids": [
+            "10C"
+          ],
+          "absent_ids": []
+        },
+        {
+          "program": "14E",
+          "line": 30470,
+          "call": "SYS49185",
+          "expression": "50",
+          "explicit_load_address": null,
+          "requested_decimals": [
+            50
+          ],
+          "resolved_ids": [
+            "132"
+          ],
+          "absent_ids": []
+        },
+        {
+          "program": "177",
+          "line": 9000,
+          "call": "SYS49185",
+          "expression": "120",
+          "explicit_load_address": null,
+          "requested_decimals": [
+            120
+          ],
+          "resolved_ids": [
+            "178"
+          ],
+          "absent_ids": []
+        },
+        {
+          "program": "177",
+          "line": 29000,
+          "call": "LOAD",
+          "expression": "\"58\"",
+          "explicit_load_address": null,
+          "requested_decimals": [
+            58
+          ],
+          "resolved_ids": [
+            "13A"
+          ],
+          "absent_ids": []
+        },
+        {
+          "program": "104",
+          "line": 510,
+          "call": "SYS49185",
+          "expression": "19",
+          "explicit_load_address": null,
+          "requested_decimals": [
+            19
+          ],
+          "resolved_ids": [
+            "113"
+          ],
+          "absent_ids": []
+        },
+        {
+          "program": "104",
+          "line": 4120,
+          "call": "SYS49185",
+          "expression": "20",
+          "explicit_load_address": null,
+          "requested_decimals": [
+            20
+          ],
+          "resolved_ids": [
+            "114"
+          ],
+          "absent_ids": []
+        },
+        {
+          "program": "104",
+          "line": 4130,
+          "call": "LOAD",
+          "expression": "\"23\"",
+          "explicit_load_address": null,
+          "requested_decimals": [
+            23
+          ],
+          "resolved_ids": [
+            "117"
+          ],
+          "absent_ids": []
+        },
+        {
+          "program": "104",
+          "line": 6460,
+          "call": "SYS49185",
+          "expression": "20",
+          "explicit_load_address": null,
+          "requested_decimals": [
+            20
+          ],
+          "resolved_ids": [
+            "114"
+          ],
+          "absent_ids": []
+        },
+        {
+          "program": "104",
+          "line": 6460,
+          "call": "LOAD",
+          "expression": "\"22\"",
+          "explicit_load_address": null,
+          "requested_decimals": [
+            22
+          ],
+          "resolved_ids": [
+            "116"
+          ],
+          "absent_ids": []
+        },
+        {
+          "program": "104",
+          "line": 25010,
+          "call": "SYS49185",
+          "expression": "5",
+          "explicit_load_address": "0C08",
+          "requested_decimals": [
+            5
+          ],
+          "resolved_ids": [
+            "105"
+          ],
+          "absent_ids": []
+        },
+        {
+          "program": "104",
+          "line": 25010,
+          "call": "SYS49185",
+          "expression": "6",
+          "explicit_load_address": null,
+          "requested_decimals": [
+            6
+          ],
+          "resolved_ids": [
+            "106"
+          ],
+          "absent_ids": []
+        },
+        {
+          "program": "104",
+          "line": 25010,
+          "call": "SYS49185",
+          "expression": "7",
+          "explicit_load_address": null,
+          "requested_decimals": [
+            7
+          ],
+          "resolved_ids": [
+            "107"
+          ],
+          "absent_ids": []
+        },
+        {
+          "program": "104",
+          "line": 25020,
+          "call": "SYS49185",
+          "expression": "8",
+          "explicit_load_address": null,
+          "requested_decimals": [
+            8
+          ],
+          "resolved_ids": [
+            "108"
+          ],
+          "absent_ids": []
+        },
+        {
+          "program": "104",
+          "line": 25020,
+          "call": "SYS49185",
+          "expression": "9",
+          "explicit_load_address": null,
+          "requested_decimals": [
+            9
+          ],
+          "resolved_ids": [
+            "109"
+          ],
+          "absent_ids": []
+        },
+        {
+          "program": "104",
+          "line": 25020,
+          "call": "SYS49185",
+          "expression": "10",
+          "explicit_load_address": null,
+          "requested_decimals": [
+            10
+          ],
+          "resolved_ids": [
+            "10A"
+          ],
+          "absent_ids": []
+        },
+        {
+          "program": "104",
+          "line": 25050,
+          "call": "SYS49185",
+          "expression": "11",
+          "explicit_load_address": "A000",
+          "requested_decimals": [
+            11
+          ],
+          "resolved_ids": [
+            "10B"
+          ],
+          "absent_ids": []
+        },
+        {
+          "program": "104",
+          "line": 25050,
+          "call": "SYS49185",
+          "expression": "12",
+          "explicit_load_address": "10D0",
+          "requested_decimals": [
+            12
+          ],
+          "resolved_ids": [
+            "10C"
+          ],
+          "absent_ids": []
+        },
+        {
+          "program": "104",
+          "line": 25080,
+          "call": "SYS49185",
+          "expression": "13",
+          "explicit_load_address": null,
+          "requested_decimals": [
+            13
+          ],
+          "resolved_ids": [
+            "10D"
+          ],
+          "absent_ids": []
+        },
+        {
+          "program": "104",
+          "line": 25080,
+          "call": "SYS49185",
+          "expression": "15",
+          "explicit_load_address": null,
+          "requested_decimals": [
+            15
+          ],
+          "resolved_ids": [
+            "10F"
+          ],
+          "absent_ids": []
+        },
+        {
+          "program": "104",
+          "line": 25110,
+          "call": "SYS49185",
+          "expression": "16",
+          "explicit_load_address": "3500",
+          "requested_decimals": [
+            16
+          ],
+          "resolved_ids": [
+            "110"
+          ],
+          "absent_ids": []
+        },
+        {
+          "program": "104",
+          "line": 25110,
+          "call": "SYS49185",
+          "expression": "17",
+          "explicit_load_address": "E000",
+          "requested_decimals": [
+            17
+          ],
+          "resolved_ids": [
+            "111"
+          ],
+          "absent_ids": []
+        },
+        {
+          "program": "104",
+          "line": 25150,
+          "call": "SYS49185",
+          "expression": "18",
+          "explicit_load_address": null,
+          "requested_decimals": [
+            18
+          ],
+          "resolved_ids": [
+            "112"
+          ],
+          "absent_ids": []
+        },
+        {
+          "program": "16F",
+          "line": 113,
+          "call": "SYS49185",
+          "expression": "112",
+          "explicit_load_address": "6000",
+          "requested_decimals": [
+            112
+          ],
+          "resolved_ids": [
+            "170"
+          ],
+          "absent_ids": []
+        },
+        {
+          "program": "16F",
+          "line": 114,
+          "call": "SYS49185",
+          "expression": "113",
+          "explicit_load_address": null,
+          "requested_decimals": [
+            113
+          ],
+          "resolved_ids": [
+            "171"
+          ],
+          "absent_ids": []
+        },
+        {
+          "program": "16F",
+          "line": 4020,
+          "call": "LOAD",
+          "expression": "\"84\"",
+          "explicit_load_address": null,
+          "requested_decimals": [
+            84
+          ],
+          "resolved_ids": [
+            "154"
+          ],
+          "absent_ids": []
+        },
+        {
+          "program": "116",
+          "line": 3000,
+          "call": "SYS49185",
+          "expression": "21",
+          "explicit_load_address": "BA28",
+          "requested_decimals": [
+            21
+          ],
+          "resolved_ids": [
+            "115"
+          ],
+          "absent_ids": []
+        },
+        {
+          "program": "116",
+          "line": 3010,
+          "call": "SYS49185",
+          "expression": "50",
+          "explicit_load_address": null,
+          "requested_decimals": [
+            50
+          ],
+          "resolved_ids": [
+            "132"
+          ],
+          "absent_ids": []
+        },
+        {
+          "program": "116",
+          "line": 4040,
+          "call": "SYS49185",
+          "expression": "N",
+          "explicit_load_address": "E000",
+          "requested_decimals": [
+            79,
+            80,
+            81
+          ],
+          "resolved_ids": [
+            "14F",
+            "150",
+            "151"
+          ],
+          "absent_ids": [],
+          "domain": "N=79+ST%(12); ST%(12) 0..2"
+        },
+        {
+          "program": "116",
+          "line": 4050,
+          "call": "LOAD",
+          "expression": "\"58\"",
+          "explicit_load_address": null,
+          "requested_decimals": [
+            58
+          ],
+          "resolved_ids": [
+            "13A"
+          ],
+          "absent_ids": []
+        },
+        {
+          "program": "116",
+          "line": 4060,
+          "call": "LOAD",
+          "expression": "\"78\"",
+          "explicit_load_address": null,
+          "requested_decimals": [
+            78
+          ],
+          "resolved_ids": [
+            "14E"
+          ],
+          "absent_ids": []
+        },
+        {
+          "program": "116",
+          "line": 4070,
+          "call": "LOAD",
+          "expression": "\"24\"",
+          "explicit_load_address": null,
+          "requested_decimals": [
+            24
+          ],
+          "resolved_ids": [
+            "118"
+          ],
+          "absent_ids": []
+        },
+        {
+          "program": "13A",
+          "line": 4423,
+          "call": "SYS49185",
+          "expression": "80",
+          "explicit_load_address": "E000",
+          "requested_decimals": [
+            80
+          ],
+          "resolved_ids": [
+            "150"
+          ],
+          "absent_ids": []
+        },
+        {
+          "program": "13A",
+          "line": 4455,
+          "call": "SYS49185",
+          "expression": "71",
+          "explicit_load_address": "8100",
+          "requested_decimals": [
+            71
+          ],
+          "resolved_ids": [
+            "147"
+          ],
+          "absent_ids": []
+        },
+        {
+          "program": "13A",
+          "line": 4715,
+          "call": "SYS49185",
+          "expression": "N",
+          "explicit_load_address": null,
+          "requested_decimals": [
+            61,
+            62,
+            63,
+            64,
+            65,
+            66,
+            67,
+            68,
+            69,
+            70,
+            71,
+            72,
+            73,
+            74,
+            75,
+            76,
+            77
+          ],
+          "resolved_ids": [
+            "13D",
+            "13E",
+            "13F",
+            "140",
+            "141",
+            "142",
+            "143",
+            "144",
+            "145",
+            "146",
+            "147",
+            "148",
+            "149",
+            "14A",
+            "14B",
+            "14C",
+            "14D"
+          ],
+          "absent_ids": [],
+          "domain": "N=61+V2-(V2>1)-((V2=1)AND(V4=2)) (line 4710); V2 0..15"
+        },
+        {
+          "program": "13A",
+          "line": 4715,
+          "call": "SYS49185",
+          "expression": "117",
+          "explicit_load_address": null,
+          "requested_decimals": [
+            117
+          ],
+          "resolved_ids": [
+            "175"
+          ],
+          "absent_ids": []
+        },
+        {
+          "program": "13A",
+          "line": 8004,
+          "call": "LOAD",
+          "expression": "A$",
+          "explicit_load_address": null,
+          "requested_decimals": [
+            24,
+            49,
+            78,
+            84,
+            119
+          ],
+          "resolved_ids": [
+            "118",
+            "131",
+            "14E",
+            "154",
+            "177"
+          ],
+          "absent_ids": [],
+          "domain": "A$ set at lines 8010..8016"
+        },
+        {
+          "program": "13A",
+          "line": 30003,
+          "call": "SYS49185",
+          "expression": "59",
+          "explicit_load_address": "6000",
+          "requested_decimals": [
+            59
+          ],
+          "resolved_ids": [
+            "13B"
+          ],
+          "absent_ids": []
+        },
+        {
+          "program": "13A",
+          "line": 30073,
+          "call": "SYS49185",
+          "expression": "60",
+          "explicit_load_address": "B900",
+          "requested_decimals": [
+            60
+          ],
+          "resolved_ids": [
+            "13C"
+          ],
+          "absent_ids": []
+        },
+        {
+          "program": "13A",
+          "line": 30075,
+          "call": "SYS49185",
+          "expression": "60",
+          "explicit_load_address": null,
+          "requested_decimals": [
+            60
+          ],
+          "resolved_ids": [
+            "13C"
+          ],
+          "absent_ids": []
+        },
+        {
+          "program": "118",
+          "line": 3093,
+          "call": "SYS49185",
+          "expression": "N",
+          "explicit_load_address": "74EE",
+          "requested_decimals": [
+            32,
+            33
+          ],
+          "resolved_ids": [
+            "120",
+            "121"
+          ],
+          "absent_ids": [],
+          "domain": "N=32, or 33 when V5>4 (line 3091)"
+        },
+        {
+          "program": "118",
+          "line": 3201,
+          "call": "SYS49185",
+          "expression": "15",
+          "explicit_load_address": null,
+          "requested_decimals": [
+            15
+          ],
+          "resolved_ids": [
+            "10F"
+          ],
+          "absent_ids": []
+        },
+        {
+          "program": "118",
+          "line": 3210,
+          "call": "SYS49185",
+          "expression": "20",
+          "explicit_load_address": null,
+          "requested_decimals": [
+            20
+          ],
+          "resolved_ids": [
+            "114"
+          ],
+          "absent_ids": []
+        },
+        {
+          "program": "118",
+          "line": 3210,
+          "call": "LOAD",
+          "expression": "A$",
+          "explicit_load_address": null,
+          "requested_decimals": [
+            58,
+            78
+          ],
+          "resolved_ids": [
+            "13A",
+            "14E"
+          ],
+          "absent_ids": [],
+          "domain": "A$ set at lines 3300, 3400"
+        },
+        {
+          "program": "118",
+          "line": 3510,
+          "call": "LOAD",
+          "expression": "\"126\"",
+          "explicit_load_address": null,
+          "requested_decimals": [
+            126
+          ],
+          "resolved_ids": [
+            "17E"
+          ],
+          "absent_ids": []
+        },
+        {
+          "program": "118",
+          "line": 30002,
+          "call": "SYS49185",
+          "expression": "25",
+          "explicit_load_address": null,
+          "requested_decimals": [
+            25
+          ],
+          "resolved_ids": [
+            "119"
+          ],
+          "absent_ids": []
+        },
+        {
+          "program": "118",
+          "line": 30003,
+          "call": "SYS49185",
+          "expression": "26",
+          "explicit_load_address": null,
+          "requested_decimals": [
+            26
+          ],
+          "resolved_ids": [
+            "11A"
+          ],
+          "absent_ids": []
+        },
+        {
+          "program": "118",
+          "line": 30003,
+          "call": "SYS49185",
+          "expression": "27",
+          "explicit_load_address": null,
+          "requested_decimals": [
+            27
+          ],
+          "resolved_ids": [
+            "11B"
+          ],
+          "absent_ids": []
+        },
+        {
+          "program": "118",
+          "line": 30004,
+          "call": "SYS49185",
+          "expression": "N",
+          "explicit_load_address": null,
+          "requested_decimals": [
+            28,
+            29,
+            30
+          ],
+          "resolved_ids": [
+            "11C",
+            "11D",
+            "11E"
+          ],
+          "absent_ids": [],
+          "domain": "N=27+V2; V2 1..3"
+        },
+        {
+          "program": "118",
+          "line": 30021,
+          "call": "SYS49185",
+          "expression": "31",
+          "explicit_load_address": "B900",
+          "requested_decimals": [
+            31
+          ],
+          "resolved_ids": [
+            "11F"
+          ],
+          "absent_ids": []
+        },
+        {
+          "program": "118",
+          "line": 30025,
+          "call": "SYS49185",
+          "expression": "31",
+          "explicit_load_address": "0A00",
+          "requested_decimals": [
+            31
+          ],
+          "resolved_ids": [
+            "11F"
+          ],
+          "absent_ids": []
+        },
+        {
+          "program": "16D",
+          "line": 115,
+          "call": "SYS49185",
+          "expression": "110",
+          "explicit_load_address": null,
+          "requested_decimals": [
+            110
+          ],
+          "resolved_ids": [
+            "16E"
+          ],
+          "absent_ids": []
+        },
+        {
+          "program": "16D",
+          "line": 2100,
+          "call": "LOAD",
+          "expression": "\"84\"",
+          "explicit_load_address": null,
+          "requested_decimals": [
+            84
+          ],
+          "resolved_ids": [
+            "154"
+          ],
+          "absent_ids": []
+        },
+        {
+          "program": "172",
+          "line": 112,
+          "call": "SYS49185",
+          "expression": "115",
+          "explicit_load_address": null,
+          "requested_decimals": [
+            115
+          ],
+          "resolved_ids": [
+            "173"
+          ],
+          "absent_ids": []
+        },
+        {
+          "program": "172",
+          "line": 112,
+          "call": "SYS49185",
+          "expression": "118",
+          "explicit_load_address": null,
+          "requested_decimals": [
+            118
+          ],
+          "resolved_ids": [
+            "176"
+          ],
+          "absent_ids": []
+        },
+        {
+          "program": "172",
+          "line": 2970,
+          "call": "LOAD",
+          "expression": "\"84\"",
+          "explicit_load_address": null,
+          "requested_decimals": [
+            84
+          ],
+          "resolved_ids": [
+            "154"
+          ],
+          "absent_ids": []
+        },
+        {
+          "program": "131",
+          "line": 105,
+          "call": "SYS49185",
+          "expression": "51",
+          "explicit_load_address": null,
+          "requested_decimals": [
+            51
+          ],
+          "resolved_ids": [
+            "133"
+          ],
+          "absent_ids": []
+        },
+        {
+          "program": "131",
+          "line": 105,
+          "call": "SYS49185",
+          "expression": "6",
+          "explicit_load_address": null,
+          "requested_decimals": [
+            6
+          ],
+          "resolved_ids": [
+            "106"
+          ],
+          "absent_ids": []
+        },
+        {
+          "program": "131",
+          "line": 105,
+          "call": "SYS49185",
+          "expression": "7",
+          "explicit_load_address": null,
+          "requested_decimals": [
+            7
+          ],
+          "resolved_ids": [
+            "107"
+          ],
+          "absent_ids": []
+        },
+        {
+          "program": "12E",
+          "line": 470,
+          "call": "LOAD",
+          "expression": "\"34\"",
+          "explicit_load_address": null,
+          "requested_decimals": [
+            34
+          ],
+          "resolved_ids": [
+            "122"
+          ],
+          "absent_ids": []
+        }
+      ],
+      "files": {
+        "L.A": {
+          "load_address": "F6FD",
+          "size": 364,
+          "basic_requesters": []
+        },
+        "0FF": {
+          "load_address": "1FE0",
+          "size": 1006,
+          "basic_requesters": []
+        },
+        "EFF": {
+          "load_address": "0000",
+          "size": 12954,
+          "basic_requesters": []
+        },
+        "100": {
+          "load_address": "F50A",
+          "size": 1005,
+          "basic_requesters": []
+        },
+        "101": {
+          "load_address": "A403",
+          "size": 5236,
+          "basic_requesters": []
+        },
+        "102": {
+          "load_address": "C000",
+          "size": 1792,
+          "basic_requesters": []
+        },
+        "103": {
+          "load_address": "3C01",
+          "size": 31,
+          "basic_requesters": []
+        },
+        "104": {
+          "load_address": "3C01",
+          "size": 9573,
+          "basic_requesters": [
+            "117:1730"
+          ]
+        },
+        "105": {
+          "load_address": "0A08",
+          "size": 1008,
+          "basic_requesters": [
+            "104:25010@0C08"
+          ]
+        },
+        "106": {
+          "load_address": "85C0",
+          "size": 2616,
+          "basic_requesters": [
+            "104:25010",
+            "131:105"
+          ]
+        },
+        "107": {
+          "load_address": "CE32",
+          "size": 309,
+          "basic_requesters": [
+            "104:25010",
+            "131:105"
+          ]
+        },
+        "108": {
+          "load_address": "0800",
+          "size": 512,
+          "basic_requesters": [
+            "104:25020"
+          ]
+        },
+        "109": {
+          "load_address": "033C",
+          "size": 186,
+          "basic_requesters": [
+            "104:25020"
+          ]
+        },
+        "10A": {
+          "load_address": "C700",
+          "size": 1842,
+          "basic_requesters": [
+            "104:25020"
+          ]
+        },
+        "10B": {
+          "load_address": "1C00",
+          "size": 996,
+          "basic_requesters": [
+            "104:25050@A000"
+          ]
+        },
+        "10C": {
+          "load_address": "10D0",
+          "size": 560,
+          "basic_requesters": [
+            "14E:3111",
+            "14E:30461",
+            "104:25050@10D0"
+          ]
+        },
+        "10D": {
+          "load_address": "2C00",
+          "size": 2033,
+          "basic_requesters": [
+            "104:25080"
+          ]
+        },
+        "10F": {
+          "load_address": "1700",
+          "size": 4737,
+          "basic_requesters": [
+            "104:25080",
+            "118:3201"
+          ]
+        },
+        "110": {
+          "load_address": "0A00",
+          "size": 1730,
+          "basic_requesters": [
+            "104:25110@3500"
+          ]
+        },
+        "111": {
+          "load_address": "0A00",
+          "size": 1730,
+          "basic_requesters": [
+            "104:25110@E000"
+          ]
+        },
+        "112": {
+          "load_address": "9000",
+          "size": 4096,
+          "basic_requesters": [
+            "104:25150"
+          ]
+        },
+        "113": {
+          "load_address": "6A00",
+          "size": 4620,
+          "basic_requesters": [
+            "104:510"
+          ]
+        },
+        "114": {
+          "load_address": "CE32",
+          "size": 432,
+          "basic_requesters": [
+            "117:8030",
+            "122:1870",
+            "104:4120",
+            "104:6460",
+            "118:3210"
+          ]
+        },
+        "115": {
+          "load_address": "0B28",
+          "size": 1434,
+          "basic_requesters": [
+            "117:91@EA28",
+            "122:1860@BA28",
+            "116:3000@BA28"
+          ]
+        },
+        "116": {
+          "load_address": "3C01",
+          "size": 2076,
+          "basic_requesters": [
+            "104:6460"
+          ]
+        },
+        "117": {
+          "load_address": "3C01",
+          "size": 7309,
+          "basic_requesters": [
+            "104:4130"
+          ]
+        },
+        "118": {
+          "load_address": "3C01",
+          "size": 8303,
+          "basic_requesters": [
+            "14E:1221",
+            "116:4070",
+            "13A:8004"
+          ]
+        },
+        "119": {
+          "load_address": "6C80",
+          "size": 2155,
+          "basic_requesters": [
+            "117:8011",
+            "118:30002"
+          ]
+        },
+        "11A": {
+          "load_address": "6000",
+          "size": 3200,
+          "basic_requesters": [
+            "117:8011",
+            "118:30003"
+          ]
+        },
+        "11B": {
+          "load_address": "CE32",
+          "size": 446,
+          "basic_requesters": [
+            "117:8011",
+            "122:25140",
+            "118:30003"
+          ]
+        },
+        "11C": {
+          "load_address": "2200",
+          "size": 2029,
+          "basic_requesters": [
+            "118:30004"
+          ]
+        },
+        "11D": {
+          "load_address": "2200",
+          "size": 2029,
+          "basic_requesters": [
+            "117:8011",
+            "118:30004"
+          ]
+        },
+        "11E": {
+          "load_address": "2200",
+          "size": 2029,
+          "basic_requesters": [
+            "118:30004"
+          ]
+        },
+        "11F": {
+          "load_address": "0A00",
+          "size": 1730,
+          "basic_requesters": [
+            "117:8014@B900",
+            "118:30021@B900",
+            "118:30025@0A00"
+          ]
+        },
+        "120": {
+          "load_address": "54EE",
+          "size": 6930,
+          "basic_requesters": [
+            "118:3093@74EE"
+          ]
+        },
+        "121": {
+          "load_address": "74EE",
+          "size": 6930,
+          "basic_requesters": [
+            "117:8014@74EE",
+            "118:3093@74EE"
+          ]
+        },
+        "122": {
+          "load_address": "3C01",
+          "size": 13060,
+          "basic_requesters": [
+            "14E:1221",
+            "12E:470"
+          ]
+        },
+        "123": {
+          "load_address": "CA00",
+          "size": 601,
+          "basic_requesters": [
+            "117:3900@BA00",
+            "122:25000@BA00"
+          ]
+        },
+        "124": {
+          "load_address": "1100",
+          "size": 8191,
+          "basic_requesters": [
+            "117:3920@7000",
+            "122:1630@7000",
+            "122:25140@7000"
+          ]
+        },
+        "125": {
+          "load_address": "1446",
+          "size": 192,
+          "basic_requesters": [
+            "117:3940@174A",
+            "122:1635@174A",
+            "122:25160@174A"
+          ]
+        },
+        "126": {
+          "load_address": "1100",
+          "size": 8191,
+          "basic_requesters": [
+            "122:1630@7000"
+          ]
+        },
+        "127": {
+          "load_address": "1446",
+          "size": 192,
+          "basic_requesters": [
+            "122:1635@174A"
+          ]
+        },
+        "128": {
+          "load_address": "1100",
+          "size": 8191,
+          "basic_requesters": [
+            "122:25140@7000"
+          ]
+        },
+        "129": {
+          "load_address": "1B46",
+          "size": 192,
+          "basic_requesters": [
+            "122:25160@174A"
+          ]
+        },
+        "12A": {
+          "load_address": "1100",
+          "size": 8191,
+          "basic_requesters": [
+            "122:2310@7000"
+          ]
+        },
+        "12B": {
+          "load_address": "1B46",
+          "size": 192,
+          "basic_requesters": [
+            "122:25170@B900"
+          ]
+        },
+        "12C": {
+          "load_address": "0A00",
+          "size": 1730,
+          "basic_requesters": [
+            "117:3960@E000",
+            "122:25190"
+          ]
+        },
+        "12D": {
+          "load_address": "0A00",
+          "size": 1730,
+          "basic_requesters": [
+            "117:3960@E000",
+            "122:25190"
+          ]
+        },
+        "12E": {
+          "load_address": "3C01",
+          "size": 1868,
+          "basic_requesters": [
+            "122:4010"
+          ]
+        },
+        "131": {
+          "load_address": "3C01",
+          "size": 3396,
+          "basic_requesters": [
+            "13A:8004"
+          ]
+        },
+        "132": {
+          "load_address": "1205",
+          "size": 251,
+          "basic_requesters": [
+            "14E:30470",
+            "116:3010"
+          ]
+        },
+        "133": {
+          "load_address": "5568",
+          "size": 2712,
+          "basic_requesters": [
+            "131:105"
+          ]
+        },
+        "134": {
+          "load_address": "3C01",
+          "size": 2502,
+          "basic_requesters": []
+        },
+        "13A": {
+          "load_address": "3C01",
+          "size": 9040,
+          "basic_requesters": [
+            "14E:1221",
+            "177:29000",
+            "116:4050",
+            "118:3210"
+          ]
+        },
+        "13B": {
+          "load_address": "6000",
+          "size": 9216,
+          "basic_requesters": [
+            "117:9000@6000",
+            "13A:30003@6000"
+          ]
+        },
+        "13C": {
+          "load_address": "0A00",
+          "size": 1730,
+          "basic_requesters": [
+            "117:9011@B900",
+            "13A:30073@B900",
+            "13A:30075"
+          ]
+        },
+        "13D": {
+          "load_address": "0AD7",
+          "size": 913,
+          "basic_requesters": [
+            "117:1093",
+            "13A:4715"
+          ]
+        },
+        "13E": {
+          "load_address": "0D48",
+          "size": 288,
+          "basic_requesters": [
+            "117:1093",
+            "13A:4715"
+          ]
+        },
+        "13F": {
+          "load_address": "0D20",
+          "size": 328,
+          "basic_requesters": [
+            "13A:4715"
+          ]
+        },
+        "140": {
+          "load_address": "0AD7",
+          "size": 913,
+          "basic_requesters": [
+            "117:1093",
+            "13A:4715"
+          ]
+        },
+        "141": {
+          "load_address": "0AD7",
+          "size": 913,
+          "basic_requesters": [
+            "117:1093",
+            "13A:4715"
+          ]
+        },
+        "142": {
+          "load_address": "0D18",
+          "size": 336,
+          "basic_requesters": [
+            "117:1093",
+            "13A:4715"
+          ]
+        },
+        "143": {
+          "load_address": "0BE0",
+          "size": 648,
+          "basic_requesters": [
+            "117:1093",
+            "13A:4715"
+          ]
+        },
+        "144": {
+          "load_address": "0CA0",
+          "size": 456,
+          "basic_requesters": [
+            "117:1093",
+            "13A:4715"
+          ]
+        },
+        "145": {
+          "load_address": "0C88",
+          "size": 480,
+          "basic_requesters": [
+            "117:1093",
+            "13A:4715"
+          ]
+        },
+        "146": {
+          "load_address": "0C18",
+          "size": 592,
+          "basic_requesters": [
+            "117:1093",
+            "13A:4715"
+          ]
+        },
+        "147": {
+          "load_address": "0C48",
+          "size": 544,
+          "basic_requesters": [
+            "117:1093",
+            "13A:4455@8100",
+            "13A:4715"
+          ]
+        },
+        "148": {
+          "load_address": "0C30",
+          "size": 568,
+          "basic_requesters": [
+            "117:1093",
+            "13A:4715"
+          ]
+        },
+        "149": {
+          "load_address": "0AD7",
+          "size": 913,
+          "basic_requesters": [
+            "117:1093",
+            "13A:4715"
+          ]
+        },
+        "14A": {
+          "load_address": "0C60",
+          "size": 520,
+          "basic_requesters": [
+            "117:1093",
+            "13A:4715"
+          ]
+        },
+        "14B": {
+          "load_address": "0B28",
+          "size": 832,
+          "basic_requesters": [
+            "117:1093",
+            "13A:4715"
+          ]
+        },
+        "14C": {
+          "load_address": "0AD7",
+          "size": 913,
+          "basic_requesters": [
+            "117:1093",
+            "13A:4715"
+          ]
+        },
+        "14D": {
+          "load_address": "0AD7",
+          "size": 913,
+          "basic_requesters": [
+            "117:1093",
+            "13A:4715"
+          ]
+        },
+        "14E": {
+          "load_address": "3C01",
+          "size": 12840,
+          "basic_requesters": [
+            "122:1870",
+            "154:1790",
+            "116:4060",
+            "13A:8004",
+            "118:3210"
+          ]
+        },
+        "14F": {
+          "load_address": "7000",
+          "size": 4096,
+          "basic_requesters": [
+            "117:6004@E000",
+            "14E:29000@E000",
+            "116:4040@E000"
+          ]
+        },
+        "150": {
+          "load_address": "7000",
+          "size": 1723,
+          "basic_requesters": [
+            "116:4040@E000",
+            "13A:4423@E000"
+          ]
+        },
+        "151": {
+          "load_address": "7000",
+          "size": 702,
+          "basic_requesters": [
+            "14E:29000@E000",
+            "116:4040@E000"
+          ]
+        },
+        "153": {
+          "load_address": "7201",
+          "size": 401,
+          "basic_requesters": [
+            "14E:3502"
+          ]
+        },
+        "154": {
+          "load_address": "3C01",
+          "size": 16668,
+          "basic_requesters": [
+            "174:700",
+            "14E:1221",
+            "16F:4020",
+            "13A:8004",
+            "16D:2100",
+            "172:2970"
+          ]
+        },
+        "155": {
+          "load_address": "5000",
+          "size": 814,
+          "basic_requesters": [
+            "117:3420@B900",
+            "154:25070@B900"
+          ]
+        },
+        "156": {
+          "load_address": "7000",
+          "size": 3488,
+          "basic_requesters": [
+            "117:3400@8200",
+            "154:25300@8200"
+          ]
+        },
+        "157": {
+          "load_address": "5000",
+          "size": 838,
+          "basic_requesters": [
+            "117:3420@B900",
+            "154:25070@B900"
+          ]
+        },
+        "158": {
+          "load_address": "7000",
+          "size": 3488,
+          "basic_requesters": [
+            "117:3400@8200",
+            "154:25300@8200"
+          ]
+        },
+        "159": {
+          "load_address": "5000",
+          "size": 1455,
+          "basic_requesters": [
+            "117:3420@B900",
+            "154:25070@B900"
+          ]
+        },
+        "15A": {
+          "load_address": "7000",
+          "size": 3392,
+          "basic_requesters": [
+            "117:3400@8200",
+            "154:25300@8200"
+          ]
+        },
+        "15B": {
+          "load_address": "5000",
+          "size": 882,
+          "basic_requesters": [
+            "117:3420@B900",
+            "154:25070@B900"
+          ]
+        },
+        "15C": {
+          "load_address": "7000",
+          "size": 3488,
+          "basic_requesters": [
+            "117:3400@8200",
+            "154:25300@8200"
+          ]
+        },
+        "15D": {
+          "load_address": "5000",
+          "size": 926,
+          "basic_requesters": [
+            "117:3420@B900",
+            "154:25070@B900"
+          ]
+        },
+        "15E": {
+          "load_address": "7000",
+          "size": 3488,
+          "basic_requesters": [
+            "117:3400@8200",
+            "154:25300@8200"
+          ]
+        },
+        "15F": {
+          "load_address": "5000",
+          "size": 942,
+          "basic_requesters": [
+            "117:3420@B900",
+            "154:25070@B900"
+          ]
+        },
+        "160": {
+          "load_address": "7000",
+          "size": 3488,
+          "basic_requesters": [
+            "117:3400@8200",
+            "154:25300@8200"
+          ]
+        },
+        "161": {
+          "load_address": "5000",
+          "size": 821,
+          "basic_requesters": [
+            "117:3420@B900",
+            "154:25070@B900"
+          ]
+        },
+        "162": {
+          "load_address": "7000",
+          "size": 3488,
+          "basic_requesters": [
+            "117:3400@8200",
+            "154:25300@8200"
+          ]
+        },
+        "163": {
+          "load_address": "5000",
+          "size": 1479,
+          "basic_requesters": [
+            "117:3420@B900",
+            "154:25070@B900"
+          ]
+        },
+        "164": {
+          "load_address": "7000",
+          "size": 3372,
+          "basic_requesters": [
+            "117:3400@8200",
+            "154:25300@8200"
+          ]
+        },
+        "165": {
+          "load_address": "5000",
+          "size": 536,
+          "basic_requesters": [
+            "117:3420@B900",
+            "154:25070@B900"
+          ]
+        },
+        "166": {
+          "load_address": "7000",
+          "size": 3488,
+          "basic_requesters": [
+            "117:3400@8200",
+            "154:25300@8200"
+          ]
+        },
+        "167": {
+          "load_address": "5000",
+          "size": 572,
+          "basic_requesters": [
+            "117:3420@B900",
+            "154:25070@B900"
+          ]
+        },
+        "168": {
+          "load_address": "7000",
+          "size": 3488,
+          "basic_requesters": [
+            "117:3400@8200",
+            "154:25300@8200"
+          ]
+        },
+        "169": {
+          "load_address": "5000",
+          "size": 1074,
+          "basic_requesters": [
+            "117:3420@B900",
+            "154:25070@B900"
+          ]
+        },
+        "16A": {
+          "load_address": "7000",
+          "size": 3423,
+          "basic_requesters": [
+            "117:3400@8200",
+            "154:25300@8200"
+          ]
+        },
+        "16B": {
+          "load_address": "5000",
+          "size": 654,
+          "basic_requesters": [
+            "117:3420@B900",
+            "154:25070@B900"
+          ]
+        },
+        "16C": {
+          "load_address": "7000",
+          "size": 3488,
+          "basic_requesters": [
+            "117:3400@8200",
+            "154:25300@8200"
+          ]
+        },
+        "16D": {
+          "load_address": "3C01",
+          "size": 3548,
+          "basic_requesters": [
+            "154:5540"
+          ]
+        },
+        "16E": {
+          "load_address": "0A00",
+          "size": 520,
+          "basic_requesters": [
+            "117:5000@7000",
+            "16D:115"
+          ]
+        },
+        "16F": {
+          "load_address": "3C01",
+          "size": 5086,
+          "basic_requesters": [
+            "154:5540"
+          ]
+        },
+        "170": {
+          "load_address": "0A00",
+          "size": 836,
+          "basic_requesters": [
+            "16F:113@6000"
+          ]
+        },
+        "171": {
+          "load_address": "5000",
+          "size": 1450,
+          "basic_requesters": [
+            "16F:114"
+          ]
+        },
+        "172": {
+          "load_address": "3C01",
+          "size": 3413,
+          "basic_requesters": [
+            "154:5850"
+          ]
+        },
+        "173": {
+          "load_address": "7000",
+          "size": 3891,
+          "basic_requesters": [
+            "117:4000",
+            "172:112"
+          ]
+        },
+        "174": {
+          "load_address": "3C01",
+          "size": 1136,
+          "basic_requesters": [
+            "154:5490"
+          ]
+        },
+        "175": {
+          "load_address": "0D98",
+          "size": 120,
+          "basic_requesters": [
+            "13A:4715"
+          ]
+        },
+        "176": {
+          "load_address": "6033",
+          "size": 2045,
+          "basic_requesters": [
+            "117:4000",
+            "172:112"
+          ]
+        },
+        "177": {
+          "load_address": "3C01",
+          "size": 5273,
+          "basic_requesters": [
+            "13A:8004"
+          ]
+        },
+        "178": {
+          "load_address": "0A00",
+          "size": 792,
+          "basic_requesters": [
+            "177:9000"
+          ]
+        },
+        "179": {
+          "load_address": "C6C0",
+          "size": 1344,
+          "basic_requesters": [
+            "117:6004@86C0",
+            "14E:30110@86C0"
+          ]
+        },
+        "17C": {
+          "load_address": "0901",
+          "size": 252,
+          "basic_requesters": []
+        },
+        "17E": {
+          "load_address": "1C01",
+          "size": 401,
+          "basic_requesters": [
+            "118:3510"
+          ]
+        },
+        "A00": {
+          "load_address": "2A00",
+          "size": 76,
+          "basic_requesters": []
+        },
+        "A01": {
+          "load_address": "2A00",
+          "size": 235,
+          "basic_requesters": []
+        },
+        "FF0": {
+          "load_address": "0002",
+          "size": 254,
+          "basic_requesters": []
+        },
+        "FF2": {
+          "load_address": "0200",
+          "size": 256,
+          "basic_requesters": []
+        },
+        "FF3": {
+          "load_address": "0300",
+          "size": 256,
+          "basic_requesters": []
+        }
+      }
+    },
+    "blacksilver": {
+      "summary": {
+        "request_statements": 167,
+        "dynamic_request_statements": 28,
+        "files_in_directory": 233,
+        "files_with_basic_requester": 226,
+        "absent_ids": []
+      },
+      "files_without_basic_requester": [
+        {
+          "file_id": "L.B",
+          "load_address": "F2FD",
+          "size": 530,
+          "note": "EasyFlash loader (Saxxon)"
+        },
+        {
+          "file_id": "101",
+          "load_address": "A900",
+          "size": 6014,
+          "note": "resident kernel"
+        },
+        {
+          "file_id": "102",
+          "load_address": "C000",
+          "size": 1918,
+          "note": "resident kernel jump table at C000"
+        },
+        {
+          "file_id": "119",
+          "load_address": "A000",
+          "size": 2000,
+          "note": "no BASIC requester; loader not identified"
+        },
+        {
+          "file_id": "FF0",
+          "load_address": "0002",
+          "size": 254,
+          "note": "memory-initialization image"
+        },
+        {
+          "file_id": "FF2",
+          "load_address": "0200",
+          "size": 256,
+          "note": "memory-initialization image"
+        },
+        {
+          "file_id": "FF3",
+          "load_address": "0300",
+          "size": 256,
+          "note": "memory-initialization image"
+        }
+      ],
+      "requests": [
+        {
+          "program": "33F",
+          "line": 18,
+          "call": "SYS49185",
+          "expression": "364",
+          "explicit_load_address": null,
+          "requested_decimals": [
+            364
+          ],
+          "resolved_ids": [
+            "340"
+          ],
+          "absent_ids": []
+        },
+        {
+          "program": "33F",
+          "line": 18,
+          "call": "SYS49185",
+          "expression": "365",
+          "explicit_load_address": null,
+          "requested_decimals": [
+            365
+          ],
+          "resolved_ids": [
+            "341"
+          ],
+          "absent_ids": []
+        },
+        {
+          "program": "33F",
+          "line": 77,
+          "call": "LOAD",
+          "expression": "\"319\"",
+          "explicit_load_address": null,
+          "requested_decimals": [
+            319
+          ],
+          "resolved_ids": [
+            "313"
+          ],
+          "absent_ids": []
+        },
+        {
+          "program": "22B",
+          "line": 200,
+          "call": "LOAD",
+          "expression": "\"224\"",
+          "explicit_load_address": null,
+          "requested_decimals": [
+            224
+          ],
+          "resolved_ids": [
+            "218"
+          ],
+          "absent_ids": []
+        },
+        {
+          "program": "11B",
+          "line": 1093,
+          "call": "SYS49185",
+          "expression": "30-(S=6)",
+          "explicit_load_address": null,
+          "requested_decimals": [
+            30,
+            31
+          ],
+          "resolved_ids": [
+            "11E",
+            "11F"
+          ],
+          "absent_ids": [],
+          "domain": "S=6 adds 1"
+        },
+        {
+          "program": "11B",
+          "line": 1720,
+          "call": "SYS49185",
+          "expression": "14",
+          "explicit_load_address": null,
+          "requested_decimals": [
+            14
+          ],
+          "resolved_ids": [
+            "10E"
+          ],
+          "absent_ids": []
+        },
+        {
+          "program": "11B",
+          "line": 1730,
+          "call": "SYS49185",
+          "expression": "15",
+          "explicit_load_address": null,
+          "requested_decimals": [
+            15
+          ],
+          "resolved_ids": [
+            "10F"
+          ],
+          "absent_ids": []
+        },
+        {
+          "program": "11B",
+          "line": 1740,
+          "call": "LOAD",
+          "expression": "\"16\"",
+          "explicit_load_address": null,
+          "requested_decimals": [
+            16
+          ],
+          "resolved_ids": [
+            "110"
+          ],
+          "absent_ids": []
+        },
+        {
+          "program": "11B",
+          "line": 3010,
+          "call": "SYS49185",
+          "expression": "32",
+          "explicit_load_address": null,
+          "requested_decimals": [
+            32
+          ],
+          "resolved_ids": [
+            "120"
+          ],
+          "absent_ids": []
+        },
+        {
+          "program": "11B",
+          "line": 3110,
+          "call": "SYS49185",
+          "expression": "26+VC",
+          "explicit_load_address": null,
+          "requested_decimals": [
+            33,
+            36
+          ],
+          "resolved_ids": [
+            "121",
+            "124"
+          ],
+          "absent_ids": [],
+          "domain": "VC=7 or 10 (lines 3030, 3040)"
+        },
+        {
+          "program": "11B",
+          "line": 3120,
+          "call": "SYS49185",
+          "expression": "27+VC",
+          "explicit_load_address": "A300",
+          "requested_decimals": [
+            34,
+            37
+          ],
+          "resolved_ids": [
+            "122",
+            "125"
+          ],
+          "absent_ids": [],
+          "domain": "VC=7 or 10"
+        },
+        {
+          "program": "11B",
+          "line": 3140,
+          "call": "SYS49185",
+          "expression": "28+VC",
+          "explicit_load_address": null,
+          "requested_decimals": [
+            35,
+            38
+          ],
+          "resolved_ids": [
+            "123",
+            "126"
+          ],
+          "absent_ids": [],
+          "domain": "VC=7 or 10"
+        },
+        {
+          "program": "11B",
+          "line": 3600,
+          "call": "SYS49185",
+          "expression": "32",
+          "explicit_load_address": null,
+          "requested_decimals": [
+            32
+          ],
+          "resolved_ids": [
+            "120"
+          ],
+          "absent_ids": []
+        },
+        {
+          "program": "11B",
+          "line": 3610,
+          "call": "SYS49185",
+          "expression": "39",
+          "explicit_load_address": "6400",
+          "requested_decimals": [
+            39
+          ],
+          "resolved_ids": [
+            "127"
+          ],
+          "absent_ids": []
+        },
+        {
+          "program": "11B",
+          "line": 3630,
+          "call": "SYS49185",
+          "expression": "40",
+          "explicit_load_address": null,
+          "requested_decimals": [
+            40
+          ],
+          "resolved_ids": [
+            "128"
+          ],
+          "absent_ids": []
+        },
+        {
+          "program": "11B",
+          "line": 3640,
+          "call": "SYS49185",
+          "expression": "41",
+          "explicit_load_address": null,
+          "requested_decimals": [
+            41
+          ],
+          "resolved_ids": [
+            "129"
+          ],
+          "absent_ids": []
+        },
+        {
+          "program": "11B",
+          "line": 3900,
+          "call": "SYS49185",
+          "expression": "32",
+          "explicit_load_address": null,
+          "requested_decimals": [
+            32
+          ],
+          "resolved_ids": [
+            "120"
+          ],
+          "absent_ids": []
+        },
+        {
+          "program": "11B",
+          "line": 3900,
+          "call": "SYS49185",
+          "expression": "53",
+          "explicit_load_address": null,
+          "requested_decimals": [
+            53
+          ],
+          "resolved_ids": [
+            "135"
+          ],
+          "absent_ids": []
+        },
+        {
+          "program": "11B",
+          "line": 3910,
+          "call": "SYS49185",
+          "expression": "54",
+          "explicit_load_address": "7E00",
+          "requested_decimals": [
+            54
+          ],
+          "resolved_ids": [
+            "136"
+          ],
+          "absent_ids": []
+        },
+        {
+          "program": "11B",
+          "line": 3940,
+          "call": "SYS49185",
+          "expression": "55",
+          "explicit_load_address": null,
+          "requested_decimals": [
+            55
+          ],
+          "resolved_ids": [
+            "137"
+          ],
+          "absent_ids": []
+        },
+        {
+          "program": "11B",
+          "line": 6002,
+          "call": "SYS49185",
+          "expression": "49",
+          "explicit_load_address": "A000",
+          "requested_decimals": [
+            49
+          ],
+          "resolved_ids": [
+            "131"
+          ],
+          "absent_ids": []
+        },
+        {
+          "program": "11B",
+          "line": 6002,
+          "call": "SYS49185",
+          "expression": "50",
+          "explicit_load_address": null,
+          "requested_decimals": [
+            50
+          ],
+          "resolved_ids": [
+            "132"
+          ],
+          "absent_ids": []
+        },
+        {
+          "program": "11B",
+          "line": 6004,
+          "call": "SYS49185",
+          "expression": "51",
+          "explicit_load_address": "6000",
+          "requested_decimals": [
+            51
+          ],
+          "resolved_ids": [
+            "133"
+          ],
+          "absent_ids": []
+        },
+        {
+          "program": "11B",
+          "line": 6004,
+          "call": "SYS49185",
+          "expression": "6",
+          "explicit_load_address": null,
+          "requested_decimals": [
+            6
+          ],
+          "resolved_ids": [
+            "106"
+          ],
+          "absent_ids": []
+        },
+        {
+          "program": "11B",
+          "line": 6006,
+          "call": "SYS49185",
+          "expression": "52",
+          "explicit_load_address": null,
+          "requested_decimals": [
+            52
+          ],
+          "resolved_ids": [
+            "134"
+          ],
+          "absent_ids": []
+        },
+        {
+          "program": "11B",
+          "line": 6040,
+          "call": "SYS49185",
+          "expression": "7",
+          "explicit_load_address": null,
+          "requested_decimals": [
+            7
+          ],
+          "resolved_ids": [
+            "107"
+          ],
+          "absent_ids": []
+        },
+        {
+          "program": "11B",
+          "line": 8000,
+          "call": "SYS49185",
+          "expression": "42",
+          "explicit_load_address": null,
+          "requested_decimals": [
+            42
+          ],
+          "resolved_ids": [
+            "12A"
+          ],
+          "absent_ids": []
+        },
+        {
+          "program": "11B",
+          "line": 8002,
+          "call": "SYS49185",
+          "expression": "43",
+          "explicit_load_address": null,
+          "requested_decimals": [
+            43
+          ],
+          "resolved_ids": [
+            "12B"
+          ],
+          "absent_ids": []
+        },
+        {
+          "program": "11B",
+          "line": 8002,
+          "call": "SYS49185",
+          "expression": "44",
+          "explicit_load_address": null,
+          "requested_decimals": [
+            44
+          ],
+          "resolved_ids": [
+            "12C"
+          ],
+          "absent_ids": []
+        },
+        {
+          "program": "11B",
+          "line": 8002,
+          "call": "SYS49185",
+          "expression": "45",
+          "explicit_load_address": null,
+          "requested_decimals": [
+            45
+          ],
+          "resolved_ids": [
+            "12D"
+          ],
+          "absent_ids": []
+        },
+        {
+          "program": "11B",
+          "line": 8004,
+          "call": "SYS49185",
+          "expression": "46",
+          "explicit_load_address": null,
+          "requested_decimals": [
+            46
+          ],
+          "resolved_ids": [
+            "12E"
+          ],
+          "absent_ids": []
+        },
+        {
+          "program": "11B",
+          "line": 8004,
+          "call": "SYS49185",
+          "expression": "47",
+          "explicit_load_address": null,
+          "requested_decimals": [
+            47
+          ],
+          "resolved_ids": [
+            "12F"
+          ],
+          "absent_ids": []
+        },
+        {
+          "program": "11B",
+          "line": 8006,
+          "call": "SYS49185",
+          "expression": "48",
+          "explicit_load_address": null,
+          "requested_decimals": [
+            48
+          ],
+          "resolved_ids": [
+            "130"
+          ],
+          "absent_ids": []
+        },
+        {
+          "program": "11B",
+          "line": 8031,
+          "call": "SYS49185",
+          "expression": "9",
+          "explicit_load_address": null,
+          "requested_decimals": [
+            9
+          ],
+          "resolved_ids": [
+            "109"
+          ],
+          "absent_ids": []
+        },
+        {
+          "program": "11B",
+          "line": 9000,
+          "call": "SYS49185",
+          "expression": "28",
+          "explicit_load_address": null,
+          "requested_decimals": [
+            28
+          ],
+          "resolved_ids": [
+            "11C"
+          ],
+          "absent_ids": []
+        },
+        {
+          "program": "11B",
+          "line": 9000,
+          "call": "SYS49185",
+          "expression": "29",
+          "explicit_load_address": null,
+          "requested_decimals": [
+            29
+          ],
+          "resolved_ids": [
+            "11D"
+          ],
+          "absent_ids": []
+        },
+        {
+          "program": "11B",
+          "line": 9050,
+          "call": "SYS49185",
+          "expression": "9",
+          "explicit_load_address": null,
+          "requested_decimals": [
+            9
+          ],
+          "resolved_ids": [
+            "109"
+          ],
+          "absent_ids": []
+        },
+        {
+          "program": "11B",
+          "line": 9050,
+          "call": "SYS49185",
+          "expression": "13",
+          "explicit_load_address": null,
+          "requested_decimals": [
+            13
+          ],
+          "resolved_ids": [
+            "10D"
+          ],
+          "absent_ids": []
+        },
+        {
+          "program": "33E",
+          "line": 5680,
+          "call": "LOAD",
+          "expression": "\"319\"",
+          "explicit_load_address": null,
+          "requested_decimals": [
+            319
+          ],
+          "resolved_ids": [
+            "313"
+          ],
+          "absent_ids": []
+        },
+        {
+          "program": "313",
+          "line": 1790,
+          "call": "LOAD",
+          "expression": "\"303\"",
+          "explicit_load_address": null,
+          "requested_decimals": [
+            303
+          ],
+          "resolved_ids": [
+            "303"
+          ],
+          "absent_ids": []
+        },
+        {
+          "program": "313",
+          "line": 4070,
+          "call": "LOAD",
+          "expression": "\"362\"",
+          "explicit_load_address": null,
+          "requested_decimals": [
+            362
+          ],
+          "resolved_ids": [
+            "33E"
+          ],
+          "absent_ids": []
+        },
+        {
+          "program": "313",
+          "line": 5450,
+          "call": "LOAD",
+          "expression": "A$",
+          "explicit_load_address": null,
+          "requested_decimals": [
+            363,
+            366,
+            371
+          ],
+          "resolved_ids": [
+            "33F",
+            "342",
+            "347"
+          ],
+          "absent_ids": [],
+          "domain": "A$=RIGHT$(STR$(363-3*(S0=215)-8*(S0=216)),3); BASIC true is -1"
+        },
+        {
+          "program": "313",
+          "line": 25005,
+          "call": "SYS49185",
+          "expression": "320",
+          "explicit_load_address": null,
+          "requested_decimals": [
+            320
+          ],
+          "resolved_ids": [
+            "314"
+          ],
+          "absent_ids": []
+        },
+        {
+          "program": "313",
+          "line": 25080,
+          "call": "SYS49185",
+          "expression": "321+2*VC",
+          "explicit_load_address": "A300",
+          "requested_decimals": [
+            321,
+            323,
+            325,
+            327,
+            329,
+            331,
+            333,
+            335,
+            337,
+            339,
+            341,
+            343,
+            345,
+            347,
+            349,
+            351
+          ],
+          "resolved_ids": [
+            "315",
+            "317",
+            "319",
+            "31B",
+            "31D",
+            "31F",
+            "321",
+            "323",
+            "325",
+            "327",
+            "329",
+            "32B",
+            "32D",
+            "32F",
+            "331",
+            "333"
+          ],
+          "absent_ids": [],
+          "domain": "VC 0..15"
+        },
+        {
+          "program": "313",
+          "line": 25300,
+          "call": "SYS49185",
+          "expression": "322+2*VC",
+          "explicit_load_address": "7E00",
+          "requested_decimals": [
+            322,
+            324,
+            326,
+            328,
+            330,
+            332,
+            334,
+            336,
+            338,
+            340,
+            342,
+            344,
+            346,
+            348,
+            350,
+            352
+          ],
+          "resolved_ids": [
+            "316",
+            "318",
+            "31A",
+            "31C",
+            "31E",
+            "320",
+            "322",
+            "324",
+            "326",
+            "328",
+            "32A",
+            "32C",
+            "32E",
+            "330",
+            "332",
+            "334"
+          ],
+          "absent_ids": [],
+          "domain": "VC 0..15"
+        },
+        {
+          "program": "313",
+          "line": 25310,
+          "call": "SYS49185",
+          "expression": "353",
+          "explicit_load_address": null,
+          "requested_decimals": [
+            353
+          ],
+          "resolved_ids": [
+            "335"
+          ],
+          "absent_ids": []
+        },
+        {
+          "program": "313",
+          "line": 25340,
+          "call": "SYS49185",
+          "expression": "353+S",
+          "explicit_load_address": null,
+          "requested_decimals": [
+            354,
+            355,
+            356
+          ],
+          "resolved_ids": [
+            "336",
+            "337",
+            "338"
+          ],
+          "absent_ids": [],
+          "domain": "S=1-(ST%(3)>11)-(ST%(3)>22)"
+        },
+        {
+          "program": "313",
+          "line": 25430,
+          "call": "SYS49185",
+          "expression": "S",
+          "explicit_load_address": null,
+          "requested_decimals": [
+            357,
+            358,
+            359,
+            360
+          ],
+          "resolved_ids": [
+            "339",
+            "33A",
+            "33B",
+            "33C"
+          ],
+          "absent_ids": [],
+          "domain": "S chosen by VC at lines 25400..25420"
+        },
+        {
+          "program": "303",
+          "line": 1375,
+          "call": "SYS49185",
+          "expression": "SA*100",
+          "explicit_load_address": null,
+          "requested_decimals": [
+            100,
+            200,
+            400
+          ],
+          "resolved_ids": [
+            "100",
+            "200",
+            "400"
+          ],
+          "absent_ids": [],
+          "domain": "SA<>3; SA set to 2 or 4 in this program, 1 not excluded"
+        },
+        {
+          "program": "303",
+          "line": 1376,
+          "call": "SYS49185",
+          "expression": "305",
+          "explicit_load_address": null,
+          "requested_decimals": [
+            305
+          ],
+          "resolved_ids": [
+            "305"
+          ],
+          "absent_ids": []
+        },
+        {
+          "program": "303",
+          "line": 1380,
+          "call": "LOAD",
+          "expression": "B$(0)",
+          "explicit_load_address": null,
+          "requested_decimals": [
+            201,
+            224,
+            319,
+            401,
+            421
+          ],
+          "resolved_ids": [
+            "201",
+            "218",
+            "313",
+            "401",
+            "415"
+          ],
+          "absent_ids": [],
+          "domain": "string set from B$(0)"
+        },
+        {
+          "program": "303",
+          "line": 9502,
+          "call": "LOAD",
+          "expression": "\"361\"",
+          "explicit_load_address": null,
+          "requested_decimals": [
+            361
+          ],
+          "resolved_ids": [
+            "33D"
+          ],
+          "absent_ids": []
+        },
+        {
+          "program": "303",
+          "line": 30110,
+          "call": "SYS49185",
+          "expression": "304",
+          "explicit_load_address": null,
+          "requested_decimals": [
+            304
+          ],
+          "resolved_ids": [
+            "304"
+          ],
+          "absent_ids": []
+        },
+        {
+          "program": "303",
+          "line": 30420,
+          "call": "SYS49185",
+          "expression": "306",
+          "explicit_load_address": null,
+          "requested_decimals": [
+            306
+          ],
+          "resolved_ids": [
+            "306"
+          ],
+          "absent_ids": []
+        },
+        {
+          "program": "303",
+          "line": 31003,
+          "call": "SYS49185",
+          "expression": "307",
+          "explicit_load_address": null,
+          "requested_decimals": [
+            307
+          ],
+          "resolved_ids": [
+            "307"
+          ],
+          "absent_ids": []
+        },
+        {
+          "program": "303",
+          "line": 31003,
+          "call": "SYS49185",
+          "expression": "309",
+          "explicit_load_address": null,
+          "requested_decimals": [
+            309
+          ],
+          "resolved_ids": [
+            "309"
+          ],
+          "absent_ids": []
+        },
+        {
+          "program": "303",
+          "line": 31003,
+          "call": "SYS49185",
+          "expression": "308",
+          "explicit_load_address": null,
+          "requested_decimals": [
+            308
+          ],
+          "resolved_ids": [
+            "308"
+          ],
+          "absent_ids": []
+        },
+        {
+          "program": "303",
+          "line": 31006,
+          "call": "SYS49185",
+          "expression": "313",
+          "explicit_load_address": null,
+          "requested_decimals": [
+            313
+          ],
+          "resolved_ids": [
+            "30D"
+          ],
+          "absent_ids": []
+        },
+        {
+          "program": "303",
+          "line": 31006,
+          "call": "SYS49185",
+          "expression": "314",
+          "explicit_load_address": null,
+          "requested_decimals": [
+            314
+          ],
+          "resolved_ids": [
+            "30E"
+          ],
+          "absent_ids": []
+        },
+        {
+          "program": "303",
+          "line": 31010,
+          "call": "SYS49185",
+          "expression": "315",
+          "explicit_load_address": null,
+          "requested_decimals": [
+            315
+          ],
+          "resolved_ids": [
+            "30F"
+          ],
+          "absent_ids": []
+        },
+        {
+          "program": "303",
+          "line": 31015,
+          "call": "SYS49185",
+          "expression": "306",
+          "explicit_load_address": null,
+          "requested_decimals": [
+            306
+          ],
+          "resolved_ids": [
+            "306"
+          ],
+          "absent_ids": []
+        },
+        {
+          "program": "303",
+          "line": 31040,
+          "call": "SYS49185",
+          "expression": "310+SC",
+          "explicit_load_address": null,
+          "requested_decimals": [
+            310,
+            316
+          ],
+          "resolved_ids": [
+            "30A",
+            "310"
+          ],
+          "absent_ids": [],
+          "domain": "SC=-6*(ST%(18)>0): 0 or 6"
+        },
+        {
+          "program": "303",
+          "line": 31040,
+          "call": "SYS49185",
+          "expression": "311+SC",
+          "explicit_load_address": null,
+          "requested_decimals": [
+            311,
+            317
+          ],
+          "resolved_ids": [
+            "30B",
+            "311"
+          ],
+          "absent_ids": [],
+          "domain": "SC 0 or 6"
+        },
+        {
+          "program": "303",
+          "line": 31040,
+          "call": "SYS49185",
+          "expression": "312+SC",
+          "explicit_load_address": "A000",
+          "requested_decimals": [
+            312,
+            318
+          ],
+          "resolved_ids": [
+            "30C",
+            "312"
+          ],
+          "absent_ids": [],
+          "domain": "SC 0 or 6"
+        },
+        {
+          "program": "218",
+          "line": 232,
+          "call": "SYS49185",
+          "expression": "241",
+          "explicit_load_address": null,
+          "requested_decimals": [
+            241
+          ],
+          "resolved_ids": [
+            "229"
+          ],
+          "absent_ids": []
+        },
+        {
+          "program": "218",
+          "line": 1750,
+          "call": "SYS49185",
+          "expression": "S",
+          "explicit_load_address": "6400",
+          "requested_decimals": [
+            229,
+            232,
+            235,
+            238
+          ],
+          "resolved_ids": [
+            "21D",
+            "220",
+            "223",
+            "226"
+          ],
+          "absent_ids": [],
+          "domain": "S=229-3*(VC=3)-6*(V1=2)"
+        },
+        {
+          "program": "218",
+          "line": 1760,
+          "call": "SYS49185",
+          "expression": "S",
+          "explicit_load_address": null,
+          "requested_decimals": [
+            227,
+            230,
+            233,
+            236,
+            239
+          ],
+          "resolved_ids": [
+            "21B",
+            "21E",
+            "221",
+            "224",
+            "227"
+          ],
+          "absent_ids": [],
+          "domain": "S=227-3*(VC=2)-6*(VC=3)-6*(V1=2)"
+        },
+        {
+          "program": "218",
+          "line": 2370,
+          "call": "LOAD",
+          "expression": "\"303\"",
+          "explicit_load_address": null,
+          "requested_decimals": [
+            303
+          ],
+          "resolved_ids": [
+            "303"
+          ],
+          "absent_ids": []
+        },
+        {
+          "program": "218",
+          "line": 4095,
+          "call": "LOAD",
+          "expression": "A$",
+          "explicit_load_address": null,
+          "requested_decimals": [
+            242,
+            243,
+            244,
+            245,
+            246,
+            247
+          ],
+          "resolved_ids": [
+            "22A",
+            "22B",
+            "22C",
+            "22D",
+            "22E",
+            "22F"
+          ],
+          "absent_ids": [],
+          "domain": "string"
+        },
+        {
+          "program": "218",
+          "line": 25000,
+          "call": "SYS49185",
+          "expression": "225",
+          "explicit_load_address": null,
+          "requested_decimals": [
+            225
+          ],
+          "resolved_ids": [
+            "219"
+          ],
+          "absent_ids": []
+        },
+        {
+          "program": "218",
+          "line": 25100,
+          "call": "SYS49185",
+          "expression": "223+3*VC",
+          "explicit_load_address": "6400",
+          "requested_decimals": [
+            226,
+            229,
+            232
+          ],
+          "resolved_ids": [
+            "21A",
+            "21D",
+            "220"
+          ],
+          "absent_ids": [],
+          "domain": "VC 1..3"
+        },
+        {
+          "program": "218",
+          "line": 25140,
+          "call": "SYS49185",
+          "expression": "224+3*VC",
+          "explicit_load_address": null,
+          "requested_decimals": [
+            227,
+            230,
+            233
+          ],
+          "resolved_ids": [
+            "21B",
+            "21E",
+            "221"
+          ],
+          "absent_ids": [],
+          "domain": "VC 1..3"
+        },
+        {
+          "program": "218",
+          "line": 26000,
+          "call": "SYS49185",
+          "expression": "S",
+          "explicit_load_address": null,
+          "requested_decimals": [
+            228,
+            231,
+            234,
+            237,
+            240
+          ],
+          "resolved_ids": [
+            "21C",
+            "21F",
+            "222",
+            "225",
+            "228"
+          ],
+          "absent_ids": [],
+          "domain": "S=219+3*VC+6*V1 (line 1770) or 225+3*VC (line 25190); VC 1..3, V1 1..2"
+        },
+        {
+          "program": "401",
+          "line": 1790,
+          "call": "LOAD",
+          "expression": "\"303\"",
+          "explicit_load_address": null,
+          "requested_decimals": [
+            303
+          ],
+          "resolved_ids": [
+            "303"
+          ],
+          "absent_ids": []
+        },
+        {
+          "program": "401",
+          "line": 2530,
+          "call": "LOAD",
+          "expression": "\"421\"",
+          "explicit_load_address": null,
+          "requested_decimals": [
+            421
+          ],
+          "resolved_ids": [
+            "415"
+          ],
+          "absent_ids": []
+        },
+        {
+          "program": "401",
+          "line": 4700,
+          "call": "LOAD",
+          "expression": "\"417\"",
+          "explicit_load_address": null,
+          "requested_decimals": [
+            417
+          ],
+          "resolved_ids": [
+            "411"
+          ],
+          "absent_ids": []
+        },
+        {
+          "program": "401",
+          "line": 4710,
+          "call": "LOAD",
+          "expression": "\"412\"",
+          "explicit_load_address": null,
+          "requested_decimals": [
+            412
+          ],
+          "resolved_ids": [
+            "40C"
+          ],
+          "absent_ids": []
+        },
+        {
+          "program": "401",
+          "line": 4720,
+          "call": "LOAD",
+          "expression": "\"408\"",
+          "explicit_load_address": null,
+          "requested_decimals": [
+            408
+          ],
+          "resolved_ids": [
+            "408"
+          ],
+          "absent_ids": []
+        },
+        {
+          "program": "401",
+          "line": 25070,
+          "call": "SYS49185",
+          "expression": "404",
+          "explicit_load_address": null,
+          "requested_decimals": [
+            404
+          ],
+          "resolved_ids": [
+            "404"
+          ],
+          "absent_ids": []
+        },
+        {
+          "program": "401",
+          "line": 25300,
+          "call": "SYS49185",
+          "expression": "404+VC",
+          "explicit_load_address": "7E00",
+          "requested_decimals": [
+            405,
+            406,
+            407
+          ],
+          "resolved_ids": [
+            "405",
+            "406",
+            "407"
+          ],
+          "absent_ids": [],
+          "domain": "VC 1..3"
+        },
+        {
+          "program": "401",
+          "line": 25320,
+          "call": "SYS49185",
+          "expression": "402",
+          "explicit_load_address": null,
+          "requested_decimals": [
+            402
+          ],
+          "resolved_ids": [
+            "402"
+          ],
+          "absent_ids": []
+        },
+        {
+          "program": "401",
+          "line": 25330,
+          "call": "SYS49185",
+          "expression": "403",
+          "explicit_load_address": null,
+          "requested_decimals": [
+            403
+          ],
+          "resolved_ids": [
+            "403"
+          ],
+          "absent_ids": []
+        },
+        {
+          "program": "110",
+          "line": 121,
+          "call": "LOAD",
+          "expression": "\"27\"",
+          "explicit_load_address": null,
+          "requested_decimals": [
+            27
+          ],
+          "resolved_ids": [
+            "11B"
+          ],
+          "absent_ids": []
+        },
+        {
+          "program": "110",
+          "line": 193,
+          "call": "LOAD",
+          "expression": "\"201\"",
+          "explicit_load_address": null,
+          "requested_decimals": [
+            201
+          ],
+          "resolved_ids": [
+            "201"
+          ],
+          "absent_ids": []
+        },
+        {
+          "program": "110",
+          "line": 196,
+          "call": "LOAD",
+          "expression": "\"303\"",
+          "explicit_load_address": null,
+          "requested_decimals": [
+            303
+          ],
+          "resolved_ids": [
+            "303"
+          ],
+          "absent_ids": []
+        },
+        {
+          "program": "110",
+          "line": 201,
+          "call": "LOAD",
+          "expression": "\"4\"",
+          "explicit_load_address": null,
+          "requested_decimals": [
+            4
+          ],
+          "resolved_ids": [
+            "104"
+          ],
+          "absent_ids": []
+        },
+        {
+          "program": "110",
+          "line": 207,
+          "call": "LOAD",
+          "expression": "\"447\"",
+          "explicit_load_address": null,
+          "requested_decimals": [
+            447
+          ],
+          "resolved_ids": [
+            "42F"
+          ],
+          "absent_ids": []
+        },
+        {
+          "program": "110",
+          "line": 230,
+          "call": "SYS49185",
+          "expression": "17",
+          "explicit_load_address": "6000",
+          "requested_decimals": [
+            17
+          ],
+          "resolved_ids": [
+            "111"
+          ],
+          "absent_ids": []
+        },
+        {
+          "program": "110",
+          "line": 231,
+          "call": "SYS49185",
+          "expression": "18",
+          "explicit_load_address": "8C00",
+          "requested_decimals": [
+            18
+          ],
+          "resolved_ids": [
+            "112"
+          ],
+          "absent_ids": []
+        },
+        {
+          "program": "110",
+          "line": 232,
+          "call": "SYS49185",
+          "expression": "19",
+          "explicit_load_address": null,
+          "requested_decimals": [
+            19
+          ],
+          "resolved_ids": [
+            "113"
+          ],
+          "absent_ids": []
+        },
+        {
+          "program": "110",
+          "line": 233,
+          "call": "SYS49185",
+          "expression": "20",
+          "explicit_load_address": null,
+          "requested_decimals": [
+            20
+          ],
+          "resolved_ids": [
+            "114"
+          ],
+          "absent_ids": []
+        },
+        {
+          "program": "110",
+          "line": 234,
+          "call": "SYS49185",
+          "expression": "21",
+          "explicit_load_address": "5E00",
+          "requested_decimals": [
+            21
+          ],
+          "resolved_ids": [
+            "115"
+          ],
+          "absent_ids": []
+        },
+        {
+          "program": "22C",
+          "line": 200,
+          "call": "LOAD",
+          "expression": "\"224\"",
+          "explicit_load_address": null,
+          "requested_decimals": [
+            224
+          ],
+          "resolved_ids": [
+            "218"
+          ],
+          "absent_ids": []
+        },
+        {
+          "program": "20F",
+          "line": 3310,
+          "call": "SYS49185",
+          "expression": "216+S%",
+          "explicit_load_address": null,
+          "requested_decimals": [
+            216,
+            217,
+            218,
+            219
+          ],
+          "resolved_ids": [
+            "210",
+            "211",
+            "212",
+            "213"
+          ],
+          "absent_ids": [],
+          "domain": "S% 0..3 from lines 3330..3350"
+        },
+        {
+          "program": "20F",
+          "line": 3400,
+          "call": "LOAD",
+          "expression": "\"220\"",
+          "explicit_load_address": null,
+          "requested_decimals": [
+            220
+          ],
+          "resolved_ids": [
+            "214"
+          ],
+          "absent_ids": []
+        },
+        {
+          "program": "20F",
+          "line": 3550,
+          "call": "LOAD",
+          "expression": "\"223\"",
+          "explicit_load_address": null,
+          "requested_decimals": [
+            223
+          ],
+          "resolved_ids": [
+            "217"
+          ],
+          "absent_ids": []
+        },
+        {
+          "program": "20F",
+          "line": 4720,
+          "call": "LOAD",
+          "expression": "A$",
+          "explicit_load_address": null,
+          "requested_decimals": [
+            221,
+            222
+          ],
+          "resolved_ids": [
+            "215",
+            "216"
+          ],
+          "absent_ids": [],
+          "domain": "string"
+        },
+        {
+          "program": "22D",
+          "line": 200,
+          "call": "LOAD",
+          "expression": "\"224\"",
+          "explicit_load_address": null,
+          "requested_decimals": [
+            224
+          ],
+          "resolved_ids": [
+            "218"
+          ],
+          "absent_ids": []
+        },
+        {
+          "program": "22E",
+          "line": 150,
+          "call": "LOAD",
+          "expression": "\"224\"",
+          "explicit_load_address": null,
+          "requested_decimals": [
+            224
+          ],
+          "resolved_ids": [
+            "218"
+          ],
+          "absent_ids": []
+        },
+        {
+          "program": "415",
+          "line": 4720,
+          "call": "SYS49185",
+          "expression": "S4",
+          "explicit_load_address": null,
+          "requested_decimals": [
+            427,
+            428,
+            429,
+            430,
+            431,
+            432,
+            433,
+            434,
+            435,
+            436,
+            437,
+            438,
+            439,
+            440,
+            441,
+            442,
+            443,
+            444,
+            445,
+            446
+          ],
+          "resolved_ids": [
+            "41B",
+            "41C",
+            "41D",
+            "41E",
+            "41F",
+            "420",
+            "421",
+            "422",
+            "423",
+            "424",
+            "425",
+            "426",
+            "427",
+            "428",
+            "429",
+            "42A",
+            "42B",
+            "42C",
+            "42D",
+            "42E"
+          ],
+          "absent_ids": [],
+          "domain": "S4=427+V2 (V2 0..18), or 446 when V2>18"
+        },
+        {
+          "program": "415",
+          "line": 8020,
+          "call": "SYS49185",
+          "expression": "301",
+          "explicit_load_address": null,
+          "requested_decimals": [
+            301
+          ],
+          "resolved_ids": [
+            "301"
+          ],
+          "absent_ids": []
+        },
+        {
+          "program": "415",
+          "line": 8020,
+          "call": "SYS49185",
+          "expression": "302",
+          "explicit_load_address": null,
+          "requested_decimals": [
+            302
+          ],
+          "resolved_ids": [
+            "302"
+          ],
+          "absent_ids": []
+        },
+        {
+          "program": "415",
+          "line": 8020,
+          "call": "LOAD",
+          "expression": "\"303\"",
+          "explicit_load_address": null,
+          "requested_decimals": [
+            303
+          ],
+          "resolved_ids": [
+            "303"
+          ],
+          "absent_ids": []
+        },
+        {
+          "program": "415",
+          "line": 30010,
+          "call": "SYS49185",
+          "expression": "422",
+          "explicit_load_address": null,
+          "requested_decimals": [
+            422
+          ],
+          "resolved_ids": [
+            "416"
+          ],
+          "absent_ids": []
+        },
+        {
+          "program": "415",
+          "line": 30010,
+          "call": "SYS49185",
+          "expression": "423",
+          "explicit_load_address": null,
+          "requested_decimals": [
+            423
+          ],
+          "resolved_ids": [
+            "417"
+          ],
+          "absent_ids": []
+        },
+        {
+          "program": "415",
+          "line": 30020,
+          "call": "SYS49185",
+          "expression": "424+VC",
+          "explicit_load_address": "E000",
+          "requested_decimals": [
+            424,
+            425
+          ],
+          "resolved_ids": [
+            "418",
+            "419"
+          ],
+          "absent_ids": [],
+          "domain": "VC 0..1"
+        },
+        {
+          "program": "415",
+          "line": 30030,
+          "call": "SYS49185",
+          "expression": "426",
+          "explicit_load_address": null,
+          "requested_decimals": [
+            426
+          ],
+          "resolved_ids": [
+            "41A"
+          ],
+          "absent_ids": []
+        },
+        {
+          "program": "42F",
+          "line": 942,
+          "call": "LOAD",
+          "expression": "\"451\"",
+          "explicit_load_address": null,
+          "requested_decimals": [
+            451
+          ],
+          "resolved_ids": [
+            "433"
+          ],
+          "absent_ids": []
+        },
+        {
+          "program": "42F",
+          "line": 1930,
+          "call": "LOAD",
+          "expression": "\"303\"",
+          "explicit_load_address": null,
+          "requested_decimals": [
+            303
+          ],
+          "resolved_ids": [
+            "303"
+          ],
+          "absent_ids": []
+        },
+        {
+          "program": "42F",
+          "line": 25000,
+          "call": "SYS49185",
+          "expression": "448",
+          "explicit_load_address": null,
+          "requested_decimals": [
+            448
+          ],
+          "resolved_ids": [
+            "430"
+          ],
+          "absent_ids": []
+        },
+        {
+          "program": "42F",
+          "line": 25010,
+          "call": "SYS49185",
+          "expression": "449",
+          "explicit_load_address": null,
+          "requested_decimals": [
+            449
+          ],
+          "resolved_ids": [
+            "431"
+          ],
+          "absent_ids": []
+        },
+        {
+          "program": "42F",
+          "line": 25030,
+          "call": "SYS49185",
+          "expression": "450",
+          "explicit_load_address": null,
+          "requested_decimals": [
+            450
+          ],
+          "resolved_ids": [
+            "432"
+          ],
+          "absent_ids": []
+        },
+        {
+          "program": "22A",
+          "line": 200,
+          "call": "LOAD",
+          "expression": "\"224\"",
+          "explicit_load_address": null,
+          "requested_decimals": [
+            224
+          ],
+          "resolved_ids": [
+            "218"
+          ],
+          "absent_ids": []
+        },
+        {
+          "program": "408",
+          "line": 34,
+          "call": "SYS49185",
+          "expression": "409",
+          "explicit_load_address": "5C00",
+          "requested_decimals": [
+            409
+          ],
+          "resolved_ids": [
+            "409"
+          ],
+          "absent_ids": []
+        },
+        {
+          "program": "408",
+          "line": 34,
+          "call": "SYS49185",
+          "expression": "410",
+          "explicit_load_address": null,
+          "requested_decimals": [
+            410
+          ],
+          "resolved_ids": [
+            "40A"
+          ],
+          "absent_ids": []
+        },
+        {
+          "program": "408",
+          "line": 34,
+          "call": "SYS49185",
+          "expression": "411",
+          "explicit_load_address": null,
+          "requested_decimals": [
+            411
+          ],
+          "resolved_ids": [
+            "40B"
+          ],
+          "absent_ids": []
+        },
+        {
+          "program": "408",
+          "line": 51,
+          "call": "LOAD",
+          "expression": "\"401\"",
+          "explicit_load_address": null,
+          "requested_decimals": [
+            401
+          ],
+          "resolved_ids": [
+            "401"
+          ],
+          "absent_ids": []
+        },
+        {
+          "program": "342",
+          "line": 7,
+          "call": "SYS49185",
+          "expression": "367",
+          "explicit_load_address": null,
+          "requested_decimals": [
+            367
+          ],
+          "resolved_ids": [
+            "343"
+          ],
+          "absent_ids": []
+        },
+        {
+          "program": "342",
+          "line": 7,
+          "call": "SYS49185",
+          "expression": "368",
+          "explicit_load_address": null,
+          "requested_decimals": [
+            368
+          ],
+          "resolved_ids": [
+            "344"
+          ],
+          "absent_ids": []
+        },
+        {
+          "program": "342",
+          "line": 7,
+          "call": "SYS49185",
+          "expression": "369",
+          "explicit_load_address": null,
+          "requested_decimals": [
+            369
+          ],
+          "resolved_ids": [
+            "345"
+          ],
+          "absent_ids": []
+        },
+        {
+          "program": "342",
+          "line": 7,
+          "call": "SYS49185",
+          "expression": "370",
+          "explicit_load_address": null,
+          "requested_decimals": [
+            370
+          ],
+          "resolved_ids": [
+            "346"
+          ],
+          "absent_ids": []
+        },
+        {
+          "program": "342",
+          "line": 33,
+          "call": "LOAD",
+          "expression": "\"319\"",
+          "explicit_load_address": null,
+          "requested_decimals": [
+            319
+          ],
+          "resolved_ids": [
+            "313"
+          ],
+          "absent_ids": []
+        },
+        {
+          "program": "347",
+          "line": 14,
+          "call": "SYS49185",
+          "expression": "364",
+          "explicit_load_address": null,
+          "requested_decimals": [
+            364
+          ],
+          "resolved_ids": [
+            "340"
+          ],
+          "absent_ids": []
+        },
+        {
+          "program": "347",
+          "line": 14,
+          "call": "SYS49185",
+          "expression": "365",
+          "explicit_load_address": null,
+          "requested_decimals": [
+            365
+          ],
+          "resolved_ids": [
+            "341"
+          ],
+          "absent_ids": []
+        },
+        {
+          "program": "347",
+          "line": 42,
+          "call": "LOAD",
+          "expression": "\"319\"",
+          "explicit_load_address": null,
+          "requested_decimals": [
+            319
+          ],
+          "resolved_ids": [
+            "313"
+          ],
+          "absent_ids": []
+        },
+        {
+          "program": "22F",
+          "line": 110,
+          "call": "SYS49185",
+          "expression": "248",
+          "explicit_load_address": null,
+          "requested_decimals": [
+            248
+          ],
+          "resolved_ids": [
+            "230"
+          ],
+          "absent_ids": []
+        },
+        {
+          "program": "22F",
+          "line": 110,
+          "call": "SYS49185",
+          "expression": "249",
+          "explicit_load_address": null,
+          "requested_decimals": [
+            249
+          ],
+          "resolved_ids": [
+            "231"
+          ],
+          "absent_ids": []
+        },
+        {
+          "program": "22F",
+          "line": 110,
+          "call": "SYS49185",
+          "expression": "250",
+          "explicit_load_address": null,
+          "requested_decimals": [
+            250
+          ],
+          "resolved_ids": [
+            "232"
+          ],
+          "absent_ids": []
+        },
+        {
+          "program": "22F",
+          "line": 3050,
+          "call": "SYS49185",
+          "expression": "228",
+          "explicit_load_address": null,
+          "requested_decimals": [
+            228
+          ],
+          "resolved_ids": [
+            "21C"
+          ],
+          "absent_ids": []
+        },
+        {
+          "program": "22F",
+          "line": 3060,
+          "call": "LOAD",
+          "expression": "\"224\"",
+          "explicit_load_address": null,
+          "requested_decimals": [
+            224
+          ],
+          "resolved_ids": [
+            "218"
+          ],
+          "absent_ids": []
+        },
+        {
+          "program": "40C",
+          "line": 10,
+          "call": "SYS49185",
+          "expression": "413",
+          "explicit_load_address": "5800",
+          "requested_decimals": [
+            413
+          ],
+          "resolved_ids": [
+            "40D"
+          ],
+          "absent_ids": []
+        },
+        {
+          "program": "40C",
+          "line": 10,
+          "call": "SYS49185",
+          "expression": "414",
+          "explicit_load_address": null,
+          "requested_decimals": [
+            414
+          ],
+          "resolved_ids": [
+            "40E"
+          ],
+          "absent_ids": []
+        },
+        {
+          "program": "40C",
+          "line": 10,
+          "call": "SYS49185",
+          "expression": "415",
+          "explicit_load_address": null,
+          "requested_decimals": [
+            415
+          ],
+          "resolved_ids": [
+            "40F"
+          ],
+          "absent_ids": []
+        },
+        {
+          "program": "40C",
+          "line": 10,
+          "call": "SYS49185",
+          "expression": "416",
+          "explicit_load_address": null,
+          "requested_decimals": [
+            416
+          ],
+          "resolved_ids": [
+            "410"
+          ],
+          "absent_ids": []
+        },
+        {
+          "program": "40C",
+          "line": 21,
+          "call": "LOAD",
+          "expression": "\"401\"",
+          "explicit_load_address": null,
+          "requested_decimals": [
+            401
+          ],
+          "resolved_ids": [
+            "401"
+          ],
+          "absent_ids": []
+        },
+        {
+          "program": "104",
+          "line": 341,
+          "call": "LOAD",
+          "expression": "\"303\"",
+          "explicit_load_address": null,
+          "requested_decimals": [
+            303
+          ],
+          "resolved_ids": [
+            "303"
+          ],
+          "absent_ids": []
+        },
+        {
+          "program": "411",
+          "line": 9,
+          "call": "SYS49185",
+          "expression": "418",
+          "explicit_load_address": null,
+          "requested_decimals": [
+            418
+          ],
+          "resolved_ids": [
+            "412"
+          ],
+          "absent_ids": []
+        },
+        {
+          "program": "411",
+          "line": 9,
+          "call": "SYS49185",
+          "expression": "419",
+          "explicit_load_address": null,
+          "requested_decimals": [
+            419
+          ],
+          "resolved_ids": [
+            "413"
+          ],
+          "absent_ids": []
+        },
+        {
+          "program": "411",
+          "line": 9,
+          "call": "SYS49185",
+          "expression": "420",
+          "explicit_load_address": null,
+          "requested_decimals": [
+            420
+          ],
+          "resolved_ids": [
+            "414"
+          ],
+          "absent_ids": []
+        },
+        {
+          "program": "411",
+          "line": 21,
+          "call": "LOAD",
+          "expression": "\"401\"",
+          "explicit_load_address": null,
+          "requested_decimals": [
+            401
+          ],
+          "resolved_ids": [
+            "401"
+          ],
+          "absent_ids": []
+        },
+        {
+          "program": "201",
+          "line": 300,
+          "call": "LOAD",
+          "expression": "\"215\"",
+          "explicit_load_address": null,
+          "requested_decimals": [
+            215
+          ],
+          "resolved_ids": [
+            "20F"
+          ],
+          "absent_ids": []
+        },
+        {
+          "program": "201",
+          "line": 30000,
+          "call": "SYS49185",
+          "expression": "201+V2",
+          "explicit_load_address": null,
+          "requested_decimals": [
+            202,
+            203,
+            204,
+            205,
+            206
+          ],
+          "resolved_ids": [
+            "202",
+            "203",
+            "204",
+            "205",
+            "206"
+          ],
+          "absent_ids": [],
+          "domain": "V2 1..5"
+        },
+        {
+          "program": "201",
+          "line": 30005,
+          "call": "SYS49185",
+          "expression": "207",
+          "explicit_load_address": null,
+          "requested_decimals": [
+            207
+          ],
+          "resolved_ids": [
+            "207"
+          ],
+          "absent_ids": []
+        },
+        {
+          "program": "201",
+          "line": 30060,
+          "call": "SYS49185",
+          "expression": "208",
+          "explicit_load_address": null,
+          "requested_decimals": [
+            208
+          ],
+          "resolved_ids": [
+            "208"
+          ],
+          "absent_ids": []
+        },
+        {
+          "program": "201",
+          "line": 30110,
+          "call": "SYS49185",
+          "expression": "209-(S%=4)",
+          "explicit_load_address": null,
+          "requested_decimals": [
+            209,
+            210
+          ],
+          "resolved_ids": [
+            "209",
+            "20A"
+          ],
+          "absent_ids": [],
+          "domain": "S%=4 adds 1"
+        },
+        {
+          "program": "201",
+          "line": 30120,
+          "call": "SYS49185",
+          "expression": "211-(S%>1)-(S%>2)",
+          "explicit_load_address": "A000",
+          "requested_decimals": [
+            211,
+            212,
+            213
+          ],
+          "resolved_ids": [
+            "20B",
+            "20C",
+            "20D"
+          ],
+          "absent_ids": [],
+          "domain": "S% 1..4"
+        },
+        {
+          "program": "201",
+          "line": 30220,
+          "call": "SYS49185",
+          "expression": "214",
+          "explicit_load_address": null,
+          "requested_decimals": [
+            214
+          ],
+          "resolved_ids": [
+            "20E"
+          ],
+          "absent_ids": []
+        },
+        {
+          "program": "103",
+          "line": 1,
+          "call": "LOAD",
+          "expression": "\"3\"",
+          "explicit_load_address": null,
+          "requested_decimals": [
+            3
+          ],
+          "resolved_ids": [
+            "103"
+          ],
+          "absent_ids": []
+        },
+        {
+          "program": "103",
+          "line": 5,
+          "call": "LOAD",
+          "expression": "\"16\"",
+          "explicit_load_address": null,
+          "requested_decimals": [
+            16
+          ],
+          "resolved_ids": [
+            "110"
+          ],
+          "absent_ids": []
+        },
+        {
+          "program": "103",
+          "line": 6,
+          "call": "LOAD",
+          "expression": "\"0\"",
+          "explicit_load_address": null,
+          "requested_decimals": [
+            0
+          ],
+          "resolved_ids": [
+            "100"
+          ],
+          "absent_ids": []
+        },
+        {
+          "program": "103",
+          "line": 9,
+          "call": "SYS49185",
+          "expression": "5",
+          "explicit_load_address": null,
+          "requested_decimals": [
+            5
+          ],
+          "resolved_ids": [
+            "105"
+          ],
+          "absent_ids": []
+        },
+        {
+          "program": "103",
+          "line": 10,
+          "call": "SYS49185",
+          "expression": "7",
+          "explicit_load_address": null,
+          "requested_decimals": [
+            7
+          ],
+          "resolved_ids": [
+            "107"
+          ],
+          "absent_ids": []
+        },
+        {
+          "program": "103",
+          "line": 11,
+          "call": "SYS49185",
+          "expression": "8",
+          "explicit_load_address": null,
+          "requested_decimals": [
+            8
+          ],
+          "resolved_ids": [
+            "108"
+          ],
+          "absent_ids": []
+        },
+        {
+          "program": "103",
+          "line": 12,
+          "call": "SYS49185",
+          "expression": "9",
+          "explicit_load_address": null,
+          "requested_decimals": [
+            9
+          ],
+          "resolved_ids": [
+            "109"
+          ],
+          "absent_ids": []
+        },
+        {
+          "program": "103",
+          "line": 13,
+          "call": "SYS49185",
+          "expression": "10",
+          "explicit_load_address": "FC00",
+          "requested_decimals": [
+            10
+          ],
+          "resolved_ids": [
+            "10A"
+          ],
+          "absent_ids": []
+        },
+        {
+          "program": "103",
+          "line": 14,
+          "call": "SYS49185",
+          "expression": "11",
+          "explicit_load_address": null,
+          "requested_decimals": [
+            11
+          ],
+          "resolved_ids": [
+            "10B"
+          ],
+          "absent_ids": []
+        },
+        {
+          "program": "103",
+          "line": 15,
+          "call": "SYS49185",
+          "expression": "12",
+          "explicit_load_address": null,
+          "requested_decimals": [
+            12
+          ],
+          "resolved_ids": [
+            "10C"
+          ],
+          "absent_ids": []
+        },
+        {
+          "program": "103",
+          "line": 16,
+          "call": "SYS49185",
+          "expression": "13",
+          "explicit_load_address": null,
+          "requested_decimals": [
+            13
+          ],
+          "resolved_ids": [
+            "10D"
+          ],
+          "absent_ids": []
+        },
+        {
+          "program": "103",
+          "line": 17,
+          "call": "SYS49185",
+          "expression": "14",
+          "explicit_load_address": null,
+          "requested_decimals": [
+            14
+          ],
+          "resolved_ids": [
+            "10E"
+          ],
+          "absent_ids": []
+        },
+        {
+          "program": "103",
+          "line": 18,
+          "call": "SYS49185",
+          "expression": "15",
+          "explicit_load_address": null,
+          "requested_decimals": [
+            15
+          ],
+          "resolved_ids": [
+            "10F"
+          ],
+          "absent_ids": []
+        },
+        {
+          "program": "103",
+          "line": 19,
+          "call": "SYS49185",
+          "expression": "22",
+          "explicit_load_address": null,
+          "requested_decimals": [
+            22
+          ],
+          "resolved_ids": [
+            "116"
+          ],
+          "absent_ids": []
+        },
+        {
+          "program": "103",
+          "line": 20,
+          "call": "SYS49185",
+          "expression": "23",
+          "explicit_load_address": null,
+          "requested_decimals": [
+            23
+          ],
+          "resolved_ids": [
+            "117"
+          ],
+          "absent_ids": []
+        },
+        {
+          "program": "103",
+          "line": 21,
+          "call": "SYS49185",
+          "expression": "24",
+          "explicit_load_address": "6000",
+          "requested_decimals": [
+            24
+          ],
+          "resolved_ids": [
+            "118"
+          ],
+          "absent_ids": []
+        },
+        {
+          "program": "214",
+          "line": 520,
+          "call": "SYS49185",
+          "expression": "301",
+          "explicit_load_address": null,
+          "requested_decimals": [
+            301
+          ],
+          "resolved_ids": [
+            "301"
+          ],
+          "absent_ids": []
+        },
+        {
+          "program": "214",
+          "line": 520,
+          "call": "SYS49185",
+          "expression": "302",
+          "explicit_load_address": null,
+          "requested_decimals": [
+            302
+          ],
+          "resolved_ids": [
+            "302"
+          ],
+          "absent_ids": []
+        },
+        {
+          "program": "214",
+          "line": 530,
+          "call": "LOAD",
+          "expression": "\"303\"",
+          "explicit_load_address": null,
+          "requested_decimals": [
+            303
+          ],
+          "resolved_ids": [
+            "303"
+          ],
+          "absent_ids": []
+        },
+        {
+          "program": "214",
+          "line": 550,
+          "call": "LOAD",
+          "expression": "\"447\"",
+          "explicit_load_address": null,
+          "requested_decimals": [
+            447
+          ],
+          "resolved_ids": [
+            "42F"
+          ],
+          "absent_ids": []
+        }
+      ],
+      "files": {
+        "L.B": {
+          "load_address": "F2FD",
+          "size": 530,
+          "basic_requesters": []
+        },
+        "100": {
+          "load_address": "5000",
+          "size": 224,
+          "basic_requesters": [
+            "303:1375",
+            "103:6"
+          ]
+        },
+        "101": {
+          "load_address": "A900",
+          "size": 6014,
+          "basic_requesters": []
+        },
+        "102": {
+          "load_address": "C000",
+          "size": 1918,
+          "basic_requesters": []
+        },
+        "103": {
+          "load_address": "3401",
+          "size": 724,
+          "basic_requesters": [
+            "103:1"
+          ]
+        },
+        "104": {
+          "load_address": "3401",
+          "size": 2041,
+          "basic_requesters": [
+            "110:201"
+          ]
+        },
+        "105": {
+          "load_address": "C700",
+          "size": 1777,
+          "basic_requesters": [
+            "103:9"
+          ]
+        },
+        "106": {
+          "load_address": "CDF1",
+          "size": 521,
+          "basic_requesters": [
+            "11B:6004"
+          ]
+        },
+        "107": {
+          "load_address": "CDF1",
+          "size": 342,
+          "basic_requesters": [
+            "11B:6040",
+            "103:10"
+          ]
+        },
+        "108": {
+          "load_address": "10D0",
+          "size": 560,
+          "basic_requesters": [
+            "103:11"
+          ]
+        },
+        "109": {
+          "load_address": "13C0",
+          "size": 5374,
+          "basic_requesters": [
+            "11B:8031",
+            "11B:9050",
+            "103:12"
+          ]
+        },
+        "10A": {
+          "load_address": "FC00",
+          "size": 1024,
+          "basic_requesters": [
+            "103:13@FC00"
+          ]
+        },
+        "10B": {
+          "load_address": "0800",
+          "size": 512,
+          "basic_requesters": [
+            "103:14"
+          ]
+        },
+        "10C": {
+          "load_address": "033C",
+          "size": 196,
+          "basic_requesters": [
+            "103:15"
+          ]
+        },
+        "10D": {
+          "load_address": "2900",
+          "size": 2291,
+          "basic_requesters": [
+            "11B:9050",
+            "103:16"
+          ]
+        },
+        "10E": {
+          "load_address": "9000",
+          "size": 4096,
+          "basic_requesters": [
+            "11B:1720",
+            "103:17"
+          ]
+        },
+        "10F": {
+          "load_address": "9F10",
+          "size": 135,
+          "basic_requesters": [
+            "11B:1730",
+            "103:18"
+          ]
+        },
+        "110": {
+          "load_address": "3401",
+          "size": 5849,
+          "basic_requesters": [
+            "11B:1740",
+            "103:5"
+          ]
+        },
+        "111": {
+          "load_address": "6000",
+          "size": 4416,
+          "basic_requesters": [
+            "110:230@6000"
+          ]
+        },
+        "112": {
+          "load_address": "8C00",
+          "size": 1000,
+          "basic_requesters": [
+            "110:231@8C00"
+          ]
+        },
+        "113": {
+          "load_address": "8000",
+          "size": 635,
+          "basic_requesters": [
+            "110:232"
+          ]
+        },
+        "114": {
+          "load_address": "0A00",
+          "size": 1730,
+          "basic_requesters": [
+            "110:233"
+          ]
+        },
+        "115": {
+          "load_address": "5E00",
+          "size": 400,
+          "basic_requesters": [
+            "110:234@5E00"
+          ]
+        },
+        "116": {
+          "load_address": "E000",
+          "size": 4773,
+          "basic_requesters": [
+            "103:19"
+          ]
+        },
+        "117": {
+          "load_address": "5000",
+          "size": 160,
+          "basic_requesters": [
+            "103:20"
+          ]
+        },
+        "118": {
+          "load_address": "6000",
+          "size": 10016,
+          "basic_requesters": [
+            "103:21@6000"
+          ]
+        },
+        "119": {
+          "load_address": "A000",
+          "size": 2000,
+          "basic_requesters": []
+        },
+        "11B": {
+          "load_address": "3401",
+          "size": 7254,
+          "basic_requesters": [
+            "110:121"
+          ]
+        },
+        "11C": {
+          "load_address": "1300",
+          "size": 5378,
+          "basic_requesters": [
+            "11B:9000"
+          ]
+        },
+        "11D": {
+          "load_address": "6800",
+          "size": 10240,
+          "basic_requesters": [
+            "11B:9000"
+          ]
+        },
+        "11E": {
+          "load_address": "0450",
+          "size": 944,
+          "basic_requesters": [
+            "11B:1093"
+          ]
+        },
+        "11F": {
+          "load_address": "0518",
+          "size": 744,
+          "basic_requesters": [
+            "11B:1093"
+          ]
+        },
+        "120": {
+          "load_address": "A000",
+          "size": 669,
+          "basic_requesters": [
+            "11B:3010",
+            "11B:3600",
+            "11B:3900"
+          ]
+        },
+        "121": {
+          "load_address": "7E00",
+          "size": 3488,
+          "basic_requesters": [
+            "11B:3110"
+          ]
+        },
+        "122": {
+          "load_address": "A300",
+          "size": 900,
+          "basic_requesters": [
+            "11B:3120@A300"
+          ]
+        },
+        "123": {
+          "load_address": "0A00",
+          "size": 1730,
+          "basic_requesters": [
+            "11B:3140"
+          ]
+        },
+        "124": {
+          "load_address": "7E00",
+          "size": 3488,
+          "basic_requesters": [
+            "11B:3110"
+          ]
+        },
+        "125": {
+          "load_address": "A300",
+          "size": 812,
+          "basic_requesters": [
+            "11B:3120@A300"
+          ]
+        },
+        "126": {
+          "load_address": "0A00",
+          "size": 1730,
+          "basic_requesters": [
+            "11B:3140"
+          ]
+        },
+        "127": {
+          "load_address": "6400",
+          "size": 10176,
+          "basic_requesters": [
+            "11B:3610@6400"
+          ]
+        },
+        "128": {
+          "load_address": "1300",
+          "size": 192,
+          "basic_requesters": [
+            "11B:3630"
+          ]
+        },
+        "129": {
+          "load_address": "0A00",
+          "size": 1730,
+          "basic_requesters": [
+            "11B:3640"
+          ]
+        },
+        "12A": {
+          "load_address": "1700",
+          "size": 2048,
+          "basic_requesters": [
+            "11B:8000"
+          ]
+        },
+        "12B": {
+          "load_address": "0A00",
+          "size": 1730,
+          "basic_requesters": [
+            "11B:8002"
+          ]
+        },
+        "12C": {
+          "load_address": "6A00",
+          "size": 2714,
+          "basic_requesters": [
+            "11B:8002"
+          ]
+        },
+        "12D": {
+          "load_address": "5C80",
+          "size": 3456,
+          "basic_requesters": [
+            "11B:8002"
+          ]
+        },
+        "12E": {
+          "load_address": "2300",
+          "size": 258,
+          "basic_requesters": [
+            "11B:8004"
+          ]
+        },
+        "12F": {
+          "load_address": "74EE",
+          "size": 6930,
+          "basic_requesters": [
+            "11B:8004"
+          ]
+        },
+        "130": {
+          "load_address": "63AA",
+          "size": 1622,
+          "basic_requesters": [
+            "11B:8006"
+          ]
+        },
+        "131": {
+          "load_address": "A000",
+          "size": 1730,
+          "basic_requesters": [
+            "11B:6002@A000"
+          ]
+        },
+        "132": {
+          "load_address": "86C0",
+          "size": 2368,
+          "basic_requesters": [
+            "11B:6002"
+          ]
+        },
+        "133": {
+          "load_address": "6000",
+          "size": 8192,
+          "basic_requesters": [
+            "11B:6004@6000"
+          ]
+        },
+        "134": {
+          "load_address": "8380",
+          "size": 128,
+          "basic_requesters": [
+            "11B:6006"
+          ]
+        },
+        "135": {
+          "load_address": "7A00",
+          "size": 1024,
+          "basic_requesters": [
+            "11B:3900"
+          ]
+        },
+        "136": {
+          "load_address": "7E00",
+          "size": 3200,
+          "basic_requesters": [
+            "11B:3910@7E00"
+          ]
+        },
+        "137": {
+          "load_address": "0A00",
+          "size": 1730,
+          "basic_requesters": [
+            "11B:3940"
+          ]
+        },
+        "200": {
+          "load_address": "CDF1",
+          "size": 382,
+          "basic_requesters": [
+            "303:1375"
+          ]
+        },
+        "201": {
+          "load_address": "3401",
+          "size": 1064,
+          "basic_requesters": [
+            "303:1380",
+            "110:193"
+          ]
+        },
+        "202": {
+          "load_address": "1700",
+          "size": 1024,
+          "basic_requesters": [
+            "201:30000"
+          ]
+        },
+        "203": {
+          "load_address": "1700",
+          "size": 1536,
+          "basic_requesters": [
+            "201:30000"
+          ]
+        },
+        "204": {
+          "load_address": "1700",
+          "size": 2174,
+          "basic_requesters": [
+            "201:30000"
+          ]
+        },
+        "205": {
+          "load_address": "1700",
+          "size": 2560,
+          "basic_requesters": [
+            "201:30000"
+          ]
+        },
+        "206": {
+          "load_address": "1700",
+          "size": 3198,
+          "basic_requesters": [
+            "201:30000"
+          ]
+        },
+        "207": {
+          "load_address": "6A00",
+          "size": 2714,
+          "basic_requesters": [
+            "201:30005"
+          ]
+        },
+        "208": {
+          "load_address": "5C80",
+          "size": 3456,
+          "basic_requesters": [
+            "201:30060"
+          ]
+        },
+        "209": {
+          "load_address": "63AA",
+          "size": 1622,
+          "basic_requesters": [
+            "201:30110"
+          ]
+        },
+        "20A": {
+          "load_address": "63AA",
+          "size": 1622,
+          "basic_requesters": [
+            "201:30110"
+          ]
+        },
+        "20B": {
+          "load_address": "A000",
+          "size": 1730,
+          "basic_requesters": [
+            "201:30120@A000"
+          ]
+        },
+        "20C": {
+          "load_address": "A000",
+          "size": 1730,
+          "basic_requesters": [
+            "201:30120@A000"
+          ]
+        },
+        "20D": {
+          "load_address": "A000",
+          "size": 1730,
+          "basic_requesters": [
+            "201:30120@A000"
+          ]
+        },
+        "20E": {
+          "load_address": "2300",
+          "size": 258,
+          "basic_requesters": [
+            "201:30220"
+          ]
+        },
+        "20F": {
+          "load_address": "3401",
+          "size": 9957,
+          "basic_requesters": [
+            "201:300"
+          ]
+        },
+        "210": {
+          "load_address": "74EE",
+          "size": 6930,
+          "basic_requesters": [
+            "20F:3310"
+          ]
+        },
+        "211": {
+          "load_address": "74EE",
+          "size": 6930,
+          "basic_requesters": [
+            "20F:3310"
+          ]
+        },
+        "212": {
+          "load_address": "74EE",
+          "size": 6930,
+          "basic_requesters": [
+            "20F:3310"
+          ]
+        },
+        "213": {
+          "load_address": "74EE",
+          "size": 530,
+          "basic_requesters": [
+            "20F:3310"
+          ]
+        },
+        "214": {
+          "load_address": "3401",
+          "size": 518,
+          "basic_requesters": [
+            "20F:3400"
+          ]
+        },
+        "215": {
+          "load_address": "2501",
+          "size": 2536,
+          "basic_requesters": [
+            "20F:4720"
+          ]
+        },
+        "216": {
+          "load_address": "2501",
+          "size": 2627,
+          "basic_requesters": [
+            "20F:4720"
+          ]
+        },
+        "217": {
+          "load_address": "1301",
+          "size": 250,
+          "basic_requesters": [
+            "20F:3550"
+          ]
+        },
+        "218": {
+          "load_address": "3401",
+          "size": 11991,
+          "basic_requesters": [
+            "22B:200",
+            "303:1380",
+            "22C:200",
+            "22D:200",
+            "22E:150",
+            "22A:200",
+            "22F:3060"
+          ]
+        },
+        "219": {
+          "load_address": "A000",
+          "size": 669,
+          "basic_requesters": [
+            "218:25000"
+          ]
+        },
+        "21A": {
+          "load_address": "6400",
+          "size": 10176,
+          "basic_requesters": [
+            "218:25100@6400"
+          ]
+        },
+        "21B": {
+          "load_address": "1300",
+          "size": 192,
+          "basic_requesters": [
+            "218:1760",
+            "218:25140"
+          ]
+        },
+        "21C": {
+          "load_address": "0A00",
+          "size": 1730,
+          "basic_requesters": [
+            "218:26000",
+            "22F:3050"
+          ]
+        },
+        "21D": {
+          "load_address": "6400",
+          "size": 10176,
+          "basic_requesters": [
+            "218:1750@6400",
+            "218:25100@6400"
+          ]
+        },
+        "21E": {
+          "load_address": "1300",
+          "size": 192,
+          "basic_requesters": [
+            "218:1760",
+            "218:25140"
+          ]
+        },
+        "21F": {
+          "load_address": "0A00",
+          "size": 1730,
+          "basic_requesters": [
+            "218:26000"
+          ]
+        },
+        "220": {
+          "load_address": "6400",
+          "size": 10176,
+          "basic_requesters": [
+            "218:1750@6400",
+            "218:25100@6400"
+          ]
+        },
+        "221": {
+          "load_address": "1300",
+          "size": 192,
+          "basic_requesters": [
+            "218:1760",
+            "218:25140"
+          ]
+        },
+        "222": {
+          "load_address": "0A00",
+          "size": 1730,
+          "basic_requesters": [
+            "218:26000"
+          ]
+        },
+        "223": {
+          "load_address": "6400",
+          "size": 10176,
+          "basic_requesters": [
+            "218:1750@6400"
+          ]
+        },
+        "224": {
+          "load_address": "1300",
+          "size": 192,
+          "basic_requesters": [
+            "218:1760"
+          ]
+        },
+        "225": {
+          "load_address": "0A00",
+          "size": 1730,
+          "basic_requesters": [
+            "218:26000"
+          ]
+        },
+        "226": {
+          "load_address": "6400",
+          "size": 10176,
+          "basic_requesters": [
+            "218:1750@6400"
+          ]
+        },
+        "227": {
+          "load_address": "1300",
+          "size": 192,
+          "basic_requesters": [
+            "218:1760"
+          ]
+        },
+        "228": {
+          "load_address": "0A00",
+          "size": 1730,
+          "basic_requesters": [
+            "218:26000"
+          ]
+        },
+        "229": {
+          "load_address": "1300",
+          "size": 192,
+          "basic_requesters": [
+            "218:232"
+          ]
+        },
+        "22A": {
+          "load_address": "3401",
+          "size": 8812,
+          "basic_requesters": [
+            "218:4095"
+          ]
+        },
+        "22B": {
+          "load_address": "3401",
+          "size": 7815,
+          "basic_requesters": [
+            "218:4095"
+          ]
+        },
+        "22C": {
+          "load_address": "3401",
+          "size": 5211,
+          "basic_requesters": [
+            "218:4095"
+          ]
+        },
+        "22D": {
+          "load_address": "3401",
+          "size": 5170,
+          "basic_requesters": [
+            "218:4095"
+          ]
+        },
+        "22E": {
+          "load_address": "3401",
+          "size": 1090,
+          "basic_requesters": [
+            "218:4095"
+          ]
+        },
+        "22F": {
+          "load_address": "3401",
+          "size": 3389,
+          "basic_requesters": [
+            "218:4095"
+          ]
+        },
+        "230": {
+          "load_address": "0A00",
+          "size": 1730,
+          "basic_requesters": [
+            "22F:110"
+          ]
+        },
+        "231": {
+          "load_address": "E000",
+          "size": 4773,
+          "basic_requesters": [
+            "22F:110"
+          ]
+        },
+        "232": {
+          "load_address": "6000",
+          "size": 388,
+          "basic_requesters": [
+            "22F:110"
+          ]
+        },
+        "301": {
+          "load_address": "13C0",
+          "size": 5374,
+          "basic_requesters": [
+            "415:8020",
+            "214:520"
+          ]
+        },
+        "302": {
+          "load_address": "2900",
+          "size": 2291,
+          "basic_requesters": [
+            "415:8020",
+            "214:520"
+          ]
+        },
+        "303": {
+          "load_address": "3401",
+          "size": 16722,
+          "basic_requesters": [
+            "313:1790",
+            "218:2370",
+            "401:1790",
+            "110:196",
+            "415:8020",
+            "42F:1930",
+            "104:341",
+            "214:530"
+          ]
+        },
+        "304": {
+          "load_address": "CDF1",
+          "size": 521,
+          "basic_requesters": [
+            "303:30110"
+          ]
+        },
+        "305": {
+          "load_address": "CDF1",
+          "size": 342,
+          "basic_requesters": [
+            "303:1376"
+          ]
+        },
+        "306": {
+          "load_address": "8380",
+          "size": 128,
+          "basic_requesters": [
+            "303:30420",
+            "303:31015"
+          ]
+        },
+        "307": {
+          "load_address": "4000",
+          "size": 8192,
+          "basic_requesters": [
+            "303:31003"
+          ]
+        },
+        "308": {
+          "load_address": "4000",
+          "size": 1235,
+          "basic_requesters": [
+            "303:31003"
+          ]
+        },
+        "309": {
+          "load_address": "599B",
+          "size": 1637,
+          "basic_requesters": [
+            "303:31003"
+          ]
+        },
+        "30A": {
+          "load_address": "8400",
+          "size": 704,
+          "basic_requesters": [
+            "303:31040"
+          ]
+        },
+        "30B": {
+          "load_address": "86C0",
+          "size": 2368,
+          "basic_requesters": [
+            "303:31040"
+          ]
+        },
+        "30C": {
+          "load_address": "A000",
+          "size": 1730,
+          "basic_requesters": [
+            "303:31040@A000"
+          ]
+        },
+        "30D": {
+          "load_address": "4000",
+          "size": 8192,
+          "basic_requesters": [
+            "303:31006"
+          ]
+        },
+        "30E": {
+          "load_address": "4000",
+          "size": 2185,
+          "basic_requesters": [
+            "303:31006"
+          ]
+        },
+        "30F": {
+          "load_address": "4BE0",
+          "size": 692,
+          "basic_requesters": [
+            "303:31010"
+          ]
+        },
+        "310": {
+          "load_address": "8400",
+          "size": 704,
+          "basic_requesters": [
+            "303:31040"
+          ]
+        },
+        "311": {
+          "load_address": "86C0",
+          "size": 2368,
+          "basic_requesters": [
+            "303:31040"
+          ]
+        },
+        "312": {
+          "load_address": "A000",
+          "size": 1730,
+          "basic_requesters": [
+            "303:31040@A000"
+          ]
+        },
+        "313": {
+          "load_address": "3401",
+          "size": 17816,
+          "basic_requesters": [
+            "33F:77",
+            "33E:5680",
+            "303:1380",
+            "342:33",
+            "347:42"
+          ]
+        },
+        "314": {
+          "load_address": "A000",
+          "size": 669,
+          "basic_requesters": [
+            "313:25005"
+          ]
+        },
+        "315": {
+          "load_address": "A300",
+          "size": 990,
+          "basic_requesters": [
+            "313:25080@A300"
+          ]
+        },
+        "316": {
+          "load_address": "7E00",
+          "size": 3488,
+          "basic_requesters": [
+            "313:25300@7E00"
+          ]
+        },
+        "317": {
+          "load_address": "A300",
+          "size": 1114,
+          "basic_requesters": [
+            "313:25080@A300"
+          ]
+        },
+        "318": {
+          "load_address": "7E00",
+          "size": 3488,
+          "basic_requesters": [
+            "313:25300@7E00"
+          ]
+        },
+        "319": {
+          "load_address": "A300",
+          "size": 725,
+          "basic_requesters": [
+            "313:25080@A300"
+          ]
+        },
+        "31A": {
+          "load_address": "7E00",
+          "size": 3488,
+          "basic_requesters": [
+            "313:25300@7E00"
+          ]
+        },
+        "31B": {
+          "load_address": "A300",
+          "size": 879,
+          "basic_requesters": [
+            "313:25080@A300"
+          ]
+        },
+        "31C": {
+          "load_address": "7E00",
+          "size": 3488,
+          "basic_requesters": [
+            "313:25300@7E00"
+          ]
+        },
+        "31D": {
+          "load_address": "A300",
+          "size": 1084,
+          "basic_requesters": [
+            "313:25080@A300"
+          ]
+        },
+        "31E": {
+          "load_address": "7E00",
+          "size": 3488,
+          "basic_requesters": [
+            "313:25300@7E00"
+          ]
+        },
+        "31F": {
+          "load_address": "A300",
+          "size": 824,
+          "basic_requesters": [
+            "313:25080@A300"
+          ]
+        },
+        "320": {
+          "load_address": "7E00",
+          "size": 3488,
+          "basic_requesters": [
+            "313:25300@7E00"
+          ]
+        },
+        "321": {
+          "load_address": "A300",
+          "size": 960,
+          "basic_requesters": [
+            "313:25080@A300"
+          ]
+        },
+        "322": {
+          "load_address": "7E00",
+          "size": 3488,
+          "basic_requesters": [
+            "313:25300@7E00"
+          ]
+        },
+        "323": {
+          "load_address": "A300",
+          "size": 900,
+          "basic_requesters": [
+            "313:25080@A300"
+          ]
+        },
+        "324": {
+          "load_address": "7E00",
+          "size": 3488,
+          "basic_requesters": [
+            "313:25300@7E00"
+          ]
+        },
+        "325": {
+          "load_address": "A300",
+          "size": 1452,
+          "basic_requesters": [
+            "313:25080@A300"
+          ]
+        },
+        "326": {
+          "load_address": "7E00",
+          "size": 3488,
+          "basic_requesters": [
+            "313:25300@7E00"
+          ]
+        },
+        "327": {
+          "load_address": "A300",
+          "size": 548,
+          "basic_requesters": [
+            "313:25080@A300"
+          ]
+        },
+        "328": {
+          "load_address": "7E00",
+          "size": 3488,
+          "basic_requesters": [
+            "313:25300@7E00"
+          ]
+        },
+        "329": {
+          "load_address": "A300",
+          "size": 812,
+          "basic_requesters": [
+            "313:25080@A300"
+          ]
+        },
+        "32A": {
+          "load_address": "7E00",
+          "size": 3488,
+          "basic_requesters": [
+            "313:25300@7E00"
+          ]
+        },
+        "32B": {
+          "load_address": "A300",
+          "size": 606,
+          "basic_requesters": [
+            "313:25080@A300"
+          ]
+        },
+        "32C": {
+          "load_address": "7E00",
+          "size": 3488,
+          "basic_requesters": [
+            "313:25300@7E00"
+          ]
+        },
+        "32D": {
+          "load_address": "A300",
+          "size": 882,
+          "basic_requesters": [
+            "313:25080@A300"
+          ]
+        },
+        "32E": {
+          "load_address": "7E00",
+          "size": 3488,
+          "basic_requesters": [
+            "313:25300@7E00"
+          ]
+        },
+        "32F": {
+          "load_address": "A300",
+          "size": 760,
+          "basic_requesters": [
+            "313:25080@A300"
+          ]
+        },
+        "330": {
+          "load_address": "7E00",
+          "size": 3488,
+          "basic_requesters": [
+            "313:25300@7E00"
+          ]
+        },
+        "331": {
+          "load_address": "A300",
+          "size": 1084,
+          "basic_requesters": [
+            "313:25080@A300"
+          ]
+        },
+        "332": {
+          "load_address": "7E00",
+          "size": 3488,
+          "basic_requesters": [
+            "313:25300@7E00"
+          ]
+        },
+        "333": {
+          "load_address": "A300",
+          "size": 959,
+          "basic_requesters": [
+            "313:25080@A300"
+          ]
+        },
+        "334": {
+          "load_address": "7E00",
+          "size": 3488,
+          "basic_requesters": [
+            "313:25300@7E00"
+          ]
+        },
+        "335": {
+          "load_address": "7A00",
+          "size": 1024,
+          "basic_requesters": [
+            "313:25310"
+          ]
+        },
+        "336": {
+          "load_address": "F000",
+          "size": 579,
+          "basic_requesters": [
+            "313:25340"
+          ]
+        },
+        "337": {
+          "load_address": "F000",
+          "size": 518,
+          "basic_requesters": [
+            "313:25340"
+          ]
+        },
+        "338": {
+          "load_address": "F000",
+          "size": 540,
+          "basic_requesters": [
+            "313:25340"
+          ]
+        },
+        "339": {
+          "load_address": "0A00",
+          "size": 1730,
+          "basic_requesters": [
+            "313:25430"
+          ]
+        },
+        "33A": {
+          "load_address": "0A00",
+          "size": 1730,
+          "basic_requesters": [
+            "313:25430"
+          ]
+        },
+        "33B": {
+          "load_address": "0A00",
+          "size": 1730,
+          "basic_requesters": [
+            "313:25430"
+          ]
+        },
+        "33C": {
+          "load_address": "0A00",
+          "size": 1730,
+          "basic_requesters": [
+            "313:25430"
+          ]
+        },
+        "33D": {
+          "load_address": "7801",
+          "size": 303,
+          "basic_requesters": [
+            "303:9502"
+          ]
+        },
+        "33E": {
+          "load_address": "3401",
+          "size": 1170,
+          "basic_requesters": [
+            "313:4070"
+          ]
+        },
+        "33F": {
+          "load_address": "3401",
+          "size": 4170,
+          "basic_requesters": [
+            "313:5450"
+          ]
+        },
+        "340": {
+          "load_address": "6000",
+          "size": 1238,
+          "basic_requesters": [
+            "33F:18",
+            "347:14"
+          ]
+        },
+        "341": {
+          "load_address": "0A00",
+          "size": 1730,
+          "basic_requesters": [
+            "33F:18",
+            "347:14"
+          ]
+        },
+        "342": {
+          "load_address": "3401",
+          "size": 3432,
+          "basic_requesters": [
+            "313:5450"
+          ]
+        },
+        "343": {
+          "load_address": "0A00",
+          "size": 1730,
+          "basic_requesters": [
+            "342:7"
+          ]
+        },
+        "344": {
+          "load_address": "6000",
+          "size": 1090,
+          "basic_requesters": [
+            "342:7"
+          ]
+        },
+        "345": {
+          "load_address": "6000",
+          "size": 1179,
+          "basic_requesters": [
+            "342:7"
+          ]
+        },
+        "346": {
+          "load_address": "31C0",
+          "size": 576,
+          "basic_requesters": [
+            "342:7"
+          ]
+        },
+        "347": {
+          "load_address": "3401",
+          "size": 4545,
+          "basic_requesters": [
+            "313:5450"
+          ]
+        },
+        "400": {
+          "load_address": "CDF1",
+          "size": 382,
+          "basic_requesters": [
+            "303:1375"
+          ]
+        },
+        "401": {
+          "load_address": "3401",
+          "size": 10755,
+          "basic_requesters": [
+            "303:1380",
+            "408:51",
+            "40C:21",
+            "411:21"
+          ]
+        },
+        "402": {
+          "load_address": "A000",
+          "size": 669,
+          "basic_requesters": [
+            "401:25320"
+          ]
+        },
+        "403": {
+          "load_address": "7A00",
+          "size": 1024,
+          "basic_requesters": [
+            "401:25330"
+          ]
+        },
+        "404": {
+          "load_address": "0A00",
+          "size": 1730,
+          "basic_requesters": [
+            "401:25070"
+          ]
+        },
+        "405": {
+          "load_address": "7E00",
+          "size": 3200,
+          "basic_requesters": [
+            "401:25300@7E00"
+          ]
+        },
+        "406": {
+          "load_address": "7E00",
+          "size": 3200,
+          "basic_requesters": [
+            "401:25300@7E00"
+          ]
+        },
+        "407": {
+          "load_address": "7E00",
+          "size": 3200,
+          "basic_requesters": [
+            "401:25300@7E00"
+          ]
+        },
+        "408": {
+          "load_address": "3401",
+          "size": 8436,
+          "basic_requesters": [
+            "401:4720"
+          ]
+        },
+        "409": {
+          "load_address": "5C00",
+          "size": 1000,
+          "basic_requesters": [
+            "408:34@5C00"
+          ]
+        },
+        "40A": {
+          "load_address": "6000",
+          "size": 1877,
+          "basic_requesters": [
+            "408:34"
+          ]
+        },
+        "40B": {
+          "load_address": "0A00",
+          "size": 1730,
+          "basic_requesters": [
+            "408:34"
+          ]
+        },
+        "40C": {
+          "load_address": "3401",
+          "size": 3319,
+          "basic_requesters": [
+            "401:4710"
+          ]
+        },
+        "40D": {
+          "load_address": "5800",
+          "size": 1000,
+          "basic_requesters": [
+            "40C:10@5800"
+          ]
+        },
+        "40E": {
+          "load_address": "2900",
+          "size": 2304,
+          "basic_requesters": [
+            "40C:10"
+          ]
+        },
+        "40F": {
+          "load_address": "6000",
+          "size": 2931,
+          "basic_requesters": [
+            "40C:10"
+          ]
+        },
+        "410": {
+          "load_address": "0A00",
+          "size": 1730,
+          "basic_requesters": [
+            "40C:10"
+          ]
+        },
+        "411": {
+          "load_address": "3401",
+          "size": 1986,
+          "basic_requesters": [
+            "401:4700"
+          ]
+        },
+        "412": {
+          "load_address": "5000",
+          "size": 1095,
+          "basic_requesters": [
+            "411:9"
+          ]
+        },
+        "413": {
+          "load_address": "5800",
+          "size": 7349,
+          "basic_requesters": [
+            "411:9"
+          ]
+        },
+        "414": {
+          "load_address": "0A00",
+          "size": 1730,
+          "basic_requesters": [
+            "411:9"
+          ]
+        },
+        "415": {
+          "load_address": "3401",
+          "size": 6748,
+          "basic_requesters": [
+            "303:1380",
+            "401:2530"
+          ]
+        },
+        "416": {
+          "load_address": "1300",
+          "size": 5393,
+          "basic_requesters": [
+            "415:30010"
+          ]
+        },
+        "417": {
+          "load_address": "6800",
+          "size": 10240,
+          "basic_requesters": [
+            "415:30010"
+          ]
+        },
+        "418": {
+          "load_address": "E000",
+          "size": 2775,
+          "basic_requesters": [
+            "415:30020@E000"
+          ]
+        },
+        "419": {
+          "load_address": "E000",
+          "size": 3595,
+          "basic_requesters": [
+            "415:30020@E000"
+          ]
+        },
+        "41A": {
+          "load_address": "8D00",
+          "size": 768,
+          "basic_requesters": [
+            "415:30030"
+          ]
+        },
+        "41B": {
+          "load_address": "0490",
+          "size": 880,
+          "basic_requesters": [
+            "415:4720"
+          ]
+        },
+        "41C": {
+          "load_address": "0548",
+          "size": 696,
+          "basic_requesters": [
+            "415:4720"
+          ]
+        },
+        "41D": {
+          "load_address": "0558",
+          "size": 680,
+          "basic_requesters": [
+            "415:4720"
+          ]
+        },
+        "41E": {
+          "load_address": "0450",
+          "size": 944,
+          "basic_requesters": [
+            "415:4720"
+          ]
+        },
+        "41F": {
+          "load_address": "05C0",
+          "size": 576,
+          "basic_requesters": [
+            "415:4720"
+          ]
+        },
+        "420": {
+          "load_address": "0540",
+          "size": 704,
+          "basic_requesters": [
+            "415:4720"
+          ]
+        },
+        "421": {
+          "load_address": "0518",
+          "size": 744,
+          "basic_requesters": [
+            "415:4720"
+          ]
+        },
+        "422": {
+          "load_address": "04E8",
+          "size": 792,
+          "basic_requesters": [
+            "415:4720"
+          ]
+        },
+        "423": {
+          "load_address": "0540",
+          "size": 704,
+          "basic_requesters": [
+            "415:4720"
+          ]
+        },
+        "424": {
+          "load_address": "05D8",
+          "size": 552,
+          "basic_requesters": [
+            "415:4720"
+          ]
+        },
+        "425": {
+          "load_address": "0508",
+          "size": 760,
+          "basic_requesters": [
+            "415:4720"
+          ]
+        },
+        "426": {
+          "load_address": "0518",
+          "size": 744,
+          "basic_requesters": [
+            "415:4720"
+          ]
+        },
+        "427": {
+          "load_address": "04E8",
+          "size": 792,
+          "basic_requesters": [
+            "415:4720"
+          ]
+        },
+        "428": {
+          "load_address": "0408",
+          "size": 1016,
+          "basic_requesters": [
+            "415:4720"
+          ]
+        },
+        "429": {
+          "load_address": "0480",
+          "size": 896,
+          "basic_requesters": [
+            "415:4720"
+          ]
+        },
+        "42A": {
+          "load_address": "0410",
+          "size": 1008,
+          "basic_requesters": [
+            "415:4720"
+          ]
+        },
+        "42B": {
+          "load_address": "0478",
+          "size": 904,
+          "basic_requesters": [
+            "415:4720"
+          ]
+        },
+        "42C": {
+          "load_address": "0510",
+          "size": 752,
+          "basic_requesters": [
+            "415:4720"
+          ]
+        },
+        "42D": {
+          "load_address": "0458",
+          "size": 936,
+          "basic_requesters": [
+            "415:4720"
+          ]
+        },
+        "42E": {
+          "load_address": "06C8",
+          "size": 312,
+          "basic_requesters": [
+            "415:4720"
+          ]
+        },
+        "42F": {
+          "load_address": "3401",
+          "size": 4974,
+          "basic_requesters": [
+            "110:207",
+            "214:550"
+          ]
+        },
+        "430": {
+          "load_address": "6000",
+          "size": 3736,
+          "basic_requesters": [
+            "42F:25000"
+          ]
+        },
+        "431": {
+          "load_address": "4800",
+          "size": 5340,
+          "basic_requesters": [
+            "42F:25010"
+          ]
+        },
+        "432": {
+          "load_address": "0A00",
+          "size": 1730,
+          "basic_requesters": [
+            "42F:25030"
+          ]
+        },
+        "433": {
+          "load_address": "8001",
+          "size": 213,
+          "basic_requesters": [
+            "42F:942"
+          ]
+        },
+        "FF0": {
+          "load_address": "0002",
+          "size": 254,
+          "basic_requesters": []
+        },
+        "FF2": {
+          "load_address": "0200",
+          "size": 256,
+          "basic_requesters": []
+        },
+        "FF3": {
+          "load_address": "0300",
+          "size": 256,
+          "basic_requesters": []
+        }
+      }
+    }
+  },
+  "superseded_claims": [
+    "blacksilver-basic-analysis.json load_target_resolution_note lists IDs 361..370, 417, 427..431 and 448..451 as absent. They are decimal requests: 361..370 -> 33D..346, 417 -> 411, 427..431 -> 41B..41F, 448..451 -> 430..433, all present",
+    "Blacksilver town driver casino selector: RIGHT$(STR$(363-3*(S0=215)-8*(S0=216)),3) yields 363, 366 or 371 (true is -1), i.e. files 33F Blackjack, 342 Dragon Wheel and 347 Heigh-Loagh; no overlay is missing",
+    "Blacksilver dungeon monster-name selector 216+S% yields 216..219 (files 210..213), not 214..216",
+    "inventory.json and the handoff labelled 10D 'dungeon-api' in both games. Legacy 10D (2C00..2C2D) is called by OUTDRV 43 times and never by DUNDRV, whose engine is file 119 (6C80..); Blacksilver 10D/302 (2900..292D) is called by the overworld driver 303 and never by the dungeon drivers, which enter 6A00..6A2D"
+  ]
+}

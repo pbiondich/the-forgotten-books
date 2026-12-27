@@ -1,0 +1,23 @@
+{
+  "game": "legacy",
+  "file_id": "126",
+  "name": "Isle City Castle Upper",
+  "name_status": "verified",
+  "category": "castle",
+  "width": 90,
+  "height": 91,
+  "tile_count": 8190,
+  "tile_encoding": "one unsigned byte per tile, row-major, no tile-value conversion",
+  "source_file": "extraction/files/legacy/040_126_1100.bin",
+  "source_load_address": "1100",
+  "source_size": 8191,
+  "source_sha256": "2b9c9efd47df654d8451cfa3451fe63580f493580f4d263ff3f868f6fef4dfe6",
+  "map_offset": 0,
+  "map_length": 8190,
+  "trailing_bytes": 1,
+  "matrix_file": "maps/legacy_126_castle.bin",
+  "matrix_sha256": "37d11a4ca19689b83f6e16eb23271f43830f13b4d8502b0adf10af8bb5d152bb",
+  "transformation": "none; exact source-byte slice",
+  "xmf_conversion_applied": false,
+  "trailing_purpose": "delimiter/parameters; not map tiles"
+}

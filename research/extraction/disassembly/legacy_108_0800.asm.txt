@@ -1,0 +1,383 @@
+; da65 V2.18 - N/A
+; Created:    2026-12-26 15:40:13
+; Input file: extraction/files/legacy/011_108_0800.bin
+; Page:       1
+
+
+        .setcpu "6502"
+
+L0038           := $0038
+L1E0A           := $1E0A
+L1E44           := $1E44
+L6666           := $6666
+L7C6C           := $7C6C
+LC6C6           := $C6C6
+LFEC6           := $FEC6
+        .byte   $3C
+        ror     $6E
+        ror     $6260
+        .byte   $3C
+        brk
+        sec
+        jmp     (LFEC6)
+
+        dec     $66
+        inc     $F800
+        jmp     (L7C6C)
+
+        ror     $66
+        .byte   $FC
+        brk
+        .byte   $3C
+        ror     $60
+        rts
+
+        rts
+
+        ror     $3C
+        brk
+        sed
+        jmp     (L6666)
+
+        ror     $6C
+        sed
+        brk
+        rol     $6066,x
+        sed
+        rts
+
+        ror     $3E
+        brk
+        inc     $6066,x
+        sed
+        rts
+
+        rts
+
+        beq     L1C38
+L1C38:  .byte   $3C
+        ror     $60
+        rts
+
+        ror     $3C66
+        brk
+        inc     L6666
+        ror     L6666,x
+        inc     $3C00
+        clc
+        clc
+        clc
+        clc
+        clc
+        .byte   $3C
+        brk
+        asl     $0C0C,x
+        .byte   $0C
+        .byte   $0C
+        jmp     (L0038)
+
+        cpx     #$6E
+        ror     $6C
+        sei
+        ror     $EE
+        brk
+        beq     L1CC2
+        rts
+
+        rts
+
+        rts
+
+        ror     $FE
+        brk
+        dec     $EE
+        inc     $C6D6,x
+        dec     $EE
+        brk
+        inc     $7666
+        ror     $666E,x
+        inc     $3800
+        jmp     (LC6C6)
+
+        dec     $6C
+        sec
+        brk
+        .byte   $FC
+        ror     $66
+        .byte   $7C
+        rts
+
+        rts
+
+        beq     L1C88
+L1C88:  sei
+        cpy     $CCCC
+        .byte   $DC
+        cpy     a:$76
+        .byte   $FC
+        ror     $66
+        .byte   $7C
+        sei
+        ror     $EE
+        brk
+        .byte   $3C
+        ror     $60
+        .byte   $3C
+        asl     $66
+        .byte   $3C
+        brk
+        ror     $185A,x
+        clc
+        clc
+        clc
+        .byte   $3C
+        brk
+        inc     L6666
+        ror     $66
+        ror     $3E
+        brk
+        inc     $666C
+        ror     $66
+        .byte   $3C
+        clc
+        brk
+        inc     LC6C6
+        dec     $FE,x
+        inc     a:$C6
+        ror     $66
+L1CC2:  .byte   $3C
+        clc
+        .byte   $3C
+        ror     $66
+        brk
+        inc     $3666
+        asl     $6C0C,x
+        sec
+        brk
+        ror     $0C66,x
+        clc
+        bmi     L1D3C
+        ror     $3C00,x
+        bmi     L1D0B
+        bmi     L1D0D
+        bmi     L1D1B
+        brk
+        .byte   $0C
+        .byte   $12
+        bmi     L1D60
+        bmi     L1D48
+        .byte   $FC
+        brk
+        .byte   $3C
+        .byte   $0C
+        .byte   $0C
+        .byte   $0C
+        .byte   $0C
+        .byte   $0C
+        .byte   $3C
+        brk
+        brk
+        clc
+        .byte   $3C
+        ror     $1818,x
+        clc
+        clc
+        brk
+        sec
+        inc     $FEFE,x
+        sec
+        brk
+        brk
+        brk
+        brk
+        brk
+        brk
+        brk
+        brk
+        brk
+        brk
+        clc
+        clc
+        clc
+L1D0B:  clc
+        brk
+L1D0D:  brk
+        clc
+        brk
+        ror     $66
+        ror     $00
+        brk
+        brk
+        brk
+        brk
+        ror     $66
+        .byte   $FF
+L1D1B:  ror     $FF
+        ror     $66
+        brk
+        clc
+        rol     $3C60,x
+        asl     $7C
+        clc
+        brk
+        .byte   $62
+        ror     $0C
+        clc
+        bmi     L1D94
+        lsr     $00
+        .byte   $3C
+        ror     $3C
+        sec
+        .byte   $67
+        ror     $3F
+        brk
+        asl     $0C
+        clc
+        brk
+L1D3C:  brk
+        brk
+        brk
+        brk
+        .byte   $0C
+        clc
+        bmi     L1D74
+        bmi     L1D5E
+        .byte   $0C
+        brk
+L1D48:  bmi     L1D62
+        .byte   $0C
+        .byte   $0C
+        .byte   $0C
+        clc
+        bmi     L1D50
+L1D50:  brk
+        ror     $3C
+        .byte   $FF
+        .byte   $3C
+        ror     $00
+        brk
+        brk
+        clc
+        clc
+        ror     $1818,x
+L1D5E:  brk
+        brk
+L1D60:  brk
+        brk
+L1D62:  brk
+        brk
+        brk
+        clc
+        clc
+        bmi     L1D69
+L1D69:  brk
+        brk
+        ror     a:$00,x
+        brk
+        brk
+        brk
+        brk
+        brk
+        brk
+L1D74:  brk
+        clc
+        clc
+        brk
+        brk
+        .byte   $03
+        asl     $0C
+        clc
+        bmi     L1DDF
+        brk
+        .byte   $3C
+        ror     $66
+        ror     $66
+        ror     $3C
+        brk
+        clc
+        sec
+        sei
+        clc
+        clc
+        clc
+        ror     $3C00,x
+        ror     $06
+        .byte   $0C
+L1D94:  bmi     L1DFC
+        ror     $3C00,x
+        ror     $06
+        .byte   $1C
+        asl     $66
+        .byte   $3C
+        brk
+        .byte   $0C
+        cpy     $FECC
+        .byte   $0C
+        .byte   $0C
+        asl     $7E00,x
+        rts
+
+        .byte   $7C
+        asl     $06
+        ror     $3C
+        brk
+        .byte   $3C
+        ror     $60
+        .byte   $7C
+        ror     $66
+        .byte   $3C
+        brk
+        ror     $0C66,x
+        clc
+        clc
+        clc
+        .byte   $3C
+        brk
+        .byte   $3C
+        ror     $66
+        .byte   $3C
+        ror     $66
+        .byte   $3C
+        brk
+        .byte   $3C
+        ror     $66
+        rol     $6606,x
+        .byte   $3C
+        brk
+        brk
+        brk
+        clc
+        brk
+        brk
+        clc
+        brk
+        brk
+        brk
+        brk
+        clc
+        brk
+        brk
+        clc
+        clc
+L1DDF:  bmi     L1DEF
+        clc
+        bmi     L1E44
+        bmi     L1DFE
+        asl     a:$00
+        brk
+        ror     $7E00,x
+        brk
+        brk
+L1DEF:  brk
+        bvs     L1E0A
+        .byte   $0C
+        asl     $0C
+        clc
+        bvs     L1DF8
+L1DF8:  .byte   $3C
+        ror     $06
+        .byte   $0C
+L1DFC:  clc
+        brk
+L1DFE:  clc
+        brk

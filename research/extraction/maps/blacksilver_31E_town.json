@@ -1,0 +1,23 @@
+{
+  "game": "blacksilver",
+  "file_id": "31E",
+  "name": "Tumanis",
+  "name_status": "verified",
+  "category": "town",
+  "width": 80,
+  "height": 40,
+  "tile_count": 3200,
+  "tile_encoding": "one unsigned byte per tile, row-major, no tile-value conversion",
+  "source_file": "extraction/files/blacksilver/136_31E_7E00.bin",
+  "source_load_address": "7E00",
+  "source_size": 3488,
+  "source_sha256": "3360b8757f566f26535b5d324b664b85c88fb3ce9e517e7ce893cf7fe08f2533",
+  "map_offset": 0,
+  "map_length": 3200,
+  "trailing_bytes": 288,
+  "matrix_file": "maps/blacksilver_31E_town.bin",
+  "matrix_sha256": "4366df692f48e4147c2b5159126459ba6eefecb1aff36fa2023302aea780aa0c",
+  "transformation": "none; exact source-byte slice",
+  "xmf_conversion_applied": false,
+  "trailing_purpose": "town parameters loaded at A300; not fully decoded"
+}

@@ -1,0 +1,23 @@
+{
+  "game": "legacy",
+  "file_id": "16C",
+  "name": "Eagle Hollow",
+  "name_status": "verified",
+  "category": "town",
+  "width": 80,
+  "height": 40,
+  "tile_count": 3200,
+  "tile_encoding": "one unsigned byte per tile, row-major, no tile-value conversion",
+  "source_file": "extraction/files/legacy/102_16C_7000.bin",
+  "source_load_address": "7000",
+  "source_size": 3488,
+  "source_sha256": "bd30c6eed6282689b72b86f09c6adfc1ea5b08ca95f06421210ca792eff9d044",
+  "map_offset": 0,
+  "map_length": 3200,
+  "trailing_bytes": 288,
+  "matrix_file": "maps/legacy_16C_town.bin",
+  "matrix_sha256": "a56c2941813979f1964f85d4dd7cfd0b6fa1476aba0cca7c43f570e25eda46fb",
+  "transformation": "none; exact source-byte slice",
+  "xmf_conversion_applied": false,
+  "trailing_purpose": "town warp destinations, roof overlays, and NPC spawn parameters; not fully decoded"
+}

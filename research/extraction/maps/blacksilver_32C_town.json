@@ -1,0 +1,23 @@
+{
+  "game": "blacksilver",
+  "file_id": "32C",
+  "name": "Murkwater",
+  "name_status": "verified",
+  "category": "town",
+  "width": 80,
+  "height": 40,
+  "tile_count": 3200,
+  "tile_encoding": "one unsigned byte per tile, row-major, no tile-value conversion",
+  "source_file": "extraction/files/blacksilver/150_32C_7E00.bin",
+  "source_load_address": "7E00",
+  "source_size": 3488,
+  "source_sha256": "8fd5f50bb69213fd368a321b68bad1e7eec89b4f2e26606a802c242747a68ab7",
+  "map_offset": 0,
+  "map_length": 3200,
+  "trailing_bytes": 288,
+  "matrix_file": "maps/blacksilver_32C_town.bin",
+  "matrix_sha256": "371e1335b639be2ef52f3094cffdde4e333227457edb5e7a6544ba4f98ce34cd",
+  "transformation": "none; exact source-byte slice",
+  "xmf_conversion_applied": false,
+  "trailing_purpose": "town parameters loaded at A300; not fully decoded"
+}

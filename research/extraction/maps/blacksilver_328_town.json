@@ -1,0 +1,23 @@
+{
+  "game": "blacksilver",
+  "file_id": "328",
+  "name": "Bad Axe",
+  "name_status": "verified",
+  "category": "town",
+  "width": 80,
+  "height": 40,
+  "tile_count": 3200,
+  "tile_encoding": "one unsigned byte per tile, row-major, no tile-value conversion",
+  "source_file": "extraction/files/blacksilver/146_328_7E00.bin",
+  "source_load_address": "7E00",
+  "source_size": 3488,
+  "source_sha256": "f2ee16740985042c580ee964942565b4503424446ef8a362505aa82f7fc85eb9",
+  "map_offset": 0,
+  "map_length": 3200,
+  "trailing_bytes": 288,
+  "matrix_file": "maps/blacksilver_328_town.bin",
+  "matrix_sha256": "9ea63a1301c359aa5dcf03e6165abab2002f0b15520162fa50e523a8a24cdd94",
+  "transformation": "none; exact source-byte slice",
+  "xmf_conversion_applied": false,
+  "trailing_purpose": "town parameters loaded at A300; not fully decoded"
+}

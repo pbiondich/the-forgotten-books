@@ -1,0 +1,755 @@
+; da65 V2.18 - N/A
+; Created:    2026-12-26 14:45:07
+; Input file: /Users/paul/Projects/the-forgotten-books/extraction/disassembly/blacksilver_340_6000.bin
+; Page:       1
+
+
+        .setcpu "6502"
+
+L180B           := $180B
+LAEFD           := $AEFD
+LB79E           := $B79E
+LC066           := $C066
+        jmp     L6012
+
+        jmp     L609F
+
+        jmp     L60BF
+
+        jmp     L6297
+
+        jmp     L64C7
+
+        jmp     L637A
+
+L6012:  jsr     L6092
+        stx     L609C
+        jsr     L6092
+        stx     L609D
+        jsr     L6092
+        stx     L621E
+        stx     L6225
+        stx     L6253
+        stx     L6281
+        inx
+        stx     L6289
+        jsr     L6092
+        stx     L621F
+        stx     L6226
+        stx     L6254
+        stx     L6282
+        inx
+        inx
+        stx     L628A
+        lda     L609C
+        bne     L6051
+        ldx     #$51
+        lda     #$62
+        jmp     L6182
+
+L6051:  ldx     #$23
+        lda     #$62
+        jsr     L6182
+        ldx     L609D
+        lda     L6098,x
+        ldy     #$00
+        clc
+L6061:  sta     L628B,y
+        adc     #$01
+        iny
+        cpy     #$0C
+        bne     L6061
+        ldx     #$87
+        lda     #$62
+        jsr     L6182
+        ldx     L609C
+        dex
+        txa
+        asl     a
+        asl     a
+        clc
+        adc     #$4C
+        ldy     #$00
+L607E:  sta     L6283,y
+        adc     #$01
+        iny
+        cpy     #$04
+        bne     L607E
+        ldx     #$7F
+        lda     #$62
+        jsr     L6182
+        jmp     L63E2
+
+L6092:  jsr     LAEFD
+        jmp     LB79E
+
+L6098:  ora     #$15
+        and     ($2D,x)
+L609C:  brk
+L609D:  brk
+        brk
+L609F:  ldx     #$34
+        stx     L60BE
+        dex
+L60A5:  lda     L60E6,x
+        tay
+        lda     L611A,x
+        sta     L614E,y
+        dex
+        bpl     L60A5
+        ldx     #$33
+L60B4:  lda     L614E,x
+        sta     L611A,x
+        dex
+        bpl     L60B4
+        rts
+
+L60BE:  .byte   $34
+L60BF:  dec     L60BE
+        bmi     L60DE
+        ldx     L60BE
+        lda     L611A,x
+L60CA:  pha
+        and     #$0F
+        tay
+        ldx     #$0D
+        jsr     LC066
+        pla
+        lsr     a
+        lsr     a
+        lsr     a
+        lsr     a
+        tay
+        ldx     #$0E
+        jmp     LC066
+
+L60DE:  lda     #$00
+        inc     L60BE
+        jmp     L60CA
+
+L60E6:  .byte   $0F
+        and     $11
+        and     $0801
+        and     ($06,x)
+        .byte   $04
+        .byte   $13
+        .byte   $0C
+        brk
+        ora     $1E
+        rol     $0E23
+        bit     $33
+        .byte   $14
+        ora     $1507,x
+        and     #$1C
+        .byte   $2B
+        ora     $0A17,y
+        bpl     L6137
+        plp
+        .byte   $03
+        .byte   $1B
+        jsr     L180B
+        .byte   $27
+        rol     a
+        bit     $2230
+        .byte   $2F
+        and     ($0D),y
+        .byte   $12
+        .byte   $02
+        asl     $26,x
+        ora     #$1F
+        .byte   $1A
+L611A:  .byte   $13
+        .byte   $3C
+        asl     a
+        sec
+        .byte   $1C
+        plp
+        ora     $033A,x
+        and     $143D
+        php
+        and     ($29),y
+        bit     $0D18
+        .byte   $27
+        asl     $33
+        ora     $3723,y
+        and     $34
+        and     $26,x
+        .byte   $2B
+L6137:  .byte   $3B
+        rol     $16,x
+        .byte   $1A
+        ora     $32,x
+        .byte   $17
+        bit     $05
+        rol     a
+        .byte   $02
+        and     ($11,x)
+        and     $2201,y
+        .byte   $12
+        ora     #$07
+        .byte   $0C
+        .byte   $1B
+        .byte   $04
+        .byte   $0B
+L614E:  brk
+        brk
+        brk
+        brk
+        brk
+        brk
+        brk
+        brk
+        brk
+        brk
+        brk
+        brk
+        brk
+        brk
+        brk
+        brk
+        brk
+        brk
+        brk
+        brk
+        brk
+        brk
+        brk
+        brk
+        brk
+        brk
+        brk
+        brk
+        brk
+        brk
+        brk
+        brk
+        brk
+        brk
+        brk
+        brk
+        brk
+        brk
+        brk
+        brk
+        brk
+        brk
+        brk
+        brk
+        brk
+        brk
+        brk
+        brk
+        brk
+        brk
+        brk
+        brk
+L6182:  stx     $F9
+        sta     $FA
+        ldy     #$03
+L6188:  lda     ($F9),y
+        sta     L621C,y
+        dey
+        bpl     L6188
+        lda     #$00
+        sta     $FB
+        lda     #$04
+        sta     $FC
+        ldy     L621F
+L619B:  dey
+        bmi     L61A4
+        jsr     L6205
+        jmp     L619B
+
+L61A4:  lda     L621E
+        clc
+        adc     $FB
+        sta     $FB
+        bcc     L61B0
+        inc     $FC
+L61B0:  lda     $FB
+        sec
+        sbc     #$00
+        sta     $FD
+        lda     $FC
+        sbc     #$04
+        sta     $FE
+        clc
+        lda     $FD
+        adc     #$00
+        sta     $FD
+        lda     $FE
+        adc     #$D8
+        sta     $FE
+        lda     L621D
+        sta     L6221
+        ldx     #$04
+L61D2:  lda     L621C
+        sta     L6220
+        ldy     #$00
+L61DA:  sty     L6222
+        txa
+        tay
+        lda     ($F9),y
+        ldy     L6222
+        stx     L6222
+        tax
+        clc
+        adc     #$40
+        sta     ($FB),y
+        lda     $1000,x
+        sta     ($FD),y
+        ldx     L6222
+        iny
+        inx
+        dec     L6220
+        bne     L61DA
+        jsr     L6205
+        dec     L6221
+        bne     L61D2
+        rts
+
+L6205:  lda     $FB
+        clc
+        adc     #$28
+        sta     $FB
+        bcc     L6210
+        inc     $FC
+L6210:  lda     $FD
+        clc
+        adc     #$28
+        sta     $FD
+        bcc     L621B
+        inc     $FE
+L621B:  rts
+
+L621C:  brk
+L621D:  brk
+L621E:  brk
+L621F:  brk
+L6220:  brk
+L6221:  brk
+L6222:  brk
+        asl     $07
+L6225:  .byte   $FF
+L6226:  .byte   $FF
+        ora     ($05,x)
+        ora     $05
+        ora     $02
+        .byte   $07
+        asl     $06
+        asl     $06
+        asl     $07
+        asl     $06
+        asl     $06
+        asl     $07
+        asl     $06
+        asl     $06
+        asl     $07
+        asl     $06
+        asl     $06
+        asl     $07
+        asl     $06
+        asl     $06
+        asl     $04
+        php
+        php
+        php
+        php
+        .byte   $03
+        asl     $07
+L6253:  .byte   $FF
+L6254:  .byte   $FF
+        and     $3D3D,y
+        and     $3A3D,x
+        .byte   $3F
+        eor     ($41,x)
+        eor     ($41,x)
+        rol     $413F,x
+        eor     ($41,x)
+        eor     ($3E,x)
+        .byte   $3F
+        eor     ($41,x)
+        eor     ($41,x)
+        rol     $413F,x
+        eor     ($41,x)
+        eor     ($3E,x)
+        .byte   $3F
+        eor     ($41,x)
+        eor     ($41,x)
+        rol     $403C,x
+        rti
+
+        rti
+
+        rti
+
+        .byte   $3B
+        .byte   $02
+        .byte   $02
+L6281:  .byte   $FF
+L6282:  .byte   $FF
+L6283:  .byte   $FF
+        .byte   $FF
+        .byte   $FF
+        .byte   $FF
+        .byte   $04
+        .byte   $03
+L6289:  .byte   $FF
+L628A:  .byte   $FF
+L628B:  .byte   $FF
+        .byte   $FF
+        .byte   $FF
+        .byte   $FF
+        .byte   $FF
+        .byte   $FF
+        .byte   $FF
+        .byte   $FF
+        .byte   $FF
+        .byte   $FF
+        .byte   $FF
+        .byte   $FF
+L6297:  jsr     L6092
+        stx     L62F8
+        txa
+        asl     a
+        asl     a
+        asl     a
+        clc
+        adc     #$36
+        sta     L62F9
+        lda     #$FF
+        sta     $D01B
+        lda     #$FF
+        sta     $D017
+        sta     $D01D
+        lda     #$C8
+        ldy     #$07
+L62B8:  sta     $07F8,y
+        dey
+        bpl     L62B8
+        ldy     #$3E
+L62C0:  lda     L63A3,y
+        sta     $3200,y
+        dey
+        bpl     L62C0
+        ldx     L62F7
+        bne     L62F4
+        inc     L62F7
+        sei
+        lda     $0314
+        sta     L62F5
+        lda     $0315
+        sta     L62F6
+        lda     #$7F
+        sta     $DC0D
+        lda     #$01
+        sta     $D01A
+        lda     $D011
+        and     #$7F
+        sta     $D011
+        jsr     L6341
+        cli
+L62F4:  rts
+
+L62F5:  brk
+L62F6:  brk
+L62F7:  brk
+L62F8:  brk
+L62F9:  brk
+        jsr     L6374
+        jsr     L630F
+        pla
+        tay
+        pla
+        tax
+        pla
+        rti
+
+        jsr     L6374
+        jsr     L6341
+        jmp     (L62F5)
+
+L630F:  lda     L6492
+        sta     $D015
+        lda     L64AB
+        sta     $D010
+        ldy     #$0B
+L631D:  lda     L6493,y
+        sta     $D000,y
+        dey
+        bpl     L631D
+        ldy     #$05
+L6328:  lda     L649F,y
+        sta     $D027,y
+        dey
+        bpl     L6328
+        lda     #$FF
+        sta     $D012
+        lda     #$06
+        sta     $0314
+        lda     #$63
+        sta     $0315
+        rts
+
+L6341:  lda     L64AD
+        sta     $D015
+        lda     L64C6
+        sta     $D010
+        ldy     #$0B
+L634F:  lda     L64AE,y
+        sta     $D000,y
+        dey
+        bpl     L634F
+        ldy     #$05
+L635A:  lda     L64BA,y
+        sta     $D027,y
+        dey
+        bpl     L635A
+        lda     L62F9
+        sta     $D012
+        lda     #$FA
+        sta     $0314
+        lda     #$62
+        sta     $0315
+        rts
+
+L6374:  lda     #$0F
+        sta     $D019
+        rts
+
+L637A:  lda     #$00
+        sta     $D015
+        ldx     L62F7
+        bne     L6387
+        jmp     L62F4
+
+L6387:  dec     L62F7
+        sei
+        lda     L62F5
+        sta     $0314
+        lda     L62F6
+        sta     $0315
+        lda     #$81
+        sta     $DC0D
+        lda     #$00
+        sta     $D01A
+        cli
+        rts
+
+L63A3:  .byte   $3F
+        .byte   $FF
+        inc     $FF3F,x
+        inc     $FF7F,x
+        .byte   $FF
+        .byte   $7F
+        .byte   $FF
+        .byte   $FF
+        .byte   $7F
+        .byte   $FF
+        .byte   $FF
+        .byte   $7F
+        .byte   $FF
+        .byte   $FF
+        .byte   $7F
+        .byte   $FF
+        .byte   $FF
+        .byte   $7F
+        .byte   $FF
+        .byte   $FF
+        .byte   $7F
+        .byte   $FF
+        .byte   $FF
+        .byte   $7F
+        .byte   $FF
+        .byte   $FF
+        .byte   $7F
+        .byte   $FF
+        .byte   $FF
+        .byte   $7F
+        .byte   $FF
+        .byte   $FF
+        .byte   $7F
+        .byte   $FF
+        .byte   $FF
+        .byte   $7F
+        .byte   $FF
+        .byte   $FF
+        .byte   $7F
+        .byte   $FF
+        .byte   $FF
+        .byte   $7F
+        .byte   $FF
+        .byte   $FF
+        .byte   $7F
+        .byte   $FF
+        .byte   $FF
+        .byte   $7F
+        .byte   $FF
+        .byte   $FF
+        .byte   $7F
+        .byte   $FF
+        .byte   $FF
+        .byte   $7F
+        .byte   $FF
+        .byte   $FF
+        .byte   $7F
+        .byte   $FF
+        .byte   $FF
+L63E2:  lda     L609C
+        beq     L643A
+        lda     L621F
+        cmp     L62F8
+        bmi     L643B
+        ldx     L6491
+        cpx     #$06
+        beq     L643A
+        inc     L6491
+        lda     L609D
+        and     #$02
+        eor     #$02
+        sta     L649F,x
+        txa
+        pha
+        jsr     L6487
+        sta     L6492
+        pla
+        tax
+        asl     a
+        tay
+        lda     L621E
+        clc
+        adc     #$03
+        rol     a
+        rol     a
+        rol     a
+        sta     L6493,y
+        lda     #$00
+        rol     a
+        sta     L64A5,x
+        lda     L621F
+        asl     a
+        asl     a
+        asl     a
+        clc
+        adc     #$34
+        sta     L6494,y
+        lda     #$00
+        clc
+L6430:  rol     a
+        ora     L64A5,x
+        dex
+        bpl     L6430
+        sta     L64AB
+L643A:  rts
+
+L643B:  ldx     L64AC
+        cpx     #$06
+        beq     L643A
+        inc     L64AC
+        lda     L609D
+        and     #$02
+        eor     #$02
+        sta     L64BA,x
+        txa
+        pha
+        jsr     L6487
+        sta     L64AD
+        pla
+        tax
+        asl     a
+        tay
+        lda     L621E
+        clc
+        adc     #$03
+        rol     a
+        rol     a
+        rol     a
+        sta     L64AE,y
+        lda     #$00
+        rol     a
+        sta     L64C0,x
+        lda     L621F
+        asl     a
+        asl     a
+        asl     a
+        clc
+        adc     #$34
+        sta     L64AF,y
+        lda     #$00
+        clc
+L647C:  rol     a
+        ora     L64C0,x
+        dex
+        bpl     L647C
+        sta     L64C6
+        rts
+
+L6487:  lda     #$00
+        clc
+L648A:  rol     a
+        ora     #$01
+        dex
+        bpl     L648A
+        rts
+
+L6491:  brk
+L6492:  brk
+L6493:  brk
+L6494:  brk
+        brk
+        brk
+        brk
+        brk
+        brk
+        brk
+        brk
+        brk
+        brk
+        brk
+L649F:  brk
+        brk
+        brk
+        brk
+        brk
+        brk
+L64A5:  brk
+        brk
+        brk
+        brk
+        brk
+        brk
+L64AB:  brk
+L64AC:  brk
+L64AD:  brk
+L64AE:  brk
+L64AF:  brk
+        brk
+        brk
+        brk
+        brk
+        brk
+        brk
+        brk
+        brk
+        brk
+        brk
+L64BA:  brk
+        brk
+        brk
+        brk
+        brk
+        brk
+L64C0:  brk
+        brk
+        brk
+        brk
+        brk
+        brk
+L64C6:  brk
+L64C7:  lda     #$00
+        sta     L6492
+        sta     L64AD
+        sta     L6491
+        sta     L64AC
+        rts
+

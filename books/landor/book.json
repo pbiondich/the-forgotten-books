@@ -1,0 +1,14 @@
+{
+ "id": "landor",
+ "title": "The Book of Landor",
+ "original": {
+  "title": "Questron II",
+  "year": 1988,
+  "source": "Atari ST disk",
+  "makers": "designed by Charles and John Dougherty; Westwood Associates for SSI"
+ },
+ "state": "playable",
+ "path": "/landor/",
+ "save_key": "questron2-landor",
+ "repository": "pbiondich/book-of-landor (to be imported here with its history)"
+}

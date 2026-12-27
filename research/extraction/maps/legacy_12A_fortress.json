@@ -1,0 +1,23 @@
+{
+  "game": "legacy",
+  "file_id": "12A",
+  "name": "Fortress Upper",
+  "name_status": "verified",
+  "category": "fortress",
+  "width": 112,
+  "height": 73,
+  "tile_count": 8176,
+  "tile_encoding": "one unsigned byte per tile, row-major, no tile-value conversion",
+  "source_file": "extraction/files/legacy/044_12A_1100.bin",
+  "source_load_address": "1100",
+  "source_size": 8191,
+  "source_sha256": "c8855dccba1dcded6c5cbee71e4f0d750fc0376c80b3752d467f76f0a9efac36",
+  "map_offset": 0,
+  "map_length": 8176,
+  "trailing_bytes": 15,
+  "matrix_file": "maps/legacy_12A_fortress.bin",
+  "matrix_sha256": "f87068ce95df2f4dfa4ababd793bd71be63415d654c8a1522d124701ad8055e4",
+  "transformation": "none; exact source-byte slice",
+  "xmf_conversion_applied": false,
+  "trailing_purpose": "delimiter/parameters; not map tiles"
+}

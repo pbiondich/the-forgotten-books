@@ -1,0 +1,22 @@
+{
+  "game": "blacksilver",
+  "file_id": "226",
+  "name": "Labyrinth 2",
+  "name_status": "verified",
+  "category": "castle-citadel-labyrinth",
+  "width": 106,
+  "height": 96,
+  "tile_count": 10176,
+  "tile_encoding": "one unsigned byte per tile, row-major, no tile-value conversion",
+  "source_file": "extraction/files/blacksilver/094_226_6400.bin",
+  "source_load_address": "6400",
+  "source_size": 10176,
+  "source_sha256": "d9c3b23b2ed7e86be862f11dfd0130dc525cecc52ec8523a28531e967d175463",
+  "map_offset": 0,
+  "map_length": 10176,
+  "trailing_bytes": 0,
+  "matrix_file": "maps/blacksilver_226_castle-citadel-labyrinth.bin",
+  "matrix_sha256": "d9c3b23b2ed7e86be862f11dfd0130dc525cecc52ec8523a28531e967d175463",
+  "transformation": "none; exact source-byte slice",
+  "xmf_conversion_applied": false
+}

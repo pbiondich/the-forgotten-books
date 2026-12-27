@@ -1,0 +1,21 @@
+{
+ "id": "blacksilver",
+ "title": null,
+ "working_title": "Legend of Blacksilver",
+ "original": {
+  "title": "Legend of Blacksilver",
+  "year": 1988,
+  "source": "Commodore 64 cartridge conversion",
+  "makers": "John and Charles Dougherty; Quest Software for Epyx"
+ },
+ "state": "recovered",
+ "path": "/blacksilver/",
+ "save_key": "forgotten-blacksilver",
+ "research": [
+  "research/extraction/",
+  "research/RECOVERY_NEXT.md",
+  "research/extraction/blacksilver-rule-decisions.json",
+  "research/extraction/interface-ledger.json",
+  "research/extraction/persistent-state.json"
+ ]
+}

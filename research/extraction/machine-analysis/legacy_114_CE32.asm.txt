@@ -1,0 +1,279 @@
+; da65 V2.18 - N/A
+; Created:    2026-12-26 14:55:19
+; Input file: extraction/files/legacy/022_114_CE32.bin
+; Page:       1
+
+
+        .setcpu "6502"
+
+LC876           := $C876
+LC90C           := $C90C
+LCE09           := $CE09
+        ora     ($02,x)
+        iny
+        .byte   $3A
+        iny
+        .byte   $5B
+        iny
+        bne     LCE09
+        .byte   $8B
+        .byte   $CF
+        lsr     a
+        dex
+        .byte   $02
+        iny
+        .byte   $02
+        iny
+        .byte   $02
+        iny
+        .byte   $92
+        dex
+        eor     $B7CC
+        dex
+        .byte   $CF
+        dex
+        sbc     ($CA,x)
+        sbc     ($CA),y
+        .byte   $07
+        .byte   $CB
+        .byte   $F7
+        .byte   $CB
+        lda     ($CB,x)
+        .byte   $B2
+        .byte   $CB
+        iny
+        .byte   $CB
+        .byte   $0B
+        cpy     $CE1C
+        asl     a
+        dec     $CCFD
+        and     $6DCC
+        cpy     $CDF6
+        .byte   $89
+        cpy     $CCA5
+        .byte   $E7
+        cpy     $CD11
+        adc     $CB,x
+        and     $CD
+        .byte   $9B
+        cmp     $CDC3
+        .byte   $1F
+        .byte   $CB
+        .byte   $2F
+        cmp     $CBEE
+        cmp     $2FCB,y
+        cmp     $CAB2
+        and     $7FCC,x
+        .byte   $CB
+        cmp     $CD,x
+        .byte   $AB
+        cmp     LCF66
+        .byte   $02
+        iny
+        .byte   $3A
+        iny
+        .byte   $5B
+        iny
+        cpy     $CE
+        sei
+        .byte   $CF
+        .byte   $3A
+        dex
+        .byte   $02
+        iny
+        .byte   $02
+        iny
+        .byte   $02
+        iny
+        brk
+        brk
+        brk
+        brk
+        brk
+        brk
+        brk
+        .byte   $04
+        sty     $F4
+        brk
+        brk
+        brk
+        brk
+        brk
+        brk
+        brk
+        brk
+        brk
+        brk
+        brk
+        brk
+        brk
+        brk
+        brk
+        brk
+        brk
+        .byte   $04
+        .byte   $C3
+        dec     LCEC3
+        .byte   $C3
+        .byte   $CE
+LCEC3:  rts
+
+        sta     $C780
+        ldy     #$FF
+        sty     LCF49
+        iny
+        sty     $C77E
+        lda     $C781
+        cmp     LCF49
+        bne     LCF29
+        lda     LCF48
+        clc
+        ror     a
+        beq     LCF0F
+        bcs     LCEE9
+LCEE1:  lda     #$81
+        sta     $D40B
+        sta     $CA29
+LCEE9:  lda     #$81
+        sta     $D404
+        sta     $CA22
+        lda     LCF48
+        and     #$01
+        eor     #$FF
+        and     $DC04
+        ror     a
+        and     #$3F
+        ora     LCF73
+        bcc     LCF05
+        lsr     a
+        sec
+LCF05:  sta     $C77C
+        and     #$00
+        rol     a
+        sta     LCF48
+        rts
+
+LCF0F:  bcs     LCF16
+        lda     #$80
+        sta     $D40B
+LCF16:  lda     #$80
+        sta     $D404
+        lda     #$40
+        sta     $C77C
+        lda     LCF48
+        ora     #$02
+        sta     LCF48
+        rts
+
+LCF29:  and     #$03
+        sta     LCF49
+        tax
+        lda     LCF74,x
+        sta     LCF73
+        txa
+        asl     a
+        tax
+        lda     LCF4A,x
+        sta     $A5
+        lda     LCF4B,x
+        sta     $A6
+        jsr     LC90C
+        jmp     LCEE1
+
+LCF48:  .byte   $02
+LCF49:  brk
+LCF4A:  .byte   $52
+LCF4B:  .byte   $CF
+        .byte   $52
+        .byte   $CF
+        .byte   $5A
+        .byte   $CF
+        .byte   $62
+        .byte   $CF
+        asl     $55,x
+        .byte   $17
+        .byte   $03
+        clc
+        .byte   $7F
+        rts
+
+        and     $9116
+        .byte   $17
+        .byte   $03
+        clc
+        .byte   $2F
+        rts
+
+        and     a:$17
+        clc
+        .byte   $0F
+LCF66:  ora     ($3C,x)
+        php
+        .byte   $0B
+        ora     $BD
+        .byte   $0C
+        cpy     $4D06
+        ora     $FF2C
+LCF73:  .byte   $C0
+LCF74:  cpy     #$C0
+        rts
+
+        rti
+
+        sta     $C780
+        jsr     LC876
+        lda     LCFD1
+        sta     $A5
+        lda     LCFD2
+        sta     $A6
+        jsr     LC90C
+        lda     LCFCE
+        cmp     #$3C
+        bmi     LCF9F
+        cmp     LCFCF
+        bpl     LCFB9
+        lda     LCFD0
+        bmi     LCFB9
+        jmp     LCFB1
+
+LCF9F:  lda     $DC04
+        and     #$2F
+        adc     #$46
+        sta     LCFCF
+        lsr     a
+        lsr     a
+        lsr     a
+        lsr     a
+        lsr     a
+        sta     LCFD0
+LCFB1:  lda     LCFD0
+        ldx     #$04
+        jmp     LCFBD
+
+LCFB9:  lda     #$FF
+        ldx     #$04
+LCFBD:  sta     LCFD0
+        clc
+        adc     LCFCE
+        sta     LCFCE
+        sta     $D416
+        stx     $C77C
+        rts
+
+LCFCE:  .byte   $46
+LCFCF:  .byte   $47
+LCFD0:  .byte   $01
+LCFD1:  .byte   $D3
+LCFD2:  .byte   $CF
+        .byte   $17
+        ora     ($01,x)
+        .byte   $FF
+        ora     $D0
+        asl     $FC
+        clc
+        .byte   $2F
+        .byte   $04
+        sta     ($0B,x)
+        php
+        rti
+

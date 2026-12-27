@@ -1,0 +1,23 @@
+{
+  "game": "blacksilver",
+  "file_id": "320",
+  "name": "Glen Lake",
+  "name_status": "verified",
+  "category": "town",
+  "width": 80,
+  "height": 40,
+  "tile_count": 3200,
+  "tile_encoding": "one unsigned byte per tile, row-major, no tile-value conversion",
+  "source_file": "extraction/files/blacksilver/138_320_7E00.bin",
+  "source_load_address": "7E00",
+  "source_size": 3488,
+  "source_sha256": "ca85a72d853a15615546f07a8bc5d45653dff1f96b16c65037db530a435afd6d",
+  "map_offset": 0,
+  "map_length": 3200,
+  "trailing_bytes": 288,
+  "matrix_file": "maps/blacksilver_320_town.bin",
+  "matrix_sha256": "d7a8ce88e17edbd899f590466f481daad77bcbdd6ee91a3921361394ddfd0521",
+  "transformation": "none; exact source-byte slice",
+  "xmf_conversion_applied": false,
+  "trailing_purpose": "town parameters loaded at A300; not fully decoded"
+}

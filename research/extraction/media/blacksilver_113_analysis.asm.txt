@@ -1,0 +1,368 @@
+; da65 V2.18 - N/A
+; Created:    2026-12-26 14:49:07
+; Input file: extraction/files/blacksilver/020_113_8000.bin
+; Page:       1
+
+
+        .setcpu "6502"
+
+LC0AF           := $C0AF
+LC0D9           := $C0D9
+LEA31           := $EA31
+LFEBC           := $FEBC
+        jmp     L8012
+
+        jmp     L80D4
+
+        jmp     L81F8
+
+        jmp     L805A
+
+        jmp     L8065
+
+        jmp     L824A
+
+L8012:  ldx     #$E8
+L8014:  lda     $0700,x
+        sta     $8F00,x
+        inx
+        bne     L8014
+        lda     #$00
+        sta     $F7
+        sta     $FB
+        sta     $FD
+        lda     #$D8
+        sta     $F8
+        lda     #$04
+        sta     $FC
+        lda     #$8C
+        sta     $FE
+        lda     #$04
+        sta     $FF
+        ldy     #$00
+L8037:  lda     ($FD),y
+        sta     ($FB),y
+        cmp     #$40
+        bcs     L8043
+        lda     #$07
+        bne     L8047
+L8043:  tax
+        lda     $0FC0,x
+L8047:  sta     ($F7),y
+        dey
+        bne     L8037
+        dec     $FF
+        beq     L8058
+        inc     $FE
+        inc     $FC
+        inc     $F8
+        bne     L8037
+L8058:  rts
+
+L8059:  .byte   $01
+L805A:  lda     #$CB
+        sta     $07FB
+        lda     #$01
+        .byte   $A2
+L8062:  .byte   $FF
+        bne     L8069
+L8065:  lda     #$00
+        ldx     #$F8
+L8069:  sta     L8059
+        stx     $D015
+        rts
+
+L8070:  .byte   $01
+L8071:  brk
+L8072:  brk
+L8073:  .byte   $02
+        .byte   $03
+        .byte   $04
+        ora     $06
+        .byte   $07
+        ora     #$08
+        asl     $07
+        ora     $03
+        .byte   $04
+        ora     $04
+        .byte   $03
+        brk
+        ora     ($02,x)
+        .byte   $03
+        asl     $04
+        php
+        .byte   $0F
+        asl     $0C0D
+        .byte   $0B
+        asl     a
+        ora     #$01
+        .byte   $04
+        ora     $0A
+        php
+        .byte   $07
+        asl     $03
+        brk
+        ora     ($02,x)
+        ora     #$08
+        .byte   $07
+        asl     $05
+        .byte   $04
+        .byte   $07
+        php
+        ora     #$07
+        ora     $03
+        ora     ($00,x)
+        .byte   $0F
+        asl     $0C0D
+        .byte   $0B
+        asl     a
+        ora     #$08
+        .byte   $07
+        asl     $05
+        .byte   $04
+        .byte   $03
+        .byte   $02
+        ora     ($00,x)
+L80BA:  lsr     $5E5E,x
+        .byte   $5E
+        .byte   $5F
+L80BF:  brk
+        bvc     L8062
+        beq     L8104
+L80C4:  ora     ($00,x)
+        .byte   $04
+        .byte   $02
+        .byte   $04
+        .byte   $02
+        ora     ($00,x)
+        .byte   $02
+        .byte   $03
+        brk
+        .byte   $02
+        .byte   $02
+        ora     ($00,x)
+        brk
+L80D4:  lda     #$01
+        sta     $D019
+        lda     $D012
+        bpl     L80E9
+        jsr     L81A1
+        lda     #$01
+        sta     $D012
+        jmp     LFEBC
+
+L80E9:  jsr     L817F
+        dec     L8070
+        beq     L80F4
+        jmp     L8174
+
+L80F4:  lda     #$09
+        sta     L8070
+        dec     L8071
+        lda     L8071
+        bpl     L8106
+        lda     #$46
+        .byte   $8D
+L8104:  adc     ($80),y
+L8106:  tax
+        lda     L8073,x
+        sta     L8072
+        clc
+        adc     #$60
+        sta     L8117
+        ldx     #$00
+L8115:  .byte   $BD
+        brk
+L8117:  rts
+
+        sta     $3300,x
+        dex
+        bne     L8115
+        lda     L8072
+        cmp     #$0B
+        bcs     L813B
+        lda     #$00
+        ldx     #$3F
+L8129:  sta     $32C0,x
+        dex
+        bpl     L8129
+        bmi     L8156
+L8131:  brk
+        rti
+
+        .byte   $80
+        cpy     #$00
+L8136:  .byte   $70
+L8137:  bvs     $81A9
+        bvs     $81AC
+L813B:  sec
+        sbc     #$0B
+        tax
+        lda     L8131,x
+        sta     L814E
+        lda     L8136,x
+        sta     L814F
+        ldx     #$3F
+L814D:  .byte   $BD
+L814E:  .byte   $FF
+L814F:  .byte   $FF
+        sta     $32C0,x
+        dex
+        bpl     L814D
+L8156:  ldx     L8072
+        lda     L80C4,x
+        tax
+        lda     L80BA,x
+        sta     L816D
+        lda     L80BF,x
+        sta     L816C
+        ldx     #$4F
+L816B:  .byte   $BD
+L816C:  .byte   $FF
+L816D:  .byte   $FF
+        sta     $0EC0,x
+        dex
+        bpl     L816B
+L8174:  jsr     LC0D9
+        lda     #$80
+        sta     $D012
+        jmp     LEA31
+
+L817F:  lda     #$F8
+        sta     $D01C
+        lda     #$0A
+        sta     $D02A
+        lda     #$07
+        sta     $D01B
+        sta     $D017
+        lda     #$30
+        sta     $D006
+        lda     #$40
+        sta     $D007
+        lda     #$CB
+        sta     $07FB
+        rts
+
+L81A1:  lda     L8059
+        bne     L81A7
+        rts
+
+L81A7:  .byte   $A9
+L81A8:  beq     L8137
+L81AA:  .byte   $1C
+        bne     L8156
+        .byte   $07
+        sta     $D02A
+        lda     #$0F
+        sta     $D01B
+        sta     $D017
+        lda     #$80
+        sta     $D006
+        lda     #$BA
+        sta     $D007
+        lda     #$CA
+        sta     $07FB
+        rts
+
+L81C9:  .byte   $80
+        lsr     $80
+        bvs     L814E
+        txs
+        bmi     L8211
+        bit     $55
+        .byte   $3C
+        eor     $24,x
+        ror     a
+        .byte   $3C
+        ror     a
+        brk
+        .byte   $1B
+        clv
+        .byte   $3A
+        lsr     $D8FF
+        .byte   $07
+        .byte   $13
+        adc     ($F0),y
+        .byte   $07
+        sed
+        brk
+        .byte   $0C
+        .byte   $0F
+        .byte   $FB
+        sbc     $FCF0,y
+        .byte   $F3
+        .byte   $F7
+        sbc     ($F7),y
+        .byte   $F7
+        .byte   $F7
+        .byte   $FA
+        .byte   $FA
+        .byte   $FA
+        .byte   $FA
+        .byte   $FA
+L81F8:  ldx     #$2E
+L81FA:  lda     L81C9,x
+        sta     $D000,x
+        dex
+        bpl     L81FA
+        ldx     #$07
+        lda     #$CF
+L8207:  sta     $07F8,x
+        sec
+        sbc     #$01
+        dex
+        bpl     L8207
+        .byte   $A2
+L8211:  .byte   $3E
+L8212:  lda     #$FE
+        sta     $3200,x
+        sta     $3240,x
+        sta     $3280,x
+        lda     #$FF
+        sta     $31FF,x
+        sta     $323F,x
+        sta     $327F,x
+        sta     $31FE,x
+        sta     $323E,x
+        sta     $327E,x
+        dex
+        dex
+        dex
+        bpl     L8212
+        lda     #$00
+        ldx     #$0B
+L823A:  sta     $3224,x
+        sta     $3255,x
+        sta     $3286,x
+        sta     $32B6,x
+        dex
+        bpl     L823A
+        rts
+
+L824A:  lda     #$77
+        sta     $F7
+        lda     #$D9
+        sta     $F8
+        jsr     LC0AF
+        stx     $FF
+        ldx     #$00
+L8259:  ldy     #$12
+        lda     #$07
+        cpx     $FF
+        bne     L8263
+        lda     #$01
+L8263:  sta     ($F7),y
+        dey
+        bpl     L8263
+        lda     $F7
+        clc
+        adc     #$28
+        sta     $F7
+        lda     $F8
+        adc     #$00
+        sta     $F8
+        inx
+        cpx     #$09
+        bcc     L8259
+        rts
+

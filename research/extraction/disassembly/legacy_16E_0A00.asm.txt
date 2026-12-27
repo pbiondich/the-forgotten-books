@@ -1,0 +1,410 @@
+; da65 V2.18 - N/A
+; Created:    2026-12-26 14:45:07
+; Input file: /Users/paul/Projects/the-forgotten-books/extraction/disassembly/legacy_16E_0A00.bin
+; Page:       1
+
+
+        .setcpu "6502"
+
+        tax
+        .byte   $BF
+        tsx
+        .byte   $BB
+        .byte   $BB
+        .byte   $BB
+        tsx
+        tsx
+        tax
+        .byte   $FA
+        tax
+        nop
+        tax
+        tax
+        tax
+        tax
+        tax
+        .byte   $AB
+        tax
+        .byte   $AB
+        tax
+        tax
+        tax
+        tax
+        tax
+        inc     $EEAE,x
+        inc     $AEEE
+        ldx     $AABA
+        tax
+        tax
+        tax
+        tax
+        tax
+        tax
+        tax
+        tax
+        tax
+        tax
+        tax
+        tax
+        tax
+        tax
+        tax
+        tax
+        tax
+        tax
+        tax
+        tax
+        tax
+        tax
+        ldx     $AAAA
+        tax
+        tax
+        tax
+        tax
+        tax
+        tax
+        tax
+        tax
+        tax
+        tax
+        tax
+        tax
+        tsx
+        tax
+        tax
+        tax
+        tax
+        tax
+        tax
+        tax
+        tax
+        tax
+        tax
+        tax
+        tax
+        tax
+        tax
+        tax
+        tax
+        tax
+        tax
+        tax
+        tax
+        tax
+        tax
+        tax
+        ldx     $BABA
+        .byte   $BB
+        .byte   $BB
+        .byte   $BB
+        tsx
+        .byte   $BF
+        tax
+        tax
+        tax
+        tax
+        tax
+        nop
+        tax
+        .byte   $FA
+        tax
+        tax
+        tax
+        tax
+        tax
+        .byte   $AB
+        tax
+        .byte   $AB
+        tax
+        ldx     $EEAE
+        inc     $AEEE
+        inc     $AAAA,x
+        tax
+        lda     #$A5
+        stx     $59,y
+        eor     $AA5A,y
+        tax
+        ror     a
+        .byte   $5A
+        stx     $65,y
+        adc     $A5
+        eor     $5959,y
+        sta     $A5,x
+        lda     #$AA
+        tax
+        adc     $65
+        adc     $56
+        .byte   $5A
+        ror     a
+        tax
+        tax
+        tax
+        tax
+        sta     $5A,x
+        ror     a
+        tax
+        tax
+        tax
+        tax
+        tax
+        .byte   $5A
+        stx     $A6,y
+        ldx     $A6
+        stx     $AA,y
+        lda     #$A5
+        stx     $5A,y
+        ror     a
+        eor     $AA,x
+        .byte   $5A
+        ror     a
+        tax
+        tax
+        tax
+        tax
+        lsr     $AA,x
+        tax
+        tax
+        sta     $5A,x
+        ror     a
+        tax
+        tax
+        tax
+        tax
+        tax
+        .byte   $5A
+        stx     $A6,y
+        ldx     $A6
+        stx     $AA,y
+        tax
+        tax
+        tax
+        ror     a
+        .byte   $5A
+        sta     $AA,x
+        .byte   $5A
+        stx     $A6,y
+        ldx     $A6
+        stx     $5A,y
+        tax
+        tax
+        tax
+        tax
+        lda     #$A9
+        ldx     $A6
+        txs
+        tax
+        ror     a
+        ror     a
+        ror     a
+        ror     a
+        ror     a
+        ror     a
+        ror     a
+        txs
+        ror     a
+        eor     $AA,x
+        tax
+        tax
+        tax
+        tax
+        ror     a
+        ror     a
+        lsr     $6A,x
+        ror     a
+        ror     a
+        ror     a
+        tax
+        tax
+        tax
+        sta     $9A,x
+        txs
+        txs
+        txs
+        txs
+        tax
+        tax
+        lsr     $AA,x
+        tax
+        tax
+        tax
+        tax
+        sta     $AA,x
+        tax
+        tax
+        txs
+        stx     $A5,y
+        tax
+        .byte   $5A
+        stx     $A6,y
+        ldx     $A6
+        stx     $5A,y
+        tax
+        tax
+        tax
+        sta     $5A,x
+        ror     a
+        ror     a
+        ror     a
+        ror     a
+        tax
+        tax
+        .byte   $5A
+        stx     $AA,y
+        tax
+        tax
+        tax
+        eor     $5A,x
+        ror     a
+        ror     a
+        ror     a
+        .byte   $5A
+        sta     $AA,x
+        .byte   $5A
+        stx     $A6,y
+        ldx     $A6
+        stx     $5A,y
+        tax
+        tax
+        tax
+        sta     $9A,x
+        tax
+        tax
+        tax
+        tax
+        tax
+        tax
+        lsr     $A6,x
+        ldx     $9A
+        txs
+        txs
+        tax
+        tax
+        tax
+        lda     #$A9
+        lda     #$A9
+        tax
+        ror     a
+        ror     a
+        ror     a
+        tax
+        tax
+        tax
+        tax
+        tax
+        tax
+        tax
+        sta     $5A,x
+        ror     a
+        ror     a
+        ror     a
+        .byte   $5A
+        tax
+        tax
+        .byte   $5A
+        stx     $A6,y
+        ldx     $A6
+        stx     $95,y
+        .byte   $5A
+        ror     a
+        ror     a
+        ror     a
+        .byte   $5A
+        sta     $AA,x
+        .byte   $5A
+        stx     $A6,y
+        ldx     $A6
+        stx     $5A,y
+        tax
+        tax
+        tax
+        lda     $96
+        txs
+        txs
+        txs
+        stx     $AA,y
+        tax
+        lsr     $A5,x
+        lda     #$A9
+        lda     #$A5
+        lda     $AA
+        tax
+        tax
+        tax
+        stx     $A5,y
+        tax
+        eor     $A9,x
+        lda     #$A9
+        lda     #$A5
+        lsr     $AA,x
+        tax
+        tax
+        txs
+        sta     $9959,y
+        sta     $AA99,y
+        tax
+        lsr     $65,x
+        lda     #$A9
+        lda     #$A9
+        sta     $9999,y
+        sta     $9999,y
+        lsr     $AA,x
+        lda     #$A9
+        lda     #$A9
+        lda     #$65
+        lsr     $AA,x
+        brk
+        brk
+        eor     $FF,x
+        eor     $55,x
+        eor     $00,x
+        .byte   $17
+        .byte   $17
+        .byte   $17
+        .byte   $17
+        .byte   $17
+        .byte   $17
+        .byte   $17
+        .byte   $17
+        brk
+        brk
+        eor     $5F,x
+        eor     $5D5D,x
+        .byte   $5C
+        .byte   $5C
+        .byte   $5C
+        eor     $555F,x
+        eor     $55,x
+        brk
+        .byte   $17
+        .byte   $17
+        .byte   $57
+        .byte   $FF
+        .byte   $57
+        .byte   $57
+        .byte   $57
+        .byte   $17
+        .byte   $17
+        .byte   $17
+        .byte   $57
+        .byte   $FF
+        eor     $55,x
+        eor     $00,x
+        brk
+        brk
+        eor     $FF,x
+        .byte   $57
+        .byte   $57
+        .byte   $57
+        .byte   $17
+        .byte   $5C
+        .byte   $5C
+        .byte   $5C
+        .byte   $5C
+        .byte   $5C
+        .byte   $5C
+        .byte   $5C
+        .byte   $5C
+        .byte   $5C
+        .byte   $5C
+        eor     $5D5F,x
+        eor     $5C5D,x

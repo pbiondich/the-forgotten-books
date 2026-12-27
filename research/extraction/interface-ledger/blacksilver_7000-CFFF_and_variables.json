@@ -1,0 +1,1955 @@
+{
+ "game": "blacksilver",
+ "range": "$7000..$CFFF plus unresolved variable targets",
+ "entries": [
+  {
+   "kind": "POKE",
+   "address": 30720,
+   "hex": "$7800",
+   "uses": 1,
+   "programs": [
+    "303"
+   ],
+   "role": "loader_or_setup",
+   "summary": "Zero byte required in front of a BASIC program at $7801. With POKE44,120 it moves BASIC start so LOAD\"361\" (file 33D, load address $7801) can run after the player accepts SAVE GAME.",
+   "evidence": {
+    "basic_call_sites": [
+     "303:9502"
+    ],
+    "code_or_data_read": [
+     "file 33D load address $7801"
+    ]
+   },
+   "confidence": "read_from_code",
+   "effects": "None on game state.",
+   "open_questions": []
+  },
+  {
+   "kind": "SYS",
+   "address": 31232,
+   "hex": "$7A00",
+   "uses": 6,
+   "programs": [
+    "11B",
+    "313",
+    "401"
+   ],
+   "role": "presentation_only",
+   "summary": "Clears the screen, exchanges 512 bytes of character set ($7C00 with $0A00) and draws a tiled picture frame for shop, bank and magic-list screens. Takes no arguments.",
+   "evidence": {
+    "basic_call_sites": [
+     "11B:4110",
+     "313:4100",
+     "313:7040",
+     "313:7070",
+     "313:8000",
+     "401:8110"
+    ],
+    "code_or_data_read": [
+     "335/403/135:$7A06..$7A41, $7A49..$7A6E, $7A71 (partly read)"
+    ]
+   },
+   "confidence": "read_from_code",
+   "open_questions": []
+  },
+  {
+   "kind": "SYS",
+   "address": 31235,
+   "hex": "$7A03",
+   "uses": 3,
+   "programs": [
+    "11B",
+    "313",
+    "401"
+   ],
+   "role": "presentation_only",
+   "summary": "Restores the normal character set by exchanging the 512 bytes back; does nothing when it is already in place (test of $7C10 = $41).",
+   "evidence": {
+    "basic_call_sites": [
+     "11B:4190",
+     "313:1010",
+     "401:1010"
+    ],
+    "code_or_data_read": [
+     "335:$7A42..$7A6E"
+    ]
+   },
+   "confidence": "read_from_code",
+   "open_questions": []
+  },
+  {
+   "kind": "POKE",
+   "address": 31290,
+   "hex": "$7A3A",
+   "uses": 1,
+   "programs": [
+    "218"
+   ],
+   "role": "changes_state",
+   "summary": "Castle map, 106 columns, one byte per cell at $6400 + X + 106*Y. Cell X=72,Y=53. One quarter of a 2x2 standing figure placed in castle 1 when ST%(36)>60; the floor there (tile 4, walkable) becomes tiles 140-143, which block.",
+   "evidence": {
+    "basic_call_sites": [
+     "218:240"
+    ],
+    "code_or_data_read": [
+     "109:$1B1B..$1B53 passability test",
+     "21A map bytes"
+    ]
+   },
+   "confidence": "emulated",
+   "game_logic": "Blocks six player positions in the enclosed 12-position area around the figure (X=72..73, Y=52..54); a flood fill over the map confirms it.",
+   "confidence_note": "Passability limits emulated; map area effect computed by flood fill.",
+   "open_questions": []
+  },
+  {
+   "kind": "POKE",
+   "address": 31291,
+   "hex": "$7A3B",
+   "uses": 1,
+   "programs": [
+    "218"
+   ],
+   "role": "changes_state",
+   "summary": "Castle map, 106 columns, one byte per cell at $6400 + X + 106*Y. Cell X=73,Y=53. One quarter of a 2x2 standing figure placed in castle 1 when ST%(36)>60; the floor there (tile 4, walkable) becomes tiles 140-143, which block.",
+   "evidence": {
+    "basic_call_sites": [
+     "218:240"
+    ],
+    "code_or_data_read": [
+     "109:$1B1B..$1B53 passability test",
+     "21A map bytes"
+    ]
+   },
+   "confidence": "emulated",
+   "game_logic": "Blocks six player positions in the enclosed 12-position area around the figure (X=72..73, Y=52..54); a flood fill over the map confirms it.",
+   "confidence_note": "Passability limits emulated; map area effect computed by flood fill.",
+   "open_questions": []
+  },
+  {
+   "kind": "POKE",
+   "address": 31396,
+   "hex": "$7AA4",
+   "uses": 1,
+   "programs": [
+    "218"
+   ],
+   "role": "changes_state",
+   "summary": "Castle map, 106 columns, one byte per cell at $6400 + X + 106*Y. Cell X=72,Y=54. One quarter of a 2x2 standing figure placed in castle 1 when ST%(36)>60; the floor there (tile 4, walkable) becomes tiles 140-143, which block.",
+   "evidence": {
+    "basic_call_sites": [
+     "218:240"
+    ],
+    "code_or_data_read": [
+     "109:$1B1B..$1B53 passability test",
+     "21A map bytes"
+    ]
+   },
+   "confidence": "emulated",
+   "game_logic": "Blocks six player positions in the enclosed 12-position area around the figure (X=72..73, Y=52..54); a flood fill over the map confirms it.",
+   "confidence_note": "Passability limits emulated; map area effect computed by flood fill.",
+   "open_questions": []
+  },
+  {
+   "kind": "POKE",
+   "address": 31397,
+   "hex": "$7AA5",
+   "uses": 1,
+   "programs": [
+    "218"
+   ],
+   "role": "changes_state",
+   "summary": "Castle map, 106 columns, one byte per cell at $6400 + X + 106*Y. Cell X=73,Y=54. One quarter of a 2x2 standing figure placed in castle 1 when ST%(36)>60; the floor there (tile 4, walkable) becomes tiles 140-143, which block.",
+   "evidence": {
+    "basic_call_sites": [
+     "218:240"
+    ],
+    "code_or_data_read": [
+     "109:$1B1B..$1B53 passability test",
+     "21A map bytes"
+    ]
+   },
+   "confidence": "emulated",
+   "game_logic": "Blocks six player positions in the enclosed 12-position area around the figure (X=72..73, Y=52..54); a flood fill over the map confirms it.",
+   "confidence_note": "Passability limits emulated; map area effect computed by flood fill.",
+   "open_questions": []
+  },
+  {
+   "kind": "POKE",
+   "address": 32256,
+   "hex": "$7E00",
+   "uses": 1,
+   "programs": [
+    "401"
+   ],
+   "role": "changes_state",
+   "summary": "Temple map, 80 columns, one byte per cell at $7E00 + X + 80*Y. 401:4420 replaces the 2x2 person (tiles 152-155, blocking) with floor tiles 3 and 4 in a checkerboard.",
+   "evidence": {
+    "basic_call_sites": [
+     "401:4420"
+    ],
+    "code_or_data_read": [
+     "401:110,4370,4400-4420",
+     "405/406/407 cells",
+     "109 passability test, mode 4"
+    ]
+   },
+   "confidence": "emulated",
+   "index_formula": "32256+N+J*80 for N=I..I+1, J=J..J+1; top-left (I,J) = (21,31) for VC=1, (20,34) for VC=2, (74,31) for VC=3",
+   "game_logic": "After the gift (ST%(27+VC)=2) that person is gone for good and the four cells are walkable; 401:110 repeats the change on every visit.",
+   "open_questions": []
+  },
+  {
+   "kind": "POKE",
+   "address": 32752,
+   "hex": "$7FF0",
+   "uses": 1,
+   "programs": [
+    "110"
+   ],
+   "role": "loader_or_setup",
+   "summary": "Builds the text ,\"NAME\", at $7FF0. Lines 110:174-175 point the BASIC DATA pointer at $7FF0 (POKE65,240:POKE66,127) and READ NA$, which gets the player-entered name into NA$ after the variables were replaced by the start-up save.",
+   "evidence": {
+    "basic_call_sites": [
+     "110:62"
+    ],
+    "code_or_data_read": []
+   },
+   "confidence": "read_from_code",
+   "encoding": "$7FF0 = comma, $7FF1 = quote, $7FF1+N = character N of A$ (N=1..LEN), then quote and comma.",
+   "game_logic": "Only effect: NA$ = name typed (max 14 characters, letters, digits and space; EMPTY and STARTUP are refused at 110:60-61).",
+   "open_questions": []
+  },
+  {
+   "kind": "POKE",
+   "address": 32753,
+   "hex": "$7FF1",
+   "uses": 3,
+   "programs": [
+    "110"
+   ],
+   "role": "loader_or_setup",
+   "summary": "Builds the text ,\"NAME\", at $7FF0. Lines 110:174-175 point the BASIC DATA pointer at $7FF0 (POKE65,240:POKE66,127) and READ NA$, which gets the player-entered name into NA$ after the variables were replaced by the start-up save.",
+   "evidence": {
+    "basic_call_sites": [
+     "110:62",
+     "110:63",
+     "110:63"
+    ],
+    "code_or_data_read": []
+   },
+   "confidence": "read_from_code",
+   "encoding": "$7FF0 = comma, $7FF1 = quote, $7FF1+N = character N of A$ (N=1..LEN), then quote and comma.",
+   "game_logic": "Only effect: NA$ = name typed (max 14 characters, letters, digits and space; EMPTY and STARTUP are refused at 110:60-61).",
+   "open_questions": []
+  },
+  {
+   "kind": "POKE",
+   "address": 32754,
+   "hex": "$7FF2",
+   "uses": 1,
+   "programs": [
+    "110"
+   ],
+   "role": "loader_or_setup",
+   "summary": "Builds the text ,\"NAME\", at $7FF0. Lines 110:174-175 point the BASIC DATA pointer at $7FF0 (POKE65,240:POKE66,127) and READ NA$, which gets the player-entered name into NA$ after the variables were replaced by the start-up save.",
+   "evidence": {
+    "basic_call_sites": [
+     "110:63"
+    ],
+    "code_or_data_read": []
+   },
+   "confidence": "read_from_code",
+   "encoding": "$7FF0 = comma, $7FF1 = quote, $7FF1+N = character N of A$ (N=1..LEN), then quote and comma.",
+   "game_logic": "Only effect: NA$ = name typed (max 14 characters, letters, digits and space; EMPTY and STARTUP are refused at 110:60-61).",
+   "open_questions": []
+  },
+  {
+   "kind": "POKE",
+   "address": 32768,
+   "hex": "$8000",
+   "uses": 1,
+   "programs": [
+    "42F"
+   ],
+   "role": "loader_or_setup",
+   "summary": "Same trick as POKE30720: with POKE44,128 it makes room for LOAD\"451\" (file 433, load address $8001) in the save path.",
+   "evidence": {
+    "basic_call_sites": [
+     "42F:942"
+    ],
+    "code_or_data_read": [
+     "file 433 load address $8001"
+    ]
+   },
+   "confidence": "read_from_code",
+   "effects": "None on game state.",
+   "open_questions": []
+  },
+  {
+   "kind": "SYS",
+   "address": 32768,
+   "hex": "$8000",
+   "uses": 3,
+   "programs": [
+    "110"
+   ],
+   "role": "presentation_only",
+   "summary": "Title/menu screen: copies the prepared screen from $8C00 to $0400 and sets colours from the $0FC0 table; also copies $07E8..$07FF to $8FE8.",
+   "evidence": {
+    "basic_call_sites": [
+     "110:3",
+     "110:29",
+     "110:30"
+    ],
+    "code_or_data_read": [
+     "113:$8012..$8058"
+    ]
+   },
+   "confidence": "read_from_code",
+   "open_questions": []
+  },
+  {
+   "kind": "SYS",
+   "address": 32774,
+   "hex": "$8006",
+   "uses": 1,
+   "programs": [
+    "110"
+   ],
+   "role": "presentation_only",
+   "summary": "Title/menu screen: sets sprite registers, sprite pointers and masks.",
+   "evidence": {
+    "basic_call_sites": [
+     "110:3"
+    ],
+    "code_or_data_read": [
+     "113:$81F8..$8249"
+    ]
+   },
+   "confidence": "read_from_code",
+   "open_questions": []
+  },
+  {
+   "kind": "SYS",
+   "address": 32777,
+   "hex": "$8009",
+   "uses": 1,
+   "programs": [
+    "110"
+   ],
+   "role": "presentation_only",
+   "summary": "Title/menu screen: turns the menu-pointer sprite set on (flag $8059 = 1, $D015 = $FF).",
+   "evidence": {
+    "basic_call_sites": [
+     "110:29"
+    ],
+    "code_or_data_read": [
+     "113:$805A..$806F"
+    ]
+   },
+   "confidence": "read_from_code",
+   "open_questions": []
+  },
+  {
+   "kind": "SYS",
+   "address": 32780,
+   "hex": "$800C",
+   "uses": 5,
+   "programs": [
+    "110"
+   ],
+   "role": "presentation_only",
+   "summary": "Title/menu screen: turns it off (flag $8059 = 0, $D015 = $F8) while a sub-page is shown.",
+   "evidence": {
+    "basic_call_sites": [
+     "110:55",
+     "110:81",
+     "110:93",
+     "110:110",
+     "110:122"
+    ],
+    "code_or_data_read": [
+     "113:$8065..$806F"
+    ]
+   },
+   "confidence": "read_from_code",
+   "open_questions": []
+  },
+  {
+   "kind": "POKE",
+   "address": 33967,
+   "hex": "$84AF",
+   "uses": 3,
+   "programs": [
+    "218",
+    "22F"
+   ],
+   "role": "presentation_only",
+   "summary": "Castle map, 106 columns, one byte per cell at $6400 + X + 106*Y. Cell X=99,Y=78. Part of a standing figure. The original tiles there already block and the area cannot be entered, so walking is unaffected. 218 sets it for castle 1 when ST%(36)>59; 22F sets tiles 64-79 during the celebration and then 20-25. Tiles 20-25 count as walkable, but the flood fill shows no path reaches them.",
+   "evidence": {
+    "basic_call_sites": [
+     "218:230",
+     "22F:5010",
+     "22F:5110"
+    ],
+    "code_or_data_read": [
+     "109:$1B1B..$1B53 passability test",
+     "21A map bytes"
+    ]
+   },
+   "confidence": "emulated",
+   "open_questions": []
+  },
+  {
+   "kind": "POKE",
+   "address": 33968,
+   "hex": "$84B0",
+   "uses": 3,
+   "programs": [
+    "218",
+    "22F"
+   ],
+   "role": "presentation_only",
+   "summary": "Castle map, 106 columns, one byte per cell at $6400 + X + 106*Y. Cell X=100,Y=78. Part of a standing figure. The original tiles there already block and the area cannot be entered, so walking is unaffected. 218 sets it for castle 1 when ST%(36)>59; 22F sets tiles 64-79 during the celebration and then 20-25. Tiles 20-25 count as walkable, but the flood fill shows no path reaches them.",
+   "evidence": {
+    "basic_call_sites": [
+     "218:230",
+     "22F:5010",
+     "22F:5110"
+    ],
+    "code_or_data_read": [
+     "109:$1B1B..$1B53 passability test",
+     "21A map bytes"
+    ]
+   },
+   "confidence": "emulated",
+   "open_questions": []
+  },
+  {
+   "kind": "POKE",
+   "address": 34073,
+   "hex": "$8519",
+   "uses": 3,
+   "programs": [
+    "218",
+    "22F"
+   ],
+   "role": "presentation_only",
+   "summary": "Castle map, 106 columns, one byte per cell at $6400 + X + 106*Y. Cell X=99,Y=79. Part of a standing figure. The original tiles there already block and the area cannot be entered, so walking is unaffected. 218 sets it for castle 1 when ST%(36)>59; 22F sets tiles 64-79 during the celebration and then 20-25. Tiles 20-25 count as walkable, but the flood fill shows no path reaches them.",
+   "evidence": {
+    "basic_call_sites": [
+     "218:230",
+     "22F:5010",
+     "22F:5110"
+    ],
+    "code_or_data_read": [
+     "109:$1B1B..$1B53 passability test",
+     "21A map bytes"
+    ]
+   },
+   "confidence": "emulated",
+   "open_questions": []
+  },
+  {
+   "kind": "POKE",
+   "address": 34074,
+   "hex": "$851A",
+   "uses": 3,
+   "programs": [
+    "218",
+    "22F"
+   ],
+   "role": "presentation_only",
+   "summary": "Castle map, 106 columns, one byte per cell at $6400 + X + 106*Y. Cell X=100,Y=79. Part of a standing figure. The original tiles there already block and the area cannot be entered, so walking is unaffected. 218 sets it for castle 1 when ST%(36)>59; 22F sets tiles 64-79 during the celebration and then 20-25. Tiles 20-25 count as walkable, but the flood fill shows no path reaches them.",
+   "evidence": {
+    "basic_call_sites": [
+     "218:230",
+     "22F:5010",
+     "22F:5110"
+    ],
+    "code_or_data_read": [
+     "109:$1B1B..$1B53 passability test",
+     "21A map bytes"
+    ]
+   },
+   "confidence": "emulated",
+   "open_questions": []
+  },
+  {
+   "kind": "POKE",
+   "address": 34179,
+   "hex": "$8583",
+   "uses": 3,
+   "programs": [
+    "218",
+    "22F"
+   ],
+   "role": "presentation_only",
+   "summary": "Castle map, 106 columns, one byte per cell at $6400 + X + 106*Y. Cell X=99,Y=80. Part of a standing figure. The original tiles there already block and the area cannot be entered, so walking is unaffected. 218 sets it for castle 1 when ST%(36)>59; 22F sets tiles 64-79 during the celebration and then 20-25. Tiles 20-25 count as walkable, but the flood fill shows no path reaches them.",
+   "evidence": {
+    "basic_call_sites": [
+     "218:230",
+     "22F:5010",
+     "22F:5110"
+    ],
+    "code_or_data_read": [
+     "109:$1B1B..$1B53 passability test",
+     "21A map bytes"
+    ]
+   },
+   "confidence": "emulated",
+   "open_questions": []
+  },
+  {
+   "kind": "POKE",
+   "address": 34180,
+   "hex": "$8584",
+   "uses": 3,
+   "programs": [
+    "218",
+    "22F"
+   ],
+   "role": "presentation_only",
+   "summary": "Castle map, 106 columns, one byte per cell at $6400 + X + 106*Y. Cell X=100,Y=80. Part of a standing figure. The original tiles there already block and the area cannot be entered, so walking is unaffected. 218 sets it for castle 1 when ST%(36)>59; 22F sets tiles 64-79 during the celebration and then 20-25. Tiles 20-25 count as walkable, but the flood fill shows no path reaches them.",
+   "evidence": {
+    "basic_call_sites": [
+     "218:230",
+     "22F:5010",
+     "22F:5110"
+    ],
+    "code_or_data_read": [
+     "109:$1B1B..$1B53 passability test",
+     "21A map bytes"
+    ]
+   },
+   "confidence": "emulated",
+   "open_questions": []
+  },
+  {
+   "kind": "POKE",
+   "address": 34391,
+   "hex": "$8657",
+   "uses": 2,
+   "programs": [
+    "22F"
+   ],
+   "role": "presentation_only",
+   "summary": "Castle map, 106 columns, one byte per cell at $6400 + X + 106*Y. Cell X=99,Y=82. Part of a standing figure. The original tiles there already block and the area cannot be entered, so walking is unaffected. 22F shows celebration tiles 40-55, then the final tiles 119,145,148,150,149,151; 218:291 sets the same final figure in castle 1 when LV>=5. All of these block, as did the original tiles.",
+   "evidence": {
+    "basic_call_sites": [
+     "22F:5000",
+     "22F:5100"
+    ],
+    "code_or_data_read": [
+     "109:$1B1B..$1B53 passability test",
+     "21A map bytes"
+    ]
+   },
+   "confidence": "emulated",
+   "open_questions": []
+  },
+  {
+   "kind": "POKE",
+   "address": 34392,
+   "hex": "$8658",
+   "uses": 3,
+   "programs": [
+    "218",
+    "22F"
+   ],
+   "role": "presentation_only",
+   "summary": "Castle map, 106 columns, one byte per cell at $6400 + X + 106*Y. Cell X=100,Y=82. Part of a standing figure. The original tiles there already block and the area cannot be entered, so walking is unaffected. 22F shows celebration tiles 40-55, then the final tiles 119,145,148,150,149,151; 218:291 sets the same final figure in castle 1 when LV>=5. All of these block, as did the original tiles.",
+   "evidence": {
+    "basic_call_sites": [
+     "218:291",
+     "22F:5000",
+     "22F:5100"
+    ],
+    "code_or_data_read": [
+     "109:$1B1B..$1B53 passability test",
+     "21A map bytes"
+    ]
+   },
+   "confidence": "emulated",
+   "open_questions": []
+  },
+  {
+   "kind": "POKE",
+   "address": 34497,
+   "hex": "$86C1",
+   "uses": 3,
+   "programs": [
+    "218",
+    "22F"
+   ],
+   "role": "presentation_only",
+   "summary": "Castle map, 106 columns, one byte per cell at $6400 + X + 106*Y. Cell X=99,Y=83. Part of a standing figure. The original tiles there already block and the area cannot be entered, so walking is unaffected. 22F shows celebration tiles 40-55, then the final tiles 119,145,148,150,149,151; 218:291 sets the same final figure in castle 1 when LV>=5. All of these block, as did the original tiles.",
+   "evidence": {
+    "basic_call_sites": [
+     "218:291",
+     "22F:5000",
+     "22F:5100"
+    ],
+    "code_or_data_read": [
+     "109:$1B1B..$1B53 passability test",
+     "21A map bytes"
+    ]
+   },
+   "confidence": "emulated",
+   "open_questions": []
+  },
+  {
+   "kind": "POKE",
+   "address": 34498,
+   "hex": "$86C2",
+   "uses": 3,
+   "programs": [
+    "218",
+    "22F"
+   ],
+   "role": "presentation_only",
+   "summary": "Castle map, 106 columns, one byte per cell at $6400 + X + 106*Y. Cell X=100,Y=83. Part of a standing figure. The original tiles there already block and the area cannot be entered, so walking is unaffected. 22F shows celebration tiles 40-55, then the final tiles 119,145,148,150,149,151; 218:291 sets the same final figure in castle 1 when LV>=5. All of these block, as did the original tiles.",
+   "evidence": {
+    "basic_call_sites": [
+     "218:291",
+     "22F:5000",
+     "22F:5100"
+    ],
+    "code_or_data_read": [
+     "109:$1B1B..$1B53 passability test",
+     "21A map bytes"
+    ]
+   },
+   "confidence": "emulated",
+   "open_questions": []
+  },
+  {
+   "kind": "POKE",
+   "address": 34603,
+   "hex": "$872B",
+   "uses": 3,
+   "programs": [
+    "218",
+    "22F"
+   ],
+   "role": "presentation_only",
+   "summary": "Castle map, 106 columns, one byte per cell at $6400 + X + 106*Y. Cell X=99,Y=84. Part of a standing figure. The original tiles there already block and the area cannot be entered, so walking is unaffected. 22F shows celebration tiles 40-55, then the final tiles 119,145,148,150,149,151; 218:291 sets the same final figure in castle 1 when LV>=5. All of these block, as did the original tiles.",
+   "evidence": {
+    "basic_call_sites": [
+     "218:291",
+     "22F:5000",
+     "22F:5100"
+    ],
+    "code_or_data_read": [
+     "109:$1B1B..$1B53 passability test",
+     "21A map bytes"
+    ]
+   },
+   "confidence": "emulated",
+   "open_questions": []
+  },
+  {
+   "kind": "POKE",
+   "address": 34604,
+   "hex": "$872C",
+   "uses": 3,
+   "programs": [
+    "218",
+    "22F"
+   ],
+   "role": "presentation_only",
+   "summary": "Castle map, 106 columns, one byte per cell at $6400 + X + 106*Y. Cell X=100,Y=84. Part of a standing figure. The original tiles there already block and the area cannot be entered, so walking is unaffected. 22F shows celebration tiles 40-55, then the final tiles 119,145,148,150,149,151; 218:291 sets the same final figure in castle 1 when LV>=5. All of these block, as did the original tiles.",
+   "evidence": {
+    "basic_call_sites": [
+     "218:291",
+     "22F:5000",
+     "22F:5100"
+    ],
+    "code_or_data_read": [
+     "109:$1B1B..$1B53 passability test",
+     "21A map bytes"
+    ]
+   },
+   "confidence": "emulated",
+   "open_questions": []
+  },
+  {
+   "kind": "POKE",
+   "address": 34815,
+   "hex": "$87FF",
+   "uses": 2,
+   "programs": [
+    "22F"
+   ],
+   "role": "presentation_only",
+   "summary": "Castle map, 106 columns, one byte per cell at $6400 + X + 106*Y. Cell X=99,Y=86. Part of a standing figure. The original tiles there already block and the area cannot be entered, so walking is unaffected. 22F celebration artwork only (88,100).",
+   "evidence": {
+    "basic_call_sites": [
+     "22F:5020",
+     "22F:5120"
+    ],
+    "code_or_data_read": [
+     "109:$1B1B..$1B53 passability test",
+     "21A map bytes"
+    ]
+   },
+   "confidence": "emulated",
+   "open_questions": []
+  },
+  {
+   "kind": "POKE",
+   "address": 34816,
+   "hex": "$8800",
+   "uses": 3,
+   "programs": [
+    "218",
+    "22F"
+   ],
+   "role": "presentation_only",
+   "summary": "Castle map, 106 columns, one byte per cell at $6400 + X + 106*Y. Cell X=100,Y=86. Part of a standing figure. The original tiles there already block and the area cannot be entered, so walking is unaffected. 218 sets it for castle 1 when ST%(36)>59; 22F sets celebration artwork (88-103).",
+   "evidence": {
+    "basic_call_sites": [
+     "218:231",
+     "22F:5020",
+     "22F:5120"
+    ],
+    "code_or_data_read": [
+     "109:$1B1B..$1B53 passability test",
+     "21A map bytes"
+    ]
+   },
+   "confidence": "emulated",
+   "open_questions": []
+  },
+  {
+   "kind": "POKE",
+   "address": 34921,
+   "hex": "$8869",
+   "uses": 3,
+   "programs": [
+    "218",
+    "22F"
+   ],
+   "role": "presentation_only",
+   "summary": "Castle map, 106 columns, one byte per cell at $6400 + X + 106*Y. Cell X=99,Y=87. Part of a standing figure. The original tiles there already block and the area cannot be entered, so walking is unaffected. 218 sets it for castle 1 when ST%(36)>59; 22F sets celebration artwork (88-103).",
+   "evidence": {
+    "basic_call_sites": [
+     "218:231",
+     "22F:5020",
+     "22F:5120"
+    ],
+    "code_or_data_read": [
+     "109:$1B1B..$1B53 passability test",
+     "21A map bytes"
+    ]
+   },
+   "confidence": "emulated",
+   "open_questions": []
+  },
+  {
+   "kind": "POKE",
+   "address": 34922,
+   "hex": "$886A",
+   "uses": 3,
+   "programs": [
+    "218",
+    "22F"
+   ],
+   "role": "presentation_only",
+   "summary": "Castle map, 106 columns, one byte per cell at $6400 + X + 106*Y. Cell X=100,Y=87. Part of a standing figure. The original tiles there already block and the area cannot be entered, so walking is unaffected. 218 sets it for castle 1 when ST%(36)>59; 22F sets celebration artwork (88-103).",
+   "evidence": {
+    "basic_call_sites": [
+     "218:231",
+     "22F:5020",
+     "22F:5120"
+    ],
+    "code_or_data_read": [
+     "109:$1B1B..$1B53 passability test",
+     "21A map bytes"
+    ]
+   },
+   "confidence": "emulated",
+   "open_questions": []
+  },
+  {
+   "kind": "POKE",
+   "address": 35027,
+   "hex": "$88D3",
+   "uses": 2,
+   "programs": [
+    "22F"
+   ],
+   "role": "presentation_only",
+   "summary": "Castle map, 106 columns, one byte per cell at $6400 + X + 106*Y. Cell X=99,Y=88. Part of a standing figure. The original tiles there already block and the area cannot be entered, so walking is unaffected. 22F celebration artwork only (88,100).",
+   "evidence": {
+    "basic_call_sites": [
+     "22F:5020",
+     "22F:5120"
+    ],
+    "code_or_data_read": [
+     "109:$1B1B..$1B53 passability test",
+     "21A map bytes"
+    ]
+   },
+   "confidence": "emulated",
+   "open_questions": []
+  },
+  {
+   "kind": "POKE",
+   "address": 35028,
+   "hex": "$88D4",
+   "uses": 3,
+   "programs": [
+    "218",
+    "22F"
+   ],
+   "role": "presentation_only",
+   "summary": "Castle map, 106 columns, one byte per cell at $6400 + X + 106*Y. Cell X=100,Y=88. Part of a standing figure. The original tiles there already block and the area cannot be entered, so walking is unaffected. 218 sets it for castle 1 when ST%(36)>59; 22F sets celebration artwork (88-103).",
+   "evidence": {
+    "basic_call_sites": [
+     "218:231",
+     "22F:5020",
+     "22F:5120"
+    ],
+    "code_or_data_read": [
+     "109:$1B1B..$1B53 passability test",
+     "21A map bytes"
+    ]
+   },
+   "confidence": "emulated",
+   "open_questions": []
+  },
+  {
+   "kind": "PEEK",
+   "address": 35456,
+   "hex": "$8A80",
+   "uses": 1,
+   "programs": [
+    "313"
+   ],
+   "role": "input",
+   "summary": "Town entry position from the loaded town file: $8A80 = start X, $8A81 = start Y.",
+   "evidence": {
+    "basic_call_sites": [
+     "313:25060"
+    ],
+    "code_or_data_read": [
+     "313:25060 X=PEEK(35456):Y=PEEK(35457)",
+     "extraction/town-parameters.json field entry"
+    ]
+   },
+   "confidence": "read_from_code",
+   "encoding": "Town block at $7E00+$0C80; map is 80 x 40 bytes at $7E00. Per-town values are already in town-parameters.json.",
+   "open_questions": []
+  },
+  {
+   "kind": "PEEK",
+   "address": 35457,
+   "hex": "$8A81",
+   "uses": 1,
+   "programs": [
+    "313"
+   ],
+   "role": "input",
+   "summary": "Town entry position from the loaded town file: $8A80 = start X, $8A81 = start Y.",
+   "evidence": {
+    "basic_call_sites": [
+     "313:25060"
+    ],
+    "code_or_data_read": [
+     "313:25060 X=PEEK(35456):Y=PEEK(35457)",
+     "extraction/town-parameters.json field entry"
+    ]
+   },
+   "confidence": "read_from_code",
+   "encoding": "Town block at $7E00+$0C80; map is 80 x 40 bytes at $7E00. Per-town values are already in town-parameters.json.",
+   "open_questions": []
+  },
+  {
+   "kind": "PEEK",
+   "address": 35522,
+   "hex": "$8AC2",
+   "uses": 1,
+   "programs": [
+    "313"
+   ],
+   "role": "presentation_only",
+   "summary": "First two bytes of the town type table. 313:25060 adds 64 and passes them to SYS5123, which keeps them as the two characters drawn in a checkerboard outside the map edge.",
+   "evidence": {
+    "basic_call_sites": [
+     "313:25060"
+    ],
+    "code_or_data_read": [
+     "109:$1F71..$1F7A store to $1BC3/$1BC4",
+     "109:$1CA5..$1CBC draws them"
+    ]
+   },
+   "confidence": "read_from_code",
+   "note": "The bytes that follow ($8AC4 on) are the shop stock masks read by 109:$2816; those are rules but BASIC does not PEEK them.",
+   "open_questions": []
+  },
+  {
+   "kind": "PEEK",
+   "address": 35523,
+   "hex": "$8AC3",
+   "uses": 1,
+   "programs": [
+    "313"
+   ],
+   "role": "presentation_only",
+   "summary": "First two bytes of the town type table. 313:25060 adds 64 and passes them to SYS5123, which keeps them as the two characters drawn in a checkerboard outside the map edge.",
+   "evidence": {
+    "basic_call_sites": [
+     "313:25060"
+    ],
+    "code_or_data_read": [
+     "109:$1F71..$1F7A store to $1BC3/$1BC4",
+     "109:$1CA5..$1CBC draws them"
+    ]
+   },
+   "confidence": "read_from_code",
+   "note": "The bytes that follow ($8AC4 on) are the shop stock masks read by 109:$2816; those are rules but BASIC does not PEEK them.",
+   "open_questions": []
+  },
+  {
+   "kind": "PEEK",
+   "address": 36096,
+   "hex": "$8D00",
+   "uses": 2,
+   "programs": [
+    "11B",
+    "415"
+   ],
+   "role": "input",
+   "summary": "Archives (museum) floor plan, 24 columns x 32 rows, one byte per cell: address = $8D00 + X + 24*Y. File 417 supplies the first archive (VC=0), file 41A overlays the second (VC=1). 415 uses it for walking, collisions and exhibits; 11B uses it only for footstep sounds in the demo.",
+   "evidence": {
+    "basic_call_sites": [
+     "11B:1280",
+     "415:1310"
+    ],
+    "code_or_data_read": [
+     "417 bytes $8D00..$8FFF",
+     "41A bytes",
+     "415:1075-1090,1300-1310,3000-3060,4000-4110,5100-5200"
+    ]
+   },
+   "confidence": "read_from_code",
+   "index_formula": "TN=PEEK(36096+VE+VF*24); VE=X+(1+2*(MC=3))*VL(VD,0), VF=(Y+(1+2*(MC=3))*VL(VD,1)) AND 31. MC=3 is walking backwards, so the step is reversed.",
+   "encoding": {
+    "0..127": "walkable; becomes TC, the current cell",
+    "bits 0-1 (TC AND 3)": "footstep sound number, sound 2 when TC=0; a low nibble of 3 also sets a flag used by the look routine (415:3010)",
+    "bit 2 (TC AND 4)": "cell next to an exhibit; opening and the 415:5100-5200 command need it",
+    "115": "cell inside the exit door at X=8,Y=9; OPEN leaves the archives",
+    "128..191": "wall (BUMP INTO WALL)",
+    "129": "wall cell that is the door (LOOK says YOU SEE A DOOR)",
+    "192..": "exhibit; blocks movement; exhibit number V2 = value-192, used-exhibit bit = 2^(V2-9*VC) in ST%(7+VC)"
+   },
+   "open_questions": []
+  },
+  {
+   "kind": "POKE",
+   "address": 36188,
+   "hex": "$8D5C",
+   "uses": 1,
+   "programs": [
+    "415"
+   ],
+   "role": "changes_state",
+   "summary": "Second archive only: cell X=20,Y=3 changes from exhibit 203 (number 11) to 204 (number 12) when ST%(8) has bit 8.",
+   "evidence": {
+    "basic_call_sites": [
+     "415:30036"
+    ],
+    "code_or_data_read": [
+     "415:30036",
+     "41A cell (20,3)=203"
+    ]
+   },
+   "confidence": "read_from_code",
+   "game_logic": "Which exhibit stands at that spot: number 11 until bit 8 of ST%(8) is set, number 12 afterwards. Both are titled THE DARK WAND; their handlers are 415:7100 and 415:7200.",
+   "open_questions": []
+  },
+  {
+   "kind": "POKE",
+   "address": 36375,
+   "hex": "$8E17",
+   "uses": 1,
+   "programs": [
+    "415"
+   ],
+   "role": "changes_state",
+   "summary": "Second archive only: cell X=15,Y=11 changes from exhibit 205 (number 13) to 206 (number 14) when LV>5.",
+   "evidence": {
+    "basic_call_sites": [
+     "415:30035"
+    ],
+    "code_or_data_read": [
+     "415:30020-30035",
+     "41A cell (15,11)=205"
+    ]
+   },
+   "confidence": "read_from_code",
+   "game_logic": "Swaps exhibit 13, AN UNDERWATER PORT (handler 415:7300), for exhibit 14, A NEW CITY (handler 415:7400, travel to Maelbane). The same line copies the used flag: if ST%(8) has 16 it also gets 32. Bit 16 belongs to exhibit 13, bit 32 to exhibit 14.",
+   "open_questions": []
+  },
+  {
+   "kind": "PEEK",
+   "address": 36864,
+   "hex": "$9000",
+   "uses": 1,
+   "programs": [
+    "110"
+   ],
+   "role": "returns_value",
+   "summary": "First byte of the saved-game image at $9000. 73 means a saved game exists; anything else shows THERE IS NO SAVED GAME.",
+   "evidence": {
+    "basic_call_sites": [
+     "110:79"
+    ],
+    "code_or_data_read": [
+     "110:78-92"
+    ]
+   },
+   "confidence": "read_from_code",
+   "game_logic": "Saved-game present flag. Replaced by the new save system.",
+   "open_questions": []
+  },
+  {
+   "kind": "POKE",
+   "address": 36864,
+   "hex": "$9000",
+   "uses": 3,
+   "programs": [
+    "110"
+   ],
+   "role": "changes_state",
+   "summary": "Marks the saved-game image: 0 is written just before the image is saved under CHAR-V when erasing (110:104-105), then 73 is put back so memory holds a valid image.",
+   "evidence": {
+    "basic_call_sites": [
+     "110:80",
+     "110:104",
+     "110:106"
+    ],
+    "code_or_data_read": [
+     "110:80,104-106"
+    ]
+   },
+   "confidence": "read_from_code",
+   "encoding": "73 = present, 0 = erased",
+   "game_logic": "Erase-character support. Replaced by the new save system.",
+   "open_questions": []
+  },
+  {
+   "kind": "POKE",
+   "address": 49161,
+   "hex": "$C009",
+   "uses": 3,
+   "programs": [
+    "201",
+    "303",
+    "415"
+   ],
+   "role": "input",
+   "summary": "Command-menu availability mask for the current scene. The 24 bits of $C009,$C00A,$C00B (bit 7 of $C009 first) say which of the 19 one-letter commands exist; the menu printer and the key check in file 101 both read a copy of it.",
+   "evidence": {
+    "basic_call_sites": [
+     "303:30000",
+     "415:30000",
+     "201:30040"
+    ],
+    "code_or_data_read": [
+     "101:$B1FB copies $C009..$C00B to $B1AE..$B1B0",
+     "101:$B207 shifts the 24-bit copy left, carry = next command bit",
+     "101:$B1CE..$B1F2 prints 19 command slots, skipping those whose bit is clear",
+     "101:$B3C9 returns carry = bit number $0127 (selected command)",
+     "101:$B211 letter table"
+    ]
+   },
+   "confidence": "emulated",
+   "encoding": "command index n = 0..18, letter = \"ACDEFGHILMOPRSTUVWX\"[n]; available when bit (23-n) of ($C009<<16|$C00A<<8|$C00B) is 1. The low 5 bits are unused (all zero). n is also the BASIC variable CM used by the ON CM dispatch lines.",
+   "game_logic": "A command absent from the mask cannot be chosen in that scene.",
+   "masks_by_program": {
+    "218 (castle, VC<>1)": {
+     "bytes": [
+      141,
+      119,
+      96
+     ],
+     "command_letters": "AFGIMOPSTUWX"
+    },
+    "218 (castle, VC=1)": {
+     "bytes": [
+      141,
+      247,
+      96
+     ],
+     "command_letters": "AFGILMOPSTUWX"
+    },
+    "313 (town)": {
+     "bytes": [
+      141,
+      221,
+      96
+     ],
+     "command_letters": "AFGILMPRSUWX"
+    },
+    "401 (temple)": {
+     "bytes": [
+      205,
+      213,
+      96
+     ],
+     "command_letters": "ACFGILMPSUWX"
+    },
+    "42F (447-FG)": {
+     "bytes": [
+      157,
+      119,
+      96
+     ],
+     "command_letters": "AEFGIMOPSTUWX"
+    },
+    "303 (outdoors)": {
+     "bytes": [
+      189,
+      93,
+      96
+     ],
+     "command_letters": "ADEFGIMPRSUWX"
+    },
+    "415 (archives)": {
+     "bytes": [
+      141,
+      187,
+      96
+     ],
+     "command_letters": "AFGILOPRTUWX"
+    },
+    "201 (dungeon)": {
+     "bytes": [
+      221,
+      117,
+      96
+     ],
+     "command_letters": "ACEFGIMOPSUWX"
+    },
+    "file 102 as loaded (before any POKE)": {
+     "bytes": [
+      143,
+      119,
+      96
+     ],
+     "command_letters": "AFGHIMOPSTUWX"
+    }
+   },
+   "cross_check": "The masks agree with the BASIC dispatch tables, e.g. 313:700-710 has handlers for exactly CM 0,4,5,7,8,9,11,12,13,15,17,18.",
+   "open_questions": [
+    "Three addresses hold one 24-bit value; 401 and 42F and 313 and 218 write it through POKE N,N+1,N+2 (see variable_targets POKE N). The routines that consume the carry from $B3C9 were not traced further."
+   ]
+  },
+  {
+   "kind": "POKE",
+   "address": 49162,
+   "hex": "$C00A",
+   "uses": 3,
+   "programs": [
+    "201",
+    "303",
+    "415"
+   ],
+   "role": "input",
+   "summary": "Command-menu availability mask for the current scene. The 24 bits of $C009,$C00A,$C00B (bit 7 of $C009 first) say which of the 19 one-letter commands exist; the menu printer and the key check in file 101 both read a copy of it.",
+   "evidence": {
+    "basic_call_sites": [
+     "303:30000",
+     "415:30000",
+     "201:30040"
+    ],
+    "code_or_data_read": [
+     "101:$B1FB copies $C009..$C00B to $B1AE..$B1B0",
+     "101:$B207 shifts the 24-bit copy left, carry = next command bit",
+     "101:$B1CE..$B1F2 prints 19 command slots, skipping those whose bit is clear",
+     "101:$B3C9 returns carry = bit number $0127 (selected command)",
+     "101:$B211 letter table"
+    ]
+   },
+   "confidence": "emulated",
+   "encoding": "command index n = 0..18, letter = \"ACDEFGHILMOPRSTUVWX\"[n]; available when bit (23-n) of ($C009<<16|$C00A<<8|$C00B) is 1. The low 5 bits are unused (all zero). n is also the BASIC variable CM used by the ON CM dispatch lines.",
+   "game_logic": "A command absent from the mask cannot be chosen in that scene.",
+   "masks_by_program": {
+    "218 (castle, VC<>1)": {
+     "bytes": [
+      141,
+      119,
+      96
+     ],
+     "command_letters": "AFGIMOPSTUWX"
+    },
+    "218 (castle, VC=1)": {
+     "bytes": [
+      141,
+      247,
+      96
+     ],
+     "command_letters": "AFGILMOPSTUWX"
+    },
+    "313 (town)": {
+     "bytes": [
+      141,
+      221,
+      96
+     ],
+     "command_letters": "AFGILMPRSUWX"
+    },
+    "401 (temple)": {
+     "bytes": [
+      205,
+      213,
+      96
+     ],
+     "command_letters": "ACFGILMPSUWX"
+    },
+    "42F (447-FG)": {
+     "bytes": [
+      157,
+      119,
+      96
+     ],
+     "command_letters": "AEFGIMOPSTUWX"
+    },
+    "303 (outdoors)": {
+     "bytes": [
+      189,
+      93,
+      96
+     ],
+     "command_letters": "ADEFGIMPRSUWX"
+    },
+    "415 (archives)": {
+     "bytes": [
+      141,
+      187,
+      96
+     ],
+     "command_letters": "AFGILOPRTUWX"
+    },
+    "201 (dungeon)": {
+     "bytes": [
+      221,
+      117,
+      96
+     ],
+     "command_letters": "ACEFGIMOPSUWX"
+    },
+    "file 102 as loaded (before any POKE)": {
+     "bytes": [
+      143,
+      119,
+      96
+     ],
+     "command_letters": "AFGHIMOPSTUWX"
+    }
+   },
+   "cross_check": "The masks agree with the BASIC dispatch tables, e.g. 313:700-710 has handlers for exactly CM 0,4,5,7,8,9,11,12,13,15,17,18.",
+   "open_questions": [
+    "Three addresses hold one 24-bit value; 401 and 42F and 313 and 218 write it through POKE N,N+1,N+2 (see variable_targets POKE N). The routines that consume the carry from $B3C9 were not traced further."
+   ]
+  },
+  {
+   "kind": "POKE",
+   "address": 49163,
+   "hex": "$C00B",
+   "uses": 3,
+   "programs": [
+    "201",
+    "303",
+    "415"
+   ],
+   "role": "input",
+   "summary": "Command-menu availability mask for the current scene. The 24 bits of $C009,$C00A,$C00B (bit 7 of $C009 first) say which of the 19 one-letter commands exist; the menu printer and the key check in file 101 both read a copy of it.",
+   "evidence": {
+    "basic_call_sites": [
+     "303:30000",
+     "415:30000",
+     "201:30040"
+    ],
+    "code_or_data_read": [
+     "101:$B1FB copies $C009..$C00B to $B1AE..$B1B0",
+     "101:$B207 shifts the 24-bit copy left, carry = next command bit",
+     "101:$B1CE..$B1F2 prints 19 command slots, skipping those whose bit is clear",
+     "101:$B3C9 returns carry = bit number $0127 (selected command)",
+     "101:$B211 letter table"
+    ]
+   },
+   "confidence": "emulated",
+   "encoding": "command index n = 0..18, letter = \"ACDEFGHILMOPRSTUVWX\"[n]; available when bit (23-n) of ($C009<<16|$C00A<<8|$C00B) is 1. The low 5 bits are unused (all zero). n is also the BASIC variable CM used by the ON CM dispatch lines.",
+   "game_logic": "A command absent from the mask cannot be chosen in that scene.",
+   "masks_by_program": {
+    "218 (castle, VC<>1)": {
+     "bytes": [
+      141,
+      119,
+      96
+     ],
+     "command_letters": "AFGIMOPSTUWX"
+    },
+    "218 (castle, VC=1)": {
+     "bytes": [
+      141,
+      247,
+      96
+     ],
+     "command_letters": "AFGILMOPSTUWX"
+    },
+    "313 (town)": {
+     "bytes": [
+      141,
+      221,
+      96
+     ],
+     "command_letters": "AFGILMPRSUWX"
+    },
+    "401 (temple)": {
+     "bytes": [
+      205,
+      213,
+      96
+     ],
+     "command_letters": "ACFGILMPSUWX"
+    },
+    "42F (447-FG)": {
+     "bytes": [
+      157,
+      119,
+      96
+     ],
+     "command_letters": "AEFGIMOPSTUWX"
+    },
+    "303 (outdoors)": {
+     "bytes": [
+      189,
+      93,
+      96
+     ],
+     "command_letters": "ADEFGIMPRSUWX"
+    },
+    "415 (archives)": {
+     "bytes": [
+      141,
+      187,
+      96
+     ],
+     "command_letters": "AFGILOPRTUWX"
+    },
+    "201 (dungeon)": {
+     "bytes": [
+      221,
+      117,
+      96
+     ],
+     "command_letters": "ACEFGIMOPSUWX"
+    },
+    "file 102 as loaded (before any POKE)": {
+     "bytes": [
+      143,
+      119,
+      96
+     ],
+     "command_letters": "AFGHIMOPSTUWX"
+    }
+   },
+   "cross_check": "The masks agree with the BASIC dispatch tables, e.g. 313:700-710 has handlers for exactly CM 0,4,5,7,8,9,11,12,13,15,17,18.",
+   "open_questions": [
+    "Three addresses hold one 24-bit value; 401 and 42F and 313 and 218 write it through POKE N,N+1,N+2 (see variable_targets POKE N). The routines that consume the carry from $B3C9 were not traced further."
+   ]
+  },
+  {
+   "kind": "SYS",
+   "address": 52992,
+   "hex": "$CF00",
+   "uses": 1,
+   "programs": [
+    "103"
+   ],
+   "role": "presentation_only",
+   "summary": "Points the music player at pattern data ($A5/$A6 = $CF27, JMP $C962). Sound only; the statement sits after LOAD\"16\" in the boot program, so it is reached only if that load returns.",
+   "evidence": {
+    "basic_call_sites": [
+     "103:7"
+    ],
+    "code_or_data_read": [
+     "107:$CF00..$CF0A"
+    ]
+   },
+   "confidence": "inferred",
+   "open_questions": [
+    "Reachability of 103:7 is inferred from BASIC order; no other line jumps to it."
+   ]
+  }
+ ],
+ "variable_targets": [
+  {
+   "kind": "SYS",
+   "expression": "VA",
+   "call_sites": [
+    "11B:1093",
+    "11B:1720",
+    "11B:3010",
+    "11B:3110",
+    "11B:3120",
+    "11B:3140",
+    "11B:3600",
+    "11B:3610",
+    "11B:3630",
+    "11B:3640",
+    "11B:3900",
+    "11B:3900",
+    "11B:3910",
+    "11B:3940",
+    "11B:6002",
+    "11B:6002",
+    "11B:6004",
+    "11B:6004",
+    "11B:6006",
+    "11B:6040",
+    "11B:8000",
+    "11B:8002",
+    "11B:8002",
+    "11B:8002",
+    "11B:8004",
+    "11B:8004",
+    "11B:8006",
+    "11B:8031",
+    "11B:9000",
+    "11B:9000",
+    "11B:9050",
+    "11B:9050"
+   ],
+   "possible_targets": [
+    "$C021 = 49185"
+   ],
+   "role": "loader_or_setup",
+   "summary": "Always SYS49185 (load file by request number). Only the demo program 11B uses it; VA is set once at 11B:40 and never changed there. Uses of VA in other programs are ordinary numbers and are never called.",
+   "evidence": [
+    "11B:40",
+    "request numbers resolved in file-request-map.json"
+   ],
+   "confidence": "read_from_code",
+   "open_questions": []
+  },
+  {
+   "kind": "SYS",
+   "expression": "V6",
+   "call_sites": [
+    "11B:1093",
+    "11B:1720",
+    "11B:3010",
+    "11B:3100",
+    "11B:3600",
+    "11B:3900",
+    "11B:6002",
+    "11B:6040",
+    "11B:8000",
+    "11B:9000",
+    "11B:9040"
+   ],
+   "possible_targets": [
+    "$C078 = 49272"
+   ],
+   "role": "loader_or_setup",
+   "summary": "Always SYS49272,1 (select disk side 1). Demo program 11B only; V6 is set once at 11B:40.",
+   "evidence": [
+    "11B:40"
+   ],
+   "confidence": "read_from_code",
+   "open_questions": []
+  },
+  {
+   "kind": "SYS",
+   "expression": "S",
+   "call_sites": [
+    "42F:25000",
+    "42F:25010",
+    "42F:25030",
+    "103:9",
+    "103:10",
+    "103:11",
+    "103:12",
+    "103:13",
+    "103:14",
+    "103:15",
+    "103:16",
+    "103:17",
+    "103:18",
+    "103:19",
+    "103:20",
+    "103:21"
+   ],
+   "possible_targets": [
+    "$C021 = 49185"
+   ],
+   "role": "loader_or_setup",
+   "summary": "Always SYS49185 (load file). 103 (boot) loads requests 5,7-15,22-24 after S=49185 at 103:8; 42F loads 448-450 after S=49185 at 42F:25000.",
+   "evidence": [
+    "103:8",
+    "42F:25000"
+   ],
+   "confidence": "read_from_code",
+   "open_questions": []
+  },
+  {
+   "kind": "SYS",
+   "expression": "SA",
+   "call_sites": [
+    "408:24",
+    "408:33",
+    "408:36",
+    "408:36",
+    "408:38",
+    "408:39",
+    "408:39",
+    "408:46",
+    "408:62",
+    "408:63",
+    "408:90",
+    "408:90",
+    "408:92",
+    "408:93",
+    "408:95",
+    "408:95",
+    "408:95",
+    "408:95",
+    "408:96",
+    "408:96",
+    "408:97",
+    "408:98",
+    "408:98",
+    "408:100",
+    "408:100",
+    "408:102",
+    "408:103"
+   ],
+   "possible_targets": [
+    "$6000 (SA)",
+    "$6003 (SA+3)",
+    "$6006 (SA+6)",
+    "$6009 (SA+9)",
+    "$600C (SA+12)"
+   ],
+   "role": "mixed",
+   "summary": "Trist board engine, file 40A, SA=24576 set at 408:35. SA initialises sprites; SA+3,ply picks the opponent move (1 or 2 ply) and leaves the pit 0-5 in $600F; SA+6,pit lifts all stones of a pit into the holding pit; SA+9 drops one held stone and redraws; SA+12,hi,lo,y places the marker sprite.",
+   "evidence": [
+    "408:35",
+    "extraction/minigame-machine-code-analysis.json, game Trist (not re-derived here)"
+   ],
+   "confidence": "read_from_code",
+   "by_target": {
+    "SA": "presentation_only",
+    "SA+3": "returns_value",
+    "SA+6": "changes_state",
+    "SA+9": "changes_state",
+    "SA+12": "presentation_only"
+   },
+   "open_questions": []
+  },
+  {
+   "kind": "POKE",
+   "expression": "SB",
+   "call_sites": [
+    "408:33",
+    "408:33",
+    "408:44",
+    "408:90",
+    "408:90",
+    "408:90",
+    "408:95",
+    "408:95",
+    "408:95",
+    "408:97",
+    "408:98",
+    "408:98",
+    "408:102",
+    "408:103"
+   ],
+   "possible_targets": [
+    "$601D..$6029 (24605+0..12)"
+   ],
+   "role": "changes_state",
+   "summary": "Trist stone counts. SB+0..5 are the player pits, SB+6..11 the opponent pits, SB+12 the holding pit. BASIC sets 4 per pit at the start, clears captured pits, and loads tutorial positions.",
+   "evidence": [
+    "408:33,44,90,95,97,98,102,103"
+   ],
+   "confidence": "read_from_code",
+   "encoding": "SB=24605; one byte per pit, value = number of stones",
+   "open_questions": []
+  },
+  {
+   "kind": "PEEK",
+   "expression": "SB",
+   "call_sites": [
+    "408:4",
+    "408:6",
+    "408:15",
+    "408:16",
+    "408:19",
+    "408:20",
+    "408:23",
+    "408:39",
+    "408:43",
+    "408:43",
+    "408:44",
+    "408:53",
+    "408:64",
+    "408:97",
+    "408:102",
+    "408:103"
+   ],
+   "possible_targets": [
+    "$601D..$6028 (24605+0..11)"
+   ],
+   "role": "input",
+   "summary": "Trist stone counts, read for empty-pit tests, sowing length N, and the capture test (pit holds 2 or 3).",
+   "evidence": [
+    "408:4,6,15-23,39,43,44,53,64"
+   ],
+   "confidence": "read_from_code",
+   "encoding": "as POKE SB",
+   "open_questions": []
+  },
+  {
+   "kind": "POKE",
+   "expression": "SA",
+   "call_sites": [
+    "408:33",
+    "408:33",
+    "408:44",
+    "408:89",
+    "408:89",
+    "408:97",
+    "408:98",
+    "408:102",
+    "408:103"
+   ],
+   "possible_targets": [
+    "$6010 (SA+16+S0)",
+    "$6011 (SA+17)"
+   ],
+   "role": "changes_state",
+   "summary": "Trist scores: SA+16 = opponent, SA+17 = player. Reset to 0, and increased by the captured pit count at 408:44.",
+   "evidence": [
+    "408:32,33,44,89,97,98,102,103"
+   ],
+   "confidence": "read_from_code",
+   "encoding": "address = 24592+S0, S0=0 opponent, S0=1 player",
+   "open_questions": []
+  },
+  {
+   "kind": "PEEK",
+   "expression": "SA",
+   "call_sites": [
+    "408:2",
+    "408:7",
+    "408:7",
+    "408:32",
+    "408:32",
+    "408:44",
+    "408:64",
+    "408:103"
+   ],
+   "possible_targets": [
+    "$600F (SA+15)",
+    "$6010 (SA+16+S0)",
+    "$6011 (SA+17)"
+   ],
+   "role": "returns_value",
+   "summary": "SA+15 is the move chosen by SYS SA+3 (0-5; BASIC adds 6). SA+16 and SA+17 are the scores: a side wins when its score exceeds 20 (408:2), and a draw is offered when Q>10 and the total exceeds 34 (408:7).",
+   "evidence": [
+    "408:2,7,32,44,64,103"
+   ],
+   "confidence": "read_from_code",
+   "open_questions": []
+  },
+  {
+   "kind": "POKE",
+   "expression": "S",
+   "call_sites": [
+    "11B:4100",
+    "11B:4140",
+    "218:1990",
+    "218:1990",
+    "218:1990",
+    "218:1990",
+    "401:8100",
+    "401:8160",
+    "42F:1430",
+    "42F:1430",
+    "42F:1440",
+    "42F:1440",
+    "42F:1450",
+    "42F:1450"
+   ],
+   "possible_targets": [
+    "218:1990 $6400+106*J+I and +1,+106,+107",
+    "42F:1430-1450 $D020",
+    "11B:4100,4140 and 401:8100,8160 $D011"
+   ],
+   "role": "mixed",
+   "summary": "Three groups. 218:1990 removes one 2x2 block of a coloured-floor puzzle (rule, see below). The $D020 pokes flash the border and the $D011 pokes blank and unblank the screen; both are presentation only. 11B:1271 is a REM line.",
+   "evidence": [
+    "218:1630,1900-1990",
+    "21D map rows 16-27",
+    "21F bytes $1018..$101B = 14,11,12,13",
+    "109:$1B1B passability, $1FE3 event tables, $2155 event dispatch, $2874 rectangle fill"
+   ],
+   "confidence": "read_from_code",
+   "rule": "Citadel (VC=2), first level: floor X=87..104,Y=16..27 is made of 2x2 blocks of tiles 220-223, all event 17. On each step, BASIC looks up the colour of the highest tile under the 2x2 player: PEEK(3900+tile). Only tile 220 gives 14. If it is 14, the first tile above 192 under the player is snapped to its block (I odd, J even) and the block becomes tile 5 (plain floor, no event). Any other colour fires the trap: see POKE N at 218:1910.",
+   "open_questions": [
+    "PEEK(3900+tile) was read from file 21F for the citadel level 1 character set only; other castle character sets have no event-17 tiles that give 14 by the same table."
+   ]
+  },
+  {
+   "kind": "POKE",
+   "expression": "N",
+   "call_sites": [
+    "313:25050",
+    "313:25050",
+    "313:25050",
+    "218:210",
+    "218:210",
+    "218:210",
+    "218:1910",
+    "218:1910",
+    "401:25050",
+    "401:25050",
+    "401:25050",
+    "42F:25050",
+    "42F:25050",
+    "42F:25050",
+    "22F:4030"
+   ],
+   "possible_targets": [
+    "$C009..$C00B (313, 218, 401, 42F line 25050 or 210)",
+    "$6FF6..$6FF9 and $7060..$7063 (218:1910)",
+    "$07F9..$07FE (22F:4030)"
+   ],
+   "role": "mixed",
+   "summary": "Three groups. N=49161 writes the command-menu mask (see entry $C009). 218:1910 closes a gate in the citadel map. 22F:4030 sets sprite pointers for the celebration (presentation only).",
+   "evidence": [
+    "218:210,1910-1920",
+    "313:25050",
+    "401:25050",
+    "42F:25050",
+    "21D map cells",
+    "flood fill of map 21D"
+   ],
+   "confidence": "emulated",
+   "rule": "218:1910 writes tile 29 at X=94..97,Y=28 and tile 30 at X=94..97,Y=29. Both block (28..191 block in castles), so the two-wide opening at X=95..96 closes and the area north of it is cut off from the area south of it. 218:1920 then fills the whole coloured floor (18x12 at X=87,Y=16) with walkable tile 24, so the puzzle cannot be retried until the map is loaded again.",
+   "passability": {
+    "town (mode 0)": "tile <56 or >=192 is walkable",
+    "castle (modes 1-3)": "tile <28 or >=192 is walkable",
+    "temple (mode 4)": "tile <35 or >=192 is walkable",
+    "note": "all four tiles under the 2x2 player are tested; tiles >=192 can carry events; actors are checked separately"
+   },
+   "open_questions": []
+  },
+  {
+   "kind": "PEEK",
+   "expression": "N",
+   "call_sites": [
+    "313:25350",
+    "313:25350",
+    "313:25350",
+    "313:25350"
+   ],
+   "possible_targets": [
+    "$8AD6..$8AD9 (35542..35545)"
+   ],
+   "role": "input",
+   "summary": "Town difficulty bytes at 313:25350: VE = byte 0, VD = byte 1 / 99, VB = byte 2 / 99, V0 = byte 3 / 99 (VB is then set to 13 for VC>10).",
+   "evidence": [
+    "313:25350",
+    "town-parameters.json fields VE_actor_hit_points, VD_times_99, VB_times_99, V0_times_99"
+   ],
+   "confidence": "read_from_code",
+   "open_questions": []
+  },
+  {
+   "kind": "POKE",
+   "expression": "I",
+   "call_sites": [
+    "11B:6000",
+    "401:5380",
+    "401:5380",
+    "401:5380",
+    "401:5380",
+    "408:89",
+    "40C:22"
+   ],
+   "possible_targets": [
+    "401:5380 $7E28+... (32296-20*(VC=2)+80*(12-6*(VC=3)), and +1,+80,+81)",
+    "11B:6000 $D000..$D00F",
+    "408:89 $D000,$D002,$D004,$D006",
+    "40C:22 $6009..$600E"
+   ],
+   "role": "mixed",
+   "summary": "Four groups. 401:5380 draws the archive stairway in the temple map (rule). 40C:22 clears the Hard Rock Melee result cells before a game (rule). The $D0xx pokes park sprites and are presentation only.",
+   "evidence": [
+    "401:2500-2530,5300-5390,7010",
+    "40C:12,22-25",
+    "109 passability, mode 4"
+   ],
+   "confidence": "read_from_code",
+   "rule": "Temple stairs: tiles 31,32 / 34,33 go to top-left (40,12) for VC=1, (60,12) for VC=2, (40,18) for VC=3. All are walkable (<35), and CLIMB works only when SYS5135 reports a highest tile of 31..34 under the player. Hard Rock Melee: $6009/$600A = score low/high, $600D = hits taken; $6009..$600E are zeroed once per game.",
+   "open_questions": [
+    "$600B, $600C and $600E are named by the earlier Hard Rock Melee analysis, not checked here."
+   ]
+  },
+  {
+   "kind": "POKE",
+   "expression": "V7",
+   "call_sites": [
+    "20F:1070",
+    "20F:3322",
+    "20F:4210",
+    "20F:4525",
+    "215:450",
+    "215:5000"
+   ],
+   "possible_targets": [
+    "$1700 + (level-1)*256 + 16*y + x"
+   ],
+   "role": "changes_state",
+   "summary": "Writes one cell of the current dungeon map (16 x 16 per level). V7 is not assigned in BASIC: SYS27160 sets it, together with V8,V9 (cell) and TN (cell value).",
+   "evidence": [
+    "20F:1070,3322,4210,4525",
+    "215:450,5000",
+    "12C:$6A8C..$6B30 (SYS27160)"
+   ],
+   "confidence": "emulated",
+   "encoding": {
+    "0 or 15": "empty (TN is returned as 0 for both)",
+    "1..5": "hidden trap: dart, hole, tendrils, trip bar, gas vent",
+    "17..21": "the same traps once revealed (value OR 16)",
+    "22": "ceiling hole (way up); 18 is also used as the way down",
+    "23..28": "treasure chest, case, small urn, chests (names at 20F:4100-4110)",
+    "bits 5-7": "actor number 1..7 standing on the cell (value/32 - 1 = actor index)",
+    "255": "wall"
+   },
+   "rule": "20F:1070 and 4210: value OR 16 reveals a trap when stepped on or found. 20F:4525: 15 empties an opened container. 215:450: 22 creates an exit up for the player after King Durek is freed. 20F:3322 and 215:5000: write back TC, the cell under the player.",
+   "open_questions": [
+    "Tile 5 is not separately handled on stepping except by the general damage line 20F:1180."
+   ]
+  },
+  {
+   "kind": "PEEK",
+   "expression": "V7",
+   "call_sites": [
+    "215:400"
+   ],
+   "possible_targets": [
+    "$1700 + (level-1)*256 + 16*y + x - 1"
+   ],
+   "role": "input",
+   "summary": "215:400 reads the cell directly west of the player. If it is 0 the King Durek conversation does not start; the king is an actor placed at (10,0) by 20F:3321, so his cell is non-zero.",
+   "evidence": [
+    "215:400",
+    "20F:3321"
+   ],
+   "confidence": "read_from_code",
+   "open_questions": []
+  },
+  {
+   "kind": "PEEK",
+   "expression": "V1",
+   "call_sites": [
+    "11B:200",
+    "11B:1000"
+   ],
+   "possible_targets": [
+    "$DC00 = 56320"
+   ],
+   "role": "input",
+   "summary": "Joystick port 2 in the demo (11B:40 sets V1). 127 means no input; any other value or a key ends the demo.",
+   "evidence": [
+    "11B:40,200,1000"
+   ],
+   "confidence": "read_from_code",
+   "open_questions": []
+  },
+  {
+   "kind": "PEEK",
+   "expression": "S",
+   "call_sites": [
+    "11B:4100",
+    "11B:4140",
+    "401:8100",
+    "401:8160"
+   ],
+   "possible_targets": [
+    "$D011 (11B:4100,4140 and 401:8100,8160)"
+   ],
+   "role": "presentation_only",
+   "summary": "Reads the screen control register to blank or unblank the display. 11B:1270 is a REM line.",
+   "evidence": [
+    "11B:4100,4140",
+    "401:8100,8160"
+   ],
+   "confidence": "read_from_code",
+   "open_questions": []
+  },
+  {
+   "kind": "POKE",
+   "expression": "OUT",
+   "call_sites": [],
+   "possible_targets": [],
+   "role": "presentation_only",
+   "summary": "Not a statement: the letters are inside a printed sentence at 22C:1130 (BUT I SPOKE OUT OF TURN).",
+   "evidence": [
+    "22C:1130"
+   ],
+   "confidence": "read_from_code",
+   "by_ledger": "false positive of the ledger tool",
+   "open_questions": []
+  },
+  {
+   "kind": "POKE",
+   "expression": "PEEK",
+   "call_sites": [
+    "104:1000"
+   ],
+   "possible_targets": [
+    "cell left of the cursor: PEEK(209)+256*PEEK(210)+PEEK(211)-1"
+   ],
+   "role": "presentation_only",
+   "summary": "Puts a quote character (screen code 34) just before the cursor. Text display only.",
+   "evidence": [
+    "104:1000"
+   ],
+   "confidence": "read_from_code",
+   "open_questions": []
+  }
+ ],
+ "open_items_resolved": [
+  {
+   "item": "dungeon actor helpers $72AD / $72E0 / $730B (file 12C, duplicate 207)",
+   "role": "changes_state",
+   "confidence": "emulated",
+   "helpers": {
+    "$72AD": "distance: returns |dx|+|dy| between actor ($A7,$A8) and player ($F8,$F9); also sign of dx in $AB, sign of dy in $B1, |dx| in $B2, |dy| in $B3 (player minus actor)",
+    "$72E0": "cell test: reads map cell $1700+256*(level-1)+16*y+x into A; zero flag set when bits 5-7 are clear, meaning an actor may enter. Walls (255) and cells holding an actor fail. Traps, containers and holes do not block.",
+    "$730B": "actor marker: replaces bits 5-7 of the cell with (A+1), A=$FF clears them; wall cells (255) are left alone"
+   },
+   "collision_results": "There are only two outcomes for an actor: enter (value AND $E0 = 0) or blocked. No other tile classes exist.",
+   "turn_rule": [
+    "SYS27142,x,y,level-1 handles actors 6 down to 0; X=15 means unused.",
+    "If |dx|+|dy| < 2 the actor stays and attacks. $6A50+actor = 3+sign(dx) when dx<>0, else 2-sign(dy): 1 = actor is north, 2 = east, 3 = south, 4 = west of the player. Otherwise it is 0.",
+    "Otherwise it moves one step: along x first when |dx|>=|dy|, else along y first; if that cell is blocked it tries the other axis once; if both are blocked it stays.",
+    "The marker is moved on every level where the cell is not a wall, for levels 1..$6A64.",
+    "The first result value (variable slot 0, S0) is the number of adjacent actors."
+   ],
+   "verification": "Emulated 1500 random maps against an independent Python model: 0 mismatches in positions, status codes, count and map bytes. SYS27160 emulated on 500 random calls: 0 mismatches."
+  }
+ ],
+ "not_done": [],
+ "notes": "Source of scene names is the REM line of each program. SYS27160,x,y,level,MC,facing: facing 0=north,1=east,2=south,3=west, 255=own cell; MC=3 looks backwards. It sets V7 (address), TN (value, 15 reported as 0) and, unless facing is 255, V8,V9. This corrects routine dungeon_occupancy_scan in blacksilver-machine-code-analysis.json: $6A18 jumps to $6A8C, not $73A4 (that is $6A1B / SYS27163)."
+}

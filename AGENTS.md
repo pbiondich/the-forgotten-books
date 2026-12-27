@@ -1,0 +1,21 @@
+# Working on The Forgotten Books
+
+For any bot or person who changes this repository. `docs/framework.md` says how it is laid out and why; read it first. Each book has its own `AGENTS.md` and `docs/how-it-works.md`, and those win inside that book's folder.
+
+This repository is private and must stay so: it holds text, maps, pictures and sound taken from commercial games, and it is a gift that the family should see before anyone else does.
+
+## Rules for every book
+
+- **The original's rules and numbers are kept.** Fights, prices, odds, ranks and maps are the original's. Do not rebalance by feel. What was recovered is written down per book (`docs/original-rules.md`, or for Legacy and Blacksilver the files under `research/extraction/`). Whatever is invented is said to be invented, in that book's `docs/how-it-works.md`.
+- **Paul's decisions outrank the original where he made one.** They are recorded with both versions of the rule: `research/extraction/legacy-rule-decisions.json`, `research/extraction/blacksilver-rule-decisions.json`, and Landor's `docs/how-it-works.md`. Do not reopen them and do not extend them by analogy; ask.
+- **Rules and running game have no drawing in them.** Every book keeps the pattern Landor proved: `rules.ts` (the original's arithmetic), `game.ts` (the running game, driven by calls, telling what happened as events), and the page on top. A book must be playable from start to ending by a program with no screen. That is how it is tested.
+- **Saved games keep working.** A book's saved state has a version. Add fields with a default; never rename or drop one. Each book keeps its own save keys; Landor's are called `questron2-...` on purpose.
+- **One look.** The collection shares one aesthetic, set by Landor. Shared pieces live in `shared/` and are changed there, not copied into a book. Do not move a piece into `shared/` until a second book needs it.
+- **Original media stay out.** No disk or cartridge images in the repository. Files generated from them are committed, with the tool that made them and a note that the tool cannot be run from a plain clone.
+- **Text.** Paul copy edits all text a player reads. Do not reword what he has edited. Style, from Landor: curly quotes and apostrophes, `…` as one character, no em-dashes, British spelling in prose.
+
+## Sharing the code
+
+- `main` is the one shared copy. Work on a branch and open a pull request; Paul decides what is merged.
+- Never force-push `main`, and never rewrite or delete someone else's branch.
+- Built files that are committed (for example a book's `web/game.js`) are never edited or merged by hand: take either side and build again.

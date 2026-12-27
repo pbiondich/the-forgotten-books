@@ -1,0 +1,11 @@
+{
+  "name": "the-forgotten-books",
+  "private": true,
+  "type": "module",
+  "workspaces": ["books/*", "shared/*", "shelf"],
+  "scripts": {
+    "check": "npm run check --workspaces --if-present",
+    "test": "npm test --workspaces --if-present",
+    "build": "npm run build --workspaces --if-present"
+  }
+}

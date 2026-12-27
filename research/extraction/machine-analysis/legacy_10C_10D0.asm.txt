@@ -1,0 +1,383 @@
+; da65 V2.18 - N/A
+; Created:    2026-12-26 14:46:22
+; Input file: extraction/files/legacy/015_10C_10D0.bin
+; Page:       1
+
+
+        .setcpu "6502"
+
+        ora     ($C0,x)
+        ora     ($C0,x)
+        brk
+        .byte   $80
+        .byte   $07
+        beq     L10E8
+        sed
+        .byte   $1F
+        .byte   $FC
+        .byte   $1B
+        cpx     $F80F
+        .byte   $03
+        cpx     #$07
+        beq     L10EC
+        bvs     L10EE
+        .byte   $70
+L10E8:  .byte   $0F
+        sei
+        .byte   $0E
+        sec
+L10EC:  ora     ($C0,x)
+L10EE:  ora     ($C0,x)
+        brk
+        .byte   $80
+        .byte   $07
+        beq     L1104
+        sed
+        .byte   $1F
+        .byte   $FC
+        .byte   $1F
+        cpx     $EC0F
+        .byte   $03
+        cpx     #$07
+        beq     L1108
+        bvs     L110A
+        .byte   $70
+L1104:  .byte   $0F
+        sec
+        .byte   $0E
+        brk
+L1108:  ora     ($C0,x)
+L110A:  ora     ($C0,x)
+        brk
+        .byte   $80
+        .byte   $07
+        beq     L1120
+        sed
+        .byte   $1F
+        .byte   $FC
+        .byte   $1B
+        .byte   $FC
+        .byte   $1B
+        sed
+        .byte   $03
+        cpx     #$07
+        beq     L1124
+        bvs     L1126
+        .byte   $70
+L1120:  asl     a:$78
+        sec
+L1124:  ora     ($80,x)
+L1126:  ora     ($80,x)
+        brk
+        .byte   $80
+        .byte   $03
+        cpx     #$07
+        beq     L113E
+        sed
+        .byte   $0F
+        sed
+        .byte   $0F
+        sed
+        .byte   $03
+        cld
+        .byte   $07
+        cpx     #$07
+        bvs     L1142
+        sei
+        .byte   $03
+        .byte   $1C
+L113E:  .byte   $07
+        clc
+        ora     ($80,x)
+L1142:  ora     ($80,x)
+        brk
+        .byte   $80
+        .byte   $03
+        cpx     #$07
+        beq     L1152
+        beq     L1154
+        beq     L1152
+        beq     L1152
+        .byte   $E0
+L1152:  .byte   $03
+        .byte   $C0
+L1154:  .byte   $07
+        cpx     #$03
+        cpx     #$01
+        cpx     #$03
+        .byte   $80
+        ora     ($80,x)
+        ora     ($80,x)
+        brk
+        .byte   $80
+        .byte   $03
+        cpx     #$0F
+        sed
+        .byte   $1F
+        .byte   $FC
+        .byte   $3F
+        .byte   $FC
+        .byte   $73
+        inc     $E607
+        asl     $1EE0
+        cpx     #$18
+        beq     L11AD
+        bvs     L1177
+L1177:  bvs     L117A
+        .byte   $80
+L117A:  ora     ($80,x)
+        ora     ($00,x)
+        .byte   $07
+        cpy     #$0F
+        cpx     #$1F
+        beq     L11A4
+        beq     L11A6
+        beq     L11A4
+        cpy     #$07
+        cpx     #$0E
+        cpx     #$1E
+        cpx     #$38
+        cpy     #$18
+        cpx     #$01
+        .byte   $80
+        ora     ($80,x)
+        ora     ($00,x)
+        .byte   $07
+        cpy     #$0F
+        cpx     #$0F
+        cpx     #$0F
+        cpx     #$0F
+        .byte   $C0
+L11A4:  .byte   $07
+        .byte   $80
+L11A6:  .byte   $03
+        cpy     #$07
+        cpx     #$07
+        cpy     #$07
+L11AD:  .byte   $80
+        ora     ($C0,x)
+        ora     ($80,x)
+        ora     ($80,x)
+        ora     ($00,x)
+        .byte   $07
+        cpy     #$1F
+        beq     L11FA
+        sed
+        .byte   $3F
+        .byte   $FC
+        .byte   $77
+        dec     $E067
+        .byte   $07
+        bvs     L11CC
+        sei
+        .byte   $0F
+        clc
+        asl     $0E1C
+        brk
+L11CC:  ora     ($80,x)
+        ora     ($80,x)
+        brk
+        .byte   $80
+        .byte   $03
+        cpx     #$07
+        beq     L11E6
+        beq     L11F8
+        beq     L11F6
+        beq     L11E0
+        cpx     #$07
+        .byte   $E0
+L11E0:  .byte   $07
+        bvs     L11F1
+        bvs     L11F3
+        .byte   $30
+L11E6:  .byte   $1C
+        sei
+        ora     ($80,x)
+        ora     ($80,x)
+        ora     ($00,x)
+        .byte   $07
+        cpy     #$0F
+L11F1:  cpx     #$0F
+L11F3:  beq     L1204
+        sed
+L11F6:  .byte   $0F
+        cld
+L11F8:  .byte   $07
+        .byte   $C0
+L11FA:  .byte   $07
+        cpx     #$0E
+        cpx     #$0E
+        bvs     L120D
+        bvs     L1221
+        sec
+L1204:  brk
+        brk
+        ora     ($80,x)
+        ora     ($E0,x)
+        ora     ($E0,x)
+        .byte   $01
+L120D:  beq     L1210
+        .byte   $F0
+L1210:  ora     ($F0,x)
+        ora     ($F8,x)
+        ora     ($F8,x)
+        ora     ($FC,x)
+        ora     ($80,x)
+        sbc     ($87),y
+        .byte   $3F
+        .byte   $9E
+        .byte   $0F
+        sed
+        brk
+L1221:  brk
+        ora     ($80,x)
+        ora     ($C0,x)
+        ora     ($E0,x)
+        ora     ($F0,x)
+        ora     ($F0,x)
+        ora     ($F8,x)
+        ora     ($F8,x)
+        ora     ($F8,x)
+        ora     ($FC,x)
+        ora     ($80,x)
+        sbc     ($87),y
+        .byte   $3F
+        .byte   $9E
+        .byte   $0F
+        sed
+        brk
+        brk
+        ora     ($80,x)
+        ora     ($C0,x)
+        ora     ($E0,x)
+        ora     ($E0,x)
+        ora     ($F0,x)
+        ora     ($F8,x)
+        ora     ($F8,x)
+        ora     ($FC,x)
+        ora     ($FC,x)
+        ora     ($80,x)
+        sbc     ($87),y
+        .byte   $3F
+        .byte   $9E
+        .byte   $0F
+        sed
+        brk
+        brk
+        ora     ($80,x)
+        .byte   $07
+        .byte   $80
+        .byte   $07
+        .byte   $80
+        .byte   $0F
+        .byte   $80
+        .byte   $0F
+        .byte   $80
+        .byte   $0F
+        .byte   $80
+        .byte   $1F
+        .byte   $80
+        .byte   $1F
+        .byte   $80
+        .byte   $3F
+        .byte   $80
+        ora     ($80,x)
+        sbc     ($8F,x)
+        adc     $1FFC,y
+        beq     L1275
+L1275:  brk
+        ora     ($80,x)
+        .byte   $03
+        .byte   $80
+        .byte   $07
+        .byte   $80
+        .byte   $0F
+        .byte   $80
+        .byte   $0F
+        .byte   $80
+        .byte   $1F
+        .byte   $80
+        .byte   $1F
+        .byte   $80
+        .byte   $1F
+        .byte   $80
+        .byte   $3F
+        .byte   $80
+        ora     ($80,x)
+        sbc     ($8F,x)
+        adc     $1FFC,y
+        beq     L1291
+L1291:  brk
+        ora     ($80,x)
+        .byte   $03
+        .byte   $80
+        .byte   $07
+        .byte   $80
+        .byte   $07
+        .byte   $80
+        .byte   $0F
+        .byte   $80
+        .byte   $1F
+        .byte   $80
+        .byte   $1F
+        .byte   $80
+        .byte   $3F
+        .byte   $80
+        .byte   $3F
+        .byte   $80
+        ora     ($80,x)
+        sbc     ($8F,x)
+        adc     $1FFC,y
+        beq     L12AE
+        .byte   $80
+L12AE:  .byte   $33
+        .byte   $80
+        .byte   $7F
+        .byte   $80
+        .byte   $7F
+        .byte   $80
+        .byte   $0F
+        .byte   $80
+        ora     ($80,x)
+        ora     ($80,x)
+        ora     ($80,x)
+        ora     ($80,x)
+        ora     ($80,x)
+        ora     ($80,x)
+        sbc     ($8F,x)
+        adc     $1FFC,y
+        beq     L12CA
+        .byte   $80
+L12CA:  .byte   $07
+        .byte   $80
+        .byte   $6F
+        .byte   $80
+        .byte   $7F
+        .byte   $80
+        ora     $0180,y
+        .byte   $80
+        ora     ($80,x)
+        ora     ($80,x)
+        ora     ($80,x)
+        ora     ($80,x)
+        ora     ($80,x)
+        sbc     ($8F,x)
+        adc     $1FFC,y
+        beq     L12E6
+        .byte   $80
+L12E6:  .byte   $0F
+        .byte   $80
+        .byte   $3F
+        .byte   $80
+        .byte   $7F
+        .byte   $80
+        adc     ($80,x)
+        ora     ($80,x)
+        ora     ($80,x)
+        ora     ($80,x)
+        ora     ($80,x)
+        ora     ($80,x)
+        ora     ($80,x)
+        sbc     ($8F,x)
+        adc     $1FFC,y
+        .byte   $F0

@@ -1,0 +1,117 @@
+; da65 V2.18 - N/A
+; Created:    2026-12-26 16:42:45
+; Input file: /Users/paul/Projects/the-forgotten-books/extraction/disassembly/blacksilver_100_5000.bin
+; Page:       1
+
+
+        .setcpu "6502"
+
+L4459           := $4459
+L465F           := $465F
+LA65E           := $A65E
+LF303           := $F303
+        sei
+        lda     #$35
+        sta     $01
+        lda     #$EA
+        sta     $0328
+        lda     #$F6
+        sta     $0329
+        lda     #$C1
+        sta     $0318
+        lda     #$FE
+        sta     $0319
+        lda     #$80
+        sta     $0291
+        lda     #$01
+        jsr     LF303
+        lda     #$02
+        jsr     LF303
+        lda     #$03
+        jsr     LF303
+        lda     #$7C
+        sta     $0304
+        lda     #$A5
+        sta     $0305
+        lda     #$37
+        sta     $01
+        cli
+        lda     #$01
+        sta     $2B
+        lda     #$34
+        sta     $2C
+        lda     #$00
+        sta     $3400
+        ldx     #$00
+L504B:  lda     L50C2,x
+        sta     $0277,x
+        inx
+        cpx     #$04
+        bcc     L504B
+        stx     $C6
+        lda     #$34
+        sta     $FA
+        lda     #$00
+        sta     $F9
+        tay
+        tax
+L5062:  lda     ($F9),y
+        beq     L5073
+        ldx     #$00
+        jsr     L506D
+        bne     L5062
+L506D:  iny
+        bne     L5072
+        inc     $FA
+L5072:  rts
+
+L5073:  jsr     L506D
+        inx
+        cpx     #$03
+        bne     L5062
+        sty     $2D
+        lda     $FA
+        sta     $2E
+        lda     #$00
+        sta     $0330
+        lda     #$C0
+        sta     $0331
+        lda     #$00
+        sta     $D021
+        jsr     LA65E
+        lda     #$C8
+        sta     $D016
+        lda     #$15
+        sta     $D018
+        lda     #$1B
+        sta     $D011
+        lda     #$81
+        sta     $DC0D
+        lda     $0302
+        sta     L50C0
+        lda     $0303
+        sta     L50C1
+        lda     #$80
+        sta     $0302
+        lda     #$A4
+        sta     $0303
+        jmp     (L50C0)
+
+L50C0:  brk
+L50C1:  brk
+L50C2:  .byte   $52
+        eor     $4E,x
+        ora     $7823
+        .byte   $22
+        sta     $D922,y
+        ora     ($59,x)
+        .byte   $07
+        eor     $5C27,x
+        .byte   $44
+        sec
+        lsr     $5D
+        eor     $5C
+        jsr     L4459
+        .byte   $5C
+        jsr     L465F
+        sec

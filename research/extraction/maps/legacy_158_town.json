@@ -1,0 +1,23 @@
+{
+  "game": "legacy",
+  "file_id": "158",
+  "name": "Cobbleton",
+  "name_status": "verified",
+  "category": "town",
+  "width": 80,
+  "height": 40,
+  "tile_count": 3200,
+  "tile_encoding": "one unsigned byte per tile, row-major, no tile-value conversion",
+  "source_file": "extraction/files/legacy/082_158_7000.bin",
+  "source_load_address": "7000",
+  "source_size": 3488,
+  "source_sha256": "8de2d179556cb815a56b1180ec76cf5d079a3521e84738b940842400630f76d1",
+  "map_offset": 0,
+  "map_length": 3200,
+  "trailing_bytes": 288,
+  "matrix_file": "maps/legacy_158_town.bin",
+  "matrix_sha256": "0cb6e76dbdb355ba6ba4f908a41f8ac69a831659bd263bbe2eed3e0a643ec793",
+  "transformation": "none; exact source-byte slice",
+  "xmf_conversion_applied": false,
+  "trailing_purpose": "town warp destinations, roof overlays, and NPC spawn parameters; not fully decoded"
+}

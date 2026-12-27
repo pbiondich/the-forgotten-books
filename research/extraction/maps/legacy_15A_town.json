@@ -1,0 +1,23 @@
+{
+  "game": "legacy",
+  "file_id": "15A",
+  "name": "Alanville",
+  "name_status": "verified",
+  "category": "town",
+  "width": 80,
+  "height": 40,
+  "tile_count": 3200,
+  "tile_encoding": "one unsigned byte per tile, row-major, no tile-value conversion",
+  "source_file": "extraction/files/legacy/084_15A_7000.bin",
+  "source_load_address": "7000",
+  "source_size": 3392,
+  "source_sha256": "84ab8ac521782fc9d033aee435ebd454834dcc8590050e0e8846f0846ff4fd79",
+  "map_offset": 0,
+  "map_length": 3200,
+  "trailing_bytes": 192,
+  "matrix_file": "maps/legacy_15A_town.bin",
+  "matrix_sha256": "54d60decfc056359dc20c4ab6cdb14b7216b966c3b50f452725582596f954c8c",
+  "transformation": "none; exact source-byte slice",
+  "xmf_conversion_applied": false,
+  "trailing_purpose": "town warp destinations, roof overlays, and NPC spawn parameters; not fully decoded"
+}

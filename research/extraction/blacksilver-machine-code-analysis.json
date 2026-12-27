@@ -1,0 +1,893 @@
+{
+  "schema_version": 1,
+  "game": "The Legend of Blacksilver",
+  "status": "verified_extraction_with_explicit_residual_gaps",
+  "source_authority": {
+    "path": "/Users/paul/Downloads/Legacy+Legend-Saxxon.crt",
+    "format": "Commodore 64 EasyFlash CRT",
+    "size_bytes": 1050688,
+    "sha256": "c08077445fb4c36136428fed8cb3448b4a6c4456e52859816f37a6dc214dc612"
+  },
+  "scope": {
+    "included": [
+      "persistent character save/load and BASIC variable transfer",
+      "hardware-timer random selection",
+      "overworld, dungeon, town and final-battle combat",
+      "monster names, packed stat arrays and dungeon actor state",
+      "remaining non-map gameplay state helpers"
+    ],
+    "excluded": [
+      "map recovery",
+      "minigame physics",
+      "application implementation"
+    ],
+    "secondary_reference_used": "targeted cross-check only: Game.xml OutsideMonsters used to locate original byte sequences; no replacement formulas/data adopted"
+  },
+  "verification": {
+    "method": [
+      "Read original cartridge-derived binary resources and their 6502 disassemblies.",
+      "Traced BASIC SYS entry points into machine-code jump tables and local callees.",
+      "Decoded fixed-stride tables directly from extracted bytes.",
+      "Cross-checked combat formulas against extraction/blacksilver-basic-analysis.json.",
+      "Computed resource SHA-256 values and cartridge bank/source offsets from extraction/inventory.json."
+    ],
+    "confidence": "high for rules marked verified; explicit partial/unresolved records are retained",
+    "notes": [
+      "A raw CRT slice using inventory source_offset did not match the extracted resource; this is consistent with CRT chunk headers and does not affect the binary-to-disassembly identity checks.",
+      "No behavioral substitutions from .reference/Xle were made."
+    ]
+  },
+  "routines": [
+    {
+      "id": "basic_pointer_chain_rebase",
+      "address": "$AE34-$AE97",
+      "file_id": "101",
+      "file": "extraction/files/blacksilver/002_101_A900.bin",
+      "disassembly": "extraction/disassembly/blacksilver_101_A900.asm.txt:794-847",
+      "sha256": "ce2ee47831d34ecd140969c4a8a941620a6f31b53e862d3128f7e0a74c2aaab4",
+      "source_offset": "$062804",
+      "pseudocode": "once: save zp[$2D..$34]; follow linked BASIC line pointers from zp[$2B,$2C] to terminating $0000; set $2D/$2E to end+2; copy end+2 into $2F/$30 and $31/$32; reset BASIC execution state",
+      "rule": "Machine code explicitly rebases BASIC variable/array/string pointers after loading a new program, rather than relying on BASIC CLR.",
+      "confidence": "verified"
+    },
+    {
+      "id": "basic_pointer_restore",
+      "address": "$AEA1-$AEBB",
+      "file_id": "101",
+      "file": "extraction/files/blacksilver/002_101_A900.bin",
+      "disassembly": "extraction/disassembly/blacksilver_101_A900.asm.txt:849-862",
+      "pseudocode": "restore zp[$2D..$34] from saved copy; set border/background/text colors; clear rebase guard",
+      "confidence": "verified"
+    },
+    {
+      "id": "cpu_bank_low",
+      "address": "$C5FC",
+      "file_id": "102",
+      "file": "extraction/files/blacksilver/003_102_C000.bin",
+      "disassembly": "extraction/disassembly/blacksilver_102_C000.asm.txt:811-816",
+      "pseudocode": "$01 &= $FE",
+      "confidence": "verified"
+    },
+    {
+      "id": "cpu_bank_high",
+      "address": "$C605",
+      "file_id": "102",
+      "file": "extraction/files/blacksilver/003_102_C000.bin",
+      "disassembly": "extraction/disassembly/blacksilver_102_C000.asm.txt:818-823",
+      "pseudocode": "$01 |= 1",
+      "confidence": "verified"
+    },
+    {
+      "id": "overworld_timer_cell_randomizer",
+      "address": "$2E11-$2E61; parameters at $2E69",
+      "file_id": "10D (duplicate 302)",
+      "file": "extraction/files/blacksilver/010_10D_2900.bin",
+      "disassembly": "extraction/disassembly/blacksilver_10D_2900.asm.txt:690-740",
+      "pseudocode": "periodically scan pages $04..$06 backwards; cells $41..$49 excluding $40/$48 decay by 1; for $40/$48, if CIA_timer_low >= threshold leave unchanged else cell = $44 + (CIA_timer_low & $0B)",
+      "randomness": "Direct asynchronous CIA-1 timer A low byte $DC04; mask $0B yields residues {0,1,2,3,8,9,10,11}, not a uniform 0..11 draw.",
+      "confidence": "verified"
+    },
+    {
+      "id": "overworld_random_event_check",
+      "address": "$3117-$3171",
+      "file_id": "10D (duplicate 302)",
+      "file": "extraction/files/blacksilver/010_10D_2900.bin",
+      "disassembly": "extraction/disassembly/blacksilver_10D_2900.asm.txt:1087-1121",
+      "pseudocode": "arg0 saved; if arg1 != 0 return flag=0; choose per-context result and threshold from tables $3183/$3176 indexed by $2939; compare (arg0+8) with ($DC04 & $7F) through helper $31EB; if result below threshold return flag=1 and table value through BASIC return slot 3",
+      "table_bytes": {
+        "$3176": [
+          65,
+          46,
+          115,
+          115,
+          115,
+          51,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "$3183": [
+          20,
+          40,
+          60,
+          55,
+          46,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ]
+      },
+      "confidence": "verified_core_partial_caller_semantics"
+    },
+    {
+      "id": "final_battle_rng",
+      "address": "$6411-$6456",
+      "file_id": "40F (same code family as 340)",
+      "file": "extraction/files/blacksilver/193_40F_6000.bin",
+      "sha256": "6bfa9f7cb8bfda36bfb0e6d502840ca5120a4e37c1a41b9ba74a040f9c2fa939",
+      "source_offset": "$04F3F0",
+      "disassembly": "/tmp/bs_40F_6000.asm:625-654",
+      "pseudocode": "on first call seed state=$DC04, counter=0, rounds=10; each round: A=ROL(state) XOR state; ROR A; counter++; A+=counter; if overflow counter++; repeat while --rounds != 0, storing state=A; every 10th round rounds=13 and counter+=5",
+      "randomness": "Seeded from CIA timer low, then nonlinear mixed state/counter PRNG. Used for enemy spawn timing/location and attack selection in final battle.",
+      "confidence": "verified"
+    },
+    {
+      "id": "dungeon_actor_turn",
+      "address": "$71C4-$732A; entry $6A06 / SYS27142",
+      "file_id": "12C (duplicate 207)",
+      "file": "extraction/files/blacksilver/044_12C_6A00.bin",
+      "disassembly": "extraction/map-analysis/blacksilver_12C_6A00.asm.txt:1181-1362",
+      "pseudocode": "for each of 7 actors: clear per-turn status; skip inactive coordinate $0F; compute Manhattan distance and signed deltas to player; adjacent actors produce BASIC results; otherwise try horizontal/vertical candidate moves, preferring axis according to distance comparison; reject occupied/blocked cells; update actor coordinate and packed tile occupancy",
+      "state": "player x/y passed into $F8/$F9; actor x arrays $6A40+y and y arrays $6A48+y; active monster marker is coordinate != $0F",
+      "confidence": "verified_ai_partial_tile_helper_names"
+    },
+    {
+      "id": "dungeon_actor_query",
+      "address": "$732B-$7341; entry $6A09 / SYS27145",
+      "file_id": "12C (duplicate 207)",
+      "file": "extraction/files/blacksilver/044_12C_6A00.bin",
+      "disassembly": "extraction/map-analysis/blacksilver_12C_6A00.asm.txt:1363-1374",
+      "pseudocode": "actor_index=BASIC arg; BASIC return 0=$6A50[actor], return 1=$6A58[actor]",
+      "confidence": "verified"
+    },
+    {
+      "id": "dungeon_actor_spawn",
+      "address": "$7342-$736A; entry $6A0C / SYS27148",
+      "file_id": "12C (duplicate 207)",
+      "file": "extraction/files/blacksilver/044_12C_6A00.bin",
+      "disassembly": "extraction/map-analysis/blacksilver_12C_6A00.asm.txt:1375-1395",
+      "pseudocode": "x=BASIC arg0, y=arg1, type=arg2; find highest actor slot whose x==$0F; place at x/y; $6A58[slot]=type; BASIC return 0=slot",
+      "capacity": 7,
+      "confidence": "verified"
+    },
+    {
+      "id": "dungeon_actor_remove",
+      "address": "$736B-$7393; entry $6A0F / SYS27151",
+      "file_id": "12C (duplicate 207)",
+      "file": "extraction/files/blacksilver/044_12C_6A00.bin",
+      "disassembly": "extraction/map-analysis/blacksilver_12C_6A00.asm.txt:1396-1418",
+      "pseudocode": "remove actor occupancy from map; actor x=actor y=$0F",
+      "confidence": "verified"
+    },
+    {
+      "id": "dungeon_occupancy_scan",
+      "address": "$73A4-$73D9; entry $6A18 / SYS27160",
+      "file_id": "12C (duplicate 207)",
+      "file": "extraction/files/blacksilver/044_12C_6A00.bin",
+      "disassembly": "extraction/map-analysis/blacksilver_12C_6A00.asm.txt:1431-1456",
+      "pseudocode": "scan current 256-byte floor pages; for tile&31 in [$17,$1E], mark actor occupancy bit $80; for tile&31==$0F clear occupancy",
+      "confidence": "verified"
+    },
+    {
+      "id": "dungeon_special_tile_scan",
+      "address": "$73DA-$7420; entry $6A1B / SYS27163",
+      "file_id": "12C (duplicate 207)",
+      "file": "extraction/files/blacksilver/044_12C_6A00.bin",
+      "disassembly": "extraction/map-analysis/blacksilver_12C_6A00.asm.txt:1460-1494",
+      "pseudocode": "scan tiles; if tile in [$17,$1E] and its occupancy state is clear, conditionally replace tile with $0F depending on BASIC argument and tile ($17/$19/$1B exceptions)",
+      "confidence": "verified_core_partial_mode_semantics"
+    },
+    {
+      "id": "final_battle_driver",
+      "address": "$6000/$60BF-$6B72; helper RNG $6411",
+      "file_id": "40F (related duplicate code in 340)",
+      "file": "extraction/files/blacksilver/193_40F_6000.bin",
+      "disassembly": "/tmp/bs_40F_6000.asm",
+      "pseudocode": "SYS24576,HP enters sprite battle; initialize 32 enemy slots and spawn cadence from HP argument; move player using joystick/keyboard; spawn enemies using RNG; collision uses 16-bit coordinate distance threshold 6; enemy states 1 and 3 cause score/health changes; return score/state to BASIC",
+      "confidence": "verified_driver_partial_score_mapping"
+    },
+    {
+      "id": "basic_variable_and_array_lookup",
+      "address": "$C15A-$C2B1",
+      "file_id": "102",
+      "file": "extraction/files/blacksilver/003_102_C000.bin",
+      "disassembly": "extraction/disassembly/blacksilver_102_C000.asm.txt:213-345",
+      "pseudocode": "lookup BASIC scalar/array by two-byte name; scalar stride 7; integer-array elements stride 2; float/string-array elements stride 3; return element pointer/value according to requested mode",
+      "relevance": "Explains why integer arrays MAS%, MWH%, MFG% at $9000+ offsets are directly usable as BASIC signed 16-bit values and why low/high bytes implement packed stat pairs.",
+      "confidence": "verified"
+    },
+    {
+      "id": "overworld_name_and_sprite_lookup",
+      "address": "$2EC2-$2F19 and $2F1D-$2FB8",
+      "file_id": "10D (duplicate 302)",
+      "file": "extraction/files/blacksilver/010_10D_2900.bin",
+      "disassembly": "extraction/disassembly/blacksilver_10D_2900.asm.txt:778-911",
+      "pseudocode": "$2EC2 searches coordinate pair table $2EED and returns index or 99; $2F1D uses index*36 to select monster sprite/name block near $8400/$8780 and positions encounter sprites; $2FB9 hides sprites",
+      "confidence": "verified_sprite_and_name_resource_use"
+    },
+    {
+      "id": "overworld_encounter_coordinate_lookup",
+      "address": "$2FC2-$300A",
+      "file_id": "10D (duplicate 302)",
+      "file": "extraction/files/blacksilver/010_10D_2900.bin",
+      "disassembly": "extraction/disassembly/blacksilver_10D_2900.asm.txt:919-952",
+      "pseudocode": "read map cell at row-major coordinate offset using multiplier $5F and return byte through BASIC result 0",
+      "confidence": "verified"
+    },
+    {
+      "id": "overworld_tracked_actor_table",
+      "address": "$2CE2-$2E10",
+      "file_id": "10D (duplicate 302)",
+      "file": "extraction/files/blacksilver/010_10D_2900.bin",
+      "disassembly": "extraction/disassembly/blacksilver_10D_2900.asm.txt:545-689",
+      "pseudocode": "five three-byte tracked actors at $9FEE + 3*n store x,y,z; add/update closest/farthest candidate by Manhattan metric; remove by index; query by index; find exact coordinate triple",
+      "capacity": 5,
+      "confidence": "verified"
+    },
+    {
+      "id": "final_battle_collision_outcome",
+      "address": "$6311-$63FA",
+      "file_id": "40F",
+      "file": "extraction/files/blacksilver/193_40F_6000.bin",
+      "disassembly": "/tmp/bs_40F_6000.asm:480-619",
+      "pseudocode": "periodically compare each active enemy position to player using signed 16-bit distance threshold 6; enemy type 1 increments score and removes enemy; type 3 increments pending score/counter; other type increments hit count; at 5 hits stop spawning and at 6 end battle",
+      "confidence": "verified"
+    },
+    {
+      "id": "final_battle_enemy_type_distribution",
+      "address": "$650F-$6524",
+      "file_id": "40F",
+      "file": "extraction/files/blacksilver/193_40F_6000.bin",
+      "disassembly": "/tmp/bs_40F_6000.asm:765-777",
+      "pseudocode": "r=RNG()&127; if r<100 return type 1; else if r<110 return type 2; else return type 3",
+      "probabilities": {
+        "type_1": "100/128",
+        "type_2": "10/128",
+        "type_3": "18/128"
+      },
+      "confidence": "verified"
+    },
+    {
+      "id": "final_battle_score_accumulation",
+      "address": "$66A5-$672C",
+      "file_id": "40F",
+      "file": "extraction/files/blacksilver/193_40F_6000.bin",
+      "disassembly": "/tmp/bs_40F_6000.asm:992-1048",
+      "pseudocode": "pending counter is accumulated into 16-bit score at $6009/$600A; display routines use $600B/$600C for incremental score and $600D for hit count; BASIC HP argument is passed through helper $B79E and controls spawn cadence $64EC",
+      "confidence": "verified_score_partial_HP_return_mapping"
+    }
+  ],
+  "persistent_save_format": {
+    "status": "partially_verified",
+    "signature": {
+      "basic_peek": 36864,
+      "address": "$9000",
+      "required_value": 73,
+      "ascii": "I",
+      "evidence": "Title/save BASIC checks PEEK(36864)=73; file 10E begins with $49."
+    },
+    "descriptor_resource": {
+      "file_id": "10E",
+      "file": "extraction/files/blacksilver/015_10E_9000.bin",
+      "load_address": "$9000",
+      "size": 4096,
+      "sha256": "2f441b84ebbce577f55aca806adff1fec5727a97530562246964798f1c48cb86",
+      "bank": 22,
+      "mapped_offset": "$AEDB",
+      "source_offset": "$05AEDB",
+      "record_stride": 7,
+      "record_layout": "name[2], type/exponent byte, value/address low, value/address high, $00, $00",
+      "terminator_offset": "$9276",
+      "interpretation": "Snapshot of C64 BASIC variable descriptors and floating-point values, not a purpose-built flat character struct."
+    },
+    "decoded_nonzero_descriptors": [
+      {
+        "address": "$9000",
+        "name": "I",
+        "type": "$86",
+        "value_or_address": "$0070"
+      },
+      {
+        "address": "$9007",
+        "name": "J",
+        "type": "$82",
+        "value_or_address": "$0000"
+      },
+      {
+        "address": "$9015",
+        "name": "N",
+        "type": "$8A",
+        "value_or_address": "$C04E"
+      },
+      {
+        "address": "$902A",
+        "name": "TQ",
+        "type": "$8C",
+        "value_or_address": "$8022"
+      },
+      {
+        "address": "$9054",
+        "name": "XP",
+        "type": "$87",
+        "value_or_address": "$0048"
+      },
+      {
+        "address": "$905B",
+        "name": "YP",
+        "type": "$86",
+        "value_or_address": "$0070"
+      },
+      {
+        "address": "$9062",
+        "name": "HP",
+        "type": "$88",
+        "value_or_address": "$0048"
+      },
+      {
+        "address": "$9069",
+        "name": "FO",
+        "type": "$86",
+        "value_or_address": "$0070"
+      },
+      {
+        "address": "$9070",
+        "name": "GD",
+        "type": "$85",
+        "value_or_address": "$0020"
+      },
+      {
+        "address": "$9077",
+        "name": "WN",
+        "type": "$87",
+        "value_or_address": "$0046"
+      },
+      {
+        "address": "$9085",
+        "name": "AN",
+        "type": "$83",
+        "value_or_address": "$0020"
+      },
+      {
+        "address": "$908C",
+        "name": "AT",
+        "type": "$84",
+        "value_or_address": "$0060"
+      },
+      {
+        "address": "$90A1",
+        "name": "Q1",
+        "type": "$90",
+        "value_or_address": "$0647"
+      },
+      {
+        "address": "$90A8",
+        "name": "Q2",
+        "type": "$90",
+        "value_or_address": "$0047"
+      },
+      {
+        "address": "$90AF",
+        "name": "Q3",
+        "type": "$90",
+        "value_or_address": "$0347"
+      },
+      {
+        "address": "$90CB",
+        "name": "S2",
+        "type": "$86",
+        "value_or_address": "$000C"
+      },
+      {
+        "address": "$9196",
+        "name": "VF",
+        "type": "$87",
+        "value_or_address": "$00C6"
+      },
+      {
+        "address": "$9222",
+        "name": "LV",
+        "type": "$81",
+        "value_or_address": "$0000"
+      },
+      {
+        "address": "$9229",
+        "name": "AG",
+        "type": "$84",
+        "value_or_address": "$0070"
+      },
+      {
+        "address": "$9230",
+        "name": "ZT",
+        "type": "$84",
+        "value_or_address": "$0070"
+      },
+      {
+        "address": "$9237",
+        "name": "KA",
+        "type": "$84",
+        "value_or_address": "$0070"
+      },
+      {
+        "address": "$923E",
+        "name": "EN",
+        "type": "$84",
+        "value_or_address": "$0070"
+      },
+      {
+        "address": "$9245",
+        "name": "SM",
+        "type": "$84",
+        "value_or_address": "$0070"
+      },
+      {
+        "address": "$924C",
+        "name": "CM",
+        "type": "$84",
+        "value_or_address": "$0030"
+      },
+      {
+        "address": "$9253",
+        "name": "DL",
+        "type": "$83",
+        "value_or_address": "$0000"
+      },
+      {
+        "address": "$9261",
+        "name": "TC",
+        "type": "$82",
+        "value_or_address": "$0000"
+      },
+      {
+        "address": "$9268",
+        "name": "TN",
+        "type": "$82",
+        "value_or_address": "$0000"
+      }
+    ],
+    "all_named_records": [
+      "I",
+      "J",
+      "Q",
+      "N",
+      "AF",
+      "TM",
+      "TQ",
+      "MC",
+      "CH",
+      "D",
+      "X",
+      "Y",
+      "XP",
+      "YP",
+      "HP",
+      "FO",
+      "GD",
+      "WN",
+      "WT",
+      "AN",
+      "AT",
+      "IT",
+      "MT",
+      "Q1",
+      "Q2",
+      "Q3",
+      "S",
+      "S0",
+      "S1",
+      "S2",
+      "S3",
+      "S4",
+      "S5",
+      "S6",
+      "S7",
+      "S8",
+      "S9",
+      "SA",
+      "SB",
+      "SC",
+      "SD",
+      "SE",
+      "SF",
+      "V0",
+      "V1",
+      "V2",
+      "V3",
+      "V4",
+      "V5",
+      "V6",
+      "V7",
+      "V8",
+      "V9",
+      "VA",
+      "VB",
+      "VC",
+      "VD",
+      "VE",
+      "VF",
+      "VG",
+      "VH",
+      "VI",
+      "VJ",
+      "VK",
+      {
+        "raw_name_hex": "d380"
+      },
+      {
+        "raw_name_hex": "d3b0"
+      },
+      {
+        "raw_name_hex": "d3b1"
+      },
+      {
+        "raw_name_hex": "d680"
+      },
+      {
+        "raw_name_hex": "d6b0"
+      },
+      {
+        "raw_name_hex": "d6b1"
+      },
+      {
+        "raw_name_hex": "d6b2"
+      },
+      {
+        "raw_name_hex": "d6b3"
+      },
+      {
+        "raw_name_hex": "d6b4"
+      },
+      {
+        "raw_name_hex": "4180"
+      },
+      {
+        "raw_name_hex": "4280"
+      },
+      {
+        "raw_name_hex": "4380"
+      },
+      {
+        "raw_name_hex": "4ec1"
+      },
+      {
+        "raw_name_hex": "4cd6"
+      },
+      "LV",
+      "AG",
+      "ZT",
+      "KA",
+      "EN",
+      "SM",
+      "CM",
+      "DL",
+      "BU",
+      "TC",
+      "TN",
+      {
+        "raw_name_hex": "d0d7"
+      }
+    ],
+    "additional_fields_from_basic_dictionary": [
+      "BU",
+      "LV",
+      "AG",
+      "KA",
+      "EN",
+      "SM",
+      "TM",
+      "TQ",
+      "WN",
+      "WT",
+      "AN",
+      "AT",
+      "XP",
+      "YP",
+      "X",
+      "Y",
+      "V2",
+      "V5",
+      "PI%",
+      "PW%",
+      "PQ%",
+      "PM%",
+      "MQ%",
+      "AH%",
+      "ST%(0..55)"
+    ],
+    "array_semantics": {
+      "ST%": "56 persistent quest/status slots; individual bit meanings are program-specific and not all recovered",
+      "AH%": "per-enemy hit points allocated during combat, not a single boss HP value",
+      "PI%,PW%,PQ%,PM%,MQ%": "persistent packed inventory/quest arrays; exact element semantics remain indexed by BASIC routines"
+    }
+  },
+  "monster_tables": {
+    "overworld": {
+      "status": "exact_names_and_integer_arrays_verified",
+      "name_files": [
+        {
+          "file_id": "30A",
+          "file": "extraction/files/blacksilver/116_30A_8400.bin",
+          "load_address": "$8400",
+          "size": 704,
+          "sha256": "776b3dde5b05d77251cb9a72786c6f450f43a64857dfc22e9592d9113a2372c3",
+          "source_offset": "$0F85C2",
+          "names": [
+            "PEASANT",
+            "TRAPPER",
+            "AMAZAR",
+            "ENZOD WARRIOR",
+            "SLOME",
+            "TRILP",
+            "RAGYN KNIGHT",
+            "FLEMMIX",
+            "CHIPPER",
+            "RAMMER",
+            "NIGHT HOWL",
+            "KRAKYL",
+            "LYPNOPOD",
+            "QUASIT HOUND",
+            "SQUEEZER",
+            "SNAP FIEND",
+            "TINGLER",
+            "BRAIN SPATE",
+            "FETID WHEEZE",
+            "BLOOD PUP",
+            "BONE WORM",
+            "BANTOG",
+            "STENCH CREEP",
+            "BOWEL ROOT",
+            "SPINE QUIVER",
+            "THEMERON",
+            "MAMMOTH GULP",
+            "SAND SWEEP",
+            "FLUME",
+            "SNIFFLER",
+            "WILD TENCH",
+            "SCREAMING NUG"
+          ]
+        },
+        {
+          "file_id": "310",
+          "file": "extraction/files/blacksilver/122_310_8400.bin",
+          "load_address": "$8400",
+          "size": 704,
+          "sha256": "e3c4cf506240492ba439af45a12be9228c28cccd664685eed92a8029076425d5",
+          "source_offset": "$0F8884",
+          "names": [
+            "HOODED MONK",
+            "BRANDYX",
+            "SYLVAN TRADER",
+            "APPARITION",
+            "WORLAN FIGHTER",
+            "BANDIT",
+            "SPELL BINDER",
+            "HYPNOFIEND",
+            "GAS DRONE",
+            "TENDRO PIERCER",
+            "WAVE THRASHER",
+            "GERVIN",
+            "STILTED RYKE",
+            "STUN FLOWER",
+            "CARRION CRAWLER",
+            "INCUBAL",
+            "SNITEWAKE",
+            "SHADOW PUFF",
+            "WYNSEL",
+            "BLOOD LEAKER",
+            "CENTIGRUB",
+            "MUD WALKER",
+            "ROCK WART",
+            "CLOWNWEED",
+            "CHRONDILE",
+            "FURRED CLEVORT",
+            "STENCHEON",
+            "BOAR WEASEL",
+            "ICE MONGER",
+            "NIMBUS CLIMBER",
+            "BABBLER",
+            "WIND WIDOW"
+          ]
+        }
+      ],
+      "shared_location_names_following_monsters": [
+        "RIVERBEND",
+        "APPIA",
+        "IRON FORGE",
+        "CLISSOLD CREEK",
+        "TUMANIS",
+        "GLEN LAKE",
+        "CRYSTAL SUMMIT",
+        "RIDGEPORT",
+        "BEAVERTON",
+        "BAD AXE",
+        "IRONWOOD",
+        "MURKWATER",
+        "RATVILLE",
+        "THORTON HOLLOW",
+        "BEGGAR'S COVE",
+        "LOST CRAG",
+        "EAGLE",
+        "HAWK",
+        "OWL",
+        "ISLAND CAVERNS",
+        "TARAGAS MINES",
+        "MARTHBANE TUNNELS",
+        "PITS OF BLACKMIRE",
+        "DEATHSPIRE CHASM",
+        "NE TUNNELS",
+        "PITS OF BLACKMIRE",
+        "DEATHSPIRE CHASM"
+      ],
+      "basic_stat_consumers": {
+        "MAS%(V%) AND 255": "enemy group-size/base-count factor: V8=(MAS%(V%)AND255)*(1+4*S9)",
+        "MAS%(V%)/256": "enemy strength/health factor: V9=MAS%(V%)/256*(1+.7*S9)",
+        "MWH%(V%) AND 255": "per-enemy HP base",
+        "MWH%(V%)/25600": "secondary combat divisor/factor V4",
+        "MFG%(V%) AND 255": "player-hit/loot multiplier",
+        "MFG%(V%)/256": "special behavior flag S1%"
+      },
+      "combat_formulas": [
+        "S9=-(ST%(18)>0 AND (V%<7 OR V%>9))",
+        "V8=(MAS%(V%)AND255)*(1+4*S9)",
+        "V9=MAS%(V%)/256*(1+.7*S9)",
+        "V4=MWH%(V%)/25600",
+        "AH%(I)=(MWH%(V%)AND255)*(.35+RND(1)/4)*(2+6*S9)/V0",
+        "VK=INT((RND(1)*.8+1.1)*V1*(MFG%(V%)AND255)*(1+S9*.7))",
+        "S1%=MFG%(V%)/256; if S1%<1 or RND(1)<(.4-.2*(FO>200)) skip special behavior"
+      ],
+      "packed_table_resource_status": "Resolved: all three arrays are in file 10E, not the name resources.",
+      "integer_array_encoding": "C64 signed little-endian 16-bit integers; low byte=value AND255, high byte=floor(value/256)",
+      "integer_arrays": {
+        "MAS%": {
+          "address": "$962A-$9669",
+          "file_offset": "$062A-$0669",
+          "count": 32,
+          "low_byte_meaning": "encounter count/strength factor",
+          "high_byte_meaning": "attack agility/damage factor",
+          "values": [7700,10270,7715,9000,11550,6435,9000,28215,25640,33315,41000,5150,7705,8985,7705,11550,10275,12840,15390,12835,10270,17955,20510,15400,17960,20520,25650,19245,23080,30770,17965,23085],
+          "low_bytes": [20,30,35,40,30,35,40,55,40,35,40,30,25,25,25,30,35,40,30,35,30,35,30,40,40,40,50,45,40,50,45,45],
+          "high_bytes": [30,40,30,35,45,25,35,110,100,130,160,20,30,35,30,45,40,50,60,50,40,70,80,60,70,80,100,75,90,120,70,90]
+        },
+        "MWH%": {
+          "address": "$9670-$96AF",
+          "file_offset": "$0670-$06AF",
+          "count": 32,
+          "low_byte_meaning": "base enemy HP",
+          "high_byte_meaning": "defense factor",
+          "values": [4678,6470,5190,5682,7218,5170,4146,15375,10255,25615,12815,5667,4628,7700,5652,6420,4116,6420,8980,6420,7700,6430,10255,7695,8975,7700,7700,11540,20515,8975,6415,8975],
+          "low_bytes": [70,70,70,50,50,50,50,15,15,15,15,35,20,20,20,20,20,20,20,20,20,30,15,15,15,20,20,20,35,15,15,15],
+          "high_bytes": [18,25,20,22,28,20,16,60,40,100,50,22,18,30,22,25,16,25,35,25,30,25,40,30,35,30,30,45,80,35,25,35]
+        },
+        "MFG%": {
+          "address": "$96B7-$96F6",
+          "file_offset": "$06B7-$06F6",
+          "count": 32,
+          "low_byte_meaning": "gold reward factor",
+          "high_byte_meaning": "food-carving descriptor; low 6 bits are food amount and bit 6 selects toxic/special food effect",
+          "values": [768,1536,768,3072,4096,2048,2560,8970,5132,11534,8980,1792,2634,4106,2568,5894,2581,3584,6479,5128,4106,5632,10320,7500,8217,6400,10252,8458,16640,11550,8970,9034],
+          "low_bytes": [0,0,0,0,0,0,0,10,12,14,20,0,74,10,8,6,21,0,79,8,10,0,80,76,25,0,12,10,0,30,10,74],
+          "high_bytes": [3,6,3,12,16,8,10,35,20,45,35,7,10,16,10,23,10,14,25,20,16,22,40,29,32,25,40,33,65,45,35,35]
+        },
+        "boundary_verification": {
+          "MAS_header": "$9622-$9628 = cd c1 47 00 01 00 20; dimension word $9627-$9628 = $0020; payload starts at $9629",
+          "MWH_header": "$9669-$966F = cd d7 47 00 01 00 20; dimension word $966E-$966F = $0020; payload starts at $9670",
+          "MFG_header": "$96B0-$96B6 = cd c6 47 00 01 00 20; dimension word $96B5-$96B6 = $0020; payload starts at $96B7",
+          "note": "Earlier provisional MWH%/MFG% offsets were shifted by one and one full array respectively. Corrected directly from C64 array headers and exact payload bytes."
+        }
+      }
+    },
+    "dungeon": {
+      "actor_capacity": 7,
+      "inactive_coordinate": 15,
+      "x_array": "$6A40-$6A46",
+      "y_array": "$6A48-$6A4E",
+      "turn_status_array": "$6A50-$6A56",
+      "type_array": "$6A58-$6A5E",
+      "distance": "abs(player_x-monster_x)+abs(player_y-monster_y)",
+      "adjacent_result": "status=2-abs(player_y-monster_y sign) when horizontal delta is zero; otherwise status=3+horizontal delta sign",
+      "occupancy": "map tile high bit $80 marks actor occupancy; low five bits retain tile id"
+    }
+  },
+  "remaining_gameplay_rules": {
+    "hard_rock_melee": {
+      "file_id": "40A",
+      "file": "extraction/files/blacksilver/188_40A_6000.bin",
+      "disassembly": "extraction/disassembly/blacksilver_40A_6000.asm.txt:109-370",
+      "load_address": "$6000",
+      "size": 1877,
+      "sha256": "3e4a5a7bb452d42a1dbd39bf2d493c308d15074638ff1a991dd18767df6698f8",
+      "source_offset": "$0478A2",
+      "actual_game": "Trist twelve-pit stone capture game; this resource is not a card/melee combat engine",
+      "jump_table": {
+        "$6000": "init sprites",
+        "$6003": "evaluate all opponent pits and select a move; BASIC argument 1 or 2 is difficulty",
+        "$6006": "remove selected pit stones into animated holding state",
+        "$6009": "drop one stone per call, wrapping through twelve pits and skipping origin",
+        "$600C": "position sprites using three BASIC numeric arguments"
+      },
+      "state": {
+        "$601D-$6028": "twelve current pit stone counts; BASIC SB mirrors this array",
+        "$6010": "player-side capture score",
+        "$6011": "opponent-side capture score",
+        "$600F": "selected move returned as zero-based opponent pit; BASIC adds 6",
+        "$6015": "number of equally best legal moves",
+        "$6017-$601C": "best-move candidate list",
+        "$602A-$6035": "saved board for speculative evaluation",
+        "$6036-$6041": "working board for move simulation",
+        "$6043-$604E": "per-pit evaluation scores and capture markers"
+      },
+      "move_rule": "Select a nonempty pit, remove all its stones, then drop one stone in each following pit modulo 12, always skipping the origin pit.",
+      "capture_rule": "A landing on the opponent side containing exactly two or three stones captures it; while moving backward through opponent pits, further two/three-stone pits chain-capture. Capture value is added to the corresponding score.",
+      "opponent_search": "$6083-$6232 evaluates each of six opponent pits using the same capture simulator. Legal candidate base score is $D0; capture scores replace it. Empty/no-capture moves are sentinel $CD/$CF.",
+      "difficulty": "Argument 2 enables a deeper second-ply reply evaluation for each candidate; argument 1 uses immediate evaluation only. BASIC selects level 1=random pit; level 2=70% random else 1-ply; level 3=40% random else 1-ply; level 4=50% 1-ply else 2-ply; levels 5-6 always 2-ply. Opponent level=INT(ST%(22)/3.3)+1 capped at 6.",
+      "randomness": "$61F3 reads CIA-1 timer A low byte $DC04, multiplies it by previous timer sample and candidate count using the exact 8x8->16 helper $6494, and uses the high product byte to select among equally best moves. This is a tie-break only, not the board evaluation.",
+      "call_site_mapping": "BASIC program_026/file408 uses SB=24605=$601D and SA=24576=$6000. After SYS SA+3 it computes S1=PEEK(SA+15)+6, exactly matching selected move $600F. It then SYS SA+6,S1 to lift and SYS SA+9 once per stone. PEEK(SA+16/17) are displayed player/opponent capture scores. First to 21 wins; a win increases ST%(22) and SM, capped at 20.",
+      "status": "verified gameplay rules, state transitions and BASIC call-site mapping; cosmetic animation remains outside scope"
+    },
+    "casino_wheel": {
+      "file_id": "340",
+      "file": "extraction/files/blacksilver/170_340_6000.bin",
+      "load_address": "$6000",
+      "size": 1238,
+      "sha256": "3be9ad4014d360de8da5c2a2acbc9a6b390431680d19081c69be5bd5fea40422",
+      "source_offset": "$02BB16",
+      "status": "sprite/wheel driver identified; no RNG timer read in this module, wheel state is deterministic animation/input driven"
+    }
+  },
+  "unresolved_gaps": [
+    {
+      "id": "save_blob_transport",
+      "status": "open",
+      "detail": "Exact flash/disk filename write loop and full $9000-$A000 persistence transport still need routine-level reconstruction; $10E is a descriptor snapshot and must not be mislabeled as a flat character struct."
+    },
+    {
+      "id": "save_array_payloads",
+      "status": "open",
+      "detail": "ST%, packed inventory arrays and AH% payload serialization/restoration are referenced by BASIC but their array bytes are not all contained in the visible scalar descriptor records."
+    },
+    {
+      "id": "random_event_helper",
+      "status": "open",
+      "detail": "Helper $31EB comparison arithmetic and contextual indices at $2939 need final mapping to event names."
+    },
+    {
+      "id": "dungeon_tile_helpers",
+      "status": "partial",
+      "detail": "AI movement and actor arrays are recovered; helpers $72AD/$72E0/$730B need semantic names for every tile collision result."
+    },
+    {
+      "id": "hard_rock_melee_rules",
+      "status": "mostly_resolved",
+      "detail": "Resource 40A is the Trist board engine. Legal move generation, capture rules, BASIC level-dependent 1-ply/2-ply selection, state arrays, selected-move return and timer-based tie breaking are recovered under remaining_gameplay_rules.hard_rock_melee. BASIC call sites at file408/program_026 are mapped. Only cosmetic animation details remain outside gameplay scope."
+    },
+    {
+      "id": "state_bit_dictionary",
+      "status": "open",
+      "detail": "ST%(0..55) and other persistent packed flags require per-index BASIC usage aggregation; broad claims are intentionally avoided."
+    },
+    {
+      "id": "second_continent_stats",
+      "status": "resolved_from_original_basic",
+      "detail": "Continent scaling is explicit BASIC, not a missing resource patch: S9=-(ST%(18)>0 AND (V%<7 OR V%>9)); MAS low-byte group factor *=1+4*S9; MAS high-byte factor *=1+.7*S9; MWH HP *= (2+6*S9)/V0; MFG gold *=1+S9*.7. Thus later-continent ordinary monsters use 5x count, 1.7x attack factor, 8x pre-division HP factor and 1.7x gold; V%=7..9 retain S9=0."
+    },
+    {
+      "id": "final_HP_argument_writeback",
+      "status": "partial",
+      "detail": "Battle hit count reaches 6 and returns to BASIC, which checks HP=0; helper $B79E/$BDCD argument/return interface must be named to prove exact HP mutation. Score/counter and hit thresholds are recovered."
+    }
+  ]
+}

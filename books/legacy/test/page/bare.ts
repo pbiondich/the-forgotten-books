@@ -1,0 +1,2 @@
+// The few things of a browser that the page's files touch as they are loaded, for tests that run without one. Import it before them.
+Object.assign(globalThis, { addEventListener() {}, matchMedia: () => ({ matches: false, addEventListener() {} }), document: { getElementById: () => null, documentElement: { dataset: {}, style: { setProperty() {} } }, body: { dataset: {} }, addEventListener() {} } }); if (!('localStorage' in globalThis)) Object.assign(globalThis, { localStorage: { getItem: () => null, setItem() {}, removeItem() {} } });

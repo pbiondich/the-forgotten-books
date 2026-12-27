@@ -1,6 +1,6 @@
 {
- "updated": "2026-12-27T01:35:00-05:00",
- "now": "Every place of The Book of the Ancients is ported, and a bot plays a whole game from a new hero to the ending with nothing stood in, on every one of 24 seeds. Paul’s pipeline has drawn the hero, his five armours and the guard. At work: the first playable page, and the Commodore’s own number generators.",
+ "updated": "2026-12-27T03:01:00-05:00",
+ "now": "The page’s second pass is merged and your private copy is updated: the first minutes now tell you about your two Jade Coins and the displays, and the critic’s list is worked through. The world builder is on the modern 2.5D look (museum, the land round it, Thornberry, fights). The generators are held back by one failing castle test.",
  "books": [
   {
    "id": "questron",
@@ -20,8 +20,8 @@
    "id": "legacy",
    "title": "The Book of the Ancients",
    "original": "Legacy of the Ancients, 1987",
-   "state": "Building",
-   "level": 1
+   "state": "Playable, first draft",
+   "level": 2
   },
   {
    "id": "blacksilver",
@@ -33,8 +33,20 @@
  ],
  "for_paul": [
   {
-   "what": "Your sprite pipeline: scripts consolidated, on your Mac",
-   "note": "One generator with both providers and four kinds (characters, steps, creatures, things), the batch normaliser, and manifests for 21 step sheets, 47 creatures and 38 things. Drawn so far: the hero, his five armours, the guard. The guard’s sheets are not yet committed. No step, creature or thing has been tried with a model yet."
+   "what": "Play it again: the first page after its second pass",
+   "note": "https://claude.ai/artifact/HcD4fsUvUeoXuNFQApq4EW — private to you. Still the 1987 look; the modern one is being built. Tell me after playing whether the first-minute hints say too much. A faster default speed and the makers’ names on the About page are on their way."
+  },
+  {
+   "what": "A dedication line for the About page",
+   "note": "The page will name John and Charles Dougherty. The line of dedication to the family is yours to write, whenever you like."
+  },
+  {
+   "what": "Sprites for tomorrow",
+   "note": "Steps for the other four armours; the bandit a little smaller (he is 99 dots, the limit is 96); more creatures; then things such as chests and rafts."
+  },
+  {
+   "what": "Your sprites: committed and in the game’s sheet",
+   "note": "Everything drawn on 27 December is committed: guard, six story figures, eight keepers (second drawing), steps for hero, Studded Hide and guard, seven creatures. 90 figures are in the game’s sheet. The bandit is three dots too tall (99; the limit is 96) and is left out until redrawn. Wanted next: steps for the other four armours, more creatures, then things."
   },
   {
    "what": "The fortress jailer, one rare case left",
@@ -174,18 +186,27 @@
    "tasks": [
     {
      "t": "The original look, drawn from the recovered tiles",
-     "s": "doing",
-     "who": "Opus (page builder)"
+     "s": "done",
+     "who": "Opus (page builder)",
+     "note": "Corridors, display cases, torches and beasts are held dot for dot to the original’s machine code; towns, lands, castle and fortress to the recovered pictures."
     },
     {
      "t": "The page: bar, map, journal, satchel, menu, saves, controller and touch",
-     "s": "doing",
-     "who": "Opus (page builder)"
+     "s": "done",
+     "who": "Opus (page builder)",
+     "note": "Keyboard, mouse and touch were tried by script in Chrome at computer and phone sizes. No real phone, Safari, Firefox or controller yet."
     },
     {
      "t": "Original theme and effects playing where the game asks for them",
-     "s": "doing",
-     "who": "Opus (page builder)"
+     "s": "done",
+     "who": "Opus (page builder)",
+     "note": "The theme at the title and the ending, the effects where the game asks for them. Measured to sound; nobody has listened yet."
+    },
+    {
+     "t": "A picky outsider goes through the first draft; then a second full pass",
+     "s": "done",
+     "who": "Opus (critic), then the page builder",
+     "note": "25 points and 8 bugs, each fixed or answered. Left for Paul: naming the makers on the About page, and which commands stand in the list."
     }
    ]
   },
@@ -193,6 +214,12 @@
    "name": "4. Retro, yet spectacular",
    "about": "The 3D world, built in Landor's manner, then looked at again and again until nothing looks fake.",
    "tasks": [
+    {
+     "t": "The solid world, first hour: museum, the land round it, one town, fights; gliding, open movement",
+     "s": "doing",
+     "who": "Opus (world builder)",
+     "note": "Paul confirmed the direction on 27 December: 2.5D as the remake’s own look, his figures in it, gliding and brisk; the 1987 look stays as a choice."
+    },
     {
      "t": "Study the references: the original's screens and Landor's world",
      "s": "todo",
@@ -284,6 +311,22 @@
  ],
  "calls": [
   {
+   "when": "27 December, 3 in the morning (Paul)",
+   "call": "Paul confirmed the 2.5D direction; found the speed he played too slow, so the fastest becomes the default and gets brisker; commands stay; no castle map for now; the About page will name the makers."
+  },
+  {
+   "when": "27 December, 3 in the morning",
+   "call": "Merged the page’s second pass (251 of 251) and updated Paul’s private copy. Held the generators back: one castle test fails on that branch and the builder was told to find the cause, not to move the expectation."
+  },
+  {
+   "when": "27 December, half past 2 in the morning",
+   "call": "Committed Paul’s new sheets and his script and prompt changes from his Mac, and took the figures into the game’s sheet. Started the world builder on the 2.5D look with free walking, on his words after playing; he had gone to bed, so the reading is written into decisions.md as unconfirmed."
+  },
+  {
+   "when": "27 December, 2 in the morning",
+   "call": "Merged the first page after the whole suite passed on it (249 of 249) and put a private copy where Paul can play it. Rewrote the eight keepers’ entries at Paul’s word: each dressed by the trade, one piece of white kept as the merchant’s mark. Casandra and the caretaker left as drawn."
+  },
+  {
    "when": "27 December, half past 1 in the morning",
    "call": "Merged the castle and fortress: the rules of the whole game are now in. Flip-Flop’s ball is corrected from the original’s own cycle counts (the builder found the same count as the auditor, and that every ball after the first of a visit takes a sixtieth longer). The sprite scripts were consolidated with Paul’s own changes and put on his Mac."
   },
@@ -361,7 +404,7 @@
   }
  ],
  "weak": [
-  "The whole game is played by a bot through the rules, not yet by a person through a page. The page is being built.",
+  "No person has yet walked the page’s first minutes since they were rewritten, and nobody has listened to its sound. No real phone, Safari, Firefox or controller has been tried. In the private copy the title cannot take the keyboard until you click once in it.",
   "Sums carry more digits than a Commodore did, so a result a hair from a whole number could differ by one. The tests share this and would not show it.",
   "37 calls of the original’s resident machine code had no reading in the research. Six carry a rule; one was run, five were only read.",
   "Nobody knows yet what opens the fortress’s doors, if anything.",

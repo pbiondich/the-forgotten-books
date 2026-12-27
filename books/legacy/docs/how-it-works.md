@@ -4,7 +4,7 @@ The working notes for The Book of the Ancients: what each file does, what comes 
 
 The original is Legacy of the Ancients (John and Charles Dougherty, Quest Software for Electronic Arts, 1987) for the Commodore 64: eighteen BASIC programs that load one another, and the machine code they call. All of it was recovered into `research/extraction/`. Where the cartridge and the disk release differ in a rule, Paul has chosen, five times (`research/extraction/legacy-rule-decisions.json`).
 
-**State of things.** The state, dice, events, questions, saving and the shared rules are done, and so are the open country, the museum and the three dungeons with everything in them, the twelve towns, the four contests, the people of the story and the ending. The castle and the fortress are done too, so a whole game can be played with nothing stood in. The rules have no page yet.
+**State of things.** The state, dice, events, questions, saving and the shared rules are done, and so are the open country, the museum and the three dungeons with everything in them, the twelve towns, the four contests, the people of the story and the ending. The castle and the fortress are done too, so a whole game can be played with nothing stood in. The page is in [page.md](page.md).
 
 ## What each file does
 

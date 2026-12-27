@@ -1,6 +1,6 @@
 {
- "updated": "2026-12-27T07:42:00-05:00",
- "now": "In the modern 2.5D look now: the museum, the open land and sea, seven towns (Thornberry, Holy Point, Cobbleton, Alanville, Grand Ledge, Mazelton, Laingsburg), the three dungeons, and fights, all in your private copy. A critic is going through the new towns and the dungeons; the builder then takes another full pass. Still in the 1987 look: the castle, the fortress, five stone-built towns, the gaming tables and the ending.",
+ "updated": "2026-12-27T09:39:00-05:00",
+ "now": "In the modern 2.5D look, each through a critic’s round: the museum, the open land and sea, seven towns, the three dungeons, and fights, all in your private copy. The dungeons are dark now, lit only by the hero. The builder goes on to the five stone-built towns (Isle City, Big Rapids, Thompson Crossing, Merchant Square, Eagle Hollow), then the castle and the fortress. Still in the 1987 look besides those: the gaming tables and the ending.",
  "books": [
   {
    "id": "questron",
@@ -39,6 +39,10 @@
   {
    "what": "Five questions from the world builder",
    "note": "Do slants (two directions held) feel right, or four ways only? Is the pace right? Is it welcome that pressing a case or a keeper also Xamines or Speaks? Is the first-fight camera good, and should later fights stay short? Are the settings words all right (“The picture”, “The new world”, “As it was in 1987”)?"
+  },
+  {
+   "what": "Invented in the new look: accept or refuse",
+   "note": "Rope ladders hang under the holes in a dungeon’s ceiling. The dungeons’ stone changes slowly with depth, and some crossings have a landmark (a broken rib, roots through the vault), never near anything hidden. Shops show small goods by their trade. Each town’s mark on the land has roofs in its own colours. Clicking a case or a keeper also Xamines or Speaks. All are the builder’s, none is in the 1987 game."
   },
   {
    "what": "A dedication line for the About page",
@@ -233,10 +237,16 @@
      "note": "Two passes merged 27 December (281 of 281). The critic’s 25 points and 6 bugs are worked through: black shadows, an inviting first view, no white cut-outs, a clean roof lift, a held key stops at a meeting. Only ever drawn in software here; speed on real hardware is unknown."
     },
     {
-     "t": "The solid world, next: five more towns, then the three dungeons",
+     "t": "The solid world: five more towns and the three dungeons",
+     "s": "done",
+     "who": "Opus (world builder)",
+     "note": "Both passes merged 27 December (293 of 293). The second critic’s 25 points and 8 bugs are worked through: dark dungeons with black side openings, a chest that opens, shafts for going in, climbing and falling, the alarm, being overwhelmed, death and the storm given pictures, Cobbleton paved grey."
+    },
+    {
+     "t": "The solid world: the five stone-built towns, then the castle and the fortress",
      "s": "doing",
      "who": "Opus (world builder)",
-     "note": "First pass merged 27 December (287 of 287). Robbing, the alarm, guards, death and jail were played in the new look. The twelve dungeon creatures are the original’s pictures until Paul draws them. A critic’s round follows."
+     "note": "Started 27 December. The gaming tables and the ending come after."
     },
     {
      "t": "Study the references: the original's screens and Landor's world",
@@ -329,6 +339,10 @@
   }
  ],
  "calls": [
+  {
+   "when": "27 December, half past 10 in the morning",
+   "call": "Merged the full pass on towns, dungeons and sea (293 of 293) and updated Paul’s private copy. Found from the rules: a trap in plain sight does nothing in the original, so the page no longer walks round one."
+  },
   {
    "when": "27 December, a quarter past 8 in the morning",
    "call": "Merged five more towns and the three dungeons in the new look (287 of 287) and updated Paul’s private copy before the critic’s round, as with the first hour."

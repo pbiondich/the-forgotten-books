@@ -1,6 +1,6 @@
 {
- "updated": "2026-12-27T12:30:00-05:00",
- "now": "Two things are with Paul or on their way to him. The look: four target pictures (land, town, museum, dungeon) beside Landor are made and wait for his yes before anything is rolled out. The music: one builder is transcribing the 1987 theme and fitting a synthesizer, as Landor’s, to the instruments of Paul’s orchestral recording; it stops when there is something for his ears. Nothing else is running.",
+ "updated": "2026-12-27T13:13:00-05:00",
+ "now": "Nothing is running; two things wait for Paul. The look: four target pictures (land, town, museum, dungeon) beside Landor wait for his yes before anything is rolled out. The music: the 1987 theme is written out as notes, a synthesized band is fitted to the instruments of his orchestral recording, and the theme played by that band is with him as thirteen listening files. Nothing of either is in the game yet.",
  "books": [
   {
    "id": "questron",
@@ -320,8 +320,8 @@
     {
      "t": "Music: Landor’s method, the sound of Paul’s orchestral recording",
      "s": "doing",
-     "who": "Opus (music builder)",
-     "note": "Paul, 27 December: “Let’s emulate Landors method but match the sound of the MP3”. First step is for his ears: the theme by a synthesized band of flute, recorder, solo violin, lute, harp, chamber strings, natural horn, frame drum and timpani, beside his recording. Pieces for the places come after he has heard it."
+     "who": "Paul to listen",
+     "note": "First step made 27 December, on its own branch, not merged and not in the game. The theme as 1,157 notes, each held to the original’s sound data by a test. Nine instruments fitted to his stems. By measurement the whole is close to his recording in harmony and balance but duller (lute, harp, low strings, recorder), and every repeated note sounds identical. Nobody has heard it yet: his ears decide. Pieces for the places come after."
     },
     {
      "t": "The fight scene: full staging for a first meeting, a short one after",
@@ -355,6 +355,10 @@
   }
  ],
  "calls": [
+  {
+   "when": "27 December, early afternoon",
+   "call": "The music builder handed back the first step and stopped. Checked here: types clean, its four new tests pass, no recording of Paul’s is in the branch, and an independent measurement agrees with its own (harmony likeness to his recording 0.90 in place, 0.60 out of place; ours duller). Held unmerged until Paul has listened."
+  },
   {
    "when": "27 December, half past noon (Paul)",
    "call": "Paul sent an orchestral recording of the theme with its stems and the prompt that made it, and decided the music’s method: notes played by a synthesizer in the page, as in Landor, with that recording’s instruments. A music builder started on the first step."

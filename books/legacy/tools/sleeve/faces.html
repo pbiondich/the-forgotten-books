@@ -1,0 +1,112 @@
+<!DOCTYPE html><meta charset="utf-8"><title>Everything printed on the sleeve</title>
+<!-- Laid out at 1024 dots for the sleeve's 8.75 inches. tools/sleeve/make.py takes a picture of each face, puts Paul's painting under the front, and adds the wear.
+     The face to show is named after the #. ?pass=form shows only what is stuck on: red is the thickness of the paper, green its gloss, blue where the sleeve's own wear is held off. -->
+<style>
+@font-face { font-family: Ale; font-weight: 500; src: url(../../sources/art/sleeve/fonts/alegreya-sans-latin-500-normal.woff2); } @font-face { font-family: Ale; font-weight: 700; src: url(../../sources/art/sleeve/fonts/alegreya-sans-latin-700-normal.woff2); }
+@font-face { font-family: Barlow; font-weight: 500; src: url(../../sources/art/sleeve/fonts/barlow-condensed-latin-500-normal.woff2); } @font-face { font-family: Barlow; font-weight: 600; src: url(../../sources/art/sleeve/fonts/barlow-condensed-latin-600-normal.woff2); } @font-face { font-family: Barlow; font-weight: 700; src: url(../../sources/art/sleeve/fonts/barlow-condensed-latin-700-normal.woff2); } @font-face { font-family: Barlow; font-weight: 600; font-style: italic; src: url(../../sources/art/sleeve/fonts/barlow-condensed-latin-600-italic.woff2); }
+@font-face { font-family: Cinzel; font-weight: 900; src: url(../../sources/art/sleeve/fonts/cinzel-latin-900-normal.woff2); } @font-face { font-family: Baskerville; src: url(../../sources/art/sleeve/fonts/libre-baskerville-latin-400-normal.woff2); } @font-face { font-family: Baskerville; font-style: italic; src: url(../../sources/art/sleeve/fonts/libre-baskerville-latin-400-italic.woff2); }
+@font-face { font-family: 'HA Inter'; font-weight: 600; src: url(../../sources/art/sleeve/fonts/inter-display-600-logo.otf); }
+* { box-sizing: border-box; margin: 0; } html, body { background: transparent; } body { font: 500 20px/1.3 Ale; color: #f3ead4; }
+:root { --night: #180c08; --ink: #241108; --paper: #e8dcc0; --rule: #d9a13b; }
+.face { position: absolute; left: 0; top: 0; overflow: hidden; display: none; } .face:target { display: block; } #back:target { display: flex; }
+.maker { display: block; }
+
+/* what the shops could afford: their own printing, not the publisher's */
+@font-face { font-family: Bowlby; src: url(../../sources/art/sleeve/fonts/bowlby-one-latin-400-normal.woff2); } @font-face { font-family: Quantico; font-weight: 700; src: url(../../sources/art/sleeve/fonts/quantico-latin-700-normal.woff2); } @font-face { font-family: Franklin; font-weight: 800; src: url(../../sources/art/sleeve/fonts/libre-franklin-latin-800-normal.woff2); } @font-face { font-family: Franklin; font-weight: 600; src: url(../../sources/art/sleeve/fonts/libre-franklin-latin-600-normal.woff2); }
+
+/* ---- the front: only what lies over the painting */
+#front { width: 1024px; height: 1024px; }
+.strip { position: absolute; left: 0; right: 0; bottom: 0; height: 86px; background: var(--night); border-top: 4px solid var(--rule); } .strip .maker { position: absolute; left: 36px; bottom: 21px; height: 55px; width: 153px; }
+.strip p { position: absolute; right: 36px; bottom: 15.500px; text-align: right; font-size: 18.500px; line-height: 1.17; } .strip b { display: block; font-size: 23px; color: #f2c14e; }
+.price { position: absolute; left: 846px; top: 630px; width: 158px; height: 123px; transform: rotate(8deg); overflow: visible; }
+.old { position: absolute; left: 50px; top: 268px; width: 132px; height: 112px; transform: rotate(-6deg); overflow: visible; }
+
+/* ---- the back */
+#back { width: 1024px; height: 1024px; background: var(--paper); color: var(--ink); flex-direction: column; font-family: Barlow; }
+#back .head { background: var(--night); border-bottom: 4px solid #b98a2c; height: 112px; display: grid; place-items: center; } #back .head img { height: 86px; display: block; }
+#back .page { flex: 1; padding: 18px 34px 18px; display: flex; flex-direction: column; justify-content: space-between; }
+#back h1 { font: 900 35.500px/1.1 Cinzel; letter-spacing: -.01em; white-space: nowrap; text-align: center; }
+#back .blurb { display: grid; grid-template-columns: 1fr 1fr; gap: 28px; font: 400 17.700px/1.38 Baskerville; }
+#back .shots { display: grid; grid-template-columns: repeat(4, 1fr); gap: 9px; } #back figure img { display: block; width: 100%; aspect-ratio: 4/3; object-fit: cover; border: 3px solid var(--ink); } #back figcaption { font: italic 600 20.500px/1.12 Barlow; margin-top: 5px; }
+#back .facts { display: grid; grid-template-columns: 1fr 340px; gap: 30px; } #back ul { padding-left: 21px; font: 600 23px/1.14 Barlow; align-self: center; } #back li + li { margin-top: 7px; } #back li::marker { color: #9c2b14; }
+#back h2 { font: 700 18px/1.1 Barlow; letter-spacing: .12em; text-transform: uppercase; } #back .glance { border: 3px solid var(--ink); font-size: 21.500px; line-height: 1.08; padding-bottom: 6px; } #back .glance h2 { background: var(--ink); color: #f1e7cc; padding: 5px 12px; margin-bottom: 5px; } #back .glance p { display: flex; justify-content: space-between; padding: 2px 12px; font-weight: 600; } #back .glance b { text-transform: uppercase; letter-spacing: .04em; }
+#back .needs { border: 3px solid var(--ink); padding: 6px 12px 7px; font: 500 21px/1.16 Barlow; display: grid; grid-template-columns: 132px 1fr; gap: 12px; align-items: center; }
+#back .foot { background: var(--night); color: #f1e7cc; border-top: 4px solid #b98a2c; height: 104px; padding: 0 34px 0 34px; display: grid; grid-template-columns: 210px 1fr 172px; gap: 26px; align-items: center; font: 500 20px/1.2 Barlow; } #back .foot .maker { height: 66px; width: 183px; margin-top: -4px; }
+.bars { position: absolute; right: 30px; bottom: 13px; width: 176px; height: 92px; background: #fbf7ec; color: #111; padding: 8px 10px 0; text-align: center; font: 600 16.500px/1.15 Barlow; letter-spacing: .1em; border-radius: 5px; transform: rotate(-1.200deg); } .bars svg { display: block; width: 156px; height: 62px; margin-bottom: 2px; shape-rendering: crispEdges; }
+
+/* ---- the thin edges: the spine, the top, the bottom. An eighth of an inch is too thin to say much */
+#edges { width: 1024px; height: 64px; } #edges div { position: absolute; left: 0; width: 1024px; background: var(--night); }
+#edges .spine { top: 0; height: 32px; display: flex; align-items: center; justify-content: space-between; padding: 0 74px 1px; font: 700 16px/1 Barlow; letter-spacing: .2em; color: #f2c14e; } #edges .spine span { color: #f3ead4; font-weight: 600; letter-spacing: .1em; }
+#edges .top { top: 32px; height: 16px; } #edges .foot { top: 48px; height: 16px; }
+
+/* ---- the disk: the agent's obsidian code-disk, as far as a computer of 1987 is concerned. Its outline and its holes are cut in src/sleeve.ts: 640 dots are 5.25 inches */
+#disk { width: 640px; height: 640px; background: radial-gradient(circle at 50% 50%, #5d5960 0 79px, #37281f 80px 91px, #0b0a0c 92px 93px, #161418 95px); }
+#disk .slot { position: absolute; left: 293px; bottom: 32px; width: 54px; height: 176px; border-radius: 27px; background: #35271e; box-shadow: inset 0 3px 4px #0c0807, inset 0 0 0 1.500px #0a090b; } #disk .index { position: absolute; left: 414px; top: 356px; width: 19px; height: 19px; border-radius: 50%; background: #35271e; box-shadow: inset 0 2px 2px #0c0807; }
+#disk .label { position: absolute; left: 26px; right: 34px; top: 20px; height: 218px; background: #ece2c8; color: var(--ink); border-radius: 7px; box-shadow: 0 0 0 1px #0008, 0 1px 3px #000a; } #disk .label .bar { position: absolute; left: 8px; right: 8px; top: 8px; height: 118px; background: var(--night); display: grid; place-items: center; border-bottom: 4px solid #b98a2c; } #disk .label .bar img { height: 101px; }
+#disk .label .words { position: absolute; left: 16px; right: 118px; top: 137px; font: 500 20.500px/1.24 Barlow; } #disk .label p { display: flex; justify-content: space-between; } #disk .label p b { font-weight: 700; letter-spacing: .09em; } #disk .label p.load { font: 600 21.500px/1.24 Barlow; } #disk .lion { position: absolute; right: 14px; bottom: 7px; height: 78px; image-rendering: pixelated; }
+#disk .maker { position: absolute; left: 34px; bottom: 34px; width: 196px; height: 71px; --gold: #8f8a88; --leaf: #8f8a88; --word: #8f8a88; }
+/* its other side, drawn as if one saw it through the front: the three flaps that are folded over and pressed down, and the same windows */
+#diskback { width: 640px; height: 640px; background: radial-gradient(circle at 50% 50%, #5d5960 0 79px, #37281f 80px 91px, #0b0a0c 92px 93px, #161418 95px); } #diskback svg { position: absolute; inset: 0; } #diskback .slot { position: absolute; left: 293px; bottom: 32px; width: 54px; height: 176px; border-radius: 27px; background: #35271e; box-shadow: inset 0 3px 4px #0c0807, inset 0 0 0 1.500px #0a090b; } #diskback .index { position: absolute; left: 414px; top: 356px; width: 19px; height: 19px; border-radius: 50%; background: #35271e; }
+#envelope { width: 660px; height: 400px; background: linear-gradient(90deg, #d9d2c1, #e9e3d4 3%, #ece6d8 50%, #e6dfcf 97%, #d3ccba); } #envelope .maker { position: absolute; left: 230px; bottom: 60px; width: 200px; height: 72px; --gold: #b9b09c; --leaf: #b9b09c; --word: #b9b09c; } #envelope i { position: absolute; left: 0; right: 0; bottom: 26px; height: 1px; background: #bdb49f; }
+
+/* ---- the booklet: two inks on plain paper, folded and stapled */
+#booklet { width: 660px; height: 1020px; background: linear-gradient(90deg, #b9ad92, #ddd2b8 1.2%, #e9dfc6 4%); color: #3a1a0e; text-align: center; font-family: Baskerville; padding: 34px; } #booklet u { position: absolute; left: 1px; width: 5px; height: 62px; border-radius: 2px; background: linear-gradient(90deg, #6d6a66, #d8d5cd 50%, #77736c); box-shadow: 1px 1px 2px #0006; }
+#booklet .in { border: 3px solid #3a1a0e; height: 100%; padding: 30px 26px 22px; display: flex; flex-direction: column; align-items: center; justify-content: space-between; } #booklet h3 { font: 900 52px/1.03 Cinzel; letter-spacing: -.01em; } #booklet h3 small { display: block; font: 600 23px/1.2 Barlow; letter-spacing: .3em; margin-bottom: 16px; } #booklet img.house { width: 100%; image-rendering: pixelated; border: 3px solid #3a1a0e; filter: grayscale(1) contrast(1.150) sepia(.5) brightness(.98); mix-blend-mode: multiply; }
+#booklet .where { font: 900 30px/1.2 Cinzel; } #booklet .rules { font: italic 400 24px/1.5 Baskerville; } #booklet .maker { width: 210px; height: 76px; --ink: #3a1a0e; --leaf: #9c2b14; --word: #3a1a0e; }
+
+.form .print { visibility: hidden !important; } .form .face { background: #000 !important; }
+</style>
+<!-- The publisher's logo, chosen by Paul: books/landor/sources/art/box/publisher-logo/. -->
+<svg width="0" height="0" style="position:absolute"><defs><mask id="gap" maskUnits="userSpaceOnUse" x="-20" y="-80" width="320" height="320"><rect x="-20" y="-80" width="320" height="320" fill="#fff"/><path d="M0 161C80 158 140 137 186 105L193 127C146 158 82 176 0 179Z" stroke="#000" stroke-width="9"/></mask><clipPath id="cut"><path d="M32 -80H300V240H32Z"/></clipPath>
+<g id="ha"><g fill="var(--gold, #e8c15a)"><path d="M0 200V118L27 101.3V200Z"/><g mask="url(#gap)"><path d="M66 200V77.1L93 60.3V200Z"/><path d="M104 200L163 17H177V62L133 200Z"/></g><path d="M176 17H191L250 200H221L176 59Z"/></g><g fill="var(--leaf, #6cc98f)"><path clip-path="url(#cut)" d="M0 161C80 158 140 137 186 105L193 127C146 158 82 176 0 179Z"/><path d="M177 9C174 -30 204 -54 252 -56C254 -14 224 14 183 9.5C190 -12 206 -28 226 -37C202 -31 184 -15 177 9Z"/></g></g>
+<g id="lockup"><use href="#ha"/><g fill="var(--word, #f3ead2)" font-family="HA Inter" font-weight="600" font-size="60"><text x="290" y="128" textLength="430" lengthAdjust="spacing">HEALTHY</text><text x="290" y="200" textLength="430" lengthAdjust="spacingAndGlyphs">APPRECIATION</text></g></g></defs></svg>
+
+<div class="face" id="front">
+  <div class="strip print"><svg class="maker" viewBox="0 -58 722 260"><use href="#lockup"/></svg><p><b>For your web browser</b>5¼″ disk. Colour monitor. One player.</p></div>
+  <!-- Discount Spells is the magic shop in Alanville (data/maps/towns/alanville.json). 63 gold is its firebolt, 31 its magic flame (data/tables/towns.json). -->
+  <svg class="price" viewBox="0 0 172 134"><defs><clipPath id="tag"><path id="tagline" d="M8 0H164Q172 0 172 8V126Q172 134 164 134H44L0 94V8Q0 0 8 0Z"/></clipPath></defs>
+    <g class="print" clip-path="url(#tag)"><rect width="172" height="134" fill="#d3c053"/><rect x="-2" y="-2" width="176" height="45" fill="#b64a3e"/>
+      <text x="86" y="29" text-anchor="middle" font-family="Bowlby" font-size="18.500" textLength="152" lengthAdjust="spacingAndGlyphs" fill="#f3e6bd">DISCOUNT SPELLS</text>
+      <text x="86" y="60" text-anchor="middle" font-family="Franklin" font-weight="600" font-size="13" letter-spacing=".6" fill="#3b2a17">Alanville</text>
+      <g font-family="Quantico" font-weight="700" fill="#2a2338"><text x="15" y="83" font-size="20" fill="#6d4a2a">63</text><g transform="rotate(-1.800 90 110)"><text x="48" y="116" font-size="50" letter-spacing="-2">31</text><text x="108" y="114.500" font-size="21">gold</text></g></g><path d="M10 80L41 73" stroke="#a83a2f" stroke-width="3" stroke-linecap="round"/>
+      <g fill="none" stroke="#7d6c25" stroke-width="1.400" opacity=".5"><path d="M0 60Q12 67 0 78M172 62Q160 69 172 80M172 98Q160 105 172 116"/></g></g>
+    <use class="shape" href="#tagline" fill="#ff5060"/></svg>
+  <!-- Honest Abe's is the buy-back shop in Cobbleton (data/maps/towns/cobbleton.json). Somebody tried to peel its sticker off and gave up: the print is gone, then the paper, and at the corner only the glue is left. -->
+  <svg class="old" viewBox="0 0 132 112"><defs><clipPath id="whole"><rect width="132" height="112" rx="6"/></clipPath><clipPath id="left"><path id="leftline" data-torn="left"/></clipPath><filter id="fuzz" x="-5%" y="-5%" width="110%" height="110%"><feTurbulence type="fractalNoise" baseFrequency=".22 .5" numOctaves="3" seed="4"/><feDisplacementMap in="SourceGraphic" scale="5" xChannelSelector="R" yChannelSelector="G"/></filter></defs>
+    <g class="print" clip-path="url(#whole)"><path data-torn="under" fill="#e6dfcd" filter="url(#fuzz)"/>
+      <g clip-path="url(#left)"><rect width="132" height="112" fill="#e9e0c8"/><rect x="5" y="5" width="122" height="102" rx="3" fill="none" stroke="#2f6353" stroke-width="2.200"/>
+      <g fill="#2f6353" text-anchor="middle" font-family="Franklin"><text x="66" y="29" font-weight="800" font-size="17" textLength="104" lengthAdjust="spacingAndGlyphs">HONEST ABE’S</text><text x="66" y="43.500" font-weight="600" font-size="11" letter-spacing="1.500">COBBLETON</text><text x="57" y="72" font-weight="800" font-size="20" textLength="82" lengthAdjust="spacingAndGlyphs">BOUGHT</text><text x="45" y="95" font-weight="800" font-size="20" textLength="58" lengthAdjust="spacingAndGlyphs">BACK</text></g><path d="M14 50H118" stroke="#2f6353" stroke-width="1.400"/></g></g>
+    <g class="shape"><rect width="132" height="112" rx="6" fill="#008000"/><g clip-path="url(#whole)"><path data-torn="under" fill="#5a0a50" filter="url(#fuzz)"/><use href="#leftline" fill="#e02860"/></g></g></svg>
+</div>
+
+<div class="face" id="back">
+  <div class="head print"><img src="../../sources/art/sleeve/banner.png"></div>
+  <!-- The words are a draft for Paul's copy edit; docs/sleeve.md sets them out. -->
+  <div class="page print"><h1>One peasant. Two green coins. Four jewels.</h1>
+    <div class="blurb"><p>You are only a poor peasant on the world of Tarmalon, and until today you had never seen a dead man. This one is clutching a leather scroll. You take it, snap the gold band from his wrist round your own, scoop up two green coins and hurry on. A few steps later you are at the door of a museum that was never there before.</p>
+    <p>Every display case in the Galactic Museum is a doorway. Drop in a coin and step through: to a walled town, a pirate’s lair, the back of a winged horse, and a dungeon nobody has yet left alive. The scroll is the evil Wizards’ Compendium. It cannot be destroyed. You will have to be cleverer than that. Please do not feed the natives.</p></div>
+    <div class="shots"><figure><img src="../../sources/art/sleeve/back-museum.png"><figcaption>The Galactic Museum. Bring your own coins.</figcaption></figure><figure><img src="../../sources/art/sleeve/back-town.png"><figcaption>Thornberry. The rich live on the left of the wall.</figcaption></figure><figure><img src="../../sources/art/sleeve/back-lion.png"><figcaption>A Blue Lion, at home and not expecting visitors.</figcaption></figure><figure><img src="../../sources/art/sleeve/back-flip-flop.png"><figcaption>Flip-Flop at the Den o’ Delight in Cobbleton.</figcaption></figure></div>
+    <div class="facts"><ul><li>Twelve towns, one castle, one fortress and 24 levels of dungeon</li><li>32 creatures above the ground and twelve worse ones below it</li><li>Blackjack, Flip-Flop and Stones of Wisdom, all for real gold</li><li>One Pegasus, slightly frozen</li></ul>
+      <div class="glance"><h2>At a glance</h2><p><b>Level</b>Peasant</p><p><b>Playing time</b>Until the museum shuts</p><p><b>Players</b>One</p><p><b>Type</b>Fantasy role-playing</p></div></div>
+    <div class="needs"><h2>System requirements</h2><p>A web browser. Colour monitor recommended. Saves as you play. <b>Screens shown: Commodore 64, 1987. Your web browser will vary.</b></p></div></div>
+  <div class="foot print"><svg class="maker" viewBox="0 -58 722 260"><use href="#lockup"/></svg><p>© 2026 Healthy Appreciation.<br>Product no. HA-1987.<br>Based on Legacy of the Ancients (1987).</p></div>
+  <div class="bars"><div class="print"><svg viewBox="0 0 95 62" preserveAspectRatio="none" id="code"></svg><span>0 01987 00031 1</span></div></div>
+</div>
+
+<div class="face" id="edges"><div class="spine print">THE BOOK OF THE ANCIENTS<span>HEALTHY APPRECIATION &nbsp; HA-1987</span></div><div class="top print"></div><div class="foot print"></div></div>
+
+<div class="face" id="disk"><div class="slot"></div><div class="index"></div><svg class="maker" viewBox="0 -58 722 260"><use href="#lockup"/></svg><div class="label"><div class="bar"><img src="../../sources/art/sleeve/banner.png"></div><div class="words"><p><b>OBSIDIAN CODE-DISK</b><span>HA-1987</span></p><p class="load">LOAD "ANCIENTS",8,1</p><p>Keep away from magnets, magicians and moisture.</p></div><img class="lion" src="../../sources/art/sleeve/disk-lion.png"></div></div>
+
+<div class="face" id="diskback"><svg viewBox="0 0 640 640"><g fill="#1c1a1f" stroke="#08070a" stroke-width="2"><path d="M0 0H12L52 30V600L8 640H0Z"/><path d="M640 0H628L588 30V600L632 640H640Z"/><path d="M8 640L50 594H590L632 640Z"/></g><g fill="#0e0d10" stroke="#2a272e" stroke-width="1"><ellipse cx="24" cy="90" rx="4" ry="11"/><ellipse cx="24" cy="182" rx="4" ry="11"/><ellipse cx="24" cy="274" rx="4" ry="11"/><ellipse cx="24" cy="366" rx="4" ry="11"/><ellipse cx="24" cy="458" rx="4" ry="11"/><ellipse cx="24" cy="550" rx="4" ry="11"/><ellipse cx="616" cy="150" rx="4" ry="11"/><ellipse cx="616" cy="232" rx="4" ry="11"/><ellipse cx="616" cy="314" rx="4" ry="11"/><ellipse cx="616" cy="396" rx="4" ry="11"/><ellipse cx="616" cy="478" rx="4" ry="11"/><ellipse cx="616" cy="560" rx="4" ry="11"/><ellipse cx="60" cy="616" rx="11" ry="4"/><ellipse cx="135" cy="616" rx="11" ry="4"/><ellipse cx="210" cy="616" rx="11" ry="4"/><ellipse cx="430" cy="616" rx="11" ry="4"/><ellipse cx="505" cy="616" rx="11" ry="4"/><ellipse cx="580" cy="616" rx="11" ry="4"/></g></svg><div class="slot"></div><div class="index"></div></div>
+
+<div class="face" id="envelope"><i></i><svg class="maker" viewBox="0 -58 722 260"><use href="#lockup"/></svg></div>
+
+<div class="face" id="booklet"><u style="top:214px"></u><u style="top:744px"></u><div class="in"><h3><small>A VISITOR’S GUIDE</small>The Galactic Museum</h3><img class="house" src="../../sources/art/sleeve/booklet-museum.png"><p class="where">Tarmalon</p><p class="rules">Use standard coins to view exhibits.<br>Please do not give away coins,<br>or feed the Tarmalon natives.<br>Have a nice day!</p><svg class="maker" viewBox="0 -58 722 260" style="--gold: #3a1a0e"><use href="#lockup"/></svg></div></div>
+
+<script>
+let r = 19; const rnd = () => (r = (r * 16807) % 2147483647) / 2147483647;
+{ const L = ['0001101', '0011001', '0010011', '0111101', '0100011', '0110001', '0101111', '0111011', '0110111', '0001011'], d = [...'001987000311'].map(Number), flip = (c) => c.replace(/./g, (b) => 1 - b), bits = '101' + d.slice(0, 6).map((n) => L[n]).join('') + '01010' + d.slice(6).map((n) => flip(L[n])).join('') + '101'; let s = ''; [...bits].forEach((b, i) => { if (b === '1') s += `<rect x="${i}" width="1.02" height="${i < 10 || i > 84 || (i > 44 && i < 50) ? 62 : 55}"/>`; }); document.getElementById('code').innerHTML = s; }
+const rag = (a, b, rough, n = 6) => { let p = [a, b]; for (let k = 0; k < n; k++) { const q = [p[0]]; for (let i = 1; i < p.length; i++) { const [x0, y0] = p[i - 1], [x1, y1] = p[i], l = Math.hypot(x1 - x0, y1 - y0), o = (rnd() - 0.5) * l * rough; q.push([(x0 + x1) / 2 - ((y1 - y0) / l) * o, (y0 + y1) / 2 + ((x1 - x0) / l) * o], p[i]); } p = q; } return p.map((v) => v.map((z) => z.toFixed(1)).join(' ')).join('L'); };
+r = 23; const upper = rag([132, 47], [62, 112], 0.42), lower = rag([132, 86], [97, 112], 0.4); for (const e of document.querySelectorAll('[data-torn]')) e.setAttribute('d', `M0 0H132L${e.dataset.torn === 'left' ? upper : lower}H0Z`);
+const form = new URLSearchParams(location.search).get('pass') === 'form'; if (form) { document.documentElement.classList.add('form'); document.querySelector('.bars').style.background = '#ff7050'; } else for (const e of document.querySelectorAll('.shape')) e.remove();
+</script>

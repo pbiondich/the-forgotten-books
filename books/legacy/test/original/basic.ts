@@ -77,7 +77,11 @@ export const MENDED: Record<string, Record<number, string>> = {
     1304: 'IFPI%(15)>0ANDTQ>500AND(RND(1)<.06ORLV>2)ANDLV<7ANDST%(18)<4THEN12000', // the original robs you of the Compendium after the fortress is gone, too
     4100: 'IFRND(1)>(.45-.2*(FO<50))THEN4200', // the original: .45+.2*(FO<50), so less food for the hungry
   },
-  '154': { 8570: 'ST%(8)=ST%(8)+1:IFST%(8)>37THENST%(8)=1' }, // the original turns back after 36, and nobody hears the last fortune
+  '154': {
+    5008: 'BU=INT(BU+N*(INT(TM)-ST%(36))/999):ST%(36)=TM', // the disk's line, which Paul chose, and the day noted at once: the original notes it only at 5070, with the balance, and pays again until then
+    5201: 'REM', 5221: 'IFVC=2ANDST%(13)>3THENSYS11276,4:ST%(13)=3', // the original has this at 5201, before it asks whether you want a raft; 5221 is after you have paid
+    8570: 'ST%(8)=ST%(8)+1:IFST%(8)>37THENST%(8)=1', // the original turns back after 36, and nobody hears the last fortune
+  },
 };
 
 export interface Machine {

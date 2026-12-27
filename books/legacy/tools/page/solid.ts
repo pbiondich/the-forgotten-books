@@ -11,6 +11,7 @@ const SHOTS: Record<string, () => Promise<void>> = {
   async corridor() { await take(m, museum(7, 5, 3)); await see('corridor'); await take(m, museum(6, 14, 2)); await see('blue'); await take(m, museum(20, 1, 1)); await see('long'); },
   async case() { await take(m, museum(8, 5, 0)); await see('artifact'); await take(m, museum(12, 7, 3)); await see('thornberry'); await m.key('x'); await rest(500); await m.settle(); await see('asked'); },
   async out() { await take(m, outside(177, 109)); await see('out', 1500); await take(m, outside(160, 98)); await see('desert', 1500); await take(m, outside(182, 118, (s) => { s.road.aboard = true; })); await see('sea', 1500); await take(m, outside(120, 100)); await see('west', 1500); },
+  async town() { await take(m, inTown(5)); await see('town', 2500); for (const [x, y] of [[15, 16], [15, 12], [58, 25], [58, 30], [28, 19], [40, 33]]) { await take(m, inTown(5)); await m.js(`(() => { const t = page.game.s.town; t.x = ${x}; t.y = ${y}; page.seen.all(page.game.s); })()`); await see(`t${x}-${y}`, 1200); } },
   async door() { await take(m, museum(12, 28, 0)); await see('door'); },
   async walk() { await take(m, museum(11, 5, 3)); await rest(800); await m.down('ArrowUp'); for (let i = 0; i < 6; i++) { await rest(60); await m.shot('walk'); } await m.up('ArrowUp'); await rest(600); await m.down('ArrowRight'); for (let i = 0; i < 4; i++) { await rest(50); await m.shot('turn'); } await m.up('ArrowRight'); },
 };

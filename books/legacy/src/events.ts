@@ -38,5 +38,13 @@ export type Event =
   | { e: 'case'; display: number; open: boolean; second: boolean }
   | { e: 'light'; dim: boolean } // the light goes, or comes back
   | { e: 'altered'; cells: number[] } // squares of the map here that are not what they were: see the visit's `changed`
+  // the gaming houses, the schools and the Stones (src/contests/). What lies on the table at any moment is `table` in the state; these say what moves
+  | { e: 'game'; game: 'blackjack' | 'flipflop' | 'stones' | 'stadium'; on: boolean } // you sit down, or get up again
+  | { e: 'card'; to: 'hero' | 'dealer'; place: number; card: number | null } // 1 to 10, null for one that lies face down. The dealer's first is told again, in its place, when he turns it up
+  | { e: 'ball'; way: number[]; bucket: number; red: boolean; wanted: number | null } // a ball of Flip-Flop fell: at each of the eight rows 1 to the right, 0 to the left. `wanted` is the bucket you named, null when the house only shows you
+  | { e: 'dice'; hero: number[]; dealer: number[] | null } // the Stones as you see them: his are null until somebody challenges
+  | { e: 'bid'; by: 'hero' | 'dealer'; count: number; value: number }
+  | { e: 'challenge'; by: 'hero' | 'dealer'; count: number; value: number; there: number; won: boolean } // the bid, how many there really were, and whether it went your way
+  | { e: 'wave'; level: number; wave: number; hits: number } // a wave of the stadium is over; `hits` in this session so far
   | { e: 'scene'; id: string } // the page may stop and show something: 'ambush', 'pegasus', 'warlord'... The names are listed in docs/port-map.md
   | { e: 'won' };

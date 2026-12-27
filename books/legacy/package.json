@@ -1,0 +1,14 @@
+{
+  "name": "book-of-the-ancients",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "test": "node --experimental-strip-types --disable-warning=ExperimentalWarning --test \"test/*.test.ts\"",
+    "check": "tsc --noEmit",
+    "play": "node --experimental-strip-types --disable-warning=ExperimentalWarning test/playthrough.ts"
+  },
+  "devDependencies": {
+    "@types/node": "^22.10.0",
+    "typescript": "^5.7.0"
+  }
+}

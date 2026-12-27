@@ -1,5 +1,5 @@
 """What the page needs to draw the museum and the dungeons as the original did, taken out of the original's own files.
-Writes page/pack/views.json and page/art/torches.png. Run:  python3 tools/page/views.py
+Writes page/pack/views.json, page/art/torches.png and page/art/moving.png. Run:  python3 tools/page/views.py
 
 The original puts a view together from pieces: runs of characters laid over one another from near to far (file 119 for the dungeons,
 13B for the museum). page/corridor.ts does the same with these pieces, and test/page-views.test.ts holds it against the original's
@@ -163,8 +163,43 @@ def frame():
     return {"bricks": [18, 19, 20], "tint": 10, "glass": [c & 15 for c in m[0x7D45:0x7D55]]}
 
 
+def moving():
+    """Pictures behind the glass that move, and the tiles of the castle and the fortress that do: every frame on one sheet, with how fast."""
+    cells, shows, floors = [], {}, {}
+    for number, files in [("0b", ["13D", "175"])] + [(str(n), [f"{0x13E + n:X}"]) for n in range(2, 16)]:
+        m = pics.exhibit_memory(*files)
+        if not m[0x0AD7]:
+            continue
+        phase, order = 0, []
+        for _ in range(6):  # the frame swap of 13B $75CD, as in make_pictures.py
+            phase ^= 0x60
+            m[0x0B98:0x0BF8], m[0x0AD8 + phase:0x0B38 + phase] = bytes(m[0x0AD8 + phase:0x0B38 + phase]), bytes(m[0x0B98:0x0BF8])
+            picture = pics.exhibit_picture(m)
+            if picture not in cells:
+                cells.append(picture)
+            order.append(cells.index(picture))
+        shows[number] = {"every": m[0x0AD7], "frames": order}
+    sheet = d.blank(120 * 6, 64 * -(-len(cells) // 6))
+    for i, c in enumerate(cells):
+        d.paste(sheet, c, i % 6 * 120, i // 6 * 64)
+    d.write_png(PAGE / "art/moving.png", sheet)
+    for name, file_id, entry, tiles in (("castle", "12C", 0xBA00, [8, 10, 11, 12, 116, 117, 118, 119, 120, 23, 24, 25]), ("fortress", "12D", 0xBA03, [26, 116, 117, 118, 119, 120, 23, 24, 25])):
+        machine, out = d.Machine(file_id, ("123", 0xBA00)), {}
+        for n in tiles:
+            out[n] = {"shapes": [], "changes": []}
+        for tick in range(600):
+            for n in tiles:
+                shape = bytes(machine.m[0x0A00 + 8 * n:0x0A08 + 8 * n])
+                if not out[n]["shapes"] or out[n]["shapes"][-1] != shape:
+                    out[n]["shapes"].append(shape)
+                    out[n]["changes"].append(tick)
+            machine.call(entry)
+        floors[name] = {n: {"every": round(599 / max(1, len(o["shapes"]) - 1), 2), "shapes": b64(b"".join(o["shapes"][1:17]))} for n, o in out.items() if len(o["shapes"]) > 1}
+    return {"shows": shows, "floors": floors}
+
+
 if __name__ == "__main__":
     (PAGE / "pack").mkdir(exist_ok=True)
-    pack = {"what": "Pieces of the original's corridors, for page/corridor.ts. Written by tools/page/views.py; never edit it.", "dungeon": dungeon(), "museum": museum(), "letters": b64(original("108")[:512])}
+    pack = {"what": "Pieces of the original's corridors, for page/corridor.ts. Written by tools/page/views.py; never edit it.", "dungeon": dungeon(), "museum": museum(), "moving": moving(), "letters": b64(original("108")[:512])}
     (PAGE / "pack/views.json").write_text(json.dumps(pack, separators=(",", ":")) + "\n")
     print("views.json", (PAGE / "pack/views.json").stat().st_size, "bytes")

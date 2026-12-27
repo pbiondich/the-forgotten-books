@@ -92,15 +92,15 @@ export class Page {
   /** The original writes the command's name before anything comes of it; where the rules say it themselves, it is not said twice. */
   private name(c: Command) { const s = this.game.s.place; if (s === 'town' && /^(speak|rob|xamine|pass|fight)$/.test(c)) return; this.line(name(c), 'dim', true); }
   answer(a: Answer) {
-    const g = this.game, q = g.question; if (!q || this.busy) return; this.asked = 0; if (q.ask === 'pick') this.picked = Number(a); const said = saidOf(g, q, a); if (said && !LISTS.has(q.id)) { this.line(`${q.text}${q.ask === 'amount' ? ':' : ''} ${said}`, 'gold', false, true).asked = true; this.words(); } void this.run(() => g.answer(a));
+    const g = this.game, q = g.question; if (!q || this.busy) return; this.asked = 0; if (q.ask === 'pick') this.picked = Number(a); const said = saidOf(g, q, a); if (said && !LISTS.has(q.id)) { this.line(`${q.text}${q.ask === 'amount' && !/\?$/.test(q.text) ? ':' : ''} ${said}`, 'gold', false, true).asked = true; this.words(); } void this.run(() => g.answer(a));
   }
   private changing: 'hold' | 'weapon' | 'armor' | null = null;
   /** A turn is over: what a stranger would want to know is said, each thing once, and what is now in hand or worn after it was changed. The words are the page's own. */
   private after(g: Game) {
     const s = g.s, c = this.changing; this.changing = null; if (s.over) return; if (c) this.line(c === 'hold' ? (s.held ? W.nowHeld(itemName(s, s.held)) : W.nowNothing) : c === 'weapon' ? (s.weapon.kind ? W.nowUsed(PACK.arms[s.weapon.kind]) : W.nowBare) : s.armor.kind ? W.nowWorn(PACK.arms[s.armor.kind]) : W.nowPlain, 'page', false, true);
-    const tell = (k: keyof typeof W.hints, on: boolean) => { if (!on || this.memory.told.has(k)) return; this.memory.told.add(k); this.line(W.hints[k](handsNow() === 'touch'), 'page', false, true); };
+    const tell = (k: keyof typeof W.hints, on: boolean) => { if (!on || s.hero.level > 1 || this.memory.told.has(k)) return; this.memory.told.add(k); this.line(W.hints[k](handsNow() === 'touch'), 'page', false, true); };
     tell('onward', s.place === 'museum' && !!s.weapon.kind && s.story.exhibits[EXHIBIT.welcome] < 2);
-    if (s.place === 'museum') { const m = s.museum, v = this.seen.you, [dx, dy] = [[0, -1], [1, 0], [0, 1], [-1, 0]][v.face], t = this.seen.corridor[v.x + dx + (v.y + dy) * 24]; tell('way', s.story.exhibits[EXHIBIT.welcome] >= 2); tell('case', t >= 224 && !m.close); tell('door', t === 129); } tell('knife', !s.weapon.kind && s.arms.slice(0, 5).some((a) => a.kind)); tell('outside', s.place === 'overworld' && !s.road.aboard); tell('town', s.place === 'town');
+    if (s.place === 'museum') { const m = s.museum, v = this.seen.you, [dx, dy] = [[0, -1], [1, 0], [0, 1], [-1, 0]][v.face], t = this.seen.corridor[v.x + dx + (v.y + dy) * 24]; tell('way', s.story.exhibits[EXHIBIT.welcome] >= 2); tell('case', t >= 224 && !m.close); tell('door', t === 129); } tell('knife', !s.weapon.kind && s.arms.slice(0, 5).some((a) => a.kind)); tell('outside', s.place === 'overworld' && !s.road.aboard && !s.road.meeting); tell('town', s.place === 'town');
   }
   /** A new game: what the manual of 1987 told its reader before he began. It stays until there is something else to read. */
   private first(g: Game) { if (g.s.turns > 0 || g.s.place !== 'museum') return; const have = coins(g.s); for (const t of W.first(handsNow() === 'touch', have.reduce((n, c) => n + c.count, 0), have[0]?.name ?? '')) this.line(t, 'page', false, true); }
@@ -182,7 +182,7 @@ export class Page {
   private fit() {
     if (!this.playing) return; const s = $('#stage'), v = this.view, r = devicePixelRatio || 1, f = $('#frame'), pad = f.offsetWidth - f.clientWidth, { tall, short } = this, big = v.width > 200 && !tall; f.dataset.big = String(v.width > 200);
     // Where the picture's own size decides how large its place is, the place cannot be asked: upright it takes what words and commands leave, on its side the full height.
-    const w = ((tall ? innerWidth : short ? innerWidth * 0.6 : s.clientWidth - (big ? 8 : 24)) - pad) * r, t = ((tall ? innerHeight - 348 : short ? innerHeight : s.clientHeight - 6) - pad) * r, wide = tall || short ? v.width : Math.max(200, v.width), high = big ? 200 : v.height, n = Math.max(1, Math.floor(Math.min(w / wide, t / (tall || short ? v.height : high)))); v.style.width = `${(v.width * n) / r}px`; v.style.height = `${(v.height * n) / r}px`; f.style.width = tall || short ? '' : `${(wide * n) / r + pad}px`; f.style.height = tall || short ? '' : `${(high * n) / r + pad}px`; this.squeeze();
+    const w = ((tall ? innerWidth : short ? innerWidth * 0.6 : s.clientWidth - 4) - pad) * r, t = ((tall ? innerHeight - 384 : short ? innerHeight : s.clientHeight - 2) - pad) * r, wide = tall || short ? v.width : Math.max(200, v.width), high = big ? 200 : v.height, n = Math.max(1, Math.floor(Math.min(w / wide, t / (tall || short ? v.height : high)))); v.style.width = `${(v.width * n) / r}px`; v.style.height = `${(v.height * n) / r}px`; f.style.width = tall || short ? '' : `${(wide * n) / r + pad}px`; f.style.height = tall || short ? '' : `${(high * n) / r + pad}px`; this.squeeze();
   }
   /** The commands closer together, and then side by side, before one of them is hidden. */
   private squeeze() {

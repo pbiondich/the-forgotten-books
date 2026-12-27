@@ -18,7 +18,7 @@ export const W = {
 
   // ---- the first minutes: THE PAGE'S OWN, for Paul to copy edit. The original said nothing on the screen; its printed manual told the reader this much before he began ----
   /** In the words window at the very first square. `touch` is for whoever plays with a finger. */
-  first: (touch: boolean, n: number, coin: string) => [`You carry ${['no', 'one', 'two', 'three', 'four'][n] ?? n}${coin ? ' ' + coin : ''} Coin${n === 1 ? '' : 's'}.`, touch ? 'The cases in the walls are displays. Stand before one and tap Xamine. The nearest is down the passage on your left.' : 'The cases in the walls are displays. Stand before one and press X to Xamine it. The nearest is down the passage on your left.', touch ? 'Drag on the picture to walk and turn.' : 'The arrow keys walk and turn.'],
+  first: (touch: boolean, n: number, coin: string) => [`You carry ${['no', 'one', 'two', 'three', 'four'][n] ?? n}${coin ? ' ' + coin : ''} Coin${n === 1 ? '' : 's'}.`, touch ? 'The cases in the walls are displays. Face one and tap Xamine. The first is down the passage on your left.' : 'The cases in the walls are displays. Face one and press X to Xamine it. The first is down the passage on your left.', touch ? 'Drag on the picture to walk and turn.' : 'The arrow keys walk and turn.'],
   /** Each once in a game, the first time it helps. */
   hints: {
     case: (touch: boolean) => (touch ? 'This is a display. Tap Xamine to read it.' : 'This is a display. Press X to Xamine it.'),

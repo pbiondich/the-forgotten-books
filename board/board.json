@@ -1,6 +1,6 @@
 {
- "updated": "2026-12-26T22:31:00-05:00",
- "now": "The sleeve is in and can be turned over and opened; the art packets and the list of what makes this book itself are in. Paul is trying the hero with an image model. Builders are on the towns, the dungeons, and the contests with the story and ending; the castle follows the towns.",
+ "updated": "2026-12-26T22:45:00-05:00",
+ "now": "Three of the seven places now play without a screen: the open country, the museum and the dungeons. Builders are on the towns, the castle and fortress, and the contests with the story and ending. The sleeve is getting more age and dust, a fix for the booklet clipping, and a disk made after the real 1987 one.",
  "books": [
   {
    "id": "questron",
@@ -33,12 +33,20 @@
  ],
  "for_paul": [
   {
-   "what": "The hero",
-   "note": "Two tries so far. The second, made as an edit of Landor’s hero, is close: head too small, too pale, two armbands. A tool can fix the proportions and the outline; the question left is whether the man himself is right."
+   "what": "The crown: confirm a trap closed",
+   "note": "In the original, bringing the crown out of the Pirate’s Lair without the sapphire coin and then trading crown and sceptre for the Magic Ice means the crown can never be had again, and the game cannot be won. The dungeons builder closed this: the crown stays available until crown and coin have come out together. It is in as built; say if you want the original’s way."
   },
   {
-   "what": "The sleeve: five questions",
-   "note": "1. Name the makers at the foot of the back (“by John and Charles Dougherty”)? 2. The back says “Saves as you play”, which the game will do but does not yet. 3. Is it worn about right, a little more than Landor’s box? 4. The black band covers the lowest 8 per cent of your painting. 5. All the words on it are a draft for your copy edit (books/legacy/docs/sleeve.md)."
+   "what": "Saving: as you play, or by hand as in 1987?",
+   "note": "The original saved only by a command, outdoors and in dungeons. The builders assumed a save after every turn, and the sleeve says “Saves as you play”."
+  },
+  {
+   "what": "Starving in a dungeon kills you twice",
+   "note": "The original says “You died!”, puts you in the open with no food, and you die again next turn. Kept. Should the page skip the first of the two?"
+  },
+  {
+   "what": "The hero",
+   "note": "Two tries so far. The second, made as an edit of Landor’s hero, is close: head too small, too pale, two armbands. A tool can fix the proportions and the outline; the question left is whether the man himself is right."
   },
   {
    "what": "Art questions, when you get to them",
@@ -138,13 +146,14 @@
     },
     {
      "t": "Castle and fortress: traps, keys, jail, the Warlord",
-     "s": "todo",
-     "who": "Opus"
+     "s": "doing",
+     "who": "Opus (castle builder)"
     },
     {
      "t": "Dungeons: levels, hidden things, monsters that follow",
-     "s": "doing",
-     "who": "Opus (dungeons builder)"
+     "s": "done",
+     "who": "Opus (dungeons builder)",
+     "note": "All 24 levels. 9,000 single turns and 9,000 turns in whole visits match the original in the quick run (200,000 of each in the full one), with the original’s own machine code moving the beasts. A fitted bot wins 11 runs in 12."
     },
     {
      "t": "Games of chance and skill: Flip-Flop, the stadium, the casino",
@@ -249,9 +258,9 @@
    "tasks": [
     {
      "t": "The box of The Book of the Ancients: a record-style sleeve",
-     "s": "review",
+     "s": "doing",
      "who": "Opus (sleeve builder) and Paul",
-     "note": "Built in two passes, the second after a fresh critic’s 20 points. It turns, opens, and the disk and a visitor’s guide come out. Waiting for Paul to look: https://claude.ai/artifact/GxoNdNMdSsW3Yvzt1scFfD"
+     "note": "Paul has turned it over. In hand: a little more age and dust to match Landor’s box, the sleeve no longer cutting through the booklet when turned, and the disk and its grey paper sleeve remade after the real 1987 ones. The back’s four pictures are stand-ins until the new game has its own."
     },
     {
      "t": "The shelf: the boxes in the room",
@@ -267,6 +276,10 @@
   }
  ],
  "calls": [
+  {
+   "when": "26 December, a quarter to 11",
+   "call": "Merged the dungeons after resolving two small collisions in the notes and running the checks (149 tests). Started the castle and fortress. Paul’s answers on the sleeve are with its builder: no makers’ names for now, more age and dust, the band stays, the words are his to edit."
+  },
   {
    "when": "26 December, half past 10",
    "call": "Merged the art work (after its critic’s review and a second pass) and the sleeve (the same). Looked at the sleeve’s frames myself: the gloss is now a streak of light and not a fog, the wear is uneven as real wear is, and it sits beside Landor’s box as one family. Made the sleeve a private page so Paul can turn it over himself."

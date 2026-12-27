@@ -82,7 +82,7 @@ class Card:
 
     def scuff(self, cx, cy, w, h, turn, much=.4):
         """A patch where the sleeve has slid against its neighbours."""
-        d, u, v = self.box(cx, cy, w, h, turn, min(w, h) * .45); in_ = 1 - smooth(d, -min(w, h) * .45, .12); streak = np.clip(.25 + .45 * self.noise(.09) + .5 * self.noise(.4), 0, 1.5); self.rub += much * in_ * streak * .55; self.gloss -= .55 * in_ * np.clip(.5 + .4 * self.noise(.3), 0, 1)
+        d, u, v = self.box(cx, cy, w, h, turn, min(w, h) * .45); in_ = 1 - smooth(d, -min(w, h) * .45, .12); streak = np.clip(.42 + .30 * self.noise(.025) + .22 * self.noise(.10) + .34 * self.noise(.55), 0, 1.4); self.rub += much * in_ * streak * .55; self.gloss -= .55 * in_ * np.clip(.5 + .4 * self.noise(.3), 0, 1)
 
     def finish(self, ageing=(1.0, .972, .90), dirt=.08, bare=(.86, .81, .70)):
         """Turns the rubbing into what one sees: first the ink thins and the card shows through it, then the high fibres are bare, then all of it, and only at the very rim is the bare card dirty."""

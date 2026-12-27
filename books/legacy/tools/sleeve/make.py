@@ -56,7 +56,7 @@ def front(size, painting):
 def back(size, _):
     k = size / 1024; c = Card(floats(shoot('back', 1024, 1024, k)), W, 64); c.tone(.20, .45); stuck(c, shoot('back', 1024, 1024, k, True), .10); c.press(c.box(W - DISK[0], DISK[1], 5.25, 5.25, -1.6, .13)[0], .010, .20, ((1.75, 7.6, .3, .25),))
     c.edges((.10, .50, .52, .16), (.28, .10, .7, .2), (.07, .10, .2, .15), (.25, .45, .35, .17), (.12, .22, .10, .08)); c.crease([(W, 1.0), (W - .40, .52), (W - .9, 0)], .005, .05, .5, .014); c.crease([(W - .62, .2), (W - .56, 3.1), (W - .66, 5.6), (W - .58, 8.6)], .0026, .12, 0, .02, dull=0)
-    c.scratches(180, 1.4, .08); c.scuff(5.75, 8.28, 1.8, .55, -5, 1.25)
+    c.scratches(180, 1.4, .08); c.scuff(5.75, 8.30, 1.9, .6, -5, 1.0)
     # a mug stood here, half over the edge, one of the nights the playing time warns about
     dx, dy = c.x - 8.02, c.y - 6.72; r = np.hypot(dx, dy * 1.012); turn = np.arctan2(dy, dx); lip = c.noise(.5); dry = np.clip(.5 + .75 * np.sin(turn + 2.6) + .35 * c.noise(.8), 0, 1.25); ring = np.exp(-((r - 1.40 - .012 * lip) / .021) ** 2) * dry + .12 * np.exp(-np.clip(1.40 - r, 0, 9) / .10) * (r < 1.40) * dry + .4 * np.exp(-((r - 1.345) / .012) ** 2) * dry * np.clip(.2 + .5 * c.noise(.6), 0, 1); stain = np.clip(ring, 0, 1.3)[..., None] * .46
     c.ink *= 1 - stain * np.array((.42, .62, .88), np.float32); c.gloss -= ring * .4

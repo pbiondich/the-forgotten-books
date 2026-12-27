@@ -2,7 +2,7 @@
 //
 // The beasts are moved by the original's own machine code (file 119, called at $6C86 and on), run here on its own map in its own memory, so nothing of the
 // port's stands in for it. BASIC reads and writes the same map.
-import { MAPS } from '../../src/pack/dungeon.ts'; import type { State } from '../../src/state.ts'; import type { Event } from '../../src/events.ts'; import type { Question } from '../../src/turn.ts';
+import { MAPS } from '../../src/pack/dungeon.ts'; import { EXHIBIT, ITEM, type State } from '../../src/state.ts'; import type { Event } from '../../src/events.ts'; import type { Question } from '../../src/turn.ts';
 import type { Args, Basic } from './basic.ts'; import { Beside, Tape, type Field, type Input } from './beside.ts'; import { Machine64 } from './cpu.ts'; import { COMMAND_NAMES } from './museum.ts';
 
 const v = (s: State) => s.dungeon!;
@@ -36,7 +36,12 @@ export class DungeonBeside extends Beside {
   protected override answerTo(q: Question, k: number) { if (q.id === 'dungeon.whichMagic' && q.ask === 'pick') this.labels[1] = q.choices[2].label.toUpperCase(); return super.answerTo(q, k); }
   /** The next call in the same running program, with everything its variables were left at, and new dice and answers. */
   goOn(input: Input, seed: number) { const t = new Tape(seed ^ 0x2f6b1d3); Object.assign(this.tape, { seed, list: [], at: 0 }); this.answers = Array.from({ length: 200 }, () => t.rnd()); this.asked = 0; this.sounds = []; this.tones = []; this.b.out = ''; this.next = input; return this.b.gosub(400); }
+  /** What differs on purpose: while the first dungeon is not won, its crown is there for somebody with the Caretaker's ice too (src/dungeon.ts, `treasure`). So the
+   *  ice is kept from the original's sight then, but where it is asked what to hold. Nothing else in the program looks at it. `false` leaves the original as it was. */
+  static mended = true; private ice = 0; private hidden = false;
+  private hide(yes: boolean) { if (this.hidden) this.b.put('PI%', ITEM.magicIce, yes ? 0 : this.ice); }
   protected begin(b: Basic, s: State) {
+    this.ice = s.items[ITEM.magicIce]; this.hidden = DungeonBeside.mended && !s.story.learned[EXHIBIT.pirates]; this.b = b; this.hide(true);
     COMMAND_NAMES.forEach((n, i) => b.put('CM$', i, n)); const vl = new Map<string, number>(); [[0, -1], [1, 0], [0, 1], [-1, 0]].forEach((p, i) => p.forEach((n, j) => vl.set(`${i},${j}`, n))); b.arrays.set('VL', vl); b.put('ST%', 34, 4); b.set('DL', 1); this.tones = []; this.files = [];
     b.put('CH$', 9, 'MAGIC FLAME'); b.put('CH$', 10, 'FIREBOLT'); b.set('V0', 0); if (!s.dungeon) return;
     for (const [k, get] of BELOW) b.set(k, get(s)); b.set('V0', v(s).close); lay(this.machine, s); this.set_ = v(s).level > 4 ? 5 : 9; v(s).beasts.forEach((o, i) => b.put('AH%', i, o?.hp ?? 77)); // of nobody, whatever was left there
@@ -48,6 +53,7 @@ export class DungeonBeside extends Beside {
     const m = this.machine;
     switch (address) {
       case 49194: { const i = this.next; if (!i) return super.sys(b, address, a); this.next = null; b.set('MC', 'way' in i ? i.way + 1 : 0); if ('command' in i) b.set('CM', i.command); return; }
+      case 49203: this.hide(false); super.sys(b, address, a); return this.hide(true);
       case 27782: m.sys(address, a.n(0), a.n(1), a.n(2)); b.set('V0', m.v[0]); return;
       case 27785: { const s = m.sys(address, a.n(0)); b.set('S0', s[0]); b.set('S1', s[1]); return; }
       case 27788: { const s = m.sys(address, a.n(0), a.n(1), Math.floor(a.n(2))); if (s[0] !== undefined) b.set('S0', s[0]); return; }
@@ -61,6 +67,6 @@ export class DungeonBeside extends Beside {
   protected own(b: Basic, s: State, same: (what: string, there: number, here: number) => void, differ: (what: string) => void) {
     for (const [k, get] of BELOW) same(k, b.num(k), get(s)); same('V0', b.num('V0'), v(s).close); laid(this.machine, s).forEach(differ); v(s).beasts.forEach((o, i) => o && same(`AH%(${i})`, b.item('AH%', i), o.hp));
   }
-  override compare(s: State, events: Event[], moved: boolean): string[] { const out = super.compare(s, events, moved), tones = events.flatMap((e) => (e.e === 'tone' ? [e.tone.join()] : [])); if (this.labels[0] !== this.labels[1]) out.push(`magic: ${this.labels.join(' there, ')} here`); if (tones.join(' ') !== this.tones.join(' ')) out.push(`tones: ${this.tones.join(' ')} there, ${tones.join(' ')} here`); return out; }
+  override compare(s: State, events: Event[], moved: boolean): string[] { this.hide(false); const out = super.compare(s, events, moved); this.hide(true); const tones = events.flatMap((e) => (e.e === 'tone' ? [e.tone.join()] : [])); if (this.labels[0] !== this.labels[1]) out.push(`magic: ${this.labels.join(' there, ')} here`); if (tones.join(' ') !== this.tones.join(' ')) out.push(`tones: ${this.tones.join(' ')} there, ${tones.join(' ')} here`); return out; }
 }
 const BEAST_NAMES = 'NERVE STREAKER,GNASHER TURTLE,TENDRO SNAPPER,NIGHT STALKER,GRAPPLER,KNUCKLES,DANGLER,MR POTATO,RAKER BRUTE,BLUE LION,GIANT SLUG,SLIME WART'.split(','); // 118:32000

@@ -162,11 +162,14 @@ function openChest(g: Game) {
 /** 4582-4583 */
 function findCoin(g: Game, coin: number, sound: number) { g.say(coin === ITEM.amethystCoin ? 'dungeon.findCoinAn' : 'dungeon.findCoin', { coin: PACK.items[coin] }); g.sound(sound); g.give(coin); }
 /** What each dungeon is for lies in the chests at the bottom: the first has the sapphire coin in one and the crown in another, unless you have it or have had the
- *  Caretaker's ice for it; in the third any of them has a jewel, until there are four. 4590-4598 */
+ *  Caretaker's ice for it; in the third any of them has a jewel, until there are four. 4590-4598
+ *  One thing differs from the original on purpose. There the ice keeps the crown away for good, also from somebody who once brought out the crown without
+ *  the coin: who then never has both, never has done the Pirate's Lair, and stays at the third level for ever. Here the crown is there until both were
+ *  brought out together. docs/OPEN.md, "Dungeons" */
 function treasure(g: Game): boolean {
   const s = g.s, v = here(g), spot = (x: number) => v.id === 1 && v.x === x && v.y === 8, take = (item: number) => { g.tell({ e: 'scene', id: 'prize' }); g.tell({ e: 'opened', what: CHEST, holds: 'item', kind: item }); };
   if (spot(9)) { take(ITEM.sapphireCoin); findCoin(g, ITEM.sapphireCoin, 39); return true; }
-  if (spot(11) && s.items[ITEM.crown] <= 0 && s.items[ITEM.magicIce] <= 0) { take(ITEM.crown); g.say('dungeon.findCrown'); g.give(ITEM.crown); g.sound(39); return true; }
+  if (spot(11) && s.items[ITEM.crown] <= 0 && (s.items[ITEM.magicIce] <= 0 || !s.story.learned[EXHIBIT.pirates])) { take(ITEM.crown); g.say('dungeon.findCrown'); g.give(ITEM.crown); g.sound(39); return true; }
   if (v.id === 3 && s.items[ITEM.guardJewel] < 4) { take(ITEM.guardJewel); g.say('dungeon.findJewel'); g.give(ITEM.guardJewel); g.sound(39); return true; } return false;
 }
 /** 4600-4630. A box heals, but for the first compass, which is never on the first level. */

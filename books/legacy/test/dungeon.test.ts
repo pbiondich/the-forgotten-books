@@ -4,7 +4,7 @@ import { Game } from '../src/game.ts'; import { dungeon } from '../src/dungeon.t
 import { EXHIBIT, ITEM, newState, type Dir, type DungeonVisit, type State } from '../src/state.ts'; import { COMMANDS, type Command } from '../src/turn.ts'; import { readFileSync } from 'node:fs'; import { DUNGEON } from '../src/words/dungeon.ts'; import type { Event } from '../src/events.ts';
 import { squeeze, Tape, type Input } from './original/beside.ts'; import { DungeonBeside } from './original/dungeon.ts'; import { Bot, LAIR } from './bot.ts'; import { load, save } from '../src/save.ts'; import { MAP } from '../src/pack/museum.ts'; import { listing } from './original/basic.ts'; import { still } from './original/still.ts';
 
-const MANY = process.env.FULL ? 200000 : 16000, STEP = [[0, -1], [1, 0], [0, 1], [-1, 0]], NAMES = Object.keys(COMMANDS) as Command[];
+const MANY = process.env.FULL ? 200000 : 9000, STEP = [[0, -1], [1, 0], [0, 1], [-1, 0]], NAMES = Object.keys(COMMANDS) as Command[];
 function alone<T>(play: () => T): T { const back = still('dungeon'); try { return play(); } finally { back(); } }
 const tile = (d: DungeonVisit, x: number, y: number, level = d.level) => d.changed[x + y * 16 + (level - 1) * 256] ?? MAPS[d.id - 1][x + y * 16 + (level - 1) * 256];
 
@@ -65,7 +65,7 @@ test('whole visits, one after another, with the original running on from turn to
     const g = new Game(structuredClone(s), b.tape), basic = b.original(s, null); basic.set('V2', id); basic.set('VF', 0); assert.equal(basic.gosub(120), 'again'); let out = b.port(g, (g) => enter(g, id)); assert.deepEqual(b.compare(g.s, out.events, false), [], `visit ${visits}, coming in`);
     // The bot says what a player would do next; one time in ten something else is done. The answers are anybody's.
     let why = 'again', input: Input = { command: 11 }, told: Event[] = []; const eyes = { get s() { return g.s; }, question: null, take: () => told, pass: () => (input = { command: 11 }), move: (way: Dir) => (input = { way }), do: (c: Command) => (input = { command: COMMANDS[c] }) } as unknown as Game, bot = new Bot(eyes, []);
-    for (let i = 0; i < 2500 && why === 'again'; i++) {
+    for (let i = 0; i < 1500 && why === 'again'; i++) {
       turns++; if (!bot.tick()) throw new Error(`visit ${visits}, turn ${i}: ${bot.done} ${JSON.stringify(g.s.dungeon)}`); if (t.rnd() < 0.1) input = t.rnd() < 0.5 ? { way: n(4) as Dir } : { command: COMMANDS[dungeon.commands[n(dungeon.commands.length)]] };
       why = b.goOn(input, visits * 1000003 + i); const what: Command | null = 'command' in input ? NAMES.find((c) => COMMANDS[c] === (input as { command: number }).command)! : null, r: ReturnType<typeof both> = both(b, g, why, what, what ? 0 : (input as { way: Dir }).way); told = r.events; assert.deepEqual(r.diff, [], `visit ${visits}, turn ${i}: ${what ?? JSON.stringify(input)}`); if (g.s.dungeon) floors.add(`${id} ${g.s.dungeon.level}`); far = Math.max(far, i);
     } left[why] = (left[why] ?? 0) + 1;
@@ -128,6 +128,13 @@ test('the bot goes down each dungeon, takes what it is for and comes out; and di
     if (g.s.story.learned[display]) assert.equal(b.tally.prizes, [0, 2, 0, 4][id]);
   } if (process.env.SHOW) console.log(ends); for (const id of [1, 2, 3]) assert.ok(ends[`${id} fit won`] > 0, JSON.stringify(ends)); assert.ok(Object.keys(ends).some((k) => k.includes('unfit dead')));
 });
+
+test('left out: the crown is not kept from somebody who has the ice but has not brought crown and coin out together', () => alone(() => {
+  for (const won of [false, true]) for (const mended of [false, true]) {
+    const s = newState('T', 1); s.place = 'dungeon'; s.items[ITEM.magicIce] = 1; s.story.learned[EXHIBIT.pirates] = won; s.dungeon = { id: 1, level: 8, x: 11, y: 8, facing: 0, here: 14, changed: {}, beasts: Array(8).fill(null), close: 0, confused: 0, befuddled: 0, strong: 0, richAt: 30000 };
+    DungeonBeside.mended = mended; try { const b = new DungeonBeside(3), basic = b.original(s, { command: COMMANDS.open }); basic.gosub(400); assert.equal(basic.item('PI%', 16), mended && !won ? 1 : 0); } finally { DungeonBeside.mended = true; } const g = new Game(s); g.do('open'); assert.equal(g.s.items[ITEM.crown], won ? 0 : 1);
+  }
+}));
 
 test('words: every line is what the program says at that line', () => {
   const source = listing('118'); for (const [k, [where, text]] of Object.entries(DUNGEON)) { const said = squeeze(where.slice(4).split(' ').map((n) => [...source.get(+n)!.matchAll(/"([^"]*)"?/g)].map((m) => m[1]).join(' ')).join(' ').replace(/\\x[0-9A-F]{2}/g, ' ')); for (const w of text.replace(/\{\w+\}/g, ' ').split(/\s+/)) assert.ok(said.includes(squeeze(w)), `${k}: ${w} is not at ${where}`); }

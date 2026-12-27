@@ -94,7 +94,7 @@ export function indoors(s: State, there: (x: number, y: number, f: Dir) => boole
 /** What is on a square of a dungeon, beasts apart. */
 const square = (s: State, level: number, x: number, y: number) => { const v = s.dungeon!, c = x + y * 16 + (level - 1) * 256; return v.changed[c] ?? MAPS[v.id - 1][c]; };
 /** The chests a dungeon is entered for: the coin's and the crown's in the first, any at the bottom of the third until there are four jewels. */
-export function wanted(s: State) { const v = s.dungeon!, it = s.items; return (l: number, x: number, y: number) => l === 8 && square(s, l, x, y) === 14 && (v.id === 1 ? y === 8 && ((x === 9 && !it[ITEM.sapphireCoin]) || (x === 11 && !it[ITEM.crown] && !it[ITEM.magicIce])) : v.id === 3 && it[ITEM.guardJewel] < 4); }
+export function wanted(s: State) { const v = s.dungeon!, it = s.items; return (l: number, x: number, y: number) => l === 8 && square(s, l, x, y) === 14 && (v.id === 1 ? y === 8 && ((x === 9 && !it[ITEM.sapphireCoin]) || (x === 11 && !it[ITEM.crown] && !(it[ITEM.magicIce] && s.story.learned[EXHIBIT.pirates]))) : v.id === 3 && it[ITEM.guardJewel] < 4); }
 /** Which way to go, or to climb, for the nearest square that is wanted, or for the way out if there is none; null if there is no way. It knows where everything hidden is. */
 export function below(s: State, want: (level: number, x: number, y: number) => boolean): Dir | 'climb' | null {
   const v = s.dungeon!, from = v.x + v.y * 16 + (v.level - 1) * 256, first = new Map<number, Dir | 'climb'>(), line = [from]; let out: Dir | 'climb' | null = null; const seen = new Set(line);

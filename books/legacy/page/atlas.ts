@@ -52,4 +52,4 @@ function below(m: Memory, v: Seen, st: State, floor: number): Sheet {
 /** The hero, seven dots by seven, looking north. */
 const ARROW = ['...#...', '..###..', '.#####.', '#######', '..###..', '..###..', '..###..'];
 /** Vent, hole down, slime, wire, hole up, chest, box. */
-const THING = [5, 1, 13, 15, 3, 8, 7];
+const THING = [4, 1, 13, 2, 3, 8, 7];

@@ -6,6 +6,7 @@ import type { Staged } from '../show.ts';
 import type { Dir } from '../../src/state.ts';
 import { ease, lerp } from './kit.ts';
 import { spring, type Spring } from './spring.ts';
+import { TILT } from './outdoors.ts';
 
 const FLAME = 24, BOLT = 25, BOW = new Set([6, 8]);
 interface Mote { p: T.Vector3; v: T.Vector3; age: number; life: number; c: T.Color; size: number; heavy: number }
@@ -57,7 +58,9 @@ export class Fight3D {
     return { hero: { wash: this.red * 0.55, tint: [1.3, 0.12, 0.06] as const }, foe: { wash: this.white * 0.72, tint: [1.7, 1.55, 1.25] as const } };
   }
   /** The camera's part: how near, how far down it looks, how far aside, and the tremble of a blow. */
-  view(calm: boolean): { near: number; tilt: number; shift: [number, number, number]; yaw: number } {
+  /** `high`: it stays where it is, for a creature that has no drawing to come near to. */
+  view(calm: boolean, high = false): { near: number; tilt: number; shift: [number, number, number]; yaw: number } {
+    if (high) return { near: 1, tilt: TILT, shift: [0, 0, 0], yaw: 0 };
     const k = ease(0, 1, this.intro), t = calm ? 0 : this.shake, a = this.age * 61, j: [number, number, number] = [Math.sin(a) * t, Math.sin(a * 1.3) * t * 0.7, 0], drift = calm ? 0 : Math.sin(this.age * 0.35) * 0.12, swing = -(this.from & 1 ? 2.4 : 3.4) * this.side * Math.sin(k * Math.PI); if (!this.full) return { near: lerp(1, 2, k), tilt: lerp(0.96, 0.8, k), shift: [j[0], j[1], 0.9 * k], yaw: 0 }; return { near: lerp(1, 2, k), tilt: lerp(0.96, 0.3, k), shift: [swing + drift + j[0], 1.35 * k + j[1], 0], yaw: 0 };
   }
 }

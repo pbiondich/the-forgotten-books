@@ -14,11 +14,10 @@ import { GLASS } from './colours.ts';
 import { ACROSS, DOWN, isOpen, plan, route, WAYS, type Plan, type Side } from './museum-plan.ts';
 import { pictureOf } from './pictures.ts';
 
-const SPRING = 1.34, RISE = 0.52, CROWN = SPRING + RISE; /** The hole a case fills: half its width, its foot and its head. */ const HOLE = { w: 0.7, lo: 0.535, hi: 1.282 }, GATE = { w: 0.56, side: 0.98, top: 1.46 };
+export const SPRING = 1.34, RISE = 0.52; const CROWN = SPRING + RISE; /** The hole a case fills: half its width, its foot and its head. */ const HOLE = { w: 0.7, lo: 0.535, hi: 1.282 }, GATE = { w: 0.56, side: 0.98, top: 1.46 };
 export const EYE = 1.0;
-export const GROUND = 10, SLIME = 11, WOOD = 12, IRON = 13;
 export const BRICK = 0, RIB = 1, FLOOR = 2, BRONZE = 3, GOLD = 4, SLATE = 5, DARK = 6, GLOW = 7, THREAD = 8, SIGN = 9;
-const arch = (s: number) => SPRING + RISE * Math.sqrt(Math.max(0, 1 - s * s));
+export const arch = (s: number) => SPRING + RISE * Math.sqrt(Math.max(0, 1 - s * s));
 /** How long the curve of the vault is from its foot to a place `s` from the middle, stretched a hair to come out in whole courses of brick (17). */
 const BEND = (() => { const n = 200, out = [0]; for (let i = 1; i <= n; i++) { const a = ((i - 1) / n) * 1.5708, c = (i / n) * 1.5708; out.push(out[i - 1] + Math.hypot(Math.cos(a) - Math.cos(c), RISE * (Math.sin(c) - Math.sin(a)))); } const k = ((4 / 56) * 17) / out[n]; return out.map((v) => v * k); })(), bend = (s: number) => { const t = (Math.acos(clamp(s)) / 1.5708) * 200, i = Math.min(199, Math.floor(t)); return lerp(BEND[i], BEND[i + 1], t - i); };
 export const middle = (x: number, y: number): [number, number] => [x * 2 + 1, y * 2 + 1];
@@ -26,12 +25,11 @@ export const middle = (x: number, y: number): [number, number] => [x * 2 + 1, y 
 export interface Aim { x: number; y: number; /** The wall's face that was pressed, if it was a wall. */ way: number | null; on: Side['on'] | 'floor' }
 
 // ---- the brick, painted once -----------------------------------------------------------------------------------
-/** What walls are laid in: six tones from dark to light, the mortar, how many courses to four units, how long a stone is, and whether it is below ground, where no light is but the hero's own. */
-export interface Stone { tones: readonly number[]; ash: number; rows: number; long: number; below?: boolean }
+/** What walls are laid in: six tones from dark to light, the mortar, how many courses to four units, and how long a stone is. */
+export interface Stone { tones: readonly number[]; ash: number; rows: number; long: number }
 const BRICKS: Stone = { tones: [0x4a1712, 0x6b2318, 0x86321f, 0xa24a26, 0xb9622f, 0xc77a3e], ash: 0x3d3431, rows: 56, long: 25.6 };
-/** The flat grey in which sight ends below. */ export const GREY = [0.042, 0.042, 0.046] as const;
 /** 1024 by 512 dots for 8 units by 4: four squares of the museum before it comes round again. Colour, and beside it which way each dot leans. */
-function brickwork(o: Stone): { skin: T.DataTexture; lean: T.DataTexture } {
+export function brickwork(o: Stone): { skin: T.DataTexture; lean: T.DataTexture } {
   const W = 1024, H = 512, rows = o.rows, long = o.long, course = H / rows, h = new Float32Array(W * H), c = new Uint8Array(W * H * 4), l = new Uint8Array(W * H * 4), wrap = (v: number, n: number) => ((v % n) + n) % n;
   /** Soft noise that joins up with itself, worked out once for each size. */ const field = (s: number, k: number) => { const w = W / s, q = H / s, at = new Float32Array(w * q); for (let j = 0; j < q; j++) for (let i = 0; i < w; i++) at[j * w + i] = hash(i, j, k); return (x: number, y: number) => { const u = x / s, v = y / s, a = Math.floor(u), b = Math.floor(v), f = u - a, g = v - b, F = f * f * (3 - 2 * f), G = g * g * (3 - 2 * g), a1 = (a + 1) % w, b1 = (b + 1) % q; return lerp(lerp(at[b * w + a], at[b * w + a1], F), lerp(at[b1 * w + a], at[b1 * w + a1], F), G); }; };
   const sagF = field(64, 1), chewF = field(8, 5), fineF = field(2, 6), bigF = field(256, 8), sootF = field(64, 9), midF = field(16, 12), tones = o.tones.map(paint), ash = paint(o.ash), glaze = paint(0x1c1218), light = (v: number) => Math.round(255 * clamp(v <= 0.0031308 ? 12.92 * v : 1.055 * v ** (1 / 2.4) - 0.055));
@@ -49,7 +47,7 @@ function brickwork(o: Stone): { skin: T.DataTexture; lean: T.DataTexture } {
 const FLICKER = `float flicker(float who, float t) { float a = noise2(vec2(t * 2.6 + who * 37., who * 11.)), b = noise2(vec2(t * 7.5 + who * 19., 4.)); return .8 + .26 * a + .1 * b; }`;
 const WALL_V = `attribute vec4 make; attribute vec2 run; attribute vec4 fire; attribute vec4 cold; attribute float who; uniform vec3 glow[18]; uniform float time; varying vec4 vMake, vFire; varying vec2 vRun; varying vec3 vP, vN, vCold; varying float vFar, vBeat; ${NOISE} ${FLICKER}
 void main() { vMake = make; vBeat = flicker(who, time); vRun = run; vFire = fire; vP = position; vN = normal; int d = int(cold.y + .5), e = int(cold.w + .5); vCold = glow[d] * cold.x + glow[e] * cold.z; vec4 v = viewMatrix * vec4(position, 1.); vFar = -v.z; gl_Position = projectionMatrix * v; }`;
-const WALL_F = `uniform sampler2D skin, lean, mirror; uniform float time, dim, wet, held, below; uniform vec3 grey; uniform vec2 size; uniform vec3 me, fog, glow[18]; varying vec4 vMake, vFire; varying vec2 vRun; varying vec3 vP, vN, vCold; varying float vFar, vBeat; ${NOISE}
+const WALL_F = `uniform sampler2D skin, lean, mirror; uniform float time, dim, wet, held, foot; uniform vec2 size; uniform vec3 me, fog, glow[18]; varying vec4 vMake, vFire; varying vec2 vRun; varying vec3 vP, vN, vCold; varying float vFar, vBeat; ${NOISE}
 vec3 three(vec3 a, vec3 b, vec3 c, float t) { return t < .5 ? mix(a, b, t * 2.) : mix(b, c, t * 2. - 1.); }
 float grain(vec2 q, float k) { return noise2(q * .06 + k) * .45 + noise2(q * .17 + k * 3.) * .3 + noise2(q * .5 + k * 5.) * .25; }
 void main() {
@@ -58,9 +56,9 @@ void main() {
   vec2 on = an.y > .7 ? vP.xz : an.x > an.z ? vP.zy : vP.xy, q = floor(on * 64.); float g = grain(q, seed), gx = grain(q + vec2(1., 0.), seed), gy = grain(q + vec2(0., 1.), seed);
   vec3 e1 = an.y > .7 ? vec3(1., 0., 0.) : an.x > an.z ? vec3(0., 0., 1.) : vec3(1., 0., 0.), e2 = an.y > .7 ? vec3(0., 0., 1.) : vec3(0., 1., 0.);
   if (kind < .5) { // brick: the picture carries it, and which way each dot leans
-    float side = below < .5 ? 0. : an.x > an.z ? sign(vN.x) : 2. * sign(vN.z); vec2 laid = vRun + vec2(an.y < .02 ? side * 1.7 : 0., 0.), grown = floor(vRun * 40.) + vec2(side * 212., 0.); /* below, no wall is the mirror of the one across from it */ vec4 b = texture2D(skin, laid / vec2(8., 4.)); albedo = b.rgb * 1.5; vec2 l = texture2D(lean, laid / vec2(8., 4.)).xy - .5; vec3 along = an.y > .3 || an.x < .5 ? vec3(1., 0., 0.) : vec3(0., 0., 1.); if (an.x > .5 || (an.y > .3 && an.x > an.z)) along = vec3(0., 0., 1.); vec3 up = normalize(cross(n, along)); if (up.y < 0. && an.y < .7) up = -up;
+    vec2 laid = vRun - vec2(0., foot); /* a course begins where the vault does */ vec4 b = texture2D(skin, laid / vec2(8., 4.)); albedo = b.rgb * 1.5; vec2 l = texture2D(lean, laid / vec2(8., 4.)).xy - .5; vec3 along = an.y > .3 || an.x < .5 ? vec3(1., 0., 0.) : vec3(0., 0., 1.); if (an.x > .5 || (an.y > .3 && an.x > an.z)) along = vec3(0., 0., 1.); vec3 up = normalize(cross(n, along)); if (up.y < 0. && an.y < .7) up = -up;
     float soft = exp(-vFar * .09); n = normalize(n + (along * l.x + up * l.y) * 1.9 * soft); shine = b.a < .8 ? .16 : .04; albedo *= mix(1., .32 + .68 * open, .9);
-    float smoke = vMake.z; albedo *= mix(.24, 1., smoke); if (below > .5) { vec2 w = grown / 40.; float m = noise2(w * 1.3 + 3.) * .5 + noise2(w * 4.1) * .32 + hash2(grown) * .18 + (.42 - vP.y) * .1; if (m > .6) { albedo = mix(vec3(.008, .055, .022), vec3(.03, .19, .055), step(.68, m) * .7 + hash2(grown + 9.) * .3); n = normalize(vN); shine = .1; } }
+    float smoke = vMake.z; albedo *= mix(.24, 1., smoke);
   } else if (kind < 1.5) { float stone = floor(vRun.x / .17), joint = vRun.x > 0. ? step(fract(vRun.x / .17), .07) : 0.; albedo = three(vec3(.2, .185, .18), vec3(.36, .335, .32), vec3(.55, .52, .49), clamp(g * .9 + (hash2(vec2(stone, seed)) - .5) * .35, 0., 1.)) * vMake.z * (1. - joint * .62); shine = .12; albedo *= .3 + .7 * open; }
   else if (kind < 2.5) { albedo = vec3(.012, .011, .013) * (.6 + g); }
   else if (kind < 3.5) { float ver = smoothstep(.34, .6, g + (hash2(q + 3.) - .5) * .12); albedo = mix(vec3(.16, .085, .035), vec3(.09, .3, .4), ver) * vMake.z; n = normalize(n - (e1 * (gx - g) + e2 * (gy - g)) * .8); shine = mix(.9, .3, ver); tight = 26.; albedo *= .35 + .65 * open; }
@@ -69,21 +67,16 @@ void main() {
   else if (kind < 6.5) { albedo = vec3(.02, .013, .011) * open; }
   else if (kind < 7.5) { int d = int(seed + .5); albedo = vec3(0.); own = glow[d] * vMake.z; }
   else if (kind < 8.5) { albedo = vec3(0.); own = vec3(1., .66, .2) * vMake.z * held * (.8 + .2 * sin(time * 1.7)); }
-  else if (kind < 9.5) { albedo = vec3(.014, .01, .009); shine = .3; }
-  else if (kind < 10.5) { vec2 k = floor(vP.xz * 26.); float r_ = hash2(k), big = noise2(vP.xz * 2.3); albedo = vec3(.03, .028, .032) * (.6 + g * .8 + big * .5); if (r_ > .965) albedo = vec3(.2, .03, .02); else if (r_ > .93) albedo = vec3(.12, .11, .12); shine = .25 * smoothstep(.55, .75, big); }
-  else if (kind < 11.5) { vec2 c_ = vP.xz - floor(vP.xz / 2.) * 2. - 1., k_ = floor(vP.xz * 30.) / 30.; float e_ = .95 - length(c_) * 1.05 + (noise2(k_ * 2.7 + 4.) - .5) * 1.1 + (noise2(k_ * 8.) - .5) * .35; if (e_ < .4) discard; g = clamp((e_ - .4) * 2.2 + (hash2(k_ * 30.) - .5) * .3, 0., 1.); if (e_ < .46) g = 0.; albedo = mix(vec3(.01, .07, .025), vec3(.07, .34, .09), floor(g * 4.) / 3.) * vMake.z; shine = .8; tight = 30.; }
-  else if (kind < 12.5) { vec2 k = q; albedo = mix(vec3(.11, .014, .012), vec3(.24, .04, .028), g) * vMake.z * (mod(k.y, 14.) < 1. ? .35 : 1.); shine = .2; }
-  else { albedo = vec3(.05, .08, .26) * (.6 + g * .8) * vMake.z; shine = .9; tight = 28.; }
+  else { albedo = vec3(.014, .01, .009); shine = .3; }
   // the light: fire that flickers, the cold light of the cases, and a little that goes with whoever walks here
   vec3 toward = vFire.xyz; float sure = length(toward), beat = vBeat, strong = vFire.w; if (sure > .001) toward /= sure;
   float facing = mix(.55, max(dot(n, toward), 0.) * 1.12 + .06, clamp(sure, 0., 1.)); vec3 fire = mix(vec3(1.35, .54, .17), vec3(1.7, .93, .42), smoothstep(.15, 1.6, strong)) * strong * beat * dim; vec3 light = fire * facing; vec3 half_ = normalize(toward + eye); vec3 gleam = fire * pow(max(dot(n, half_), 0.), tight) * sure;
-  vec3 pale = mix(albedo, vec3(dot(albedo, vec3(.4, .5, .1))) * 1.35, .5) * vCold * .85; if (below > .5 && kind > .5 && kind < 1.5) albedo *= vec3(.32, .36, .5) * .16; vec3 mine = me - vP; float near = length(mine); light += below > .5 ? vec3(1.2, 1.02, .84) * 1.08 * (.3 + .7 * max(dot(n, mine / near), 0.)) / (1. + near * near * .16) * (.94 + .06 * sin(time * 9.) * sin(time * 5.3)) : vec3(.52, .36, .27) * .3 * (.35 + .65 * max(dot(n, mine / near), 0.)) / (1. + near * near * .3); light += vec3(.085, .055, .056) * open;
+  vec3 pale = mix(albedo, vec3(dot(albedo, vec3(.4, .5, .1))) * 1.35, .5) * vCold * .85; vec3 mine = me - vP; float near = length(mine); light += vec3(.52, .36, .27) * .3 * (.35 + .65 * max(dot(n, mine / near), 0.)) / (1. + near * near * .3); light += vec3(.085, .055, .056) * open;
   vec3 col = (albedo * light + pale) * 1.25 + gleam * shine * .5 + vCold * shine * .25 * pow(1. - abs(dot(n, eye)), 2.) + own;
   if (kind > 1.5 && kind < 2.5) { // black stone, polished: slabs with a hair of a joint, and everything above lying in it upside down
     vec2 s = vP.xz, tile = floor(s * vec2(1., 1.)), f = fract(s); float jog = (hash2(tile) - .5) * .02, joint = min(min(f.x, 1. - f.x), min(f.y, 1. - f.y)); float seam = smoothstep(.006, .018, joint); vec2 slope = (vec2(hash2(tile + 5.), hash2(tile + 9.)) - .5) * .014 + (vec2(noise2(s * 9.), noise2(s * 9. + 40.)) - .5) * .006;
     float cosine = max(eye.y, 0.), fres = .3 + .7 * pow(1. - cosine, 2.6); vec2 at = gl_FragCoord.xy / size + slope * vec2(1., 2.); float blur = clamp(1.2 + jog * 8. + noise2(s * 3.) * 1.3, 0., 4.); vec3 back = vec3(0.); for (int i = 0; i < 5; i++) { float k = float(i) - 2.; back += textureLod(mirror, at + vec2(0., k * .0065 * (1. + blur * .5)), blur).rgb * (i == 2 ? .3 : .175); }
     float worn = noise2(s * 1.4 + 7.) * .5 + noise2(s * 5.) * .3; col += back * fres * (.95 - worn * .5) * seam * wet; col += fire * .02 * (1. - seam) + vCold * (.045 + .05 * worn) * seam; float speck = step(.9975, hash2(floor(s * 56.))); col += speck * light * .035; }
-  if (below > .5) { gl_FragColor = vec4(mix(col, grey, smoothstep(5.4, 9.8, vFar)), 1.); return; }
   if (kind < 7.) col *= mix(.3, 1., smoothstep(.5, 2.5, vFar)); // what is right beside you is darkest: the light is always ahead
   float haze = 1. - exp(-max(vFar - 1.5, 0.) * .085); col = mix(col, fog * (.4 + dim * .6), haze);
   gl_FragColor = vec4(col, 1.); }`;
@@ -116,8 +109,8 @@ export class Museum3D {
   protected a: Arts; protected wall: T.ShaderMaterial; protected flame: T.ShaderMaterial; protected halo: T.ShaderMaterial; protected built: Uint8Array | null = null; protected body = new T.Group(); protected cases: Case[] = []; protected plan: Plan = { rooms: [], sides: [] };
   protected glow = Array.from({ length: 18 }, () => new T.Vector3()); protected mirror = new T.WebGLRenderTarget(4, 4, { type: T.HalfFloatType, generateMipmaps: true, minFilter: T.LinearMipmapLinearFilter, magFilter: T.LinearFilter }); protected under = new T.PerspectiveCamera(); protected dust: T.Points; protected pick = new T.Raycaster();
   /** Where the hero is seen to be, and how he has turned; how far he is looking about without turning. */ at = { x: 7, z: 3, yaw: 0 }; look = { yaw: 0, pitch: 0 }; protected lean = 0; protected stride = 0; protected back = 0.52; /** How far he has gone into a picture that is a way out, 0 to 1. */ through = 0; /** How long it takes, in seconds: long the first time, short when one knows it. */ takes = 0.9; protected dim = 1;
-  constructor(a: Arts, stone: Stone = BRICKS) {
-    this.a = a; const { skin, lean } = brickwork(stone), u = { below: { value: stone.below ? 1 : 0 }, grey: { value: new T.Vector3(...GREY) }, skin: { value: skin }, lean: { value: lean }, mirror: { value: this.mirror.texture }, time: { value: 0 }, dim: { value: 1 }, wet: { value: 1 }, held: { value: 0.6 }, size: { value: new T.Vector2(1, 1) }, me: { value: new T.Vector3() }, fog: { value: new T.Vector3(0.016, 0.0065, 0.006) }, glow: { value: this.glow } };
+  constructor(a: Arts, stone: Stone | null = BRICKS) {
+    this.a = a; const { skin, lean } = stone ? brickwork(stone) : { skin: null, lean: null }, u = { foot: { value: SPRING % (4 / (stone ?? BRICKS).rows) }, skin: { value: skin }, lean: { value: lean }, mirror: { value: this.mirror.texture }, time: { value: 0 }, dim: { value: 1 }, wet: { value: 1 }, held: { value: 0.6 }, size: { value: new T.Vector2(1, 1) }, me: { value: new T.Vector3() }, fog: { value: new T.Vector3(0.016, 0.0065, 0.006) }, glow: { value: this.glow } };
     this.wall = new T.ShaderMaterial({ uniforms: u, vertexShader: WALL_V, fragmentShader: WALL_F, side: T.DoubleSide }); this.flame = new T.ShaderMaterial({ uniforms: { time: u.time, dim: u.dim, grow: { value: new T.Vector2(0.13, 0.3) } }, vertexShader: FLAME_V, fragmentShader: FLAME_F, side: T.DoubleSide });
     this.halo = new T.ShaderMaterial({ uniforms: { time: u.time, dim: u.dim, grow: { value: new T.Vector2(0.62, 1.24) } }, vertexShader: FLAME_V, fragmentShader: HALO_F, side: T.DoubleSide, transparent: true, depthWrite: false, blending: T.AdditiveBlending });
     this.scene.background = new T.Color(0.01, 0.004, 0.004); this.scene.add(this.body); this.eye.rotation.order = 'YXZ'; this.under.matrixAutoUpdate = false; this.under.matrixWorldAutoUpdate = false; this.dust = this.motes(u.time); this.scene.add(this.dust);
@@ -154,11 +147,11 @@ export class Museum3D {
     for (const way of [1, 2]) if (r.open[way]) this.rib(b, run, r.x, r.y, way, map); pad();
   }
   /** One slim rib of pale marble for each square, close under the brick. It takes the orange of the torches and the colour of the glass. The brick runs down to the floor. */
-  protected rib(b: Build, run: number[], x: number, y: number, way: number, map: Uint8Array) {
-    const east = way === 1, cx = x * 2 + (east ? 2 : 1), cz = y * 2 + (east ? 1 : 2), at = (s: number, h: number, o: number): V3 => (east ? [cx + o, h, cz + s] : [cx + s, h, cz + o]), dir = (s: number, h: number, o: number): V3 => (east ? [o, h, s] : [s, h, o]), N = 24, wide = 0.05, deep = 0.034, seed = x * 5 + y * 3, pad = () => { while (run.length < b.size * 2) run.push(0); }; pad();
-    const strip = (o: (j: number) => number, off: (j: number) => number, n: (m: number) => V3, tone: number) => { b.sheet(N, 1, (i, j) => { const m = Math.PI * (1 - i), k = 1 - off(j); run.push(0.02 + bend(Math.abs(Math.cos(m))) * 1 + (i > 0.5 ? 2.55 - 2 * bend(Math.abs(Math.cos(m))) : 0), j); return { p: at(Math.cos(m) * k, SPRING + Math.sin(m) * (RISE - off(j)), o(j)), n: n(m) }; }, RIB, seed, tone); pad(); };
+  protected rib(b: Build, run: number[], x: number, y: number, way: number, map: Uint8Array, parts: readonly (readonly [number, number])[] = [[0, 1]]) {
+    void map; const east = way === 1, cx = x * 2 + (east ? 2 : 1), cz = y * 2 + (east ? 1 : 2), at = (s: number, h: number, o: number): V3 => (east ? [cx + o, h, cz + s] : [cx + s, h, cz + o]), dir = (s: number, h: number, o: number): V3 => (east ? [o, h, s] : [s, h, o]), N = 24, wide = 0.05, deep = 0.034, seed = x * 5 + y * 3, pad = () => { while (run.length < b.size * 2) run.push(0); }; pad();
+    const strip = (o: (j: number) => number, off: (j: number) => number, n: (m: number) => V3, tone: number) => { for (const [from, to] of parts) b.sheet(Math.max(3, Math.round(N * (to - from))), 1, (i0, j) => { const i = lerp(from, to, i0), m = Math.PI * (1 - i), k = 1 - off(j); run.push(0.02 + bend(Math.abs(Math.cos(m))) * 1 + (i > 0.5 ? 2.55 - 2 * bend(Math.abs(Math.cos(m))) : 0), j); return { p: at(Math.cos(m) * k, SPRING + Math.sin(m) * (RISE - off(j)), o(j)), n: n(m) }; }, RIB, seed, tone); pad(); };
     strip((j) => lerp(-wide, wide, j), () => deep, (m) => dir(-Math.cos(m) * 0.6, -Math.sin(m), 0), 1); for (const q of [-1, 1]) strip(() => q * wide, (j) => lerp(deep, -0.02, j), () => dir(0, 0, q), 0.8);
-    for (const side of [-1, 1]) { const px = east ? x : x + side, py = east ? y + side : y, free = this.opens(px, py) || this.opens(px + (east ? 1 : 0), py + (east ? 0 : 1)), box = (s0: number, s1: number, h0: number, h1: number, o: number, tone: number) => { const lo = at(Math.min(s0, s1), h0, -o), hi = at(Math.max(s0, s1), h1, o); b.box(lo[0], lo[1], lo[2], hi[0] - lo[0], h1 - h0, hi[2] - lo[2], RIB, seed + 5, tone, { bottom: h0 > 0 }); pad(); };
+    for (const side of [-1, 1]) { const px = east ? x : x + side, py = east ? y + side : y, free = this.opens(px, py) && this.opens(px + (east ? 1 : 0), py + (east ? 0 : 1)), box = (s0: number, s1: number, h0: number, h1: number, o: number, tone: number) => { const lo = at(Math.min(s0, s1), h0, -o), hi = at(Math.max(s0, s1), h1, o); b.box(lo[0], lo[1], lo[2], hi[0] - lo[0], h1 - h0, hi[2] - lo[2], RIB, seed + 5, tone, { bottom: h0 > 0 }); pad(); };
       box(side * 0.955, side * 1.01, SPRING - 0.075, SPRING + 0.012, wide + 0.012, 1.02); if (free) box(side * 0.94, side * 1.06, 0, SPRING - 0.07, 0.06, 0.9); } // a small block where it springs; a slim post where no wall carries it
   }
   /** One piece of wall, with what is on it. */
@@ -225,7 +218,7 @@ export class Museum3D {
   }
   /** What is under a spot of the picture, given as -1 to 1 each way. */
   aim(nx: number, ny: number): Aim | null {
-    if (!this.built) return null; this.pick.setFromCamera(new T.Vector2(nx, ny), this.eye); const { origin: o, direction: d } = this.pick.ray; let x = Math.floor(this.at.x / 2), y = Math.floor(this.at.z / 2); const step = 0.02;
+    if (!this.plan.rooms.length) return null; this.pick.setFromCamera(new T.Vector2(nx, ny), this.eye); const { origin: o, direction: d } = this.pick.ray; let x = Math.floor(this.at.x / 2), y = Math.floor(this.at.z / 2); const step = 0.02;
     for (let t = 0; t < 26; t += step) { const X = o.x + d.x * t, Y = o.y + d.y * t, Z = o.z + d.z * t, cx = Math.floor(X / 2), cy = Math.floor(Z / 2); if (!this.opens(cx, cy)) { if (t < 1.2 && !(cx === x && cy === y) && Math.hypot(X - this.at.x, Z - this.at.z) < 0.9) continue; const way = WAYS.findIndex(([a, b]) => cx === x + a && cy === y + b); if (way < 0) return { x, y, way: null, on: 'brick' }; const s = this.plan.sides.find((q) => q.x === x && q.y === y && q.way === way); return { x, y, way, on: s?.on ?? 'brick' }; } x = cx; y = cy; if (Y <= 0) return { x, y, way: null, on: 'floor' }; }
     return { x, y, way: null, on: 'floor' };
   }

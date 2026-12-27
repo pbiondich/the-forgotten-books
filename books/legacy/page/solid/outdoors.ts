@@ -17,6 +17,8 @@ export class Outdoors {
   constructor(background = 0x16324a) {
     const s = this.sun; s.castShadow = true; s.shadow.mapSize.set(2048, 2048); s.shadow.bias = -0.0008; s.shadow.normalBias = 0.05; s.shadow.radius = 1; Object.assign(s.shadow.camera, { left: -25, right: 25, top: 25, bottom: -25, near: 1, far: 110 }); this.fill.position.set(0.5, 0.02, 1); this.scene.add(s, s.target, this.fill, this.sky, this.cast.group); this.scene.background = new T.Color(background);
   }
+  /** How much light the day has, and its colour. */
+  weather(k: number, c: readonly [number, number, number]) { this.sun.intensity = 3.3 * k; this.fill.intensity = 2.9 * k; this.sky.intensity = 0.55 * k; this.sun.color.setRGB(1 * c[0], 0.871 * c[1], 0.644 * c[2]); this.cast.hour.value.set(c[0] * (0.35 + 0.65 * k), c[1] * (0.35 + 0.65 * k), c[2] * (0.35 + 0.65 * k)); }
   /** How many dots the shadows' own picture is wide. */
   private dots = 2048; shadows(n: number) { if (this.dots === n) return; this.dots = n; const s = this.sun.shadow; s.mapSize.set(n, n); s.map?.dispose(); s.map = null; }
   /** Bring the camera to where the hero is. `close` draws it nearer, for a fight. */

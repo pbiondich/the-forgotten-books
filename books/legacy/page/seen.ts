@@ -46,7 +46,7 @@ export class Seen {
     }
   }
   /** The end of a turn: whatever was missed is put right, but the plaque before you stays. Only the page knows that one is up; the state knows what is behind the glass. */
-  settle(s: State) { const { x, y, face } = this.you, up = this.place === 'museum' ? this.plaque : null, f = this.fight; this.all(s); if (this.card && f && s.road.meeting) this.fight = { ...f, count: s.road.meeting.count }; if (up !== null && s.place === 'museum' && this.you.x === x && this.you.y === y && this.you.face === face) this.plaque = up; }
+  settle(s: State) { const { x, y, face } = this.you, guards = this.guards, town = this.place, up = this.place === 'museum' ? this.plaque : null, f = this.fight; this.all(s); if (this.place === town) this.guards.forEach((o, i) => { const q = guards[i]; if (q) o.face = this.alarm && q.x === o.x && q.y === o.y && o.x < 250 ? facing(o, this.you) : q.face; }); if (this.card && f && s.road.meeting) this.fight = { ...f, count: s.road.meeting.count }; if (up !== null && s.place === 'museum' && this.you.x === x && this.you.y === y && this.you.face === face) this.plaque = up; }
   /** One thing that happened. */
   apply(e: Event, g: Game) {
     const s = g.s, y = this.you;
@@ -63,7 +63,7 @@ export class Seen {
       case 'walks': { const o = this.place === 'dungeon' ? null : this.guards[e.at], b = this.beasts[e.at]; if (o) { o.face = wayTo(o, e); o.x = e.x; o.y = e.y; } if (this.place === 'dungeon' && b) { b.x = e.x; b.y = e.y; } break; }
       case 'arrives': if (this.place === 'dungeon') { const b = s.dungeon?.beasts[e.at]; this.beasts[e.at] = { x: e.x, y: e.y, kind: b?.kind ?? 0 }; } else this.guards[e.at] = { x: e.x, y: e.y, face: 2 }; break;
       case 'slain': case 'vanished': if (this.fight && this.fight.count > 1) this.fight.count--; if (this.place === 'dungeon') this.beasts[e.at] = null; else if (this.place !== 'overworld' && this.guards[e.at]) this.guards[e.at].x = this.guards[e.at].y = 255; break;
-      case 'alarm': this.alarm = e.on; break;
+      case 'alarm': this.alarm = e.on; if (e.on) for (const o of this.guards) if (o.x < 250) o.face = facing(o, y); break; // all of them turn at once (docs/distinctives.md, 3)
       case 'roof': case 'altered': { const at = this.place === 'museum' ? s.museum.changed : this.place === 'dungeon' ? s.dungeon?.changed : this.place === 'town' ? s.town?.changed : s.castle?.changed, tiles = this.place === 'museum' || this.place === 'dungeon' ? this.corridor : this.ground?.tiles; const told = (e as { tiles?: number[] }).tiles; /* the castle says what each becomes, because some change again in the same turn */ if (tiles && at) e.cells.forEach((c, i) => { tiles[c] = told?.[i] ?? at[c] ?? this.base(c); }); break; }
       case 'light': this.dim = e.dim; break;
       case 'plaque': this.plaque = e.display; if (this.open?.display !== e.display) this.open = null; break; // read once more while the case stands open: nothing says so again, and it stays open
@@ -92,6 +92,8 @@ export class Seen {
 }
 /** How a table looks as you sit down, before the rules have laid anything on it. */
 const BEGINS: Record<Table['game'], () => Table> = { blackjack: () => ({ game: 'blackjack', bet: 0, hero: [], dealer: [] }), stones: () => ({ game: 'stones', hero: [], dealer: [], bid: null }), flipflop: () => ({ game: 'flipflop', bet: 0, red: true, bucket: 1, seed: 1, bumpers: 0xffffffff, since: 0, interval: 0 }), stadium: () => ({ game: 'stadium', school: 'armor', level: 0, wave: 0, hits: 0 }) };
+/** Which way one looks from here to see somebody there. */
+export const facing = (a: Spot, b: Spot): Dir => (Math.abs(b.x - a.x) > Math.abs(b.y - a.y) ? (b.x > a.x ? 1 : 3) : b.y < a.y ? 0 : 2);
 const wayTo = (a: Spot, b: Spot): Dir => (b.x > a.x ? 1 : b.x < a.x ? 3 : b.y < a.y ? 0 : 2);
 /** What the display holds: the staff and not the knife, the Compendium and not the bare pedestal. As src/museum.ts tells it when a case opens. */
 const secondOf = (s: State, d: number) => (d === 0 ? s.story.exhibits[0] > 0 : d === 1 && s.story.exhibits[1] === -1);

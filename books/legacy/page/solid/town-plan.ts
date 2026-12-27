@@ -5,7 +5,7 @@ import type { House } from '../../src/pack/town.ts';
 
 export type Thing = 'floor' | 'wall' | 'hatch' | 'counter' | 'check' | 'shelf' | 'goods' | 'table' | 'stools' | 'ball' | 'bars' | 'keeper' | 'outer' | 'post' | 'tree' | 'hedge' | 'flowers' | 'turret' | 'fence' | 'grave' | 'stream' | 'flue' | 'porch' | 'desk' | 'bed' | 'pool' | 'rim' | 'stone' | 'well' | 'roof' | 'other';
 /** What is underfoot out of doors. */
-export type Soil = 'lawn' | 'rough' | 'earth' | 'paved' | 'mat' | 'sill' | 'boards' | 'stream' | 'deck' | 'meadow';
+export type Soil = 'lawn' | 'rough' | 'earth' | 'paved' | 'mat' | 'sill' | 'boards' | 'stream' | 'deck' | 'meadow' | 'mown';
 const inside = (t: number, ...r: [number, number][]) => r.some(([a, b]) => t >= a && t <= b);
 /** The rules' own line: from 45 to 191 nobody walks (src/guards.ts). */
 export const stands = (t: number) => t >= 45 && t < 192;
@@ -15,10 +15,14 @@ export function outdoors(t: number): Thing { return !stands(t) ? 'floor' : t ===
 const WALLED = new Set([47, 72, 91, 164, 165, 167, 168, 169, 177]);
 /** The same set under a roof; `wall` is what the walls of this house are drawn with. */
 export function indoors(t: number, wall: number): Thing { return t === wall || (WALLED.has(t) && t !== wall) ? 'wall' : t >= 151 && t <= 153 || t === 96 ? 'shelf' : t === 163 ? 'desk' : t === 89 || t === 90 ? 'flue' : t >= 76 && t <= 78 ? 'turret' : !stands(t) ? (t >= 28 && t <= 31 ? 'goods' : 'floor') : t === 166 ? 'hatch' : t === 52 ? 'counter' : t === 79 ? 'shelf' : t === 162 ? 'goods' : t === 156 ? 'table' : t === 157 ? 'stools' : t >= 159 && t <= 161 ? 'ball' : t === 154 || t === 155 ? 'bars' : t >= 178 && t <= 182 ? 'keeper' : t === 49 || t === 62 || t === 158 ? 'bed' : 'other'; }
-export function soil(t: number): Soil | null { if (t >= 32 && t <= 39 && t !== 35) return t === 34 ? 'sill' : 'mat'; if (t === 13 || t === 44) return 'meadow'; if (t >= 40 && t <= 44) return t === 42 ? 'paved' : t === 41 ? 'lawn' : t === 44 ? 'rough' : t === 43 ? 'earth' : null; if (t === 34) return 'sill'; if (t === 2) return 'paved'; if (t >= 20 && t <= 22) return 'deck'; if (t === 24 || t === 25 || t === 35) return 'sill'; if ([3, 9, 10, 11, 27].includes(t)) return 'lawn'; if (inside(t, [16, 19]) || [4, 5, 6, 8, 13].includes(t)) return 'rough'; if ([1, 14, 26].includes(t)) return 'earth'; return null; }
+export function soil(t: number): Soil | null { if (t === 5) return 'mown'; if (t >= 32 && t <= 39 && t !== 35) return t === 34 ? 'sill' : 'mat'; if (t === 13 || t === 44) return 'meadow'; if (t >= 40 && t <= 44) return t === 42 ? 'paved' : t === 41 ? 'lawn' : t === 44 ? 'rough' : t === 43 ? 'earth' : null; if (t === 34) return 'sill'; if (t === 2) return 'paved'; if (t >= 20 && t <= 22) return 'deck'; if (t === 24 || t === 25 || t === 35) return 'sill'; if ([3, 9, 10, 11, 27].includes(t)) return 'lawn'; if (inside(t, [16, 19]) || [4, 5, 6, 8, 13].includes(t)) return 'rough'; if ([1, 14, 26].includes(t)) return 'earth'; return null; }
 
 /** A roof on its way off, from 0 to 1: how high and how far north it is, and how much of it has gone in grains. The same `gone` goes to the picture and to its shadow. It stays whole for most of the way. */
 export function lifted(t: number) { const k = Math.max(0, Math.min(1, (t - 0.6) / 0.4)); return { y: 9.5 * t ** 1.7, z: -3.2 * t ** 2.4, gone: k * k * (3 - 2 * k), there: t < 0.999 }; }
+/** What does not hide him sinks to: walls that stand between him and whoever looks, while he is under a roof. */
+export const CUT = 0.5;
+/** How far down a wall is at a spot, 0 to 1, when he stands at `hx, hz`: three squares to his south and four to each side. The shader has the same line (`SINK`, town3d.ts). */
+export const sunk = (x: number, z: number, hx: number, hz: number) => (Math.abs(Math.floor(x) + 0.5 - hx) < 4.6 && Math.abs(Math.floor(z) + 0.5 - hz - 2.1) < 2.2 ? 1 : 0);
 export interface Keeper { /** The top left of his two by two squares. */ x: number; y: number; /** What is done at his counter: the number of the squares before it. */ trade: number; face: 0 | 1 | 2 | 3 }
 export interface Rooms { house: number; wall: number; squares: readonly number[]; what: Map<number, Thing>; tiles: Map<number, number>; keepers: Keeper[]; /** Every square the house covers when it is shut. */ cover: Set<number> }
 /** What is under each roof. */

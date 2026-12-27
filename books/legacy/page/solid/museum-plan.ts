@@ -1,5 +1,7 @@
 // The museum as something to build: which squares are floor, which way each is vaulted, and what is on every piece of wall. Worked out from the same map the
 // rules walk by and from nothing else, so what is built and what can be walked are one thing (test/solid.test.ts). No drawing here.
+import { hash } from './kit.ts';
+
 export const ACROSS = 24, DOWN = 32;
 const DOOR = 129, TORCH = 130, CASE = 224, SOLID = 128;
 /** North, east, south, west, as everywhere in the game. */
@@ -30,6 +32,14 @@ export const lies = (map: ArrayLike<number>, floor: number, x: number, y: number
 export function levelPlan(map: ArrayLike<number>, floor: number): Plan {
   const rooms: Room[] = [], sides: Side[] = [], open = (x: number, y: number) => below(map, floor, x, y) !== ROCK, more = ROUND_THE_EDGE === 'way' ? 6 : 0; for (let y = 0; y < LEVEL; y++) for (let x = -more; x < LEVEL + more; x++) { if (!open(x, y) || ((x < 0 || x > 15) && !(open(0, y) && open(15, y)))) continue; const o = WAYS.map(([a, b]) => open(x + a, y + b)), ns = o[0] || o[2], ew = o[1] || o[3]; rooms.push({ x, y, open: o, vault: ns && ew ? 'cross' : ew ? 'x' : 'z' }); WAYS.forEach((_, way) => { if (!o[way]) sides.push({ x, y, way, on: 'brick', display: -1 }); }); }
   return { rooms, sides };
+}
+/** What makes one crossing unlike the next. The page's own, and never a hint: none stands on or beside a square on which anything is hidden or lies (test/solid.test.ts). */
+export type MarkKind = 'rib' | 'block' | 'roots' | 'niche' | 'stain';
+export interface Landmark { x: number; y: number; kind: MarkKind; /** The wall it is on, for a niche or a stain. */ way: number; seed: number }
+/** `map` is the dungeon as it was made, not as it has been changed, so that a mark never comes or goes. */
+export function landmarks(map: ArrayLike<number>, floor: number, which: number): Landmark[] {
+  const out: Landmark[] = []; for (const r of levelPlan(map, floor).rooms) { const ways = r.open.filter(Boolean).length, seed = hash(r.x + floor * 37, r.y + which * 53, 77); if (ways < 3 || seed > 0.45 || r.x < 0 || r.x > 15) continue; let clear = true; for (let b = -1; b <= 1; b++) for (let a = -1; a <= 1; a++) { const t = below(map, floor, r.x + a, r.y + b); if (t !== 0 && t !== ROCK) clear = false; } if (!clear) continue;
+    const way = r.open.indexOf(false), kinds: MarkKind[] = way < 0 ? ['rib', 'block', 'roots'] : ['rib', 'block', 'roots', 'niche', 'stain']; out.push({ x: r.x, y: r.y, kind: kinds[Math.floor(hash(r.x, r.y, 78 + floor + which * 8) * kinds.length)], way, seed }); } return out;
 }
 /** The way from one square to another by steps, first the one you are on; null if there is none. */
 export function route(from: { x: number; y: number }, to: { x: number; y: number }, free: (x: number, y: number) => boolean, wide: number, high: number, most = 4000): { x: number; y: number }[] | null {

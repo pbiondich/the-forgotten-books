@@ -63,7 +63,8 @@ CHANGE ONLY WHO IT IS (the exact same person in all three views):
 def main() -> None:
     parser = argparse.ArgumentParser()
     parser.add_argument("--manifest", default="manifests/characters.json")
-    parser.add_argument("--master", default="master/master_reference.png")
+    parser.add_argument("--master-dir", default="master", help="Holds the anchors an entry names in its \"master\" field")
+    parser.add_argument("--master", help="Use this one sheet for every entry instead")
     parser.add_argument("--out-dir", default="raw")
     parser.add_argument("--candidates", type=int, default=2)
     parser.add_argument("--model", default="gemini-2.5-flash-image")
@@ -75,7 +76,6 @@ def main() -> None:
         raise SystemExit("Set GEMINI_API_KEY in your environment first.")
 
     client = genai.Client(api_key=api_key)
-    master_img = Image.open(args.master)
     manifest = json.loads(Path(args.manifest).read_text())
     out_dir = Path(args.out_dir)
     out_dir.mkdir(parents=True, exist_ok=True)
@@ -85,6 +85,8 @@ def main() -> None:
         if args.only and cid not in args.only:
             continue
         prompt = build_prompt(entry)
+        master_path = args.master or Path(args.master_dir) / f"{entry.get('master', 'master_reference')}.png"
+        master_img = Image.open(master_path)
         for k in range(1, args.candidates + 1):
             out_path = out_dir / f"{cid}_c{k}.png"
             if out_path.exists():

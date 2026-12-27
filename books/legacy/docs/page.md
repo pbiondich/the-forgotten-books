@@ -4,7 +4,7 @@ How The Book of the Ancients is shown and played in a browser. The rules are in 
 
 ## To play and to look
 
-    npm run build                        # writes web/game.js and web/voice.js, copies the sounds; commit them
+    npm run build                        # writes web/game.js (pictures and sounds are inside it) and web/voice.js; commit both
     cd web && python3 -m http.server     # any plain server will do; nothing comes from another host
 
 - `node --experimental-strip-types tools/page/tour.ts /tmp/frames` walks through the whole page in a real Chrome and saves a picture of every stop with a list. `... /tmp/frames town,phone` does only those.
@@ -24,6 +24,7 @@ How The Book of the Ancients is shown and played in a browser. The rules are in 
 | `boards.ts`, `contest.ts` | Flip-Flop and the stadium: the drawing, and what runs them |
 | `table.ts`, `counter.ts`, `fight.ts` | cards and stones; the shops' own colours; the fight's scene |
 | `sound.ts`, `sound/` | the original's sound program on a small 6502, and a sound chip made of arithmetic. `sound/made.ts` has the sounds the two games made for themselves |
+| `names.ts` | what a thing is called before the hero |
 | `memory.ts`, `atlas.ts` | what this hero has seen: lands, towns, houses, dungeons, creatures met; the maps |
 | `menu.ts`, `saves.ts`, `prefs.ts`, `words.ts` | the menu; the slots, under `forgotten-legacy`; the settings; every word the page adds |
 
@@ -87,6 +88,23 @@ Saves:
 
 26. A new game sets the last one aside ("before") until another is begun.
 27. Saves stay in this browser. Landor's way to an account or a home server is not here yet.
+
+The second pass, after a critic from outside and Paul’s own first minutes:
+
+28. The first room speaks. A few plain lines say what the manual of 1987 told its reader: the coins, the displays, the keys. Seven hints follow, each once and only at level 1: at the first display, when a weapon is won, where to walk on, when the wall opens, at the door, outside, and in a town. All of them are the page’s own, together in `words.ts` under “the first minutes”, and in a colour of their own.
+29. The museum’s coins stand in the bar while you are in the museum.
+30. No command is marked, and no turn passes by itself, before the first key or tap; also in a game that is taken up again.
+31. What was done last (“Walk south ×5”) has a line of its own at the foot, always in the same place, and never pushes away what was said.
+32. A question stands where it is answered, and is written down with its answer. What is said in a shop is read in the shop, and in the window below when you have left.
+33. Gold buttons are for one plain next step. Where there is a choice, the usual answer has the ring and Enter takes it.
+34. Esc goes back where going back is one of the answers: it keeps what is in hand, leaves a shop, puts down no gold. At yes and no it opens the menu, because no is not always harmless in the museum. Keeping what is in hand still takes the turn, as the rules have it.
+35. A purchase starts at one; every other amount starts empty. “The most” knows how much can be carried, which the shop says only after you have asked. Those three limits stand in `ui.ts` (`most`) as they do in `src/town/shops.ts`.
+36. All that is seen in play has one frame, as wide as a town; the narrower pictures stand in it on black. The two boards have a wider one. On a phone the picture has the width there is.
+37. On a phone Flip-Flop shows its board alone, and the bet and the colour are told below it.
+38. A case opens in 0.7 seconds, its flecks settling into the picture. Going through a display the picture comes nearer in two whole steps. A beast below is pushed when it is hit and goes by grains.
+39. The fight’s picture has no name on it, because the words have it; both figures throw a flat black shadow.
+40. Blackjack’s hands are laid from the left, as the original lays them [16D:310-355], so no card moves when another comes.
+41. The ball lies in its bucket for most of a second before anybody speaks.
 
 ## Weak, or not checked
 

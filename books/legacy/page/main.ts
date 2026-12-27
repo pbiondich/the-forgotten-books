@@ -26,7 +26,10 @@ const menu = new Menu({
 });
 
 // ---- the title ----
-function open() { at = 'title'; cover.hidden = false; cover.className = 'title'; document.body.dataset.playing = 'false'; sleeve.show(); title(); sound.hush(); }
+function open() { at = 'title'; cover.hidden = false; cover.className = 'title'; document.body.dataset.playing = 'false'; sleeve.show(); title(); sound.hush(); ready(); }
+/** What the player most likely wants is ready for Enter. */
+const ready = () => sheet.querySelector<HTMLElement>('.btn.main')?.focus({ preventScroll: true });
+addEventListener('keydown', (e) => { if (at !== 'title' || menu.open || cover.hidden || e.ctrlKey || e.metaKey || e.altKey) return; const d = ['ArrowUp', 'ArrowRight', 'ArrowDown', 'ArrowLeft'].indexOf(e.key); if (d >= 0) { e.preventDefault(); page.nudge(cover, d); } else if (e.key === 'Enter' && !cover.contains(document.activeElement)) ready(); });
 const newest = (): Key | null => (['auto', ...SLOTS, 'before'] as Key[]).map((k) => [k, card(k)?.at ?? -1] as const).filter(([, t]) => t >= 0).sort((a, b) => b[1] - a[1])[0]?.[0] ?? null;
 const speaker = () => { const b = button(icon('note') as unknown as Node, () => { sound.music(sound.playing ? null : 'title'); title(); }, { k: 'theme', cls: 'speaker', pressed: sound.playing }); b.append(h('span', {}, sound.playing ? W.themeOff : W.theme)); return b; };
 function title() {
@@ -36,11 +39,12 @@ function title() {
 }
 /** The disk slides out, and the game wants to know who is playing. */
 function fresh() {
-  at = 'name'; sleeve.pull(true); const field = h('input', { id: 'heroname', maxlength: 16, autocomplete: 'off', spellcheck: 'false', 'aria-label': W.nameLabel, value: called }) as HTMLInputElement, go = () => { called = field.value.trim(); if (!called) { field.focus(); return; } begin(); };
-  field.addEventListener('keydown', (e) => { if (e.key === 'Enter' && !e.repeat) go(); if (e.key === 'Escape') away(); }); const away = () => { at = 'title'; sleeve.pull(false); title(); };
-  sheet.replaceChildren(h('div', { cls: 'choices name' }, h('h2', {}, W.whatName), field, button(W.begin, go, { cls: 'main', k: 'begin' }), button(W.back, away, { k: 'away' }), card('auto') && !card('auto')!.over ? h('p', { cls: 'fine' }, W.freshSure) : null)); sheet.className = 'sheet naming'; field.focus({ preventScroll: true });
+  at = 'name'; sleeve.pull(true); const field = h('input', { id: 'heroname', maxlength: 16, autocomplete: 'off', spellcheck: 'false', 'aria-label': W.nameLabel, value: called }) as HTMLInputElement, go = () => { called = field.value.trim(); if (!called) { note.textContent = W.nameFirst; field.focus(); return; } begin(); }, note = h('p', { cls: 'fine note', role: 'status' });
+  field.addEventListener('beforeinput', (e) => { if (/^insert/.test(e.inputType) && field.value.length >= 16 && field.selectionStart === field.selectionEnd) note.textContent = W.nameLong; }); field.addEventListener('input', () => { if (field.value.length < 16) note.textContent = ''; });
+  field.addEventListener('keydown', (e) => { if (e.key === 'Enter' && !e.repeat) go(); if (e.key === 'Escape') away(); }); const away = () => { at = 'title'; sleeve.pull(false); title(); ready(); };
+  sheet.replaceChildren(h('div', { cls: 'choices name' }, h('h2', {}, W.whatName), field, note, button(W.begin, go, { cls: 'main', k: 'begin' }), button(W.back, away, { k: 'away' }), card('auto') && !card('auto')!.over ? h('p', { cls: 'fine' }, W.freshSure) : null)); sheet.className = 'sheet naming'; field.focus({ preventScroll: true });
 }
-function begin() { const f = document.querySelector<HTMLInputElement>('#heroname'); called = f?.value.trim() || called; if (!called) { f?.focus(); return; } if (at !== 'name') return; at = 'opening'; sound.music(null); setAside(); drop('auto'); sleeve.leave(() => void opening()); }
+function begin() { const f = document.querySelector<HTMLInputElement>('#heroname'); called = f?.value.trim() || called; if (!called) { const n = document.querySelector('.note'); if (n) n.textContent = W.nameFirst; f?.focus(); return; } if (at !== 'name') return; at = 'opening'; sound.music(null); setAside(); drop('auto'); sleeve.leave(() => void opening()); }
 /** Words alone, on the dark, before the first picture. They are the original's, out of src/words/story.ts once it has them; until then a stand-in says the same. */
 async function opening() {
   const book = Story.STORY as unknown as Record<string, readonly [string, string] | undefined>, told = W.opening.map((t, i) => book[`opening${i + 1}`]?.[1] ?? t); cover.className = 'words'; sheet.className = 'sheet'; $('#extras').replaceChildren();

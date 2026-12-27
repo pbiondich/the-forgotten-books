@@ -6,7 +6,7 @@
 // or an opening before a corner. It stops at the first wall ahead. Then what is in the passage is laid over it.
 import type { Dir } from '../src/state.ts';
 import views from './pack/views.json' with { type: 'json' };
-import { bytes, Screen, type Art, type Ground } from './screen.ts';
+import { bytes, Screen, type Art, type Ground, CLEAR, grain } from './screen.ts';
 
 export const WIDE = 23, TALL = 17, W = WIDE * 8, H = TALL * 8;
 interface Piece { at: number; w: number; codes: Uint8Array }
@@ -45,13 +45,14 @@ export interface Lurker { kind: number; away: number }
 export const BEASTS_AT = views.dungeon.beasts, BEAST_CELL = { across: 5 };
 const WALL = 255, SEEN = 8, CHEST = 14;
 /** `v` has the map's numbers, and what is hidden must have been taken out of it by whoever calls. The second dungeon is brown. */
-export function dungeonView(s: Screen, v: Sight, second: boolean, lurker: Lurker | null, beasts: Art) {
+export function dungeonView(s: Screen, v: Sight, second: boolean, lurker: Lurker | null, beasts: Art, push: readonly [number, number] = [0, 0], left = 1) {
   const ground: Ground = [0, 11, second ? 9 : 6]; walls(s, DUNGEON, ground, v, (t) => t === WALL);
   for (let far = 0; far < FAR; far++) {
     const t = v.on[far]; if (t === WALL) break; if (t < SEEN || t > 15 || (lurker?.away === far && lurker.kind % 6 && t >= CHEST)) continue; // a creature hides the chest it stands on, but for the first of each six
     const p = THINGS[(t - SEEN - 1) * FAR + far]; if (p) cells(s, p, (x, y, c) => s.glyph(x, y, p.shapes, c, p.colours[c], ground));
   }
-  if (!lurker) return; const [x, y, w, h] = BEASTS_AT[lurker.kind][lurker.away - 1], cw = beasts.w / BEAST_CELL.across, ch = beasts.h / 12; s.put(x, y, beasts, undefined, { x: (lurker.away - 1) * cw, y: lurker.kind * ch, w, h });
+  if (!lurker) return; const [x, y, w, h] = BEASTS_AT[lurker.kind][lurker.away - 1], cw = beasts.w / BEAST_CELL.across, ch = beasts.h / 12, fx = (lurker.away - 1) * cw, fy = lurker.kind * ch; if (left >= 1) return s.put(x + push[0], y + push[1], beasts, undefined, { x: fx, y: fy, w, h });
+  for (let j = 0; j < h; j++) for (let i = 0; i < w; i++) { const c = beasts.dots[(fy + j) * beasts.w + fx + i], X = x + i, Y = y + j; if (c < CLEAR && X >= 0 && X < s.w && Y >= 0 && Y < s.h && grain(X, Y) < left * 16) s.dots[Y * s.w + X] = c; } // it goes by grains
 }
 
 // ---- the museum -----------------------------------------------------------------------------------------
@@ -75,14 +76,15 @@ export function museumView(s: Screen, v: Sight, dim: boolean, f: Flicker, torche
   lit.forEach((k, n) => { const flame = T.order[f.flame(n)], at = T.at[`${k},${flame}` as keyof typeof T.at]; if (at) { const [x, y, w, h, i] = at; s.put(x, y, torches, undefined, { x: (i % 16) * T.cell[0], y: Math.floor(i / 16) * T.cell[1], w, h }); } });
 }
 /** A line in the original's own letters. */
-export function letters(s: Screen, x: number, y: number, text: string, colour: number) { [...text].forEach((c, i) => { const n = c.charCodeAt(0) & 63; s.glyph(x + i * 8, y, LETTERS, n, colour, [0, 0, 0]); }); }
+export function letters(s: Screen, x: number, y: number, text: string, colour: number, ground = 0) { [...text].forEach((c, i) => { const n = c.charCodeAt(0) & 63; s.glyph(x + i * 8, y, LETTERS, n, colour, [ground, 0, 0]); }); }
 const title = (s: Screen, d: number) => { const t = TITLES[d]; letters(s, t.col * 8, t.row * 8, t.text, t.colour); };
 /** Where the picture of a display hangs once you stand before it. */
 export const WINDOW = { x: 32, y: 32, w: 120, h: 64 };
 /** Close before a display, its plaque read: bare wall, and the glass, or what is behind it. `picture` is one of the exhibits, or null while the case is shut. */
-export function displayView(s: Screen, d: number, dim: boolean, f: Flicker, picture: Art | null) {
+export function displayView(s: Screen, d: number, dim: boolean, f: Flicker, picture: Art | null, opened = 1) {
   const F = views.museum.frame, ground = museumGround(dim), any = (n: number) => { let h = Math.imul(n + 1, 0x9e3779b1); h ^= h >>> 15; h = Math.imul(h, 0x85ebca6b); return ((h ^ (h >>> 13)) >>> 0) % 3; }, near = CASES[AHEAD]!;
   for (let r = 0; r < TALL - 1; r++) for (let c = 0; c < WIDE; c++) s.glyph(c * 8, r * 8, MUSEUM.shapes, F.bricks[any(r * WIDE + c)], F.tint, ground);
-  if (picture) s.put(WINDOW.x, WINDOW.y, picture); else for (let r = 0; r < 8; r++) for (let c = 0; c < 15; c++) s.glyph(WINDOW.x + c * 8, WINDOW.y + r * 8, near.flecks[f.glass], any(1000 + r * 15 + c), F.glass[d], ground);
+  if (!picture || opened < 1) for (let r = 0; r < 8; r++) for (let c = 0; c < 15; c++) s.glyph(WINDOW.x + c * 8, WINDOW.y + r * 8, near.flecks[f.glass], any(1000 + r * 15 + c), F.glass[d], ground);
+  if (picture) for (let j = 0; j < WINDOW.h; j++) for (let i = 0; i < WINDOW.w; i++) if (opened >= 1 || grain(i, j) < opened * 16) s.dots[(WINDOW.y + j) * s.w + WINDOW.x + i] = picture.dots[j * picture.w + i];
   title(s, d);
 }

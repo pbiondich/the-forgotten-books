@@ -29,9 +29,9 @@ const CARD_AT = [[80, 34], [96, 52], [80, 69], [64, 52]], CARD = { w: 26, h: 23 
 const GUISE = { none: WHITE, invisible: 11, uniform: YELLOW };
 
 export class Flat implements Look {
-  private a: Arts; private wide = new Screen(25 * CELL, HIGH * CELL); private narrow = new Screen(W, H); private near = new Screen(W, H); private board = new Screen(BOARD.w, BOARD.h); private arena = new Screen(ARENA.w, ARENA.h); private sea = new Sea();
+  private a: Arts; private wide = new Screen(25 * CELL, HIGH * CELL); private narrow = new Screen(W, H); private near = new Screen(W, H); private board = new Screen(BOARD.w, BOARD.h); private slim = new Screen(BOARD.w - BOARD.column, BOARD.h); private arena = new Screen(ARENA.w, ARENA.h); private sea = new Sea();
   constructor(a: Arts) { this.a = a; }
-  draw(v: Seen, m: Motion) { if (v.table?.game === 'flipflop' && v.board) { boardView(this.board, this.a, v.board); return this.board; } if (v.table?.game === 'stadium' && v.arena) { arenaView(this.arena, this.a, v.arena); return this.arena; } if (v.table) { tableView(this.wide, this.a, v.table, v.name); return this.wide; } switch (v.place) { case 'overworld': return this.land(v, m); case 'museum': return this.museum(v, m); case 'dungeon': return this.dungeon(v); default: return this.town(v, m); } }
+  draw(v: Seen, m: Motion) { if (v.table?.game === 'flipflop' && v.board) { const s = v.board.narrow ? this.slim : this.board; boardView(s, this.a, v.board); return s; } if (v.table?.game === 'stadium' && v.arena) { arenaView(this.arena, this.a, v.arena); return this.arena; } if (v.table) { tableView(this.wide, this.a, v.table, v.name); return this.wide; } switch (v.place) { case 'overworld': return this.land(v, m); case 'museum': return this.museum(v, m); case 'dungeon': return this.dungeon(v, m); default: return this.town(v, m); } }
   under(v: Seen, x: number, y: number) { return v.above ? { x: v.you.x - LEFT + Math.floor(x / CELL), y: v.you.y - ABOVE + Math.floor(y / CELL) } : null; }
 
   // ---- from above ----
@@ -61,14 +61,16 @@ export class Flat implements Look {
   // ---- through the hero's eyes ----
   private museum(v: Seen, m: Motion) {
     const s = this.narrow, at = (x: number, y: number) => v.corridor[x + ((y + 32) & 31) * 24] ?? 128, f = m.calm ? flicker(0) : flicker(Math.floor(m.clock), Math.floor(m.since)); museumView(s, sight(v.you.x, v.you.y, v.you.face, at), v.dim, f, this.a.torches);
-    if (v.ending) displayView(s, v.plaque ?? 0, false, f, cell(this.a.ending, 'ending', v.ending - 1)); else if (v.plaque !== null) displayView(s, v.plaque, v.dim, f, v.open && this.behind(v.open.display, v.open.second, m)); return s;
+    if (v.ending) displayView(s, v.plaque ?? 0, false, f, cell(this.a.ending, 'ending', v.ending - 1)); else if (v.plaque !== null) { displayView(s, v.plaque, v.dim, f, v.open && this.behind(v.open.display, v.open.second, m), m.reveal); if (m.gate > 1 && v.open) through(s, this.behind(v.open.display, v.open.second, m), m.gate); } return s;
   }
   private behind(d: number, second: boolean, m: Motion): Art { const o = SHOWS[d ? String(d) : second ? '0b' : '']; return !o || m.calm ? exhibit(this.a.exhibits, d, second) : cell(this.a.moving, 'moving', o.frames[Math.floor(m.clock / o.every) % o.frames.length]); }
-  private dungeon(v: Seen) {
+  private dungeon(v: Seen, m: Motion) {
     const s = this.narrow, at = (x: number, y: number) => { const t = v.corridor[(x & 15) + (y & 15) * 16 + (v.floor - 1) * 256]; return t > 0 && t < 8 ? 0 : t; }; // what is hidden is not drawn
-    const see = sight(v.you.x, v.you.y, v.you.face, at); dungeonView(s, see, v.which === 2, lurker(v, see.on), this.a.beasts); return s;
+    const see = sight(v.you.x, v.you.y, v.you.face, at); dungeonView(s, see, v.which === 2, lurker(v, see.on), this.a.beasts, m.card, m.fall); return s;
   }
 }
+/** You go into the picture: it comes nearer by whole steps until there is nothing else. */
+function through(s: Screen, p: Art, n: number) { const x0 = WINDOW.x + WINDOW.w / 2 - (p.w * n) / 2, y0 = WINDOW.y + WINDOW.h / 2 - (p.h * n) / 2; for (let y = 0; y < s.h; y++) for (let x = 0; x < s.w; x++) { const i = Math.floor((x - x0) / n), j = Math.floor((y - y0) / n); if (i >= 0 && j >= 0 && i < p.w && j < p.h) s.dots[y * s.w + x] = p.dots[j * p.w + i]; } }
 /** The nearest creature straight ahead, if there is no wall before it. */
 function lurker(v: Seen, on: number[]): Lurker | null {
   const [dx, dy] = [[0, -1], [1, 0], [0, 1], [-1, 0]][v.you.face]; for (let away = 1; away <= 5; away++) { if (on[away] === 255) return null; const b = v.beasts.find((o) => o && o.x === ((v.you.x + dx * away) & 15) && o.y === ((v.you.y + dy * away) & 15)); if (b) return { kind: b.kind, away }; } return null;

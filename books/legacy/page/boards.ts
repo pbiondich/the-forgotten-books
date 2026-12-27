@@ -13,17 +13,17 @@ export const GAMES = {
 };
 
 /** What stands on the board just now. `turned` is the bumper that has just gone over, white for a sixtieth of a second. `number` and `red` are what has been chosen, null before that. */
-export interface BoardNow { bumpers: readonly boolean[]; turned: number | null; ball: { x: number; y: number } | null; gold: number; bet: number; number: number | null; red: boolean | null }
-export const BOARD = { w: 320, h: 160 }, ARENA = { w: 320, h: 200 };
+export interface BoardNow { bumpers: readonly boolean[]; turned: number | null; ball: { x: number; y: number } | null; gold: number; bet: number; number: number | null; red: boolean | null; /** On a phone the column at the left is told beside the picture, and the board has the whole width. */ narrow?: boolean }
+export const BOARD = { w: 320, h: 160, column: 64 }, ARENA = { w: 320, h: 200 };
 /** The column and row of each bumper on the old screen. [171 $5112] */
 export const COLUMN = [23, 21, 26, 18, 23, 28, 16, 21, 26, 31, 13, 18, 23, 28, 33, 11, 16, 21, 26, 31, 36, 13, 18, 23, 28, 33, 11, 16, 21, 26, 31, 36], ROW = [1, 3, 3, 5, 5, 5, 7, 7, 7, 7, 9, 9, 9, 9, 9, 11, 11, 11, 11, 11, 11, 13, 13, 13, 13, 13, 15, 15, 15, 15, 15, 15];
 const at = (s: Screen, a: Art, x: number, y: number, from: { x: number; y: number; w: number; h: number }) => s.put(x, y, a, undefined, from);
 /** A number in its window, about the middle as the original reckons it. [16F:200] */
 const number = (s: Screen, y: number, n: number) => { const t = String(Math.floor(n)); letters(s, (Math.floor(4 - (t.length + 1) / 2) + 1) * 8, y, t, YELLOW); };
 export function boardView(s: Screen, a: Arts, b: BoardNow) {
-  at(s, a.games, 0, 0, GAMES.board); b.bumpers.forEach((right, i) => at(s, a.games, COLUMN[i] * 8, ROW[i] * 8, GAMES.bumper(+right + (b.turned === i ? 2 : 0))));
+  const off = b.narrow ? BOARD.column : 0; at(s, a.games, -off, 0, GAMES.board); b.bumpers.forEach((right, i) => at(s, a.games, COLUMN[i] * 8 - off, ROW[i] * 8, GAMES.bumper(+right + (b.turned === i ? 2 : 0))));
+  if (b.ball) at(s, a.games, b.ball.x - off, b.ball.y, GAMES.ball); if (off) return;
   number(s, 32, b.gold); if (b.bet) number(s, 64, b.bet); if (b.number) at(s, a.games, 24, 96, GAMES.number(b.number)); if (b.red) at(s, a.games, 16, 136, GAMES.red); else if (b.red === false) letters(s, 16, 136, 'WHITE', WHITE);
-  if (b.ball) at(s, a.games, b.ball.x, b.ball.y, GAMES.ball);
 }
 /** Which bucket lies under a dot of the board, or none. */
 export const bucketAt = (x: number, y: number) => (y < 124 || x < 72 || x >= 312 ? null : [6, 5, 4, 3, 2, 1, 1, 2, 3, 4, 5, 6][Math.floor((x - 72) / 20)]);

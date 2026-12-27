@@ -1,272 +1,307 @@
 {
-  "updated": "2026-12-26T20:58:00-05:00",
-  "now": "Two builders are at work on The Book of the Ancients: one writes the book's data from the recovered original, the other lays the core of the rules and the plan for porting the rest.",
-  "books": [
+ "updated": "2026-12-26T21:16:00-05:00",
+ "now": "The core of the rules is in and the open country plays from end to end without a screen, proved turn for turn against the original’s own code. Four builders are at work: towns, the museum, the art packets for Paul, and the record sleeve.",
+ "books": [
+  {
+   "id": "questron",
+   "title": "The Book of Questron",
+   "original": "Questron, 1984",
+   "state": "Not begun",
+   "level": 0
+  },
+  {
+   "id": "landor",
+   "title": "The Book of Landor",
+   "original": "Questron II, 1988",
+   "state": "Playable",
+   "level": 4
+  },
+  {
+   "id": "legacy",
+   "title": "The Book of the Ancients",
+   "original": "Legacy of the Ancients, 1987",
+   "state": "Building",
+   "level": 1
+  },
+  {
+   "id": "blacksilver",
+   "title": "The Book of Blacksilver",
+   "original": "Legend of Blacksilver, 1988",
+   "state": "Recovered",
+   "level": 1
+  }
+ ],
+ "for_paul": [
+  {
+   "what": "Art, when the packets are ready",
+   "note": "A builder is now writing them from the original’s pictures: a base sheet for each group of objects, the style sheet, a rich description of every piece, the words for the image model, and short instructions. Modern 2.5D, as homage."
+  },
+  {
+   "what": "Two calls a builder made in the rules, for you to overrule if you like",
+   "note": "1. One bug of the original is left out: after a spell in a town, asking for magic outdoors with no spells left could throw away the gold armband, and you could then never leave the museum again. 2. Rafts bought since the last save stay when you enter the museum (the disk’s way; the cartridge threw them away). All other oddities of the original are kept. The full list is in books/legacy/docs/OPEN.md."
+  },
+  {
+   "what": "Should time pass by itself?",
+   "note": "The original took your turn for you if you waited too long. The rules can do it; whether the page does is yours to say. Off for now."
+  },
+  {
+   "what": "Seven slips of the original: keep or mend?",
+   "note": "Nothing waits on this; all are kept as they were for now. Examples: a friendly traveller offers food less often when you are hungry (most likely a typing slip), one fortune can never be heard, and the castle’s gas trap changes a wall in the wrong hall. The list is in books/legacy/data/OPEN.md, points 6 to 12."
+  },
+  {
+   "what": "A larger copy of the sleeve painting, if there is one",
+   "note": "The one in the repository is 1408 pixels square. It will do; a larger one would hold up better when the sleeve is shown close."
+  }
+ ],
+ "phases": [
+  {
+   "name": "Foundations",
+   "about": "The repository, Landor inside it, and the recovery of the two Commodore 64 games.",
+   "tasks": [
     {
-      "id": "questron",
-      "title": "The Book of Questron",
-      "original": "Questron, 1984",
-      "state": "Not begun",
-      "level": 0
+     "t": "Recover Legacy of the Ancients and Legend of Blacksilver",
+     "s": "done",
+     "who": "Fable and Opus",
+     "note": "Every map, text, table and rule interface. Both themes confirmed by ear."
     },
     {
-      "id": "landor",
-      "title": "The Book of Landor",
-      "original": "Questron II, 1988",
-      "state": "Playable",
-      "level": 4
+     "t": "One repository for the four books",
+     "s": "done",
+     "who": "Fable",
+     "note": "Framework, working rules, shelf cards."
     },
     {
-      "id": "legacy",
-      "title": "The Book of the Ancients",
-      "original": "Legacy of the Ancients, 1987",
-      "state": "Building",
-      "level": 1
-    },
-    {
-      "id": "blacksilver",
-      "title": "The Book of Blacksilver",
-      "original": "Legend of Blacksilver, 1988",
-      "state": "Recovered",
-      "level": 1
+     "t": "Bring Landor in with its history",
+     "s": "done",
+     "who": "Fable",
+     "note": "File for file. 58 of 58 tests pass and the build is identical."
     }
-  ],
-  "for_paul": [
+   ]
+  },
+  {
+   "name": "1. The data of the book",
+   "about": "Everything the game reads, written by tools from the recovered original into the book's own folder.",
+   "tasks": [
     {
-      "what": "Art, when the packets are ready",
-      "note": "Each packet: a base sheet made from the original's own pictures, the style sheet, a rich description of every art object, and the words for the image model. Modern 2.5D, as homage. The first packets follow the data builder, which is laying out every original picture as its own object."
+     "t": "Maps: the three overworlds, twelve towns, castle, fortress, dungeons, museum",
+     "s": "done",
+     "who": "Opus (data builder)",
+     "note": "23 maps. Every cell checked against the recovered bytes: three lands, twelve towns, two castle and two fortress levels."
+    },
+    {
+     "t": "Tables: creatures, weapons, armour, items, prices, town parameters, the new character",
+     "s": "done",
+     "who": "Opus (data builder)",
+     "note": "13 tables, and the new character from the original’s own memory image (200 hit points, 40 days of food, 20 gold)."
+    },
+    {
+     "t": "Text: every line the game says, with the disk's wording where Paul chose it",
+     "s": "done",
+     "who": "Opus (data builder)",
+     "note": "1,123 lines from the programs and 77 long texts. Paul’s five decisions are marked where they apply."
+    },
+    {
+     "t": "Original pictures and sound laid out for the game",
+     "s": "done",
+     "who": "Opus (data builder)",
+     "note": "328 pieces of art, each on its own and enlarged, every place drawn as one picture, and the original sound files. Five pieces have no name yet."
     }
-  ],
-  "phases": [
+   ]
+  },
+  {
+   "name": "2. The rules and the running game",
+   "about": "No drawing. A program with no screen must be able to play from the first step to the ending.",
+   "tasks": [
     {
-      "name": "Foundations",
-      "about": "The repository, Landor inside it, and the recovery of the two Commodore 64 games.",
-      "tasks": [
-        {
-          "t": "Recover Legacy of the Ancients and Legend of Blacksilver",
-          "s": "done",
-          "who": "Fable and Opus",
-          "note": "Every map, text, table and rule interface. Both themes confirmed by ear."
-        },
-        {
-          "t": "One repository for the four books",
-          "s": "done",
-          "who": "Fable",
-          "note": "Framework, working rules, shelf cards."
-        },
-        {
-          "t": "Bring Landor in with its history",
-          "s": "done",
-          "who": "Fable",
-          "note": "File for file. 58 of 58 tests pass and the build is identical."
-        }
-      ]
+     "t": "Core: the hero's state, events, dice, saving",
+     "s": "done",
+     "who": "Opus (core builder)",
+     "note": "State, dice, events, questions, saving at any moment. The port map gives every line of the original one place, so the other modules can be built side by side."
     },
     {
-      "name": "1. The data of the book",
-      "about": "Everything the game reads, written by tools from the recovered original into the book's own folder.",
-      "tasks": [
-        {
-          "t": "Maps: the three overworlds, twelve towns, castle, fortress, dungeons, museum",
-          "s": "doing",
-          "who": "Opus (data builder)"
-        },
-        {
-          "t": "Tables: creatures, weapons, armour, items, prices, town parameters, the new character",
-          "s": "doing",
-          "who": "Opus (data builder)"
-        },
-        {
-          "t": "Text: every line the game says, with the disk's wording where Paul chose it",
-          "s": "doing",
-          "who": "Opus (data builder)"
-        },
-        {
-          "t": "Original pictures and sound laid out for the game",
-          "s": "doing",
-          "who": "Opus (data builder)"
-        }
-      ]
+     "t": "Overworld: steps, terrain, food and time, rafts, Pegasus, encounters",
+     "s": "done",
+     "who": "Opus (core builder)",
+     "note": "All of the original’s overworld program. 46,128 steps (every square of the three lands) and 60,000 random turns match the original run beside it. A bot walked to all 11 walkable towns and back."
     },
     {
-      "name": "2. The rules and the running game",
-      "about": "No drawing. A program with no screen must be able to play from the first step to the ending.",
-      "tasks": [
-        {
-          "t": "Core: the hero's state, events, dice, saving",
-          "s": "doing",
-          "who": "Opus (core builder)",
-          "note": "Also the port map that lets the other modules be built side by side, and the overworld carried through as the model."
-        },
-        {
-          "t": "Overworld: steps, terrain, food and time, rafts, Pegasus, encounters",
-          "s": "doing",
-          "who": "Opus (core builder)"
-        },
-        {
-          "t": "Towns: shops, bank, healers, guards, theft, fights",
-          "s": "todo",
-          "who": "Opus"
-        },
-        {
-          "t": "The Galactic Museum: coins, exhibits, the Caretaker",
-          "s": "todo",
-          "who": "Opus"
-        },
-        {
-          "t": "Castle and fortress: traps, keys, jail, the Warlord",
-          "s": "todo",
-          "who": "Opus"
-        },
-        {
-          "t": "Dungeons: levels, hidden things, monsters that follow",
-          "s": "todo",
-          "who": "Opus"
-        },
-        {
-          "t": "Games of chance and skill: Flip-Flop, the stadium, the casino",
-          "s": "todo",
-          "who": "Opus",
-          "note": "They play as the originals did, shown in a modern way."
-        },
-        {
-          "t": "The story from first day to victory, and a bot that plays all of it",
-          "s": "todo",
-          "who": "Opus"
-        },
-        {
-          "t": "Check every rule against the recovered original",
-          "s": "todo",
-          "who": "Fable"
-        }
-      ]
+     "t": "Towns: shops, bank, healers, guards, theft, fights",
+     "s": "doing",
+     "who": "Opus (towns builder)",
+     "note": "The largest module: shops, bank, healers, fortunes, jail, theft, the alarm."
     },
     {
-      "name": "3. A rough game, end to end",
-      "about": "Playable in the browser in a plain look, with Landor's bar, panels and saves.",
-      "tasks": [
-        {
-          "t": "The original look, drawn from the recovered tiles",
-          "s": "todo",
-          "who": "Opus"
-        },
-        {
-          "t": "The page: bar, map, journal, satchel, menu, saves, controller and touch",
-          "s": "todo",
-          "who": "Opus"
-        },
-        {
-          "t": "Original theme and effects playing where the game asks for them",
-          "s": "todo",
-          "who": "Opus"
-        }
-      ]
+     "t": "The Galactic Museum: coins, exhibits, the Caretaker",
+     "s": "doing",
+     "who": "Opus (museum builder)",
+     "note": "The hub of the game and the first place a new hero stands."
     },
     {
-      "name": "4. Retro, yet spectacular",
-      "about": "The 3D world, built in Landor's manner, then looked at again and again until nothing looks fake.",
-      "tasks": [
-        {
-          "t": "Study the references: the original's screens and Landor's world",
-          "s": "todo",
-          "who": "Opus"
-        },
-        {
-          "t": "Write what makes this book itself: the distinctives the new look must keep",
-          "s": "todo",
-          "who": "Opus"
-        },
-        {
-          "t": "A rich description of every art object, from the original's own picture",
-          "s": "todo",
-          "who": "Opus",
-          "note": "For Paul's art: what it is, how the original drew it, what must survive, what the new picture may add."
-        },
-        {
-          "t": "Tarmalon out of doors",
-          "s": "todo",
-          "who": "Opus"
-        },
-        {
-          "t": "Towns",
-          "s": "todo",
-          "who": "Opus"
-        },
-        {
-          "t": "The museum and its exhibits",
-          "s": "todo",
-          "who": "Opus"
-        },
-        {
-          "t": "Castle, fortress and dungeons",
-          "s": "todo",
-          "who": "Opus"
-        },
-        {
-          "t": "Fights, weather, light",
-          "s": "todo",
-          "who": "Opus"
-        },
-        {
-          "t": "Look, zoom, compare, fix the worst thing, look again",
-          "s": "todo",
-          "who": "Opus and Fable"
-        },
-        {
-          "t": "A fresh critic goes through the frames; then another full pass",
-          "s": "todo",
-          "who": "Opus"
-        }
-      ]
+     "t": "Castle and fortress: traps, keys, jail, the Warlord",
+     "s": "todo",
+     "who": "Opus"
     },
     {
-      "name": "5. The box and the shelf",
-      "about": "The book's game box, its place in the room, and the last checks.",
-      "tasks": [
-        {
-          "t": "The box of The Book of the Ancients: a record-style sleeve",
-          "s": "todo",
-          "who": "Opus and Paul",
-          "note": "Paul's front painting is in. Still to do: weather it, add the stickers and the publisher's band, give the sleeve its depth, and make the back."
-        },
-        {
-          "t": "The shelf: the boxes in the room",
-          "s": "todo",
-          "who": "Opus"
-        },
-        {
-          "t": "Final render, looked over, with an honest list of what is still weak",
-          "s": "todo",
-          "who": "Fable"
-        }
-      ]
+     "t": "Dungeons: levels, hidden things, monsters that follow",
+     "s": "todo",
+     "who": "Opus"
+    },
+    {
+     "t": "Games of chance and skill: Flip-Flop, the stadium, the casino",
+     "s": "todo",
+     "who": "Opus",
+     "note": "They play as the originals did, shown in a modern way."
+    },
+    {
+     "t": "The story from first day to victory, and a bot that plays all of it",
+     "s": "todo",
+     "who": "Opus"
+    },
+    {
+     "t": "Check every rule against the recovered original",
+     "s": "todo",
+     "who": "Fable"
     }
-  ],
-  "calls": [
+   ]
+  },
+  {
+   "name": "3. A rough game, end to end",
+   "about": "Playable in the browser in a plain look, with Landor's bar, panels and saves.",
+   "tasks": [
     {
-      "when": "26 Dec",
-      "call": "Builders work in Landor's pattern: rules first with no drawing, then a plain look, then the 3D world. The spectacular part gets the most time, but it stands on rules that are already proven."
+     "t": "The original look, drawn from the recovered tiles",
+     "s": "todo",
+     "who": "Opus"
     },
     {
-      "when": "26 Dec",
-      "call": "The book starts with the original look drawn from the recovered tiles, so there is a true reference inside the game to compare the new world against."
+     "t": "The page: bar, map, journal, satchel, menu, saves, controller and touch",
+     "s": "todo",
+     "who": "Opus"
     },
     {
-      "when": "26 Dec",
-      "call": "Two builders at a time to start with, because the core has to exist before the scenes can be built side by side. After it is checked and merged, the scenes fan out."
-    },
-    {
-      "when": "26 Dec",
-      "call": "From Paul: one family, four faces. Each book keeps what made its original look and play like itself. A list of those distinctives is written from the original's screens before the look is built, and the look is judged against it."
-    },
-    {
-      "when": "26 Dec",
-      "call": "From Paul: this book's box is a square record-style sleeve, as the 1987 original was sold, and it keeps the cover's own banner lettering. The family likeness comes from the shared band, sticker and back."
+     "t": "Original theme and effects playing where the game asks for them",
+     "s": "todo",
+     "who": "Opus"
     }
-  ],
-  "weak": [
-    "Nothing is built yet for The Book of the Ancients.",
-    "Legend of Blacksilver has no second source to check against.",
-    "The pictures for the new book depend on art that does not exist yet."
-  ]
+   ]
+  },
+  {
+   "name": "4. Retro, yet spectacular",
+   "about": "The 3D world, built in Landor's manner, then looked at again and again until nothing looks fake.",
+   "tasks": [
+    {
+     "t": "Study the references: the original's screens and Landor's world",
+     "s": "todo",
+     "who": "Opus"
+    },
+    {
+     "t": "Write what makes this book itself: the distinctives the new look must keep",
+     "s": "doing",
+     "who": "Opus (art builder)"
+    },
+    {
+     "t": "A rich description of every art object, from the original's own picture",
+     "s": "doing",
+     "who": "Opus (art builder)",
+     "note": "For Paul's art: what it is, how the original drew it, what must survive, what the new picture may add."
+    },
+    {
+     "t": "Tarmalon out of doors",
+     "s": "todo",
+     "who": "Opus"
+    },
+    {
+     "t": "Towns",
+     "s": "todo",
+     "who": "Opus"
+    },
+    {
+     "t": "The museum and its exhibits",
+     "s": "todo",
+     "who": "Opus"
+    },
+    {
+     "t": "Castle, fortress and dungeons",
+     "s": "todo",
+     "who": "Opus"
+    },
+    {
+     "t": "Fights, weather, light",
+     "s": "todo",
+     "who": "Opus"
+    },
+    {
+     "t": "Look, zoom, compare, fix the worst thing, look again",
+     "s": "todo",
+     "who": "Opus and Fable"
+    },
+    {
+     "t": "A fresh critic goes through the frames; then another full pass",
+     "s": "todo",
+     "who": "Opus"
+    }
+   ]
+  },
+  {
+   "name": "5. The box and the shelf",
+   "about": "The book's game box, its place in the room, and the last checks.",
+   "tasks": [
+    {
+     "t": "The box of The Book of the Ancients: a record-style sleeve",
+     "s": "doing",
+     "who": "Opus (sleeve builder) and Paul",
+     "note": "Paul’s front painting is in. A builder is weathering it, adding the stickers and the publisher’s band, drafting the back, and making it an object you can turn over, as Landor’s box is."
+    },
+    {
+     "t": "The shelf: the boxes in the room",
+     "s": "todo",
+     "who": "Opus"
+    },
+    {
+     "t": "Final render, looked over, with an honest list of what is still weak",
+     "s": "todo",
+     "who": "Fable"
+    }
+   ]
+  }
+ ],
+ "calls": [
+  {
+   "when": "26 December, about 9 in the evening",
+   "call": "Merged the core of the rules after running its 112 tests and reading its calls. Started the towns and the museum next, because with the open country they make the first hour of play. Castle and fortress, dungeons, and the contests with the story follow as builders come free."
+  },
+  {
+   "when": "26 December, evening",
+   "call": "Merged the data of the Ancients after checking it against the recovered original. Where the data builder read the original differently from the earlier research (ten places, listed in OPEN.md 13 to 22), the data follows the BASIC listings; the three I checked by hand agree with the listings."
+  },
+  {
+   "when": "26 Dec",
+   "call": "Builders work in Landor's pattern: rules first with no drawing, then a plain look, then the 3D world. The spectacular part gets the most time, but it stands on rules that are already proven."
+  },
+  {
+   "when": "26 Dec",
+   "call": "The book starts with the original look drawn from the recovered tiles, so there is a true reference inside the game to compare the new world against."
+  },
+  {
+   "when": "26 Dec",
+   "call": "Two builders at a time to start with, because the core has to exist before the scenes can be built side by side. After it is checked and merged, the scenes fan out."
+  },
+  {
+   "when": "26 Dec",
+   "call": "From Paul: one family, four faces. Each book keeps what made its original look and play like itself. A list of those distinctives is written from the original's screens before the look is built, and the look is judged against it."
+  },
+  {
+   "when": "26 Dec",
+   "call": "From Paul: this book's box is a square record-style sleeve, as the 1987 original was sold, and it keeps the cover's own banner lettering. The family likeness comes from the shared band, sticker and back."
+  }
+ ],
+ "weak": [
+  "Only the open country runs so far; towns and the museum are being ported, and castle, dungeons, contests and the ending are stand-ins you can enter and leave.",
+  "Sums carry more digits than a Commodore did, so a result a hair from a whole number could differ by one. The tests share this and would not show it.",
+  "37 calls of the original’s resident machine code had no reading in the research. Six carry a rule; one was run, five were only read.",
+  "Nobody knows yet what opens the fortress’s doors, if anything.",
+  "No real machine or emulator was used to compare the rules; the original’s code was run by our own interpreter.",
+  "15 new Legacy sound files have not been listened to by a person.",
+  "The pictures for the new book depend on art that does not exist yet."
+ ]
 }

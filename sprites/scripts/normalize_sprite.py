@@ -217,7 +217,12 @@ def render_aligned(grid: list[list[tuple[int, int, int]]]) -> tuple[Image.Image,
             "out_y": [oy + miny * CELL, oy + (maxy + 1) * CELL - 1],
         })
 
-    return out_6x, out_1x, {"figures": fig_reports}
+    # Section 7 of the handover: bare-headed adults 80..86 cells, hatted 88..94; anything 6 outside is flagged.
+    flags = [
+        f"view {f['view']}: {f['cells_h']} cells tall. Not on the master's scale: re-roll, do not resize"
+        for f in fig_reports if not 74 <= f["cells_h"] <= 100
+    ]
+    return out_6x, out_1x, {"figures": fig_reports, "flags": flags}
 
 
 def make_qa_strip(master_path: Path, candidate_6x: Image.Image, out_path: Path) -> None:

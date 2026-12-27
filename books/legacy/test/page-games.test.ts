@@ -21,7 +21,7 @@ test('the bumpers stand where the original has them, and a press finds the bucke
   assert.deepEqual([80, 100, 180, 200, 300].map((x) => bucketAt(x, 140)), [6, 5, 1, 1, 6]); assert.equal(bucketAt(80, 60), null);
 });
 test('the page plays a ball and a wave by itself, and answers what the rules can use', async () => {
-  const said: unknown[] = [], c = new Contest({ noise: SILENT, answer: (a) => said.push(a), draw() {}, late() {}, hurt() {}, gold: () => 50 }), table = { game: 'flipflop' as const, bet: 5, red: true, bucket: 1, seed: 77, bumpers: 0xffffffff, since: 0, interval: 70 };
+  const said: unknown[] = [], c = new Contest({ noise: SILENT, answer: (a) => said.push(a), draw() {}, late() {}, hurt() {}, gold: () => 50, told: () => null }), table = { game: 'flipflop' as const, bet: 5, red: true, bucket: 1, seed: 77, bumpers: 0xffffffff, since: 0, interval: 70 };
   c.sync(table); for (let i = 0; i < 100; i++) c.frame(16, false); // he thinks about his bet for a while
   c.ask({ ask: 'contest', id: 'contests.toRelease', text: '', contest: 'flipflop', seed: 77, terms: { bumpers: 0xffffffff, since: 0, interval: 70, scramble: 108, limit: 455, passes: 7, bucket: 1, practice: 0 } }, false);
   for (let i = 0; i < 700 && !said.length; i++) c.frame(16, false); const a = said[0] as { ticks: number; bucket: number; before: number }; assert.deepEqual([a.ticks, a.bucket], [455, 6]); assert.ok(a.before > 90 && a.before < 100);

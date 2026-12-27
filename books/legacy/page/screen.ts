@@ -3,6 +3,9 @@
 
 /** The sixteen colours, as the data pack has them (data/pictures/index.json, `palette`; test/page-look.test.ts holds them to it). */
 export const PALETTE = [0x000000, 0xffffff, 0x880000, 0xaaffee, 0xcc44cc, 0x00cc55, 0x0000aa, 0xeeee77, 0xdd8855, 0x664400, 0xff7777, 0x333333, 0x777777, 0xaaff66, 0x0088ff, 0xbbbbbb] as const;
+/** The order in which the dots of a small square come and go, so that a picture changes in grains and not in greys. Dots are two wide, as the machine's are. */
+export const GRAIN = [0, 8, 2, 10, 12, 4, 14, 6, 3, 11, 1, 9, 15, 7, 13, 5];
+export const grain = (x: number, y: number) => GRAIN[((x >> 1) & 3) + 4 * ((y >> 1) & 3)];
 export const BLACK = 0, WHITE = 1, YELLOW = 7, CLEAR = 16;
 export type Ground = readonly [number, number, number];
 

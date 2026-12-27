@@ -5,6 +5,7 @@ import type { Game } from '../src/game.ts';
 import { button, h, type Kid } from './dom.ts';
 import type { Sheet } from './atlas.ts';
 import type { Memory } from './memory.ts';
+import { itemName } from './names.ts';
 import { patch } from './patch.ts';
 import { calmly, icon, patience, prefs, setPrefs, type Prefs } from './prefs.ts';
 import { ago, card, drop, onlyMemory, SLOTS, type Key, type Line } from './saves.ts';
@@ -22,7 +23,7 @@ const PAGES: [Leaf, string][] = [['map', W.mapName], ['journal', W.journal], ['s
 
 export class Menu {
   readonly el = h('div', { id: 'menu', role: 'dialog', 'aria-modal': 'true', 'aria-label': W.menu, hidden: true }); open = false; page: Leaf = 'menu'; private o: Host; private via = false; private sure: { k: Key; what: 'load' | 'save' | 'drop' } | null = null; private said = ''; private level: number | null = null; private back: HTMLElement | null = null;
-  constructor(o: Host) { this.o = o; document.body.append(this.el); }
+  constructor(o: Host) { this.o = o; document.body.append(this.el); addEventListener('resize', () => { if (this.open && this.page === 'map') this.draw(); }); }
   show(p: Leaf, tab = false) {
     if (!this.open) { this.back = document.activeElement as HTMLElement | null; this.open = true; this.el.hidden = false; this.o.turned(true); } this.via = false; this.page = p; this.sure = null; this.said = ''; this.level = null; this.draw(); this.el.querySelector('.leaf')?.scrollTo(0, 0);
     const lit = this.el.querySelector<HTMLElement>('.leaves [aria-selected=true]'), inside = tab ? null : this.el.querySelector<HTMLElement>('.leaf .main, .leaf .btn:not(.crumb)'); (p === 'journal' ? lit : (inside ?? lit))?.focus({ preventScroll: true });
@@ -52,9 +53,9 @@ export class Menu {
   }
   // ---- what you carry: looking costs nothing, changing it is the command of that name and takes a turn ----
   private satchel() {
-    const s = this.o.game().s, b = W.bag, free = this.o.free(), voice = s.story.exhibits[15] >= 2;
+    const s = this.o.game().s, b = W.bag, free = this.o.free();
     const arm = (i: number, what: 'weapon' | 'armor') => { const a = s.arms[i], on = s[what].slot === i; if (!a.kind) return null; return h('li', {}, h('span', {}, `${PACK.qualities[a.quality]} ${PACK.arms[a.kind]}`, on ? h('small', {}, what === 'weapon' ? b.inHand : b.worn) : null), on ? null : button(what === 'weapon' ? b.wield : b.wear, () => this.o.change(what, i), { off: !free, k: `${what}${i}` })); };
-    const thing = (i: number) => { const n = s.items[i]; if (n <= 0) return null; const label = i === ITEM.compendium && !voice ? b.scroll : i === ITEM.mail && s.dealings.mailTo !== null ? b.mailFor(PACK.towns[s.dealings.mailTo]) : PACK.items[i], on = s.held === i; return h('li', {}, h('span', {}, label, n > 1 ? ` ×${n}` : '', on ? h('small', {}, b.held) : null), on || i > ITEM.crown ? null : button(b.hold, () => this.o.change('hold', i), { off: !free, k: `hold${i}` })); };
+    const thing = (i: number) => { const n = s.items[i]; if (n <= 0) return null; const label = itemName(s, i), on = s.held === i; return h('li', {}, h('span', {}, label, n > 1 ? ` ×${n}` : '', on ? h('small', {}, b.held) : null), on || i > ITEM.crown ? null : button(b.hold, () => this.o.change('hold', i), { off: !free, k: `hold${i}` })); };
     const list = (...l: (HTMLElement | null)[]) => { const all = l.filter(Boolean) as HTMLElement[]; return all.length ? h('ul', { cls: 'wares' }, ...all) : h('p', { cls: 'fine' }, b.empty); }, span = (a: number, z: number) => Array.from({ length: z - a + 1 }, (_, i) => thing(a + i)), stat = (n: string, v: number) => h('div', {}, h('dt', {}, n), h('dd', {}, Math.floor(v).toLocaleString('en')));
     return h('div', { cls: 'leaf bag' }, h('div', { cls: 'sheets' }, h('section', {}, h('h2', {}, b.you), h('div', { cls: 'self' }, portrait(s), h('dl', { cls: 'stats' }, stat(b.strength, s.hero.strength), stat(b.agility, s.hero.agility), stat(b.endurance, s.hero.endurance), stat(b.charm, s.hero.charm), stat(b.intelligence, s.hero.intelligence), stat(b.bank, s.hero.bank))), h('h2', {}, b.weapons), list(...[0, 1, 2, 3, 4].map((i) => arm(i, 'weapon'))), h('h2', {}, b.armour), list(...[5, 6, 7].map((i) => arm(i, 'armor')))), h('section', {}, h('h2', {}, b.things), list(...span(1, 16))), h('section', {}, h('h2', {}, b.coins), list(...span(17, 23)), h('h2', {}, b.spells), list(...span(24, 29)))), h('p', { cls: 'fine' }, free ? b.turn : b.not));
   }
@@ -76,8 +77,8 @@ export class Menu {
   private settings() {
     const S = W.settingsPage, pick = <K extends keyof Prefs>(k: K, name: string, all: [Prefs[K], string][]) => [h('h3', {}, name), h('div', { cls: 'row', role: 'radiogroup', 'aria-label': name }, ...all.map(([v, n]) => button(n, () => { setPrefs({ [k]: v } as unknown as Partial<Prefs>); this.o.volume(); this.draw(); }, { chosen: prefs[k] === v, k: `${k}${String(v)}` })))];
     const part = (name: string, ...kids: Kid[]) => h('section', {}, h('h2', {}, name), ...kids), slide = (k: 'effects' | 'music', name: string) => { const i = h('input', { type: 'range', min: 0, max: 1, step: 0.05, value: prefs[k], 'data-k': k, 'aria-label': name }) as HTMLInputElement; i.addEventListener('input', () => { setPrefs({ [k]: +i.value }); this.o.volume(); }); return h('label', { cls: 'volume' }, h('span', {}, name), i); };
-    return h('div', { cls: 'leaf sheets' }, part(S.game, ...pick('speed', S.speed, [1, 2, 3, 4, 5].map((n) => [n as Prefs['speed'], String(n)])), h('p', { cls: 'fine' }, calmly() ? S.speedCalm : S.speedNote((patience() / 1000).toFixed(0))), ...pick('speech', S.speech, [['letters', S.letters], ['pages', S.pages]])),
-      part(S.comfort, ...pick('text', S.text, [['normal', S.normal], ['large', S.large], ['largest', S.largest]]), ...pick('still', S.motion, [[false, S.full], [true, S.less]]), h('p', { cls: 'fine' }, S.motionNote), ...pick('hand', S.hand, [['left', S.left], ['right', S.right]]), ...pick('stick', S.stick, [[true, S.on], [false, S.off]])),
+    return h('div', { cls: 'leaf sheets' }, part(S.game, ...pick('speed', S.speed, [1, 2, 3, 4, 5].map((n) => [n as Prefs['speed'], S.speeds[n - 1]])), h('p', { cls: 'fine' }, calmly() ? S.speedCalm : S.speedNote((patience() / 1000).toFixed(0))), ...pick('speech', S.speech, [['letters', S.letters], ['pages', S.pages]])),
+      part(S.comfort, ...pick('text', S.text, [['normal', S.normal], ['large', S.large], ['largest', S.largest]]), ...pick('still', S.motion, [[false, S.full], [true, S.less]]), h('p', { cls: 'fine' }, S.motionNote), ...(!matchMedia('(any-pointer: coarse)').matches ? [] : pick('stick', S.stick, [[true, S.on], [false, S.off]]))),
       part(S.sound, ...pick('sound', S.sound, [[true, S.soundOn], [false, S.soundOff]]).slice(1), slide('effects', S.effects), slide('music', S.music), h('p', { cls: 'fine' }, S.soundNote), h('h2', {}, S.pad), h('p', { cls: 'fine' }, this.o.pad() ? S.havePad(this.o.pad()) : S.noPad), ...pick('buzz', S.buzz, [[true, S.on], [false, S.off]])));
   }
   private help() { const H = W.help, part = (t: string, l: readonly string[]) => [h('h2', {}, t), ...l.map((x) => h('p', {}, x))]; return h('div', { cls: 'leaf prose' }, h('p', { cls: 'lead' }, H.lead), ...part(H.walk, H.walkText), ...part(H.verbs, H.verbsText), ...part(H.time, H.timeText), h('h2', {}, H.keys), h('table', {}, h('tbody', {}, ...H.keyList.map(([k, t]) => h('tr', {}, h('th', { scope: 'row' }, k), h('td', {}, t)))))); }

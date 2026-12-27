@@ -12,8 +12,8 @@ export const TRADES: Record<string, { ground: number; edge: number; list?: numbe
 const css = (n: number) => `#${PALETTE[n].toString(16).padStart(6, '0')}`;
 export type Priced = Extract<Question, { ask: 'pick' }>;
 /** What the house has, with its prices; each line is an answer. */
-export function priceList(q: Priced, give: (a: Answer) => void): HTMLElement {
-  return h('div', { cls: 'list' }, h('p', { cls: 'heads' }, h('span', {}, W.items), h('span', {}, W.prices)), ...listed(q).map((c) => { const b = button(c.label, () => give(c.id), { k: 'pick' + c.id, cls: `ware ${c.none ? 'none' : ''}` }); b.prepend(h('kbd', {}, c.key)); if (c.price !== undefined) b.append(h('b', {}, c.price.toLocaleString('en'))); return b; }));
+export function priceList(q: Priced, give: (a: Answer) => void, asks: string): HTMLElement {
+  const priced = q.choices.some((c) => c.price !== undefined); return h('div', { cls: 'list' }, h('p', { cls: 'asks-this' }, asks), priced ? h('p', { cls: 'heads' }, h('span', {}, W.items), h('span', {}, W.prices)) : null, ...listed(q).map((c) => { const b = button(c.label, () => give(c.id), { k: 'pick' + c.id, cls: `ware ${c.none ? 'none' : ''} ${c.id === q.usual && !c.none ? 'usual' : ''}`.trim() }); b.prepend(h('kbd', {}, c.key)); if (c.price !== undefined) b.append(h('b', {}, c.price.toLocaleString('en'))); return b; }));
 }
 export const titleOf = (shop: { at: string; name: string }) => (shop.at === 'buyback' ? W.counters.buyback(shop.name) : shop.name || W.counters[shop.at as 'bank'] || '');
 export function counterCard(shop: { at: string; name: string }, gold: number, inside: HTMLElement): HTMLElement {

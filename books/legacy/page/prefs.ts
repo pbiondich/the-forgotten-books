@@ -1,8 +1,8 @@
 // The player's own preferences, kept apart from the saved game. After Landor's src/comforts.ts, with this book's own: the original's game speed.
 import { badge } from './badges.ts';
-export interface Prefs { speed: 1 | 2 | 3 | 4 | 5; text: 'normal' | 'large' | 'largest'; still: boolean; hand: 'right' | 'left'; stick: boolean; buzz: boolean; speech: 'letters' | 'pages'; sound: boolean; effects: number; music: number }
+export interface Prefs { speed: 1 | 2 | 3 | 4 | 5; text: 'normal' | 'large' | 'largest'; still: boolean; stick: boolean; buzz: boolean; speech: 'letters' | 'pages'; sound: boolean; effects: number; music: number }
 const STORE = 'forgotten-legacy-prefs';
-export const prefs: Prefs = { speed: 2, text: 'normal', still: false, hand: 'right', stick: true, buzz: true, speech: 'letters', sound: true, effects: 0.8, music: 0.8 };
+export const prefs: Prefs = { speed: 2, text: 'normal', still: false, stick: true, buzz: true, speech: 'letters', sound: true, effects: 0.8, music: 0.8 };
 try { Object.assign(prefs, JSON.parse(localStorage.getItem(STORE) ?? '{}')); } catch { /* storage may be refused */ }
 const query = matchMedia('(prefers-reduced-motion: reduce)');
 /** Less motion, by the device's own wish or by the player's. */
@@ -16,7 +16,7 @@ export type Hands = 'keys' | 'touch' | 'pad';
 let hands: Hands = matchMedia('(pointer: coarse)').matches ? 'touch' : 'keys'; const heard = new Set<() => void>();
 export const handsNow = () => hands, onPrefs = (f: () => void) => heard.add(f);
 export function setHands(n: Hands) { if (n === hands) return; hands = n; dress(); for (const f of heard) f(); }
-export function dress() { const b = document.body.dataset; b.hands = hands; b.text = prefs.text; b.still = String(calmly()); b.hand = prefs.hand; }
+export function dress() { const b = document.body.dataset; b.hands = hands; b.text = prefs.text; b.still = String(calmly()); }
 export function setPrefs(p: Partial<Prefs>) { Object.assign(prefs, p); dress(); try { localStorage.setItem(STORE, JSON.stringify(prefs)); } catch { /* a convenience only */ } for (const f of heard) f(); }
 dress(); query.addEventListener?.('change', () => { dress(); for (const f of heard) f(); });
 addEventListener('pointerdown', (e) => setHands(e.pointerType === 'mouse' ? 'keys' : 'touch'), { capture: true }); addEventListener('keydown', (e) => { if (e.isTrusted) setHands('keys'); }, { capture: true });
@@ -30,3 +30,5 @@ export function icon(name: string): SVGElement {
   const b = badge(name === 'journal' ? 'quest' : name); if (b) return b; const s = document.createElementNS('http://www.w3.org/2000/svg', 'svg'), p = document.createElementNS('http://www.w3.org/2000/svg', 'path');
   for (const [k, v] of Object.entries({ viewBox: '0 0 24 24', class: 'icon', 'aria-hidden': 'true' })) s.setAttribute(k, v); p.setAttribute('d', LINES[name] ?? LINES.play); s.append(p); return s;
 }
+/** How much the letters of the menu are enlarged, as web/style.css has it: what must be a whole number of dots wide has to know. */
+export const zoomNow = () => ({ normal: 1, large: 1.16, largest: 1.32 })[prefs.text] * (matchMedia('(min-width: 2300px) and (min-height: 1200px)').matches ? 1.5 : matchMedia('(min-width: 1500px) and (min-height: 860px)').matches ? 1.2 : 1);

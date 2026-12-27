@@ -7,7 +7,7 @@ import type { Motion } from '../look.ts';
 import type { Seen } from '../seen.ts';
 import type { Dir, State } from '../../src/state.ts';
 import type { Command } from '../../src/turn.ts';
-import { clamp, ease, lerp } from './kit.ts';
+import { clamp, ease, lerp, towards } from './kit.ts';
 import { Lens, type Grade } from './lens.ts';
 import { mapOf, STEP, tryStep as landStep, WAYS as ROADS } from '../../src/land.ts';
 import { TREAD, tryStep as townStep } from '../../src/guards.ts';
@@ -96,8 +96,8 @@ export class Solid {
       const last = m.fall < 1 ? m.fall : 1, side = fray.side, card = spot(v.card?.from ?? 3), hero = fray.heroAt, foe = fray.foeAt, fz = v.aboard ? z : land.lie!.before(x, z); // from where they met to where they fight
       hero.set(lerp(x, hero.x, set), lerp(y, hero.y, set), lerp(fz, hero.z, set)); foe.set(lerp(x + card[0], foe.x, set), lerp(y, foe.y, set), lerp(z + card[1], foe.z, set)); this.home.set(hero.x - x, hero.y - y, hero.z - fz); this.homing = 1; all.push({ ...posed(who, side > 0 ? 1 : 3, null), x: fray.heroAt.x, y: fray.heroAt.y, z: fray.heroAt.z, times: near, wash: q.hero.wash, tint: q.hero.tint }); all.push({ ...beast, x: fray.foeAt.x, y: fray.foeAt.y, z: fray.foeAt.z, flip: side < 0, wash: q.foe.wash, tint: q.foe.tint, left: last });
     } else {
-      fray.motes.run(dt, air.k * 2); this.homing = m.calm || far ? 0 : this.homing * Math.exp(-dt * 9); if (this.homing < 0.01) this.homing = 0; const back = this.homing; land.clear(...this.stage.slice(0, 2) as [number, number], this.stage[2], back ? 6.5 : 0, back); const fz = v.aboard ? z : land.lie!.before(x, z); all.push({ ...posed(who, g.face, g.moving && !v.aboard && !m.calm ? g.gone : null), x: x + this.home.x * back, y: (v.aboard ? y : land.lie!.floor(x, fz)) + this.home.y * back, z: fz + this.home.z * back, times: air.near, ghost: 0xffffff });
-      if (v.card) { const [a, b] = spot(v.card.from ?? 3), X = x + a, Z = z + b, q = standing(this.a.creatures, v.card.kind, X, land.lie!.floor(X, Z), Z); all.push({ ...q, x: X + m.card[0] * 0.05, flip: (v.card.from ?? 3) === 3, left: m.fall, ghost: 0xffffff }); }
+      fray.motes.run(dt, air.k * 2); this.homing = m.calm || far ? 0 : this.homing * Math.exp(-dt * 9); if (this.homing < 0.01) this.homing = 0; const back = this.homing; land.clear(...this.stage.slice(0, 2) as [number, number], this.stage[2], back ? 6.5 : 0, back); const fz = v.aboard ? z : land.lie!.before(x, z); all.push({ ...posed(who, g.face, g.moving && !v.aboard && !m.calm ? g.gone : null), x: x + this.home.x * back, y: (v.aboard ? y : land.lie!.floor(x, fz)) + this.home.y * back, z: fz + this.home.z * back, times: air.near  });
+      if (v.card) { const [a, b] = spot(v.card.from ?? 3), X = x + a, Z = z + b, q = standing(this.a.creatures, v.card.kind, X, land.lie!.floor(X, Z), Z); all.push({ ...q, x: X + m.card[0] * 0.05, flip: (v.card.from ?? 3) === 3, left: m.fall  }); }
     }
     air.cast.show(all, air.k, air.unit, air.tilt, w, h); const deep = clamp((0.8 - air.tilt) / 0.4), low = deep > 0, grade = low ? { ...DAY, haze: [0.42, 0.66, 0.92] as const, thick: [air.away + 7, 62 / deep] as const, reach: lerp(0.9, 0.5, deep) } : DAY;
     this.gl.setRenderTarget(this.lens.target); this.gl.clear(); this.gl.render(air.scene, air.eye); this.lens.print(this.gl, air.eye, grade, blank, 0, [0, 0, 0], low ? 0.5 + (Math.tan(air.tilt) / Math.tan((26 * Math.PI) / 360)) * 0.5 : 0, this.time);
@@ -116,9 +116,11 @@ export class Solid {
   staged(s: Staged): Promise<void> | null { const f = this.fray; if (!f || this.host.motion.calm || (!f.live && s.what !== 'open')) return null; if (!f.live) { const v = this.host.seen(); if (!v.fight) return null; f.begin(v.fight.first, v.card?.from ?? null); this.title(v.fight.count, v.fight.name, v.fight.first); } return new Promise((ok) => setTimeout(ok, f.play(s, Math.min(1.6, this.host.pace())))); }
   private inTown(v: Seen, m: Motion, dt: number, blank: number) {
     const air = (this.street ??= new Outdoors(0x1c5a2c)); let fresh = false; if (this.town?.id !== v.which) { if (this.town) air.scene.remove(this.town.group); this.town = new Town3D(v.which, air); air.scene.add(this.town.group); fresh = true; } const g = this.stride, w = this.canvas.width, h = this.canvas.height, jump = fresh || Math.hypot(v.you.x - g.x, v.you.y - g.y) > 2.7, pace = PACE.town * this.host.pace(); g.run(dt, m.calm ? 1e4 : pace, this.rules); if (!m.calm) air.time.value += dt;
-    const x = g.x + 1, z = g.y + 1.35; air.follow(x, 0, z, w, h, dt, { calm: m.calm, jump }); const all = this.town.update(v, { dt, calm: m.calm, pace, jump }); all.push({ ...posed(heroIn(this.host.state()), g.face, g.moving && !m.calm ? g.gone : null), x, y: 0, z, ghost: 0xffffff }); air.cast.show(all, air.k, air.unit, 0.96, w, h);
+    const x = g.x + 1, z = g.y + 1.35; air.follow(x, 0, z, w, h, dt, { calm: m.calm, jump }); const all = this.town.update(v, { dt, calm: m.calm, pace, jump }); all.push({ ...posed(heroIn(this.host.state()), g.face, g.moving && !m.calm ? g.gone : null), x, y: 0, z, hidden: this.veil(this.town.hides(x, z), dt) }); air.cast.show(all, air.k, air.unit, 0.96, w, h);
     this.gl.setRenderTarget(this.lens.target); this.gl.clear(); this.gl.render(air.scene, air.eye); this.lens.print(this.gl, air.eye, DAY, blank, 0, [0, 0, 0]);
   }
+  private veiled = 0; /** His outline comes and goes in a moment, so that it never flickers at an edge. */
+  private veil(is: boolean, dt: number) { return (this.veiled = towards(this.veiled, is ? 1 : 0, dt * 7)); }
   /** A small copy of the picture, for the list of saved games. */
   snap(): string { if (!this.pic || performance.now() - this.picAt > 1500) { this.wantsPic = true; if (!this.pic) this.draw(performance.now(), 0); } return this.pic ?? ''; }
   private snapNow() { this.wantsPic = false; const c = document.createElement('canvas'); c.width = 184; c.height = 136; const g = c.getContext('2d')!, s = this.canvas, k = Math.max(c.width / s.width, c.height / s.height), w = c.width / k, h = c.height / k; try { g.drawImage(s, (s.width - w) / 2, (s.height - h) / 2, w, h, 0, 0, c.width, c.height); this.pic = c.toDataURL('image/webp', 0.8); } catch { /* no picture then */ } this.picAt = performance.now(); }

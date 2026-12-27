@@ -64,9 +64,28 @@
     "row 8: y = bumper(26 + k); place = 2*k + y",
     "bucket = place 0 to 11 of 6,5,4,3,2,1,1,2,3,4,5,6; colour red when y = 1, white when 0"
    ],
-   "times": "sixtieths of a second after the drop: rows at 16, 50, 84, 118, 152, 187, 221, 255; down at 286",
+   "times": {
+    "what": "when the ball meets each of the eight rows, and when it is down. 'ticks' is how far the board's own count has come, which decides how many bumpers turn; 'sixtieths' is the time that goes by, for showing it. They differ because the board stands still while a bumper flashes",
+    "exact": "cycles: counted on the original's code in file 171, $53A7 to $55A9, of any ball but the first of a visit",
+    "estimated": "load: what the screen and the interrupts add. Ticks and sixtieths follow from both",
+    "cycles": {
+     "rows": [203775, 628897, 1054019, 1482471, 1907593, 2336046, 2761169, 3186291],
+     "down": 3555847,
+     "held": 36158
+    },
+    "tick": 17045,
+    "load": 0.137,
+    "ticks": {"rows": [13, 40, 67, 94, 121, 148, 175, 202], "down": 225},
+    "sixtieths": {"rows": [13.6, 42.0, 70.3, 98.9, 127.2, 155.8, 184.2, 212.5], "down": 237.2},
+    "firstOfVisit": {
+     "what": "one sixtieth quicker; the port lets it fall as the others",
+     "cycles": {"rows": [186423, 611545, 1036667, 1465119, 1890241, 2318694, 2743817, 3168939], "down": 3538495},
+     "ticks": {"rows": [12, 39, 66, 93, 120, 147, 174, 201], "down": 224},
+     "sixtieths": {"rows": [12.4, 40.8, 69.2, 97.7, 126.1, 154.7, 183.0, 211.4], "down": 236.0}
+    }
+   },
    "odds": "with fair bumpers of 256: buckets 1 and 2 70 each, 3 and 4 42 each, 5 and 6 16 each; colours even",
-   "source": "interface-ledger/legacy_5000-7FFF.json, SYS 20495, checked there in all 256 cases; it corrects the bucket table of minigame-machine-code-analysis.json"
+   "source": "interface-ledger/legacy_5000-7FFF.json, SYS 20495, checked there in all 256 cases (its times are wrong: see research/audits/flip-flop-and-stones/report.md); it corrects the bucket table of minigame-machine-code-analysis.json"
   },
   "closing": "winnings of 800 + 500 for every 500 days, at most 2500, in one sitting: THE HOUSE IS CLOSED, alarm up (16F:3210-3220)",
   "resets": "after 400 gold ahead the level is worked out again (16F:2000)"
@@ -88,7 +107,7 @@
    "at": "177:9080-10040, 8610-8630"
   },
   "dealer": {
-   "patience": "ST%(33), set to 50 at every start, kept within 40 to 67; he challenges when the odds are below it. *1.2 when you challenge him rightly and your own last bid had been untrue, *.95 when his own challenge fails",
+   "patience": "ST%(33), set to 50 at every start, never under 40. When he has challenged you and was right, and it stands above 67, it goes back to 67; otherwise nothing holds it from above (177:8012, 8013). He challenges when the odds are below it. *1.2 when you challenge him rightly and your own last bid had been untrue, *.95 when his own challenge fails",
    "listing": "177:7501-7940, 8210-8230, 8410-8520: follow the listing itself; the research's prose is in minigame-machine-code-analysis.json"
   },
   "first": "you begin the first round; then whoever lost a die begins"

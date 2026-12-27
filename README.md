@@ -6,7 +6,7 @@ Each book keeps the one word of its original that the family knows (Paul, 26 Dec
 
 | Book | Original | Folder | State |
 |---|---|---|---|
-| The Book of Landor | Questron II (1988, Atari ST disk) | `books/landor` | Playable from title to ending. Still in its own repository, `pbiondich/book-of-landor`; to be brought in with its history. |
+| The Book of Landor | Questron II (1988, Atari ST disk) | `books/landor` | Playable from title to ending. Brought in from `pbiondich/book-of-landor` with its history on 26 December 2026. |
 | The Book of the Ancients | Legacy of the Ancients (1987, Commodore 64) | `books/legacy` | Original fully recovered and understood; nothing built yet. |
 | The Book of Blacksilver | Legend of Blacksilver (1988, Commodore 64) | `books/blacksilver` | Original fully recovered and understood; nothing built yet. |
 | The Book of Questron | Questron (1984) | `books/questron` | Not started. |

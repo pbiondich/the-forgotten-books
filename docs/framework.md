@@ -91,7 +91,7 @@ Landor's own recovery notes stay inside `books/landor/docs/`.
 ## The order of the work
 
 1. **Make this folder the repository.** Done locally on 26 December 2026: the recovery moved into `research/`, first commit made. Still to do: a private repository on GitHub and the first push.
-2. **Bring Landor in with its history**, unchanged, as `books/landor`, and build and test it from there. `git subtree` can pull from the old repository again afterwards, so work on Landor need not stop on the day; once everyone works here, the old repository is archived with a pointer.
+2. **Bring Landor in with its history.** Done on 26 December 2026: `books/landor` is the old repository's `main` at `0c68fdb`, file for file (the two trees have the same hash), and its commits are in this history. From there it installs, passes its type check and its 58 tests, and builds a `web/game.js` identical to the committed one. Later commits to the old repository can still be taken (`git fetch landor main && git merge -X subtree=books/landor landor/main`), but work on Landor now happens here; the old repository is to be archived with a pointer once Paul says so. Landor's own `AGENTS.md` still applies inside its folder; its commands are run from `books/landor`.
 3. **Put Landor on the shelf.** The shelf page, with Landor as its one open book. The address people use for Landor keeps working.
 4. **Build Legacy**: `rules.ts` and `game.ts` from the research, with tests and a bot, before any drawing. Then its page, taking from Landor whatever fits and moving it to `shared/` as it is taken.
 5. **Blacksilver**, which shares a great deal with Legacy (the same engine underneath: the same sound code, the same module layout, the same two-by-two figures and step rules).

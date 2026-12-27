@@ -1,6 +1,6 @@
 {
- "updated": "2026-12-27T10:56:00-05:00",
- "now": "Paul found the new look not cohesive, and Landor clean beside it. Measured: Landor keeps strong colour for its figures (3 to 5% of a picture); the Ancients’ new look had it everywhere (46 to 77%). The colour rule is rewritten at his word: a quiet, natural world in Landor’s manner, strong colour for figures and a few accents. One builder is making four target pictures (land, town, museum, dungeon) for him to approve; nothing else is running and nothing is rolled out before he has seen them.",
+ "updated": "2026-12-27T12:30:00-05:00",
+ "now": "Two things are with Paul or on their way to him. The look: four target pictures (land, town, museum, dungeon) beside Landor are made and wait for his yes before anything is rolled out. The music: one builder is transcribing the 1987 theme and fitting a synthesizer, as Landor’s, to the instruments of Paul’s orchestral recording; it stops when there is something for his ears. Nothing else is running.",
  "books": [
   {
    "id": "questron",
@@ -233,8 +233,8 @@
     {
      "t": "A cohesive look: four target pictures beside Landor, for Paul to approve",
      "s": "doing",
-     "who": "Opus (world builder)",
-     "note": "Consistency, and pleasing to the eye. The museum’s bricks quieter. Then, on his yes, the same treatment across every place already built."
+     "who": "Paul to judge",
+     "note": "Made 27 December: strong colour down from 41 to 55% of each picture to 0 to 12% (Landor: 3 to 5%); soft tinted shadows; figures take the light; a translucent sea. Not merged. On his yes: roll out, and repaint town water, the storm, the brown dungeon, some roofs, the other cases."
     },
     {
      "t": "The solid world, first hour: museum, the land round it, one town, fights; gliding, open movement",
@@ -318,10 +318,10 @@
      "note": "Done for the first hour of the new look. The same round comes again with each place added."
     },
     {
-     "t": "New music in the manner of the 1987 theme, for the lands, towns, museum, dungeons, castle, fortress and fights",
-     "s": "todo",
-     "who": "Opus",
-     "note": "Paul’s decision. The original theme stays at the title and the ending."
+     "t": "Music: Landor’s method, the sound of Paul’s orchestral recording",
+     "s": "doing",
+     "who": "Opus (music builder)",
+     "note": "Paul, 27 December: “Let’s emulate Landors method but match the sound of the MP3”. First step is for his ears: the theme by a synthesized band of flute, recorder, solo violin, lute, harp, chamber strings, natural horn, frame drum and timpani, beside his recording. Pieces for the places come after he has heard it."
     },
     {
      "t": "The fight scene: full staging for a first meeting, a short one after",
@@ -355,6 +355,10 @@
   }
  ],
  "calls": [
+  {
+   "when": "27 December, half past noon (Paul)",
+   "call": "Paul sent an orchestral recording of the theme with its stems and the prompt that made it, and decided the music’s method: notes played by a synthesizer in the page, as in Landor, with that recording’s instruments. A music builder started on the first step."
+  },
   {
    "when": "27 December, 11 in the morning (Paul)",
    "call": "Paul: the 2.5D look is not cohesive; Landor looks clean beside it. The “loud flat colours” rule and the black shadows are overturned for the new look. He approved a trial: four target pictures."

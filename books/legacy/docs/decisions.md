@@ -109,6 +109,15 @@ Paul looked at the 2.5D world and said: "There's something about the 2.5D look t
 - What he asks for in two words: consistency, and something pleasing to the eye. Where faithful to 1987 and pleasing pull apart in the new look, pleasing wins. (The 1987 look itself stays as it is, as a choice in the settings.)
 - First four target pictures (the land, a town, the museum, a dungeon), each beside Landor, for him to approve; nothing is rolled out before that.
 
+### Music (27 December, about noon)
+
+Paul had a music tool re-orchestrate the 1987 theme (his prompt: melody by "bright wooden flutes, recorders, and solo violins over delicate plucked lute, harp arpeggios, rich chamber string ensembles, resonant natural horns, and grounded by subtle acoustic frame drums and soft orchestral timpani"), sent the recording and its seven stems, asked how Landor's music is made, and decided: "Let's emulate Landors method but match the sound of the MP3".
+
+- The Ancients' music is written as notes and played by a synthesizer in the page, as Landor's is, with the instruments of his recording.
+- His earlier decision stands: new pieces in the manner of the 1987 theme for the lands, towns, museum, dungeons, castle, fortress and fights.
+- First step, for his ears: the theme transcribed from the original's sound data, the recording's instruments as synthesizer recipes fitted to the stems, and the theme played by them, with short pairs to compare against his recording. No pieces for the places before he has heard that.
+- Not decided: whether the title of the new look plays the synthesized theme or his recording itself; the 1987 look keeps the chip theme.
+
 ## Not yet decided
 
 See “For Paul” on the progress board.

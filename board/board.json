@@ -1,6 +1,6 @@
 {
- "updated": "2026-12-26T21:16:00-05:00",
- "now": "The core of the rules is in and the open country plays from end to end without a screen, proved turn for turn against the original’s own code. Four builders are at work: towns, the museum, the art packets for Paul, and the record sleeve.",
+ "updated": "2026-12-26T22:00:00-05:00",
+ "now": "The museum is in: all sixteen displays, the Caretaker and his ladder of levels, proved turn for turn against the original. With the open country that makes two of the seven places. Builders are on the towns, the dungeons, the second pass of the art packets and the second pass of the sleeve, each after an outside critique.",
  "books": [
   {
    "id": "questron",
@@ -33,24 +33,20 @@
  ],
  "for_paul": [
   {
+   "what": "A game can be lost for good after the fortress: close the gap?",
+   "note": "Bandits take the Compendium from anyone of level 3 to 6. A hero who skipped the Caretaker’s call for level 7 can be robbed on the way back to Pegasus, when the fortress is already rubble, and then cannot finish. Found by reading the original, not yet seen in play. The fix would be: nobody is robbed once the Guardians have sent you to the fortress."
+  },
+  {
    "what": "Art, when the packets are ready",
-   "note": "A builder is now writing them from the original’s pictures: a base sheet for each group of objects, the style sheet, a rich description of every piece, the words for the image model, and short instructions. Modern 2.5D, as homage."
+   "note": "Second pass under way. You will get one list of questions in the order you meet them, and every packet will have been proved cuttable first."
   },
   {
-   "what": "Two calls a builder made in the rules, for you to overrule if you like",
-   "note": "1. One bug of the original is left out: after a spell in a town, asking for magic outdoors with no spells left could throw away the gold armband, and you could then never leave the museum again. 2. Rafts bought since the last save stay when you enter the museum (the disk’s way; the cartridge threw them away). All other oddities of the original are kept. The full list is in books/legacy/docs/OPEN.md."
+   "what": "The gas trap in the castle",
+   "note": "It changes a wall in the wrong hall. You said: decide when the castle is built and it can be seen in play."
   },
   {
-   "what": "Should time pass by itself?",
-   "note": "The original took your turn for you if you waited too long. The rules can do it; whether the page does is yours to say. Off for now."
-  },
-  {
-   "what": "Seven slips of the original: keep or mend?",
-   "note": "Nothing waits on this; all are kept as they were for now. Examples: a friendly traveller offers food less often when you are hungry (most likely a typing slip), one fortune can never be heard, and the castle’s gas trap changes a wall in the wrong hall. The list is in books/legacy/data/OPEN.md, points 6 to 12."
-  },
-  {
-   "what": "A larger copy of the sleeve painting, if there is one",
-   "note": "The one in the repository is 1408 pixels square. It will do; a larger one would hold up better when the sleeve is shown close."
+   "what": "A larger copy of the sleeve painting",
+   "note": "You will try to make one. The sleeve’s tool takes the painting at any size, so it can be dropped in when it comes."
   }
  ],
  "phases": [
@@ -132,9 +128,9 @@
     },
     {
      "t": "The Galactic Museum: coins, exhibits, the Caretaker",
-     "s": "doing",
+     "s": "done",
      "who": "Opus (museum builder)",
-     "note": "The hub of the game and the first place a new hero stands."
+     "note": "All of the original’s museum program. 12,000 single turns, 6,000 arrivals and whole visits match the original run beside it; a bot climbs from a new hero to the medal."
     },
     {
      "t": "Castle and fortress: traps, keys, jail, the Warlord",
@@ -143,8 +139,8 @@
     },
     {
      "t": "Dungeons: levels, hidden things, monsters that follow",
-     "s": "todo",
-     "who": "Opus"
+     "s": "doing",
+     "who": "Opus (dungeons builder)"
     },
     {
      "t": "Games of chance and skill: Flip-Flop, the stadium, the casino",
@@ -197,13 +193,14 @@
     {
      "t": "Write what makes this book itself: the distinctives the new look must keep",
      "s": "doing",
-     "who": "Opus (art builder)"
+     "who": "Opus (art builder)",
+     "note": "First version done and criticised by a fresh reviewer; second pass under way. Adds the heart of the story: you carry the evil thing yourself."
     },
     {
      "t": "A rich description of every art object, from the original's own picture",
      "s": "doing",
      "who": "Opus (art builder)",
-     "note": "For Paul's art: what it is, how the original drew it, what must survive, what the new picture may add."
+     "note": "All 328 described; a fresh reviewer checked about a hundred against the pictures and found some twenty slips, now being corrected. 18 packets, being recut so that each figure is an edit of an approved one."
     },
     {
      "t": "Tarmalon out of doors",
@@ -250,7 +247,7 @@
      "t": "The box of The Book of the Ancients: a record-style sleeve",
      "s": "doing",
      "who": "Opus (sleeve builder) and Paul",
-     "note": "Paul’s front painting is in. A builder is weathering it, adding the stickers and the publisher’s band, drafting the back, and making it an object you can turn over, as Landor’s box is."
+     "note": "It turns, opens, and the disk and booklet come out. A fresh reviewer ranked 20 faults (the gloss reads as fog, the wear is too even, it looks older than Landor’s box); second pass under way."
     },
     {
      "t": "The shelf: the boxes in the room",
@@ -266,6 +263,14 @@
   }
  ],
  "calls": [
+  {
+   "when": "26 December, about 10 in the evening",
+   "call": "Merged the museum after running its checks. Sent both critiques back to their builders for a full second pass before anything of the art or the sleeve is merged."
+  },
+  {
+   "when": "26 December, about 10 in the evening",
+   "call": "Paul decided: the hero is a man; the Compendium is a roll of hide that opens into bound leaves; two slips of the original are mended (the hungry traveller’s food offer, the fortune never told) and the rest kept; the armband bug stays left out; rafts stay when you enter the museum; time passes by itself. All in books/legacy/docs/decisions.md."
+  },
   {
    "when": "26 December, about 9 in the evening",
    "call": "Merged the core of the rules after running its 112 tests and reading its calls. Started the towns and the museum next, because with the open country they make the first hour of play. Castle and fortress, dungeons, and the contests with the story follow as builders come free."

@@ -34,6 +34,11 @@ Kept on purpose, by Paul's word: mountains by the sea cost 2; the creature lists
 
 Misprints in the words (“Sceptor”, “Millenia”, “Whenver”, “Fowards”) wait for Paul's complete modern copy edit. Until then the original's spelling stays.
 
+## How it plays (26 December 2026)
+
+- **Rafts stay when you enter the museum**, as on the disk; the cartridge threw away those bought since the last save (`docs/OPEN.md`, call 1). Confirmed by Paul.
+- **Time passes by itself.** As in the original, a player who waits too long loses the turn. The rules offer `pass()`; the page calls it, pacing it by the original's game speed. With reduced motion or the game paused it does not.
+
 ## The look (26 December 2026)
 
 - **The hero is a man**: a young country man in a white tunic, hair tied back, the gold armband on his wrist.

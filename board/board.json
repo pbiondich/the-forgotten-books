@@ -1,6 +1,6 @@
 {
- "updated": "2026-12-27T04:08:00-05:00",
- "now": "Rules, generators and the page in the 1987 look are all merged and green; the page is faster, names the makers, and its two long-run faults are mended. The world builder is on the modern 2.5D look (museum, the land round it, Thornberry, fights).",
+ "updated": "2026-12-27T04:31:00-05:00",
+ "now": "The modern 2.5D look has its first pass, and it is in your private copy: the museum in the first person, the open land, Thornberry and Holy Point with roofs that lift, and fights, with your figures in it. A critic is going through it now; the builder then takes a second full pass. Everything else still shows the 1987 look in a frame.",
  "books": [
   {
    "id": "questron",
@@ -20,8 +20,8 @@
    "id": "legacy",
    "title": "The Book of the Ancients",
    "original": "Legacy of the Ancients, 1987",
-   "state": "Playable, first draft",
-   "level": 2
+   "state": "Playable; the new look begun",
+   "level": 3
   },
   {
    "id": "blacksilver",
@@ -33,8 +33,12 @@
  ],
  "for_paul": [
   {
-   "what": "Play it again: faster, and with the first minutes rewritten",
-   "note": "https://claude.ai/artifact/HcD4fsUvUeoXuNFQApq4EW — private to you. Still the 1987 look; the modern one is being built. Speed now starts at the fastest, about twice as quick as what you played. Tell me whether it is quick enough, and whether the first-minute hints say too much."
+   "what": "Play the new look: first pass of the 2.5D world",
+   "note": "https://claude.ai/artifact/HcD4fsUvUeoXuNFQApq4EW — private to you. A new game starts in the museum. Xamine the Thornberry case and spend a coin to reach that town; hold the Gold Armband and Use it at the museum’s door to go outside. The 1987 look is under Menu, Settings, The picture. Please try it on your phone too: its speed on real hardware is the one thing nobody could check."
+  },
+  {
+   "what": "Five questions from the world builder",
+   "note": "Do slants (two directions held) feel right, or four ways only? Is the pace right? Is it welcome that pressing a case or a keeper also Xamines or Speaks? Is the first-fight camera good, and should later fights stay short? Are the settings words all right (“The picture”, “The new world”, “As it was in 1987”)?"
   },
   {
    "what": "A dedication line for the About page",
@@ -46,7 +50,7 @@
   },
   {
    "what": "Sprites for tomorrow",
-   "note": "Steps for the other four armours; the bandit a little smaller (he is 99 dots, the limit is 96); more creatures; then things such as chests and rafts."
+   "note": "In the builder’s order of need: creatures not yet drawn, first those near the museum (Scorpod, Ventro Flailer, Pulp Crawler); steps for the other four armours; three more keepers (boats and rafts, used goods and armour, the bank and lender; others stand in for them now); the bandit a little smaller (99 dots, the limit is 96); paintings for the museum’s cases."
   },
   {
    "what": "Your sprites: committed and in the game’s sheet",
@@ -226,7 +230,7 @@
      "t": "The solid world, first hour: museum, the land round it, one town, fights; gliding, open movement",
      "s": "doing",
      "who": "Opus (world builder)",
-     "note": "Paul confirmed the direction on 27 December: 2.5D as the remake’s own look, his figures in it, gliding and brisk; the 1987 look stays as a choice."
+     "note": "First pass merged 27 December (278 of 278). Walking glides and never stops at a square; two directions held together walk a slant. Drawn only in software so far: its speed on a real graphics chip or phone is unknown."
     },
     {
      "t": "Study the references: the original's screens and Landor's world",
@@ -277,8 +281,8 @@
     },
     {
      "t": "A fresh critic goes through the frames; then another full pass",
-     "s": "todo",
-     "who": "Opus"
+     "s": "doing",
+     "who": "Opus (critic), then the world builder"
     },
     {
      "t": "New music in the manner of the 1987 theme, for the lands, towns, museum, dungeons, castle, fortress and fights",
@@ -318,6 +322,10 @@
   }
  ],
  "calls": [
+  {
+   "when": "27 December, half past 4 in the morning",
+   "call": "Merged the first pass of the solid world (278 of 278) and put it in Paul’s private copy before the critic’s pass, so that he can see it when he wakes. If a browser cannot draw it, the page falls back to the 1987 look by itself."
+  },
   {
    "when": "27 December, a quarter past 4 in the morning",
    "call": "Merged the page’s two long-run fixes (264 of 264): an open display no longer shows its glass again when read twice, and the false wall at the edge of the second dungeon is drawn as the original draws it."
@@ -424,6 +432,7 @@
   }
  ],
  "weak": [
+  "The new look has only ever been drawn in software, at about five pictures a second: nobody has felt its pace by hand, and its speed on a real graphics chip or a phone is unknown. Creatures Paul has not drawn appear as the original’s chunky card beside his.",
   "No person has yet walked the page’s first minutes since they were rewritten, and nobody has listened to its sound. No real phone, Safari, Firefox or controller has been tried. In the private copy the title cannot take the keyboard until you click once in it.",
   "The whole long test run (FULL=1, about 38 minutes) has not been run on main since the page’s last fixes; the two files that failed in it now pass in full.",
   "Sums carry more digits than a Commodore did, so a result a hair from a whole number could differ by one. The tests share this and would not show it.",

@@ -22,7 +22,7 @@ class Card:
         """Smooth noise whose lumps are `size` inches across (and `long` inches down), mean 0, spread 1. Lumps smaller than a dot come out as single dots."""
         sy, sx = (long or size) * self.dpi / 2.2, size * self.dpi / 2.2; k = max(1, int(min(sy, sx) / 2.5)); h, w = self.h // k + 3, self.w // k + 3
         n = nd.gaussian_filter(self.rng.standard_normal((h, w)).astype(np.float32), (max(.35, sy / k), max(.35, sx / k)), mode='wrap'); n = (n - n.mean()) / (n.std() + 1e-9)
-        return (nd.zoom(n, k, order=1)[:self.h, :self.w] if k > 1 else n[:self.h, :self.w]).astype(np.float32)
+        return (nd.gaussian_filter(nd.zoom(n, k, order=1), k * .6)[:self.h, :self.w] if k > 1 else n[:self.h, :self.w]).astype(np.float32)
 
     @staticmethod
     def _even(n):
@@ -47,21 +47,24 @@ class Card:
         return far, side, along
 
     # ---- what happens to it
-    def edges(self, much=1.0, corners=1.0, fold=(1, 1, 1, 1)):
-        """The rims rub white first, in chips; the corners go furthest. `fold` weighs left, right, top, bottom."""
-        chip = self.noise(.05)
-        for d, along, f in zip(self.sides(), (self.y, self.y, self.x, self.x), fold):
-            lump, slow = self.noise(.35), self.noise(2.2); hard = np.clip(.55 + .55 * slow, .12, 1.5) * f * much # some stretches took the knocks for the rest
-            reach = .010 + .016 * hard + .010 * np.clip(lump, 0, 3) * hard; self.rub += (.35 + 1.0 * np.clip(hard, 0, 1.2)) * np.exp(-(d / reach) ** 1.3) * (1 + .3 * chip) + .16 * hard * np.exp(-d / .09) * np.clip(.5 + .6 * lump, 0, 1.6)
-        lump = self.noise(.3)
-        for cx, cy, k in ((0, 0, 1.0), (self.wide, 0, .8), (0, self.tall, .75), (self.wide, self.tall, 1.15)):
-            d = np.hypot(self.x - cx, self.y - cy) * (1 + .16 * chip + .12 * lump); self.rub += corners * k * (1.5 * np.exp(-(d / (.115 * k)) ** 2) + .40 * np.exp(-d / (.17 * k))); self.high -= .012 * k * np.exp(-(d / .16) ** 2)
-        self.high -= .010 * np.exp(-(self.edge() / .03) ** 2)
+    def edges(self, left, right, top, bottom, corners):
+        """The rims rub first, each in its own way. For a side: how hard all along, how much harder at its worst, where that is (0 to 1), and how far it spreads.
+        `corners` is how big a bite each has had, in inches: top left, top right, bottom left, bottom right."""
+        chip = self.noise(.045); lump = self.noise(.3)
+        for d, t, (all_, worst, at, wide) in zip(self.sides(), (self.y / self.tall, self.y / self.tall, self.x / self.wide, self.x / self.wide), (left, right, top, bottom)):
+            hard = np.clip((all_ + worst * np.exp(-((t - at) / wide) ** 2)) * (1 + .45 * self.noise(1.6)), 0, 2); reach = .005 + .030 * hard * np.clip(1 + .45 * lump + .3 * chip, .1, 2.4)
+            self.rub += np.clip(hard * 2.2, 0, 1.25) * np.exp(-(d / reach) ** 1.4) + .30 * hard * np.exp(-d / .13) * np.clip(.45 + .5 * lump, 0, 1.6); self.gloss -= .5 * np.clip(hard, 0, 1) * np.exp(-d / .10)
+        for cx, cy, k in zip((0, self.wide, 0, self.wide), (0, 0, self.tall, self.tall), corners):
+            d = np.hypot(self.x - cx, self.y - cy) * (1 + .15 * chip + .13 * lump); self.rub += 1.5 * np.exp(-(d / (k * .75)) ** 2) + .5 * np.exp(-d / k); self.high -= .05 * k * np.exp(-(d / k) ** 2)
 
-    def press(self, d, high, wide=.09, rub=.5, line=.035, weight=1.0, inside=.08):
-        """Something flat inside has pushed its outline through: `d` is the distance to that outline. The ridge gets rubbed, more in some places than others."""
-        up = 1 - smooth(d, -wide * .4, wide); self.high += high * up; patchy = np.clip(.42 + .55 * self.noise(1.3) + .3 * self.noise(.35), 0, 1.7) * weight
-        self.rub += rub * patchy * np.exp(-((d + line * .5) / line) ** 2) + rub * .34 * patchy * np.exp(-(np.abs(d + line) / (line * 3.4))); self.rub += inside * patchy * (d < 0) * np.clip(.4 + .5 * self.noise(.8), 0, 1); self.gloss -= .35 * patchy * np.exp(-(np.abs(d) / (line * 4.5)))
+    def press(self, d, high, wide=.2, worst=()):
+        """Something flat inside has pushed through: a broad, shallow swell. Along its crest the varnish has gone dull; ink is lost only at the few places in `worst` (across, down, how far, how much)."""
+        self.high += high * (1 - smooth(d, -wide, wide)); patchy = np.clip(.45 + .5 * self.noise(1.1) + .25 * self.noise(.3), 0, 1.5); self.gloss -= .22 * patchy * np.exp(-((d + wide * .3) / (wide * .6)) ** 2)
+        for x, y, r, much in worst: self.rub += much * np.exp(-(np.hypot(self.x - x, self.y - y) / r) ** 2) * np.exp(-((d + .05) / .085) ** 2) * np.clip(.7 + .4 * self.noise(.25) + .3 * self.noise(.08), 0, 1.6)
+
+    def tone(self, much=.2, right=1.0):
+        """Card browns from its edges inward, and most on the side where the air gets in."""
+        l, r, t, b = self.sides(); a = np.exp(-l / .8) + right * 1.5 * np.exp(-r / 1.0) + .8 * np.exp(-t / .6) + .8 * np.exp(-b / .7); a = np.clip(a * (.8 + .25 * self.noise(2.2) + .1 * self.noise(.6)), 0, 2) * much; self.ink *= 1 - a[..., None] * np.array((.16, .36, .72), np.float32)
 
     def crease(self, pts, deep=.02, wide=.05, crack=1.0, shake=.012, dull=.4, firm=1.0):
         """A fold that was pressed flat again: a dent with a cracked line of bare card along it."""
@@ -81,14 +84,12 @@ class Card:
         """A patch where the sleeve has slid against its neighbours."""
         d, u, v = self.box(cx, cy, w, h, turn, min(w, h) * .45); in_ = 1 - smooth(d, -min(w, h) * .45, .12); streak = np.clip(.25 + .45 * self.noise(.09) + .5 * self.noise(.4), 0, 1.5); self.rub += much * in_ * streak * .55; self.gloss -= .55 * in_ * np.clip(.5 + .4 * self.noise(.3), 0, 1)
 
-    def finish(self, ageing=(1.0, .972, .90), dirt=.10, bare=(.86, .81, .70)):
-        """Turns the rubbing into bare card, thinned ink and dull varnish."""
-        rub = np.clip(self.rub, 0, 2.2) * (1 - .82 * self.fresh); g = self.grain; bare_ = smooth(rub * 1.08, g * .92 + .13, g * .92 + .24); thin = np.clip(rub * .8, 0, 1)
-        ink = self.ink * np.array(ageing, np.float32); grey = ink.mean(2, keepdims=True); t = (thin * .16)[..., None]; ink = ink * (1 - t) + (grey * .5 + .42) * t * 1.0
-        soil = np.clip(.5 + .28 * self.noise(.9) + .22 * self.noise(.07), 0, 1)[..., None]; core = np.array(bare, np.float32) * (1 - .22 * soil) + .035 * self.noise(.012)[..., None]
-        deep = smooth(rub, 1.25, 2.0)[..., None]; core = core * (1 - .16 * deep) # the grey middle of the board, where a corner has worn right down
-        ink = ink * (1 - bare_[..., None]) + core * bare_[..., None]; ink *= 1 - dirt * np.clip(self.noise(1.4) * .4 + self.noise(.25) * .2, 0, 1)[..., None]
-        self.gloss = np.clip(self.gloss - thin * .35, 0, 1) * (1 - bare_); self.high -= bare_ * .0012; self.ink = np.clip(ink, 0, 1); return self
+    def finish(self, ageing=(1.0, .972, .90), dirt=.08, bare=(.86, .81, .70)):
+        """Turns the rubbing into what one sees: first the ink thins and the card shows through it, then the high fibres are bare, then all of it, and only at the very rim is the bare card dirty."""
+        rub = np.clip(self.rub, 0, 2.2) * (1 - .82 * self.fresh); g = self.grain; bare_ = smooth(rub, g * .85 + .26, g * .85 + .62); thin = smooth(rub * (1.25 - .5 * g), .05, .95)
+        core = np.array(bare, np.float32) * (1 + .05 * self.noise(.35)[..., None]) + .03 * self.noise(.012)[..., None]; core = core * (1 - np.clip(.30 * np.exp(-self.edge() / .022) * (.7 + .5 * self.noise(.2)), 0, .5)[..., None] * np.array((.8, 1, 1.2), np.float32))
+        ink = self.ink * np.array(ageing, np.float32); t = (thin * .42)[..., None]; ink = ink * (1 - t) + (ink * .5 + core * .5) * t; ink = ink * (1 - bare_[..., None]) + core * bare_[..., None]; ink *= 1 - dirt * np.clip(self.noise(1.4) * .4 + self.noise(.25) * .15, 0, 1)[..., None]
+        self.gloss = np.clip(self.gloss - thin * .55, 0, 1) * (1 - bare_); self.high -= bare_ * .0010; self.ink = np.clip(ink, 0, 1); return self
 
 def slopes(high, dpi):
     """How the surface leans, across and down, as a normal map wants it."""

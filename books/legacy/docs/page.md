@@ -80,56 +80,57 @@ Look and arrangement:
 4. While a question is open, its answers stand where the commands were. What was answered is put behind the question.
 5. Bricks that the original threw at random before a display are fixed by their place, so that they do not boil.
 6. A raft on the Warlord's island is drawn as Pegasus.
-7. The satchel calls the Compendium "Leather scroll" until the hero has been told what it is.
-8. The ambush stays on the map with the Bandit's card. Fights below stay in the corridor; you are close enough there.
-9. The fight's scene opens with the first blow, not with the creature, so that it does not give away who is a friend.
-10. The castle and the fortress have no map: Paul gave one to lands, towns and dungeons and has not been asked about these. In the tunnel the ground runs under you for its 199 squares, about four and a half seconds.
-11. What people say at the turns of the story is spelled out, like the museum's long texts, but a page waits only when the window is full.
-12. The ending's title under the pictures is that of the display you stand at. When all is said the five pictures go round, as in the original; the credits do not.
+7. In the first level of the second dungeon one passage comes round at the edge of the map. The original walks through and draws a wall there; the page shows it as the original drew it, and the map does not give it away.
+8. The satchel calls the Compendium "Leather scroll" until the hero has been told what it is.
+9. The ambush stays on the map with the Bandit's card. Fights below stay in the corridor; you are close enough there.
+10. The fight's scene opens with the first blow, not with the creature, so that it does not give away who is a friend.
+11. The castle and the fortress have no map: Paul gave one to lands, towns and dungeons and has not been asked about these. In the tunnel the ground runs under you for its 199 squares, about four and a half seconds.
+12. What people say at the turns of the story is spelled out, like the museum's long texts, but a page waits only when the window is full.
+13. The ending's title under the pictures is that of the display you stand at. When all is said the five pictures go round, as in the original; the credits do not.
 
 Time:
 
-13. Game speed is 1 of 5 by default, the fastest (Paul: “Game speed I played was too slow”); each slower one adds half as much again, and settings stored before are moved to it once. A step takes 105 thousandths of a second at speed 1. You lose a turn after 2.7 seconds times the speed, measured from the original's loop (SYS 49194), but at speed 1 after 5.4 as at speed 2, so that the brisk setting does not hurry a reader; never while something is told, asked or open, out of sight, or with reduced motion. One tap is one step: a key has to be held for 0.14 seconds, or 0.21 in a corridor, before it goes on.
-14. A dungeon's second death by starvation is passed over, so that one is shown.
-15. The knocks before the ending's fourth picture wait as the original's loops did, reckoned.
+14. Game speed is 1 of 5 by default, the fastest (Paul: “Game speed I played was too slow”); each slower one adds half as much again, and settings stored before are moved to it once. A step takes 105 thousandths of a second at speed 1. You lose a turn after 2.7 seconds times the speed, measured from the original's loop (SYS 49194), but at speed 1 after 5.4 as at speed 2, so that the brisk setting does not hurry a reader; never while something is told, asked or open, out of sight, or with reduced motion. One tap is one step: a key has to be held for 0.14 seconds, or 0.21 in a corridor, before it goes on.
+15. A dungeon's second death by starvation is passed over, so that one is shown.
+16. The knocks before the ending's fourth picture wait as the original's loops did, reckoned.
 
 The two games played by hand:
 
-16. Nothing starts without the player: the stadium has a button before each wave, and so does a ball that was waiting in a saved game. Both stand still while the menu is open.
-17. Flip-Flop's bumpers go on turning while you think about your bet, as in the original, but not with reduced motion.
-18. A bar shows the time that is left, for whoever plays without sound. The original only ticked.
-19. In the stadium a press on a side turns you there, and shoots with the bow, for as long as it lasts. On a controller, A shoots once a press.
-20. The bet starts empty, so that nobody bets all he has by leaning on Enter.
-21. Leaving in the middle of a wave and coming back plays the wave again. The rules keep it so.
-22. BASIC's own waiting times are reckoned, as in `src/contests/flipflop.ts`. When the ball is where, the page takes from `SEEN_AT_ROW` and `SEEN_DOWN` in `src/pack/contests.ts`, for the picture and for the whistle.
+17. Nothing starts without the player: the stadium has a button before each wave, and so does a ball that was waiting in a saved game. Both stand still while the menu is open.
+18. Flip-Flop's bumpers go on turning while you think about your bet, as in the original, but not with reduced motion.
+19. A bar shows the time that is left, for whoever plays without sound. The original only ticked.
+20. In the stadium a press on a side turns you there, and shoots with the bow, for as long as it lasts. On a controller, A shoots once a press.
+21. The bet starts empty, so that nobody bets all he has by leaning on Enter.
+22. Leaving in the middle of a wave and coming back plays the wave again. The rules keep it so.
+23. BASIC's own waiting times are reckoned, as in `src/contests/flipflop.ts`. When the ball is where, the page takes from `SEEN_AT_ROW` and `SEEN_DOWN` in `src/pack/contests.ts`, for the picture and for the whistle.
 
 Sound:
 
-23. What goes on (a torch, a hum, the surf), what happens, and the theme each have a chip of their own, so that a step does not cut off a torch. The original had one chip.
-24. A level of a sound that was never recorded is played by the nearest one that was.
-25. The theme starts by a button at the title, because browsers forbid sound before a touch and nobody likes to be startled.
+24. What goes on (a torch, a hum, the surf), what happens, and the theme each have a chip of their own, so that a step does not cut off a torch. The original had one chip.
+25. A level of a sound that was never recorded is played by the nearest one that was.
+26. The theme starts by a button at the title, because browsers forbid sound before a touch and nobody likes to be startled.
 
 Saves:
 
-26. A new game sets the last one aside ("before") until another is begun.
-27. Saves stay in this browser. Landor's way to an account or a home server is not here yet.
+27. A new game sets the last one aside ("before") until another is begun.
+28. Saves stay in this browser. Landor's way to an account or a home server is not here yet.
 
 The second pass, after a critic from outside and Paul’s own first minutes:
 
-28. The first room speaks. A few plain lines say what the manual of 1987 told its reader: the coins, the displays, the keys. Seven hints follow, each once and only at level 1: at the first display, when a weapon is won, where to walk on, when the wall opens, at the door, outside, and in a town. All of them are the page’s own, together in `words.ts` under “the first minutes”, and in a colour of their own.
-29. The museum’s coins stand in the bar while you are in the museum.
-30. No command is marked, and no turn passes by itself, before the first key or tap; also in a game that is taken up again.
-31. What was done last (“Walk south ×5”) has a line of its own at the foot, always in the same place, and never pushes away what was said.
-32. A question stands where it is answered, and is written down with its answer. What is said in a shop is read in the shop, and in the window below when you have left.
-33. Gold buttons are for one plain next step. Where there is a choice, the usual answer has the ring and Enter takes it.
-34. Esc goes back where going back is one of the answers: it keeps what is in hand, leaves a shop, puts down no gold. At yes and no it opens the menu, because no is not always harmless in the museum. Keeping what is in hand still takes the turn, as the rules have it.
-35. A purchase starts at one; every other amount starts empty. “The most” knows how much can be carried, which the shop says only after you have asked. Those three limits stand in `ui.ts` (`most`) as they do in `src/town/shops.ts`.
-36. All that is seen in play has one frame, as wide as a town; the narrower pictures stand in it on black. The two boards have a wider one. On a phone the picture has the width there is.
-37. On a phone Flip-Flop shows its board alone, and the bet and the colour are told below it.
-38. A case opens in 0.4 seconds, its flecks settling into the picture. Going through a display the picture comes nearer in two whole steps. A beast below is pushed when it is hit and goes by grains.
-39. The fight’s picture has no name on it, because the words have it; both figures throw a flat black shadow.
-40. Blackjack’s hands are laid from the left, as the original lays them [16D:310-355], so no card moves when another comes.
-41. The ball lies in its bucket for most of a second before anybody speaks.
+29. The first room speaks. A few plain lines say what the manual of 1987 told its reader: the coins, the displays, the keys. Seven hints follow, each once and only at level 1: at the first display, when a weapon is won, where to walk on, when the wall opens, at the door, outside, and in a town. All of them are the page’s own, together in `words.ts` under “the first minutes”, and in a colour of their own.
+30. The museum’s coins stand in the bar while you are in the museum.
+31. No command is marked, and no turn passes by itself, before the first key or tap; also in a game that is taken up again.
+32. What was done last (“Walk south ×5”) has a line of its own at the foot, always in the same place, and never pushes away what was said.
+33. A question stands where it is answered, and is written down with its answer. What is said in a shop is read in the shop, and in the window below when you have left.
+34. Gold buttons are for one plain next step. Where there is a choice, the usual answer has the ring and Enter takes it.
+35. Esc goes back where going back is one of the answers: it keeps what is in hand, leaves a shop, puts down no gold. At yes and no it opens the menu, because no is not always harmless in the museum. Keeping what is in hand still takes the turn, as the rules have it.
+36. A purchase starts at one; every other amount starts empty. “The most” knows how much can be carried, which the shop says only after you have asked. Those three limits stand in `ui.ts` (`most`) as they do in `src/town/shops.ts`.
+37. All that is seen in play has one frame, as wide as a town; the narrower pictures stand in it on black. The two boards have a wider one. On a phone the picture has the width there is.
+38. On a phone Flip-Flop shows its board alone, and the bet and the colour are told below it.
+39. A case opens in 0.4 seconds, its flecks settling into the picture. Going through a display the picture comes nearer in two whole steps. A beast below is pushed when it is hit and goes by grains.
+40. The fight’s picture has no name on it, because the words have it; both figures throw a flat black shadow.
+41. Blackjack’s hands are laid from the left, as the original lays them [16D:310-355], so no card moves when another comes.
+42. The ball lies in its bucket for most of a second before anybody speaks.
 
 The solid world:
 

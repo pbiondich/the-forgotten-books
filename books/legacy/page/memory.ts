@@ -26,7 +26,7 @@ export class Memory {
     const { x, y } = v.you;
     if (v.place === 'overworld') { const b = this.lands[Math.min(v.land, 2)]; for (let j = y - 7; j < y + 10; j++) for (let i = x - 11; i < x + 12; i++) if (i > 63 && j > 63 && i < 192 && j < 192) b.set(i - 64 + (j - 64) * SIDE); }
     if (v.place === 'town') { this.been.add(v.which); const b = this.town(v.which); for (let j = y - 7; j < y + 10; j++) for (let i = x - 11; i < x + 14; i++) if (i >= 0 && j >= 0 && i < 80 && j < 40) b.set(i + j * 80); }
-    if (v.place === 'dungeon' && s.items[ITEM.compass] > 0) { const b = this.dungeon(v.which), [dx, dy] = [[0, -1], [1, 0], [0, 1], [-1, 0]][v.you.face], at = (i: number, j: number) => (v.floor - 1) * 256 + (j & 15) * 16 + (i & 15); for (let n = 0; n < 5; n++) { const i = x + dx * n, j = y + dy * n; if (v.corridor[at(i, j)] === 255) break; b.set(at(i, j)); } }
+    if (v.place === 'dungeon' && s.items[ITEM.compass] > 0) { const b = this.dungeon(v.which), [dx, dy] = [[0, -1], [1, 0], [0, 1], [-1, 0]][v.you.face], at = (i: number, j: number) => (v.floor - 1) * 256 + (j & 15) * 16 + (i & 15); for (let n = 0; n < 5; n++) { const i = x + dx * n, j = y + dy * n; if (i < 0 || j < 0 || i > 15 || j > 15) break; /* the picture ends at the edge of the map, though the way may not */ if (v.corridor[at(i, j)] === 255) break; b.set(at(i, j)); } }
   }
   /** Somebody served you, or was robbed: from now on the house is known for it. */
   served(v: Seen, s: State, c: Counter) { const h = s.town?.house; if (v.place !== 'town' || h === null || h === undefined || h < 0) return; const t = (this.houses[v.which] ??= {}), l = (t[h] ??= []); if (!l.some((o) => o.at === c.at)) l.push({ at: c.at, name: c.name }); }

@@ -1,6 +1,6 @@
 {
- "updated": "2026-12-27T03:54:00-05:00",
- "now": "The Commodore’s own number generators are merged, so luck outside the gaming houses now falls as it could have in 1987. The page is faster and names the makers. The world builder is on the modern 2.5D look (museum, the land round it, Thornberry, fights). Two of the page’s tests fail in the long run only and are with the page builder.",
+ "updated": "2026-12-27T04:08:00-05:00",
+ "now": "Rules, generators and the page in the 1987 look are all merged and green; the page is faster, names the makers, and its two long-run faults are mended. The world builder is on the modern 2.5D look (museum, the land round it, Thornberry, fights).",
  "books": [
   {
    "id": "questron",
@@ -67,6 +67,10 @@
   {
    "what": "A larger copy of the sleeve painting",
    "note": "You will try to make one; the tool takes any size."
+  },
+  {
+   "what": "A wall you can walk through, in the second dungeon",
+   "note": "On the first level of the second dungeon a passage runs off the edge of the map and comes round. The 1987 game lets you walk it but draws a wall there, a slip in its drawing code. The old look now draws that wall as the original did, as a secret way. Say if you would rather have it shown open; the 2.5D look will need the same choice."
   }
  ],
  "phases": [
@@ -315,6 +319,10 @@
  ],
  "calls": [
   {
+   "when": "27 December, a quarter past 4 in the morning",
+   "call": "Merged the page’s two long-run fixes (264 of 264): an open display no longer shows its glass again when read twice, and the false wall at the edge of the second dungeon is drawn as the original draws it."
+  },
+  {
    "when": "27 December, a quarter to 4 in the morning",
    "call": "Merged the Commodore’s generators (263 of 263). The failing castle test was a real fault in the closing of the holding spell: guards can bar each other’s way, so a hero could still be held for ever. The rule now keeps to Paul’s decision. Two page tests fail only in the long run (FULL=1), on main too; sent to the page builder."
   },
@@ -417,7 +425,7 @@
  ],
  "weak": [
   "No person has yet walked the page’s first minutes since they were rewritten, and nobody has listened to its sound. No real phone, Safari, Firefox or controller has been tried. In the private copy the title cannot take the keyboard until you click once in it.",
-  "In the long test run (FULL=1) two of the page’s tests fail: once in a long random game the page shows a display’s case closed when it is open, and 12 of 3,704 dungeon views in one dungeon differ from the original’s. The everyday run does not reach them.",
+  "The whole long test run (FULL=1, about 38 minutes) has not been run on main since the page’s last fixes; the two files that failed in it now pass in full.",
   "Sums carry more digits than a Commodore did, so a result a hair from a whole number could differ by one. The tests share this and would not show it.",
   "37 calls of the original’s resident machine code had no reading in the research. Six carry a rule; one was run, five were only read.",
   "Nobody knows yet what opens the fortress’s doors, if anything.",

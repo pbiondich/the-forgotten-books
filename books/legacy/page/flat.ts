@@ -8,7 +8,7 @@ import { shown } from '../src/land.ts';
 import views from './pack/views.json' with { type: 'json' };
 import meanings from '../data/maps/meanings.json' with { type: 'json' };
 import type { Arts } from './art.ts';
-import { displayView, dungeonView, flicker, H, museumView, sight, W, WINDOW, type Lurker } from './corridor.ts';
+import { displayView, dungeonAt, dungeonView, flicker, H, museumView, sight, W, WINDOW, type Lurker } from './corridor.ts';
 import { fightView } from './fight.ts';
 import type { Look, Motion } from './look.ts';
 import { Screen, WHITE, YELLOW, type Art } from './screen.ts';
@@ -65,7 +65,7 @@ export class Flat implements Look {
   }
   private behind(d: number, second: boolean, m: Motion): Art { const o = SHOWS[d ? String(d) : second ? '0b' : '']; return !o || m.calm ? exhibit(this.a.exhibits, d, second) : cell(this.a.moving, 'moving', o.frames[Math.floor(m.clock / o.every) % o.frames.length]); }
   private dungeon(v: Seen, m: Motion) {
-    const s = this.narrow, at = (x: number, y: number) => { const t = v.corridor[(x & 15) + (y & 15) * 16 + (v.floor - 1) * 256]; return t > 0 && t < 8 ? 0 : t; }; // what is hidden is not drawn
+    const s = this.narrow, at = dungeonAt(v.corridor, v.floor);
     const see = sight(v.you.x, v.you.y, v.you.face, at); dungeonView(s, see, v.which === 2, lurker(v, see.on), this.a.beasts, m.card, m.fall); return s;
   }
 }

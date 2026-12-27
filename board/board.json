@@ -1,0 +1,66 @@
+{
+  "updated": "2026-12-26T20:25:00-05:00",
+  "now": "Setting up the work on The Book of the Ancients. The first two builders start on its data and its core.",
+  "books": [
+    {"id": "questron", "title": "The Book of Questron", "original": "Questron, 1984", "state": "Not begun", "level": 0},
+    {"id": "landor", "title": "The Book of Landor", "original": "Questron II, 1988", "state": "Playable", "level": 4},
+    {"id": "legacy", "title": "The Book of the Ancients", "original": "Legacy of the Ancients, 1987", "state": "Building", "level": 1},
+    {"id": "blacksilver", "title": "The Book of Blacksilver", "original": "Legend of Blacksilver, 1988", "state": "Recovered", "level": 1}
+  ],
+  "for_paul": [
+    {"what": "Nothing yet", "note": "The first art packets (base sheets and instructions, made the way Landor's were) appear here once the builders know which pictures the book needs. Box painting, hero, creatures and the museum's people are the likely first four."}
+  ],
+  "phases": [
+    {"name": "Foundations", "about": "The repository, Landor inside it, and the recovery of the two Commodore 64 games.", "tasks": [
+      {"t": "Recover Legacy of the Ancients and Legend of Blacksilver", "s": "done", "who": "Fable and Opus", "note": "Every map, text, table and rule interface. Both themes confirmed by ear."},
+      {"t": "One repository for the four books", "s": "done", "who": "Fable", "note": "Framework, working rules, shelf cards."},
+      {"t": "Bring Landor in with its history", "s": "done", "who": "Fable", "note": "File for file. 58 of 58 tests pass and the build is identical."}
+    ]},
+    {"name": "1. The data of the book", "about": "Everything the game reads, written by tools from the recovered original into the book's own folder.", "tasks": [
+      {"t": "Maps: the three overworlds, twelve towns, castle, fortress, dungeons, museum", "s": "todo", "who": "Opus"},
+      {"t": "Tables: creatures, weapons, armour, items, prices, town parameters, the new character", "s": "todo", "who": "Opus"},
+      {"t": "Text: every line the game says, with the disk's wording where Paul chose it", "s": "todo", "who": "Opus"},
+      {"t": "Original pictures and sound laid out for the game", "s": "todo", "who": "Opus"}
+    ]},
+    {"name": "2. The rules and the running game", "about": "No drawing. A program with no screen must be able to play from the first step to the ending.", "tasks": [
+      {"t": "Core: the hero's state, events, dice, saving", "s": "todo", "who": "Opus"},
+      {"t": "Overworld: steps, terrain, food and time, rafts, Pegasus, encounters", "s": "todo", "who": "Opus"},
+      {"t": "Towns: shops, bank, healers, guards, theft, fights", "s": "todo", "who": "Opus"},
+      {"t": "The Galactic Museum: coins, exhibits, the Caretaker", "s": "todo", "who": "Opus"},
+      {"t": "Castle and fortress: traps, keys, jail, the Warlord", "s": "todo", "who": "Opus"},
+      {"t": "Dungeons: levels, hidden things, monsters that follow", "s": "todo", "who": "Opus"},
+      {"t": "Games of chance and skill: Flip-Flop, the stadium, the casino", "s": "todo", "who": "Opus"},
+      {"t": "The story from first day to victory, and a bot that plays all of it", "s": "todo", "who": "Opus"},
+      {"t": "Check every rule against the recovered original", "s": "todo", "who": "Fable"}
+    ]},
+    {"name": "3. A rough game, end to end", "about": "Playable in the browser in a plain look, with Landor's bar, panels and saves.", "tasks": [
+      {"t": "The original look, drawn from the recovered tiles", "s": "todo", "who": "Opus"},
+      {"t": "The page: bar, map, journal, satchel, menu, saves, controller and touch", "s": "todo", "who": "Opus"},
+      {"t": "Original theme and effects playing where the game asks for them", "s": "todo", "who": "Opus"}
+    ]},
+    {"name": "4. Retro, yet spectacular", "about": "The 3D world, built in Landor's manner, then looked at again and again until nothing looks fake.", "tasks": [
+      {"t": "Study the references: the original's screens and Landor's world", "s": "todo", "who": "Opus"},
+      {"t": "Tarmalon out of doors", "s": "todo", "who": "Opus"},
+      {"t": "Towns", "s": "todo", "who": "Opus"},
+      {"t": "The museum and its exhibits", "s": "todo", "who": "Opus"},
+      {"t": "Castle, fortress and dungeons", "s": "todo", "who": "Opus"},
+      {"t": "Fights, weather, light", "s": "todo", "who": "Opus"},
+      {"t": "Look, zoom, compare, fix the worst thing, look again", "s": "todo", "who": "Opus and Fable"},
+      {"t": "A fresh critic goes through the frames; then another full pass", "s": "todo", "who": "Opus"}
+    ]},
+    {"name": "5. The box and the shelf", "about": "The book's game box, its place in the room, and the last checks.", "tasks": [
+      {"t": "The box of The Book of the Ancients", "s": "todo", "who": "Opus and Paul"},
+      {"t": "The shelf: the boxes in the room", "s": "todo", "who": "Opus"},
+      {"t": "Final render, looked over, with an honest list of what is still weak", "s": "todo", "who": "Fable"}
+    ]}
+  ],
+  "calls": [
+    {"when": "26 Dec", "call": "Builders work in Landor's pattern: rules first with no drawing, then a plain look, then the 3D world. The spectacular part gets the most time, but it stands on rules that are already proven."},
+    {"when": "26 Dec", "call": "The book starts with the original look drawn from the recovered tiles, so there is a true reference inside the game to compare the new world against."}
+  ],
+  "weak": [
+    "Nothing is built yet for The Book of the Ancients.",
+    "Legend of Blacksilver has no second source to check against.",
+    "The pictures for the new book depend on art that does not exist yet."
+  ]
+}

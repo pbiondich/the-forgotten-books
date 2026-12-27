@@ -16,6 +16,8 @@ This repository is private and must stay so: it holds text, maps, pictures and s
 
 ## Sharing the code
 
-- `main` is the one shared copy. Work on a branch and open a pull request; Paul decides what is merged.
+- `main` is the one shared copy. Work on a branch of your own and push it.
+- Who does what (Paul, 26 December 2026): builders (Claude Opus at high effort) make everything inside a book, and what moves to `shared/`. One orchestrating session writes their briefs, checks what comes back against the recovered original and Paul's decisions, merges what passes and tells Paul what went in. Paul reverts whatever he does not like. A builder never merges its own work into `main`.
+- `board/board.json` is the progress board Paul reads. The orchestrator keeps it; a builder reports, and does not edit it.
 - Never force-push `main`, and never rewrite or delete someone else's branch.
 - Built files that are committed (for example a book's `web/game.js`) are never edited or merged by hand: take either side and build again.

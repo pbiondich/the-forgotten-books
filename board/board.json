@@ -1,6 +1,6 @@
 {
- "updated": "2026-12-26T23:36:00-05:00",
- "now": "Paul went through every open question. The contests and the story with its ending are ported: one game now plays from a new hero to the last page, with stand-ins only where the castle and fortress will be. Builders are on the castle, the first playable page, two mends in the towns, and lining the art up with Paul’s own sprite pipeline.",
+ "updated": "2026-12-27T00:34:00-05:00",
+ "now": "All seven places are ported; the castle and fortress are being joined to the rest so a whole game plays with nothing stood in. An independent audit of Flip-Flop and Stones of Wisdom against the raw original files found both true to the original, and one error in the port, now being fixed. Also at work: the first playable page and the Commodore’s own number generators.",
  "books": [
   {
    "id": "questron",
@@ -33,20 +33,12 @@
  ],
  "for_paul": [
   {
-   "what": "Fights: which get the full scene?",
-   "note": "You said: a first battle staged in full, as Landor does, then later fights shorter, the creature painted large on the ground you stand on. Proposed rule: the first meeting with each kind of creature gets the full scene; later meetings with that kind get the short one; the Warlord and the dungeons’ guardians always get the full one."
+   "what": "Your sprite pipeline is in the repository: sprites/",
+   "note": "On your Mac now, in sprites/. You accepted the three proposals (walking steps, one-view creatures, things); the art builder is building them into the pipeline: manifests for all 44 creatures and the things, one-view masters from Landor, and the normaliser’s new modes. Nothing but the hero has been drawn yet."
   },
   {
-   "what": "Your sprite pipeline",
-   "note": "The art builder is setting up sprites/ in the repository as your handover lays it out: the approved hero (flat mouth) as the master, a manifest for the whole three-view cast in your schema, your two scripts checked on a round trip, and our intake reading your 1x sheets. Use the approved hero from the repository as your master: yours predates the mouth fix."
-  },
-  {
-   "what": "Two games of chance play as the original, and you should know how",
-   "note": "Flip-Flop pays anyone who can read the board: a bot wins 7 balls in 10. The Stones of Wisdom dealer is strong: a careful player wins about one match in four and loses intelligence with each defeat. Nothing was nudged."
-  },
-  {
-   "what": "The gas trap in the castle",
-   "note": "It changes a wall in the wrong hall. To decide when the castle is built and it can be seen in play."
+   "what": "One number needs the real machine: how long Flip-Flop’s ball takes to fall",
+   "note": "The audit puts it at about 3.9 seconds, not the port’s 4.8, but the exact figure depends on the Commodore’s interrupts. It can be measured in VICE on your Mac if someone plays to the Den o’ Delight in Cobbleton; until then the port uses the audit’s estimate."
   },
   {
    "what": "The words of the sleeve, and the whole game’s copy edit",
@@ -142,8 +134,9 @@
     },
     {
      "t": "Castle and fortress: traps, keys, jail, the Warlord",
-     "s": "doing",
-     "who": "Opus (castle builder)"
+     "s": "review",
+     "who": "Opus (castle builder)",
+     "note": "All of the original’s castle program, proved beside the original with its own machine code doing walking, guards, doors and chests. Paul kept the gas trap as it was and had two ways of being stuck for good closed. Being joined to the real side rooms and the whole game before it is merged."
     },
     {
      "t": "Dungeons: levels, hidden things, monsters that follow",
@@ -153,20 +146,21 @@
     },
     {
      "t": "Games of chance and skill: Flip-Flop, the stadium, the casino",
-     "s": "review",
+     "s": "done",
      "who": "Opus (contests and story builder)",
-     "note": "Blackjack, Flip-Flop, Stones of Wisdom and the stadium, each proved beside the original (the stadium beat by beat against its machine code). Being joined to the real towns and dungeons before it is merged."
+     "note": "Blackjack, Flip-Flop, Stones of Wisdom and the stadium. Audited against the raw original files at Paul’s asking: both doubted games play as the original; Flip-Flop’s ball fell a quarter too slowly in the port and is being corrected."
     },
     {
      "t": "The story from first day to victory, and a bot that plays all of it",
-     "s": "review",
+     "s": "done",
      "who": "Opus (contests and story builder)",
-     "note": "The Guardians, the castle’s three rooms and the ending are ported; a bot plays a whole game to the last page. Stand-ins remain for the castle and fortress."
+     "note": "The Guardians, the castle’s three rooms and the ending. A bot plays a whole game from a new hero to the last page in the real towns and dungeons, in about 35,000 calls; only the castle and fortress are stood in for."
     },
     {
      "t": "Check every rule against the recovered original",
-     "s": "todo",
-     "who": "Fable"
+     "s": "doing",
+     "who": "Fable and an independent auditor",
+     "note": "Every module was compared with the original run beside it. Now: an audit of the two games Paul doubted, from the original files alone; and the Commodore’s own number generators put back outside the gaming houses."
     }
    ]
   },
@@ -285,6 +279,14 @@
   }
  ],
  "calls": [
+  {
+   "when": "27 December, half past midnight",
+   "call": "The audit Paul asked for is in (research/audits/flip-flop-and-stones/report.md). Flip-Flop is a game of skill by the original’s own words; a blind player loses 38 to 55 hundredths of a bet per ball, a perfect reader wins 77 balls in 100 at the easiest speed and 59 at the hardest. The Stones dealer never sees your dice; a player who ignores his bids wins 26 matches in 100, one who listens wins half, a tuned one 65. The port’s ball fell too slowly, which made Flip-Flop harder than the original; being corrected. Paul also decided the castle’s three questions: the gas trap stays, the holding spell and the fortress jail can no longer end a game."
+  },
+  {
+   "when": "27 December, a quarter past midnight",
+   "call": "Merged the contests and the story, and the sprite pipeline. Paul settled the fights (full scene at the first fight with each kind of creature) and asked for the two games of chance to be checked against the original first; a fresh auditor is doing that from the raw files, without the builder’s work. Started the change to the Commodore’s own number generators."
+  },
   {
    "when": "26 December, half past 11 at night",
    "call": "Paul reviewed the open questions. Closed for good: the crown trap and the jail trap. Mended: the bank’s endless interest and Alanville’s raft. Kept: the lost coin and the lost knife. The game saves as you play; a starved hero is shown dying once. Fights get a scene of their own; dungeons get a map once the compass is found; no shop signs; music widely, in new pieces in the manner of the original theme. Outside the gaming houses the Commodore’s own number generators come back. Studded Hide is the approved hero with hide pieces added. All in books/legacy/docs/decisions.md."

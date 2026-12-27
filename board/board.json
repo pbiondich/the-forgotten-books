@@ -33,10 +33,6 @@
  ],
  "for_paul": [
   {
-   "what": "Does the hero’s look change with his armour?",
-   "note": "In 1987 he was one white figure throughout, turning yellow only in the guards’ disguise and grey with the magic seeds. Landor’s hero has a look for each armour. Recommended: a look for each of the five armours, with the white tunic kept over it so he is always the one in white."
-  },
-  {
    "what": "Jail: confirm a trap closed",
    "note": "In the original, a hero jailed after a killing that has not yet been found out is locked in for ever: the jailer never answers and no guard can reach him. The towns builder made jail forget such a killing. It is in as built; say if you want the original’s way."
   },
@@ -290,7 +286,7 @@
  "calls": [
   {
    "when": "26 December, just after 11 at night",
-   "call": "Paul approved the hero after four tries with an image model and three small corrections to the mouth, done by hand a dot at a time. What was learned: start every figure from a finished one and ask the model to change who it is, not how it is drawn. Started the builder of the first playable page."
+   "call": "Paul approved the hero after four tries with an image model and three small corrections to the mouth, done by hand a dot at a time. What was learned: start every figure from a finished one and ask the model to change who it is, not how it is drawn. Started the builder of the first playable page. He also chose a look for each of the five armours: “that’s a way of showing progress”."
   },
   {
    "when": "26 December, 11 at night",

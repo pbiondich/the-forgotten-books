@@ -43,6 +43,7 @@ Misprints in the words (“Sceptor”, “Millenia”, “Whenver”, “Fowards
 ## The look (26 December 2026)
 
 - **The hero is a man**: a young country man in a white tunic, hair tied back, the gold armband on his wrist. His standing figure is approved: `sources/art/returns/01-1-standing.png` (side, front, back), with a flat mouth, not a smile. Every other picture of him, and the other figures of the book, are made as edits of that picture.
+- **The hero's look changes with his armour**, one look for each of the five (Studded Hide, Ring Mail, Double Mail, Plated Mail, Mythan Plate): “that's a way of showing progress”. The original has one white figure throughout, so this is the family's manner, from Landor. White stays his colour: the armour shows at shoulders, arms, legs and head, with the white tunic or a white surcoat kept over it. The two changes the original itself makes stay: yellow in the guards' disguise, grey with the magic seeds. Each look is an edit of the approved hero.
 - **The Compendium is a roll of hide that opens into bound leaves.** One object everywhere it is shown (the exhibit, the castle, the ending), so that the game's word “scroll” and its pictures of an open book are both true.
 - The box is a record-style sleeve with Paul's painting on the front; its drawing is never altered.
 

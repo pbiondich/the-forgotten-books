@@ -98,6 +98,17 @@ His other answers then:
 | Mythan Plate's gold band in one view only | "Not a big deal" |
 | Measuring Flip-Flop's fall in VICE | "At some point" |
 
+### The new look's colour and light (27 December, about 11 in the morning)
+
+Paul looked at the 2.5D world and said: "There's something about the 2.5D look that's off.. maybe it's the color choices? It doesn't look 'cohesive'." and "Book of Landor looks clean in comparison. Can't put it into words". Set beside Landor, the difference could be measured: in Landor 3 to 5% of a picture is in very strong colour and the figures are the loudest thing in it; in the Ancients' new look 46 to 77% was, and his figures were quieter than the ground they stood on. Shown a toned-down mock-up he said: "It's definitely better! Yes everything I've seen including the museum feels this way so far." And then: "Yes let's give it a go. Remember the key is consistency, and something pleasing to the eye. The bricks in the museum might still be too loud."
+
+**Decided by that:**
+
+- The rule in `distinctives.md` that "bold areas of one colour, side by side, are the look... stronger is allowed, duller is not", and its solid black shadows, no longer hold for the new look. They were the builders' reading of the 1987 screens, and two critics enforced them.
+- The world of the new look is quiet and natural, in Landor's manner: warm light, soft tinted shadows, a varied ground. Strong colour is kept for the figures and for accents that carry this game's character: the glass of the display cases, the patterns of the roofs, the counters, the castle's purple.
+- What he asks for in two words: consistency, and something pleasing to the eye. Where faithful to 1987 and pleasing pull apart in the new look, pleasing wins. (The 1987 look itself stays as it is, as a choice in the settings.)
+- First four target pictures (the land, a town, the museum, a dungeon), each beside Landor, for him to approve; nothing is rolled out before that.
+
 ## Not yet decided
 
 See “For Paul” on the progress board.

@@ -78,7 +78,11 @@ Paul played the first page, which shows the game in the original's look, and sai
 - "so this game isn't tile-based... that's pretty key. it's free walking"
 - "the original game is slow, and graphically... just not good at all lol."
 
-**Not yet confirmed by him; the orchestrator's reading, on which the world builder started that night:** the look a new player gets is a modern 2.5D solid world with his figures in it, walked through freely and smoothly at a brisk pace; the original's look stays as a choice in the settings and as the fallback for places not yet built; the rules stay square by square underneath, and take their step whenever the hero crosses into another square. Paul was asked whether "free walking" was his memory of the original or his wish for the remake, and went to bed before answering. `distinctives.md` says "step and quarter-turn; the player cannot stand between them or look about freely" for the museum and dungeons: that was a builder's reading and gives way to his words.
+He then explained the second: "when i referred to 'free walking', usually with games like questron, questron 2, ultima, nethack, etc... when you move a direction, you move one block... and it's obvious. This rendition feels more like open movement, even though its emulated as such..."
+
+**Decided by that:** this game's open feel of movement is a distinctive to keep. It comes from the hero covering two by two cells and stepping one cell, half his own width; no look of this book may read as a board of hero-sized blocks, or step a whole body at a time as Landor does.
+
+**Not yet confirmed by him; the orchestrator's reading, on which the world builder started that night:** the look a new player gets is a modern 2.5D solid world with his figures in it, gliding and brisk; the original's look stays as a choice in the settings and as the fallback for places not yet built; the rules stay as they are underneath. Whether the hero may also stand between cells or walk in any direction is left to the world builder to try and to Paul to judge when he plays it.
 
 ## Not yet decided
 

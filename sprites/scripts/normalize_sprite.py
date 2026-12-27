@@ -23,6 +23,7 @@ FOOT_BOTTOM_Y = 799       # bottom-most pixel row = 794..799
 GRID_X_MOD = 0            # unified global x%6 == 0
 GRID_Y_MOD = 2            # unified global y%6 == 2
 MASTER_FOOT_CX = [284.5, 764.5, 1277.5]  # Side, Front, Back
+ONE_VIEW_CX = 764.5                      # A creature alone on its sheet stands where the front view stands
 MASTER_HEAD_CX = [278.5, 764.5, 1277.5]  # Middle of the top 20 sprite rows; for steps, where a foot is lifted
 HEAD_ROWS = 20
 
@@ -193,10 +194,12 @@ def render_aligned(
     grid: list[list[tuple[int, int, int]]],
     align: str = "feet",
     standing: Path | None = None,
+    views: int = 3,
 ) -> tuple[Image.Image, Image.Image, dict]:
-    """align "feet": foot centers on the master's. "head": head centers on those of the standing sheet (or the master)."""
+    """align "feet": foot centers on the master's. "head": head centers on those of the standing sheet (or the master).
+    views 1: one creature, the middle of its whole width on ONE_VIEW_CX, since its feet may stand anywhere under it."""
     gh, gw = len(grid), len(grid[0])
-    bands = [(0, gw // 3), (gw // 3, 2 * gw // 3), (2 * gw // 3, gw)]
+    bands = [(0, gw // 3), (gw // 3, 2 * gw // 3), (2 * gw // 3, gw)] if views == 3 else [(0, gw)]
 
     out_6x = Image.new("RGB", (CANVAS_W, CANVAS_H), (255, 0, 255))
     px6 = out_6x.load()
@@ -219,6 +222,8 @@ def render_aligned(
         fxs = [gx for gy in rows for gx in range(bx0, bx1) if grid[gy][gx] != (255, 0, 255)]
         fcx = (min(fxs) + max(fxs) + 1) / 2.0
         target_cx = MASTER_FOOT_CX if align == "feet" else head_cx
+        if views == 1:
+            fcx, target_cx = (minx + maxx + 1) / 2.0, [ONE_VIEW_CX]
 
         oy = (FOOT_BOTTOM_Y - (CELL - 1)) - maxy * CELL  # ensures bottom row covers 794..799 (y%6==2)
         ox_ideal = target_cx[fi] - fcx * CELL
@@ -248,7 +253,12 @@ def render_aligned(
     # Section 7 of the handover: bare-headed adults 80..86 cells, hatted 88..94; anything 6 outside is flagged.
     flags = [
         f"view {f['view']}: {f['cells_h']} cells tall. Not on the master's scale: re-roll, do not resize"
-        for f in fig_reports if not 74 <= f["cells_h"] <= 100
+        for f in fig_reports if views == 3 and not 74 <= f["cells_h"] <= 100
+    ]
+    # A creature may be low or narrow, but its longer side fills most of a 96-cell square.
+    flags += [
+        f"{f['cells_w']} x {f['cells_h']} cells. The longer side should be 60 to 96: re-roll, do not resize"
+        for f in fig_reports if views == 1 and not 60 <= max(f["cells_w"], f["cells_h"]) <= 96
     ]
     if standing_h:
         flags += [
@@ -258,8 +268,14 @@ def render_aligned(
     return out_6x, out_1x, {"figures": fig_reports, "flags": flags}
 
 
-def make_qa_strip(master_path: Path, candidate_6x: Image.Image, out_path: Path) -> None:
+def make_qa_strip(master_path: Path, candidate_6x: Image.Image, out_path: Path, views: int = 3) -> None:
     master = Image.open(master_path).convert("RGB")
+    if views == 1:  # the sheet it was made from, and the new one
+        strip = Image.new("RGB", (1300, 640), (255, 0, 255))
+        strip.paste(master.crop((460, 200, 1070, 815)), (15, 15))
+        strip.paste(candidate_6x.crop((460, 200, 1070, 815)), (670, 15))
+        strip.save(out_path)
+        return
     strip = Image.new("RGB", (980, 600), (255, 0, 255))
     strip.paste(master.crop((610, 240, 920, 815)), (15, 15))
     strip.paste(candidate_6x.crop((610, 240, 920, 815)), (340, 15))
@@ -276,6 +292,7 @@ def main() -> None:
     parser.add_argument("--qa-dir", type=Path, default=Path("qa"))
     parser.add_argument("--align", choices=["feet", "head"], default="feet", help="head: for steps, where a foot is off the ground")
     parser.add_argument("--standing", type=Path, help="With --align head: the finished 6x standing sheet the step was made from")
+    parser.add_argument("--views", type=int, choices=[1, 3], default=3, help="1: one creature or thing alone on the sheet")
     parser.add_argument("--normalize-outlines", action="store_true", default=True)
     args = parser.parse_args()
 
@@ -283,7 +300,7 @@ def main() -> None:
     grid, meta = extract_clean_grid(img)
     if args.normalize_outlines:
         normalize_outlines(grid, target_luma=30.0)
-    out_6x, out_1x, report = render_aligned(grid, args.align, args.standing)
+    out_6x, out_1x, report = render_aligned(grid, args.align, args.standing, args.views)
 
     args.out_6x.parent.mkdir(parents=True, exist_ok=True)
     args.out_1x.parent.mkdir(parents=True, exist_ok=True)
@@ -293,7 +310,7 @@ def main() -> None:
     args.qa_dir.mkdir(parents=True, exist_ok=True)
     stem = args.out_6x.stem
     if args.master.exists():
-        make_qa_strip(args.master, out_6x, args.qa_dir / f"{stem}_compare.png")
+        make_qa_strip(args.master, out_6x, args.qa_dir / f"{stem}_compare.png", args.views)
 
     qa_report = {**meta, **report}
     (args.qa_dir / f"{stem}_metrics.json").write_text(json.dumps(qa_report, indent=2))

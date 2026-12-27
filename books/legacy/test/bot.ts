@@ -1,13 +1,15 @@
 // A player who never tires: plays through the same calls a person has, one to a tick. It knows the maps, obeys every rule, spends only what
 // it has, and can die. So far it plays the open country; each module that is ported adds what to do in its place (`play` below).
 import type { Game } from '../src/game.ts'; import * as L from '../src/land.ts';
-import { ITEM, type Dir, type Road, type Spot } from '../src/state.ts'; import type { Answer, Question } from '../src/turn.ts'; import type { Event } from '../src/events.ts'; import type { WordId } from '../src/words.ts';
+import { ITEM, type Dir, type Road, type Spot } from '../src/state.ts'; import type { Answer, Question } from '../src/turn.ts'; import type { Event } from '../src/events.ts'; import type { WordId } from '../src/words.ts'; import { Townsman } from './town-bot.ts';
 
 export interface Tally { turns: number; deaths: number; faints: number; met: number; slain: number; deals: number; entered: string[]; starved: number; robbed: number }
 const at = (p: Spot) => p.x * 256 + p.y;
 
 export class Bot {
   g: Game; goals: Spot[]; tally: Tally = { turns: 0, deaths: 0, faints: 0, met: 0, slain: 0, deals: 0, entered: [], starved: 0, robbed: 0 }; done = ''; events: Event[] = [];
+  /** One visit in so many is a crime. 0 is an honest life. */
+  rogue = 0; crimes = { counters: 0, robbed: 0, killed: 0, jailed: 0, fled: 0 }; private townsman: Townsman | null = null; private visits = 0;
   private path: Leg[] = []; private blows = 0; private starving = false;
   /** `goals` are doors to go in at, in turn. */
   constructor(g: Game, goals: Spot[]) { this.g = g; this.goals = [...goals]; }
@@ -19,10 +21,10 @@ export class Bot {
   }
   private note(e: Event) {
     const t = this.tally; if (e.e === 'change' && e.what === 'food') this.starving = e.now <= 0; this.events.push(e); if (this.events.length > 40) this.events.shift();
-    if (e.e === 'fell') { if (e.how === 'died') { t.deaths++; if (this.starving) t.starved++; } else t.faints++; this.path = []; } if (e.e === 'met') t.met++; if (e.e === 'slain') t.slain++; if (e.e === 'parted' && e.why === 'dealt') t.deals++; if (e.e === 'scene' && e.id === 'ambush') t.robbed++; if (e.e === 'entered' && e.place !== 'overworld') t.entered.push(e.place + e.which); if (e.e === 'moved' && e.how === 'put') this.path = [];
+    if (e.e === 'fell') { if (e.how === 'died') { t.deaths++; if (this.starving) t.starved++; } else t.faints++; this.path = []; } if (e.e === 'met') t.met++; if (e.e === 'slain') t.slain++; if (e.e === 'parted' && e.why === 'dealt') t.deals++; if (e.e === 'scene' && e.id === 'ambush') t.robbed++; if (e.e === 'entered') { const w = this.townsman; if (w) { for (const k of Object.keys(w.tally) as (keyof typeof w.tally)[]) this.crimes[k] += w.tally[k]; } this.townsman = null; if (e.place !== 'overworld') t.entered.push(e.place + e.which); if (e.place === 'town') this.townsman = new Townsman(this.g, this.rogue > 0 && ++this.visits % this.rogue === 0); } if (e.e === 'say' && e.id === 'town.latestOffer' && this.townsman) this.townsman.last = e.text; if (e.e === 'moved' && e.how === 'put') this.path = [];
   }
 
-  private play() { const g = this.g; if (g.s.place !== 'overworld') { if (!g.do('leave')) this.done = `cannot leave the ${g.s.place}`; return; } this.road(); }
+  private play() { const g = this.g; if (g.s.place === 'town' && g.s.town) { this.townsman ??= new Townsman(g, false); this.townsman.g = g; this.townsman.tick(); return; } if (g.s.place !== 'overworld') { if (!g.do('leave')) this.done = `cannot leave the ${g.s.place}`; return; } this.road(); }
   private road(): void {
     const g = this.g, s = g.s, h = s.hero, r = s.road, m = r.meeting;
     if (m?.stage === 'friendly') { g.do('speak'); return; }
@@ -35,6 +37,7 @@ export class Bot {
   /** Where the weapon a creature dreads is, if it is carried; otherwise the best one. */
   private dreaded(weakness: number): number | null { const a = this.g.s.arms.slice(0, 5), i = a.findIndex((v) => v.kind && v.kind === weakness); if (i >= 0) return i; let best = -1; a.forEach((v, k) => { if (v.kind > (best < 0 ? 0 : a[best].kind)) best = k; }); return best < 0 ? null : best; }
   private answer(q: Question): Answer {
+    const own = this.townsman?.answer(q); if (own !== undefined && own !== null) return own;
     const h = this.g.s.hero, price = Number((/for (\d+) gold/.exec(q.text) ?? [])[1] ?? 0), id: WordId = q.id;
     if (q.ask === 'yes') {
       if (id === 'overworld.enter' || id === 'overworld.returnTo') { const goal = this.goals[0], r = this.g.s.road; return !!goal && Math.abs(goal.x - r.x) + Math.abs(goal.y - r.y) === 1; }

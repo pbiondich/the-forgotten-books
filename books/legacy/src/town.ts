@@ -7,6 +7,7 @@ import { stadium } from './contests/stadium.ts';
 import { byte, type Dice } from './dice.ts';
 import type { Game, PlaceModule } from './game.ts';
 import { anyoneNear, GONE, guardsStep, howMany, trace, TREAD, tryStep, under } from './guards.ts';
+import { townAt } from './land.ts';
 import { PACK } from './pack.ts';
 import { CHOICES, TOWNS } from './pack/town.ts';
 import * as R from './rules.ts';
@@ -32,6 +33,7 @@ export const town: PlaceModule = {
   },
   // 400-800. A turn is: the hero's move or command, then the guards, a step for each and a blow from each who is near. They only stir when the alarm is up.
   *turn(g, call) {
+    if (!g.s.town) { if (call.do === 'leave') g.go('overworld'); return yield* town.arrive(g, 'town', { which: townAt(g.s.road.x, g.s.road.y) ?? 0 }); } // a game saved in a town before there were towns
     let floor: 0 | 1 | 2 = 0; if (call.do === 'move') floor = walk(g, call.way); else if (call.do !== 'arrive') yield* command(g, call.do);
     const near = guards(g); if (floor) goThroughDoor(g, floor); attacks(g, near);
   },

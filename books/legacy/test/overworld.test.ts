@@ -1,12 +1,14 @@
 // The open country beside the original's program 14E: the same states, the same dice, the same answers.
 import test from 'node:test'; import assert from 'node:assert/strict';
 import { Game } from '../src/game.ts'; import * as L from '../src/land.ts';
-import { ITEM, newState, type Dir, type Meeting, type State } from '../src/state.ts';
+import { ITEM, newState, type Dir, type Meeting, type Place, type State } from '../src/state.ts';
 import { COMMANDS, type Command } from '../src/turn.ts'; import { PACK } from '../src/pack.ts'; import { crowd, foeHp } from '../src/rules.ts';
 import { Tape } from './original/beside.ts'; import { RoadBeside } from './original/road.ts';
-import { overworld } from '../src/overworld.ts'; import { OVERWORLD } from '../src/words/overworld.ts';
+import { overworld } from '../src/overworld.ts'; import { PLACES } from '../src/places.ts'; import { OVERWORLD } from '../src/words/overworld.ts';
 
 const MANY = process.env.FULL ? 60000 : 6000;
+// Only that one goes in counts here, not what happens then: every other place is a stand-in that says and throws nothing.
+for (const p of Object.keys(PLACES) as Place[]) if (p !== 'overworld') PLACES[p] = { commands: ['leave'], lowAt: () => 40, *arrive() {}, *turn(g) { g.go('overworld'); } };
 /** Every way in, on each land. */
 const DOORS = [0, 1, 2].map((land) => { const at: [number, number][] = []; for (let y = 64; y < 192; y++) for (let x = 64; x < 192; x++) if (L.groundAt(land, x, y) > 7) at.push([x, y]); return at; });
 /** A hero somewhere in the middle of a game, with anything the rules allow. */

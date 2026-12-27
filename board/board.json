@@ -1,6 +1,6 @@
 {
- "updated": "2026-12-27T00:13:00-05:00",
- "now": "A whole game now plays from a new hero to the ending without a screen, with stand-ins only for the castle and fortress. Paul’s sprite pipeline is set up in the repository with the approved hero as its master. At work: the castle and fortress, the first playable page, the Commodore’s own number generators, and an independent audit of Flip-Flop and Stones of Wisdom against the original files.",
+ "updated": "2026-12-27T00:34:00-05:00",
+ "now": "All seven places are ported; the castle and fortress are being joined to the rest so a whole game plays with nothing stood in. An independent audit of Flip-Flop and Stones of Wisdom against the raw original files found both true to the original, and one error in the port, now being fixed. Also at work: the first playable page and the Commodore’s own number generators.",
  "books": [
   {
    "id": "questron",
@@ -34,15 +34,11 @@
  "for_paul": [
   {
    "what": "Your sprite pipeline is in the repository: sprites/",
-   "note": "Take sprites/master/master_reference.png as your master (it has the flat mouth). characters.json holds 22 characters in your schema, with one added field: which master each is edited from. Three small changes were made to your scripts, each in its own commit with the reason. sprites/PROPOSAL.md proposes how walking steps, one-view creatures and things could join the pipeline, for you to accept or change. Nothing but the hero has been drawn yet."
+   "note": "On your Mac now, in sprites/. You accepted the three proposals (walking steps, one-view creatures, things); the art builder is building them into the pipeline: manifests for all 44 creatures and the things, one-view masters from Landor, and the normaliser’s new modes. Nothing but the hero has been drawn yet."
   },
   {
-   "what": "Flip-Flop and Stones of Wisdom: audit under way",
-   "note": "You doubted that two games could lean so far one way. An independent check against the raw original files is running; results when it reports."
-  },
-  {
-   "what": "The gas trap in the castle",
-   "note": "It changes a wall in the wrong hall. To decide when the castle is built and it can be seen in play."
+   "what": "One number needs the real machine: how long Flip-Flop’s ball takes to fall",
+   "note": "The audit puts it at about 3.9 seconds, not the port’s 4.8, but the exact figure depends on the Commodore’s interrupts. It can be measured in VICE on your Mac if someone plays to the Den o’ Delight in Cobbleton; until then the port uses the audit’s estimate."
   },
   {
    "what": "The words of the sleeve, and the whole game’s copy edit",
@@ -138,8 +134,9 @@
     },
     {
      "t": "Castle and fortress: traps, keys, jail, the Warlord",
-     "s": "doing",
-     "who": "Opus (castle builder)"
+     "s": "review",
+     "who": "Opus (castle builder)",
+     "note": "All of the original’s castle program, proved beside the original with its own machine code doing walking, guards, doors and chests. Paul kept the gas trap as it was and had two ways of being stuck for good closed. Being joined to the real side rooms and the whole game before it is merged."
     },
     {
      "t": "Dungeons: levels, hidden things, monsters that follow",
@@ -151,7 +148,7 @@
      "t": "Games of chance and skill: Flip-Flop, the stadium, the casino",
      "s": "done",
      "who": "Opus (contests and story builder)",
-     "note": "Blackjack, Flip-Flop, Stones of Wisdom and the stadium, each proved beside the original (the stadium beat by beat against its machine code). An independent audit of Flip-Flop and Stones against the raw original files is running, at Paul’s asking."
+     "note": "Blackjack, Flip-Flop, Stones of Wisdom and the stadium. Audited against the raw original files at Paul’s asking: both doubted games play as the original; Flip-Flop’s ball fell a quarter too slowly in the port and is being corrected."
     },
     {
      "t": "The story from first day to victory, and a bot that plays all of it",
@@ -282,6 +279,10 @@
   }
  ],
  "calls": [
+  {
+   "when": "27 December, half past midnight",
+   "call": "The audit Paul asked for is in (research/audits/flip-flop-and-stones/report.md). Flip-Flop is a game of skill by the original’s own words; a blind player loses 38 to 55 hundredths of a bet per ball, a perfect reader wins 77 balls in 100 at the easiest speed and 59 at the hardest. The Stones dealer never sees your dice; a player who ignores his bids wins 26 matches in 100, one who listens wins half, a tuned one 65. The port’s ball fell too slowly, which made Flip-Flop harder than the original; being corrected. Paul also decided the castle’s three questions: the gas trap stays, the holding spell and the fortress jail can no longer end a game."
+  },
   {
    "when": "27 December, a quarter past midnight",
    "call": "Merged the contests and the story, and the sprite pipeline. Paul settled the fights (full scene at the first fight with each kind of creature) and asked for the two games of chance to be checked against the original first; a fresh auditor is doing that from the raw files, without the builder’s work. Started the change to the Commodore’s own number generators."

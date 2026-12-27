@@ -33,6 +33,10 @@ export type Event =
   | { e: 'arrives'; at: number; x: number; y: number } | { e: 'walks'; at: number; x: number; y: number } // guards and beasts in places with a map
   // places
   | { e: 'left'; place: Place } | { e: 'entered'; place: Place; which: number }
+  // the museum. `case`: you look into a display, or away from it again; `second` is the other thing it can hold, the staff and not the knife, or the Compendium and not the bare pedestal
+  | { e: 'plaque'; display: number; coin: number; closed: boolean; used: number } // read, before any coin is paid. `coin` is the item it takes, 0 for none; `used` is how often before, as the original counts it
+  | { e: 'case'; display: number; open: boolean; second: boolean }
+  | { e: 'light'; dim: boolean } // the light goes, or comes back
   | { e: 'altered'; cells: number[] } // squares of the map here that are not what they were: see the visit's `changed`
   | { e: 'scene'; id: string } // the page may stop and show something: 'ambush', 'pegasus', 'warlord'... The names are listed in docs/port-map.md
   // towns

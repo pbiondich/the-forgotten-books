@@ -102,9 +102,11 @@ export function* healer(g: Game): Turn<boolean> {
 }
 
 // ---- the fortune teller ---------------------------------------------------------------------------------
-/** The next of the thirty-six, in their order and around again: the thirty-seventh is never told, because the count turns back before it. Three a visit. 8500-8580 */
+const FORTUNES = 37;
+/** The next of the thirty-seven, in their order and around again. Three a visit. The original's count turns back after thirty-six, so that nobody ever hears the
+ *  last: Paul has mended that (docs/decisions.md). 8500-8580 */
 export function* fortuneTeller(g: Game): Turn {
   const s = g.s, v = here(g), name = serve(g, 'fortune'), price = R.fortunePrice(Math.max(0, s.hero.gold)); g.told('town.sign', { name }); if (!(yield* g.yes('town.readFortune', { price }))) return;
   if (++v.fortunes > 3) return g.say('town.knowNoMore'); if (!(yield* canPay(g, price))) return; g.change('gold', -price); roundGold(g);
-  g.say(`town.fortune${s.dealings.fortune - 1}` as WordId); if (++s.dealings.fortune > 36) s.dealings.fortune = 1;
+  g.say(`town.fortune${s.dealings.fortune - 1}` as WordId); if (++s.dealings.fortune > FORTUNES) s.dealings.fortune = 1;
 }

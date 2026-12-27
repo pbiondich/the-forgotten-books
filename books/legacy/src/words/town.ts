@@ -1,4 +1,4 @@
-// What is said in the twelve towns. The original's program 154; the fortunes are records 0 to 35 of its store of long texts (data/text/messages.json,
+// What is said in the twelve towns. The original's program 154; the fortunes are records 0 to 36 of its store of long texts (data/text/messages.json,
 // "fortune:0" and on: `fortune0` here), with the disk's words for number 20, which is Paul's choice. test/town.test.ts holds them to that file.
 // Misprints stay for the copy edit: "Healing Herbss" comes of an S that is put behind every name.
 import type { Entry } from '../words.ts';
@@ -74,4 +74,5 @@ export const TOWN = book({
   fortune24: ['', 'Use the bladed staff to neutralize the Neural Cloud.'], fortune25: ['', 'Go back to school. You can learn more.'], fortune26: ['', 'Speak to the temptress in the castle.'], fortune27: ['', 'The castle wizards know many answers.'],
   fortune28: ['', 'There’s a path around the castle gas trap.'], fortune29: ['', 'You can’t climb up the knight’s dungeon. Stay away!'], fortune30: ['', 'You can flail the Sea Swallow to death.'], fortune31: ['', 'Watch out. The agents may be after you.'],
   fortune32: ['', 'One day you will travel high above the sea.'], fortune33: ['', 'Talk to the Guardians of the Scroll.'], fortune34: ['', 'Learn the password to the castle wizard’s quarters.'], fortune35: ['', 'You can trust the winged horse.'],
+  fortune36: ['', 'You may find the evil fortress. Don’t get trapped.'],
 });

@@ -1,6 +1,6 @@
 {
- "updated": "2026-12-26T22:55:00-05:00",
- "now": "The data of The Book of the Ancients is in: every map, table, line of text, picture and sound of the original, laid out for the game. Three builders are at work: one finishing the core of the rules, one on what makes this book itself and the art packets for Paul, one on the record sleeve.",
+ "updated": "2026-12-26T21:16:00-05:00",
+ "now": "The core of the rules is in and the open country plays from end to end without a screen, proved turn for turn against the original’s own code. Four builders are at work: towns, the museum, the art packets for Paul, and the record sleeve.",
  "books": [
   {
    "id": "questron",
@@ -35,6 +35,14 @@
   {
    "what": "Art, when the packets are ready",
    "note": "A builder is now writing them from the original’s pictures: a base sheet for each group of objects, the style sheet, a rich description of every piece, the words for the image model, and short instructions. Modern 2.5D, as homage."
+  },
+  {
+   "what": "Two calls a builder made in the rules, for you to overrule if you like",
+   "note": "1. One bug of the original is left out: after a spell in a town, asking for magic outdoors with no spells left could throw away the gold armband, and you could then never leave the museum again. 2. Rafts bought since the last save stay when you enter the museum (the disk’s way; the cartridge threw them away). All other oddities of the original are kept. The full list is in books/legacy/docs/OPEN.md."
+  },
+  {
+   "what": "Should time pass by itself?",
+   "note": "The original took your turn for you if you waited too long. The rules can do it; whether the page does is yours to say. Off for now."
   },
   {
    "what": "Seven slips of the original: keep or mend?",
@@ -106,24 +114,27 @@
    "tasks": [
     {
      "t": "Core: the hero's state, events, dice, saving",
-     "s": "doing",
+     "s": "done",
      "who": "Opus (core builder)",
-     "note": "Also the port map that lets the other modules be built side by side, and the overworld carried through as the model."
+     "note": "State, dice, events, questions, saving at any moment. The port map gives every line of the original one place, so the other modules can be built side by side."
     },
     {
      "t": "Overworld: steps, terrain, food and time, rafts, Pegasus, encounters",
-     "s": "doing",
-     "who": "Opus (core builder)"
+     "s": "done",
+     "who": "Opus (core builder)",
+     "note": "All of the original’s overworld program. 46,128 steps (every square of the three lands) and 60,000 random turns match the original run beside it. A bot walked to all 11 walkable towns and back."
     },
     {
      "t": "Towns: shops, bank, healers, guards, theft, fights",
-     "s": "todo",
-     "who": "Opus"
+     "s": "doing",
+     "who": "Opus (towns builder)",
+     "note": "The largest module: shops, bank, healers, fortunes, jail, theft, the alarm."
     },
     {
      "t": "The Galactic Museum: coins, exhibits, the Caretaker",
-     "s": "todo",
-     "who": "Opus"
+     "s": "doing",
+     "who": "Opus (museum builder)",
+     "note": "The hub of the game and the first place a new hero stands."
     },
     {
      "t": "Castle and fortress: traps, keys, jail, the Warlord",
@@ -256,7 +267,11 @@
  ],
  "calls": [
   {
-   "when": "26 December, night",
+   "when": "26 December, about 9 in the evening",
+   "call": "Merged the core of the rules after running its 112 tests and reading its calls. Started the towns and the museum next, because with the open country they make the first hour of play. Castle and fortress, dungeons, and the contests with the story follow as builders come free."
+  },
+  {
+   "when": "26 December, evening",
    "call": "Merged the data of the Ancients after checking it against the recovered original. Where the data builder read the original differently from the earlier research (ten places, listed in OPEN.md 13 to 22), the data follows the BASIC listings; the three I checked by hand agree with the listings."
   },
   {
@@ -281,10 +296,12 @@
   }
  ],
  "weak": [
-  "No rule of The Book of the Ancients runs yet; the core is being built.",
-  "The formulas, services and journeys in the data were read from the listings, not run. Each rule is to be checked again when it is written.",
-  "The original sounds were verified note for note against the traces but 15 new Legacy effect files have not been listened to by a person.",
-  "Legend of Blacksilver has no second source to check against.",
+  "Only the open country runs so far; towns and the museum are being ported, and castle, dungeons, contests and the ending are stand-ins you can enter and leave.",
+  "Sums carry more digits than a Commodore did, so a result a hair from a whole number could differ by one. The tests share this and would not show it.",
+  "37 calls of the original’s resident machine code had no reading in the research. Six carry a rule; one was run, five were only read.",
+  "Nobody knows yet what opens the fortress’s doors, if anything.",
+  "No real machine or emulator was used to compare the rules; the original’s code was run by our own interpreter.",
+  "15 new Legacy sound files have not been listened to by a person.",
   "The pictures for the new book depend on art that does not exist yet."
  ]
 }

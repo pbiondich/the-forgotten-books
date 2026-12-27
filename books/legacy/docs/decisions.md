@@ -1,0 +1,45 @@
+# Paul's decisions for The Book of the Ancients
+
+What Paul has decided, in one place. A decision here outranks the original and every builder's call. Do not extend one to another case by analogy: ask. The orchestrator keeps this file; a builder who needs a decision writes the question in `docs/OPEN.md` and reports it.
+
+## Which release to follow (26 December 2026)
+
+Where the cartridge and the disk release differ in a rule, the disk's is followed in five places. They are listed with their lines in `research/extraction/legacy-rule-decisions.json` and marked in `data/` with `"decision"`.
+
+1. Bank interest counts at most 5,000 of the balance [154:5007, 5008].
+2. LEAVE walks you out of a town only when V8 is 0 as well [154:1700].
+3. Exhibit 1 says “You haven't used this exhibit” also when EX%(1)=1 [13A:4162].
+4. Fortune 20 has the disk's words.
+5. “Pegasus sets you down” is also said at the end of the flight out [14E:3010].
+
+Also: the stray write in file 10F is left out.
+
+## Chance
+
+- The gaming houses use truly random numbers, with the original's ranges (26 December 2026). A builder extended one even source of chance to shop shelves and guards (`docs/OPEN.md`, call 5); Paul has not been asked about that yet.
+- Rules of the games of chance are not changed without asking. “I want the ability to nudge the rules a bit, but I really want to honor what made each game distinctive.”
+
+## Slips of the original (26 December 2026)
+
+Paul went through the list of slips a player could notice. The rule is: **keep them**, except these.
+
+| | The original | Now | Where |
+| --- | --- | --- | --- |
+| Mended | A friendly traveller offers food with a chance of .45, but .25 when you have under 50 days of food: `.45+.2*(FO<50)`, where yes is -1 | .65 when you have under 50 days of food, .45 otherwise | 14E:4100 |
+| Mended | The fortune teller's counter turns back after 36, so the last fortune in the store (“You may find the evil fortress. Don't get trapped.”) is never told | All 37 are told in turn | 154:8570 |
+| Left out | After a spell in a town, asking for magic outdoors with no spells left could throw away the gold armband, and the museum's door then never opens again | Cannot happen | `docs/OPEN.md`, call 6 |
+| To decide when the castle is built | The gas trap writes its door cells into the great hall, not the gas room | Kept until it can be seen in play | 122:1730 |
+
+Kept on purpose, by Paul's word: mountains by the sea cost 2; the creature lists of grassland and mixed ground as the original has them; getting off a raft onto any neighbouring square; a weapon lost in a faint still counting; fighting on with less than one hit point; the strider at the castle's door; a stranger's weapon praised a step too high; the storm starting afresh when you choose arms at sea; the sixth raft; guards and people on a map who never appear.
+
+Misprints in the words (“Sceptor”, “Millenia”, “Whenver”, “Fowards”) wait for Paul's complete modern copy edit. Until then the original's spelling stays.
+
+## The look (26 December 2026)
+
+- **The hero is a man**: a young country man in a white tunic, hair tied back, the gold armband on his wrist.
+- **The Compendium is a roll of hide that opens into bound leaves.** One object everywhere it is shown (the exhibit, the castle, the ending), so that the game's word “scroll” and its pictures of an open book are both true.
+- The box is a record-style sleeve with Paul's painting on the front; its drawing is never altered.
+
+## Not yet decided
+
+See “For Paul” on the progress board.

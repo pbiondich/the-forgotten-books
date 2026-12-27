@@ -1,6 +1,6 @@
 {
- "updated": "2026-12-27T01:35:00-05:00",
- "now": "Every place of The Book of the Ancients is ported, and a bot plays a whole game from a new hero to the ending with nothing stood in, on every one of 24 seeds. Paul’s pipeline has drawn the hero, his five armours and the guard. At work: the first playable page, and the Commodore’s own number generators.",
+ "updated": "2026-12-27T02:00:00-05:00",
+ "now": "The Book of the Ancients can be played in a browser from the title to the ending, in the original’s look. It is a first draft: a critic is going through it now, and the builder takes a second full pass after that. Also at work: the Commodore’s own number generators. Paul is drawing the cast with his pipeline.",
  "books": [
   {
    "id": "questron",
@@ -20,8 +20,8 @@
    "id": "legacy",
    "title": "The Book of the Ancients",
    "original": "Legacy of the Ancients, 1987",
-   "state": "Building",
-   "level": 1
+   "state": "Playable, first draft",
+   "level": 2
   },
   {
    "id": "blacksilver",
@@ -33,8 +33,16 @@
  ],
  "for_paul": [
   {
+   "what": "Play it: The Book of the Ancients, first draft",
+   "note": "https://claude.ai/artifact/HcD4fsUvUeoXuNFQApq4EW — private to you. Saves stay in that browser. The fights, the music beyond the theme, and the figures on the map are stand-ins."
+  },
+  {
+   "what": "Four small questions from the page",
+   "note": "Game speed starts at 2 of 5 (the original’s 4 feels slow today)? The theme starts only by its button? No map in the castle and fortress, since finding the way is the point there? Gamespeed, Inventory and End stay in the command list as in 1987? The builder recommends yes to all four."
+  },
+  {
    "what": "Your sprite pipeline: scripts consolidated, on your Mac",
-   "note": "One generator with both providers and four kinds (characters, steps, creatures, things), the batch normaliser, and manifests for 21 step sheets, 47 creatures and 38 things. Drawn so far: the hero, his five armours, the guard. The guard’s sheets are not yet committed. No step, creature or thing has been tried with a model yet."
+   "note": "Drawn so far: the hero, his five armours, the guard, the six story figures and a first set of eight keepers. The keepers’ entries were rewritten on 27 December so each is dressed by the trade; they are to be drawn again. None of the new sheets is committed yet."
   },
   {
    "what": "The fortress jailer, one rare case left",
@@ -174,18 +182,26 @@
    "tasks": [
     {
      "t": "The original look, drawn from the recovered tiles",
-     "s": "doing",
-     "who": "Opus (page builder)"
+     "s": "done",
+     "who": "Opus (page builder)",
+     "note": "Corridors, display cases, torches and beasts are held dot for dot to the original’s machine code; towns, lands, castle and fortress to the recovered pictures."
     },
     {
      "t": "The page: bar, map, journal, satchel, menu, saves, controller and touch",
-     "s": "doing",
-     "who": "Opus (page builder)"
+     "s": "done",
+     "who": "Opus (page builder)",
+     "note": "Keyboard, mouse and touch were tried by script in Chrome at computer and phone sizes. No real phone, Safari, Firefox or controller yet."
     },
     {
      "t": "Original theme and effects playing where the game asks for them",
+     "s": "done",
+     "who": "Opus (page builder)",
+     "note": "The theme at the title and the ending, the effects where the game asks for them. Measured to sound; nobody has listened yet."
+    },
+    {
+     "t": "A picky outsider goes through the first draft; then a second full pass",
      "s": "doing",
-     "who": "Opus (page builder)"
+     "who": "Opus (critic), then the page builder"
     }
    ]
   },
@@ -284,6 +300,10 @@
  ],
  "calls": [
   {
+   "when": "27 December, 2 in the morning",
+   "call": "Merged the first page after the whole suite passed on it (249 of 249) and put a private copy where Paul can play it. Rewrote the eight keepers’ entries at Paul’s word: each dressed by the trade, one piece of white kept as the merchant’s mark. Casandra and the caretaker left as drawn."
+  },
+  {
    "when": "27 December, half past 1 in the morning",
    "call": "Merged the castle and fortress: the rules of the whole game are now in. Flip-Flop’s ball is corrected from the original’s own cycle counts (the builder found the same count as the auditor, and that every ball after the first of a visit takes a sixtieth longer). The sprite scripts were consolidated with Paul’s own changes and put on his Mac."
   },
@@ -361,7 +381,7 @@
   }
  ],
  "weak": [
-  "The whole game is played by a bot through the rules, not yet by a person through a page. The page is being built.",
+  "The page has been played by script, not yet by a person. No real phone, Safari, Firefox or controller has been tried, and nobody has listened to its sound. In my own check of the private copy the sound files did not load; the page plays on in silence if so.",
   "Sums carry more digits than a Commodore did, so a result a hair from a whole number could differ by one. The tests share this and would not show it.",
   "37 calls of the original’s resident machine code had no reading in the research. Six carry a rule; one was run, five were only read.",
   "Nobody knows yet what opens the fortress’s doors, if anything.",

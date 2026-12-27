@@ -70,6 +70,20 @@ Misprints in the words (“Sceptor”, “Millenia”, “Whenver”, “Fowards
 - **The Compendium is a roll of hide that opens into bound leaves.** One object everywhere it is shown (the exhibit, the castle, the ending), so that the game's word “scroll” and its pictures of an open book are both true.
 - The box is a record-style sleeve with Paul's painting on the front; its drawing is never altered.
 
+### After the first page (27 December, about 2 in the morning)
+
+Paul played the first page, which shows the game in the original's look, and said:
+
+- "i just walk around with no coins... it's kinda lame lol" (he had two Jade Coins; nothing on the screen said so)
+- "so this game isn't tile-based... that's pretty key. it's free walking"
+- "the original game is slow, and graphically... just not good at all lol."
+
+He then explained the second: "when i referred to 'free walking', usually with games like questron, questron 2, ultima, nethack, etc... when you move a direction, you move one block... and it's obvious. This rendition feels more like open movement, even though its emulated as such..."
+
+**Decided by that:** this game's open feel of movement is a distinctive to keep. It comes from the hero covering two by two cells and stepping one cell, half his own width; no look of this book may read as a board of hero-sized blocks, or step a whole body at a time as Landor does.
+
+**Not yet confirmed by him; the orchestrator's reading, on which the world builder started that night:** the look a new player gets is a modern 2.5D solid world with his figures in it, gliding and brisk; the original's look stays as a choice in the settings and as the fallback for places not yet built; the rules stay as they are underneath. Whether the hero may also stand between cells or walk in any direction is left to the world builder to try and to Paul to judge when he plays it.
+
 ## Not yet decided
 
 See “For Paul” on the progress board.

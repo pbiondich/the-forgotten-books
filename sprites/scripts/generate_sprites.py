@@ -65,15 +65,18 @@ CHANGE ONLY WHO IT IS (the exact same person in all three views):
 """
 
 
-def build_step_prompt(step: dict) -> str:
-    return f"""Edit this pixel art sprite sheet image (aspect ratio 3:2, 1536x1024). It is a finished character of a game, standing, in three views.
+def build_step_prompt(step: dict, has_pose_guide: bool = False) -> str:
+    guide = "" if not has_pose_guide else """
+
+THE SECOND IMAGE shows the exact walking limb positions required for the LEFT figure (side view facing right). Match its arm swing and leg stride closely while keeping 100% of the character, armour, colours, and details from the FIRST image."""
+    return f"""Edit the {"FIRST " if has_pose_guide else ""}pixel art sprite sheet image (aspect ratio 3:2, 1536x1024). It is a finished character of a game, standing, in three views.
 
 KEEP EXACTLY:
 - The person: {step['keep']}.
 - The exact layout, positions and scale of the three figures in a horizontal row: left = side profile facing right, center = front view, right = back view.
 - The exact pixel art style: large crisp square pixels (same pixel block size), thin dark outline, crisp simple pixel shading.
 - The completely flat pure magenta background (#FF00FF) with nothing else in the image (no shadows, no ground, no text, no artifacts).
-- Do NOT make the figures taller or more realistic, do NOT add extra detail, and do NOT smooth or anti-alias the pixels.
+- Do NOT make the figures taller or more realistic, do NOT add extra detail, and do NOT smooth or anti-alias the pixels.{guide}
 
 CHANGE ONLY THE LEGS AND ARMS. {step['what']}
 - Left figure (side view, facing right): {step['change']['side']}
@@ -85,30 +88,49 @@ CHANGE ONLY THE LEGS AND ARMS. {step['what']}
 GROUND = {"magenta": "pure magenta background (#FF00FF)", "green": "pure green background (#00FF00)"}
 
 
-def build_single_prompt(entry: dict, start: str, has_original: bool) -> str:
+def build_single_prompt(entry: dict, start: str, has_original: bool, kind: str = "creatures") -> str:
     """One creature or thing. start "edit": the first image is changed into it. "manner": it only shows how to draw."""
     key = GROUND[entry.get("chroma_key", "magenta")]
     exclusions = ", ".join(entry.get("exclusions", [])) or "none"
-    where = "standing on the same line" if entry.get("anchor") != "centre" else "in the middle of the picture"
+    where = "standing on the EXACT same floor line" if entry.get("anchor") != "centre" else "in the middle of the picture"
     if start == "edit":
-        first = f"""Edit the first image (pixel art, aspect ratio 3:2, 1536x1024). It shows one finished figure of a game.
+        first = f"""Edit the FIRST image (pixel art, aspect ratio 3:2, 1536x1024). It shows one finished figure of a game.
 
 KEEP EXACTLY FROM THE FIRST IMAGE:
-- One figure alone, in the same place, {where}, at about the same size."""
+- One figure alone, centered horizontally, {where}, at the EXACT same compact height and width — preserve the HUGE empty flat background margins all around it. Do NOT zoom in or draw it larger than the first image (keep total footprint inside 72-94 sprite cells wide and 72-94 cells tall)."""
     else:
-        first = f"""Draw one new pixel art figure (aspect ratio 3:2, 1536x1024) in the manner of the first image, which shows a finished figure of the same game. Take NOTHING of what the first image shows, only how it is drawn.
+        first = f"""Draw one new pixel art figure (aspect ratio 3:2, 1536x1024) in the manner of the FIRST image, which shows a finished figure of the same game. Take NOTHING of what the first image shows, only how it is drawn.
 
 KEEP EXACTLY FROM THE FIRST IMAGE:
-- One figure alone, {where}, at about the same size."""
-    second = "" if not has_original else """
+- One figure alone, centered horizontally, {where}, at the EXACT same compact size — preserve generous empty flat background margins all around it (keep total footprint inside 94 sprite cells)."""
+
+    if kind == "creatures":
+        style_block = f"""- The EXACT rich 16-bit dark-fantasy pixel art style of the first image (Landor monster manner): crisp large square pixels (same pixel block size), thin dark espresso/black outer outline, RICH sculptural 3D pixel shading (4-5 bold tonal steps with deep dark shadows and crisp top-left highlights), gritty organic surface texture (hide, scales, fur, stone, weathered cloth, flames), and chunky, slightly stocky stylized RPG monster proportions with bold readable shapes.
+- Keep it LESS realistic (no tall realistic human anatomy, no hyper-detailed concept-art tatters) and NOT flat/cartoony (no flat pastel fills, no cute smooth anime/cartoon eyes).
+- Keep the creature's dominant signature colour unmistakable while adding rich natural contrasting accents (vivid/glowing eyes, teeth, worn leather, cloth, metal, deep dark shadows) just like the first image — NEVER render it as a flat monochrome cutout.
+- A completely flat {key} with nothing else in the image (no shadow, no ground, no text, no artifacts).
+- Do NOT smooth or anti-alias the pixels."""
+        second = "" if not has_original else """
+
+THE SECOND IMAGE is only a crude 1987 1-bit sprite of the same creature, enlarged for rough pose, direction, and signature hue reference. NEVER trace its coarse blocks, stick-figure thinness, or flat single-colour fill — reimagine it completely with the chunky 16-bit volume, sculptural shading, and natural contrasting accents of the first image."""
+        lines = [
+            ("What it is", "what"),
+            ("Silhouette", "silhouette"),
+            ("Dominant colour (with natural contrasting accents and deep shadows — NOT flat monochrome)", "main_colour"),
+            ("Stance", "stance"),
+        ]
+    else:
+        style_block = f"""- The exact pixel art style: large crisp square pixels (same pixel block size), thin dark outline, crisp sculptural 16-bit pixel shading, high contrast.
+- A completely flat {key} with nothing else in the image (no shadow, no ground, no text, no artifacts).
+- Do NOT make it more realistic, do NOT add extra detail, and do NOT smooth or anti-alias the pixels."""
+        second = "" if not has_original else """
 
 THE SECOND IMAGE is the same subject in an old game, enlarged. Use it for silhouette, direction and colour ONLY. Do not copy its few coarse blocks as detail."""
-    lines = [("What it is", "what"), ("Silhouette", "silhouette"), ("Main colour", "main_colour"), ("Stance", "stance")]
+        lines = [("What it is", "what"), ("Silhouette", "silhouette"), ("Main colour", "main_colour"), ("Stance", "stance")]
+
     body = "\n".join(f"- {label}: {entry[field]}" for label, field in lines if entry.get(field))
     return f"""{first}
-- The exact pixel art style: large crisp square pixels (same pixel block size), thin dark outline, crisp simple pixel shading in few flat tones, high contrast.
-- A completely flat {key} with nothing else in the image (no shadow, no ground, no text, no artifacts).
-- Do NOT make it more realistic, do NOT add extra detail, and do NOT smooth or anti-alias the pixels.{second}
+{style_block}{second}
 
 {"CHANGE WHAT IT IS" if start == "edit" else "DRAW THIS"}:
 {body}
@@ -134,7 +156,10 @@ def list_jobs(args: argparse.Namespace) -> list[tuple[str, list[Path], str]]:
             for cid in step["applies_to"]:
                 if (not who or cid in who) and (not which or step["id"] in which):
                     sheet = needs(Path(args.done_dir) / f"{cid}.png", f"A step is made from the finished standing sheet: finish {cid} first, or choose others with --only.")
-                    jobs.append((f"{cid}__{step['id']}", [sheet], build_step_prompt(step)))
+                    pose_guide = Path(args.done_dir) / f"hero__{step['id']}.png"
+                    use_guide = step["id"] == "step_far" and cid != "hero" and pose_guide.exists()
+                    imgs = [sheet, pose_guide] if use_guide else [sheet]
+                    jobs.append((f"{cid}__{step['id']}", imgs, build_step_prompt(step, has_pose_guide=use_guide)))
         return jobs
     if args.kind in ("creatures", "things"):
         for entry in manifest:
@@ -151,7 +176,7 @@ def list_jobs(args: argparse.Namespace) -> list[tuple[str, list[Path], str]]:
                 first, start = needs(Path(args.master_dir) / f"{entry['manner']}.png", "It shows the manner of drawing."), "manner"
             original = Path(args.originals_dir) / f"{cid}.png"
             images = [first, original] if original.exists() else [first]
-            jobs.append((cid, images, build_single_prompt(entry, start, original.exists())))
+            jobs.append((cid, images, build_single_prompt(entry, start, original.exists(), kind=args.kind)))
         return jobs
     for entry in manifest:
         if chosen and entry["id"] not in chosen:

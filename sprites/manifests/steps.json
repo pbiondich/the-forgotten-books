@@ -34,10 +34,10 @@
       "hero_mythan_plate",
       "guard"
     ],
-    "what": "In the side view the legs pass each other.",
-    "keep": "face, mouth (one short flat line, not a smile), hair or helmet, clothes, held and worn things, size of the head, height",
+    "what": "In the side view the legs pass directly underneath the torso (compact upright passing frame, NOT a wide stride).",
+    "keep": "face, mouth (one short flat line, not a smile), hair or helmet, clothes, held and worn things (keep any single wrist band on the anatomical right wrist only), size of the head, height",
     "change": {
-      "side": "The middle of a step to the right. The leg NEARER to the viewer is straight and carries the body. The leg FARTHER from the viewer is bent behind it, its foot off the ground. Both arms hang close to the body.",
+      "side": "Upright mid-stride passing pose facing right: his legs overlap tightly underneath his body (NOT spread apart in a wide V stride). The leg NEARER to the viewer stands straight and vertical directly under his hip with its foot flat on the ground, carrying his weight. The leg FARTHER from the viewer is tucked close behind the near knee with its shin bent back and foot lifted slightly off the ground. Both arms hang straight down close to his sides.",
       "front": "Leave exactly as it is.",
       "back": "Leave exactly as it is."
     },
@@ -56,10 +56,10 @@
       "hero_mythan_plate",
       "guard"
     ],
-    "what": "The figures take the OTHER step: the FAR leg goes first in the side view.",
-    "keep": "face, mouth (one short flat line, not a smile), hair or helmet, clothes, held and worn things, size of the head, height",
+    "what": "The figures take the OPPOSITE stride from step_near: in the side view the NEAR arm swings FORWARD to the right in front of the torso, and the NEAR leg extends BACK to the left.",
+    "keep": "face, mouth (one short flat line, not a smile), hair or helmet, clothes, held and worn things (keep any single wrist band on the anatomical right wrist only — never add a second band to the far wrist), size of the head, height",
     "change": {
-      "side": "A long step to the right. The leg FARTHER from the viewer is in front, its heel just touching the ground, its thigh half hidden behind the nearer one. The leg NEARER to the viewer is behind, on its toes, all of it visible. The near arm swings forward, the far arm swings back.",
+      "side": "A long step to the right — OPPOSITE limbs from a normal near-leg-forward stride. CRITICAL ARM POSE: the NEAR arm (closest to the viewer, attached to the near shoulder) swings FORWARD to the right across the front of his chest/waist with its fist reaching ahead to the right; the FAR arm swings BACKWARD to the left behind his back. CRITICAL LEG POSE: the NEAR leg (fully visible from hip to foot) extends BACKWARD to the left behind him, pushing off on its toes; the FAR leg emerges from behind it and steps FORWARD to the right ahead of him with its heel touching the ground.",
       "front": "Leave exactly as it is.",
       "back": "Leave exactly as it is."
     },

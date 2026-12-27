@@ -1,6 +1,6 @@
 {
- "updated": "2026-12-27T13:40:00-05:00",
- "now": "The music builder is on its second round: Paul found the synthesized band “a cheap cousin” of his recording, so the instruments will play from a small set of real, free-to-use recorded notes, with the music still written as a score. Lute, harp and drums first. It stops when there is a new set of files for his ears. The look: four target pictures still wait for his yes.",
+ "updated": "2026-12-27T14:22:00-05:00",
+ "now": "Nothing is running; the music and the look both wait for Paul. Music, round two: the theme now plays from 99 real recorded notes, all free of rights (2 MB), with a second version using notes cut from his own stems where that was possible; fifteen listening files are with him. A third route is in his hands: a sheet of single notes to run through the music model that made his recording, so each instrument can be had alone. The look: four target pictures still wait for his yes.",
  "books": [
   {
    "id": "questron",
@@ -320,8 +320,8 @@
     {
      "t": "Music: Landor’s method, the sound of Paul’s orchestral recording",
      "s": "doing",
-     "who": "Opus (music builder)",
-     "note": "Round 1 (the theme by a synthesized band) heard by Paul 27 December: “a cheap cousin”, the instruments not authentic, above all lute, harp and drums. Round 2, running: the same score played from real recorded notes, CC0 only, sources written down. Then his ears again. Pieces for the places come after."
+     "who": "Paul to listen",
+     "note": "Round 2 made 27 December, on its own branch, not merged, not in the game. Free notes (CC0): harp, timpani, frame drum, recorder, flute, violins, cellos, horn; the lute is a classical guitar standing in, since no free lute was found. From his stems: drums, plucked low strings, flute, lute, solo violin work in part; recorder, string section, cellos and harp cannot be cut clean. By measurement neither is closer to his recording than round 1; whether it sounds more real is for his ears."
     },
     {
      "t": "The fight scene: full staging for a first meeting, a short one after",
@@ -355,6 +355,14 @@
   }
  ],
  "calls": [
+  {
+   "when": "27 December, about two (Paul)",
+   "call": "Paul asked whether his stems could be the instruments’ base, and said the recording was made by Google’s Lyria through OpenRouter with a local model separating the stems. A stem-cut version was added to round two for comparison, kept out of the repository. He also has one compact sheet of 109 single chip notes, in eleven sections, to run through Lyria so each instrument plays alone."
+  },
+  {
+   "when": "27 December, mid afternoon",
+   "call": "The music builder handed back round two and stopped. Checked here: types clean, seven music tests pass, every note in the set names one of three libraries whose licence files read CC0 1.0, nothing of Paul’s recording is in the branch, and both new themes measure as the same piece as his recording (likeness 0.89 and 0.90 in place, 0.62 out of place). Held unmerged for his ears."
+  },
   {
    "when": "27 December, half past one (Paul)",
    "call": "Paul listened to the synthesized theme: “It does sound like a cheap cousin, and it’s because the instruments don’t sound authentic. In particular, the lute, the harp, and the drums.” He agreed that the band may play from small real recordings, as Landor’s sound effects do; the music stays a written score."

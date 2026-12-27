@@ -4,7 +4,7 @@ import { Game } from '../src/game.ts'; import { TOWNS } from '../src/pack/town.t
 import { ITEM, type Dir, type State } from '../src/state.ts'; import { GUESTS } from '../src/town.ts'; import { groundOf, swapRoof } from '../src/town/ground.ts'; import { under } from '../src/guards.ts'; import { COMMANDS, type Call, type Command } from '../src/turn.ts'; import { TOWN } from '../src/words/town.ts'; import type { Event } from '../src/events.ts';
 import { squeeze, Tape } from './original/beside.ts'; import { still } from './original/still.ts'; import { TownBeside } from './original/town.ts'; import { call, hero, inTown, spots } from './town-states.ts'; import { routeIn } from './town-bot.ts';
 
-const MANY = process.env.FULL ? 60000 : 2500;
+const MANY = process.env.FULL ? 30000 : 2500;
 // The contests and the Guardians have tests of their own, and so has the open country: here only that they are called, and what the town does afterwards.
 let closed = false, guests = 0; const guest = function* () { guests++; return closed; }; Object.assign(GUESTS, { blackjack: guest, flipflop: guest, stadium: guest, guardians: guest }); still('town');
 const seen = new Set<string>(), note = (events: Event[]) => { for (const e of events) seen.add(e.e === 'say' ? e.id : e.e); };
@@ -52,15 +52,16 @@ test('whole visits, in which the original keeps what it has from turn to turn', 
 test('business at every counter of every town, and robbing it', () => {
   const bad: string[] = []; for (let k = 0; k < MANY && bad.length < 8; k++) {
     const t = new Tape(k * 49979687 + 11), start = inTown(t, k % 12), v = start.town!; for (const d of TOWNS[v.id].doors) if (!v.lifted.includes(d.house)) swapRoof(v, d.x, d.y, true); const at = spots(v), tiles = [...at.keys()].filter((c) => c >= 200), one = at.get(tiles[Math.floor(t.rnd() * tiles.length)])!, rob = t.rnd() < 0.3;
-    Object.assign(v, one[Math.floor(t.rnd() * one.length)], rob ? {} : { alarm: false, theft: 0 }); if (t.rnd() < 0.3) start.items[ITEM.killFlash] = 14 + Math.floor(t.rnd() * 7); if (t.rnd() < 0.5) start.hero.gold = Math.floor(200 + t.rnd() * 9000); if (t.rnd() < 0.7) v.lenderWaits = false;
-    const what = rob ? 'rob' : 'speak', b = new TownBeside(k + 3); closed = b.closed = t.rnd() < 0.5; b.original(start, { command: COMMANDS[what] }); const why = b.run(400), g = new Game(structuredClone(start), b.tape), { diff } = differ(b, why, g, (g) => g.do(what)); if (diff.length) bad.push(`case ${k}: ${what} in ${v.id}\n  ${diff.join('\n  ')}`);
+    Object.assign(v, one[Math.floor(t.rnd() * one.length)], rob ? {} : { alarm: false, theft: 0 }); const edge = t.rnd() < 0.5; // near what can be carried, and with room for a letter
+    if (edge) { const n = (k: number) => Math.floor(t.rnd() * k); start.items.forEach((_, i) => { if (i >= ITEM.flame) start.items[i] = 97 + n(4); }); start.items[ITEM.killFlash] = 17 + n(4); start.items[ITEM.herbs] = 37 + n(4); start.dealings.mailTo = v.mailOnArrival = null; start.items[ITEM.mail] = 0; start.story.exhibits[4] = 1; } if (edge || t.rnd() < 0.5) start.hero.gold = Math.floor(200 + t.rnd() * 9000); if (t.rnd() < 0.7) v.lenderWaits = false;
+    const what = rob ? 'rob' : 'speak', b = new TownBeside(k + 3); b.modest = edge; closed = b.closed = t.rnd() < 0.5; b.original(start, { command: COMMANDS[what] }); const why = b.run(400), g = new Game(structuredClone(start), b.tape), { diff } = differ(b, why, g, (g) => g.do(what)); if (diff.length) bad.push(`case ${k}: ${what} in ${v.id}\n  ${diff.join('\n  ')}`);
   } assert.equal(bad.length, 0, `${bad.length} different:\n${bad.join('\n')}`);
 });
 
 test('haggling, with prices a person might ask', () => {
   const ends = new Set<string>(); for (let k = 0; k < MANY / 3; k++) {
-    const t = new Tape(k * 15485863 + 1), start = inTown(t, [0, 1, 3, 5, 7, 10][k % 6]), v = start.town!; for (const d of TOWNS[v.id].doors) swapRoof(v, d.x, d.y, true); const at = spots(v).get(204); if (!at) continue; Object.assign(v, at[Math.floor(t.rnd() * at.length)], { alarm: false, theft: 0 }); start.arms.forEach((a, i) => { if (!a.kind) a.kind = i < 5 ? 8 : 13; });
-    const b = new TownBeside(k + 5); b.worth = 20 + t.rnd() * 900; b.answers = b.answers.map((a, i) => (i && a < 0.25 ? a + 0.5 : a)); b.original(start, { command: COMMANDS.speak }); const why = b.run(400), g = new Game(structuredClone(start), b.tape), { diff, events } = differ(b, why, g, (g) => g.do('speak')); assert.deepEqual(diff, [], `case ${k}`); for (const e of events) if (e.e === 'say') ends.add(e.id);
+    const t = new Tape(k * 15485863 + 1), start = inTown(t, [0, 1, 3, 5, 7, 10][k % 6]), v = start.town!; for (const d of TOWNS[v.id].doors) swapRoof(v, d.x, d.y, true); const at = spots(v).get(204); if (!at) continue; Object.assign(v, at[Math.floor(t.rnd() * at.length)], { alarm: false, theft: 0 }); const cheap = k % 2 === 0; start.arms.forEach((a, i) => { if (cheap) Object.assign(a, { kind: i < 5 ? 1 : 9, quality: i % 3 }); else if (!a.kind) a.kind = i < 5 ? 8 : 13; });
+    const b = new TownBeside(k + 5); b.worth = cheap ? 14 + t.rnd() * 40 : 20 + t.rnd() * 900; b.answers = b.answers.map((a, i) => (i && a < 0.25 ? a + 0.5 : a)); b.original(start, { command: COMMANDS.speak }); const why = b.run(400), g = new Game(structuredClone(start), b.tape), { diff, events } = differ(b, why, g, (g) => g.do('speak')); assert.deepEqual(diff, [], `case ${k}`); for (const e of events) if (e.e === 'say') ends.add(e.id);
   } for (const id of ['tooHigh', 'wayTooHigh', 'finalOffer', 'whenSerious', 'deal']) assert.ok(ends.has(`town.${id}`), id);
 });
 

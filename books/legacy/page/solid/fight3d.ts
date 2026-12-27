@@ -38,8 +38,8 @@ export class Fight3D {
   run(dt: number, o: { x: number; y: number; z: number; high: number; dot: number; calm: boolean }) {
     this.age += dt; this.intro = o.calm ? 1 : Math.min(1, this.intro + dt / (this.full ? 1.15 : 0.3)); this.grown = Math.min(1, this.grown + dt * 3); this.white = Math.max(0, this.white - dt * 5.5); this.red = Math.max(0, this.red - dt * 4.5); this.shake = Math.max(0, this.shake - dt * 0.7); for (const s of [this.hero, this.foe, this.heroUp, this.foeUp]) s.run(dt); this.reach = this.full ? 5 : 4.4;
     const half = this.reach / 2, sway = o.calm ? 0 : Math.sin(this.age * 1.7) * 0.05; this.heroAt.set(o.x - half * this.side + this.hero.v, o.y + this.heroUp.v, o.z + 0.35); this.foeAt.set(o.x + half * this.side + this.foe.v + sway, o.y + this.foeUp.v, o.z - 0.1); this.motes.run(dt, o.dot);
-    if (this.swings) { this.swing += dt * 4.6; this.su.k.value = this.swing; if (this.swing >= 1) this.swings = false; } this.slash.visible = this.swings; const bolt = this.su.kind.value > 0.5, s = bolt ? this.reach : 3; this.slash.position.set(bolt ? o.x : this.foeAt.x - 0.45 * this.side, o.y + o.high * 0.5, o.z + 0.5); this.slash.scale.set(s * this.side, bolt ? 2 : s, 1);
-    return { hero: { wash: this.red * 0.75, tint: [1.3, 0.12, 0.06] as const }, foe: { wash: this.white * 0.85, tint: [1.5, 1.4, 1.2] as const, rise: lerp(0.4, 1, ease(0, 1, this.grown)) } };
+    if (this.swings) { this.swing += dt * 5; this.su.k.value = this.swing; if (this.swing >= 1) this.swings = false; } this.slash.visible = this.swings; const bolt = this.su.kind.value > 0.5, s = bolt ? this.reach : 3; this.slash.position.set(bolt ? o.x : this.foeAt.x - 0.45 * this.side, o.y + o.high * 0.5, o.z + 0.5); this.slash.scale.set(s * this.side, bolt ? 2 : s, 1);
+    return { hero: { wash: this.red * 0.55, tint: [1.3, 0.12, 0.06] as const }, foe: { wash: this.white * 0.6, tint: [1.7, 1.45, 1.05] as const, rise: lerp(0.4, 1, ease(0, 1, this.grown)) } };
   }
   /** The camera's part: how near, how far down it looks, how far aside, and the tremble of a blow. */
   view(calm: boolean): { near: number; tilt: number; shift: [number, number, number]; yaw: number } {

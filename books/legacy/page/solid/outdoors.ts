@@ -5,8 +5,8 @@ import { Cast } from './figures.ts';
 import { clamp } from './kit.ts';
 import type { Grade } from './lens.ts';
 
-export const TILT = 0.96, FOV = 26; /** Squares a second at the default speed, out of doors and in a town. */
-export const PACE = { land: 8.2, town: 7.6 };
+export const TILT = 0.96, FOV = 26; /** Squares a second at the fastest game speed, out of doors and in a town. */
+export const PACE = { land: 11, town: 10 };
 export const DAY: Grade = { shade: 0.62, reach: 0.9, spill: 0.2, floor: 0.75, edge: 0.42, haze: [0.42, 0.52, 0.62], thick: [0, 0] };
 /** How large things are on this screen: dots of the screen to a dot of a drawing, and to a square of the world. */
 export function scale(w: number, h: number): { k: number; ppu: number } { const s = Math.sin(TILT), k = Math.max(1, Math.round(Math.min(h / 590, w / 560))); return { k, ppu: clamp(Math.min(h / (s * 19), w / 14.5), 31 * k, 41 * k) }; }

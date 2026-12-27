@@ -50,7 +50,7 @@ export class Page {
   constructor(arts: Arts, room: Room) {
     this.arts = arts; this.room = room; this.look = new Flat(arts); const self = this; this.choose();
     this.contest = new Contest({ noise: room.noise, answer: (a) => this.answer(a), draw: () => this.draw(), late: (on) => { $('#frame').dataset.late = String(on); }, hurt: () => this.glow('hurt'), gold: () => this.seen.hero.gold, told: () => { const t = this.seen.table; return this.tall && t?.game === 'flipflop' ? h('p', { cls: 'stake' }, t.bet ? W.contest.stands(t.bet.toLocaleString('en'), t.red) : W.contest.practice) : null; } });
-    this.show = new Show({ get seen() { return self.seen; }, motion: this.motion, noise: room.noise, slower: () => slower() * (this.inSolid ? 0.67 : 1), calm: calmly, say: (t, o) => this.say(t, o), ask: () => this.ask(), full: () => this.fresh >= this.room_(), numbers: () => this.status(), ball: (way) => this.contest.fall(way), glow: (k) => this.glow(k), dark: (on, ms) => this.dark(on, ms), fight: () => this.fight(), staged: (s) => (this.inSolid ? this.solid!.staged(s) : null), other: (e) => this.other(e) });
+    this.show = new Show({ get seen() { return self.seen; }, motion: this.motion, noise: room.noise, slower: () => (this.inSolid ? 1 + (prefs.speed - 1) / 4 : slower()), calm: calmly, say: (t, o) => this.say(t, o), ask: () => this.ask(), full: () => this.fresh >= this.room_(), numbers: () => this.status(), ball: (way) => this.contest.fall(way), glow: (k) => this.glow(k), dark: (on, ms) => this.dark(on, ms), fight: () => this.fight(), staged: (s) => (this.inSolid ? this.solid!.staged(s) : null), other: (e) => this.other(e) });
     const frame = (now: number) => { this.frame(now); requestAnimationFrame(frame); }; requestAnimationFrame(frame);
     new ResizeObserver(() => this.fit()).observe($('#stage')); addEventListener('resize', () => this.fit());
     addEventListener('keydown', (e) => this.key(e)); addEventListener('keyup', (e) => { if (e.key in WALK) this.solid?.release(WALK[e.key]); if (e.key === this.heldKey && !this.inSolid) this.hold(-1); this.unplay(e); }); addEventListener('blur', () => { this.hold(-1); this.keys = []; this.contest.hands(null, false); }); document.addEventListener('visibilitychange', () => { this.idle = performance.now(); if (document.hidden) this.hold(-1); });
@@ -61,9 +61,11 @@ export class Page {
   }
 
   // ---- the solid world (page/solid/) -------------------------------------------------------------------------
-  private choose() { const on = prefs.look === 'solid'; if (on && !this.solid) { this.solid = Solid.make(this.arts, { seen: () => this.seen, state: () => this.game.s, motion: this.motion, free: () => this.free(), stride: (d) => this.stride(d), command: (c) => this.command(c), pace: () => 1.5 / slower() }); if (this.solid) this.view.before(this.solid.canvas); } else if (!on && this.solid) { this.solid.canvas.remove(); this.solid = null; } }
+  private choose() { const on = prefs.look === 'solid'; if (on && !this.solid) { this.solid = Solid.make(this.arts, { seen: () => this.seen, state: () => this.game.s, motion: this.motion, free: () => this.free(), stride: (d) => this.stride(d), command: (c) => this.command(c), pace: () => [1, 0.86, 0.72, 0.6, 0.5][prefs.speed - 1] }); if (this.solid) this.view.before(this.solid.canvas); } else if (!on && this.solid) { this.solid.canvas.remove(); this.solid = null; } }
   /** Whether what is seen just now is the solid world, and not the original's picture in its frame. */
   get inSolid() { return !!this.solid && !!this.seen && this.solid.shows(this.seen); }
+  /** Whether the hero is walking there, for whoever waits for him to stand still. */
+  get strolls() { return this.inSolid && this.solid!.walking; }
   /** One step of a walk in the solid world: a whole turn of the rules. When it was nothing but walking it is taken in at once and the walk goes on; anything else is shown as every turn is. */
   private stride(way: Dir): boolean {
     if (!this.free()) return false; const g = this.game; this.turn++; this.fresh = 0; try { if (!g.move(way)) return false; } catch (x) { console.error(x); g.take(); this.seen.all(g.s); return false; }
@@ -177,7 +179,7 @@ export class Page {
     if (!this.free() || !this.awake || document.hidden || m.calm) { this.idle = now; return; } if (now - this.idle > patience()) { this.idle = now; this.act(() => { this.name('pass'); return this.game.pass(); }, false); }
   }
   private paint() {
-    const solid = this.inSolid, f = $('#frame'); if (f.dataset.look !== (solid ? 'solid' : 'old')) { f.dataset.look = $('#stage').dataset.look = solid ? 'solid' : 'old'; this.fit(); }
+    const solid = this.inSolid, f = $('#frame'); if (f.dataset.look !== (solid ? 'solid' : 'old')) { f.dataset.look = $('#game').dataset.look = solid ? 'solid' : 'old'; this.fit(); }
     const s = this.seen, t = s.table; if (this.game.s.over !== 'won' || this.busy) this.wonAt = this.beat; else if (!this.motion.calm) s.ending = 1 + ((4 + Math.floor((this.beat - this.wonAt) / 7000)) % 5); if (solid) return this.solid!.draw(this.beat, this.blank); s.board = t?.game === 'flipflop' ? this.contest.boardNow(t) : null; if (s.board && this.game.question?.id === 'contests.whatColor') s.board.red = null; s.arena = t?.game === 'stadium' ? this.contest.arenaNow(t) : null; if (s.board) s.board.narrow = this.tall; const p = (this.shot = this.look.draw(s, this.motion)), v = this.view; if (v.width !== p.w || v.height !== p.h || !this.image) { v.width = p.w; v.height = p.h; this.image = this.g.createImageData(p.w, p.h); this.fit(); }
     const out = new Uint32Array(this.image.data.buffer); if (this.blank >= 1) out.fill(0xff000000); else { (p as Screen).paint(out); if (this.blank > 0) shade(out, p.w, this.blank); } this.g.putImageData(this.image, 0, 0);
   }

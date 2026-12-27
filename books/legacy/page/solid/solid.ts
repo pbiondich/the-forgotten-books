@@ -34,7 +34,7 @@ export class Solid {
   private gl: T.WebGLRenderer; private lens = new Lens(); private a: Arts; private host: Host; private museum: Museum3D | null = null; private air: Outdoors | null = null; private land: Land3D | null = null; private street: Outdoors | null = null; private fray: Fight3D | null = null; private name: HTMLElement | null = null; private town: Town3D | null = null; readonly gait = new Gait(); readonly stride = new Stride(); private last = 0; private place = ''; private css = [1, 1]; private pic: string | null = null; private picAt = 0; private wantsPic = false; private fine = 1; private slow = 0; private time = 0;
   static make(a: Arts, host: Host): Solid | null { try { return new Solid(a, host); } catch (e) { console.warn('No solid world here:', e); return null; } }
   private constructor(a: Arts, host: Host) {
-    this.a = a; this.host = host; this.gl = new T.WebGLRenderer({ antialias: false, alpha: false, powerPreference: 'high-performance' }); this.gl.toneMapping = T.NoToneMapping; this.gl.setPixelRatio(1); this.gl.shadowMap.enabled = true; this.gl.shadowMap.type = T.PCFShadowMap; this.gl.autoClear = true; this.canvas = this.gl.domElement; this.canvas.id = 'solid';
+    this.a = a; this.host = host; this.gl = new T.WebGLRenderer({ antialias: false, alpha: false, powerPreference: 'high-performance' }); this.gl.toneMapping = T.NoToneMapping; this.gl.setPixelRatio(1); this.gl.shadowMap.enabled = true; this.gl.shadowMap.type = T.PCFShadowMap; this.gl.autoClear = true; this.canvas = this.gl.domElement; this.canvas.id = 'solid'; this.canvas.style.display = ''; // the page says when it is to be seen
     this.canvas.addEventListener('webglcontextlost', (e) => { e.preventDefault(); this.lost = true; }); this.canvas.addEventListener('webglcontextrestored', () => { this.lost = false; });
   }
   /** Whether this place has been built. */
@@ -44,7 +44,8 @@ export class Solid {
   private get walker() { return this.host.seen().above ? this.stride : this.gait; }
   press(way: Dir) { this.walker.press(way); }
   release(way?: Dir) { this.gait.release(way); this.stride.release(way); }
-  get walking() { return this.walker.wants; }
+  /** Whether he is on his way, or about to be. */
+  get walking() { const w = this.walker; return w.wants || w.moving || ('turning' in w && w.turning); }
   /** The walk is over for now, wherever it was going. */
   halt() { this.release(); this.gait.stop(); this.stride.road = []; }
   /** A finger or a mouse goes down on the picture. */
@@ -73,14 +74,14 @@ export class Solid {
   size(w: number, h: number, ratio: number) { this.css = [w, h]; const r = Math.min(ratio, 2) * this.fine, W = Math.max(2, Math.round(w * r)), H = Math.max(2, Math.round(h * r)); if (this.canvas.width !== W || this.canvas.height !== H) { this.gl.setSize(W, H, false); this.lens.size(W, H); } this.canvas.style.width = `${w}px`; this.canvas.style.height = `${h}px`; }
   /** Draw what is seen. `blank` is how far darkness has come over it. */
   draw(now: number, blank: number) {
-    const v = this.host.seen(), m = this.host.motion, dt = Math.min(0.05, (now - this.last) / 1000 || 0.016); this.beat = this.beat * 0.95 + Math.min(200, now - this.last) * 0.05; this.last = now; this.time += dt; const [w, h] = this.css, key = v.place + v.which; if (key !== this.place) { this.place = key; this.gait.put(v.you.x, v.you.y, v.you.face); this.stride.put(v.you.x, v.you.y); this.halt(); }
+    const v = this.host.seen(), m = this.host.motion, dt = Math.min(0.12, (now - this.last) / 1000 || 0.016); this.beat = this.beat * 0.95 + Math.min(200, now - this.last) * 0.05; this.last = now; this.time += dt; const [w, h] = this.css, key = v.place + v.which; if (key !== this.place) { this.place = key; this.gait.put(v.you.x, v.you.y, v.you.face); this.stride.put(v.you.x, v.you.y); this.halt(); }
     if (v.place === 'museum') this.inMuseum(v, m, dt, blank, w / h); else if (v.place === 'overworld') this.onLand(v, m, dt, blank); else if (v.place === 'town') this.inTown(v, m, dt, blank); if (this.wantsPic) this.snapNow();
   }
   private rules: Rules & { facing(): Dir } = { free: () => this.host.free(), at: () => this.host.seen().you, facing: () => this.host.seen().you.face, step: (d) => this.host.stride(d), open: (d) => { const v = this.host.seen(), y = v.you, s = this.host.state(); if (v.place === 'overworld') { const [a, b] = ROADS[d]; return landStep(s.road, y.x + a, y.y + b, s.held === ITEM.climbingGear ? 'climb' : 'walk').step !== STEP.blocked; } if (v.place === 'town') { const t = s.town; if (!t) return true; const q = townStep(groundOf(t), t.guards, t.acting, y.x, y.y, d).tread; return q !== TREAD.wall && q !== TREAD.guard; } const f = v.above ? d : (((y.face + (d === 2 ? 2 : 0)) & 3) as Dir); return tileOf(v.corridor, y.x + WAYS[f][0], y.y + WAYS[f][1]) < 128; } };
   private inMuseum(v: Seen, m: Motion, dt: number, blank: number, aspect: number) {
-    const q = (this.museum ??= new Museum3D(this.a)), g = this.gait; if (m.calm) { g.run(dt, 1e4, 1e4, this.rules); g.turn = v.you.face; } else g.run(dt, 2.7 * this.host.pace(), 5.2 * this.host.pace(), this.rules);
+    const q = (this.museum ??= new Museum3D(this.a)), g = this.gait; if (m.calm) { g.run(dt, 1e4, 1e4, this.rules); g.turn = v.you.face; } else g.run(dt, 3.6 * this.host.pace(), 6.4 * this.host.pace(), this.rules);
     const soft = m.calm ? 1 : 1 - Math.exp(-dt * 16), X = g.x * 2 + 1, Z = g.y * 2 + 1; if (Math.hypot(X - q.at.x, Z - q.at.z) > 5) { q.at.x = X; q.at.z = Z; q.at.yaw = (g.turn * Math.PI) / 2; } q.at.x += (X - q.at.x) * soft; q.at.z += (Z - q.at.z) * soft; q.at.yaw = (g.turn * Math.PI) / 2; if (!this.looking || g.moving || g.turning) { const k = 1 - Math.exp(-dt * (g.moving || g.turning ? 9 : 0.0)); q.look.yaw -= q.look.yaw * k; q.look.pitch -= q.look.pitch * k; }
-    q.update(v, this.host.state(), { time: this.time, clock: m.clock, dt, calm: m.calm, reveal: 1, gate: 1, moving: g.moving, aspect, tall: this.canvas.height }); q.before(this.gl, this.canvas.width, this.canvas.height); this.gl.setRenderTarget(this.lens.target); this.gl.clear(); this.gl.render(q.scene, q.eye); this.lens.print(this.gl, q.eye, MUSEUM, blank, 0, [0, 0, 0]);
+    q.update(v, this.host.state(), { time: this.time, clock: m.clock, dt, calm: m.calm, reveal: m.reveal, gate: m.gate, moving: g.moving, aspect, tall: this.canvas.height }); q.before(this.gl, this.canvas.width, this.canvas.height); this.gl.setRenderTarget(this.lens.target); this.gl.clear(); this.gl.render(q.scene, q.eye); this.lens.print(this.gl, q.eye, MUSEUM, blank, clamp(q.through * 2.4 - 1.5), [0.9, 0.95, 0.9]);
   }
   private onLand(v: Seen, m: Motion, dt: number, blank: number) {
     const air = (this.air ??= new Outdoors()), new_ = !this.land, land = (this.land ??= new Land3D(this.a.overworld, air)), g = this.stride, w = this.canvas.width, h = this.canvas.height, far = Math.hypot(v.you.x - g.x, v.you.y - g.y) > 2.7; if (new_) air.scene.add(land.group); g.run(dt, m.calm ? 1e4 : PACE.land * this.host.pace() * (v.aboard ? 0.8 : 1), this.rules); if (!m.calm) air.time.value += dt; void mapOf;
@@ -88,7 +89,7 @@ export class Solid {
     const s = this.host.state(), who = heroIn(s), all: Standing[] = [], f = v.fight, fray = (this.fray ??= (() => { const q = new Fight3D(); air.scene.add(q.group); return q; })());
     if (f && !fray.live) { fray.begin(f.first, v.card?.from ?? null); this.title(f.count, f.name, f.first); } if (!f && fray.live) { fray.end(); this.title(0, '', false); } if (f && this.name && +this.name.dataset.count! !== f.count) this.title(f.count, f.name, f.first);
     if (f) {
-      const foot = land.lie!.floor(x, z), y0 = v.aboard ? land.deck : foot, cam = fray.view(m.calm), beast = standing(this.a.creatures, f.kind, 0, 0, 0, 2), unit = 1 / (air.ppu * 2), high = (beast.high * air.k * unit) / Math.cos(cam.tilt), q = fray.run(dt, { x, y: y0, z, high, dot: air.k * 2, calm: m.calm }); land.clear(x, z, y0, 6.5); air.follow(x, y0, z, w, h, dt, { calm: m.calm, close: cam.near, tilt: cam.tilt, shift: cam.shift });
+      const [sx, sz] = this.pitch(x, z, v.aboard, fray), foot = land.lie!.floor(sx, sz), y0 = v.aboard ? land.deck : foot, cam = fray.view(m.calm), beast = standing(this.a.creatures, f.kind, 0, 0, 0, 2), unit = 1 / (air.ppu * 2), high = (beast.high * air.k * unit) / Math.cos(cam.tilt), q = fray.run(dt, { x: sx, y: y0, z: sz, high, dot: air.k * 2, calm: m.calm }); land.clear(sx, sz, y0, 6.5); air.follow(sx, y0, sz, w, h, dt, { calm: m.calm, close: cam.near, tilt: cam.tilt, shift: cam.shift });
       const last = m.fall < 1 ? m.fall : q.foe.rise, side = fray.side; all.push({ ...posed(who, side > 0 ? 1 : 3, null), x: fray.heroAt.x, y: fray.heroAt.y, z: fray.heroAt.z, times: 2, wash: q.hero.wash, tint: q.hero.tint }); all.push({ ...beast, x: fray.foeAt.x, y: fray.foeAt.y, z: fray.foeAt.z, flip: side < 0, wash: q.foe.wash, tint: q.foe.tint, left: last });
     } else {
       land.clear(0, 0, 0, 0); all.push({ ...posed(who, g.face, g.moving && !v.aboard && !m.calm ? g.gone : null), x, y, z, ghost: 0xffffff });
@@ -97,6 +98,13 @@ export class Solid {
     air.cast.show(all, air.k, air.unit, air.tilt, w, h); const low = air.tilt < 0.6, grade = low ? { ...DAY, haze: [0.62, 0.74, 0.8] as const, thick: [air.away + 5, 46] as const, reach: 0.5 } : DAY;
     this.gl.setRenderTarget(this.lens.target); this.gl.clear(); this.gl.render(air.scene, air.eye); this.lens.print(this.gl, air.eye, grade, blank, 0, [0, 0, 0], low ? 0.5 + (Math.tan(air.tilt) / Math.tan((26 * Math.PI) / 360)) * 0.5 : 0, this.time);
   }
+  /** Where the two of them can stand on firm ground: here, or a few squares off. Looked for once for each fight. */
+  private pitch(x: number, z: number, aboard: boolean, f: Fight3D): [number, number] {
+    const key = `${x},${z},${f.side}`; if (this.pitched?.key === key) return this.pitched.at; const lie = this.land!.lie!, wet = (a: number, b: number) => lie.at(lie.water, a, b), half = f.full ? 2.5 : 2.2; let best = 99, at: [number, number] = [x, z];
+    if (!aboard) for (let j = -4; j <= 4; j++) for (let i = -5; i <= 5; i++) { const X = x + i * 0.8, Z = z + j * 0.8; let c = Math.hypot(i, j) * 0.09; for (const u of [-half - 0.6, -half, -half + 0.6, 0, half - 0.6, half, half + 0.6]) for (const w of [-0.7, 0.5]) { c += wet(X + u, Z + w) * (Math.abs(u) > 1 ? 0.7 : 0.25); if (lie.at(lie.core, X + u, Z + w) > 0.3) c += 0.5; } if (c < best) { best = c; at = [X, Z]; } }
+    this.pitched = { key, at }; return at;
+  }
+  private pitched: { key: string; at: [number, number] } | null = null;
   /** Who stands against you, and how many, over the picture of a fight: the original has the same line in its fight's window. */
   private title(count: number, name: string, first: boolean) { if (!count) { this.name?.remove(); this.name = null; return; } if (!this.name) { this.name = document.createElement('div'); this.name.id = 'foe'; this.canvas.parentElement!.append(this.name); this.name.dataset.first = String(first); } this.name.dataset.count = String(count); this.name.textContent = count > 1 ? `${count} ${name}s` : name; }
   /** A blow is to be seen. Null when nothing is staged, and the page then does it in its own way. */

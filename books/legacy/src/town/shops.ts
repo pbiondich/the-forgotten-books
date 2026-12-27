@@ -75,9 +75,10 @@ const berth = (town: number, x: number, y: number) => ({ x: x + (town === 0 || t
 /** 5200-5290 */
 export function* travelShop(g: Game): Turn {
   const s = g.s, v = here(g), r = s.road, rate = packOf(v).rate, name = serve(g, 'travel'); let raft = v.id < 11 ? r.raftsBought <= 3 || v.id === 2 : !r.rafts[0];
-  if (v.id === 2 && r.raftsBought > 3) { r.rafts[4] = null; r.raftsBought = 3; } // Alanville always has one, because the castle cannot be reached without; the first raft you had is gone for it, bought or not
   if (raft) { const price = R.raftPrice(rate); g.told('town.travel', { name }); raft = yield* g.yes('town.wantRaft', { price }, false); if (raft) {
-    if (!(yield* canPay(g, price))) return; g.change('gold', -price); const at = berth(v.id, r.x, r.y); leaveRaft(r.rafts, at.x, at.y); if (v.id < 11) r.raftsBought++; yield* got(g, g.text('town.raft'), false); return g.say('town.boardOutside');
+    if (!(yield* canPay(g, price))) return; g.change('gold', -price);
+    if (v.id === 2 && r.raftsBought > 3) { r.rafts[4] = null; r.raftsBought = 3; } // Alanville always has one, because the castle cannot be reached without, and the raft you had longest goes for it. MENDED BY PAUL, 26 December 2026: only now that it is paid for. The original takes it before it asks (5201)
+    const at = berth(v.id, r.x, r.y); leaveRaft(r.rafts, at.x, at.y); if (v.id < 11) r.raftsBought++; yield* got(g, g.text('town.raft'), false); return g.say('town.boardOutside');
   } }
   const price = R.climbingPrice(rate), thing = PACK.items[ITEM.climbingGear]; if (!(yield* g.yes('town.howAbout', { thing, price }, false))) return yield* gotNothing(g, false);
   if (!(yield* canPay(g, price))) return; g.change('gold', -price); g.give(ITEM.climbingGear); yield* got(g, thing, false);

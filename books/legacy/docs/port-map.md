@@ -336,8 +336,8 @@ Every variable that outlives a turn, and the field it became. Shared ones first;
 | 154 4800-4890 | `takeArm` | a buyer throws for a clumsy hand too, for nothing |
 | 154 4900-4990 | `magicShop`, `spellWorks` in `shops.ts`, rules `magicPrice` | |
 | 154 5000-5004 | `robBank`, `till` in `money.ts` | |
-| 154 5007-5180 | `bank` in `money.ts`, rules `withInterest` | 5007 is the disk's: Paul's choice |
-| 154 5200-5290 | `travelShop` in `shops.ts`, rules `raftPrice`, `climbingPrice` | |
+| 154 5007-5180 | `bank` in `money.ts`, rules `withInterest` | 5007 is the disk's: Paul's choice. The day is noted at 5008, not 5070: his mend |
+| 154 5200-5290 | `travelShop` in `shops.ts`, rules `raftPrice`, `climbingPrice` | 5201 comes after 5220: Paul's mend |
 | 154 5300-5400 | `healer` in `shops.ts`, rules `curePrice`, `herbPrice` | |
 | 154 5450-5490 | `healer`, then `guardians` in `src/story.ts` | |
 | 154 5500-5540 | `casino` | |

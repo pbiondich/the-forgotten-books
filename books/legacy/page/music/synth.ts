@@ -15,15 +15,15 @@ export function makeSynth() {
 
   // ---- the tables: [pitch, first overtone, second, ...] in decibels ---------------------------------------------------
   type Table = [number, ...number[]][];
-  const FLUTE: Table = [[72, 0, -23, -16, -33, -33, -44, -48], [74, 0, -17, -14, -32, -32, -39, -47], [77, 0, -10, -12, -31, -29, -41, -40], [79, 0, -15, -21, -34, -34, -47, -48], [81, 0, -23, -28, -42, -41, -52, -52], [84, 0, -27, -25, -45, -42, -53, -55]];
+  const FLUTE: Table = [[72, 0, -25, -18, -31, -33, -42, -46], [74, 0, -18, -16, -31, -34, -41, -48], [76, 0, -15, -14, -32, -32, -40, -40], [77, 0, -10, -9, -31, -27, -38, -38], [79, 0, -20, -21, -33, -33, -46, -48], [81, 0, -22, -28, -39, -42, -51, -52], [84, 0, -27, -25, -44, -42, -52, -54]];
   // the even ones (second, fourth ...) cannot be told from the flute an octave above in the recording; they are a recorder's by common knowledge
-  const RECORDER: Table = [[60, 0, -20, -13, -26, -19, -32, -33], [64, 0, -20, -19, -28, -21, -34, -36], [67, 0, -22, -14, -30, -28, -36, -41], [69, 0, -24, -15, -32, -33, -38, -45], [72, 0, -25, -19, -34, -35, -42, -43]];
-  const FIDDLE: Table = [[60, 0, -1, -10, -17, -19, -23, -24, -27, -20, -34, -30, -35, -34, -37], [64, 0, -10, -9, -16, -15, -18, -17, -23, -23, -29, -26, -31, -33, -36], [65, 0, -4, -14, -20, -17, -18, -19, -26, -27, -34, -29, -34, -39, -40], [67, 0, -10, -9, -13, -12, -17, -18, -23, -25, -29, -33, -37, -40, -41], [69, 0, -13, -26, -25, -19, -31, -30, -34, -32, -37, -44, -45, -49, -51], [72, 0, -13, -19, -19, -24, -22, -26, -33, -38, -42, -44, -46, -49, -49]];
-  const VIOLINS: Table = [[60, 0, -10, -14, -17, -25, -25, -20, -25, -29, -32, -30, -35], [62, 0, -10, -9, -12, -19, -18, -19, -21, -26, -27, -29, -32], [65, 0, -12, -4, -12, -15, -13, -12, -18, -21, -25, -24, -29], [67, 0, -15, -17, -20, -23, -25, -27, -32, -32, -35, -37, -39], [69, 0, -6, -15, -14, -10, -18, -20, -20, -25, -29, -35, -36], [72, 0, -10, -14, -11, -19, -20, -23, -30, -34, -38], [77, 0, -5, -8, -9, -14, -18, -24, -30], [81, 0, -9, -8, -11, -15, -21, -26, -32]];
-  const CELLOS: Table = [[36, 0, -14, -20, -18, -21, -26, -35, -24, -30, -33, -37, -40], [38, 0, -11, -12, -22, -21, -23, -27, -31, -28, -32, -38, -38], [40, 0, -6, -17, -16, -21, -18, -19, -27, -27, -35, -33, -33], [41, 0, -7, -14, -14, -11, -16, -15, -26, -22, -27, -25, -28], [53, 0, -5, -18, -19, -14, -26, -29, -29, -28, -28, -34, -34], [60, 0, -9, -14, -14, -22, -23, -20, -22, -28, -29, -28, -34]];
-  const HORN: Table = [[53, -1, 0, -7, -14, -21, -26, -34, -40, -46], [60, 0, -6, -13, -23, -28, -37, -48, -52, -56], [64, 0, -12, -20, -25, -35, -43, -54, -58, -62], [72, 0, -17, -27, -36, -46, -56]];
-  const LUTE: Table = [[36, -5, 0, -8, -13, -18, -17, -26, -24, -26, -32, -36, -34], [41, -2, 0, -14, -11, -16, -18, -25, -21, -30, -26, -40, -40], [43, -1, 0, -18, -20, -27, -28, -26, -37, -36, -34, -46, -42], [45, 0, -4, -26, -24, -25, -36, -36, -40, -45, -34, -42, -44], [47, 0, -4, -24, -15, -31, -38, -35, -36, -44, -32, -42, -44], [48, 0, -1, -14, -22, -24, -30, -25, -39, -35, -35, -34, -42], [52, 0, -13, -25, -29, -39, -37, -37, -36, -45, -52, -47, -50], [55, 0, -8, -21, -28, -33, -28, -25, -38, -38, -49, -51, -53], [57, 0, -14, -26, -28, -27, -26, -40, -40, -45, -48, -47, -52], [59, 0, -9, -21, -35, -31, -34, -32, -45, -43, -49, -52, -55], [60, 0, -20, -31, -37, -34, -39, -43, -50, -50, -55, -58, -52]];
-  const HARP: Table = [[48, -4, 0, -10, -20, -28, -27, -35, -34, -36, -38], [50, 0, -8, -9, -21, -27, -28, -30, -32, -33, -34], [53, 0, -10, -15, -23, -29, -30, -34, -35, -40, -42], [55, 0, -7, -20, -20, -34, -28, -38, -41, -46, -46], [64, 0, -14, -24, -32, -40, -44]];
+  const RECORDER: Table = [[60, 0, -20, -12, -26, -20, -32, -34], [64, 0, -20, -19, -28, -19, -34, -32], [67, 0, -22, -14, -30, -25, -36, -36], [69, 0, -24, -17, -32, -35, -38, -46], [72, 0, -25, -20, -34, -32, -42, -40]];
+  const FIDDLE: Table = [[60, 0, -4, -12, -17, -19, -23, -24, -28, -20, -34, -29, -34, -35, -38], [64, 0, -7, -9, -12, -12, -15, -14, -20, -20, -26, -23, -28, -31, -34], [65, 0, -3, -15, -17, -14, -15, -15, -23, -23, -30, -25, -30, -35, -37], [67, 0, -11, -5, -10, -10, -13, -15, -19, -21, -25, -29, -33, -38, -40], [69, 0, -13, -26, -26, -17, -30, -30, -34, -30, -35, -41, -43, -48, -50], [72, 0, -11, -16, -17, -20, -20, -24, -30, -33, -36, -40, -41, -46, -47]];
+  const VIOLINS: Table = [[60, 0, -9, -14, -16, -23, -25, -21, -24, -28, -31, -30, -35], [62, 0, -7, -10, -12, -18, -15, -17, -17, -24, -25, -27, -30], [65, 0, -12, -4, -12, -15, -11, -11, -17, -20, -24, -23, -28], [67, 0, -18, -18, -20, -24, -26, -28, -34, -33, -36, -38, -40], [69, 0, -3, -14, -13, -7, -15, -18, -17, -23, -27, -33, -34], [72, 0, -10, -14, -11, -19, -20, -23, -30, -34, -38], [77, 0, -5, -8, -9, -14, -18, -24, -30], [81, 0, -9, -8, -11, -15, -21, -26, -32]];
+  const CELLOS: Table = [[36, 0, -14, -20, -18, -21, -26, -35, -24, -30, -33, -37, -40], [38, 0, -12, -11, -22, -19, -20, -26, -30, -27, -30, -38, -38], [40, 0, -9, -17, -15, -22, -19, -15, -26, -25, -34, -33, -33], [41, 0, -6, -13, -12, -7, -12, -11, -22, -18, -24, -25, -28], [43, 0, -8, -13, -13, -14, -15, -13, -22, -22, -24, -28, -30], [53, 0, -5, -18, -19, -14, -26, -29, -29, -28, -28, -34, -34], [60, 0, -9, -14, -14, -22, -23, -20, -22, -28, -29, -28, -34]];
+  const HORN: Table = [[53, -1, 0, -7, -14, -21, -26, -34, -40, -46], [60, 0, -6, -13, -23, -28, -38, -50, -54, -58], [62, 0, -10, -10, -21, -28, -35, -46, -52, -57], [64, 0, -13, -23, -21, -35, -43, -54, -58, -62], [72, 0, -17, -27, -34, -46, -56]];
+  const LUTE: Table = [[36, -5, 0, -6, -10, -17, -14, -22, -20, -23, -28, -32, -31], [41, -2, 0, -10, -9, -21, -14, -20, -17, -25, -26, -36, -35], [43, 0, -5, -16, -25, -24, -25, -21, -38, -33, -35, -42, -42], [45, 0, -8, -30, -29, -20, -41, -34, -45, -46, -29, -40, -48], [47, 0, -3, -21, -10, -30, -32, -33, -35, -38, -29, -42, -38], [48, 0, -2, -12, -25, -22, -28, -20, -38, -30, -30, -29, -43], [50, 0, -13, -15, -26, -32, -27, -37, -31, -34, -38, -44, -40], [52, 0, -11, -19, -23, -33, -31, -31, -30, -39, -46, -41, -44], [53, 0, -14, -30, -24, -37, -39, -30, -38, -40, -47, -51, -47], [55, 0, -4, -15, -22, -28, -22, -21, -32, -32, -43, -45, -47], [57, 0, -12, -25, -23, -21, -20, -34, -34, -39, -44, -41, -46], [59, 0, -5, -16, -36, -26, -29, -27, -39, -38, -44, -46, -54], [60, 0, -21, -29, -36, -29, -40, -43, -46, -47, -51, -54, -49]];
+  const HARP: Table = [[36, 0, -12, -18, -18, -22, -27, -33, -28, -32, -34], [48, -4, 0, -7, -19, -23, -22, -31, -30, -32, -34], [50, 0, -7, -6, -16, -27, -26, -28, -30, -31, -32], [52, 0, -11, -12, -21, -34, -24, -33, -33, -38, -40], [53, 0, -7, -10, -21, -25, -25, -30, -31, -36, -38], [55, 0, -4, -15, -16, -29, -23, -33, -36, -41, -41], [64, 0, -11, -20, -28, -36, -40]];
   /** The strengths at one pitch, as plain numbers. A table's last overtone is its end: the recording has nothing above it that could be measured. */
   function at(t: Table, m: number): number[] {
     let i = 0; while (i < t.length - 2 && t[i + 1][0] < m) i++; const a = t[i], b = t[i + 1], u = clamp((m - a[0]) / (b[0] - a[0]), 0, 1), n = u < 0.5 ? a.length : b.length, out: number[] = [];
@@ -76,14 +76,14 @@ export function makeSynth() {
     return out;
   }
   /** Steady noise round a pitch. */
-  function hiss(N: number, f: number, wide: number) { const q = 1 / (2 ** (wide / 2) - 2 ** (-wide / 2)), g = Math.tan((Math.PI * Math.min(f, 15000)) / SR), k = 1 / q, a1 = 1 / (1 + g * (g + k)), out = new Float32Array(N); let low = 0, band = 0; for (let i = -2000; i < N; i++) { const v3 = bi() - low, v1 = a1 * band + a1 * g * v3, v2 = low + g * v1; band = 2 * v1 - band; low = 2 * v2 - low; if (i >= 0) out[i] = v1; } return out; }
+  function hiss(N: number, f: number, wide: number) { const q = 1 / (2 ** (wide / 2) - 2 ** (-wide / 2)), g = Math.tan((Math.PI * Math.min(f, 15000)) / SR), k = 1 / q, a1 = 1 / (1 + g * (g + k)), out = new Float32Array(N), top = 1 - Math.exp((-TAU * 2 * f) / SR); let low = 0, band = 0, soft = 0; for (let i = -2000; i < N; i++) { const v3 = bi() - low, v1 = a1 * band + a1 * g * v3, v2 = low + g * v1; band = 2 * v1 - band; low = 2 * v2 - low; soft += (v1 - soft) * top; if (i >= 0) out[i] = soft; } return out; }
   const one = (m: number, t: Table, o: Player): Clip => ({ rate: SR, ch: [solo(hz(m), at(t, m), o)], loop: [1, 3], note: 0 });
-  /** A few players on one note, sitting apart: each has a vibrato, a pitch and a moment of beginning of his own. `wide` is how far they spread, 0 to 1. */
+  /** A few players on one note, sitting apart: each has a vibrato, a pitch and a moment of beginning of his own. `wide` is how far they spread, 0 to 1. Of two, the second only shadows the first: two equals would cancel each other whenever their pitches drift apart. */
   function several(m: number, t: Table, n: number, cents: number, wide: number, o: Player, loop = 2): Clip {
     const over = at(t, m), N = (1 + loop) * SR, L = new Float32Array(N), R = new Float32Array(N);
     for (let j = 0; j < n; j++) {
-      const off = n > 1 ? ((j / (n - 1)) * 2 - 1) * cents : 0, mine = over.map((a, k) => a * amp(bi() * (k ? 2 : 0.5))), x = solo(hz(m) * 2 ** (off / 1200), mine, { ...o, vib: o.vib * (0.7 + rnd() * 0.6), rate: o.rate + bi() * 0.7, late: 0.1 + rnd() * 0.2, speak: (o.speak ?? 0.05) * (0.7 + rnd() * 0.8), rove: (o.rove ?? 2) * 1.5 }, loop);
-      const p = wide * (n > 1 ? ((j * 2 + 1) % n) / (n - 1) * 2 - 1 : 0), l = Math.cos(((p + 1) * Math.PI) / 4), r = Math.sin(((p + 1) * Math.PI) / 4); for (let i = 0; i < N; i++) { L[i] += x[i] * l; R[i] += x[i] * r; }
+      const off = n === 2 ? j * cents : ((j / (n - 1)) * 2 - 1) * cents, mine = over.map((a, k) => a * amp(bi() * (k ? 2 : 0.5))), x = solo(hz(m) * 2 ** (off / 1200), mine, { ...o, vib: o.vib * (0.7 + rnd() * 0.6), rate: o.rate + bi() * 0.7, late: 0.1 + rnd() * 0.2, speak: (o.speak ?? 0.05) * (0.7 + rnd() * 0.8), rove: (o.rove ?? 2) * 1.5 }, loop);
+      const p = wide * (n === 2 ? (j ? 1 : -0.2) : ((j * 2 + 1) % (n | 1)) / (n - 1) * 2 - 1), part = n === 2 && j ? 0.35 : 1, l = part * Math.cos(((p + 1) * Math.PI) / 4), r = part * Math.sin(((p + 1) * Math.PI) / 4); for (let i = 0; i < N; i++) { L[i] += x[i] * l; R[i] += x[i] * r; }
     }
     let s = 0; for (let i = SR; i < N; i++) s += L[i] * L[i] + R[i] * R[i]; const k = 0.12 / Math.sqrt(s / (2 * (N - SR))); for (let i = 0; i < N; i++) { L[i] *= k; R[i] *= k; } return { rate: SR, ch: [L, R], loop: [1, 1 + loop], note: 0 };
   }
@@ -98,30 +98,30 @@ export function makeSynth() {
 
   // ---- the band ----------------------------------------------------------------------------------------------------------------
   const players: Record<string, (m: number) => Clip> = {
-    flute: (m) => one(m, FLUTE, { vib: 6, rate: 5.3, trem: 0.13, breath: 0.035, breathAt: hz(m) * 1.6, air: 1.4, chiff: 5, scoop: 12, speak: 0.05, rove: 2 }),
-    recorder: (m) => one(m, RECORDER, { vib: 4, rate: 5.3, trem: 0.08, breath: 0.03, breathAt: hz(m) * 2.2, air: 1.2, chiff: 7, scoop: 22, speak: 0.035, rove: 2 }),
-    fiddle: (m) => one(m, FIDDLE, { vib: 15, rate: 5.3, trem: 0.16, breath: 0.03, breathAt: 1800, air: 2, chiff: 2, scoop: 18, speak: 0.12, rove: 3 }),
-    violins: (m) => several(m, VIOLINS, 5, 9, 0.85, { vib: 13, rate: 5.6, trem: 0.15, breath: 0.05, breathAt: 1500, air: 2.4, scoop: 10, speak: 0.14, rove: 3 }),
-    cellos: (m) => several(m, CELLOS, m < 48 ? 3 : 4, m < 48 ? 6 : 8, 0.7, { vib: 9, rate: 5, trem: 0.13, breath: 0.05, breathAt: 700, air: 2.4, scoop: 10, speak: 0.12, rove: 3 }, m < 52 ? 4 : 2),
-    horn: (m) => several(m, HORN, 2, 4, 0.4, { vib: 2, rate: 4.6, trem: 0.05, breath: 0.012, breathAt: hz(m) * 2, air: 1.4, scoop: 26, speak: 0.09, rove: 3 }),
-    lute: (m) => pluck(m, LUTE, { t60: clamp(2.6 - (m - 40) * 0.02, 1.6, 2.8), damp: 0.22, snap: 0.8, snapFor: 0.32, course: 3, pick: 0.05, sec: 2.2, soft: 0.006 }),
-    harp: (m) => pluck(m, HARP, { t60: clamp(4.4 - (m - 40) * 0.05, 1.6, 4.4), damp: 0.3, snap: 0.5, snapFor: 0.5, sec: 3, soft: 0.004, pick: 0.015 }),
+    flute: (m) => one(m, FLUTE, { vib: 5, rate: 5.3, trem: 0.13, breath: 0.018, breathAt: hz(m) * 1.6, air: 1.4, chiff: 8, scoop: 12, speak: 0.05, rove: 1.2 }),
+    recorder: (m) => one(m, RECORDER, { vib: 4, rate: 5.3, trem: 0.08, breath: 0.02, breathAt: hz(m) * 2.2, air: 1.2, chiff: 9, scoop: 22, speak: 0.035, rove: 1.2 }),
+    fiddle: (m) => several(m, FIDDLE, 2, 3, 0.8, { vib: 14, rate: 5.2, trem: 0.13, breath: 0.03, breathAt: 1500, air: 2, chiff: 2, scoop: 18, speak: 0.12, rove: 2 }),
+    violins: (m) => several(m, VIOLINS, 5, 9, 1, { vib: 11, rate: 5.6, trem: 0.13, breath: 0.09, breathAt: 900, air: 2.4, scoop: 10, speak: 0.14, rove: 2 }),
+    cellos: (m) => several(m, CELLOS, m < 48 ? 3 : 4, m < 48 ? 6 : 8, 0.5, { vib: 9, rate: 5, trem: 0.13, breath: 0.12, breathAt: 260, air: 2.4, scoop: 10, speak: 0.08, rove: 2 }, m < 52 ? 4 : 2),
+    horn: (m) => several(m, HORN, 2, 4, 0.4, { vib: 2, rate: 4.6, trem: 0.05, breath: 0.03, breathAt: hz(m) * 2, air: 1.4, scoop: 26, speak: 0.05, rove: 2 }),
+    lute: (m) => pluck(m, LUTE, { t60: clamp(2.6 - (m - 40) * 0.02, 1.6, 2.8), damp: 0.1, snap: 0.8, snapFor: 0.32, course: 2, pick: 0.09, pickAt: 2200, sec: 2.2, soft: 0.006 }),
+    harp: (m) => pluck(m, HARP, { t60: clamp(4 - (m - 40) * 0.05, 1.6, 4), damp: 0.12, snap: 0.5, snapFor: 0.5, sec: 3, soft: 0.004, pick: 0.03, pickAt: 1600 }),
     // a kettledrum's skin sounds at 1, 1.5, 1.99, 2.44 ... of its lowest true note, over a thud that has none
     timpani: (m) => { const f = hz(m); return shotOf(mix(1.8, [ring([[f, 1, 1.5], [f * 1.004, 0.5, 1.1], [f * 1.504, 0.3, 0.9], [f * 1.99, 0.16, 0.7], [f * 2.44, 0.08, 0.5], [f * 2.9, 0.04, 0.4]], 1.8, 0.004), 1], [noise(0.12, 'low', 420, 120, 0.7, 0.002, 38), 0.5])); },
   };
   const kit: Record<string, () => Clip> = {
-    // a big frame drum struck with the flat of the hand: the skin starts high and settles near 45 Hz; under it a soft slap
-    frame: () => shotOf(mix(1.1, [glide(1, 74, 41, { fall: 11, bend: 0.22, attack: 0.003 }), 1], [ring([[104, 1, 0.5], [151, 0.8, 0.36], [213, 0.4, 0.26], [306, 0.24, 0.16]], 0.6, 0.002), 0.17], [noise(0.12, 'low', 900, 300, 0.7, 0.0015, 34), 0.36], [noise(0.05, 'band', 2300, 1700, 0.8, 0.001, 70), 0.12])),
-    // the same drum touched with the fingers near the rim
-    finger: () => shotOf(mix(0.3, [glide(0.22, 92, 66, { fall: 22, bend: 0.3, attack: 0.002 }), 0.6], [ring([[205, 1, 0.12], [318, 0.6, 0.08], [512, 0.3, 0.05]], 0.2, 0.001), 0.5], [noise(0.06, 'high', 2600, 3000, 0.7, 0.0008, 60), 0.5], [noise(0.05, 'band', 1500, 1200, 0.8, 0.0008, 70), 0.3])),
+    // a big frame drum struck with the flat of the hand: the skin starts high and settles near 45 Hz, the wood and the higher modes of the skin answer, and under it lies a soft slap that takes a while to go
+    frame: () => shotOf(mix(1.1, [glide(1, 74, 41, { fall: 10, bend: 0.22, attack: 0.003 }), 1], [ring([[104, 1, 1], [139, 0.9, 0.9], [167, 0.8, 0.7], [213, 0.5, 0.7], [306, 0.35, 0.6], [402, 0.2, 0.5], [570, 0.14, 0.4]], 1, 0.002), 0.17], [noise(0.7, 'low', 900, 500, 0.7, 0.0015, 11), 0.2], [noise(0.6, 'band', 2600, 1900, 0.6, 0.001, 12), 0.05], [noise(0.05, 'band', 2300, 1700, 0.8, 0.001, 70), 0.1])),
+    // the same drum touched with the fingers near the rim: mostly the brush of the skin
+    finger: () => shotOf(mix(0.4, [glide(0.22, 92, 66, { fall: 22, bend: 0.3, attack: 0.002 }), 0.12], [ring([[152, 0.7, 0.3], [205, 1, 0.24], [318, 0.6, 0.18], [512, 0.3, 0.1]], 0.3, 0.001), 0.2], [noise(0.12, 'band', 3800, 3200, 0.6, 0.0012, 34), 0.3], [noise(0.09, 'band', 1200, 900, 0.7, 0.0008, 40), 0.35])),
   };
   function voice(name: string, note: number): Clip { reseed(name + note); const c = kit[name] ? kit[name]() : players[name](note); c.note = kit[name] ? 60 : note; if (c.loop) { const l = c.loop[1] - c.loop[0], f = hz(note), g = Math.round(f * l) / l; if (c.ch.length === 1) c.note = note + 12 * Math.log2(g / f); } return c; } // a lone player's pitch was nudged to fit the loop
 
-  /** The sound of a stone hall, for the echo unit. */
+  /** The sound of a hall, for the echo unit: a strong answer from the walls close by, which is what spreads the band to left and right, and a long faint one from the rest. */
   function hall(sec: number, bright: number): Clip {
     reseed('hall'); const N = Math.ceil(sec * SR), ch = [0, 1].map(() => {
       const x = new Float32Array(N); let a = 0, b = 0; const pre = 0.018 * SR;
-      for (let i = pre | 0; i < N; i++) { const t = (i - pre) / SR, u = t / sec, cut = bright * Math.exp(-t * 1.5) + 0.05, w = bi() * Math.exp(-6.2 * u) * Math.min(1, t * 22 + 0.25) * (1 - u); a += (w - a) * cut; b += (a - b) * Math.min(1, cut * 1.6); x[i] = b; }
+      for (let i = pre | 0; i < N; i++) { const t = (i - pre) / SR, u = t / sec, cut = bright * Math.exp(-t * 1.5) + 0.05, w = bi() * (0.8 * Math.exp(-t * 24) + 0.24 * Math.exp(-6.2 * u)) * Math.min(1, t * 60 + 0.3) * (1 - u); a += (w - a) * cut; b += (a - b) * Math.min(1, cut * 1.6); x[i] = b; }
       for (let k = 0; k < 9; k++) { const from = ((0.011 + 0.075 * rnd()) * SR) | 0, g = (0.5 - k * 0.04) * (rnd() < 0.5 ? -1 : 1) * 0.5; for (let j = 0; j < 24; j++) x[from + j] += g * Math.exp(-j / 6) * (1 - j / 24); }
       let m = 0; for (let i = 0; i < N; i++) { m += (x[i] - m) * 0.012; x[i] -= m; } return x; // no rumble in the tail
     });

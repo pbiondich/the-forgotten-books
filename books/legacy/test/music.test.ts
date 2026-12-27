@@ -1,7 +1,9 @@
 // The theme as notes (page/music/theme.ts) against the trace of what the original wrote to the sound chip: every note of all three voices, its pitch, its start and its end.
 import test from 'node:test'; import assert from 'node:assert/strict'; import { readFileSync } from 'node:fs';
+import { DRUMS, lay, made, SEATS } from '../page/music/band.ts';
 import { read } from '../page/music/notes.ts';
-import { COUNTS, ORDER, VOICES } from '../page/music/theme.ts';
+import { makeSynth } from '../page/music/synth.ts';
+import { COUNTS, ORDER, SPEED, theme, VOICES } from '../page/music/theme.ts';
 
 const trace = JSON.parse(readFileSync(new URL('../../../research/extraction/media/audio-traces/legacy_music.json', import.meta.url), 'utf8')).songs['11'].ticks_with_writes as [number, [number, number][]][];
 interface Heard { from: number; to: number; m: number; off: number }
@@ -34,4 +36,21 @@ test('the theme as written is the theme as the chip plays it', () => {
     bar += v.bars;
   }
   assert.deepEqual(used, chip.map((c) => c.length), 'every note the chip played is written down'); assert.equal(bar, 75); assert.ok(worst <= 1); assert.ok(count > 1100);
+});
+
+test('the setting plays the written notes and no others', () => {
+  const t = theme(), written: { from: number; to: number; pc: number }[] = []; let bar = 0; for (const part of ORDER) { const v = VOICES[part]; for (const text of [v.tune, v.middle, v.bass]) for (const n of read(text)) if (n.m !== null) written.push({ from: bar * COUNTS + n.t, to: bar * COUNTS + n.t + n.d, pc: n.m % 12 }); bar += v.bars; }
+  assert.equal(t.len, 75 * COUNTS); assert.equal((t.len * 60) / t.bpm, 150);
+  for (const n of t.notes) { assert.ok(SEATS[n.i], n.i); if (DRUMS.has(n.i)) continue; if (n.i === 'timpani') { assert.equal(n.m, 36); continue; } assert.ok(written.some((w) => w.pc === n.m % 12 && Math.abs(w.from - n.t) < 0.06), `${n.i} ${n.m} at ${n.t.toFixed(2)} is not in the original`); }
+});
+test('the instruments can be made anywhere, always come out the same, and join at their loops', () => {
+  const synth = (0, eval)(`(${makeSynth.toString()})()`) as ReturnType<typeof makeSynth>, again = makeSynth(); // from its text alone, as a background worker gets it
+  assert.deepEqual([...synth.voices, ...synth.drums].sort(), Object.keys(SEATS).sort());
+  for (const name of Object.keys(SEATS)) {
+    const m = made(name, name === 'timpani' || name === 'cellos' ? 36 : name === 'flute' ? 84 : 60), a = synth.voice(name, m), b = again.voice(name, m); assert.deepEqual(a.ch[0].subarray(0, 4000), b.ch[0].subarray(0, 4000), name);
+    for (const x of a.ch) { let top = 0; for (const v of x) { assert.ok(Number.isFinite(v)); top = Math.max(top, Math.abs(v)); } assert.ok(top > 0.05 && top < 1.2, `${name}: peak ${top}`); if (!a.loop) { assert.ok(Math.abs(x[x.length - 1]) < 0.01, `${name} is cut off`); continue; } const from = Math.round(a.loop[0] * a.rate), to = x.length; let step = 0; for (let i = from + 1; i < to; i++) step = Math.max(step, Math.abs(x[i] - x[i - 1])); assert.ok(Math.abs(x[from] - x[to - 1]) <= step, `${name}: a click at the loop`); }
+  }
+});
+test('a note begins and ends in silence and never jumps', () => {
+  const count = 60 / SPEED; for (const n of theme().notes) { const l = lay(n, count); assert.ok(l.stop > l.from && l.from >= 0); let at = -1; for (const q of l.moves) { assert.ok(q.at >= at, `${n.i} at ${n.t}: moves in order`); assert.ok(q.to >= 0 && q.to < 2.5); at = q.at; } assert.equal(l.moves[l.moves.length - 1].to, 0); }
 });

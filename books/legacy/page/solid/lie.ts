@@ -38,6 +38,8 @@ export class Lie {
     return h;
   }
   /** Where feet stand: never lower than the water's edge. */
+  /** Whoever stands on the very squares of a small building is drawn before its door, not inside it: the rules let the two overlap. A picture only. */
+  before(x: number, z: number): number { for (const m of this.marks) { const a = Math.abs(x - m.x - 1), d = z - m.y - 1; if (a > 1.5 || d < -1 || d > 1.15) continue; const k = clamp((1.5 - a) / 0.8), s = clamp(d + 1); return z + k * (d < 0 ? 1.15 * s * s * (3 - 2 * s) : 1.15 - d); } return z; }
   floor(x: number, z: number) { return Math.max(-0.12, Math.min(0.6, this.height(x, z))); }
 }
 /** Broken rock: slabs of uneven size, each tilted its own way, with clefts between. */

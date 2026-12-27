@@ -75,6 +75,7 @@ export class Solid {
   /** Draw what is seen. `blank` is how far darkness has come over it. */
   draw(now: number, blank: number) {
     const v = this.host.seen(), m = this.host.motion, dt = Math.min(0.12, (now - this.last) / 1000 || 0.016); this.beat = this.beat * 0.95 + Math.min(200, now - this.last) * 0.05; this.last = now; this.time += dt; this.ease(); this.gl.info.reset(); const [w, h] = this.css, key = v.place + v.which; if (key !== this.place) { this.place = key; this.gait.put(v.you.x, v.you.y, v.you.face); this.stride.put(v.you.x, v.you.y); this.halt(); }
+    if (v.place !== 'overworld' && this.fray?.live) { this.fray.end(); this.title(0, '', false); }
     if (v.place === 'museum') this.inMuseum(v, m, dt, blank, w / h); else if (v.place === 'overworld') this.onLand(v, m, dt, blank); else if (v.place === 'town') this.inTown(v, m, dt, blank); if (this.wantsPic) this.snapNow();
   }
   /** A machine that cannot keep up gets a coarser picture, by steps, and a finer one again when it can. */
@@ -94,10 +95,10 @@ export class Solid {
       const [sx, sz] = this.pitch(x, z, v.aboard, fray), foot = land.lie!.floor(sx, sz), y0 = v.aboard ? land.deck : foot, cam = fray.view(m.calm), beast = standing(this.a.creatures, f.kind, 0, 0, 0, 2), unit = 1 / (air.ppu * 2), high = (beast.high * air.k * unit) / Math.cos(cam.tilt), q = fray.run(dt, { x: sx, y: y0, z: sz, high, dot: air.k * 2, calm: m.calm, wide: w / (air.ppu * 2) }); land.clear(sx, sz, y0, 6.5); air.follow(sx, y0, sz, w, h, dt, { calm: m.calm, close: cam.near, tilt: cam.tilt, shift: cam.shift });
       const last = m.fall < 1 ? m.fall : q.foe.rise, side = fray.side; all.push({ ...posed(who, side > 0 ? 1 : 3, null), x: fray.heroAt.x, y: fray.heroAt.y, z: fray.heroAt.z, times: 2, wash: q.hero.wash, tint: q.hero.tint }); all.push({ ...beast, x: fray.foeAt.x, y: fray.foeAt.y, z: fray.foeAt.z, flip: side < 0, wash: q.foe.wash, tint: q.foe.tint, left: last });
     } else {
-      land.clear(0, 0, 0, 0); all.push({ ...posed(who, g.face, g.moving && !v.aboard && !m.calm ? g.gone : null), x, y, z, ghost: 0xffffff });
+      land.clear(0, 0, 0, 0); const fz = v.aboard ? z : land.lie!.before(x, z); all.push({ ...posed(who, g.face, g.moving && !v.aboard && !m.calm ? g.gone : null), x, y: v.aboard ? y : land.lie!.floor(x, fz), z: fz, ghost: 0xffffff });
       if (v.card) { const [a, b] = [[0, -3], [3.1, -0.2], [0, 2.6], [-3.1, -0.2]][v.card.from ?? 3], X = x + a, Z = z + b, q = standing(this.a.creatures, v.card.kind, X, land.lie!.floor(X, Z), Z); all.push({ ...q, x: X + m.card[0] * 0.05, flip: (v.card.from ?? 3) === 3, left: m.fall, ghost: 0xffffff }); }
     }
-    air.cast.show(all, air.k, air.unit, air.tilt, w, h); const low = air.tilt < 0.6, grade = low ? { ...DAY, haze: [0.62, 0.74, 0.8] as const, thick: [air.away + 5, 46] as const, reach: 0.5 } : DAY;
+    air.cast.show(all, air.k, air.unit, air.tilt, w, h); const low = air.tilt < 0.6, grade = low ? { ...DAY, haze: [0.42, 0.66, 0.92] as const, thick: [air.away + 7, 62] as const, reach: 0.5 } : DAY;
     this.gl.setRenderTarget(this.lens.target); this.gl.clear(); this.gl.render(air.scene, air.eye); this.lens.print(this.gl, air.eye, grade, blank, 0, [0, 0, 0], low ? 0.5 + (Math.tan(air.tilt) / Math.tan((26 * Math.PI) / 360)) * 0.5 : 0, this.time);
   }
   /** Where the two of them can stand on firm ground: here, or a few squares off. Looked for once for each fight. */

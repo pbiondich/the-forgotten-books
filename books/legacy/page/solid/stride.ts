@@ -16,6 +16,7 @@ export class Stride {
   private held: Dir[] = []; private pulse: Dir | null = null; private pushed = ''; private first = true;
   /** Put him somewhere without walking. */
   put(x: number, y: number) { this.x = x; this.y = y; this.moving = false; this.pushed = ''; }
+  /** Go by a road, and then do something. */ private done: (() => void) | null = null; go(road: Road, done: (() => void) | null) { this.held = []; this.pulse = null; this.road = road; this.done = done; if (!road.length && done) { this.done = null; done(); } }
   press(way: Dir) { this.held = [...this.held.filter((d) => d !== way), way]; this.pulse = way; this.pushed = ''; this.road = []; }
   release(way?: Dir) { this.held = way === undefined ? [] : this.held.filter((d) => d !== way); this.pushed = ''; if (way === undefined) this.pulse = null; }
   /** Lean this way: up to two directions at a right angle, the stronger first. For a stick, or a pointer held down. */
@@ -28,10 +29,10 @@ export class Stride {
     for (let n = 0; n < 12; n++) {
       const to = r.at(), dx = to.x - this.x, dy = to.y - this.y, far = Math.max(Math.abs(dx), Math.abs(dy)); if (far > 2.6) { this.put(to.x, to.y); return; }
       if (far > 1e-6) { const each = pace * (Math.abs(dx) > 1e-6 && Math.abs(dy) > 1e-6 ? SLANT : 1), need = far / each; this.moving = true; if (need > left) { this.x += clampTo(dx, each * left); this.y += clampTo(dy, each * left); this.walked(was); return; } this.x = to.x; this.y = to.y; left -= need; }
-      if (left <= 0) break; const wish = this.wish(); if (!wish.length || !r.free()) break; const go = wish.filter((d) => r.open(d));
-      if (!go.length) { const k = `${wish}@${to.x},${to.y}`; if (this.road.length) this.road = []; else if (this.pushed !== k) { this.pushed = k; this.face = wish[0]; this.pulse = null; r.step(wish[0]); } this.pulse = null; break; } // a push against what is in the way is told once
-      this.face = go[0]; let on = true, turned = false; for (const d of go) { if (turned && !r.open(d)) continue; on = r.step(d); turned = true; if (!on || !r.free()) { on = false; break; } } this.pulse = null; if (this.road.length) this.road.shift(); if (!on) { this.road = []; }
-      const now = r.at(); if (now.x === to.x && now.y === to.y) { if (!on) break; this.road = []; break; }
+      if (left <= 0) break; if (this.done && !this.road.length) { const f = this.done; this.done = null; if (r.free() && !this.held.length) f(); break; } const wish = this.wish(); if (!wish.length || !r.free()) break; const go = wish.filter((d) => r.open(d));
+      if (!go.length) { const k = `${wish}@${to.x},${to.y}`; if (this.road.length) { this.road = []; this.done = null; } else if (this.pushed !== k) { this.pushed = k; this.face = wish[0]; this.pulse = null; r.step(wish[0]); } this.pulse = null; break; } // a push against what is in the way is told once
+      this.face = go[0]; let on = true, turned = false; for (const d of go) { if (turned && !r.open(d)) continue; on = r.step(d); turned = true; if (!on || !r.free()) { on = false; break; } } this.pulse = null; if (this.road.length) this.road.shift(); if (!on) { this.road = []; this.done = null; }
+      const now = r.at(); if (now.x === to.x && now.y === to.y) { this.road = []; this.done = null; break; }
     }
     this.walked(was);
   }

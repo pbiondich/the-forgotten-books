@@ -19,6 +19,7 @@ import { DAY, Outdoors, PACE } from './outdoors.ts';
 import { Museum3D } from './museum3d.ts';
 import { Town3D } from './town3d.ts';
 import { tileOf, WAYS } from './museum-plan.ts';
+import { way } from './way.ts';
 import { Gait, Stride, type Rules } from './stride.ts';
 
 /** What the page lends to it. */
@@ -57,10 +58,13 @@ export class Solid {
   private looking = false;
   /** A press on something: go there, and before a display read what it says. */
   tap(nx: number, ny: number) {
-    const v = this.host.seen(), m = this.museum; if (v.above || !m) return; const a = m.aim(nx, ny); if (!a) return; const me = v.you, road = m.way(me, a); if (!road) return;
+    const v = this.host.seen(), m = this.museum; if (v.above) { const p = (v.place === 'town' ? this.street : this.air)?.ground(nx, ny); if (p) this.goTo(p.x, p.z); return; } if (!m) return; const a = m.aim(nx, ny); if (!a) return; const me = v.you, road = m.way(me, a); if (!road) return;
     const ways = road.slice(1).map((c, i) => WAYS.findIndex(([x, y]) => road[i].x + x === c.x && road[i].y + y === c.y) as Dir), end = a.way as Dir | null, then = a.on === 'case' ? () => this.host.command('xamine') : a.on === 'door' && this.host.state().held === 13 ? () => this.host.command('use') : null; m.look.yaw = m.look.pitch = 0;
     if (!ways.length && end === null) return; this.gait.go(ways, end ?? (ways.length ? ways.at(-1)! : null), then); if (!ways.length && end === me.face && then) { this.gait.stop(); then(); }
   }
+
+  /** Walk to a spot of ground, or as near as can be. */
+  goTo(x: number, z: number) { const t = way(this.host.seen(), this.host.state(), x, z); if (t) this.stride.go(t.road, t.then ? () => this.host.command('speak') : null); return !!t; }
 
   // ---- a picture ----
   size(w: number, h: number, ratio: number) { this.css = [w, h]; const r = Math.min(ratio, 2) * this.fine, W = Math.max(2, Math.round(w * r)), H = Math.max(2, Math.round(h * r)); if (this.canvas.width !== W || this.canvas.height !== H) { this.gl.setSize(W, H, false); this.lens.size(W, H); } this.canvas.style.width = `${w}px`; this.canvas.style.height = `${h}px`; }

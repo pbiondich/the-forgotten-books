@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-27T00:34:00-05:00",
+ "updated": "2026-12-27T01:04:00-05:00",
  "now": "All seven places are ported; the castle and fortress are being joined to the rest so a whole game plays with nothing stood in. An independent audit of Flip-Flop and Stones of Wisdom against the raw original files found both true to the original, and one error in the port, now being fixed. Also at work: the first playable page and the Commodore’s own number generators.",
  "books": [
   {
@@ -33,8 +33,8 @@
  ],
  "for_paul": [
   {
-   "what": "Your sprite pipeline is in the repository: sprites/",
-   "note": "On your Mac now, in sprites/. You accepted the three proposals (walking steps, one-view creatures, things); the art builder is building them into the pipeline: manifests for all 44 creatures and the things, one-view masters from Landor, and the normaliser’s new modes. Nothing but the hero has been drawn yet."
+   "what": "Your sprite pipeline: the hero and his five armours are drawn",
+   "note": "All six looks are in sprites/out_6x and out_1x, made by your pipeline and approved by you as a great start. Next from the art builder: walking steps, the 44 creatures and the things, built into the pipeline as you accepted. Leave scripts/ and manifests/ alone until I say that is merged."
   },
   {
    "what": "One number needs the real machine: how long Flip-Flop’s ball takes to fall",
@@ -204,7 +204,7 @@
      "t": "A rich description of every art object, from the original's own picture",
      "s": "done",
      "who": "Opus (art builder)",
-     "note": "All 328 described. The hero is approved (sources/art/returns/01-1-standing.png): made as an edit of Landor’s hero, then a white tunic, deeper contrast and a flat mouth. The figure packets are being rewritten on that method."
+     "note": "All 328 described. The hero and his five armours are drawn by Paul’s pipeline and approved. Being built into the pipeline: walking steps, the 44 creatures, the things."
     },
     {
      "t": "Tarmalon out of doors",
@@ -279,6 +279,10 @@
   }
  ],
  "calls": [
+  {
+   "when": "27 December, 1 in the morning",
+   "call": "Paul’s own pipeline drew the hero’s five armours in half an hour: hide jerkin, ring mail, full mail with coif, steel plate, Mythan plate in silver-white and gold. He rewrote the armour descriptions so the armour is what you see, which overturned the “white stays on top” rule; recorded as his decision. All landed on the master’s grid with no flags."
+  },
   {
    "when": "27 December, half past midnight",
    "call": "The audit Paul asked for is in (research/audits/flip-flop-and-stones/report.md). Flip-Flop is a game of skill by the original’s own words; a blind player loses 38 to 55 hundredths of a bet per ball, a perfect reader wins 77 balls in 100 at the easiest speed and 59 at the hardest. The Stones dealer never sees your dice; a player who ignores his bids wins 26 matches in 100, one who listens wins half, a tuned one 65. The port’s ball fell too slowly, which made Flip-Flop harder than the original; being corrected. Paul also decided the castle’s three questions: the gas trap stays, the holding spell and the fortress jail can no longer end a game."

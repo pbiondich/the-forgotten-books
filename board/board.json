@@ -1,6 +1,6 @@
 {
- "updated": "2026-12-26T23:08:00-05:00",
- "now": "The hero is approved. Four of the seven places play without a screen. Builders are on the castle and fortress, the contests with the story and ending, the first page you can play in a browser, and the figure packets, now rewritten on the method that made the hero.",
+ "updated": "2026-12-26T23:36:00-05:00",
+ "now": "Paul went through every open question. The contests and the story with its ending are ported: one game now plays from a new hero to the last page, with stand-ins only where the castle and fortress will be. Builders are on the castle, the first playable page, two mends in the towns, and lining the art up with Paul’s own sprite pipeline.",
  "books": [
   {
    "id": "questron",
@@ -33,40 +33,28 @@
  ],
  "for_paul": [
   {
-   "what": "Jail: confirm a trap closed",
-   "note": "In the original, a hero jailed after a killing that has not yet been found out is locked in for ever: the jailer never answers and no guard can reach him. The towns builder made jail forget such a killing. It is in as built; say if you want the original’s way."
+   "what": "Fights: which get the full scene?",
+   "note": "You said: a first battle staged in full, as Landor does, then later fights shorter, the creature painted large on the ground you stand on. Proposed rule: the first meeting with each kind of creature gets the full scene; later meetings with that kind get the short one; the Warlord and the dungeons’ guardians always get the full one."
   },
   {
-   "what": "Two town slips that make or cost something",
-   "note": "Kept for now by your rule. 1. The bank pays the same interest again to anyone who then asks for nothing: gold without end. 2. Asking for a raft in Alanville with more than three bought takes your oldest away even if you then decline."
+   "what": "Your sprite pipeline",
+   "note": "The art builder is setting up sprites/ in the repository as your handover lays it out: the approved hero (flat mouth) as the master, a manifest for the whole three-view cast in your schema, your two scripts checked on a round trip, and our intake reading your 1x sheets. Use the approved hero from the repository as your master: yours predates the mouth fix."
   },
   {
-   "what": "The crown: confirm a trap closed",
-   "note": "In the original, bringing the crown out of the Pirate’s Lair without the sapphire coin and then trading crown and sceptre for the Magic Ice means the crown can never be had again, and the game cannot be won. The dungeons builder closed this: the crown stays available until crown and coin have come out together. It is in as built; say if you want the original’s way."
-  },
-  {
-   "what": "Saving: as you play, or by hand as in 1987?",
-   "note": "The original saved only by a command, outdoors and in dungeons. The builders assumed a save after every turn, and the sleeve says “Saves as you play”."
-  },
-  {
-   "what": "Starving in a dungeon kills you twice",
-   "note": "The original says “You died!”, puts you in the open with no food, and you die again next turn. Kept. Should the page skip the first of the two?"
-  },
-  {
-   "what": "Art questions, when you get to them",
-   "note": "Ten, each with a recommendation, in books/legacy/sources/art/packets/README.md: the sun’s place, shop signs, the Caretaker’s look, the shopkeepers, fights on the map, the Blue Lion, coins and keys, what is seen inside a secret wall, the dungeon map, music."
+   "what": "Two games of chance play as the original, and you should know how",
+   "note": "Flip-Flop pays anyone who can read the board: a bot wins 7 balls in 10. The Stones of Wisdom dealer is strong: a careful player wins about one match in four and loses intelligence with each defeat. Nothing was nudged."
   },
   {
    "what": "The gas trap in the castle",
-   "note": "It changes a wall in the wrong hall. You said: decide when the castle is built and it can be seen in play."
+   "note": "It changes a wall in the wrong hall. To decide when the castle is built and it can be seen in play."
+  },
+  {
+   "what": "The words of the sleeve, and the whole game’s copy edit",
+   "note": "Yours when you are ready: books/legacy/docs/sleeve.md."
   },
   {
    "what": "A larger copy of the sleeve painting",
-   "note": "You will try to make one. The sleeve’s tool takes the painting at any size, so it can be dropped in when it comes."
-  },
-  {
-   "what": "The mark on the disk’s paper sleeve",
-   "note": "It is all white, as the original publisher’s was. Should the leaf keep its green?"
+   "note": "You will try to make one; the tool takes any size."
   }
  ],
  "phases": [
@@ -165,14 +153,15 @@
     },
     {
      "t": "Games of chance and skill: Flip-Flop, the stadium, the casino",
-     "s": "doing",
+     "s": "review",
      "who": "Opus (contests and story builder)",
-     "note": "They play as the originals did, shown in a modern way."
+     "note": "Blackjack, Flip-Flop, Stones of Wisdom and the stadium, each proved beside the original (the stadium beat by beat against its machine code). Being joined to the real towns and dungeons before it is merged."
     },
     {
      "t": "The story from first day to victory, and a bot that plays all of it",
-     "s": "doing",
-     "who": "Opus (contests and story builder)"
+     "s": "review",
+     "who": "Opus (contests and story builder)",
+     "note": "The Guardians, the castle’s three rooms and the ending are ported; a bot plays a whole game to the last page. Stand-ins remain for the castle and fortress."
     },
     {
      "t": "Check every rule against the recovered original",
@@ -257,6 +246,18 @@
      "t": "A fresh critic goes through the frames; then another full pass",
      "s": "todo",
      "who": "Opus"
+    },
+    {
+     "t": "New music in the manner of the 1987 theme, for the lands, towns, museum, dungeons, castle, fortress and fights",
+     "s": "todo",
+     "who": "Opus",
+     "note": "Paul’s decision. The original theme stays at the title and the ending."
+    },
+    {
+     "t": "The fight scene: full staging for a first meeting, a short one after",
+     "s": "todo",
+     "who": "Opus",
+     "note": "A departure from the original that Paul chose; the rules of a fight do not change."
     }
    ]
   },
@@ -284,6 +285,10 @@
   }
  ],
  "calls": [
+  {
+   "when": "26 December, half past 11 at night",
+   "call": "Paul reviewed the open questions. Closed for good: the crown trap and the jail trap. Mended: the bank’s endless interest and Alanville’s raft. Kept: the lost coin and the lost knife. The game saves as you play; a starved hero is shown dying once. Fights get a scene of their own; dungeons get a map once the compass is found; no shop signs; music widely, in new pieces in the manner of the original theme. Outside the gaming houses the Commodore’s own number generators come back. Studded Hide is the approved hero with hide pieces added. All in books/legacy/docs/decisions.md."
+  },
   {
    "when": "26 December, just after 11 at night",
    "call": "Paul approved the hero after four tries with an image model and three small corrections to the mouth, done by hand a dot at a time. What was learned: start every figure from a finished one and ask the model to change who it is, not how it is drawn. Started the builder of the first playable page. He also chose a look for each of the five armours: “that’s a way of showing progress”."

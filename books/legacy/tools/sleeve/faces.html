@@ -36,7 +36,7 @@
 
 /* ---- the thin edges: the spine, the top, the bottom. An eighth of an inch is too thin to say much */
 #edges { width: 1024px; height: 64px; } #edges div { position: absolute; left: 0; width: 1024px; background: var(--night); }
-#edges .spine { top: 0; height: 32px; display: flex; align-items: center; justify-content: space-between; padding: 0 74px 1px; font: 700 18.500px/1 Barlow; letter-spacing: .17em; color: #f2c14e; } #edges .spine span { color: #f3ead4; font-weight: 600; letter-spacing: .1em; }
+#edges .spine { top: 0; height: 32px; display: flex; align-items: center; justify-content: space-between; padding: 0 74px 1px; font: 700 16px/1 Barlow; letter-spacing: .2em; color: #f2c14e; } #edges .spine span { color: #f3ead4; font-weight: 600; letter-spacing: .1em; }
 #edges .top { top: 32px; height: 16px; } #edges .foot { top: 48px; height: 16px; }
 
 /* ---- the disk: the agent's obsidian code-disk, as far as a computer of 1987 is concerned. Its outline and its holes are cut in src/sleeve.ts: 640 dots are 5.25 inches */
@@ -45,6 +45,8 @@
 #disk .label { position: absolute; left: 26px; right: 34px; top: 20px; height: 218px; background: #ece2c8; color: var(--ink); border-radius: 7px; box-shadow: 0 0 0 1px #0008, 0 1px 3px #000a; } #disk .label .bar { position: absolute; left: 8px; right: 8px; top: 8px; height: 118px; background: var(--night); display: grid; place-items: center; border-bottom: 4px solid #b98a2c; } #disk .label .bar img { height: 101px; }
 #disk .label .words { position: absolute; left: 16px; right: 118px; top: 137px; font: 500 20.500px/1.24 Barlow; } #disk .label p { display: flex; justify-content: space-between; } #disk .label p b { font-weight: 700; letter-spacing: .09em; } #disk .label p.load { font: 600 21.500px/1.24 Barlow; } #disk .lion { position: absolute; right: 14px; bottom: 7px; height: 78px; image-rendering: pixelated; }
 #disk .maker { position: absolute; left: 34px; bottom: 34px; width: 196px; height: 71px; --gold: #8f8a88; --leaf: #8f8a88; --word: #8f8a88; }
+/* its other side, drawn as if one saw it through the front: the three flaps that are folded over and pressed down, and the same windows */
+#diskback { width: 640px; height: 640px; background: radial-gradient(circle at 50% 50%, #5d5960 0 79px, #37281f 80px 91px, #0b0a0c 92px 93px, #161418 95px); } #diskback svg { position: absolute; inset: 0; } #diskback .slot { position: absolute; left: 293px; bottom: 32px; width: 54px; height: 176px; border-radius: 27px; background: #35271e; box-shadow: inset 0 3px 4px #0c0807, inset 0 0 0 1.500px #0a090b; } #diskback .index { position: absolute; left: 414px; top: 356px; width: 19px; height: 19px; border-radius: 50%; background: #35271e; }
 #envelope { width: 660px; height: 400px; background: linear-gradient(90deg, #d9d2c1, #e9e3d4 3%, #ece6d8 50%, #e6dfcf 97%, #d3ccba); } #envelope .maker { position: absolute; left: 230px; bottom: 60px; width: 200px; height: 72px; --gold: #b9b09c; --leaf: #b9b09c; --word: #b9b09c; } #envelope i { position: absolute; left: 0; right: 0; bottom: 26px; height: 1px; background: #bdb49f; }
 
 /* ---- the booklet: two inks on plain paper, folded and stapled */
@@ -94,6 +96,8 @@
 <div class="face" id="edges"><div class="spine print">THE BOOK OF THE ANCIENTS<span>HEALTHY APPRECIATION &nbsp; HA-1987</span></div><div class="top print"></div><div class="foot print"></div></div>
 
 <div class="face" id="disk"><div class="slot"></div><div class="index"></div><svg class="maker" viewBox="0 -58 722 260"><use href="#lockup"/></svg><div class="label"><div class="bar"><img src="../../sources/art/sleeve/banner.png"></div><div class="words"><p><b>OBSIDIAN CODE-DISK</b><span>HA-1987</span></p><p class="load">LOAD "ANCIENTS",8,1</p><p>Keep away from magnets, magicians and moisture.</p></div><img class="lion" src="../../sources/art/sleeve/disk-lion.png"></div></div>
+
+<div class="face" id="diskback"><svg viewBox="0 0 640 640"><g fill="#1c1a1f" stroke="#08070a" stroke-width="2"><path d="M0 0H12L52 30V600L8 640H0Z"/><path d="M640 0H628L588 30V600L632 640H640Z"/><path d="M8 640L50 594H590L632 640Z"/></g><g fill="#0e0d10" stroke="#2a272e" stroke-width="1"><ellipse cx="24" cy="90" rx="4" ry="11"/><ellipse cx="24" cy="182" rx="4" ry="11"/><ellipse cx="24" cy="274" rx="4" ry="11"/><ellipse cx="24" cy="366" rx="4" ry="11"/><ellipse cx="24" cy="458" rx="4" ry="11"/><ellipse cx="24" cy="550" rx="4" ry="11"/><ellipse cx="616" cy="150" rx="4" ry="11"/><ellipse cx="616" cy="232" rx="4" ry="11"/><ellipse cx="616" cy="314" rx="4" ry="11"/><ellipse cx="616" cy="396" rx="4" ry="11"/><ellipse cx="616" cy="478" rx="4" ry="11"/><ellipse cx="616" cy="560" rx="4" ry="11"/><ellipse cx="60" cy="616" rx="11" ry="4"/><ellipse cx="135" cy="616" rx="11" ry="4"/><ellipse cx="210" cy="616" rx="11" ry="4"/><ellipse cx="430" cy="616" rx="11" ry="4"/><ellipse cx="505" cy="616" rx="11" ry="4"/><ellipse cx="580" cy="616" rx="11" ry="4"/></g></svg><div class="slot"></div><div class="index"></div></div>
 
 <div class="face" id="envelope"><i></i><svg class="maker" viewBox="0 -58 722 260"><use href="#lockup"/></svg></div>
 

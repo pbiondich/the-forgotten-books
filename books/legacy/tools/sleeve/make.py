@@ -1,5 +1,5 @@
 """Prints the sleeve of The Book of the Ancients: every face, worn, with the maps that let the light find the wear.
-   python3 tools/sleeve/make.py [front back edges disk envelope booklet] [--painting FILE] [--size 2048] [--proof FOLDER]
+   python3 tools/sleeve/make.py [front back edges disk diskback envelope booklet] [--painting FILE] [--size 2048] [--proof FOLDER]
 It takes Paul's painting (sources/art/title/sleeve-front.jpg, square, any size), lays what is printed and stuck on it over the top from faces.html,
 and ages the result with wear.py. The painting itself is only read. Needs Python 3 with numpy, scipy, pillow and opencv, and Google Chrome (CHROME names another).
 Writes web/art/sleeve-<face>.webp, and for the front and the back sleeve-<face>-form.webp: three grey pictures side by side, of how the surface leans
@@ -45,7 +45,7 @@ DISK = (4.45, 4.95) # where the disk has lain, sunk to the lower half, as things
 def front(size, painting):
     k = size / 1024; big = Image.open(painting).convert('RGB').resize((size, size), Image.LANCZOS); base = Image.new('RGB', (size, size)); base.paste(big, (0, -round(5 * k))) # five dots up, so that the band takes a little less of the foot of it
     print_ = shoot('front', 1024, 1024, k); base.paste(print_, (0, 0), print_); c = Card(floats(base), W, 1987); stuck(c, shoot('front', 1024, 1024, k, True))
-    c.press(c.box(*DISK, 5.25, 5.25, 1.6, .13)[0], .013, .20, ((1.92, 7.45, .62, .62), (7.0, 7.58, .42, .42), (7.1, 2.5, .30, .20)))
+    c.press(c.box(*DISK, 5.25, 5.25, 1.6, .13)[0], .013, .20, ((1.92, 7.45, .62, .50), (7.0, 7.58, .42, .20)))
     # the fold of the spine rubs in one thin line; the thumb goes in at the middle of the open side; the foot has stood on shelves; the head has hardly been touched
     c.edges((.36, .16, .7, .2), (.14, .62, .52, .16), (.10, .16, .8, .15), (.34, .55, .62, .17), (.26, .14, .09, .10))
     c.crease([(7.55, 0), (8.05, .42), (8.42, .97), (8.75, 1.55)], .005, .06, .8, .014, firm=1.3); c.crease([(0, 1.05), (.42, .55), (.95, 0)], .006, .05, .55, .014); c.crease([(0, 5.12), (.34, 5.2), (.66, 5.16)], .002, .03, .55, .012, dull=.15)
@@ -56,7 +56,7 @@ def front(size, painting):
 def back(size, _):
     k = size / 1024; c = Card(floats(shoot('back', 1024, 1024, k)), W, 64); c.tone(.20, .45); stuck(c, shoot('back', 1024, 1024, k, True), .10); c.press(c.box(W - DISK[0], DISK[1], 5.25, 5.25, -1.6, .13)[0], .010, .20, ((1.75, 7.6, .3, .25),))
     c.edges((.10, .50, .52, .16), (.28, .10, .7, .2), (.07, .10, .2, .15), (.25, .45, .35, .17), (.12, .22, .10, .08)); c.crease([(W, 1.0), (W - .40, .52), (W - .9, 0)], .005, .05, .5, .014); c.crease([(W - .62, .2), (W - .56, 3.1), (W - .66, 5.6), (W - .58, 8.6)], .0026, .12, 0, .02, dull=0)
-    c.scratches(180, 1.4, .08); c.scuff(2.75, 8.2, 1.9, .5, -5, 1.25)
+    c.scratches(180, 1.4, .08); c.scuff(5.75, 8.28, 1.8, .55, -5, 1.25)
     # a mug stood here, half over the edge, one of the nights the playing time warns about
     dx, dy = c.x - 8.02, c.y - 6.72; r = np.hypot(dx, dy * 1.012); turn = np.arctan2(dy, dx); lip = c.noise(.5); dry = np.clip(.5 + .75 * np.sin(turn + 2.6) + .35 * c.noise(.8), 0, 1.25); ring = np.exp(-((r - 1.40 - .012 * lip) / .021) ** 2) * dry + .12 * np.exp(-np.clip(1.40 - r, 0, 9) / .10) * (r < 1.40) * dry + .4 * np.exp(-((r - 1.345) / .012) ** 2) * dry * np.clip(.2 + .5 * c.noise(.6), 0, 1); stain = np.clip(ring, 0, 1.3)[..., None] * .46
     c.ink *= 1 - stain * np.array((.42, .62, .88), np.float32); c.gloss -= ring * .4
@@ -71,6 +71,9 @@ def disk(size, _):
     """Black vinyl does not wear white: a few hairlines, a shine where fingers and drives have rubbed it, and the marks a drive leaves beside its window."""
     c = Card(floats(shoot('disk', 640, 640, 1.6)), 5.25, 3); c.scratches(70, .9, .07); c.scratches(26, .5, .10, 1.571, .05, (2.62, 4.2, .22, .5)); c.ink *= (1 + .10 * np.clip(c.noise(.9), -1, 1.5))[..., None]; return c.finish((1, .985, .95), .05, (.62, .59, .55))
 
+def diskback(size, _):
+    c = Card(floats(shoot('diskback', 640, 640, .8)), 5.25, 4); c.scratches(60, .9, .08); c.ink *= (1 + .10 * np.clip(c.noise(.9), -1, 1.5))[..., None]; return c.finish((1, .985, .95), .05, (.62, .59, .55))
+
 def envelope(size, _):
     c = Card(floats(shoot('envelope', 660, 400, 1.4)), 5.4, 11); c.ink *= (1 + .018 * c.noise(.02) * .5 + .012 * c.noise(.4))[..., None]; c.tone(.10, .7); c.crease([(0, 1.9), (2.6, 1.8), (5.4, 1.96)], .01, .04, .12, .012); return c.finish((1, .99, .95), .05, (.93, .9, .82))
 
@@ -79,9 +82,9 @@ def booklet(size, _):
     fox = np.clip(c.noise(.05) * c.noise(.7) - 2.2, 0, 1.2) * .10; c.ink *= 1 - fox[..., None] * np.array((.3, .6, .9), np.float32); return c.finish((1, .98, .93), .06, (.93, .9, .82))
 
 if __name__ == '__main__':
-    p = argparse.ArgumentParser(); p.add_argument('faces', nargs='*', help='front back edges disk envelope booklet'); p.add_argument('--painting', default=ART / 'title/sleeve-front.jpg'); p.add_argument('--size', type=int, default=2048); p.add_argument('--proof'); q = p.parse_args(); OUT.mkdir(parents=True, exist_ok=True)
+    p = argparse.ArgumentParser(); p.add_argument('faces', nargs='*', help='front back edges disk diskback envelope booklet'); p.add_argument('--painting', default=ART / 'title/sleeve-front.jpg'); p.add_argument('--size', type=int, default=2048); p.add_argument('--proof'); q = p.parse_args(); OUT.mkdir(parents=True, exist_ok=True)
     banner.lift(q.painting).save(ART / 'sleeve/banner.png') if (not q.faces or 'back' in q.faces) else None
-    for name in q.faces or ['front', 'back', 'edges', 'disk', 'envelope', 'booklet']:
+    for name in q.faces or ['front', 'back', 'edges', 'disk', 'diskback', 'envelope', 'booklet']:
         c = globals()[name](q.size, q.painting); im = c if isinstance(c, Image.Image) else picture(c.ink); im.save(OUT / f'sleeve-{name}.webp', quality=88 if name in ('front', 'back') else 84, method=6); size = (OUT / f'sleeve-{name}.webp').stat().st_size; more = ''
         if name in ('front', 'back'):
             nx, ny = slopes(c.high, c.dpi); small = lambda a: np.asarray(Image.fromarray(a.astype(np.float32)).resize((FORM, FORM), Image.BOX)); root = lambda a: .5 + .5 * np.sign(a) * np.sqrt(np.abs(np.clip(a, -.64, .64)) / .64)

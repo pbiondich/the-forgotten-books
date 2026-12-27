@@ -158,7 +158,7 @@ export class Page {
   private fit() {
     if (!this.playing) return; const s = $('#stage'), v = this.view, r = devicePixelRatio || 1, f = $('#frame'), pad = f.offsetWidth - f.clientWidth, tall = innerWidth <= 820 && innerHeight >= innerWidth, short = innerHeight <= 520 && innerWidth > innerHeight; // the same two as in web/style.css
     // Where the picture's own size decides how large its place is, the place cannot be asked: upright it takes what words and commands leave, on its side the full height.
-    const w = ((tall ? innerWidth : short ? innerWidth * 0.58 : s.clientWidth) - pad) * r, t = ((tall ? innerHeight - 348 : short ? innerHeight : s.clientHeight) - pad) * r, n = Math.max(1, Math.floor(Math.min(w / (tall || short ? v.width : Math.max(200, v.width)), t / v.height))); v.style.width = `${(v.width * n) / r}px`; v.style.height = `${(v.height * n) / r}px`;
+    const w = ((tall ? innerWidth : short ? innerWidth * 0.6 : s.clientWidth) - pad) * r, t = ((tall ? innerHeight - 348 : short ? innerHeight : s.clientHeight) - pad) * r, n = Math.max(1, Math.floor(Math.min(w / (tall || short ? v.width : Math.max(200, v.width)), t / v.height))); v.style.width = `${(v.width * n) / r}px`; v.style.height = `${(v.height * n) / r}px`;
   }
 
   // ---- words ----------------------------------------------------------------------------------------------------

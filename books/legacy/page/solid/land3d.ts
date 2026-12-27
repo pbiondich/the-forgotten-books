@@ -12,7 +12,7 @@ import { place, raft } from './places3d.ts';
 import type { Outdoors } from './outdoors.ts';
 
 const SPAN = 16, FINE = 4;
-const C = { green: paint(0x1fa040), light: paint(0x4fc64a), deep: paint(0x0f7a3a), floor: paint(0x1c2414), straw: paint(0xe8c65a), shade: paint(0xa9793a), rock: paint(0x74492a), high: paint(0xa87a4a), cleft: paint(0x0e0806), earth: paint(0x3c2314), pool: paint(0x1f3fb8) };
+const C = { green: paint(0x1fa040), light: paint(0x4fc64a), deep: paint(0x0f7a3a), floor: paint(0x1c2414), straw: paint(0xe8c65a), shade: paint(0xa9793a), rock: paint(0x74492a), high: paint(0x94683c), cleft: paint(0x0e0806), earth: paint(0x3c2314), pool: paint(0x1f3fb8) };
 const GROUND = `
   vec2 p = vPlace.xz, d = (floor(p * 30.) + .5) / 30.; vec2 at_ = (p - ${FROM}.) / ${SIDE}.; vec2 jag = (vec2(noise2(d * 2.6), noise2(d * 2.6 + 50.)) - .5) * .42 + (vec2(hash2(d * 30.), hash2(d * 30. + 9.)) - .5) * .16; vec4 f = texture2D(fields, (d + jag - ${FROM}.) / ${SIDE}.); vec2 f2 = texture2D(more, (d + jag - ${FROM}.) / ${SIDE}.).rg;
   float n1 = noise2(d * .55), n2 = noise2(d * 2.1 + 7.), n3 = noise2(d * 7.) * .6 + hash2(d * 30. + 3.) * .4, blow = noise2(p * vec2(.22, .5) + vec2(-time * .32, time * .1)); bool rocky = false;

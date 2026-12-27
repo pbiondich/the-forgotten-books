@@ -66,7 +66,7 @@ void main() {
   // the light: fire that flickers, the cold light of the cases, and a little that goes with whoever walks here
   vec3 toward = vFire.xyz; float sure = length(toward), beat = vBeat, strong = vFire.w; if (sure > .001) toward /= sure;
   float facing = mix(.55, max(dot(n, toward), 0.) * 1.12 + .06, clamp(sure, 0., 1.)); vec3 fire = mix(vec3(1.35, .54, .17), vec3(1.7, .93, .42), smoothstep(.15, 1.6, strong)) * strong * beat * dim; vec3 light = fire * facing; vec3 half_ = normalize(toward + eye); vec3 gleam = fire * pow(max(dot(n, half_), 0.), tight) * sure;
-  light += vCold * .85; vec3 mine = me - vP; float near = length(mine); light += vec3(.5, .34, .25) * .2 * (.35 + .65 * max(dot(n, mine / near), 0.)) / (1. + near * near * .5); light += vec3(.02, .013, .019) * open;
+  light += vCold * .85; vec3 mine = me - vP; float near = length(mine); light += vec3(.52, .36, .27) * .3 * (.35 + .65 * max(dot(n, mine / near), 0.)) / (1. + near * near * .5); light += vec3(.05, .03, .029) * open;
   vec3 col = albedo * light * 1.25 + gleam * shine * .5 + vCold * shine * .25 * pow(1. - abs(dot(n, eye)), 2.) + own;
   if (kind > 1.5 && kind < 2.5) { // black stone, polished: slabs with a hair of a joint, and everything above lying in it upside down
     vec2 s = vP.xz, tile = floor(s * vec2(1., 1.)), f = fract(s); float jog = (hash2(tile) - .5) * .02, joint = min(min(f.x, 1. - f.x), min(f.y, 1. - f.y)); float seam = smoothstep(.006, .018, joint); vec2 slope = (vec2(hash2(tile + 5.), hash2(tile + 9.)) - .5) * .014 + (vec2(noise2(s * 9.), noise2(s * 9. + 40.)) - .5) * .006;

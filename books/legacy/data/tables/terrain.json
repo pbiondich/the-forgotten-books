@@ -1,0 +1,184 @@
+{
+ "what": "The classes of ground outdoors. data/maps/*.json gives the class of every position in 'terrain'; maps/meanings.json has the rule behind it.",
+ "fields": {
+  "step": "SYS 11273: a step costs step/20 days of food and of time (14E:1050); food falls and TM rises by it, TQ by 1",
+  "meet": "a step brings creatures when RND*(LV+8) <= meet (14E:1302)",
+  "common": "then with this chance one of 3 to 6 comes instead of the ground's own",
+  "friendly": "and such a common one is a friend with this chance; half the friends are 0 to 2 (14E:1602-1606)",
+  "says": "XAMINE, 14E:6000-6022; the words do not always agree with the numbers"
+ },
+ "source": "14E:1302, 1450-1466, 1602-1606, 6000-6022; SYS 11273 as run by the research (interface-ledger/legacy_low_2C00_misc.json)",
+ "classes": [
+  {
+   "class": 0,
+   "name": "mixed terrain",
+   "step": 10,
+   "says": {"TRAVEL": "AVERAGE", "FOOD USE": "MEDIUM"},
+   "meet": 0.67,
+   "common": 0.25,
+   "friendly": 0.5,
+   "creatures": [
+    {"number": 3, "name": "EATON WARRIOR"},
+    {"number": 4, "name": "BANDIT"},
+    {"number": 5, "name": "SHADOW WISP"},
+    {"number": 6, "name": "HUGGYN"}
+   ]
+  },
+  {
+   "class": 1,
+   "name": "grasslands",
+   "step": 5,
+   "says": {"TRAVEL": "EASY", "FOOD USE": "LOW"},
+   "meet": 0.51,
+   "common": 0.22,
+   "friendly": 0.4,
+   "creatures": [
+    {"number": 11, "name": "WIND STALKER"},
+    {"number": 12, "name": "SCORPOD"},
+    {"number": 13, "name": "BONE DWELLER"},
+    {"number": 14, "name": "PRACTON PIERCER"},
+    {"number": 15, "name": "CARRION MANGLER"},
+    {"number": 16, "name": "VENTRO FLAILER"}
+   ]
+  },
+  {
+   "class": 2,
+   "name": "forest",
+   "step": 5,
+   "says": {"TRAVEL": "EASY", "FOOD USE": "LOW"},
+   "meet": 0.67,
+   "common": 0.25,
+   "friendly": 0.5,
+   "creatures": [
+    {"number": 17, "name": "STINGING RAKISH"},
+    {"number": 18, "name": "BLISTOPOD"},
+    {"number": 19, "name": "PIT STRIKER"},
+    {"number": 20, "name": "SLASH NETTLE"}
+   ]
+  },
+  {
+   "class": 3,
+   "name": "swamp",
+   "step": 10,
+   "says": {"TRAVEL": "AVERAGE", "FOOD USE": "MEDIUM"},
+   "meet": 0.9,
+   "common": 0.35,
+   "friendly": 0.55,
+   "creatures": [
+    {"number": 21, "name": "VENOM FLOATER"},
+    {"number": 22, "name": "PULP CRAWLER"},
+    {"number": 23, "name": "THRUST CREEPER"},
+    {"number": 24, "name": "SLIME WEIRD"}
+   ]
+  },
+  {
+   "class": 4,
+   "name": "desert",
+   "step": 10,
+   "says": {"TRAVEL": "SLOW", "FOOD USE": "HIGH"},
+   "meet": 1.25,
+   "common": 0.4,
+   "friendly": 0.6,
+   "creatures": [
+    {"number": 25, "name": "SCRABBLER"},
+    {"number": 26, "name": "NEURAL CLOUD"},
+    {"number": 27, "name": "CHURLER"}
+   ]
+  },
+  {
+   "class": 5,
+   "name": "mountain foothills",
+   "step": 10,
+   "says": {"TRAVEL": "AVERAGE", "FOOD USE": "MEDIUM"},
+   "meet": 0.9,
+   "common": 0.35,
+   "friendly": 0.55,
+   "creatures": [
+    {"number": 28, "name": "ROCK BEETLE"},
+    {"number": 29, "name": "MAMMOTH SCREECHER"},
+    {"number": 30, "name": "MIME GHOUL"},
+    {"number": 31, "name": "MASTON LEAPER"}
+   ]
+  },
+  {
+   "class": 6,
+   "name": "mountains",
+   "step": 15,
+   "says": {"TRAVEL": "SLOW", "FOOD USE": "HIGH"},
+   "meet": 1.25,
+   "common": 0.4,
+   "friendly": 0.6,
+   "creatures": [
+    {"number": 28, "name": "ROCK BEETLE"},
+    {"number": 29, "name": "MAMMOTH SCREECHER"},
+    {"number": 30, "name": "MIME GHOUL"},
+    {"number": 31, "name": "MASTON LEAPER"}
+   ]
+  },
+  {
+   "class": 7,
+   "name": "water",
+   "step": 2,
+   "says": {"TRAVEL": "EASY", "FOOD USE": "LOW"},
+   "meet": 0.4,
+   "common": null,
+   "friendly": null,
+   "creatures": [
+    {"number": 7, "name": "SPRAYFISH"},
+    {"number": 8, "name": "WAVE SKIMMER"},
+    {"number": 9, "name": "SEA SWALLOW"},
+    {"number": 10, "name": "GIANT MANTRAY"}
+   ]
+  }
+ ],
+ "places": [
+  {"class": 8, "name": "a town", "enter": "program 154; the town is found by its place (SYS 11294)"},
+  {"class": 9, "name": "the castle", "enter": "program 122, V%=1"},
+  {
+   "class": 10,
+   "name": "the museum",
+   "enter": "program 13A; you arrive with a rested world: places of rafts are cleared (14E:1202)"
+  },
+  {"class": 11, "name": "a dungeon", "enter": "program 118, dungeon 1"},
+  {
+   "class": 12,
+   "name": "the fortress",
+   "enter": "program 122, V%=2 when ST%(12)=2. After it blew up (ST%(18)>3): ONLY RUBBLE IS LEFT"
+  },
+  {
+   "class": 13,
+   "name": "the museum, from the far land or the islands",
+   "enter": "program 13A by the end of the flight; from the far land Pegasus takes you (14E:3111)"
+  }
+ ],
+ "mountainsByTheSea": "a mountain step costs 2 instead of 15 when 2 or more cells in the 4x4 block x-1..x+2, y-1..y+2 and 4 or more in the 8x8 block x-3..x+4, y-3..y+4 are water (code below 48). Whether that was meant is not known",
+ "stepAnswers": {
+  "what": "S1 of SYS 11264, tried before each step",
+  "0": "go",
+  "1": "blocked: water on foot without a raft beside you, land on a raft, mountains without CLIMBING GEAR in hand",
+  "2": "onto a raft that lies exactly there",
+  "3": "a place, classes 8 to 13",
+  "4": "raft: back in calm water",
+  "5": "raft: into the storm",
+  "6": "raft: still in the storm",
+  "7": "raft: back from the outermost water",
+  "8": "raft: outermost water; eight such steps sink it (14E:1084)"
+ },
+ "raftWater": {
+  "mainLand": {
+   "calm": "40 < x <= 215 and 40 < y <= 215",
+   "storm": "32 < x <= 223 and 32 < y <= 223",
+   "else": "outermost"
+  },
+  "otherMaps": {
+   "calm": "50 < x <= 205 and 50 < y <= 130",
+   "storm": "L < x <= 255-L and L < y <= 180-L, L = 43 when x <= 50 or y <= 50, else 42 (an accident in the machine code)",
+   "else": "outermost"
+  }
+ },
+ "rafts": {
+  "slots": 5,
+  "say": "SYS 11270 adds, 11276 empties, 11279 takes, 11309 reads. A new raft takes the highest empty slot; when all are full slot 0 is written over. Kept in ST%(25..29) when you save or go to another map (x*256+y-32767, 32767 = none)",
+  "bought": "154:5200-5240"
+ }
+}

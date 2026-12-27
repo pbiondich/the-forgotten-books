@@ -1,0 +1,762 @@
+{
+ "what": "A new character, exactly as the original starts one, and what every variable is.",
+ "fields": {
+  "keep": "true: belongs in a saved game; false: working space, written before it is read or without lasting meaning",
+  "written, read": "lines that write and read this place by its number; a line that picks the number by a variable is not listed"
+ },
+ "saves": "the original saves the whole of its variable memory. For a rebuilt game: the variables with keep, PW%, PQ%, PI%, CC%, ST%, EX%, the rafts (ST%(25..29)), the coins on offer, and which place you are in with X, Y, facing and level when you save in a dungeon (V2 the dungeon, V5 the level, V6 the facing)",
+ "namedByThePlayer": {
+  "most": 14,
+  "letters": "codes 32 to 90: capitals, digits, space and signs",
+  "at": "104:6020-6430"
+ },
+ "firstPlace": "the museum: after the opening story 116:4050 loads 13A (ST%(34)=3), which reads ST%(1): x 3, y 1, facing 3",
+ "variables": [
+  {"name": "I", "value": 35, "means": "loop counter; 35 is a leftover", "keep": false},
+  {"name": "J", "value": 2, "means": "loop counter; a leftover", "keep": false},
+  {"name": "Q", "value": 0, "means": "loop counter", "keep": false},
+  {"name": "N", "value": 1100, "means": "loop counter; a leftover", "keep": false},
+  {
+   "name": "AF",
+   "value": 0,
+   "means": "outdoors: 0 alone, 1 to 4 something comes from that side, 10 or 11 creatures here, 12 friends; in towns and castle: 1 = alarm",
+   "keep": false
+  },
+  {"name": "TM", "value": 0, "means": "time, in days", "keep": true},
+  {"name": "TQ", "value": 0, "means": "turns; the world grows richer and more dangerous with it", "keep": true},
+  {
+   "name": "MC",
+   "value": 0,
+   "means": "the step or turn just made: 1 north or forward, 2 east or right, 3 south or back, 4 west or left; 0 = a command",
+   "keep": false
+  },
+  {"name": "CH", "value": 0, "means": "the answer to the last choice", "keep": false},
+  {"name": "D", "value": 0, "means": "not used by any program", "keep": false},
+  {"name": "X", "value": 0, "means": "place in a town, castle, dungeon or the museum", "keep": false},
+  {"name": "Y", "value": 0, "means": "the same, y", "keep": false},
+  {"name": "XP", "value": 178, "means": "place outdoors, x (map cell + 64)", "keep": true},
+  {"name": "YP", "value": 106, "means": "place outdoors, y", "keep": true},
+  {"name": "HP", "value": 200, "means": "hit points", "keep": true},
+  {"name": "FO", "value": 40, "means": "food, in days", "keep": true},
+  {"name": "GD", "value": 20, "means": "gold", "keep": true},
+  {"name": "WN", "value": 99, "means": "slot of the weapon in hand, 99 none", "keep": true},
+  {"name": "WT", "value": 0, "means": "its kind, 0 bare hands", "keep": true},
+  {"name": "AN", "value": 5, "means": "slot of the armour worn, 99 none", "keep": true},
+  {"name": "AT", "value": 9, "means": "its kind, 0 none", "keep": true},
+  {"name": "IT", "value": 1, "means": "item in hand (READY)", "keep": true},
+  {"name": "MT", "value": 0, "means": "magic last chosen, as an item number", "keep": true},
+  {"name": "Q1", "value": 50950, "means": "address of the sound call SYSQ1", "keep": false},
+  {
+   "name": "Q2",
+   "value": 50944,
+   "means": "address of SYSQ2; the fortune teller and the towns use it for other things (154:4020)",
+   "keep": false
+  },
+  {"name": "Q3", "value": 50992, "means": "address of SYSQ3", "keep": false},
+  {"name": "S", "value": 0, "means": "scratch, used for many things", "keep": false},
+  {"name": "S0", "value": 0, "means": "scratch, used for many things", "keep": false},
+  {"name": "S1", "value": 0, "means": "scratch, used for many things", "keep": false},
+  {"name": "S2", "value": 40, "means": "scratch; 40 is a leftover", "keep": false},
+  {"name": "S3", "value": 0, "means": "scratch, used for many things", "keep": false},
+  {"name": "S4", "value": 0, "means": "scratch, used for many things", "keep": false},
+  {"name": "S5", "value": 0, "means": "scratch, used for many things", "keep": false},
+  {"name": "S6", "value": 0, "means": "scratch, used for many things", "keep": false},
+  {"name": "S7", "value": 0, "means": "scratch, used for many things", "keep": false},
+  {"name": "S8", "value": 0, "means": "scratch, used for many things", "keep": false},
+  {"name": "S9", "value": 0, "means": "scratch, used for many things", "keep": false},
+  {"name": "SA", "value": 0, "means": "scratch, used for many things", "keep": false},
+  {"name": "SB", "value": 0, "means": "scratch, used for many things", "keep": false},
+  {"name": "SC", "value": 0, "means": "scratch, used for many things", "keep": false},
+  {"name": "SD", "value": 0, "means": "scratch, used for many things", "keep": false},
+  {"name": "SE", "value": 0, "means": "scratch, used for many things", "keep": false},
+  {"name": "SF", "value": 0, "means": "scratch, used for many things", "keep": false},
+  {"name": "V0", "value": 0, "means": "scratch, used for many things", "keep": false},
+  {"name": "V1", "value": 0, "means": "scratch, used for many things", "keep": false},
+  {"name": "V2", "value": 0, "means": "scratch, used for many things", "keep": false},
+  {"name": "V3", "value": 0, "means": "scratch, used for many things", "keep": false},
+  {"name": "V4", "value": 0, "means": "scratch, used for many things", "keep": false},
+  {"name": "V5", "value": 0, "means": "scratch, used for many things", "keep": false},
+  {"name": "V6", "value": 0, "means": "scratch, used for many things", "keep": false},
+  {"name": "V7", "value": 0, "means": "scratch, used for many things", "keep": false},
+  {"name": "V8", "value": 0, "means": "scratch, used for many things", "keep": false},
+  {"name": "V9", "value": 0, "means": "scratch, used for many things", "keep": false},
+  {"name": "VA", "value": 0, "means": "scratch, used for many things", "keep": false},
+  {"name": "VB", "value": 0, "means": "scratch, used for many things", "keep": false},
+  {
+   "name": "VC",
+   "value": 0,
+   "means": "number of the town you are in, 0 to 11; in a dungeon the strength of your armour",
+   "keep": false
+  },
+  {"name": "VD", "value": 0, "means": "scratch, used for many things", "keep": false},
+  {"name": "VE", "value": 0, "means": "scratch, used for many things", "keep": false},
+  {
+   "name": "VF",
+   "value": -99,
+   "means": "how many attack you; in a dungeon the gold after which its chests are empty. -99 at the start",
+   "keep": false
+  },
+  {"name": "S%", "value": 0, "means": "scratch, used for many things", "keep": false},
+  {"name": "S0%", "value": 0, "means": "scratch, used for many things", "keep": false},
+  {"name": "S1%", "value": 0, "means": "scratch, used for many things", "keep": false},
+  {"name": "V%", "value": 0, "means": "0 town, 1 castle, 2 fortress; outdoors the kind of creature", "keep": false},
+  {"name": "V0%", "value": 0, "means": "scratch, used for many things", "keep": false},
+  {"name": "V1%", "value": 0, "means": "scratch, used for many things", "keep": false},
+  {
+   "name": "A$",
+   "value": null,
+   "means": "scratch; its pointer leads out of the image, so its text is unknown",
+   "keep": false
+  },
+  {"name": "B$", "value": "", "means": "scratch", "keep": false},
+  {
+   "name": "NA$",
+   "value": "STARTUP",
+   "means": "the character's name; STARTUP until one is typed (104:6400)",
+   "keep": true
+  },
+  {"name": "LV", "value": 1, "means": "level, 1 to 10", "keep": true},
+  {"name": "AG", "value": 15, "means": "dexterity (how well you hit and dodge)", "keep": true},
+  {"name": "ZT", "value": 15, "means": "strength", "keep": true},
+  {"name": "KA", "value": 15, "means": "charm (prices)", "keep": true},
+  {"name": "EN", "value": 15, "means": "endurance (how much a blow hurts)", "keep": true},
+  {"name": "SM", "value": 15, "means": "intelligence (magic)", "keep": true},
+  {"name": "CM", "value": 11, "means": "the last command, repeated by the button; 11 = PASS", "keep": true},
+  {"name": "DL", "value": 4, "means": "game speed 1 to 5 as the player sees it", "keep": true},
+  {"name": "BU", "value": 0, "means": "gold in the bank", "keep": true},
+  {"name": "TC", "value": 2, "means": "ground or cell you stand on", "keep": false},
+  {"name": "TN", "value": 2, "means": "ground or cell you are about to step on", "keep": false}
+ ],
+ "arrays": [
+  {
+   "name": "PW%",
+   "size": [8],
+   "means": "weapons (0 to 4) and armour (5 to 7) you carry: kind, 0 empty",
+   "values": [0, 0, 0, 0, 0, 9, 0, 0]
+  },
+  {"name": "PQ%", "size": [8], "means": "their quality, 0 to 4", "values": [0, 0, 0, 0, 0, 0, 0, 0]},
+  {
+   "name": "PI%",
+   "size": [30],
+   "means": "possessions, how many of each item: tables/items.json",
+   "values": [0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 2, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0]
+  },
+  {
+   "name": "CC%",
+   "size": [42],
+   "means": "the castle's chests: tables/chests.json",
+   "values": [
+    7, 400, 350, 350, 13, 500, 220, 950, 450, 150, 170, 200, 170, 250, 350, 200, 100, 130, 180, 140, 120, 140, 160,
+    180, 120, 150, 175, 1200, 10, 300, 420, 320, 350, 320, 2000, 1500, 1700, 5, 1300, 2000, 5, 21
+   ]
+  },
+  {"name": "ST%", "size": [38], "means": "the state of the world, one by one below"},
+  {"name": "EX%", "size": [17], "means": "the exhibits, how often used; below 0 closed"},
+  {
+   "name": "AH%",
+   "size": [64],
+   "means": "scratch: hit points of whoever fights you, lists of a shop, dice",
+   "values": [
+    0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
+    0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0
+   ]
+  },
+  {
+   "name": "MA%",
+   "size": [32],
+   "means": "outdoor creatures: tables/creatures.json",
+   "values": [
+    7710, 9000, 5165, 6430, 8980, 10280, 6430, 14240, 10380, 9090, 10350, 7695, 7705, 6435, 6430, 7720, 7725, 9010,
+    9000, 10300, 7735, 9040, 10305, 10300, 9020, 11620, 12860, 10315, 10330, 13000, 11590, 11610
+   ]
+  },
+  {
+   "name": "MW%",
+   "size": [32],
+   "means": "outdoor creatures",
+   "values": [
+    25364, 25369, 25364, 25369, 25360, 25364, 25372, 25404, 25394, 1164, 25384, 25362, 25366, 25374, 25364, 25366,
+    25362, 25369, 25389, 25369, 537, 25384, 25379, 291, 25374, 25394, 798, 25389, 25389, 25544, 25379, 803
+   ]
+  },
+  {
+   "name": "MF%",
+   "size": [32],
+   "means": "outdoor creatures",
+   "values": [
+    4, 6, 3, 10, 15, 18, 12, 3147, 2113, 22844, 1586, 1032, 2572, 1808, 1546, 18702, 1809, 1038, 5142, 1556, 18708,
+    19491, 18969, 2080, 1305, 3880, 25, 3107, 1576, 7935, 18979, 3112
+   ]
+  },
+  {
+   "name": "VL",
+   "size": [4, 2],
+   "means": "VL(facing,0) and VL(facing,1): the step x and y for facing 0 north, 1 east, 2 south, 3 west",
+   "values": [0, 1, 0, -1, -1, 0, 1, 0]
+  },
+  {
+   "name": "WA$",
+   "size": [14],
+   "means": "names of weapons and armour",
+   "values": [
+    "BARE HANDS",
+    "KNIFE",
+    "LEADED CLUB",
+    "BLADED STAFF",
+    "FLAIL",
+    "WAR HAMMER",
+    "BOW & ARROW",
+    "BROADAXE",
+    "COMPOUND BOW",
+    "STUDDED HIDE",
+    "RING MAIL",
+    "DOUBLE MAIL",
+    "PLATED MAIL",
+    "MYTHAN PLATE"
+   ]
+  },
+  {
+   "name": "QU$",
+   "size": [5],
+   "means": "names of qualities",
+   "values": ["SHODDY", "FAIR", "GOOD", "GREAT", "SUPERB"]
+  },
+  {
+   "name": "IT$",
+   "size": [30],
+   "means": "names of items; 9 is written over with the town's name and MAIL (154:4398)",
+   "values": [
+    "NOTHING",
+    "GOLD ARMBAND",
+    "CLIMBING GEAR",
+    "HEALING HERBS",
+    "IRON KEY",
+    "COPPER KEY",
+    "BRASS KEY",
+    "STONE KEY",
+    "MAGIC SEEDS",
+    "MAIL",
+    "TULIP",
+    "COMPASS",
+    "MAGIC ICE",
+    "SCEPTOR",
+    "GUARD JEWEL",
+    "COMPENDIUM",
+    "CROWN",
+    "JADE COIN",
+    "TOPAZ COIN",
+    "AMETHYST COIN",
+    "SAPPHIRE COIN",
+    "TURQUOISE COIN",
+    "RUBY COIN",
+    "DIAMOND COIN",
+    "MAGIC FLAME",
+    "FIREBOLT",
+    "BEFUDDLE SPELL",
+    "PSYCHO STRENGTH",
+    "KILL FLASH",
+    "SEEK SPELL"
+   ]
+  },
+  {
+   "name": "OP$",
+   "size": [17],
+   "means": "verbs of USE",
+   "values": [
+    "USE",
+    "TWIST",
+    "READY",
+    "EAT",
+    "USE",
+    "USE",
+    "USE",
+    "USE",
+    "EAT",
+    "READ",
+    "SMELL",
+    "LOOK AT",
+    "THROW",
+    "TAP",
+    "USE",
+    "READ",
+    "USE"
+   ]
+  },
+  {
+   "name": "TW$",
+   "size": [12],
+   "means": "names of towns",
+   "values": [
+    "ISLE CITY",
+    "COBBLETON",
+    "ALANVILLE",
+    "GRAND LEDGE",
+    "BIG RAPIDS",
+    "THORNBERRY",
+    "MAZELTON",
+    "THOMPSON CROSSING",
+    "MERCHANT SQUARE",
+    "LAINGSBURG",
+    "HOLY POINT",
+    "EAGLE HOLLOW"
+   ]
+  },
+  {
+   "name": "MN$",
+   "size": [32],
+   "means": "names of outdoor creatures",
+   "values": [
+    "PIXIE",
+    "STRIDER",
+    "FARMER",
+    "EATON WARRIOR",
+    "BANDIT",
+    "SHADOW WISP",
+    "HUGGYN",
+    "SPRAYFISH",
+    "WAVE SKIMMER",
+    "SEA SWALLOW",
+    "GIANT MANTRAY",
+    "WIND STALKER",
+    "SCORPOD",
+    "BONE DWELLER",
+    "PRACTON PIERCER",
+    "CARRION MANGLER",
+    "VENTRO FLAILER",
+    "STINGING RAKISH",
+    "BLISTOPOD",
+    "PIT STRIKER",
+    "SLASH NETTLE",
+    "VENOM FLOATER",
+    "PULP CRAWLER",
+    "THRUST CREEPER",
+    "SLIME WEIRD",
+    "SCRABBLER",
+    "NEURAL CLOUD",
+    "CHURLER",
+    "ROCK BEETLE",
+    "MAMMOTH SCREECHER",
+    "MIME GHOUL",
+    "MASTON LEAPER"
+   ]
+  },
+  {
+   "name": "CM$",
+   "size": [19],
+   "means": "names of commands",
+   "values": [
+    "ARMOR",
+    "CLIMB",
+    "DISEMBARK",
+    "END",
+    "FIGHT",
+    "GAMESPEED",
+    "HOLD",
+    "INVENTORY",
+    "LEAVE",
+    "MAGIC",
+    "OPEN",
+    "PASS",
+    "ROB",
+    "SPEAK",
+    "TAKE",
+    "USE",
+    "*",
+    "WEAPON",
+    "XAMINE"
+   ]
+  },
+  {"name": "D$", "size": [4], "means": "names of directions", "values": ["NORTH", "EAST", "SOUTH", "WEST"]},
+  {
+   "name": "CH$",
+   "size": [12],
+   "means": "words of choices; 11 is changed to OTHER in a dungeon and back",
+   "values": ["YES", "NO", "BUY", "SELL", "NEITHER", "HIT", "STAY", "RED", "WHITE", "FLAME", "BOLT", "NOTHING"]
+  },
+  {
+   "name": "B$",
+   "size": [12],
+   "means": "scratch: signs of a town's houses, dungeon creatures",
+   "values": ["", "", "", "", "", "", "", "", "", "", "", ""]
+  }
+ ],
+ "ST%": [
+  {
+   "index": 0,
+   "value": 1500,
+   "means": "gold in the mint",
+   "values": "ROB takes it all, .8 of it is there the next time",
+   "written": ["154:12220"],
+   "read": ["154:12210", "154:12220"]
+  },
+  {
+   "index": 1,
+   "value": 3107,
+   "means": "place in the museum",
+   "values": "x + 32*y + 1024*facing; facing 0 north, 1 east, 2 south, 3 west. 3107 = 3,1 facing west; 40 = 8,1 at a door after a death",
+   "written": ["13A:8001", "13A:8013", "14E:414"],
+   "read": ["13A:8001", "13A:30000", "13A:30003"]
+  },
+  {
+   "index": 2,
+   "value": 31058,
+   "means": "exhibits whose picture opens as soon as you read the plaque",
+   "values": "bit n-1 for exhibit n; 31058 = 2, 5, 7, 9, 12, 13, 14, 15; nothing ever changes it",
+   "read": ["13A:4150"]
+  },
+  {
+   "index": 3,
+   "value": 0,
+   "means": "the caretaker's offer",
+   "values": "1 accepted, 2 the news about the crown given, 4 the news about the sceptor given",
+   "written": ["13A:4469", "13A:4472"],
+   "read": ["13A:4266", "13A:4268", "13A:4472"]
+  },
+  {
+   "index": 4,
+   "value": 0,
+   "means": "how much he has told of the stolen scroll",
+   "values": "0 to 3, one each 1500 turns",
+   "written": ["13A:4475"],
+   "read": ["13A:4270", "13A:4475"]
+  },
+  {
+   "index": 5,
+   "value": 0,
+   "means": "debt to the lender",
+   "written": ["14E:416", "154:8010", "154:8095", "154:8100", "154:8240", "154:8950"],
+   "read": [
+    "14E:416",
+    "154:8020",
+    "154:8030",
+    "154:8070",
+    "154:8085",
+    "154:8090",
+    "154:8100",
+    "154:8110",
+    "154:8260",
+    "154:8950",
+    "154:25110"
+   ]
+  },
+  {
+   "index": 6,
+   "value": -1,
+   "means": "day it is due",
+   "values": "-1 none",
+   "written": ["14E:417", "154:8095", "154:8190", "154:8240", "154:8950"],
+   "read": ["14E:417", "154:8010", "154:8040", "154:8050", "154:8080", "154:8100", "154:8110", "154:25110"]
+  },
+  {
+   "index": 7,
+   "value": -1,
+   "means": "town your letter is for",
+   "values": "-1 none",
+   "written": ["14E:412", "154:4304", "154:4396"],
+   "read": ["116:1065", "154:4301", "154:4385", "154:25330"]
+  },
+  {
+   "index": 8,
+   "value": 1,
+   "means": "the fortune teller's next line",
+   "values": "1 to 36, then 1 again",
+   "written": ["154:8570"],
+   "read": ["154:8530", "154:8570"]
+  },
+  {
+   "index": 9,
+   "value": 0,
+   "means": "on a raft",
+   "values": "1 yes; written when you save outdoors, and for the flight",
+   "written": ["13A:4646", "14E:430", "14E:1220", "153:230", "17E:230"],
+   "read": ["14E:30100"]
+  },
+  {
+   "index": 10,
+   "value": 0,
+   "means": "stage of the ladder of deeds",
+   "values": "0 to 7; tables/levels.json",
+   "written": ["13A:4204"],
+   "read": ["13A:4203", "13A:4204", "14E:1251", "14E:1255"]
+  },
+  {
+   "index": 11,
+   "value": 0,
+   "means": "deeds",
+   "values": "bit n-1: exhibit n read or used; 16, 256, 2048 by finishing dungeon 1, 2, 3; 8192 the caretaker met",
+   "written": ["118:3105", "13A:4442", "13A:4800"],
+   "read": ["118:430", "118:431", "118:3105", "12E:432", "13A:4210", "13A:4230", "13A:4442", "13A:4800", "14E:1299"]
+  },
+  {
+   "index": 12,
+   "value": 0,
+   "means": "which land you are in",
+   "values": "0 the main land, 1 the Three Sisters, 2 the far land, 3 on the way there",
+   "written": ["13A:4422", "13A:4646", "14E:28003", "14E:30470"],
+   "read": [
+    "116:3010",
+    "116:3500",
+    "116:4040",
+    "14E:1012",
+    "14E:1076",
+    "14E:1078",
+    "14E:1202",
+    "14E:1204",
+    "14E:1352",
+    "14E:1620",
+    "14E:6103",
+    "14E:7200",
+    "14E:28002",
+    "14E:30460",
+    "14E:30461",
+    "153:200",
+    "17E:200"
+   ]
+  },
+  {
+   "index": 13,
+   "value": 0,
+   "means": "rafts bought and not lost",
+   "values": "the shops of towns 0 to 10 sell none above 3; -1 when a SEEK SPELL leaves one behind",
+   "written": ["14E:416", "14E:7215", "154:5201", "154:5240"],
+   "read": ["14E:7215", "154:5200", "154:5201", "154:5240"]
+  },
+  {
+   "index": 14,
+   "value": 99,
+   "means": "Flip-Flop: won, in ninths",
+   "written": ["16F:120", "16F:130", "16F:2410", "16F:3035"],
+   "read": ["16F:120", "16F:130", "16F:3035"]
+  },
+  {
+   "index": 15,
+   "value": 99,
+   "means": "Flip-Flop: lost, in ninths",
+   "written": ["16F:120", "16F:130", "16F:2410", "16F:3035"],
+   "read": ["16F:120", "16F:130", "16F:2410"]
+  },
+  {
+   "index": 16,
+   "value": 1,
+   "means": "Flip-Flop: the house's level",
+   "values": "1 to 8",
+   "written": ["16F:140"],
+   "read": ["16F:120", "16F:2230"]
+  },
+  {
+   "index": 17,
+   "value": 0,
+   "means": "gas room of the fortress that caught you",
+   "values": "8 or 9; only that one works after",
+   "written": ["122:1970"],
+   "read": ["122:1920"]
+  },
+  {
+   "index": 18,
+   "value": 0,
+   "means": "the Guardians",
+   "values": "0 nothing, 1 marked by the nobleman, 2 ruby coin given, 3 told where the scroll is, 4 the fortress is gone",
+   "written": ["122:1850", "12E:300", "174:392", "174:550"],
+   "read": ["13A:4218", "14E:1204", "154:5450", "154:5460", "154:5470", "154:5480", "174:200", "174:220"]
+  },
+  {
+   "index": 19,
+   "value": 200,
+   "means": "full hit points",
+   "written": ["13A:9004"],
+   "read": [
+    "118:4610",
+    "118:5005",
+    "122:1730",
+    "122:20400",
+    "13A:5005",
+    "14E:411",
+    "14E:4026",
+    "14E:4027",
+    "14E:5005",
+    "154:5330",
+    "154:5340",
+    "154:5400",
+    "154:20010"
+   ]
+  },
+  {
+   "index": 20,
+   "value": 0,
+   "means": "training: endurance won",
+   "values": "the Dangler takes from it",
+   "written": ["118:6232"],
+   "read": ["118:6230", "118:6232"]
+  },
+  {"index": 21, "value": 0, "means": "training: dexterity won"},
+  {
+   "index": 22,
+   "value": 32000,
+   "means": "when the caretaker last told of the scroll",
+   "values": "TQ; 32000 = not before the scroll is stolen, which sets -3000",
+   "written": ["13A:4475", "14E:12005"],
+   "read": ["13A:4270"]
+  },
+  {"index": 23, "value": 0, "means": "the potion wizard has helped", "written": ["12E:250"], "read": ["12E:200"]},
+  {"index": 24, "value": 0, "means": "Casandra has helped", "written": ["12E:430"], "read": ["12E:340"]},
+  {
+   "index": 25,
+   "value": 32767,
+   "means": "raft on the islands or the far land",
+   "values": "x*256+y-32767, 32767 none",
+   "read": ["116:3540"]
+  },
+  {"index": 26, "value": 32767, "means": "raft on the main land", "values": "the same"},
+  {"index": 27, "value": 32767, "means": "raft on the main land"},
+  {"index": 28, "value": 32767, "means": "raft on the main land"},
+  {"index": 29, "value": 32767, "means": "raft on the main land"},
+  {
+   "index": 30,
+   "value": 0,
+   "means": "the coins on offer, while saved",
+   "values": "1024, 32 and 1 times the three",
+   "written": ["153:220", "17E:220"],
+   "read": ["116:3600"]
+  },
+  {
+   "index": 31,
+   "value": -1,
+   "means": "town that remembers you",
+   "values": "-1 none; -9 after a death",
+   "written": ["14E:414", "154:1730", "154:8980"],
+   "read": ["154:25100"]
+  },
+  {"index": 32, "value": -99, "means": "written -99 at the start and at a death, never read", "written": ["14E:414"]},
+  {
+   "index": 33,
+   "value": 0,
+   "means": "the Stones dealer's patience",
+   "values": "set to 50 at every start",
+   "written": ["177:993", "177:8012", "177:8013", "177:8470", "177:8520"],
+   "read": ["177:7555", "177:8012", "177:8013", "177:8220", "177:8470", "177:8520"]
+  },
+  {
+   "index": 34,
+   "value": 3,
+   "means": "which program you came from",
+   "values": "0 outdoors, 1 town, 2 castle, 3 museum, 4 dungeon, 9 start, 10 Guardians, -1 death; how the screen is brought up",
+   "written": [
+    "104:4130",
+    "116:4050",
+    "118:3210",
+    "118:30020",
+    "122:25000",
+    "13A:30078",
+    "14E:430",
+    "14E:30455",
+    "154:100",
+    "174:200"
+   ],
+   "read": [
+    "116:4050",
+    "118:30020",
+    "122:100",
+    "13A:30060",
+    "14E:30450",
+    "153:230",
+    "153:420",
+    "154:930",
+    "154:25000",
+    "154:25005",
+    "17E:230",
+    "17E:420"
+   ]
+  },
+  {
+   "index": 35,
+   "value": 0,
+   "means": "towns where the caretaker's bad news has come true",
+   "values": "bits 2^4, 2^9, 2^10",
+   "written": ["13A:4473"],
+   "read": ["13A:4256", "13A:4473", "154:25080"]
+  },
+  {
+   "index": 36,
+   "value": 0,
+   "means": "day of the last bank visit",
+   "values": "interest",
+   "written": ["154:5070"],
+   "read": ["154:5008"]
+  },
+  {"index": 37, "value": 0, "means": "a dungeon has been entered", "written": ["118:120"], "read": ["13A:4212"]}
+ ],
+ "EX%": [
+  {
+   "exhibit": 0,
+   "value": -1,
+   "means": "the great finale: -1 closed, 1 the Compendium is home, 2 seen, and the caretaker ends the game",
+   "written": ["13A:4459"],
+   "read": ["13A:4453"]
+  },
+  {
+   "exhibit": 1,
+   "value": 0,
+   "means": "weaponry; -2 once you have the knife, which closes it until you come again (then 1), -1 once you have the staff, which closes it for good",
+   "written": ["13A:4402", "13A:30004"],
+   "read": ["13A:4402", "13A:30004"]
+  },
+  {"exhibit": 2, "value": 0, "means": "Thornberry", "read": ["13A:4402", "13A:4492"]},
+  {
+   "exhibit": 3,
+   "value": 0,
+   "means": "the fountain; -1 when the tulip is home",
+   "read": ["13A:4204", "13A:4210", "13A:4212", "13A:4402", "14E:1258"]
+  },
+  {
+   "exhibit": 4,
+   "value": 0,
+   "means": "the herb; later the healers count in it, 99 or more once you have bought herbs",
+   "written": ["154:5355", "154:5395"],
+   "read": ["154:5350", "154:5355", "154:5356", "154:5380"]
+  },
+  {"exhibit": 5, "value": 0, "means": "pirate treasure"},
+  {"exhibit": 6, "value": 0, "means": "currency"},
+  {"exhibit": 7, "value": 0, "means": "Stones of Wisdom"},
+  {"exhibit": 8, "value": 0, "means": "tapestry"},
+  {"exhibit": 9, "value": 0, "means": "the test"},
+  {
+   "exhibit": 10,
+   "value": 0,
+   "means": "the lost displays; above 0 the inner part of the museum is open",
+   "read": ["13A:30032"]
+  },
+  {
+   "exhibit": 11,
+   "value": 0,
+   "means": "the guardian; the castle door hears the password when it is not 0; -1 after one reading",
+   "read": ["122:4050"]
+  },
+  {"exhibit": 12, "value": 0, "means": "the four jewels"},
+  {
+   "exhibit": 13,
+   "value": 0,
+   "means": "Pegasus; -2 (closed) from level 6 on while you have the Compendium",
+   "written": ["13A:30031"]
+  },
+  {
+   "exhibit": 14,
+   "value": 0,
+   "means": "the caretaker: -2 not in, 1 in; set at each arrival",
+   "written": ["13A:4205", "13A:30080", "13A:30081"]
+  },
+  {
+   "exhibit": 15,
+   "value": 0,
+   "means": "welcome; the bracelet and it count here, at 2 the walls of the entrance hall are open (13A:30030)",
+   "written": ["13A:1130"],
+   "read": ["13A:1130", "13A:30030"]
+  },
+  {"exhibit": 16, "value": 0, "means": "no exhibit has this number"}
+ ],
+ "coinsOnOffer": {
+  "queue": [0, 0, 0],
+  "where": "machine memory $1AF3-$1AF5, not BASIC; empty in the program file and at a new start (ST%(30)=0, 116:3600)",
+  "means": "museum coins on offer, tables/levels.json"
+ },
+ "source": "file 112, 4096 bytes at $9000; interface-ledger/legacy_8000-9FFF_and_variables.json"
+}

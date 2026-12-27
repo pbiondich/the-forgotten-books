@@ -80,7 +80,21 @@ Landor's title is a game box of 1988 that the player can turn over and open (`sr
 - **Back:** a line of three beats ("One hero. Two worlds. Six sorcerers."), two paragraphs, four pictures from the game with captions, a short list, the "At a glance" panel, the system requirements, the product number and the line "Based on <original> (<year>)".
 - **Inside:** the disk, which goes into the drive in the room at a quarter to three in the morning (`src/room.ts`, `src/micro.ts`).
 
+A box follows its original's packaging where that was distinctive. The Book of the Ancients comes in a flat, square record-style sleeve, as its 1987 publisher sold games; Paul's front painting for it is in `books/legacy/sources/art/title/`, and keeps the original cover's own banner lettering in place of Landor's gold title. What the boxes share is their furniture: the publisher's band, the sticker, the layout of the back.
+
 The shelf can then be what it sounds like: the four boxes standing in that room. Pick one up, turn it over, open it. Landor's box, room and machine are the first things to move to `shared/` when the shelf is built.
+
+## Art
+
+New art is an homage to the original's, done as modern 2.5D: the original's own subject, pose, colours and character, drawn afresh. Paul makes it, with image models, from packets the builders prepare, as Landor's sheets were made (`books/landor/sources/`).
+
+- The book's data pack lays out every original picture as its own art object: what it is in the game, its size and colours, and an enlarged crop.
+- For each art object a builder writes a **rich description** grounded in what the original shows: what the thing is and does in the game, how the original drew it (silhouette, pose, colours, the two or three marks that make it recognisable), what must survive into the new picture, and what the new picture may add. Nothing in a description is invented without saying so.
+- A packet is a base sheet made from the original pictures, the book's style sheet, the descriptions, and the words to give an image model. Packets wait for Paul under "Waiting on Paul" on the board; what he sends back goes into the book the way Landor's returns do.
+
+## What makes each book itself
+
+The collection is one family, not one game in four costumes. Each book has a `docs/distinctives.md`, written from the original's screens before its look is built: how it shows a town (one screen, or scrolling), how it shows the wilderness, what its unusual places are and how the original staged them, how its games of chance and skill were laid out and played, what its screen always had on it. The new look keeps each of those in a modern form, and a reviewer checks the finished look against the list.
 
 ## Research
 

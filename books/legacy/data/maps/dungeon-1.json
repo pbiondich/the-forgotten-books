@@ -1,0 +1,194 @@
+{
+ "id": "dungeon-1",
+ "kind": "dungeon",
+ "number": 1,
+ "name": "The Pirate's Lair",
+ "nameFrom": "exhibit 5",
+ "file": "11C",
+ "tileSet": "dungeon",
+ "meaning": "dungeon",
+ "width": 16,
+ "height": 16,
+ "wraps": "coordinates are ANDed with 15",
+ "start": {"level": 1, "x": 0, "y": 1, "facing": 1, "source": "118:30000"},
+ "reached": "from the islands (three-sisters, 72,70), 14E:6105",
+ "out": "climb above level 1: back outside (118:3400)",
+ "prize": {"needs": "PI%(20) sapphire coin and PI%(16) crown", "sets": "ST%(11) OR 16", "source": "118:3250"},
+ "backgroundColours": {"53282": 11, "53283": 6},
+ "bytesFromFile": 2029,
+ "filledWith": 255,
+ "treasure": [
+  {"level": 8, "x": 9, "y": 8, "gives": "PI%(20) SAPPHIRE COIN", "source": "118:4591"},
+  {"level": 8, "x": 11, "y": 8, "gives": "PI%(16) CROWN, unless PI%(16)>0 or PI%(12)>0", "source": "118:4592-4593"}
+ ],
+ "levels": [
+  {
+   "level": 1,
+   "rows": [
+    "ffffffffffffffffffffffffffffffff",
+    "0dff000000000000090b0000000000ff",
+    "00ffffff00ffffffffffffffffff00ff",
+    "00ffff000000ffffff000000ffff00ff",
+    "000900ffff000b000000ff00000e00ff",
+    "ffff000b0b00ffffffffffffffffffff",
+    "000f00ffff0000000100ffffffff00ff",
+    "00ffffffff00ff00ff000000000000ff",
+    "00000c000000ffffffffff00ff00ffff",
+    "ff00ff0cffffff0affffff0eff00ffff",
+    "0000ff000000ff00ffff0a000000ffff",
+    "0effffffff000000ffffff00ffffffff",
+    "000900ffff04ffffffffff000000ffff",
+    "ffff00000000ffff000e0000ff00ffff",
+    "ffffffffff000f0900ffff000000ffff",
+    "ffffffffffffffffffffffffffffffff"
+   ]
+  },
+  {
+   "level": 2,
+   "rows": [
+    "00000e0004000e000a00ffff0000ffff",
+    "00ffffffff04ffffffff000e00ffffff",
+    "00ffffffff00ffffffffffff000000ff",
+    "00ffffff0000ffffff00ffffffff0fff",
+    "0000000000ffff0000010000000000ff",
+    "ffffff0cffffff00ffffffffffffffff",
+    "ff000000ff000000000b0000000000ff",
+    "000fff00ff00ff00ffffffffffff0fff",
+    "00ffff00ff00ff0000000003000000ff",
+    "09ff0000ff00ff0dffffffffffffffff",
+    "000000ffff00000000000dff000e00ff",
+    "01ff00ffffff09ffffffffffffff00ff",
+    "00ff000100ff000000000000ffff03ff",
+    "0effffff00ffffff00ffff00ffff00ff",
+    "0000ffff000e000e00ffff00000000ff",
+    "ffffffffffffffffffffffffffffffff"
+   ]
+  },
+  {
+   "level": 3,
+   "rows": [
+    "ffffff000b00ff000d00ff000300ffff",
+    "ff000300ff000000ff000000ff0e00ff",
+    "ff0fff000000ff000b00ff000000ffff",
+    "ff03ffffffffffffffffffffffffffff",
+    "0000000900ffff00010000090000ffff",
+    "00ffffff00ff0000ff00ffffff00ffff",
+    "000000ff000e00ffff0000ff000000ff",
+    "ffffff00ffffffffffff00ff00ff00ff",
+    "ff00ff0effffff000000000000ff0bff",
+    "ff00ff00ffffff0effffffffffff00ff",
+    "ff00ff01ffffff00ff00ffff000000ff",
+    "0003000000030000000000ff00ffffff",
+    "00ff00ff0fff00ff0fff000e000000ff",
+    "0effffffffffffffffffffff00ff0fff",
+    "0001000e000e000a000a00ff000000ff",
+    "ffffffffffffffffffffffffffffffff"
+   ]
+  },
+  {
+   "level": 4,
+   "rows": [
+    "0000000000000000010000000000ffff",
+    "09ffffff0effff0effff02ffff02ffff",
+    "0000000000000100000000000000ffff",
+    "0eff00ffffffffffffffffffffffffff",
+    "00ff00ff0000000003000e000000ffff",
+    "0000000900ffffffffffff0eff03ffff",
+    "0effffff0000000000000000ff000bff",
+    "0000030000ffffffffffffff00ffffff",
+    "ffffffff000001000000000000ffffff",
+    "00000400ffff0fff00ff0effffffffff",
+    "00ffff00ffff000100000000000000ff",
+    "0000000000ffffffffffffffffff0eff",
+    "ff00ffff000f0000ff00000000ff00ff",
+    "ff0bffff01ffff00ff00ffff09ff0bff",
+    "ff000fff0000ff0dff0dffff000100ff",
+    "ffffffffffffffffffffffffffffffff"
+   ]
+  },
+  {
+   "level": 5,
+   "rows": [
+    "000000ffffff000000ffffffffffffff",
+    "0fff000e00ff00ff000005010005ffff",
+    "00ff00ff00ff03ffffffffffff01ffff",
+    "03ff000e00030000ff000000ff00ffff",
+    "000300ffffff00ff0000ff00ff0000ff",
+    "ffff0000000000ff00ffff00ffff04ff",
+    "0000ffffffffffff0000ff00000000ff",
+    "01ffff00000e00ffff0bffff00ffffff",
+    "01ffff0bffff0001ff03ffff00ff0aff",
+    "0000ff00ff0100ffff00000000ff0fff",
+    "ff000f0000ff000000ffff00ff00ffff",
+    "0000ffffff00ffff00ffff00000000ff",
+    "03ffff000e000003000200ffffff0eff",
+    "00ffff0fffffffffffffffffffff00ff",
+    "0200ff000101000e000e0001010100ff",
+    "ffffffffffffffffffffffffffffffff"
+   ]
+  },
+  {
+   "level": 6,
+   "rows": [
+    "000e00ffffffffff000000ffffffffff",
+    "00ff000000ff000000ff00ff00ff0aff",
+    "00ff00ff000000ff00ff00ff000000ff",
+    "000000ff00ff00ff000e00ffffff00ff",
+    "0fff000f00ff000100ff0000000000ff",
+    "00ff01ff000000ff00ff00ffffffffff",
+    "000e00ff00ff00ff000000ff000000ff",
+    "00ff000000ff000000ff00ffffff0eff",
+    "00ffffff000e00ffffff00ff00000dff",
+    "00ffffffffffffffffff00ff00ff01ff",
+    "00ff000f000400ffffff0000000000ff",
+    "00ff00ffffff00ffffffffffffffffff",
+    "00ff0000000000ffff050000000000ff",
+    "00ffffffffff00ff00ffffffffff00ff",
+    "05000e000300000e00000003000e00ff",
+    "ffffffffffffffffffffffffffffffff"
+   ]
+  },
+  {
+   "level": 7,
+   "rows": [
+    "ffffff000000ffff00000300ffffffff",
+    "00000000ff00ffff01ffff00ffff0dff",
+    "0cffffffff0000ff00ffff00ffff02ff",
+    "0cffff00ffff000000ffff00030000ff",
+    "00010000000100ffff00ffffffffffff",
+    "00ff00ff00ffff000f000f00000000ff",
+    "000000ffffff0000ffffff00ffff00ff",
+    "ff00ffffffff00ffffffff00040000ff",
+    "ff00ffffffff000000000300ffff04ff",
+    "00030000000000ff00ffffffff0f00ff",
+    "00ffffff00ffff00000b00000400ffff",
+    "00000c0000ffff00ffffff00ffff0aff",
+    "09ffffff00000000ffff00000b0000ff",
+    "00ffffffff00ff00000000ffffff04ff",
+    "000000000f00ffffffff0000000000ff",
+    "ffffffffffffffffffffffffffffffff"
+   ]
+  },
+  {
+   "level": 8,
+   "rows": [
+    "00010000ffffffffffffffffffff00ff",
+    "00ffff000000000000ffffffffff0eff",
+    "00ffffffffff00ff000f000000ff0dff",
+    "00ff000300ff00ffffffffff00ff00ff",
+    "01ff0fff03ff00ff0000000000ff00ff",
+    "00ff0003000000ff00ffffffffffffff",
+    "00ffffffffff00030000000b0000ffff",
+    "01ffffffffffffffffffffffff0000ff",
+    "0001000e000e000e000e000e00ff00ff",
+    "ffffffffffffffffffffffffff0000ff",
+    "ff00000003000000000f00000000ffff",
+    "ff00ffffff00ffffffffff00ffff0dff",
+    "ff000000ff00ff000300ff00ff0000ff",
+    "0400ff0000ff0000ff0000ff0001ffff",
+    "ff00ffff000000ffffff000000ffffff",
+    "ffffffffffffffffffffffffffffffff"
+   ]
+  }
+ ]
+}

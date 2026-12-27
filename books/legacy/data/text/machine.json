@@ -1,0 +1,260 @@
+{
+ "what": "Texts inside the machine code. key = file:address. row and column are screen cells.",
+ "texts": [
+  {
+   "key": "101:A451",
+   "where": "inventory, page 1",
+   "row": 10,
+   "column": 5,
+   "text": "ARMOR & WEAPONS  -  QUALITY",
+   "marked": "ARMOR & WEAPONS  -  QUALITY<return><return>"
+  },
+  {
+   "key": "101:A4A2",
+   "where": "inventory, page 2",
+   "row": 8,
+   "column": 10,
+   "text": " OTHER POSSESSIONS",
+   "marked": " OTHER POSSESSIONS <return><return>"
+  },
+  {"key": "101:A626", "where": "inventory", "text": " PLAYER INVENTORY", "marked": " PLAYER INVENTORY "},
+  {"key": "101:A63C", "where": "inventory", "row": 4, "column": 3, "text": "LEVEL", "marked": "LEVEL    "},
+  {"key": "101:A648", "where": "inventory", "row": 6, "column": 3, "text": "TIME-DAYS"},
+  {"key": "101:A654", "where": "inventory", "row": 2, "column": 21, "text": "DEXTERITY"},
+  {"key": "101:A660", "where": "inventory", "row": 3, "column": 21, "text": "STRENGTH"},
+  {"key": "101:A66B", "where": "inventory", "row": 4, "column": 21, "text": "CHARM"},
+  {"key": "101:A673", "where": "inventory", "row": 5, "column": 21, "text": "ENDURANCE"},
+  {"key": "101:A67F", "where": "inventory", "row": 6, "column": 21, "text": "INTELLIGENCE"},
+  {
+   "key": "101:A68E",
+   "where": "inventory",
+   "row": 24,
+   "column": 9,
+   "text": " HIT KEY TO CONTINUE",
+   "marked": " HIT KEY TO CONTINUE "
+  },
+  {
+   "key": "101:AC1D",
+   "where": "message window, choosing a command",
+   "row": 23,
+   "column": 2,
+   "text": "CHANGE COMMAND WITH JOYSTICK\nPRESS BUTTON TO EXECUTE NEW COMMAND",
+   "marked": "CHANGE COMMAND WITH JOYSTICK<return>PRESS BUTTON TO EXECUTE NEW COMMAND"
+  },
+  {
+   "key": "101:AD49",
+   "where": "message window, waiting for a command",
+   "row": 23,
+   "column": 1,
+   "text": "ENTER COMMAND:",
+   "marked": "ENTER COMMAND: "
+  },
+  {
+   "key": "101:AE79",
+   "where": "title over a choice",
+   "row": 22,
+   "column": 2,
+   "text": "CHOOSE:",
+   "marked": "CHOOSE: "
+  },
+  {
+   "key": "101:AE84",
+   "where": "choosing a weapon",
+   "row": 1,
+   "column": 22,
+   "text": "PICK WEAPON",
+   "marked": "PICK WEAPON<return>"
+  },
+  {
+   "key": "101:AE93",
+   "where": "choosing armour",
+   "row": 1,
+   "column": 23,
+   "text": "PICK ARMOR",
+   "marked": "PICK ARMOR<return>"
+  },
+  {
+   "key": "101:AEA1",
+   "where": "choosing an item to hold",
+   "row": 1,
+   "column": 25,
+   "text": "HOLD ITEM",
+   "marked": "HOLD ITEM<return>"
+  },
+  {
+   "key": "101:AEAE",
+   "where": "choosing magic",
+   "row": 1,
+   "column": 22,
+   "text": "PICK MAGIC",
+   "marked": "PICK MAGIC<return>"
+  },
+  {"key": "101:B00E", "where": "the choice is empty", "row": 23, "column": 10, "text": " NOTHING TO SELECT"},
+  {"key": "101:B132", "where": "in a list, for no item", "text": "NOTHING"},
+  {"key": "101:B28E", "where": "status line", "text": "H.P.", "marked": "H.P. "},
+  {"key": "101:B29D", "where": "status line", "text": " FOOD", "marked": " FOOD "},
+  {"key": "101:B2AD", "where": "status line", "text": " GOLD", "marked": " GOLD "},
+  {
+   "key": "101:B4C2",
+   "where": "entering a number",
+   "row": 23,
+   "column": 2,
+   "text": "ENTER NUMBER BY KEYBOARD OR JOYSTICK",
+   "marked": "<white>ENTER NUMBER BY <yellow>KEYBOARD <white>OR <cyan>JOYSTICK<white><return>"
+  },
+  {
+   "key": "101:B517",
+   "where": "entering a number with the joystick",
+   "row": 23,
+   "column": 2,
+   "text": "USE JOYSTICK - PRESS BUTTON WHEN DONE\n  HORIZONTAL - SLOW CHANGE\n  VERTICAL   - FAST CHANGE",
+   "marked": "USE JOYSTICK - PRESS BUTTON WHEN DONE<return><return><cyan>  HORIZONTAL - SLOW CHANGE<return>  VERTICAL   - FAST CHANGE<white><return>"
+  },
+  {
+   "key": "13B:7F59",
+   "where": "title over exhibit 0's view",
+   "row": 14,
+   "column": 19,
+   "text": "ANCIENT ARTIFACT",
+   "marked": "<cyan>ANCIENT ARTIFACT"
+  },
+  {
+   "key": "13B:7F6D",
+   "where": "title over exhibit 1's view",
+   "row": 14,
+   "column": 23,
+   "text": "WEAPONRY",
+   "marked": "<green>WEAPONRY"
+  },
+  {
+   "key": "13B:7F79",
+   "where": "title over exhibit 2's view",
+   "row": 14,
+   "column": 22,
+   "text": "THORNBERRY",
+   "marked": "<green>THORNBERRY"
+  },
+  {
+   "key": "13B:7F87",
+   "where": "title over exhibit 3's view",
+   "row": 14,
+   "column": 22,
+   "text": "A FOUNTAIN",
+   "marked": "<green>A FOUNTAIN"
+  },
+  {
+   "key": "13B:7F95",
+   "where": "title over exhibit 4's view",
+   "row": 14,
+   "column": 21,
+   "text": "HERB OF LIFE",
+   "marked": "<yellow>HERB OF LIFE"
+  },
+  {
+   "key": "13B:7FA5",
+   "where": "title over exhibit 5's view",
+   "row": 14,
+   "column": 20,
+   "text": "PIRATE TREASURE",
+   "marked": "<yellow>PIRATE TREASURE"
+  },
+  {
+   "key": "13B:7FB8",
+   "where": "title over exhibit 6's view",
+   "row": 14,
+   "column": 20,
+   "text": "NATIVE CURRENCY",
+   "marked": "<yellow>NATIVE CURRENCY"
+  },
+  {
+   "key": "13B:7FCB",
+   "where": "title over exhibit 7's view",
+   "row": 14,
+   "column": 19,
+   "text": "STONES OF WISDOM",
+   "marked": "<purple>STONES OF WISDOM"
+  },
+  {
+   "key": "13B:7FDF",
+   "where": "title over exhibit 8's view",
+   "row": 14,
+   "column": 22,
+   "text": "A TAPESTRY",
+   "marked": "<purple>A TAPESTRY"
+  },
+  {
+   "key": "13B:7FED",
+   "where": "title over exhibit 9's view",
+   "row": 14,
+   "column": 23,
+   "text": "THE TEST",
+   "marked": "<cyan>THE TEST"
+  },
+  {
+   "key": "13B:7FF9",
+   "where": "title over exhibit 10's view",
+   "row": 14,
+   "column": 21,
+   "text": "LOST DISPLAYS",
+   "marked": "<cyan>LOST DISPLAYS"
+  },
+  {
+   "key": "13B:800A",
+   "where": "title over exhibit 11's view",
+   "row": 14,
+   "column": 21,
+   "text": "THE GUARDIAN",
+   "marked": "<cyan>THE GUARDIAN"
+  },
+  {
+   "key": "13B:801A",
+   "where": "title over exhibit 12's view",
+   "row": 14,
+   "column": 22,
+   "text": "FOUR JEWELS",
+   "marked": "<yellow>FOUR JEWELS"
+  },
+  {
+   "key": "13B:8029",
+   "where": "title over exhibit 13's view",
+   "row": 14,
+   "column": 24,
+   "text": "PEGASUS",
+   "marked": "<white>PEGASUS"
+  },
+  {
+   "key": "13B:8034",
+   "where": "title over exhibit 14's view",
+   "row": 14,
+   "column": 22,
+   "text": "INFORMATION",
+   "marked": "<white>INFORMATION"
+  },
+  {
+   "key": "13B:8043",
+   "where": "title over exhibit 15's view",
+   "row": 14,
+   "column": 24,
+   "text": "WELCOME",
+   "marked": "<white>WELCOME"
+  },
+  {
+   "key": "171:52DA",
+   "where": "Flip-Flop, left of the board",
+   "row": 2,
+   "column": 2,
+   "text": "GOLD",
+   "marked": "<white>GOLD"
+  },
+  {"key": "171:52E5", "where": "Flip-Flop, left of the board", "row": 6, "column": 2, "text": "BET"},
+  {"key": "171:52EE", "where": "Flip-Flop, left of the board", "row": 10, "column": 1, "text": "NUMBER"},
+  {
+   "key": "171:52FA",
+   "where": "Flip-Flop, left of the board",
+   "row": 15,
+   "column": 2,
+   "text": "COLOR",
+   "marked": "COLOR<return><return>"
+  }
+ ]
+}

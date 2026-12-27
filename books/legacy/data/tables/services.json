@@ -1,0 +1,128 @@
+{
+ "what": "What each house in town does, for SPEAK and for ROB. V0 is the town's price factor (tables/towns.json).",
+ "services": [
+  {
+   "code": 203,
+   "name": "food",
+   "speak": "price a day INT(13-KA/7)/10; at most 5000 days",
+   "rob": "30 to 59 days; each success adds RND to V6, and over 1 there are NO ITEMS WITHIN REACH",
+   "at": "154:4300-4399",
+   "mail": {
+    "offered": "after buying, when you have no letter, had none on arrival, are not in town 11 and did not rob",
+    "to": "town VC-1, VC or VC+1 but never VC itself, 0 to 10",
+    "pays": "95 + 15*INT(RND*3) when you SPEAK at the food shop of the town",
+    "at": "154:4301-4304, 4385-4398"
+   }
+  },
+  {
+   "code": 200,
+   "name": "weapons",
+   "speak": "buy or sell; see equipment.json",
+   "rob": "slots 0 to 4: 3 in 10 fail (YOU COULDN'T GRAB THE); after two tries nothing is in reach",
+   "at": "154:4500-4590, 4700-4890"
+  },
+  {
+   "code": 201,
+   "name": "armour",
+   "speak": "buy or sell; see equipment.json",
+   "rob": "slots 5 to 7, the same",
+   "at": "154:4600-4680, 4700-4890"
+  },
+  {
+   "code": 205,
+   "name": "magic",
+   "speak": "six spells times V0, at most 100 of each, 20 KILL FLASH",
+   "rob": "THERE'S NOTHING TO REALLY CARRY HERE",
+   "at": "154:4900-4990"
+  },
+  {
+   "code": 202,
+   "name": "travel",
+   "speak": "a raft INT(V0*1200/15^.6), laid down outside the town, else CLIMBING GEAR INT(30*V0)",
+   "rob": "nothing to carry",
+   "raftWhen": "towns 0 to 10: while ST%(13) is 3 or less (town 2 sells one even then, and takes the oldest away); town 11: while no raft is about",
+   "at": "154:5200-5290"
+  },
+  {
+   "code": 206,
+   "name": "healer",
+   "speak": "WOUND CARE INT((most-HP)/2*V0+.9); HEALING HERBS INT(most/3*V0)+30 apiece, at most 40 in all, only after exhibit 4 (EX%(4)<>0). most = ST%(19)",
+   "herbs": "after exhibit 4 every visit counts EX%(4) up; from 7 on he says YOU'RE READY FOR HERBS; a purchase sets it to 99. He sells them from the first visit on all the same",
+   "guardians": {
+    "what": "after the business, while ST%(18)>0",
+    "1": "in town 11 the Guardians' program (174); elsewhere A DISTANT HEALER AWAITS YOU",
+    "2": "with fewer than four jewels YOU'LL NEED TO GET ALL 4 JEWELS, else 174",
+    "3": "with the four jewels FIND A WAY TO THE FORTRESS",
+    "4": "with the four jewels 174: congratulations"
+   },
+   "at": "154:5300-5490"
+  },
+  {
+   "code": 207,
+   "name": "bank",
+   "speak": "interest first, then 1 deposit, 2 withdraw, 3 balance",
+   "interest": {
+    "follow": "N = min(BU, 5000); BU = INT(BU + N*(INT(TM)-ST%(36))/999)",
+    "decision": "bank_interest_cap",
+    "cartridge": "BU = INT(BU + BU*(INT(TM)-ST%(36))/999)"
+   },
+   "rob": "150 to 240 gold in tens, once a visit; the alarm goes up",
+   "at": "154:5000-5180"
+  },
+  {
+   "code": 208,
+   "name": "lender",
+   "speak": "lends up to 200*LV; you owe 1.5 times that within 120 days. A payment short of the whole takes .8 of itself off the debt. Overdue: at least INT(.3*debt)+1 (all your gold, or all but 10 when you have more than 30, if that is less) and 14 more days",
+   "rob": "150 to 240 gold in tens, once a visit, only when the alarm is up",
+   "at": "154:8000-8270, 12050-12080"
+  },
+  {
+   "code": 204,
+   "name": "buy-back",
+   "speak": "bargains for your used weapons and armour",
+   "rob": "150 to 240 gold in tens, once a visit with the lender's, only when the alarm is up",
+   "at": "154:7000-7850, 12050-12080"
+  },
+  {
+   "code": 212,
+   "name": "fortune",
+   "speak": "5 + INT(SQR(GD)/9) gold; the next of 36 lines, three a visit",
+   "at": "154:8500-8580"
+  },
+  {
+   "code": 213,
+   "name": "training",
+   "speak": "50 gold; armour, or weapons in towns 2 and 9; see gaming.json",
+   "at": "154:5800-5850"
+  },
+  {"code": 214, "name": "blackjack", "speak": "see gaming.json", "at": "154:5500-5540"},
+  {"code": 216, "name": "flip-flop", "speak": "see gaming.json", "at": "154:5500-5540"},
+  {
+   "code": 215,
+   "name": "jail",
+   "speak": "out for half your gold when you have 150 or more; else all of it, and then also the weapon or armour in your last filled slot (7 down to 0), after which nothing is in hand or worn; if there is none, 100 gold are borrowed in your name for 120 days",
+   "at": "154:8900-8990"
+  },
+  {
+   "code": 210,
+   "name": "mint",
+   "speak": "NOBODY ANSWERS",
+   "rob": "ST%(0) gold; ST%(0) falls to .8 of it, for ever; once a visit; the alarm goes up",
+   "at": "154:12200-12220"
+  }
+ ],
+ "town": {
+  "overdue": "towns 0, 1, 2, 5, 6, 7 and 10 turn you away while a loan is overdue (V0%), all but the lender, the buy-back shop, the bank, the jailer and the gaming houses (154:4020-4025, 25110)",
+  "alarm": "AF=1: nobody talks to you, guards come. It goes up when a guard is attacked, when the bank or the mint is robbed, or when V8, which counts your steps after a killed merchant, passes 19 (154:440): it starts at 1 when one cell 178 was cleared away with him, at 18 when none was (154:2100-2110)",
+  "robbing": "food, weapon, armour, lender and buy-back only while the alarm or V8 is running: else THE MERCHANT WON'T LET YOU ROB (154:6560)",
+  "remembered": "leaving with the alarm up, dying there or being let out of its jail sets ST%(31)=VC, else it is -1; the town whose number is there greets you with the alarm: WE REMEMBER YOU - SLIME! (154:1730, 8980, 25100)",
+  "leaving": {
+   "follow": "LEAVE walks you out only when S0<>215 (not in jail), AF=0 and V8=0",
+   "decision": "town_exit_theft_condition",
+   "cartridge": "without the V8=0",
+   "at": "154:1700"
+  },
+  "coins": "after business in a house, 4.5 in 100: a museum coin from the queue for INT(50+RND*LV*20) gold, half that if you have less (154:9000-9090)",
+  "jail": "below 90 hit points with two or more guards on you, where the town has a jail (code 211): THE GUARDS OVERWHELM YOU (154:3000, 8800)"
+ }
+}

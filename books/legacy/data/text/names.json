@@ -1,0 +1,640 @@
+{
+ "what": "Names from the start image (file 112) and the towns' own files. Lists the rules index by number.",
+ "texts": [
+  {"key": "112:WA$(0)", "list": "WA$", "index": 0, "text": "BARE HANDS", "what": "weapons (0..8) and armour (9..13)"},
+  {"key": "112:WA$(1)", "list": "WA$", "index": 1, "text": "KNIFE", "what": "weapons (0..8) and armour (9..13)"},
+  {
+   "key": "112:WA$(2)",
+   "list": "WA$",
+   "index": 2,
+   "text": "LEADED CLUB",
+   "what": "weapons (0..8) and armour (9..13)"
+  },
+  {
+   "key": "112:WA$(3)",
+   "list": "WA$",
+   "index": 3,
+   "text": "BLADED STAFF",
+   "what": "weapons (0..8) and armour (9..13)"
+  },
+  {"key": "112:WA$(4)", "list": "WA$", "index": 4, "text": "FLAIL", "what": "weapons (0..8) and armour (9..13)"},
+  {"key": "112:WA$(5)", "list": "WA$", "index": 5, "text": "WAR HAMMER", "what": "weapons (0..8) and armour (9..13)"},
+  {
+   "key": "112:WA$(6)",
+   "list": "WA$",
+   "index": 6,
+   "text": "BOW & ARROW",
+   "what": "weapons (0..8) and armour (9..13)"
+  },
+  {"key": "112:WA$(7)", "list": "WA$", "index": 7, "text": "BROADAXE", "what": "weapons (0..8) and armour (9..13)"},
+  {
+   "key": "112:WA$(8)",
+   "list": "WA$",
+   "index": 8,
+   "text": "COMPOUND BOW",
+   "what": "weapons (0..8) and armour (9..13)"
+  },
+  {
+   "key": "112:WA$(9)",
+   "list": "WA$",
+   "index": 9,
+   "text": "STUDDED HIDE",
+   "what": "weapons (0..8) and armour (9..13)"
+  },
+  {
+   "key": "112:WA$(10)",
+   "list": "WA$",
+   "index": 10,
+   "text": "RING MAIL",
+   "what": "weapons (0..8) and armour (9..13)"
+  },
+  {
+   "key": "112:WA$(11)",
+   "list": "WA$",
+   "index": 11,
+   "text": "DOUBLE MAIL",
+   "what": "weapons (0..8) and armour (9..13)"
+  },
+  {
+   "key": "112:WA$(12)",
+   "list": "WA$",
+   "index": 12,
+   "text": "PLATED MAIL",
+   "what": "weapons (0..8) and armour (9..13)"
+  },
+  {
+   "key": "112:WA$(13)",
+   "list": "WA$",
+   "index": 13,
+   "text": "MYTHAN PLATE",
+   "what": "weapons (0..8) and armour (9..13)"
+  },
+  {
+   "key": "112:QU$(0)",
+   "list": "QU$",
+   "index": 0,
+   "text": "SHODDY",
+   "what": "quality of a weapon or armour, best last"
+  },
+  {
+   "key": "112:QU$(1)",
+   "list": "QU$",
+   "index": 1,
+   "text": "FAIR",
+   "what": "quality of a weapon or armour, best last"
+  },
+  {
+   "key": "112:QU$(2)",
+   "list": "QU$",
+   "index": 2,
+   "text": "GOOD",
+   "what": "quality of a weapon or armour, best last"
+  },
+  {
+   "key": "112:QU$(3)",
+   "list": "QU$",
+   "index": 3,
+   "text": "GREAT",
+   "what": "quality of a weapon or armour, best last"
+  },
+  {
+   "key": "112:QU$(4)",
+   "list": "QU$",
+   "index": 4,
+   "text": "SUPERB",
+   "what": "quality of a weapon or armour, best last"
+  },
+  {"key": "112:IT$(0)", "list": "IT$", "index": 0, "text": "NOTHING", "what": "possessions, by item number"},
+  {"key": "112:IT$(1)", "list": "IT$", "index": 1, "text": "GOLD ARMBAND", "what": "possessions, by item number"},
+  {"key": "112:IT$(2)", "list": "IT$", "index": 2, "text": "CLIMBING GEAR", "what": "possessions, by item number"},
+  {"key": "112:IT$(3)", "list": "IT$", "index": 3, "text": "HEALING HERBS", "what": "possessions, by item number"},
+  {"key": "112:IT$(4)", "list": "IT$", "index": 4, "text": "IRON KEY", "what": "possessions, by item number"},
+  {"key": "112:IT$(5)", "list": "IT$", "index": 5, "text": "COPPER KEY", "what": "possessions, by item number"},
+  {"key": "112:IT$(6)", "list": "IT$", "index": 6, "text": "BRASS KEY", "what": "possessions, by item number"},
+  {"key": "112:IT$(7)", "list": "IT$", "index": 7, "text": "STONE KEY", "what": "possessions, by item number"},
+  {"key": "112:IT$(8)", "list": "IT$", "index": 8, "text": "MAGIC SEEDS", "what": "possessions, by item number"},
+  {"key": "112:IT$(9)", "list": "IT$", "index": 9, "text": "MAIL", "what": "possessions, by item number"},
+  {"key": "112:IT$(10)", "list": "IT$", "index": 10, "text": "TULIP", "what": "possessions, by item number"},
+  {"key": "112:IT$(11)", "list": "IT$", "index": 11, "text": "COMPASS", "what": "possessions, by item number"},
+  {"key": "112:IT$(12)", "list": "IT$", "index": 12, "text": "MAGIC ICE", "what": "possessions, by item number"},
+  {"key": "112:IT$(13)", "list": "IT$", "index": 13, "text": "SCEPTOR", "what": "possessions, by item number"},
+  {"key": "112:IT$(14)", "list": "IT$", "index": 14, "text": "GUARD JEWEL", "what": "possessions, by item number"},
+  {"key": "112:IT$(15)", "list": "IT$", "index": 15, "text": "COMPENDIUM", "what": "possessions, by item number"},
+  {"key": "112:IT$(16)", "list": "IT$", "index": 16, "text": "CROWN", "what": "possessions, by item number"},
+  {"key": "112:IT$(17)", "list": "IT$", "index": 17, "text": "JADE COIN", "what": "possessions, by item number"},
+  {"key": "112:IT$(18)", "list": "IT$", "index": 18, "text": "TOPAZ COIN", "what": "possessions, by item number"},
+  {"key": "112:IT$(19)", "list": "IT$", "index": 19, "text": "AMETHYST COIN", "what": "possessions, by item number"},
+  {"key": "112:IT$(20)", "list": "IT$", "index": 20, "text": "SAPPHIRE COIN", "what": "possessions, by item number"},
+  {"key": "112:IT$(21)", "list": "IT$", "index": 21, "text": "TURQUOISE COIN", "what": "possessions, by item number"},
+  {"key": "112:IT$(22)", "list": "IT$", "index": 22, "text": "RUBY COIN", "what": "possessions, by item number"},
+  {"key": "112:IT$(23)", "list": "IT$", "index": 23, "text": "DIAMOND COIN", "what": "possessions, by item number"},
+  {"key": "112:IT$(24)", "list": "IT$", "index": 24, "text": "MAGIC FLAME", "what": "possessions, by item number"},
+  {"key": "112:IT$(25)", "list": "IT$", "index": 25, "text": "FIREBOLT", "what": "possessions, by item number"},
+  {"key": "112:IT$(26)", "list": "IT$", "index": 26, "text": "BEFUDDLE SPELL", "what": "possessions, by item number"},
+  {
+   "key": "112:IT$(27)",
+   "list": "IT$",
+   "index": 27,
+   "text": "PSYCHO STRENGTH",
+   "what": "possessions, by item number"
+  },
+  {"key": "112:IT$(28)", "list": "IT$", "index": 28, "text": "KILL FLASH", "what": "possessions, by item number"},
+  {"key": "112:IT$(29)", "list": "IT$", "index": 29, "text": "SEEK SPELL", "what": "possessions, by item number"},
+  {"key": "112:OP$(0)", "list": "OP$", "index": 0, "text": "USE", "what": "what USE prints before the item's name"},
+  {"key": "112:OP$(1)", "list": "OP$", "index": 1, "text": "TWIST", "what": "what USE prints before the item's name"},
+  {"key": "112:OP$(2)", "list": "OP$", "index": 2, "text": "READY", "what": "what USE prints before the item's name"},
+  {"key": "112:OP$(3)", "list": "OP$", "index": 3, "text": "EAT", "what": "what USE prints before the item's name"},
+  {"key": "112:OP$(4)", "list": "OP$", "index": 4, "text": "USE", "what": "what USE prints before the item's name"},
+  {"key": "112:OP$(5)", "list": "OP$", "index": 5, "text": "USE", "what": "what USE prints before the item's name"},
+  {"key": "112:OP$(6)", "list": "OP$", "index": 6, "text": "USE", "what": "what USE prints before the item's name"},
+  {"key": "112:OP$(7)", "list": "OP$", "index": 7, "text": "USE", "what": "what USE prints before the item's name"},
+  {"key": "112:OP$(8)", "list": "OP$", "index": 8, "text": "EAT", "what": "what USE prints before the item's name"},
+  {"key": "112:OP$(9)", "list": "OP$", "index": 9, "text": "READ", "what": "what USE prints before the item's name"},
+  {
+   "key": "112:OP$(10)",
+   "list": "OP$",
+   "index": 10,
+   "text": "SMELL",
+   "what": "what USE prints before the item's name"
+  },
+  {
+   "key": "112:OP$(11)",
+   "list": "OP$",
+   "index": 11,
+   "text": "LOOK AT",
+   "what": "what USE prints before the item's name"
+  },
+  {
+   "key": "112:OP$(12)",
+   "list": "OP$",
+   "index": 12,
+   "text": "THROW",
+   "what": "what USE prints before the item's name"
+  },
+  {"key": "112:OP$(13)", "list": "OP$", "index": 13, "text": "TAP", "what": "what USE prints before the item's name"},
+  {"key": "112:OP$(14)", "list": "OP$", "index": 14, "text": "USE", "what": "what USE prints before the item's name"},
+  {
+   "key": "112:OP$(15)",
+   "list": "OP$",
+   "index": 15,
+   "text": "READ",
+   "what": "what USE prints before the item's name"
+  },
+  {"key": "112:OP$(16)", "list": "OP$", "index": 16, "text": "USE", "what": "what USE prints before the item's name"},
+  {"key": "112:TW$(0)", "list": "TW$", "index": 0, "text": "ISLE CITY", "what": "towns"},
+  {"key": "112:TW$(1)", "list": "TW$", "index": 1, "text": "COBBLETON", "what": "towns"},
+  {"key": "112:TW$(2)", "list": "TW$", "index": 2, "text": "ALANVILLE", "what": "towns"},
+  {"key": "112:TW$(3)", "list": "TW$", "index": 3, "text": "GRAND LEDGE", "what": "towns"},
+  {"key": "112:TW$(4)", "list": "TW$", "index": 4, "text": "BIG RAPIDS", "what": "towns"},
+  {"key": "112:TW$(5)", "list": "TW$", "index": 5, "text": "THORNBERRY", "what": "towns"},
+  {"key": "112:TW$(6)", "list": "TW$", "index": 6, "text": "MAZELTON", "what": "towns"},
+  {"key": "112:TW$(7)", "list": "TW$", "index": 7, "text": "THOMPSON CROSSING", "what": "towns"},
+  {"key": "112:TW$(8)", "list": "TW$", "index": 8, "text": "MERCHANT SQUARE", "what": "towns"},
+  {"key": "112:TW$(9)", "list": "TW$", "index": 9, "text": "LAINGSBURG", "what": "towns"},
+  {"key": "112:TW$(10)", "list": "TW$", "index": 10, "text": "HOLY POINT", "what": "towns"},
+  {"key": "112:TW$(11)", "list": "TW$", "index": 11, "text": "EAGLE HOLLOW", "what": "towns"},
+  {"key": "112:MN$(0)", "list": "MN$", "index": 0, "text": "PIXIE", "what": "outdoor creatures"},
+  {"key": "112:MN$(1)", "list": "MN$", "index": 1, "text": "STRIDER", "what": "outdoor creatures"},
+  {"key": "112:MN$(2)", "list": "MN$", "index": 2, "text": "FARMER", "what": "outdoor creatures"},
+  {"key": "112:MN$(3)", "list": "MN$", "index": 3, "text": "EATON WARRIOR", "what": "outdoor creatures"},
+  {"key": "112:MN$(4)", "list": "MN$", "index": 4, "text": "BANDIT", "what": "outdoor creatures"},
+  {"key": "112:MN$(5)", "list": "MN$", "index": 5, "text": "SHADOW WISP", "what": "outdoor creatures"},
+  {"key": "112:MN$(6)", "list": "MN$", "index": 6, "text": "HUGGYN", "what": "outdoor creatures"},
+  {"key": "112:MN$(7)", "list": "MN$", "index": 7, "text": "SPRAYFISH", "what": "outdoor creatures"},
+  {"key": "112:MN$(8)", "list": "MN$", "index": 8, "text": "WAVE SKIMMER", "what": "outdoor creatures"},
+  {"key": "112:MN$(9)", "list": "MN$", "index": 9, "text": "SEA SWALLOW", "what": "outdoor creatures"},
+  {"key": "112:MN$(10)", "list": "MN$", "index": 10, "text": "GIANT MANTRAY", "what": "outdoor creatures"},
+  {"key": "112:MN$(11)", "list": "MN$", "index": 11, "text": "WIND STALKER", "what": "outdoor creatures"},
+  {"key": "112:MN$(12)", "list": "MN$", "index": 12, "text": "SCORPOD", "what": "outdoor creatures"},
+  {"key": "112:MN$(13)", "list": "MN$", "index": 13, "text": "BONE DWELLER", "what": "outdoor creatures"},
+  {"key": "112:MN$(14)", "list": "MN$", "index": 14, "text": "PRACTON PIERCER", "what": "outdoor creatures"},
+  {"key": "112:MN$(15)", "list": "MN$", "index": 15, "text": "CARRION MANGLER", "what": "outdoor creatures"},
+  {"key": "112:MN$(16)", "list": "MN$", "index": 16, "text": "VENTRO FLAILER", "what": "outdoor creatures"},
+  {"key": "112:MN$(17)", "list": "MN$", "index": 17, "text": "STINGING RAKISH", "what": "outdoor creatures"},
+  {"key": "112:MN$(18)", "list": "MN$", "index": 18, "text": "BLISTOPOD", "what": "outdoor creatures"},
+  {"key": "112:MN$(19)", "list": "MN$", "index": 19, "text": "PIT STRIKER", "what": "outdoor creatures"},
+  {"key": "112:MN$(20)", "list": "MN$", "index": 20, "text": "SLASH NETTLE", "what": "outdoor creatures"},
+  {"key": "112:MN$(21)", "list": "MN$", "index": 21, "text": "VENOM FLOATER", "what": "outdoor creatures"},
+  {"key": "112:MN$(22)", "list": "MN$", "index": 22, "text": "PULP CRAWLER", "what": "outdoor creatures"},
+  {"key": "112:MN$(23)", "list": "MN$", "index": 23, "text": "THRUST CREEPER", "what": "outdoor creatures"},
+  {"key": "112:MN$(24)", "list": "MN$", "index": 24, "text": "SLIME WEIRD", "what": "outdoor creatures"},
+  {"key": "112:MN$(25)", "list": "MN$", "index": 25, "text": "SCRABBLER", "what": "outdoor creatures"},
+  {"key": "112:MN$(26)", "list": "MN$", "index": 26, "text": "NEURAL CLOUD", "what": "outdoor creatures"},
+  {"key": "112:MN$(27)", "list": "MN$", "index": 27, "text": "CHURLER", "what": "outdoor creatures"},
+  {"key": "112:MN$(28)", "list": "MN$", "index": 28, "text": "ROCK BEETLE", "what": "outdoor creatures"},
+  {"key": "112:MN$(29)", "list": "MN$", "index": 29, "text": "MAMMOTH SCREECHER", "what": "outdoor creatures"},
+  {"key": "112:MN$(30)", "list": "MN$", "index": 30, "text": "MIME GHOUL", "what": "outdoor creatures"},
+  {"key": "112:MN$(31)", "list": "MN$", "index": 31, "text": "MASTON LEAPER", "what": "outdoor creatures"},
+  {"key": "112:CM$(0)", "list": "CM$", "index": 0, "text": "ARMOR", "what": "commands"},
+  {"key": "112:CM$(1)", "list": "CM$", "index": 1, "text": "CLIMB", "what": "commands"},
+  {"key": "112:CM$(2)", "list": "CM$", "index": 2, "text": "DISEMBARK", "what": "commands"},
+  {"key": "112:CM$(3)", "list": "CM$", "index": 3, "text": "END", "what": "commands"},
+  {"key": "112:CM$(4)", "list": "CM$", "index": 4, "text": "FIGHT", "what": "commands"},
+  {"key": "112:CM$(5)", "list": "CM$", "index": 5, "text": "GAMESPEED", "what": "commands"},
+  {"key": "112:CM$(6)", "list": "CM$", "index": 6, "text": "HOLD", "what": "commands"},
+  {"key": "112:CM$(7)", "list": "CM$", "index": 7, "text": "INVENTORY", "what": "commands"},
+  {"key": "112:CM$(8)", "list": "CM$", "index": 8, "text": "LEAVE", "what": "commands"},
+  {"key": "112:CM$(9)", "list": "CM$", "index": 9, "text": "MAGIC", "what": "commands"},
+  {"key": "112:CM$(10)", "list": "CM$", "index": 10, "text": "OPEN", "what": "commands"},
+  {"key": "112:CM$(11)", "list": "CM$", "index": 11, "text": "PASS", "what": "commands"},
+  {"key": "112:CM$(12)", "list": "CM$", "index": 12, "text": "ROB", "what": "commands"},
+  {"key": "112:CM$(13)", "list": "CM$", "index": 13, "text": "SPEAK", "what": "commands"},
+  {"key": "112:CM$(14)", "list": "CM$", "index": 14, "text": "TAKE", "what": "commands"},
+  {"key": "112:CM$(15)", "list": "CM$", "index": 15, "text": "USE", "what": "commands"},
+  {"key": "112:CM$(16)", "list": "CM$", "index": 16, "text": "*", "what": "commands"},
+  {"key": "112:CM$(17)", "list": "CM$", "index": 17, "text": "WEAPON", "what": "commands"},
+  {"key": "112:CM$(18)", "list": "CM$", "index": 18, "text": "XAMINE", "what": "commands"},
+  {"key": "112:D$(0)", "list": "D$", "index": 0, "text": "NORTH", "what": "directions"},
+  {"key": "112:D$(1)", "list": "D$", "index": 1, "text": "EAST", "what": "directions"},
+  {"key": "112:D$(2)", "list": "D$", "index": 2, "text": "SOUTH", "what": "directions"},
+  {"key": "112:D$(3)", "list": "D$", "index": 3, "text": "WEST", "what": "directions"},
+  {"key": "112:CH$(0)", "list": "CH$", "index": 0, "text": "YES", "what": "answers in a choice"},
+  {"key": "112:CH$(1)", "list": "CH$", "index": 1, "text": "NO", "what": "answers in a choice"},
+  {"key": "112:CH$(2)", "list": "CH$", "index": 2, "text": "BUY", "what": "answers in a choice"},
+  {"key": "112:CH$(3)", "list": "CH$", "index": 3, "text": "SELL", "what": "answers in a choice"},
+  {"key": "112:CH$(4)", "list": "CH$", "index": 4, "text": "NEITHER", "what": "answers in a choice"},
+  {"key": "112:CH$(5)", "list": "CH$", "index": 5, "text": "HIT", "what": "answers in a choice"},
+  {"key": "112:CH$(6)", "list": "CH$", "index": 6, "text": "STAY", "what": "answers in a choice"},
+  {"key": "112:CH$(7)", "list": "CH$", "index": 7, "text": "RED", "what": "answers in a choice"},
+  {"key": "112:CH$(8)", "list": "CH$", "index": 8, "text": "WHITE", "what": "answers in a choice"},
+  {"key": "112:CH$(9)", "list": "CH$", "index": 9, "text": "FLAME", "what": "answers in a choice"},
+  {"key": "112:CH$(10)", "list": "CH$", "index": 10, "text": "BOLT", "what": "answers in a choice"},
+  {"key": "112:CH$(11)", "list": "CH$", "index": 11, "text": "NOTHING", "what": "answers in a choice"},
+  {"key": "town-0:B$(0)", "list": "B$", "index": 0, "text": "WATER SNACKS", "what": "sign of a house in ISLE CITY"},
+  {"key": "town-0:B$(1)", "list": "B$", "index": 1, "text": "FLUID MOTION", "what": "sign of a house in ISLE CITY"},
+  {"key": "town-0:B$(2)", "list": "B$", "index": 2, "text": "ICE TOUGH", "what": "sign of a house in ISLE CITY"},
+  {
+   "key": "town-0:B$(3)",
+   "list": "B$",
+   "index": 3,
+   "text": "LIQUID ILLUSIONS",
+   "what": "sign of a house in ISLE CITY"
+  },
+  {"key": "town-0:B$(4)", "list": "B$", "index": 4, "text": "SAIL AWAY", "what": "sign of a house in ISLE CITY"},
+  {
+   "key": "town-0:B$(6)",
+   "list": "B$",
+   "index": 6,
+   "text": "CAPTAIN GREED'S",
+   "what": "sign of a house in ISLE CITY"
+  },
+  {"key": "town-1:B$(0)", "list": "B$", "index": 0, "text": "URBAN CRUNCH", "what": "sign of a house in COBBLETON"},
+  {"key": "town-1:B$(1)", "list": "B$", "index": 1, "text": "STREET SHOP", "what": "sign of a house in COBBLETON"},
+  {"key": "town-1:B$(2)", "list": "B$", "index": 2, "text": "CITY STEEL", "what": "sign of a house in COBBLETON"},
+  {
+   "key": "town-1:B$(5)",
+   "list": "B$",
+   "index": 5,
+   "text": "THE GENTLE TOUCH",
+   "what": "sign of a house in COBBLETON"
+  },
+  {"key": "town-1:B$(6)", "list": "B$", "index": 6, "text": "HONEST ABE'S", "what": "sign of a house in COBBLETON"},
+  {"key": "town-1:B$(7)", "list": "B$", "index": 7, "text": "SHADY SARAH'S", "what": "sign of a house in COBBLETON"},
+  {"key": "town-1:B$(9)", "list": "B$", "index": 9, "text": "DEN O' DELIGHT", "what": "sign of a house in COBBLETON"},
+  {"key": "town-2:B$(0)", "list": "B$", "index": 0, "text": "YUM YUM'S", "what": "sign of a house in ALANVILLE"},
+  {"key": "town-2:B$(1)", "list": "B$", "index": 1, "text": "GIANT MART", "what": "sign of a house in ALANVILLE"},
+  {"key": "town-2:B$(2)", "list": "B$", "index": 2, "text": "SLEW 'N SLAY", "what": "sign of a house in ALANVILLE"},
+  {
+   "key": "town-2:B$(3)",
+   "list": "B$",
+   "index": 3,
+   "text": "DISCOUNT SPELLS",
+   "what": "sign of a house in ALANVILLE"
+  },
+  {"key": "town-2:B$(4)", "list": "B$", "index": 4, "text": "IF IT FLOATS", "what": "sign of a house in ALANVILLE"},
+  {
+   "key": "town-2:B$(5)",
+   "list": "B$",
+   "index": 5,
+   "text": "HEALTH GUARDIANS",
+   "what": "sign of a house in ALANVILLE"
+  },
+  {"key": "town-2:B$(8)", "list": "B$", "index": 8, "text": "THE ACADEMY", "what": "sign of a house in ALANVILLE"},
+  {"key": "town-2:B$(9)", "list": "B$", "index": 9, "text": "DOUBLE-BUCKS", "what": "sign of a house in ALANVILLE"},
+  {
+   "key": "town-3:B$(0)",
+   "list": "B$",
+   "index": 0,
+   "text": "COUNTRY FRESH",
+   "what": "sign of a house in GRAND LEDGE"
+  },
+  {"key": "town-3:B$(1)", "list": "B$", "index": 1, "text": "FAMILY ARMS", "what": "sign of a house in GRAND LEDGE"},
+  {"key": "town-3:B$(2)", "list": "B$", "index": 2, "text": "HOME MADE", "what": "sign of a house in GRAND LEDGE"},
+  {
+   "key": "town-3:B$(3)",
+   "list": "B$",
+   "index": 3,
+   "text": "BACKWOODS SPELLS",
+   "what": "sign of a house in GRAND LEDGE"
+  },
+  {
+   "key": "town-3:B$(5)",
+   "list": "B$",
+   "index": 5,
+   "text": "COUNTRY HERBS",
+   "what": "sign of a house in GRAND LEDGE"
+  },
+  {"key": "town-3:B$(6)", "list": "B$", "index": 6, "text": "EASY AL'S", "what": "sign of a house in GRAND LEDGE"},
+  {
+   "key": "town-3:B$(8)",
+   "list": "B$",
+   "index": 8,
+   "text": "THE ONE ROOM SCHOOL",
+   "what": "sign of a house in GRAND LEDGE"
+  },
+  {"key": "town-3:B$(9)", "list": "B$", "index": 9, "text": "THE HUCKSTER", "what": "sign of a house in GRAND LEDGE"},
+  {"key": "town-4:B$(0)", "list": "B$", "index": 0, "text": "BERTHA'S BUNS", "what": "sign of a house in BIG RAPIDS"},
+  {"key": "town-4:B$(1)", "list": "B$", "index": 1, "text": "AL'S ARMS", "what": "sign of a house in BIG RAPIDS"},
+  {
+   "key": "town-4:B$(2)",
+   "list": "B$",
+   "index": 2,
+   "text": "ANTHONY'S ARMOR",
+   "what": "sign of a house in BIG RAPIDS"
+  },
+  {
+   "key": "town-4:B$(3)",
+   "list": "B$",
+   "index": 3,
+   "text": "HUBERT'S HOUSE OF HEX",
+   "what": "sign of a house in BIG RAPIDS"
+  },
+  {
+   "key": "town-4:B$(4)",
+   "list": "B$",
+   "index": 4,
+   "text": "FLOYD'S FLOATAWAY",
+   "what": "sign of a house in BIG RAPIDS"
+  },
+  {
+   "key": "town-4:B$(5)",
+   "list": "B$",
+   "index": 5,
+   "text": "SOOTHING TOUCH",
+   "what": "sign of a house in BIG RAPIDS"
+  },
+  {
+   "key": "town-4:B$(7)",
+   "list": "B$",
+   "index": 7,
+   "text": "FELICIA'S FORTUNES",
+   "what": "sign of a house in BIG RAPIDS"
+  },
+  {
+   "key": "town-4:B$(9)",
+   "list": "B$",
+   "index": 9,
+   "text": "ED'S EASY MONEY",
+   "what": "sign of a house in BIG RAPIDS"
+  },
+  {"key": "town-5:B$(0)", "list": "B$", "index": 0, "text": "SOUP KITCHEN", "what": "sign of a house in THORNBERRY"},
+  {
+   "key": "town-5:B$(1)",
+   "list": "B$",
+   "index": 1,
+   "text": "THE WEAPONS CLUB",
+   "what": "sign of a house in THORNBERRY"
+  },
+  {
+   "key": "town-5:B$(2)",
+   "list": "B$",
+   "index": 2,
+   "text": "POOR MAN'S ARMOR",
+   "what": "sign of a house in THORNBERRY"
+  },
+  {
+   "key": "town-5:B$(4)",
+   "list": "B$",
+   "index": 4,
+   "text": "EARL'S USED BOATS",
+   "what": "sign of a house in THORNBERRY"
+  },
+  {"key": "town-5:B$(6)", "list": "B$", "index": 6, "text": "PEDRO'S", "what": "sign of a house in THORNBERRY"},
+  {
+   "key": "town-5:B$(7)",
+   "list": "B$",
+   "index": 7,
+   "text": "THE CLOUDY CRYSTAL",
+   "what": "sign of a house in THORNBERRY"
+  },
+  {
+   "key": "town-5:B$(9)",
+   "list": "B$",
+   "index": 9,
+   "text": "THE LUCKY WINNER",
+   "what": "sign of a house in THORNBERRY"
+  },
+  {"key": "town-6:B$(0)", "list": "B$", "index": 0, "text": "NIBBLES & BITS", "what": "sign of a house in MAZELTON"},
+  {"key": "town-6:B$(1)", "list": "B$", "index": 1, "text": "MAN O' STEEL", "what": "sign of a house in MAZELTON"},
+  {"key": "town-6:B$(2)", "list": "B$", "index": 2, "text": "THE BODY SHOP", "what": "sign of a house in MAZELTON"},
+  {"key": "town-6:B$(3)", "list": "B$", "index": 3, "text": "RAZZLE DAZZLE", "what": "sign of a house in MAZELTON"},
+  {"key": "town-6:B$(5)", "list": "B$", "index": 5, "text": "FEELS SO GOOD", "what": "sign of a house in MAZELTON"},
+  {"key": "town-6:B$(7)", "list": "B$", "index": 7, "text": "SINCERE SECRETS", "what": "sign of a house in MAZELTON"},
+  {
+   "key": "town-7:B$(0)",
+   "list": "B$",
+   "index": 0,
+   "text": "TASTY TREAT",
+   "what": "sign of a house in THOMPSON CROSSING"
+  },
+  {
+   "key": "town-7:B$(1)",
+   "list": "B$",
+   "index": 1,
+   "text": "HIT ME HURT ME",
+   "what": "sign of a house in THOMPSON CROSSING"
+  },
+  {
+   "key": "town-7:B$(2)",
+   "list": "B$",
+   "index": 2,
+   "text": "HEAVY METAL",
+   "what": "sign of a house in THOMPSON CROSSING"
+  },
+  {
+   "key": "town-7:B$(6)",
+   "list": "B$",
+   "index": 6,
+   "text": "HUMBLE CHUCK'S",
+   "what": "sign of a house in THOMPSON CROSSING"
+  },
+  {
+   "key": "town-7:B$(8)",
+   "list": "B$",
+   "index": 8,
+   "text": "COMBATORIUM",
+   "what": "sign of a house in THOMPSON CROSSING"
+  },
+  {
+   "key": "town-7:B$(9)",
+   "list": "B$",
+   "index": 9,
+   "text": "JOHNNY'S JUBILEE",
+   "what": "sign of a house in THOMPSON CROSSING"
+  },
+  {
+   "key": "town-8:B$(0)",
+   "list": "B$",
+   "index": 0,
+   "text": "UNION FOODS",
+   "what": "sign of a house in MERCHANT SQUARE"
+  },
+  {
+   "key": "town-8:B$(1)",
+   "list": "B$",
+   "index": 1,
+   "text": "WHIPS & CHAINS",
+   "what": "sign of a house in MERCHANT SQUARE"
+  },
+  {
+   "key": "town-8:B$(2)",
+   "list": "B$",
+   "index": 2,
+   "text": "LACY'S LEATHER",
+   "what": "sign of a house in MERCHANT SQUARE"
+  },
+  {
+   "key": "town-8:B$(3)",
+   "list": "B$",
+   "index": 3,
+   "text": "WICKED SPELLS",
+   "what": "sign of a house in MERCHANT SQUARE"
+  },
+  {
+   "key": "town-8:B$(7)",
+   "list": "B$",
+   "index": 7,
+   "text": "SADIE'S SOOTH HOUSE",
+   "what": "sign of a house in MERCHANT SQUARE"
+  },
+  {
+   "key": "town-8:B$(9)",
+   "list": "B$",
+   "index": 9,
+   "text": "TRICK OR TREAT",
+   "what": "sign of a house in MERCHANT SQUARE"
+  },
+  {
+   "key": "town-9:B$(0)",
+   "list": "B$",
+   "index": 0,
+   "text": "ERN'S FAIRLY DECENT GROCERY",
+   "what": "sign of a house in LAINGSBURG"
+  },
+  {
+   "key": "town-9:B$(1)",
+   "list": "B$",
+   "index": 1,
+   "text": "GENERAL WEAPONS",
+   "what": "sign of a house in LAINGSBURG"
+  },
+  {
+   "key": "town-9:B$(2)",
+   "list": "B$",
+   "index": 2,
+   "text": "REFURBISHED ARMOR",
+   "what": "sign of a house in LAINGSBURG"
+  },
+  {
+   "key": "town-9:B$(5)",
+   "list": "B$",
+   "index": 5,
+   "text": "BARBER'S BLOODLETTING",
+   "what": "sign of a house in LAINGSBURG"
+  },
+  {
+   "key": "town-9:B$(8)",
+   "list": "B$",
+   "index": 8,
+   "text": "PRAIRIE SCHOOL",
+   "what": "sign of a house in LAINGSBURG"
+  },
+  {
+   "key": "town-10:B$(0)",
+   "list": "B$",
+   "index": 0,
+   "text": "FOOD FOR THOUGHT",
+   "what": "sign of a house in HOLY POINT"
+  },
+  {
+   "key": "town-10:B$(1)",
+   "list": "B$",
+   "index": 1,
+   "text": "SAINTLY SWORDS",
+   "what": "sign of a house in HOLY POINT"
+  },
+  {
+   "key": "town-10:B$(2)",
+   "list": "B$",
+   "index": 2,
+   "text": "ARMAGEDDON ARMOR",
+   "what": "sign of a house in HOLY POINT"
+  },
+  {
+   "key": "town-10:B$(3)",
+   "list": "B$",
+   "index": 3,
+   "text": "MIRACLE MAGIC",
+   "what": "sign of a house in HOLY POINT"
+  },
+  {"key": "town-10:B$(4)", "list": "B$", "index": 4, "text": "SAIL SALES", "what": "sign of a house in HOLY POINT"},
+  {"key": "town-10:B$(5)", "list": "B$", "index": 5, "text": "HOLY HEALERS", "what": "sign of a house in HOLY POINT"},
+  {
+   "key": "town-10:B$(6)",
+   "list": "B$",
+   "index": 6,
+   "text": "BIZARRE BAZAAR",
+   "what": "sign of a house in HOLY POINT"
+  },
+  {
+   "key": "town-10:B$(7)",
+   "list": "B$",
+   "index": 7,
+   "text": "PROPHET FOR PROFIT",
+   "what": "sign of a house in HOLY POINT"
+  },
+  {
+   "key": "town-10:B$(9)",
+   "list": "B$",
+   "index": 9,
+   "text": "YE HOLY ROLLERS",
+   "what": "sign of a house in HOLY POINT"
+  },
+  {
+   "key": "town-11:B$(0)",
+   "list": "B$",
+   "index": 0,
+   "text": "LAST CHANCE",
+   "what": "sign of a house in EAGLE HOLLOW"
+  },
+  {
+   "key": "town-11:B$(1)",
+   "list": "B$",
+   "index": 1,
+   "text": "PIRATE'S TREASURE",
+   "what": "sign of a house in EAGLE HOLLOW"
+  },
+  {
+   "key": "town-11:B$(2)",
+   "list": "B$",
+   "index": 2,
+   "text": "CAPTAIN'S SHOP",
+   "what": "sign of a house in EAGLE HOLLOW"
+  },
+  {"key": "town-11:B$(3)", "list": "B$", "index": 3, "text": "DEADLY'S", "what": "sign of a house in EAGLE HOLLOW"},
+  {
+   "key": "town-11:B$(4)",
+   "list": "B$",
+   "index": 4,
+   "text": "TREASURE COVE",
+   "what": "sign of a house in EAGLE HOLLOW"
+  },
+  {
+   "key": "town-11:B$(5)",
+   "list": "B$",
+   "index": 5,
+   "text": "THE SURGERY",
+   "what": "sign of a house in EAGLE HOLLOW"
+  }
+ ]
+}

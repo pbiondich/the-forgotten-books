@@ -137,7 +137,8 @@ function creatures(g: Game, way: Dir | null) {
     if (way === null || !r.stepped) return; let chance = 0.1; // on a doorstep the original goes by what is left in its variable: the cost of the step
     if (r.terrain < 8) { const ground = R.GROUND[r.terrain]; chance = ground.meet; r.oddsOther = ground.other; if (ground.friendly !== null) r.oddsFriendly = ground.friendly; }
     if (!R.isMet(d, s.hero.level, chance)) return;
-    const early = d.rnd() < 0.06; if (s.items[ITEM.compendium] > 0 && s.turns > 500 && (early || s.hero.level > 2) && s.hero.level < 7) return ambush(g);
+    // CLOSED BY PAUL, 26 December 2026: nobody is robbed once the fortress is rubble (4), because the scroll can then never be got back. The original robs him all the same.
+    const early = d.rnd() < 0.06, last = s.story.guardians > 3; if (s.items[ITEM.compendium] > 0 && s.turns > 500 && (early || s.hero.level > 2) && s.hero.level < 7 && !last) return ambush(g); // 1304
     const count = R.crowd(d, s.turns); m = r.meeting = { stage: 'coming', from: null, count, met: count, kind: -1, hp: [], strength: 0, agility: 0, weakness: R.NO_WEAKNESS, blocked: 0 };
     if (d.rnd() <= 0.5) return notice(g, m); return comeUp(g, m, way, 0);
   }

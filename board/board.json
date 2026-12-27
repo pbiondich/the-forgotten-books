@@ -1,6 +1,6 @@
 {
- "updated": "2026-12-27T02:00:00-05:00",
- "now": "The Book of the Ancients can be played in a browser from the title to the ending, in the original’s look. It is a first draft: a critic is going through it now, and the builder takes a second full pass after that. Also at work: the Commodore’s own number generators. Paul is drawing the cast with his pipeline.",
+ "updated": "2026-12-27T02:21:00-05:00",
+ "now": "Paul played the first page and found the original’s look slow and plain. So overnight a world builder has started the modern 2.5D look with free, smooth walking and his figures: the museum, the land round it, one town and fights first. The page builder is on its second pass (the frame, words, menus and the first minute, which serve both looks). The generators are being merged.",
  "books": [
   {
    "id": "questron",
@@ -33,6 +33,10 @@
  ],
  "for_paul": [
   {
+   "what": "Confirm the direction taken overnight",
+   "note": "You said the game should be free walking and that the original is slow and not good to look at. I took that as: the remake’s own look is a modern 2.5D world with your figures, walked through freely and briskly; the 1987 look stays as a choice. Say if that is wrong."
+  },
+  {
    "what": "Play it: The Book of the Ancients, first draft",
    "note": "https://claude.ai/artifact/HcD4fsUvUeoXuNFQApq4EW — private to you. Saves stay in that browser. The fights, the music beyond the theme, and the figures on the map are stand-ins."
   },
@@ -41,8 +45,8 @@
    "note": "Game speed starts at 2 of 5 (the original’s 4 feels slow today)? The theme starts only by its button? No map in the castle and fortress, since finding the way is the point there? Gamespeed, Inventory and End stay in the command list as in 1987? The builder recommends yes to all four."
   },
   {
-   "what": "Your sprite pipeline: scripts consolidated, on your Mac",
-   "note": "Drawn so far: the hero, his five armours, the guard, the six story figures and a first set of eight keepers. The keepers’ entries were rewritten on 27 December so each is dressed by the trade; they are to be drawn again. None of the new sheets is committed yet."
+   "what": "Your sprites: committed and in the game’s sheet",
+   "note": "Everything drawn on 27 December is committed: guard, six story figures, eight keepers (second drawing), steps for hero, Studded Hide and guard, seven creatures. 90 figures are in the game’s sheet. The bandit is three dots too tall (99; the limit is 96) and is left out until redrawn. Wanted next: steps for the other four armours, more creatures, then things."
   },
   {
    "what": "The fortress jailer, one rare case left",
@@ -210,6 +214,12 @@
    "about": "The 3D world, built in Landor's manner, then looked at again and again until nothing looks fake.",
    "tasks": [
     {
+     "t": "The solid world, first hour: museum, the land round it, one town, fights, with free walking",
+     "s": "doing",
+     "who": "Opus (world builder)",
+     "note": "Started 27 December on Paul’s words after playing the first page. The reading (2.5D as Landor’s, free smooth walking over the same rules, original look kept as a choice) waits for his yes."
+    },
+    {
      "t": "Study the references: the original's screens and Landor's world",
      "s": "todo",
      "who": "Opus"
@@ -299,6 +309,10 @@
   }
  ],
  "calls": [
+  {
+   "when": "27 December, half past 2 in the morning",
+   "call": "Committed Paul’s new sheets and his script and prompt changes from his Mac, and took the figures into the game’s sheet. Started the world builder on the 2.5D look with free walking, on his words after playing; he had gone to bed, so the reading is written into decisions.md as unconfirmed."
+  },
   {
    "when": "27 December, 2 in the morning",
    "call": "Merged the first page after the whole suite passed on it (249 of 249) and put a private copy where Paul can play it. Rewrote the eight keepers’ entries at Paul’s word: each dressed by the trade, one piece of white kept as the merchant’s mark. Casandra and the caretaker left as drawn."

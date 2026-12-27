@@ -70,6 +70,16 @@ Misprints in the words (“Sceptor”, “Millenia”, “Whenver”, “Fowards
 - **The Compendium is a roll of hide that opens into bound leaves.** One object everywhere it is shown (the exhibit, the castle, the ending), so that the game's word “scroll” and its pictures of an open book are both true.
 - The box is a record-style sleeve with Paul's painting on the front; its drawing is never altered.
 
+### After the first page (27 December, about 2 in the morning)
+
+Paul played the first page, which shows the game in the original's look, and said:
+
+- "i just walk around with no coins... it's kinda lame lol" (he had two Jade Coins; nothing on the screen said so)
+- "so this game isn't tile-based... that's pretty key. it's free walking"
+- "the original game is slow, and graphically... just not good at all lol."
+
+**Not yet confirmed by him; the orchestrator's reading, on which the world builder started that night:** the look a new player gets is a modern 2.5D solid world with his figures in it, walked through freely and smoothly at a brisk pace; the original's look stays as a choice in the settings and as the fallback for places not yet built; the rules stay square by square underneath, and take their step whenever the hero crosses into another square. Paul was asked whether "free walking" was his memory of the original or his wish for the remake, and went to bed before answering. `distinctives.md` says "step and quarter-turn; the player cannot stand between them or look about freely" for the museum and dungeons: that was a builder's reading and gives way to his words.
+
 ## Not yet decided
 
 See “For Paul” on the progress board.

@@ -3,17 +3,19 @@
 import { TOWNS, WIDTH, HEIGHT } from '../../src/pack/town.ts';
 import type { House } from '../../src/pack/town.ts';
 
-export type Thing = 'floor' | 'wall' | 'hatch' | 'counter' | 'check' | 'shelf' | 'goods' | 'table' | 'stools' | 'ball' | 'bars' | 'keeper' | 'outer' | 'post' | 'tree' | 'hedge' | 'flowers' | 'turret' | 'bed' | 'pool' | 'rim' | 'stone' | 'well' | 'roof' | 'other';
+export type Thing = 'floor' | 'wall' | 'hatch' | 'counter' | 'check' | 'shelf' | 'goods' | 'table' | 'stools' | 'ball' | 'bars' | 'keeper' | 'outer' | 'post' | 'tree' | 'hedge' | 'flowers' | 'turret' | 'fence' | 'grave' | 'stream' | 'flue' | 'porch' | 'desk' | 'bed' | 'pool' | 'rim' | 'stone' | 'well' | 'roof' | 'other';
 /** What is underfoot out of doors. */
-export type Soil = 'lawn' | 'rough' | 'earth' | 'paved' | 'mat' | 'sill' | 'boards';
+export type Soil = 'lawn' | 'rough' | 'earth' | 'paved' | 'mat' | 'sill' | 'boards' | 'stream' | 'deck';
 const inside = (t: number, ...r: [number, number][]) => r.some(([a, b]) => t >= a && t <= b);
 /** The rules' own line: from 45 to 191 nobody walks (src/guards.ts). */
 export const stands = (t: number) => t >= 45 && t < 192;
 /** The brick set (data/pictures/sheets/tiles-town-brick.png), under the open sky. */
-export function outdoors(t: number): Thing { return !stands(t) ? 'floor' : t === 85 || t === 126 || t === 127 ? 'outer' : t === 125 ? 'post' : inside(t, [105, 112]) ? 'tree' : inside(t, [113, 118]) ? 'flowers' : inside(t, [76, 78]) ? 'turret' : t === 62 ? 'pool' : inside(t, [140, 143], [145, 148]) ? 'rim' : t === 144 || t === 149 ? 'stone' : inside(t, [136, 139]) ? 'well' : 'other'; }
+export function outdoors(t: number): Thing { return !stands(t) ? 'floor' : t === 85 || t === 126 || t === 127 ? 'outer' : t === 125 ? 'post' : inside(t, [105, 112]) ? 'tree' : inside(t, [113, 117]) ? 'flowers' : t === 96 || inside(t, [118, 124]) ? 'stream' : inside(t, [128, 135]) ? 'fence' : t === 150 ? 'grave' : t === 75 || t === 80 ? 'porch' : inside(t, [58, 61], [89, 90]) ? 'flue' : inside(t, [76, 78]) ? 'turret' : t === 62 ? 'pool' : inside(t, [140, 143], [145, 148]) ? 'rim' : t === 144 || t === 149 || t === 79 ? 'stone' : inside(t, [136, 139]) ? 'well' : 'other'; }
+/** What any inner wall may be drawn with; a house may have two kinds. */
+const WALLED = new Set([47, 72, 91, 164, 165, 167, 168, 169, 177]);
 /** The same set under a roof; `wall` is what the walls of this house are drawn with. */
-export function indoors(t: number, wall: number): Thing { return t === wall ? 'wall' : !stands(t) ? (t >= 28 && t <= 31 ? 'goods' : 'floor') : t === 166 ? 'hatch' : t === 52 ? 'counter' : t === 79 ? 'shelf' : t === 162 ? 'goods' : t === 156 ? 'table' : t === 157 ? 'stools' : t >= 159 && t <= 161 ? 'ball' : t === 154 || t === 155 ? 'bars' : t >= 178 && t <= 182 ? 'keeper' : t === 49 || t === 62 || t === 158 ? 'bed' : 'other'; }
-export function soil(t: number): Soil | null { if (t >= 32 && t <= 39) return t === 34 ? 'sill' : 'mat'; if (t >= 40 && t <= 44) return t === 42 ? 'paved' : t === 41 ? 'lawn' : t === 44 ? 'rough' : t === 43 ? 'earth' : null; if (t === 34) return 'sill'; if (t === 2) return 'paved'; if ([9, 10, 11, 27].includes(t)) return 'lawn'; if (inside(t, [16, 19]) || [4, 5, 6, 8].includes(t)) return 'rough'; if ([1, 14, 26].includes(t)) return 'earth'; return null; }
+export function indoors(t: number, wall: number): Thing { return t === wall || (WALLED.has(t) && t !== wall) ? 'wall' : t >= 151 && t <= 153 || t === 96 ? 'shelf' : t === 163 ? 'desk' : t === 89 || t === 90 ? 'flue' : t >= 76 && t <= 78 ? 'turret' : !stands(t) ? (t >= 28 && t <= 31 ? 'goods' : 'floor') : t === 166 ? 'hatch' : t === 52 ? 'counter' : t === 79 ? 'shelf' : t === 162 ? 'goods' : t === 156 ? 'table' : t === 157 ? 'stools' : t >= 159 && t <= 161 ? 'ball' : t === 154 || t === 155 ? 'bars' : t >= 178 && t <= 182 ? 'keeper' : t === 49 || t === 62 || t === 158 ? 'bed' : 'other'; }
+export function soil(t: number): Soil | null { if (t >= 32 && t <= 39 && t !== 35) return t === 34 ? 'sill' : 'mat'; if (t >= 40 && t <= 44) return t === 42 ? 'paved' : t === 41 ? 'lawn' : t === 44 ? 'rough' : t === 43 ? 'earth' : null; if (t === 34) return 'sill'; if (t === 2) return 'paved'; if (t >= 20 && t <= 22) return 'deck'; if (t === 24 || t === 25 || t === 35) return 'sill'; if ([3, 9, 10, 11, 27].includes(t)) return 'lawn'; if (inside(t, [16, 19]) || [4, 5, 6, 8, 13].includes(t)) return 'rough'; if ([1, 14, 26].includes(t)) return 'earth'; return null; }
 
 /** A roof on its way off, from 0 to 1: how high and how far north it is, and how much of it has gone in grains. The same `gone` goes to the picture and to its shadow. It stays whole for most of the way. */
 export function lifted(t: number) { const k = Math.max(0, Math.min(1, (t - 0.6) / 0.4)); return { y: 9.5 * t ** 1.7, z: -3.2 * t ** 2.4, gone: k * k * (3 - 2 * k), there: t < 0.999 }; }

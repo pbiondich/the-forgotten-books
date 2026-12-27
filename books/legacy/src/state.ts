@@ -123,6 +123,9 @@ export interface TownVisit {
   indoors: boolean; // [V2]
   changed: Changes; // buildings opened, bars and barriers gone, merchants killed
   opened: number[]; // buildings that will not close again, by their place in the town's list [$FF in $B900]
+  lifted: number[]; // buildings whose roof is off now, for the moment or for good; `changed` has their insides
+  house: number | null; // the building whose roof came off or went on last [$218F]
+  behind: Changes; // what was altered inside a building, while its roof is on: place in the town's store to tile (town/ground.ts) [$B900 and on]
   stock: number[]; // which qualities of each kind are on the shelves, a bit each, thinned on arrival [$8EC2]
   cell: boolean; // the town has a jail, and you have not paid your way out of it on this visit [V5 not 0]
   theft: number; // steps since a merchant was killed in secret; found out after 19 [V8]

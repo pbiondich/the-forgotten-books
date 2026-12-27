@@ -56,6 +56,6 @@ export const W = {
   bag: { weapons: 'Weapons', armour: 'Armour', things: 'Things', coins: 'Coins', spells: 'Spells', you: 'You', inHand: 'in use', worn: 'worn', held: 'in hand', wield: 'Use', wear: 'Wear', hold: 'Hold', empty: 'Nothing', scroll: 'Leather scroll', bank: 'In the bank', strength: 'Strength', agility: 'Agility', endurance: 'Endurance', charm: 'Charm', intelligence: 'Intelligence', mailFor: (t: string) => `Mail for ${t}`, turn: 'Changing what you use takes a turn.', not: 'You can change it once this is settled.' },
   diary: { places: 'Houses you know', lead: 'What has been said to you, the latest first.', empty: 'Nothing yet.' },
   // ---- a stand-in ----
-  contest: { title: 'This game is not drawn yet', text: 'The rules are here, but the board you play it on is still to come. You get up from the table.', go: 'Get up' },
+  contest: { title: 'This game is not drawn yet', text: 'The rules are here, but the board you play it on is still to come. You lose this one.', go: 'Get up' },
   fault: 'Something went wrong, and your last move was taken back.',
 } as const;

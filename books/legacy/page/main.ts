@@ -2,8 +2,7 @@
 import './press.ts';
 import { Game } from '../src/game.ts';
 import { load as loadGame, save as saveGame } from '../src/save.ts';
-import { STORY } from '../src/words/story.ts';
-import type { Entry } from '../src/words.ts';
+import * as Story from '../src/words/story.ts';
 import { loadArts } from './art.ts';
 import { sheetOf } from './atlas.ts';
 import { button, h } from './dom.ts';
@@ -44,7 +43,7 @@ function fresh() {
 function begin() { const f = document.querySelector<HTMLInputElement>('#heroname'); called = f?.value.trim() || called; if (!called) { f?.focus(); return; } if (at !== 'name') return; at = 'opening'; sound.music(null); setAside(); drop('auto'); sleeve.leave(() => void opening()); }
 /** Words alone, on the dark, before the first picture. They are the original's, out of src/words/story.ts once it has them; until then a stand-in says the same. */
 async function opening() {
-  const told = [1, 2, 3, 4].map((n) => (STORY as Record<string, Entry>)[`opening${n}`]?.[1] ?? W.opening[n - 1]); cover.className = 'words'; sheet.className = 'sheet'; $('#extras').replaceChildren();
+  const book = Story.STORY as unknown as Record<string, readonly [string, string] | undefined>, told = W.opening.map((t, i) => book[`opening${i + 1}`]?.[1] ?? t); cover.className = 'words'; sheet.className = 'sheet'; $('#extras').replaceChildren();
   for (const t of told) await spell(t); const g = Game.begin(called, (Math.random() * 2 ** 32) >>> 0); at = 'game'; cover.hidden = true; void page.begin(g, null);
 }
 async function spell(t: string) {

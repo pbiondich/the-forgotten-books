@@ -11,6 +11,7 @@ import { displayView, dungeonView, flicker, H, museumView, sight, W, WINDOW, typ
 import { fightView } from './fight.ts';
 import type { Look, Motion } from './look.ts';
 import { Screen, WHITE, YELLOW, type Art } from './screen.ts';
+import { tableView } from './table.ts';
 import type { Figure, Seen } from './seen.ts';
 
 const CELL = 8, HIGH = 17, LEFT = 11, ABOVE = 7, FIGURE = { w: 16, h: 14, down: 1 }; // a figure begins one dot down in its squares
@@ -28,7 +29,7 @@ const GUISE = { none: WHITE, invisible: 11, uniform: YELLOW };
 export class Flat implements Look {
   private a: Arts; private wide = new Screen(25 * CELL, HIGH * CELL); private narrow = new Screen(W, H); private near = new Screen(W, H); private sea = new Sea();
   constructor(a: Arts) { this.a = a; }
-  draw(v: Seen, m: Motion) { switch (v.place) { case 'overworld': return this.land(v, m); case 'museum': return this.museum(v, m); case 'dungeon': return this.dungeon(v); default: return this.town(v, m); } }
+  draw(v: Seen, m: Motion) { if (v.table) { tableView(this.wide, this.a, v.table, v.name); return this.wide; } switch (v.place) { case 'overworld': return this.land(v, m); case 'museum': return this.museum(v, m); case 'dungeon': return this.dungeon(v); default: return this.town(v, m); } }
   under(v: Seen, x: number, y: number) { return v.above ? { x: v.you.x - LEFT + Math.floor(x / CELL), y: v.you.y - ABOVE + Math.floor(y / CELL) } : null; }
 
   // ---- from above ----

@@ -420,7 +420,7 @@ FORMULAS = {
         F("your blow hits a guard", "122:2502", None, "RND < (AG+13)*(99+11*WT)/7500/V5, V5 = 1 in the castle, AG/26 in the fortress; magic RND < .17*SQR(SM)"),
         F("your blow", "122:2550", None, "b = INT(ZT*(WT/2+1)/7); INT(b+2*RND*b). Magic: (1.5 or 2.5)*(28+28*RND)/distance, a fifth of it in the fortress", source="122:2840"),
         F("a guard's blow", "122:3020, 3200", None, "misses when RND < AG/99; else INT(V1^1.8*V6*(300+600*RND)/(A+2)/EN^.9+2); V1 = level 1 or 2, V6 = 1 castle, 3.5 fortress; A as in town"),
-        F("guards' hit points", "122:380-381", None, "Q+RND: 30 on castle level 1, 50 on level 2 (V1=2 adds 20), 140 in the fortress level 1, 160 on level 2", note="Q=30-110*(V%=2)-20*(V1=2)"),
+        F("guards' hit points", "122:380-381", None, "Q+RND: 30 on castle level 1, 50 on level 2 (V1=2 adds 20), 140 in the fortress. On the fortress's second level nobody is given new ones: each guard has what the one of his number on the first was left with", note="Q=30-110*(V%=2)-20*(V1=2); 122:2300-2340 does not go through 380, as 122:1660 does"),
         F("gas", "122:3800-3810", None, "each turn INT(V2+RND*50); V2 = ST%(19)/4 after the gas trap"),
         F("the Compendium attacks", "122:5500-5597, 20500-20540", None, "VD starts at 140; each turn INT(VD/2+RND*VD/2), and with 25 herbs or more INT(h/2+RND*h/2) of them, h = INT(herbs/9). A jewel at 222: VD*.95; at 223: ends it"),
         F("the Warlord attacks", "122:5700-5740", None, "each turn INT(80+99*RND); he has 420 hit points (122:7250)")],

@@ -59,7 +59,7 @@ Contests and story:
 
 Castle and fortress:
 
-41. **Nothing is mended here, and three things wait for Paul** (“For Paul, some day”, at the end): the gas trap's door, the hero who is held fast without a herb, and the jailer who does not come. Two of them can end a game for good. The original's way is what plays; `test/castle.test.ts` shows each beside another.
+41. **Two things are closed here** (“Settled by Paul”, below), and the gas trap's door is kept. Everything else of the castle and the fortress is the original's.
 42. **The spell last chosen** is forgotten on coming in, as in the original (122:120), so the menu stands on the flame. The spells go by their short names there, Flame and Bolt.
 43. **What only paces.** The original sounds a note for each letter of what the loudspeakers say when the Warlord falls; here `tone` is told once a line. It also throws the dice 182 times to make the light of the explosion flicker (122:1891), after which it loads the open country. Those throws are not made.
 44. **The way through the tunnel** is told square by square, 199 of them, each with its sound, because the original shows them one at a time. A page may well run them together: the scene `tunnel` comes first.
@@ -75,6 +75,10 @@ All of his decisions are in [decisions.md](decisions.md). The first two concern 
 - **The last fortune.** The original's count turns back after the thirty-sixth, so nobody ever heard the last of the 37. Now all are told in turn. [154:8570] Mended by Paul, 26 December 2026.
 - **The bank's interest.** The original adds it before anything else, but noted the day it was reckoned to only when it told the balance [154:5070]. Whoever asked for nothing, or had nothing to deposit, was paid the same interest again the next time. Now the day is noted in the line that adds the interest [154:5008]. Nothing else about the bank is changed. Mended by Paul, 26 December 2026.
 - **The raft in Alanville.** With more than three rafts bought, the original took the raft you had longest before it asked whether you wanted another [154:5201]. Now it goes once the new one is paid for, before that is put in the water (after 5220). Mended by Paul, 26 December 2026.
+
+- **Held fast for good.** The Warlord's spell leaves you with 28 hit points and unable to take a step, and only a healing herb breaks it [122:410, 20420]. Somebody without one, whom nobody was after, stood there for ever, could not even die, and in a game that saves itself had lost it. Now the spell lets go of him at the next step he tries, if (1) he has no herb, (2) nobody is striking him, and (3) nobody ever will: either the guards are not after him and there is nobody he could strike, by hand or with a spell he has, to rouse them; or none of those who take part would find the way to him, going as guards go (SYS 6157). It costs him nothing more than the spell already has: he goes on with 28 hit points and no herb. It is the narrowest condition there is, because in every state where a herb, a guard or a blow of his own could still have ended it, all of these fail and the original's line holds him as before; and it is reckoned from where everybody stands, so there is no waiting and no throw. The guards' way is reckoned for each by himself. That one guard is pushed aside by another, and so gets round a corner that he would not have got round alone, could matter from a single square, (109, 39). It is no rare case: a bot that flew to the fortress as soon as it could, with the herbs it happened to have, was held so on 263 of its 416 journeys there. `lostForGood` in `src/castle.ts`; the comparison finds out the same by letting the original's own guards loose on him. Closed by Paul, 27 December 2026.
+- **The jailer who did not come.** The alarm is over when you wake in the fortress's jail, as in the towns' [122:1970, after 154:8850]. In the original it went on; then the jailer set out toward you at once, was caught behind the wall, and did not find the door when he was called [122:4400]. With the alarm up it ended so in 25 of 60 tries. Nothing else about the jail is changed. Closed by Paul, 27 December 2026.
+- **The gas trap is as the original has it** [122:1730]: the gas hurts, the way back stays open, and the three stray squares of a door go up in the great hall, where one walks round them. Kept by Paul, 27 December 2026.
 
 Put right on the same day, from the list "Found while porting the museum" below: `data/tables/levels.json` (in `tools/make_tables.py`), `test/words.test.ts`, and the remark on the turquoise coin.
 
@@ -140,7 +144,7 @@ Towns:
 
 Castle and fortress:
 
-- **The gas trap writes three squares of a door into the great hall**, (57 to 59, 32), far from the gas room at 11 to 23, 79 to 89, and nothing into the room. They stand in the hall and have to be walked round until you have been on the other floor. [122:1730] For Paul: see the end.
+- **The gas trap writes three squares of a door into the great hall**, (57 to 59, 32), far from the gas room at 11 to 23, 79 to 89, and nothing into the room. They stand in the hall and have to be walked round until you have been on the other floor. [122:1730] Kept by Paul, 27 December 2026. The cloud is one to four turns deep, and four are deadly. At the gas room's own door (27, 83 to 85), which opens only from the other side, they would have shut you in with the chests for good.
 - The other floor is new each time: guards back at their posts and alive, doors locked again, ice water again. Only the chests stay as they are. The river before the stairs is water again when you come up. [122:1630]
 - The castle's stairs give the guards new hit points; the fortress's do not. Each guard below has what the one of his number above was left with, so where one was killed his namesake falls at the first blow. [122:2300-2340 has no GOSUB 380] The data and the first port map say 160 for that floor. Nobody ever has it.
 - On a step the guards of the private level see you at once; on a command they do not. Somebody who only stands there and opens a chest is found out by the chest. [122:450, 720]
@@ -206,10 +210,10 @@ Found while porting the towns:
 
 Found while porting the castle and the fortress:
 
-- `data/maps/fortress-1.json`, `changes`: the second stretch that ice covers is x 38 to 54, not 38 to 48. S2 is still 54 from the first [122:20206]. The game does not read it. Not changed; it wants a number in the tool that writes it.
-- `data/maps/meanings.json` says of a chest (153 to 158) that it is 2 wide and 3 high. It is 3 wide and 2 high [SYS 6214]. The game does not read it.
-- `data/tables/formulas.json`, “guards' hit points”: 160 on the fortress's second level is never given (above).
-- `src/state.ts` says of `castle.siren` that it counts down. It counts up, by 3 a step to 15,800 and a little [122:460]; the remark was left as it was. What it says of the armour box, “empty” for 2, is only that you have had something out of it.
+- `data/maps/fortress-1.json`, `changes`: the second stretch that ice covers is x 38 to 54, not 38 to 48. S2 is still 54 from the first [122:20206]. Corrected in `tools/make_maps.py`, 27 December 2026.
+- `data/maps/meanings.json` says of a chest (153 to 158) that it is 2 wide and 3 high. It is 3 wide and 2 high [SYS 6214]. Corrected in `tools/make_meanings.py`.
+- `data/tables/formulas.json`, “guards' hit points”: 160 on the fortress's second level is never given (above). Corrected in `tools/make_tables.py`.
+- `src/state.ts` says of `castle.siren` that it counts down. It counts up, by 3 a step to 15,800 and a little [122:460]; the remark is put right. What it says of the armour box, “empty” for 2, is only that you have had something out of it.
 - `interface-ledger` is right about SYS 6208, 6211 and 6214 to the last square that was tried. If a chest's top left square is not among the squares looked at, SYS 6211 answers with the chest that was opened before. No square on the maps lets that happen: all 42 were opened from every square beside them.
 - `interface-ledger/legacy_8000-9FFF_and_variables.json` takes (57 to 59, 32) for the gas room's exit. It is not there, as the data's builder saw.
 
@@ -241,15 +245,12 @@ Towns:
 Castle and fortress:
 
 - What a guard meets who walks below the last row at the castle's gate. The original reads on into the start of its file 112 there. The port and the test have bare floor.
-- The three side rooms are the story's and not here yet. The test puts guests in their place who do nothing.
 
 ## For Paul, some day
 
 From the castle and the fortress:
 
-- **The gas trap** [122:1730]. As it is, somebody who steps on one of the pulsing squares between the gas room and the five chests loses a quarter of his most hit points and up to 49 more at once and for every further turn in the gas, but the way he came stands open behind him, and so do the chests before him. The cloud is one to four turns deep from there: four are deadly. The three squares of door go up in the great hall where he cannot see them. If they went up at the gas room's own door (27, 83 to 85), he would be shut in: that door opens only from the other side, and the secret ways lead only round to the chests. He would keep the chests, and get out only by dying in the gas. Kept, until he can see it.
-- **Held fast for good** [122:410, 20420]. The Warlord's spell leaves you with 28 hit points and unable to take a step, and only a healing herb breaks it. Somebody who has none, and whom no guard is after, stands there for ever: he cannot walk, nothing comes to kill him, and since this game saves itself there is no going back. In 1987 one loaded the last save. Kept. It could be mended with one condition (held only while there is a herb in the pack), or the page could offer to go back to before the fortress.
-- **The jailer who does not come** [122:4400]. If the alarm is up when the trap room catches you, the jailer sets out toward you at once, gets caught behind the wall of the jail, and does not find the door when he is called; from then on he only shouts. There is no other way out and nobody can strike you. It cannot happen the first time you are caught, because nobody is near enough before that to raise the alarm, only on a later journey, to somebody who runs back through the room that caught him before. Of 60 tries 25 ended so. Kept. In the towns' jail the alarm is over when you wake (154:8850); the same here would mend it.
+- **What is left of the jail that nobody comes to.** Ending the alarm makes sure of a jailer who is at his post when you are caught, and he always is the first time. But if you have led him away from it earlier in the same visit, he does not find the door either: from all but 27 of the 720 squares he could be led to. For that you must be there a second time or later, go in by the room that does not catch you, rouse the guards near the frozen water, come all the way back and walk into the other room. In no game the bot has played did it happen. It could be closed by putting him back at his post when you wake. Not done, because Paul has decided only about the alarm.
 
 Call 5, call 24, the bank's interest and Alanville's raft are decided, in [decisions.md](decisions.md). Told to Paul on 26 December 2026, with nothing asked of him:
 

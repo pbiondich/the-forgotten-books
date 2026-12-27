@@ -221,7 +221,7 @@
     {"codes": [[32, 191]], "what": "solid", "at": "SYS 6199", "how": "run"},
     {
      "codes": [[153, 158]],
-     "what": "a closed chest, 2 wide and 3 high; becomes 159 to 164 when it is opened",
+     "what": "a closed chest, 3 wide and 2 high; becomes 159 to 164 when it is opened",
      "at": "SYS 6211",
      "how": "run"
     },

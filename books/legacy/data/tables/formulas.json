@@ -166,8 +166,8 @@
    "name": "guards' hit points",
    "at": "122:380-381",
    "basic": null,
-   "reads": "Q+RND: 30 on castle level 1, 50 on level 2 (V1=2 adds 20), 140 in the fortress level 1, 160 on level 2",
-   "note": "Q=30-110*(V%=2)-20*(V1=2)"
+   "reads": "Q+RND: 30 on castle level 1, 50 on level 2 (V1=2 adds 20), 140 in the fortress. On the fortress's second level nobody is given new ones: each guard has what the one of his number on the first was left with",
+   "note": "Q=30-110*(V%=2)-20*(V1=2); 122:2300-2340 does not go through 380, as 122:1660 does"
   },
   {
    "name": "gas",

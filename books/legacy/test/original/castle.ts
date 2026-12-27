@@ -29,7 +29,7 @@ const once = (tones: string[]) => tones.filter((t, i) => !(t.startsWith('243,') 
 
 export class CastleBeside extends Beside {
   constructor(seed: number, dice: 'even' | 'loaded' | 'edged' = 'even') { super(seed); if (dice !== 'even') this.tape = dice === 'loaded' ? new Loaded(seed) : new Edged(seed); this.machine.hooks.set(0x3a6, (c) => { const b = byte(this.tape); c.m[0x393] = b; c.gives(b); }); }
-  readonly program = '122'; protected override readonly ignore = { there: new RegExp(`^(?:${COMMAND_NAMES.slice(0, 16).join('|')}|WEAPON|XAMINE)|CHOOSEABOVE`, 'g'), here: /CHOOSEABOVE|SELECTABOVE|THATPLACEISNOTBUILTYET/g };
+  readonly program = '122'; protected override readonly ignore = { there: new RegExp(`^(?:${COMMAND_NAMES.slice(0, 16).join('|')}|WEAPON|XAMINE)|CHOOSEABOVE`, 'g'), here: /CHOOSEABOVE|SELECTABOVE/g };
   machine = guardsMachine(); private border = 11; private beyond = 0; private next: Input | null = null; tones: string[] = [];
   /** The next call in the same running program, with everything its variables were left at, and new dice and answers; `answers` are the first of them, if somebody knows what he wants. */
   goOn(input: Input, seed: number, answers: number[] = []) { const t = new Tape(seed ^ 0x2f6b1d3); Object.assign(this.tape, { seed, list: [], at: 0 }); this.answers = [...answers, ...Array.from({ length: 200 }, () => t.rnd())]; this.asked = 0; this.sounds = []; this.tones = []; this.b.out = ''; this.next = input; return this.b.gosub(400); }

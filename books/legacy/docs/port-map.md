@@ -378,7 +378,7 @@ Every variable that outlives a turn, and the field it became. Shared ones first;
 | 122 310-350 | left out | windows, figures, flashes |
 | 122 360-381 | `makeFloor` | guards' hit points: 30 in the castle, 50 on its private level, 140 in the fortress, and below it whatever the floor above left. Each throws once, for a fraction that is then dropped |
 | 122 390 | left out | windows |
-| 122 400-500 | `turn`, `walk`, `siren` | |
+| 122 400-500 | `turn`, `lostForGood`, `walk`, `siren` | at 410 whoever would be held for ever is let go: Paul's decision |
 | 122 700-800 | `turn`, `command` | |
 | 122 1000-1020 | left out | windows |
 | 122 1200-1240 | core `chooseArm`, `chooseHeld` | |
@@ -388,7 +388,7 @@ Every variable that outlives a turn, and the field it became. Shared ones first;
 | 122 1700-1730 | `gasTrap` | |
 | 122 1800-1891 | `goOut` | dead or alive |
 | 122 1900-1910 | `secretWay` | |
-| 122 1920-1995 | `trapRoom` | |
+| 122 1920-1995 | `trapRoom` | the alarm is over at 1970: Paul's decision |
 | 122 2000-2030 | `tunnel` | |
 | 122 2100 | `tread` | |
 | 122 2200-2210 | `eyed` | |

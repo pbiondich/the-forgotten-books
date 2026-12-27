@@ -9,7 +9,7 @@ How The Book of the Ancients is shown and played in a browser. The rules are in 
 
 - `node --experimental-strip-types tools/page/tour.ts /tmp/frames` walks through the whole page in a real Chrome and saves a picture of every stop with a list. `... /tmp/frames town,phone` does only those.
 - `tools/page/hands.mjs` presses keys, taps and looks; `scenes.ts` puts a hero into any situation at once; `walk.ts` finds the way to a counter, a display or a square. On the page itself, `take(text)` takes up a saved game and `text()` gives one.
-- The tests: `page-views` (corridors, cases, torches and beasts, dot for dot against the original's machine code), `page-look` (towns and lands against the pack's pictures), `page-games` (Flip-Flop's ball and board against file 171, the stadium), `page-seen` (whole games shown from their events alone must agree with the state after every turn, one of them from a new hero to the ending), `page-built` (the built page is not stale, asks no other host, and says nothing that is not in `page/words.ts`). `FULL=1` looks at every square.
+- The tests: `page-views` (corridors, cases, torches and beasts, dot for dot against the original's machine code), `page-look` (towns and lands against the pack's pictures), `page-games` (Flip-Flop's ball and board against file 171, the stadium, and that none of their sounds is silent), `page-seen` (whole games shown from their events alone must agree with the state after every turn, one of them from a new hero to the ending), `page-built` (the built page is not stale, asks no other host, and says nothing that is not in `page/words.ts`). `FULL=1` looks at every square.
 
 ## How it is made
 
@@ -31,7 +31,7 @@ What comes from the original beyond `data/` is taken out by `tools/page/views.py
 
 ## The family's, and this book's
 
-**The family's**: the bar, journal, satchel, menu, lettering and buttons; saving after every turn, with six slots; comforts (text size, reduced motion, thumb side); the hero's figure in the satchel.
+**The family's**: the bar, journal, satchel, menu, lettering and buttons; saving after every turn, with six slots; comforts (text size, reduced motion, thumb side); the hero's figure in the satchel, in the armour he wears.
 
 **This book's** (`distinctives.md`): the list of commands beside the picture with their first letters, only those that exist where you stand; one window at the foot for everything that is said; the shop that fills the picture in its trade's two colours; the corridor and the display case; silence between the theme's two places; time that passes if you wait too long.
 
@@ -44,7 +44,6 @@ A third book will want all of this. `press.ts`, `patch.ts`, `thumb.ts`, `badges.
 - **The castle and the fortress** have no rules on this branch yet. The page was tried with them in a trial merge and shows them without a change, the moving water, gas and floors too; those tiles have only been seen on their sheet.
 - **The fight's scene** is the land under you, three times as large, with the creature's card and your figure. The full staging of a first fight waits for its art; `Fight.first` says when it is one, and the save remembers who has been met.
 - **Music**: `PIECES` in `sound.ts` is empty. It says which piece belongs where, for the pieces still to be written.
-- **The hero's five looks**: `LOOKS` in `dressed.ts`.
 
 ## Calls that were made
 
@@ -75,7 +74,7 @@ The two games played by hand:
 17. In the stadium a press on a side turns you there, and shoots with the bow, for as long as it lasts. On a controller, A shoots once a press.
 18. The bet starts empty, so that nobody bets all he has by leaning on Enter.
 19. Leaving in the middle of a wave and coming back plays the wave again. The rules keep it so.
-20. BASIC's own waiting times are reckoned, as in `src/contests/flipflop.ts`; what the machine code times is exact.
+20. BASIC's own waiting times are reckoned, as in `src/contests/flipflop.ts`. When the ball is where, the page takes from `AT_ROW` and `FALL` there; the audit of 27 December found them a quarter too slow, and when they are put right the picture and the whistle follow by themselves.
 
 Sound:
 

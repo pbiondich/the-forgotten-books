@@ -1,5 +1,6 @@
 // The two games played by hand, as the original draws them: the board of Flip-Flop (files 170 and 171) and the stadium (173 and 176). Only drawing; page/contest.ts
 // runs them. test/page-games.test.ts holds the ball's way and the board to the original's machine code.
+import { AT_ROW, FALL } from '../src/contests/flipflop.ts';
 import type { Arrow, Bolt } from '../src/contests/stadium.ts';
 import type { Arts } from './art.ts';
 import { letters } from './corridor.ts';
@@ -27,10 +28,10 @@ export function boardView(s: Screen, a: Arts, b: BoardNow) {
 /** Which bucket lies under a dot of the board, or none. */
 export const bucketAt = (x: number, y: number) => (y < 124 || x < 72 || x >= 312 ? null : [6, 5, 4, 3, 2, 1, 1, 2, 3, 4, 5, 6][Math.floor((x - 72) / 20)]);
 
-/** When the ball is at each row, and down, in sixtieths of a second. The same as AT_ROW and FALL in src/contests/flipflop.ts. */
-const WHEN = [16, 50, 84, 118, 152, 187, 221, 255, 280], LEFT = [-16, -24, -16, -24, -16, -24, -16, -8], RIGHT = [24, 16, 24, 16, 24, 16, 24, 11];
+/** When the ball is at each row, and in its bucket, a little before it is down. The rules say when, and the picture goes by them. */
+const WHEN = [...AT_ROW, FALL * 0.98], LEFT = [-16, -24, -16, -24, -16, -24, -16, -8], RIGHT = [24, 16, 24, 16, 24, 16, 24, 11];
 /** Where the ball is so many ticks after it was let go, as its picture is laid down. It falls evenly and goes straight from row to row. [171 $5445, $54AC] */
-export function ballAt(way: readonly number[], t: number) { let x = 175; for (let r = 0; r < 8 && t > WHEN[r]; r++) x += (way[r] ? RIGHT : LEFT)[r] * Math.min(1, (t - WHEN[r]) / (WHEN[r + 1] - WHEN[r])); return { x: Math.round(x), y: 1 + Math.min(135, Math.floor((t * 136) / 286)) }; }
+export function ballAt(way: readonly number[], t: number) { let x = 175; for (let r = 0; r < 8 && t > WHEN[r]; r++) x += (way[r] ? RIGHT : LEFT)[r] * Math.min(1, (t - WHEN[r]) / (WHEN[r + 1] - WHEN[r])); return { x: Math.round(x), y: 1 + Math.min(135, Math.floor((t * 136) / FALL)) }; }
 
 export interface ArenaNow { weapon: boolean; facing: number; bolts: readonly (Bolt | null)[]; arrows: readonly (Arrow | null)[]; waiting: number; hits: number; /** What stands in the middle before it begins. */ title: string | null }
 export function arenaView(s: Screen, a: Arts, v: ArenaNow) {

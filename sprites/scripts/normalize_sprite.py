@@ -46,11 +46,13 @@ def detect_pitch(img: Image.Image) -> tuple[float, float, float, float]:
             ex[x - x0] += abs(r - rl) + abs(g - gl) + abs(b - bl)
             ey[y - y0] += abs(r - ru) + abs(g - gu) + abs(b - bu)
 
-    def best_period(profile: list[float], start: int) -> tuple[float, float]:
+    def best_period(profile: list[float], start: int, near: float | None = None) -> tuple[float, float]:
         best = (0.0, 6.0, 0.0)
         # Search periods proportional to canvas width (expected ~w/240 to ~w/260)
         p_min = max(2.5, w / 300.0)
         p_max = min(10.0, w / 180.0)
+        if near:
+            p_min, p_max = near - 0.012, near + 0.012
         steps = int((p_max - p_min) / 0.025)
         for i in range(steps + 1):
             p = p_min + i * 0.025
@@ -60,10 +62,23 @@ def detect_pitch(img: Image.Image) -> tuple[float, float, float, float]:
             if mag > best[0]:
                 phase = (math.atan2(im, re) / (2 * math.pi) * p) % p
                 best = (mag, p, phase)
+        # Second look, close around the best step: 0.025 px is too coarse. On an exact 6.0 sheet the
+        # steps are 5.995 and 6.02, and 6.02 drifts by five pixels over the width of the canvas.
+        coarse = best[1]
+        for i in range(-25, 26):
+            p = coarse + i * 0.001
+            re = sum(profile[k] * math.cos(2 * math.pi * (start + k) / p) for k in range(len(profile)))
+            im = sum(profile[k] * math.sin(2 * math.pi * (start + k) / p) for k in range(len(profile)))
+            mag = math.hypot(re, im)
+            if mag > best[0]:
+                phase = (math.atan2(im, re) / (2 * math.pi) * p) % p
+                best = (mag, p, phase)
         return best[1], best[2]
 
-    px_p, phase_x = best_period(ex, x0)
     py_p, phase_y = best_period(ey, y0)
+    # Sprite pixels are square. Down the sheet the pitch is found exactly; across it, the wide gaps between
+    # the three figures pull it off by up to one per cent, so it is only looked for close to the other.
+    px_p, phase_x = best_period(ex, x0, near=py_p)
     return px_p, phase_x, py_p, phase_y
 
 

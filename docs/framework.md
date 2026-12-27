@@ -70,6 +70,16 @@ What stays in a book: its rules, maps, story, text, and whatever in its look is 
 
 A plain page at the root of the site. It reads the four `book.json` files, shows each book in its state (playable, coming, not begun), and for a playable one the latest saved game. Books are pages of their own under it (`/landor/`, `/legacy/`), so a book can be built, tested and opened without the others, and Landor needs no change to take its place on the shelf. The shelf and the books share saves, settings and the account through `shared/`, not through each other.
 
+## Every book has a box
+
+Landor's title is a game box of 1988 that the player can turn over and open (`src/box.ts`, `tools/box/` in Landor). That is where the collection's whimsy lives, so no book has a subtitle: its box says it. Each book gets a box made the same way, with the same parts:
+
+- **Front:** a painting, the title in the gold lettering, a price sticker from a shop in the game ("Folman Market, 200 gold"), the publisher's mark (Healthy Appreciation) and "For your web browser".
+- **Back:** a line of three beats ("One hero. Two worlds. Six sorcerers."), two paragraphs, four pictures from the game with captions, a short list, the "At a glance" panel, the system requirements, the product number and the line "Based on <original> (<year>)".
+- **Inside:** the disk, which goes into the drive in the room at a quarter to three in the morning (`src/room.ts`, `src/micro.ts`).
+
+The shelf can then be what it sounds like: the four boxes standing in that room. Pick one up, turn it over, open it. Landor's box, room and machine are the first things to move to `shared/` when the shelf is built.
+
 ## Research
 
 `research/` is the recovery of Legacy and Blacksilver: `extraction/`, `tools/` and the two `RECOVERY_*.md` files, moved there as one piece on 26 December 2026. Paths written inside those files (`extraction/...`, `tools/...`) are relative to `research/`, and the tools are run from there. A book never reads `research/` when it runs: tools write what a book needs into its `data/`, and those written files are committed. The original media (cartridge and disk images, the reference copy of another remake under `research/.reference/`) are not in the repository.
@@ -87,7 +97,7 @@ Landor's own recovery notes stay inside `books/landor/docs/`.
 
 ## Open questions
 
-- Whether each book carries a subtitle in the manner of a 1980s game box. The names themselves are settled: The Book of Questron, The Book of Landor, The Book of the Ancients, The Book of Blacksilver.
+- How the shelf is staged (see "Every book has a box"). The names are settled: The Book of Questron, The Book of Landor, The Book of the Ancients, The Book of Blacksilver.
 - Where the site is served from, and whether the home server and the page on claude.ai both carry the whole shelf.
 - Whether Legacy and Blacksilver take Landor's 3D world as their main look, or begin with a flat look and gain the world later.
 - Which version of Questron to recover.

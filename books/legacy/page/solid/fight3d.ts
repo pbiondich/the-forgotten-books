@@ -43,6 +43,6 @@ export class Fight3D {
   }
   /** The camera's part: how near, how far down it looks, how far aside, and the tremble of a blow. */
   view(calm: boolean): { near: number; tilt: number; shift: [number, number, number]; yaw: number } {
-    const k = ease(0, 1, this.intro), t = calm ? 0 : this.shake, a = this.age * 61, j: [number, number, number] = [Math.sin(a) * t, Math.sin(a * 1.3) * t * 0.7, 0], drift = calm ? 0 : Math.sin(this.age * 0.35) * 0.12; if (!this.full) return { near: lerp(1.6, 2, k), tilt: lerp(0.96, 0.8, k), shift: [j[0], j[1], 0.9], yaw: 0 }; return { near: lerp(1.25, 2, k), tilt: lerp(0.72, 0.3, k), shift: [lerp(-5 * this.side, 0, k) + drift + j[0], 1.35 + j[1], 0], yaw: 0 };
+    const k = ease(0, 1, this.intro), t = calm ? 0 : this.shake, a = this.age * 61, j: [number, number, number] = [Math.sin(a) * t, Math.sin(a * 1.3) * t * 0.7, 0], drift = calm ? 0 : Math.sin(this.age * 0.35) * 0.12; if (!this.full) return { near: lerp(1, 2, k), tilt: lerp(0.96, 0.8, k), shift: [j[0], j[1], 0.9 * k], yaw: 0 }; return { near: lerp(1, 2, k), tilt: lerp(0.96, 0.3, k), shift: [-2.4 * this.side * Math.sin(k * Math.PI) + drift + j[0], 1.35 * k + j[1], 0], yaw: 0 };
   }
 }

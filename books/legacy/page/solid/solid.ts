@@ -7,7 +7,7 @@ import type { Motion } from '../look.ts';
 import type { Seen } from '../seen.ts';
 import type { Dir, State } from '../../src/state.ts';
 import type { Command } from '../../src/turn.ts';
-import { clamp } from './kit.ts';
+import { clamp, ease, lerp } from './kit.ts';
 import { Lens, type Grade } from './lens.ts';
 import { mapOf, STEP, tryStep as landStep, WAYS as ROADS } from '../../src/land.ts';
 import { TREAD, tryStep as townStep } from '../../src/guards.ts';
@@ -92,13 +92,14 @@ export class Solid {
     const s = this.host.state(), who = heroIn(s), all: Standing[] = [], f = v.fight, fray = (this.fray ??= (() => { const q = new Fight3D(); air.scene.add(q.group); return q; })());
     if (f && !fray.live) { fray.begin(f.first, v.card?.from ?? null); this.title(f.count, f.name, f.first); } if (!f && fray.live) { fray.end(); this.title(0, '', false); } if (f && this.name && +this.name.dataset.count! !== f.count) this.title(f.count, f.name, f.first);
     if (f) {
-      const [sx, sz] = this.pitch(x, z, v.aboard, fray), foot = land.lie!.floor(sx, sz), y0 = v.aboard ? land.deck : foot, cam = fray.view(m.calm), beast = standing(this.a.creatures, f.kind, 0, 0, 0, 2), unit = 1 / (air.ppu * 2), high = (beast.high * air.k * unit) / Math.cos(cam.tilt), q = fray.run(dt, { x: sx, y: y0, z: sz, high, dot: air.k * 2, calm: m.calm, wide: w / (air.ppu * 2) }); land.clear(sx, sz, y0, 6.5); air.follow(sx, y0, sz, w, h, dt, { calm: m.calm, close: cam.near, tilt: cam.tilt, shift: cam.shift });
-      const last = m.fall < 1 ? m.fall : q.foe.rise, side = fray.side; all.push({ ...posed(who, side > 0 ? 1 : 3, null), x: fray.heroAt.x, y: fray.heroAt.y, z: fray.heroAt.z, times: 2, wash: q.hero.wash, tint: q.hero.tint }); all.push({ ...beast, x: fray.foeAt.x, y: fray.foeAt.y, z: fray.foeAt.z, flip: side < 0, wash: q.foe.wash, tint: q.foe.tint, left: last });
+      const [sx, sz] = this.pitch(x, z, v.aboard, fray), foot = land.lie!.floor(sx, sz), y0 = v.aboard ? land.deck : foot, cam = fray.view(m.calm), near = cam.near, set = ease(0, 1, clamp(fray.intro * 1.5)), beast = standing(this.a.creatures, f.kind, 0, 0, 0, near), unit = 1 / (air.ppu * near), high = (beast.high * air.k * unit) / Math.cos(cam.tilt), q = fray.run(dt, { x: sx, y: y0, z: sz, high, dot: air.k * 2, calm: m.calm, wide: w / (air.ppu * 2) }); land.clear(sx, sz, y0, 6.5, set); this.stage = [sx, sz, y0]; air.follow(sx, y0, sz, w, h, dt, { calm: m.calm, close: cam.near, tilt: cam.tilt, shift: cam.shift });
+      const last = m.fall < 1 ? m.fall : 1, side = fray.side, card = spot(v.card?.from ?? 3), hero = fray.heroAt, foe = fray.foeAt, fz = v.aboard ? z : land.lie!.before(x, z); // from where they met to where they fight
+      hero.set(lerp(x, hero.x, set), lerp(y, hero.y, set), lerp(fz, hero.z, set)); foe.set(lerp(x + card[0], foe.x, set), lerp(y, foe.y, set), lerp(z + card[1], foe.z, set)); this.home.set(hero.x - x, hero.y - y, hero.z - fz); this.homing = 1; all.push({ ...posed(who, side > 0 ? 1 : 3, null), x: fray.heroAt.x, y: fray.heroAt.y, z: fray.heroAt.z, times: near, wash: q.hero.wash, tint: q.hero.tint }); all.push({ ...beast, x: fray.foeAt.x, y: fray.foeAt.y, z: fray.foeAt.z, flip: side < 0, wash: q.foe.wash, tint: q.foe.tint, left: last });
     } else {
-      land.clear(0, 0, 0, 0); const fz = v.aboard ? z : land.lie!.before(x, z); all.push({ ...posed(who, g.face, g.moving && !v.aboard && !m.calm ? g.gone : null), x, y: v.aboard ? y : land.lie!.floor(x, fz), z: fz, ghost: 0xffffff });
-      if (v.card) { const [a, b] = [[0, -3], [3.1, -0.2], [0, 2.6], [-3.1, -0.2]][v.card.from ?? 3], X = x + a, Z = z + b, q = standing(this.a.creatures, v.card.kind, X, land.lie!.floor(X, Z), Z); all.push({ ...q, x: X + m.card[0] * 0.05, flip: (v.card.from ?? 3) === 3, left: m.fall, ghost: 0xffffff }); }
+      fray.motes.run(dt, air.k * 2); this.homing = m.calm || far ? 0 : this.homing * Math.exp(-dt * 9); if (this.homing < 0.01) this.homing = 0; const back = this.homing; land.clear(...this.stage.slice(0, 2) as [number, number], this.stage[2], back ? 6.5 : 0, back); const fz = v.aboard ? z : land.lie!.before(x, z); all.push({ ...posed(who, g.face, g.moving && !v.aboard && !m.calm ? g.gone : null), x: x + this.home.x * back, y: (v.aboard ? y : land.lie!.floor(x, fz)) + this.home.y * back, z: fz + this.home.z * back, times: air.near, ghost: 0xffffff });
+      if (v.card) { const [a, b] = spot(v.card.from ?? 3), X = x + a, Z = z + b, q = standing(this.a.creatures, v.card.kind, X, land.lie!.floor(X, Z), Z); all.push({ ...q, x: X + m.card[0] * 0.05, flip: (v.card.from ?? 3) === 3, left: m.fall, ghost: 0xffffff }); }
     }
-    air.cast.show(all, air.k, air.unit, air.tilt, w, h); const low = air.tilt < 0.6, grade = low ? { ...DAY, haze: [0.42, 0.66, 0.92] as const, thick: [air.away + 7, 62] as const, reach: 0.5 } : DAY;
+    air.cast.show(all, air.k, air.unit, air.tilt, w, h); const deep = clamp((0.8 - air.tilt) / 0.4), low = deep > 0, grade = low ? { ...DAY, haze: [0.42, 0.66, 0.92] as const, thick: [air.away + 7, 62 / deep] as const, reach: lerp(0.9, 0.5, deep) } : DAY;
     this.gl.setRenderTarget(this.lens.target); this.gl.clear(); this.gl.render(air.scene, air.eye); this.lens.print(this.gl, air.eye, grade, blank, 0, [0, 0, 0], low ? 0.5 + (Math.tan(air.tilt) / Math.tan((26 * Math.PI) / 360)) * 0.5 : 0, this.time);
   }
   /** Where the two of them can stand on firm ground: here, or a few squares off. Looked for once for each fight. */
@@ -107,6 +108,7 @@ export class Solid {
     if (!aboard) for (let j = -4; j <= 4; j++) for (let i = -5; i <= 5; i++) { const X = x + i * 0.8, Z = z + j * 0.8; let c = Math.hypot(i, j) * 0.09; for (const u of [-half - 0.6, -half, -half + 0.6, 0, half - 0.6, half, half + 0.6]) for (const w of [-0.7, 0.5]) { c += wet(X + u, Z + w) * (Math.abs(u) > 1 ? 0.7 : 0.25); if (lie.at(lie.core, X + u, Z + w) > 0.3) c += 0.5; } if (c < best) { best = c; at = [X, Z]; } }
     this.pitched = { key, at }; return at;
   }
+  /** Where the last fight was, how far from there the hero still is, and how much of that is left. */ private stage: [number, number, number] = [0, 0, 0]; private home = new T.Vector3(); private homing = 0;
   private pitched: { key: string; at: [number, number] } | null = null;
   /** Who stands against you, and how many, over the picture of a fight: the original has the same line in its fight's window. */
   private title(count: number, name: string, first: boolean) { if (!count) { this.name?.remove(); this.name = null; return; } if (!this.name) { this.name = document.createElement('div'); this.name.id = 'foe'; this.canvas.parentElement!.append(this.name); this.name.dataset.first = String(first); } this.name.dataset.count = String(count); this.name.textContent = count > 1 ? `${count} ${name}s` : name; }
@@ -123,5 +125,7 @@ export class Solid {
   /** What this machine makes of it, for whoever measures. */
   told() { const i = this.gl.info; return { beat: this.beat, calls: i.render.calls, triangles: i.render.triangles, geometries: i.memory.geometries, textures: i.memory.textures, size: [this.canvas.width, this.canvas.height] }; }
 }
+/** Where somebody met stands, from the hero. */
+const spot = (from: Dir): [number, number] => ([[0, -3], [3.1, -0.2], [0, 2.6], [-3.1, -0.2]] as [number, number][])[from];
 /** The ways a stick leans: one, or two for a slant. Below ground always one. */
 export function leaning(dx: number, dy: number, slants: boolean): Dir[] { const a = Math.abs(dx), b = Math.abs(dy), across: Dir = dx > 0 ? 1 : 3, along: Dir = dy > 0 ? 2 : 0; if (!slants || Math.min(a, b) < Math.max(a, b) * 0.42) return [a > b ? across : along]; return a > b ? [across, along] : [along, across]; }

@@ -74,11 +74,11 @@ The game says nothing about any of them but a name, a place, their strength and 
 
 **Where.** Any land now and then, and mixed country most of all; a friend or a foe, one cannot know which.
 
-**The original.** Yellow on dark. A big man bearing down on us: helmet with a T-shaped slot, shoulders wider than the card allows, arms hanging heavy and away from the body, one leg striding across the other, a long diagonal from shoulder to foot that may be a scabbard or a spear held low.
+**The original.** Yellow on dark. A big man bearing down on us: helmet with a T-shaped slot, shoulders wider than the card allows, arms hanging heavy and away from the body, one leg striding across the other, a long diagonal from the hand at the left hip down to the ankle on the other side, which may be a scabbard or a spear held low.
 
 **In the story.** “Eaton” is never explained. He carries ten gold and hits as hard as a Huggyn.
 
-**The homage.** A mercenary in brass-yellow scale and a closed helm with a T-shaped slit, dark behind it. Massive upper body, knuckles near the knees, walking straight at the viewer with the weight on the front foot. A long plain spear is carried low across the thighs, making the original’s diagonal. A strip of yellow cloth at the belt with a device nobody can place. Friend or foe must not be readable in the pose: he simply arrives.
+**The homage.** A mercenary in brass-yellow scale and a closed helm with a T-shaped slit, dark behind it. Massive upper body, knuckles near the knees, walking straight at the viewer with the weight on the front foot. A long plain spear is held point down across his legs, from the hip at the left of the picture to the ankle at the right, making the original’s diagonal. A strip of yellow cloth at the belt with a device nobody can place. Friend or foe must not be readable in the pose: he simply arrives.
 
 **Invented.** Spear and device. The yellow is close to the guards’; keep his armour scaled, older and greener with tarnish so that he is not one of them.
 
@@ -148,11 +148,11 @@ The game says nothing about any of them but a name, a place, their strength and 
 
 **Where.** Grasslands; the weakest thing that lives there, and often the first a new hero meets.
 
-**The original.** The card is grey and the creature dark blue: one swooping stroke like a hawk seen edge-on, a long wing curving up to the right corner, a hooked head and beak low on the left, small talons or tail feathers scratched beneath. It is more gesture than animal.
+**The original.** The card is grey and the creature dark blue: one swooping stroke like a hawk seen edge-on, a long wing curving up to the right corner, a second, short and hooked, at the upper left, a hooked head and beak low on the left, small talons or tail feathers scratched beneath. It is more gesture than animal.
 
 **In the story.** Eighteen hit points, and four days of good meat.
 
-**The homage.** A long-winged bird of prey the blue of the hour after sunset, sweeping low from right to left over the grass, one wing up out of the picture, the other hidden, beak open, talons trailing. Its feathers fray into streaks of wind at the tips, so that one cannot quite say where the bird stops. Pale grey light behind it. Keep the single long S-curve from wing-tip to beak; that curve is the creature.
+**The homage.** A long-winged bird of prey the blue of the hour after sunset, sweeping low from right to left over the grass, one long wing up out of the picture at the right, the other short and bent at the left, beak open, talons trailing. Its feathers fray into streaks of wind at the tips, so that one cannot quite say where the bird stops. Pale grey light behind it. Keep the single long S-curve from wing-tip to beak; that curve is the creature.
 
 **Invented.** The frayed feathers.
 
@@ -202,13 +202,13 @@ The game says nothing about any of them but a name, a place, their strength and 
 
 **Where.** Grasslands.
 
-**The original.** Blue on dark, broken into strokes: a long needle comes in from the top left corner and joins a small round face with two eyes in the middle; on the right a curved wing or arm swings round; below, short legs and claws lie scattered as dashes.
+**The original.** Blue on dark, broken into strokes: a long needle comes in from the top left corner and joins a small round face in the middle with one hole in it, three dots large; on the right a curved wing or arm swings round; below, short legs and claws lie scattered as dashes.
 
 **In the story.** “Practon” is one of the game’s own words, never explained. The needle is explanation enough.
 
-**The homage.** A slender blue insect-like stalker, head on: a small round mask of a face with two dark eyes, and from its brow a spear of polished blue horn as long as its body, slanting up to the left. One jointed forelimb curls round on the right like a sickle; the legs are thin, disconnected glints in the grass. Bright azure with inky joints, some parts lost in shadow so that it comes together in the eye, as the original does.
+**The homage.** A slender blue insect-like stalker, head on: a small round mask of a face with one single dark eye, and from its brow a spear of polished blue horn as long as its body, slanting up to the left. One jointed forelimb curls round on the right like a sickle; the legs are thin, disconnected glints in the grass. Bright azure with inky joints, some parts lost in shadow so that it comes together in the eye, as the original does.
 
-**Invented.** The insect reading.
+**Invented.** The insect reading, and taking the one hole for an eye: it could be a mouth.
 
 ### creature-15-carrion-mangler
 
@@ -222,7 +222,7 @@ The game says nothing about any of them but a name, a place, their strength and 
 
 **The original.** Black on a grey card, and hard to read. A heavy mass above with a ragged, feathered top edge running to the upper right, a hooked shape in the middle, a gap, and below it two separate feet with something round held down under the left one. It bends over its dinner.
 
-**In the story.** Its meat “makes you ill”, and so it should.
+**In the story.** “You grow sick from something you ate!” It is one of those whose meat does that.
 
 **The homage.** A great black scavenger, part vulture and part hyena, hunched over so far that its ruff of greasy feathers stands higher than its head. The bald neck curls down in the centre; one clawed foot pins a round skull to the grass, the other is braced. Soot black with a dull grey sheen, a trace of old red about the beak. Seen against a pale, overcast patch of light so that the ragged outline carries it.
 
@@ -442,11 +442,11 @@ The game says nothing about any of them but a name, a place, their strength and 
 
 **Where.** Desert.
 
-**The original.** Light green on dark: a hunched, lumpy figure with two horns or ears, arms wrapped round itself, the body broken into boulders by dark seams, sitting on a flat base with its feet gone. The head is small and pushed forward to the left.
+**The original.** Light green on dark: a hunched, lumpy figure with two horns or ears, a heavy lump on either side of the body and a little apart from it for arms, the body broken into boulders by dark seams, sitting on a flat base with its feet gone. The head is small and sits in the middle, between the horns.
 
 **In the story.** From “churl”, perhaps: a rude fellow, or one who churns.
 
-**The homage.** A squat, sullen thing like a pile of green stones that has decided to be offended. Two short horns, a small mean head sunk between boulder shoulders, thick arms folded tight, the lower body simply settled into the sand. Skin like cracked jade with dry black seams. It looks up at you from under its brow and does not rise.
+**The homage.** A squat, sullen thing like a pile of green stones that has decided to be offended. Two short horns, a small mean head sunk in the middle between the shoulders, a boulder of an arm on either side, the lower body simply settled into the sand. Skin like cracked jade with dry black seams. It looks up at you from under its brow and does not rise.
 
 **Invented.** The mood, and taking the seams for cracked skin.
 
@@ -554,11 +554,11 @@ The game says nothing about any of them but a name, a place, their strength and 
 
 **Where.** The sea.
 
-**The original.** Light green on deep blue. A long thin-armed thing lying slantwise across the card, narrow body with two dark holes in it, two whips curling at the upper left, a second pair spread at the shoulders, a forked tail at the lower right. Like a pond skater, or a shrimp seen from above.
+**The original.** Light green on deep blue. A long thin-armed thing lying slantwise across the card, the body a broad wedge with a row of four single dark dots down its spine, two whips curling at the upper left, a second pair spread at the shoulders, a forked tail at the lower right. Like a pond skater, or a shrimp seen from above.
 
 **In the story.** It hits very hard and has a moderate life.
 
-**The homage.** A water-strider as large as the raft, lying along the swell from the upper left to the lower right, body of clear bright green like wet glass, four hair-thin legs dimpling the surface, two long feelers curled at the tips, a split tail. Two dark spots on the back like eyes. Sunlight goes through it and puts green light on the water.
+**The homage.** A water-strider as large as the raft, lying along the swell from the upper left to the lower right, body of clear bright green like wet glass, four hair-thin legs dimpling the surface, two long feelers curled at the tips, a split tail. Four dark spots in a row down the spine. Sunlight goes through it and puts green light on the water.
 
 **Invented.** Glass and light.
 

@@ -27,16 +27,20 @@ test("the list of descriptions names every picture, and its anchors exist", () =
 });
 
 test("every packet has its sheets and its words, and the words name every sheet", () => {
-  assert.equal(packets.length, 18);
+  assert.equal(packets.length, 20);
+  const layouts = JSON.parse(read("packets", "layouts.json"));
+  const asked = [];
   for (const name of packets) {
     const files = readdirSync(join(art, "packets", name));
-    assert.ok(files.includes("sheet.png") && files.includes("upload.png") && files.includes("prompts.md"), name);
+    assert.ok(files.includes("sheet.png") && files.some((f) => /^upload/.test(f)) && files.includes("prompts.md"), name);
     const words = read("packets", name, "prompts.md");
-    for (const single of files.filter((f) => /^upload-/.test(f))) assert.ok(words.includes(`\`${single}\``), `${name}: ${single}`);
+    for (const single of files.filter((f) => /^(upload|style)/.test(f))) assert.ok(words.includes(`\`${single}\``), `${name}: ${single}`);
     const returns = [...words.matchAll(/Save as `returns\/([^`]+)`/g)].map((m) => m[1]);
     assert.ok(returns.length > 0 && returns.every((r) => r.startsWith(name.slice(0, 2)) && r.endsWith(".png")), name);
     assert.equal((words.match(/^```/gm) ?? []).length, 2 * returns.length, name);
+    asked.push(...returns.map((r) => r.slice(0, -4)));
   }
+  assert.deepEqual(asked.sort(), Object.keys(layouts).sort(), "every return has a layout for the intake tool, and no layout is left over");
 });
 
 test("what Paul reads keeps the style: curly quotes, one-character dots, no em-dashes", () => {
@@ -49,13 +53,33 @@ test("what Paul reads keeps the style: curly quotes, one-character dots, no em-d
   }
 });
 
-test("the sheets are what the script makes", { skip: spawnSync("python3", ["-c", "import PIL"]).status !== 0 && "Pillow is not installed" }, () => {
+test("the packets say the same thing the same way", () => {
+  const blocks = packets.flatMap((p) => [...read("packets", p, "prompts.md").matchAll(/```text\n([\s\S]*?)```/g)].map((m) => [p, m[1]]));
+  const heads = "large-headed, as in the first image, the head about a third of the height";
+  assert.equal(blocks.filter(([, words]) => words.includes(heads)).length, 3, "the hero, the keeper and the people of the story");
+  for (const [p, words] of blocks) {
+    assert.doesNotMatch(words, /left wrist|leather scroll|pairs of columns/, p);
+    if (/Wizards’ Compendium,|open Compendium/.test(words)) assert.match(words, /third image|bound into it/, p);
+  }
+  // one list of questions for Paul, and only one
+  assert.match(read("packets", "README.md"), /## What is yours to decide\n[\s\S]*\n10\. /);
+  assert.doesNotMatch(readFileSync(join(book, "docs", "distinctives.md"), "utf8").split("## For Paul")[1], /^\d+\. /m);
+});
+
+const pillow = spawnSync("python3", ["-c", "import PIL"]).status === 0;
+test("every packet can be cut: stand-ins in this book's colours, on the grounds that models really return", { skip: !pillow && "Pillow is not installed" }, () => {
+  const run = spawnSync("python3", ["-B", join(book, "tools", "art_intake.py"), "--prove", "--small"], { encoding: "utf8" });
+  assert.equal(run.status, 0, run.stdout + run.stderr);
+});
+
+test("the sheets are what the script makes, and its paint is not duller than the machine's", { skip: !pillow && "Pillow is not installed" }, () => {
   const run = spawnSync("python3", ["-B", join(book, "tools", "make_art_packets.py"), "--check"], { encoding: "utf8" });
   assert.equal(run.status, 0, run.stdout + run.stderr);
 });
 
 test("every sheet named in a packet's words is there", () => {
   for (const name of packets) for (const [, file] of read("packets", name, "prompts.md").matchAll(/`((?:\.\.\/)?[\w/-]+\.png)`/g)) {
-    if (!file.startsWith("returns/")) assert.ok(existsSync(join(art, "packets", name, file)), `${name}: ${file}`);
+    // start-keepers.png is laid out by art_intake.py once a keeper is approved
+    if (!file.startsWith("returns/") && file !== "start-keepers.png") assert.ok(existsSync(join(art, "packets", name, file)), `${name}: ${file}`);
   }
 });

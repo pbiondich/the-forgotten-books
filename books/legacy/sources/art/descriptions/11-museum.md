@@ -5,7 +5,7 @@ Here the game begins and ends, and here it is unlike every other game of its yea
 What the original’s pictures establish, and the remake keeps:
 
 - **Rough red brick, a low barrel vault, and a floor of plain black** with a few grey specks.
-- **Two lights that never mix.** Fire: yellow torches with a white heart, in brackets of light blue metal. And the other light: the glass of the display cases, which “pulses”, in the colour of the coin that opens the case. In the four cases that were photographed for us it is pale blue for the Ancients’ own exhibits, yellow for the topaz, purple for the amethyst and dark blue for the sapphire.
+- **Two lights that never mix.** Fire: yellow torches with a white heart, in brackets of light blue metal. And the other light: the glass of the display cases, which “pulses”, in the colour of the coin that opens the case. Read from the original’s own drawing of every case: jade is green, topaz yellow, amethyst purple, sapphire dark blue, turquoise pale blue, ruby dark red, diamond white. Of the three that need no coin, the empty pedestal’s is pale blue, and Welcome and Information are white.
 - **Cases are windows, not cupboards.** They are set into the brick like shop windows, broad, framed in orange wood or bronze with a dark sill, title below in large letters.
 - **You hear them before you see them.** A hum rises towards a case, a crackle towards a torch.
 

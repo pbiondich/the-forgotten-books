@@ -1,6 +1,15 @@
 # Notes on the art of The Book of the Ancients
 
-What was decided and why, what was corrected, what we could not tell, and what is weak. Written on 26 December 2026 with the descriptions, the packets and `docs/distinctives.md`.
+What was decided and why, what was corrected, what we could not tell, and what is weak. Written on 26 December 2026 with the descriptions, the packets and `docs/distinctives.md`, and revised the same day after a fresh critic had read them.
+
+## Decided by Paul
+
+Both on 26 December 2026, and recorded in `docs/decisions.md`.
+
+- **The hero is a man**, a young country man in white with tied hair and the gold armband.
+- **The Compendium is a roll of hide that opens into bound leaves**, one object everywhere, so that the game’s word “scroll” and its pictures of an open book are both true. The one description is under `compendium` in `descriptions/10-fortress.md`; packet 19 paints it closed and open, and packets 13, 14 and 17 are given that picture.
+
+What is still his to decide is in one list, in `packets/README.md`.
 
 ## Decided, and why
 
@@ -8,36 +17,42 @@ What was decided and why, what was corrected, what we could not tell, and what i
 2. **Two lights**, fire and the cold light of the Ancients. The original has the torches and the cases. That the second light also explains the pale blue counter, the healing box, the moving floors and the white landing block is our reading; it ties things together that only share a colour. A builder may drop any one of these without harm.
 3. **One dominant colour a figure.** The original’s one-colour figures become dress: white, yellow, light green. Creatures keep theirs.
 4. **One sheet for the guard and for the hero in disguise**, because they are the same picture in the original.
-5. **One pose for each outdoor creature.** The original has one. The question whether to add a second is with Paul.
+5. **One pose for each outdoor creature.** The original has one. The question is with Paul.
 6. **No signs on houses.** The original has none. The question is with Paul.
 7. **Creatures with a light patch behind them** (Wind Stalker, Carrion Mangler, Venom Floater) are sent to the image model without it, like the others. The Neural Cloud is the exception: we take the yellow patch for the cloud itself.
-8. **The enlarged sheets come twice**, with words and without. Image models copy words into their pictures.
-9. **Base sheets stay as they were found.** The upload sheets only take away the floor or card around an object, from the edge inwards; patches of it that are enclosed stay. No dot is changed or added.
+8. **The enlarged sheets come twice**, with words and without. Image models copy words into their pictures. The title’s lettering is covered with its own sky for the same reason.
+9. **The upload sheets change three things in the original’s pictures, and nothing else.** The floor or card round an object is taken away from the edge inwards. Small enclosed holes in the dungeon creatures (pupils, mouths), where the dark corridor showed, are filled with near-black, or a model would paint them magenta; the large gaps under the Nerve Streaker’s arch and between the Tendro Snapper’s shoots stay open. The dark hollow of the Blistopod’s hood stays, although it is open at one side. Nothing in `data/` is touched.
 10. **Buildings, ground, walls, water, chests and doors have descriptions but no packet.** In Landor these are built in code, and the family stays that way. If a painted roof covering or a wall is wanted later, `make_art_packets.py` can cut one from the same pictures.
 11. **The Guardians, the lender and the banker** have no picture of their own in the original; they use the merchant’s. Packet 04 gives the healer the ice-blue cloth, and the Guardian of Eagle Hollow is that healer.
 12. **Four pictures of places come before the hero**, unlike in Landor, where the style sheet was a finished screen. This book has none yet to show.
 13. **Tarmalon’s outline on the tapestry** should come from the game’s map. The exhibit’s own picture agrees with it as far as 120 by 64 dots can.
-14. **The hero** is a white tunic, sandy tied hair and an armband. The text gives rawhide, bare hands and the armband; the figure gives white and the stance; the hair is from the sleeve.
+14. **The hero** is a white tunic, sandy tied hair and an armband on the right wrist, where it shows when he walks to the right. The text gives rawhide, bare hands and the armband; the figure gives white and the stance; the hair is from the sleeve.
 15. **Edition of words.** Quotations keep the game’s spelling (magnificient, millenia) and are set in mixed case only so that they can be read. They are not a copy edit.
+
+16. **Work is cut up as Landor learned to.** One approved picture, then edits of it: the hero standing, then his steps; the guard as the hero in other clothes; one keeper turned into eight; the stadium’s man from the hero. Only one step is asked for front and back, since the original’s second is the first mirrored (checked dot by dot), and so is facing left in the stadium.
+17. **Proportions of people are the family’s**, head about a third of the height. The original gives stance, direction, breadth of shoulder and colour. The same sentence stands in every block that asks for a new figure of a person, and a test holds it there.
+18. **White belongs to the hero and to the keepers**, as in the original.
+19. **Purple things stand on green** (packet 18). On magenta, half of the Giant Slug and more of the purple arrow went to the key.
+20. **The paint is never duller than the machine’s colours.** The lower row of the strip was; it has been strengthened, and a test compares the two.
 
 ## Names corrected
 
-For the tools that write `data/`; nothing was changed there.
+For the tools that write `data/` (`tools/things.py`); nothing was changed there. “Name now” is the `name` in `data/pictures/index.json`, word for word.
 
-| Piece | Name in the data | What it is | How we know |
+| Id | Name now | Name it should have | Why |
 | --- | --- | --- | --- |
-| `wall-thing-pale` | something pale blue, a mirror or a pane | **a stuffed head**, seen full face | the cells (32,36), (32,38) and (32,39) beside it carry code 201, for which Xamine says A STUFFED HEAD GAPES AT YOU |
-| `counter-glass` | counter “only in the magic shop of Eagle Hollow” | the counter of the **healer** of Eagle Hollow, where the Guardians of the Scroll meet | the house at 9,29 holds service 206, not 205; the magic shop is the house at 5,4 |
-| `wall-inside-orange-slats` | magic shop of Eagle Hollow | the **healer’s** house, The Surgery | the same |
-| `wall-inside-yellow` | house with a yellow wall | the **magic shop** of Eagle Hollow, Deadly’s | service 205 |
-| `block-white-pale-blue-top` | no name; “no trigger” | the **landing** of Isle City: you arrive beside it at 64,17, and the cells in its shadow (62,16 to 62,18) are code 218, the way out of town. A solid block, not a basin: its shadow falls outside it | the map |
-| `ladder-road` | no name; a path or crates | a **short thick wall** of brown block that joins the town wall to the gatehouse | codes 76 and 82 are solid, and only standing things throw a shadow |
-| `vegetable-patch` | no name | a **bed** made of the flower beds’ pieces without the purple; solid | code 115 |
-| `red-floor` | no name | a **dead end** six cells square, floor tile 14, rock on three sides | the map; no trigger, no word. Its purpose stays unknown |
-| `hedge-maze-wall` | pale blue walls (id says hedge) | the castle’s ordinary walls in pale blue; not a hedge | the picture |
-| `building-gable-roof-pink` | pink | **purple** (colour 4); it is the jail | the picture; service 215 |
-| `stuffed-head-horned` | white and yellow (id says horned) | white with a red stripe and a yellow point: more a beak than a horn | the picture; not certain |
-| `building-roof-domed-white` | (id says domed) | no dome; three folded roofs | the picture |
+| `wall-thing-pale` | Something pale blue on the east wall of the dining hall | Stuffed head, pale blue, seen full face, on the east wall of the dining hall | The cells (32,36), (32,38) and (32,39) beside it carry code 201, for which Xamine says A STUFFED HEAD GAPES AT YOU (122:6120). Its `unsure` note (a mirror or a pane) can go, and `namedBy` becomes “the game” |
+| `counter-glass` | Pale blue counter | Pale blue counter of the healer of Eagle Hollow | The house at 9,29 holds service 206, the healer, not 205. Its `what` (“only in the magic shop of Eagle Hollow”) is wrong. The Guardians of the Scroll meet here |
+| `wall-inside-orange-slats` | Magic shop with a slatted orange wall from inside | Healer’s house with a slatted orange wall from inside | The same house, The Surgery |
+| `wall-inside-yellow` | House with a yellow wall from inside | Magic shop with a yellow wall from inside | The house at 5,4 holds service 205; it is Deadly’s |
+| `block-white-pale-blue-top` | White block with a pale blue top, alone on its own pavement | White block with a pale blue top, the landing of Isle City | You arrive beside it at 64,17, and the cells in its shadow (62,16 to 62,18) are code 218, the way out of town. So “no entrance, no trigger” in `unsure` is wrong. Its shadow falls outside it: a solid block, not a basin |
+| `ladder-road` | Two columns of brown blocks leading to the roof | Short thick wall of brown blocks between the town wall and the gatehouse | Codes 76 and 82 are solid, and only standing things throw a shadow |
+| `vegetable-patch` | Yellow patch behind a white picket fence | Flower bed without purple flowers, behind a white picket fence | It is made of the flower beds’ pieces, code 115, solid |
+| `red-floor` | Patch of red floor | Dead end with a red floor, purpose unknown | Six cells square, tile 14, rock on three sides; no trigger, no word |
+| `building-gable-roof-pink` | Building with a pink gable roof | Jail with a purple gable roof | Colour 4 is purple; service 215 |
+| `building-roof-domed-white` | White-roofed hall in two parts with steps | White-roofed hall in three parts with steps | Three folded roofs in the picture |
+
+In three pieces only the **id** misleads, and the name is right: `hedge-maze-wall` is a castle wall and no hedge, `building-roof-domed-white` has no dome, `stuffed-head-horned` has a yellow beak rather than horns (not certain). An id is better left alone, since files are named after it.
 
 The other names given “by eye” were looked at one by one and agree with the pictures and with what the houses hold. The descriptions add which trade each house has; that comes from the service codes inside it.
 
@@ -50,37 +65,40 @@ Two more points for the data: `pictures/places/*.png` and the enlarged pictures 
 
 These two facts belong in `routines.json`.
 
+**The colour of the glass is settled, and could go into the data.** `data/routines.json` says that `SYS 30048` draws the view and not which colour it uses, and `data/pictures` has views of only four of the sixteen cases. We let `museum_machine()` in `tools/make_pictures.py` (it runs the original’s own file 13B) draw the view in front of each case and counted the colours of its glass: 1, 2 and 3 (jade) green, colour 5; 4, 5 and 6 (topaz) yellow, 7; 7 and 8 (amethyst) purple, 4; 9 and 10 (sapphire) blue, 6; 11 (turquoise) pale blue, 3; 12 (ruby) red, 2; 13 (diamond) white, 1; 0 pale blue, 3; 14 and 15 white, 1. The flecks stand on dark grey, 11, everywhere. The titles under 9, 10 and 12 have other colours than the glass. What is missing for a builder of the museum: this list in `maps/museum.json`, as a `glass` for each exhibit.
+
 ## What we could not tell from the pictures
 
 - What most outdoor creatures are. The game gives a name and a silhouette. We say in each entry what is reading and what is seen; the least certain are Bone Dweller, Carrion Mangler, Slime Weird, Scrabbler and Neural Cloud.
-- What the yellow parts of the Nerve Streaker are, and whether the Raker Brute has a beak or a visor.
-- What the hero holds in the last picture of the ending: sword or staff. And whether the white on his head is hair or cloth.
+- What the yellow tuft of the Nerve Streaker is, whether the Raker Brute has a beak or a visor, whether Knuckles has a muzzle or a moustache, and whether Mr Potato’s bulb is a hump, a brow or a nose.
+- Whether the white on the hero’s head in the last picture of the ending is hair or cloth.
 - Whether `chimney-low-pale` is a chimney or a skylight.
 - Whether the “M” on the Three Sisters is a gate, two tents or a letter.
-- The colour of the glass for jade, turquoise, ruby and diamond. The pictures show four of the cases. The titles are green for jade, pale blue for turquoise, yellow for the Four Jewels and white for Pegasus. The drawing code would settle it.
 - What the trades’ screens look like as a whole. The colours were read from the calls (`154:6000`), not seen.
 - Which of the original’s firebolt shapes follows which.
 
 ## Weak
 
-- **No image model was tried with these sheets.** The words were written after Landor’s, which worked, but the first returns will teach us what to change. Most likely to go wrong: the twelve walking figures (the original’s shapes are so bare that the model may invent a different man in each cell), the Night Stalker (models add teeth) and the Slime Weird.
+- **No image model was tried with these sheets.** The words follow Landor’s, which worked, but the first returns will teach us what to change. Most likely to go wrong: the leg in front (01, 2 and 3), the eight keepers drifting apart in size, the Night Stalker (models add teeth) and the Slime Weird.
 - The style of this book is told in words and references. Until pictures A to D of packet 00 are back, nobody has seen it.
-- The “paint” colours in the strip are our proposal, chosen by eye from the machine’s colours and the sleeve.
-- The original’s figures have no back. Row 3 of packets 01 and 03 shows the same shapes as row 2.
-- The descriptions of town houses run close to one another where the houses do. They differ in what matters to a builder: colour, pattern, trade and place.
+- The intake tool was proved on stand-ins and on Landor’s returns, not on a return of this book. What comes back for a green ground is a guess.
+- The paint colours in the strip are our proposal, chosen by eye. So are the numbers for fill light and pace in `docs/distinctives.md`; the original’s own pace was not measured.
+- The original’s figures have no back. The third figure of packets 01 and 03 shows the same shape as the second.
+- The descriptions of town houses run close to one another where the houses do, and many of their “In the story” lines are only small jokes.
 - Some invented touches are small jokes of ours. They are marked under “Invented” and can go without loss.
 
-## The second pass
+## The critic, and what became of it
 
-The brief asked for a fresh critic. The builder had no means of starting one, so **no second pair of eyes has seen this work**. The builder went over it again as a critic would: the sheets one by one, the descriptions against the pictures, the prompts against the sheets, and by program whether every colour named in “The original” occurs in that picture. A fresh critic is still wanted, best with packets 00, 01 and 10 and the creatures of the land.
+A fresh critic read all this against the pictures on 26 December 2026. Every point was gone over again at the pictures, dot by dot where dots were in question, and nearly all of it was right and is mended: how the work is cut up, proportions, references, the missing distinctives (16 to 19), the comparison with Landor, white, the dungeon creatures, the other misread pieces, the magenta left in eyes, the strip, the instructions.
 
-What that pass found and changed:
+Where we saw it otherwise:
 
-- The Neural Cloud had been cut out like the others, and only its three dark marks were left. It keeps its yellow now.
-- The two reference windows for the pictures of a town and of the castle were badly chosen: the first cut through every roof, the second had no wall in it, though walls are what is particular about the castle. Both are new, and their words with them.
-- Small objects (stuffed heads, bumpers, firebolts) were lost in their cells. They are now as large as the cell allows. The firebolts had been cut from the wrong strip.
-- Sheets were 4 to 3 in some packets and 3 to 2 in others. All sheets of figures are 1536 x 1024 now, the size Landor’s were made at.
-- The rules at the head of three prompts contradicted what followed (pixel size of the dungeon creatures; “never from above” for two creatures that lie in the water). They agree now.
-- One description named a yellow that is not in the picture (the farmhouse of Laingsburg), and two claimed to know what players of 1987 thought. Gone.
-- `docs/distinctives.md` had claimed that ten trades have screens of their own; it is eight. It had nothing on the flashing screens of the original, which must not come back.
-- Every quotation in the descriptions, the distinctives and the prompts was looked up in `data/` by program, and those not found whole were compared with the listings. Two were our own words in quotation marks under “In the story”, as if the game said them (the long counter and the blue door mat). Both are gone. The rest are the original’s lines, some of them put together from the parts its code prints, or plainly our own remarks.
+- **Slime Wart.** The critic has it end in a pointed tail inside the picture. It narrows and turns aside, but in its last row it is still seven dots wide. So it is described as a twist whose end is not shown; the genie is ours and marked so.
+- **The Test.** The green stroke was said to be at the height of a man’s chest. It lies about two fifths of the way up the opening, so we say a little below the middle, at about the height of a belt.
+- **Knuckles’ horns** are 21 dots across over a head of 13: half as wide again, not nearly twice.
+- **Mr Potato’s bulb** stands beside and above the eye rather than straight over it. The doubt is right and is under “Invented”.
+- **The Nerve Streaker** has two yellow threads at the small head besides the tuft, which the critic did not name; they are kept.
+- **Repeats behind a creature.** The critic asked for a choice; we chose none, as in the original.
+- **Fists or hands on hips** in the stance of the hero: the critic uses both; the dots cannot tell, and “fists” stays.
+
+Before the critic, the builder’s own second pass had mended the Neural Cloud (cut out without its yellow), the firebolts (from the wrong strip), sheets of uneven proportions, a farmhouse with a yellow it does not have, claims about players of 1987, and two quotations that were our own words. Two more of those were found since, “makes you ill” and “carries you along”.

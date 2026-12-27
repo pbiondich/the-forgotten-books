@@ -18,9 +18,9 @@ That gives the remake its first rule for people: **the dress colour says who it 
 
 **In the story.** You are “only a poor peasant on the world of Tarmalon”, who takes a leather scroll and a gold armband from a dead man by the road. The ending remembers him “armed with bare hands, clad in flimsy rawhide”, and shows him once from close by: black against a huge yellow sun, elbows out, the scroll under his arm. It is the same stance as the little figure’s.
 
-**The homage.** A lean, broad-shouldered country man in an undyed white tunic to mid-thigh, belted with cord over rawhide leggings, feet in wrapped hide. White is his colour and must stay the brightest thing in any town: a player finds himself by it. Sandy hair tied at the nape, a weathered open face, no weapon in the walking pictures. On the left wrist the one precious thing he owns, a broad plain gold band. He stands facing us with his fists on his hips and daylight showing between arm and body. The stride is long and loose, the shoulders level.
+**The homage.** A lean, broad-shouldered country man in an undyed white tunic to mid-thigh, belted with cord over rawhide leggings, feet in wrapped hide. White is his colour and must stay the brightest thing in any town: a player finds himself by it. Sandy hair tied at the nape, a weathered open face, no weapon in the walking pictures. On the right wrist the one precious thing he owns, a broad plain gold band: on that side it shows when he walks to the right, and when the picture is mirrored for walking left it changes sides, which is accepted. He stands facing us with his fists on his hips and daylight showing between arm and body. The stride is long and loose, the shoulders level.
 
-**Invented.** His face, hair, belt, leggings and shoes. The game never says what the hero looks like, nor whether the hero is a man. The tied hair is a nod to the warrior on the sleeve, so that both could be one person years apart.
+**Invented.** His face, hair, belt, leggings and shoes, and on which wrist the band sits. The game never says what the hero looks like, nor whether the hero is a man; Paul decided on 26 December 2026 that he is one. The tied hair is a nod to the warrior on the sleeve, so that both could be one person years apart.
 
 ### hero-invisible
 
@@ -54,9 +54,9 @@ That gives the remake its first rule for people: **the dress colour says who it 
 
 **In the story.** “You see yellow guard armor in the bottom.” “You put on armor.” After that a guard who is spoken to says “Greetings soldier.”
 
-**The homage.** The guard’s own figure, wearing the guard’s own suit: brass-yellow breastplate and shoulder plates, open yellow helm, dark leather below. One private sign for the player only: the bare gold band on the left wrist, where the other guards have a gauntlet. Same height, same walk, same colours. If someone looking over the player’s shoulder can pick him out at once, the picture is wrong.
+**The homage.** The guard’s own figure, wearing the guard’s own suit: brass-yellow breastplate and shoulder plates, open yellow helm, dark leather below. The glove covers the gold band. Same height, same walk, same colours: it is one sheet of drawings for both, made from the hero’s own (packet 03). If someone looking over the player’s shoulder can pick him out, the picture is wrong.
 
-**Invented.** The armband as the telling mark, and everything about the cut of the armour. The colour is the original’s.
+**Invented.** Everything about the cut of the armour. The colour is the original’s.
 
 ### guard
 
@@ -108,7 +108,7 @@ That gives the remake its first rule for people: **the dress colour says who it 
 
 **In the story.** He is every shopkeeper of Tarmalon: Captain Greed, Bertha of the buns, Honest Abe, Shady Sarah, whoever holds the knife at Barber’s Bloodletting. “The merchant won’t let you rob.” One stray blow kills him, his cells turn into floor, and the town counts to twenty before it finds out.
 
-**The homage.** One keeper, many trades. A solid person in a white shirt with rolled sleeves and a long white apron, grey hair gone from the front, a round sunburnt face, one hand raised with a finger up in the middle of a bargain. White, grey and warm skin only, on the walking-around figure. The trade is told by one small thing in the other hand or on the apron (a ladle, a pair of scales, a phial, a deck of cards), so that the family of keepers stays one family.
+**The homage.** One keeper, many trades. A solid person in a white shirt with rolled sleeves and a long white apron, grey hair gone from the front, a round sunburnt face, one hand raised with a finger up in the middle of a bargain. White, grey and warm skin only. He shares his white with the hero, as in the original; grey hair, apron and counter tell him apart. The trade is told by one small thing in the other hand or on the apron (a ladle, a pair of scales, a phial, a deck of cards), so that the family of keepers stays one family.
 
 **Invented.** The apron, the age and the objects. The names are the game’s; the idea of one figure with changing hands is ours, drawn from the original’s one figure for all.
 

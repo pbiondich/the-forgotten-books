@@ -18,13 +18,13 @@ Rules for the pictures: head on, or turned as the original has them; **seen from
 
 **Where.** Levels 1 to 4 of every dungeon.
 
-**The original.** A thick pink body bent into a loop, crossed with fine brown hatching like a plucked skin, with a brown back that arches over at the top. A pale yellow frill or mane stands off the back of the curve at the left. At the lower left hangs a small brown head with two green eyes, and thin yellow whiskers or claws trail away under it. It hangs in the air like a hoop.
+**The original.** A raw pink body under a high brown arch of a back, with a large gap to see through between them. A thick pink limb, finely hatched with brown, fills the right third and reaches the lowest row of the picture; a second, shorter one with a brown end hangs at the left. One compact, ragged yellow tuft stands behind the shoulder at the upper left. Low in front, at the left, a small brown head with green eyes, and two thin yellow threads trailing from it.
 
 **In the story.** The first letter of the list; its name is all the game gives it.
 
-**The homage.** A raw, hairless, eel-like thing floating at chest height, doubled back on itself so that its belly shows, skin the pink of a healing burn with a net of brown veins drawn over it. A comb of long, pale yellow nerve-ends stands off the outer curve and never stops shivering. The head is small, brown and blunt, hung low on the left with two green eyes like wet beads, and yellow filaments reach from it along the ground. Quick, naked, electric. Give the filaments a thread of light at the ends.
+**The homage.** A raw, hairless, boneless thing that crouches under the arch of its own back, skin the pink of a healing burn finely hatched with brown. It props itself on one thick limb at the right and gropes with a shorter, clawed one at the left. A ragged tuft of pale yellow nerve-ends behind the shoulder never stops shivering. The head is small, brown and blunt, held low at the left with two green eyes like wet beads, and two yellow feelers reach from it along the ground. Quick, naked, electric. Give the filaments a thread of light at the ends.
 
-**Invented.** The trembling and the light. What the yellow parts are cannot be told from the picture.
+**Invented.** The trembling and the light. What the yellow tuft is cannot be told from the picture, nor for certain which parts are limbs. It stands and does not float: its limb goes down as far as the picture does.
 
 ### dungeon-creature-01-gnasher-turtle
 
@@ -108,13 +108,13 @@ Rules for the pictures: head on, or turned as the original has them; **seen from
 
 **Where.** Levels 1 to 4. Three times in a hundred it breaks the weapon in your hand.
 
-**The original.** A bull of a man, facing front, perfectly symmetrical. Orange skin, yellow horns with a third small one between them, brows, nose and moustache in black, tiny yellow eyes. A chest like a barrel covered with brown flecks, no neck, brown trousers, and arms so long that the hands rest flat on the ground on either side with every knuckle drawn.
+**The original.** A bull of a man, facing front, perfectly symmetrical. Orange skin; long yellow horns that sweep out sideways and up, 21 dots from tip to tip over a head of 13, with a straight stub between them; ragged pointed ears; tiny yellow eyes; brows, nose and mouth in black, like a bull’s muzzle or a man’s moustache. A chest like a barrel covered with brown flecks, no neck, brown trousers, and arms so long that both hands lie open and flat on the ground on either side, thick fingers spread, with grey claws.
 
 **In the story.** “Knuckles broke your bladed staff!!” He is the only one with a name rather than a kind.
 
-**The homage.** A horned brute who owns this corridor. Orange-tan hide, a pelt of brown hair over chest and shoulders, two short yellow bull’s horns and a stub between, a flat scowling face with a black moustache, no neck at all. He leans on his fists like an ape at a bar: the arms run straight down to the floor and the huge scarred knuckles are planted beside his feet, nearest to us and biggest of all. Ragged brown breeches. Strict symmetry. He looks as if he had been interrupted.
+**The homage.** A horned brute who owns this corridor. Orange-tan hide, a pelt of brown hair over chest and shoulders, long yellow bull’s horns sweeping out past his ears and a stub between, ragged pointed ears, a flat scowling face as black about the mouth as a bull’s muzzle, no neck at all. He leans on his hands like an ape: the arms run straight down to the floor and the huge scarred hands lie spread beside his feet, grey claws forward, nearest to us and biggest of all. Ragged brown breeches. Strict symmetry. He looks as if he had been interrupted.
 
-**Invented.** The scars and the mood. The moustache is in the original.
+**Invented.** The scars and the mood. The black about the mouth is in the original; whether it is a muzzle or a moustache is not.
 
 ## Levels 5 to 8
 
@@ -128,11 +128,11 @@ Rules for the pictures: head on, or turned as the original has them; **seen from
 
 **Where.** Levels 5 to 8. Now and then, instead of hurting you, it drains your endurance, for good.
 
-**The original.** It hangs head down. A green, snaking body comes from the ceiling with a black line running all along the spine, thin twiggy legs with black claws sticking out left and right, and at the bottom, close to us, a wide flat green head with white-lit eyes and a grinning black mouth, a red tongue out at one side.
+**The original.** It hangs head down. A green, snaking body comes from the ceiling with a black line running all along the spine, six or seven soft, thick limbs with splayed toes and black claws to the left and right, and at the bottom, close to us, a wide flat green head. Although the body hangs, the face is the right way up: white-lit eyes above, a grinning black mouth below, a red tongue out at one side.
 
 **In the story.** “Endurance drain.” What it takes does not come back with rest.
 
-**The homage.** A long green lizard, soft as a wet glove, lowering itself out of the dark above with the head hanging nearest. The black stripe winds down its back; a dozen spidery legs grope in the air on both sides. The head is broad and flat like a crocodile’s seen from the front, upside-down world in its two pale eyes, a wide black smile with a little red tongue slipping out at the corner. The hanging is the idea: nothing of it touches the floor, and its other end must never be seen.
+**The homage.** A long green lizard, soft as a wet glove, lowering itself out of the dark above with the head hanging nearest. The black stripe winds down its back; six or seven gecko’s limbs with splayed, clawed toes grope in the air on both sides. The head is broad and flat like a crocodile’s and bent up, so that it looks at us the right way round: two pale eyes, below them a wide black smile with a little red tongue slipping out at the corner. The hanging is the idea: nothing of it touches the floor, and its other end must never be seen.
 
 **Invented.** The softness and where it hangs from.
 
@@ -146,13 +146,13 @@ Rules for the pictures: head on, or turned as the original has them; **seen from
 
 **Where.** Levels 5 to 8.
 
-**The original.** A brown-and-orange tuber with legs. It squats low, a dark mottled body with a single grey eye and a mouth full of grey teeth on the left; a big round orange bulb sits on its back; on a long stalk to the right rises a hand with splayed fingers, or a root that has grown like one. Pink along the edges.
+**The original.** A brown-and-orange tuber with legs. It squats low, a dark mottled body with a single grey eye and a mouth full of grey teeth on the left; a big round orange bulb stands up at the left, just above and beside the eye; on a long stalk to the right rises a hand with splayed fingers, or a root that has grown like one. Pink along the edges.
 
 **In the story.** The Doughertys’ joke, seven levels down, where nobody is laughing. It has as many hit points as the others.
 
-**The homage.** A potato that was left in the dark too long. A lumpy, earth-brown body on three or four thick crooked roots, skin wrinkled and sprouting, one round pale eye where a potato has eyes, and a wide crack of a mouth with small square grey teeth. A second tuber swells on its back like a hump. From its rump one long white-orange sprout goes up and ends in five blunt shoots like an open hand, waving. Ridiculous for one second, then not. Paint it entirely in earnest.
+**The homage.** A potato that was left in the dark too long. A lumpy, earth-brown body on three or four thick crooked roots, skin wrinkled and sprouting, one round pale eye where a potato has eyes, and a wide crack of a mouth with small square grey teeth. A second tuber swells above and beside the eye like a hump. From its rump one long white-orange sprout goes up and ends in five blunt shoots like an open hand, waving. Ridiculous for one second, then not. Paint it entirely in earnest.
 
-**Invented.** The word “sprout” for the arm. No moustache, no hat and no eyeglasses: he must owe nothing to any toy.
+**Invented.** The word “sprout” for the arm, and “hump” for the round bulb: standing so close to the eye, it could be a brow or a nose as easily. No moustache, no hat and no eyeglasses: he must owe nothing to any toy.
 
 ### dungeon-creature-08-raker-brute
 
@@ -164,13 +164,13 @@ Rules for the pictures: head on, or turned as the original has them; **seen from
 
 **Where.** Levels 5 to 8.
 
-**The original.** A swordsman in pale blue and blue. He is seen from the side and a little behind, a great round belly or shield of ice-blue in front, a yellow beak or visor on the head with two blue points above it, legs braced wide, and a long yellow blade held up slantwise across the picture to the top edge. At other distances he holds the blade otherwise: upright, or low.
+**The original.** A swordsman in pale blue and blue. He stands square to us, a great round chest and belly of ice-blue, the head turned to the right in profile with a yellow beak or visor and two blue points above it, legs braced wide with one foot pointing each way, and a long yellow blade that slants from a hilt at his belly up to the top right corner. At the right, away from the hilt, one clenched fist. At other distances he holds the blade otherwise: upright, or low.
 
 **In the story.** Nobody else in the dungeons carries a weapon.
 
-**The homage.** A blue-skinned hulk with a hawk’s yellow beak and two short feathered crests, naked to the waist, belly like a kettle-drum, legs like gateposts, feet with yellow claws. In both fists he holds a rake of a sword as long as he is tall, brass-yellow and notched along one edge into teeth, raised across his body. Side on, facing right, weight on the back foot: the backswing has begun. Two blues and one yellow, no more.
+**The homage.** A blue-skinned hulk with a hawk’s yellow beak and two short feathered crests, naked to the waist, belly like a kettle-drum, legs like gateposts, feet with yellow claws. Across his body slants a rake of a sword as long as he is tall, brass-yellow and notched along one edge into teeth, the hilt low at his belly, and beside it an empty fist, clenched. He stands square to us and looks away to the right: he has not found you yet. Two blues and one yellow, no more.
 
-**Invented.** The notches, from the name, and the beak: a visor would fit the dots as well.
+**Invented.** The notches, from the name, the mood, and the beak: a visor would fit the dots as well. The hand that holds the hilt cannot be made out.
 
 ### dungeon-creature-09-blue-lion
 
@@ -182,11 +182,11 @@ Rules for the pictures: head on, or turned as the original has them; **seen from
 
 **Where.** Levels 5 to 8. It is the beast on the sleeve.
 
-**The original.** A big cat sitting upright like a man on a bench. Strong blue, with white brows that spread to either side like wings, narrow black-rimmed eyes, a white blaze down the nose to an open black mouth, white forelegs folded across the chest, and dark red claws. It looks as if it wore spectacles, and nobody who has met it would say so aloud.
+**The original.** A big cat sitting upright like a man on a bench. Strong blue, with white brows that spread to either side like wings, narrow black-rimmed eyes, a white blaze down the nose to an open black mouth, one white foreleg planted on the floor, claws showing, the other laid across the chest, and dark red claws. It looks as if it wore spectacles, and nobody who has met it would say so aloud.
 
 **In the story.** Of all that lives in the game, this is what the makers put on the cover: grey-blue, crouched on a stair before a blaze of orange, roaring at a man with a bladed staff.
 
-**The homage.** Join the two. The colours and the calm of the game’s own lion, the muscle and mane of the painting. It sits up in the passage, forepaws crossed, coat a deep lapis blue, mane darker and swept straight back, great white brows drawn down over narrow pale eyes, a white blaze, black lips parted. Blood-red claws, each one shown. Orange light from the wall on one side of it, as on the sleeve. It has not decided yet, and that should be the feeling.
+**The homage.** Join the two. The colours and the calm of the game’s own lion, the muscle and mane of the painting. It sits up in the passage, one white foreleg planted before it, the other laid across its chest, coat a deep lapis blue, mane darker and swept straight back, great white brows drawn down over narrow pale eyes, a white blaze, black lips parted. Blood-red claws, each one shown. Orange light from the wall on one side of it, as on the sleeve. It has not decided yet, and that should be the feeling.
 
 **Invented.** The orange edge light, taken from the sleeve.
 
@@ -218,10 +218,10 @@ Rules for the pictures: head on, or turned as the original has them; **seen from
 
 **Where.** Levels 5 to 8.
 
-**The original.** A green, dripping giant from the waist up. A skull-shaped head with slanted orange eyes, orange also in the throat below the jaw, a chest that runs down to a point like a cobra’s hood, and two arms that sag in thick loops and curl in again at the ends without hands. A ladder of yellow marks down the middle of the belly.
+**The original.** A green, dripping giant from the waist up. A skull-shaped head with slanted orange eyes, orange also in the throat below the jaw, a body that narrows below the belly and then turns aside to the right, and two arms that sag in thick loops and curl in again at the ends without hands. A ladder of yellow marks down the middle of the belly.
 
 **In the story.** The last on the list, and with Mr Potato the only one whose name could be shouted in a school yard.
 
-**The homage.** A genie made of bog. It wells out of a crack in the floor in a narrow twist and spreads into immense sloping shoulders, warty and streaming, two greens, the light one where the wet catches the light. Arms like melting ropes, held out and curled inward to scoop you up. The head is a long-jawed skull with burning orange eyes, and the same orange glows down inside its open throat. Pale yellow seams across the belly like the scutes of a snake.
+**The homage.** A genie made of bog. It rises from the floor in a narrow twist, like a genie’s tail, and spreads into immense sloping shoulders, warty and streaming, two greens, the light one where the wet catches the light. Arms like melting ropes, held out and curled inward to scoop you up. The head is a long-jawed skull with burning orange eyes, and the same orange glows down inside its open throat. Pale yellow seams across the belly like the scutes of a snake.
 
-**Invented.** The crack in the floor. The original shows it cut off at the bottom of the window.
+**Invented.** The genie’s tail. In the original the twist is still seven dots wide in its last row, so it neither comes to a point nor shows where it goes.

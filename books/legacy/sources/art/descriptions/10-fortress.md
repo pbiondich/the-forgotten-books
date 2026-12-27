@@ -250,7 +250,7 @@ Where the castle is piped and polished, this is torn. The remake must keep that 
 
 **The original.** A grey belt with thin purple cross-lines, two cells high, that slide along it.
 
-**In the story.** It “carries you along”: once on it you are swept through without a step.
+**In the story.** Once on it you are swept through without a step. No line of the game speaks of it.
 
 **The homage.** A dead straight tube bored through the rock, its floor a band of grey plates with a thin orchid light in every joint, gliding. Not one tool-mark on it. No one on this planet could have made it; it hums like the cases in the museum.
 
@@ -392,11 +392,11 @@ Where the castle is piped and polished, this is torn. The remake must keep that 
 
 **Where.** Fortress, first level, in the east, at the end of a long smooth passage.
 
-**The original.** A square, black-lined room with the castle’s blue check for a floor, and in the middle, small, a yellow scroll on a red stand.
+**The original.** A square, black-lined room with the castle’s blue check for a floor, and in the middle, small, a yellow square, the Compendium, on a red stand.
 
 **In the story.** “You see the compendium!” “Sonic magic… You can’t move.” “The Warlord appears at the wall.”
 
-**The homage.** Blue tile, straight walls, silence; one is suddenly in a palace. The scroll glows yellow in the centre, exactly as it should, and one walks towards it. It is a trap and must not look like one. When the sound starts, the blue drains from the floor; then a part of the far wall is a door, and he is in it.
+**The homage.** Blue tile, straight walls, silence; one is suddenly in a palace. The open Compendium glows yellow in the centre, exactly as it should, and one walks towards it. It is a trap and must not look like one. When the sound starts, the blue drains from the floor; then a part of the far wall is a door, and he is in it.
 
 **Invented.** The draining colour.
 
@@ -432,9 +432,14 @@ Where the castle is piped and polished, this is torn. The remake must keep that 
 
 **In the story.** “The leather scroll you now carry is the immensely evil wizards’ compendium… it cannot be destroyed outright.” “You can’t hold it.”
 
-**The homage.** A scroll as thick as a man’s thigh, of old yellow hide, half unrolled on a round stand of rust-red stone, its edges nicked in two places. Rows of small dark signs that rearrange themselves when not looked at. It gives a light like sick sunlight. It must always be the brightest and yellowest thing wherever it is.
+**The homage.** This is the one description of the Compendium, for every place where it is shown: here, in exhibit 0, in the ending and in packets 13, 14, 17 and 19. The words call it a leather scroll, the pictures show an open book, and both are true (Paul, 26 December 2026): it is a roll of hide that opens into bound leaves.
 
-**Invented.** The signs and the light.
+- *Closed and tied:* a plain roll of old yellow hide as thick as a man’s thigh, its edge laced all along with green thong and tied round twice with the same. So the hero carries it, and so he holds it before the rising sun.
+- *Open:* the hide lies flat as a cover, dark on the inside, and bound into it is a block of heavy cream-coloured leaves covered with rows of tiny dark signs that rearrange themselves when not looked at, a few initials glowing orange like coals. The hide never quite lies flat, and its edges are nicked.
+
+Here it lies open on a round stand of rust-red stone and gives a light like sick sunlight. It must always be the brightest and yellowest thing wherever it is.
+
+**Invented.** That scroll and book are one object, the signs and the light. The yellow is the fortress’s picture of it; the white leaves, the orange initials, the dark inside and the green lacing are the ending’s.
 
 ### scroll-stand-empty
 
@@ -450,6 +455,6 @@ Where the castle is piped and polished, this is torn. The remake must keep that 
 
 **In the story.** “You grab the compendium.” Then the alarms begin.
 
-**The homage.** A bare ring of rust-red stone with a clean, pale disc in the dust where the scroll lay, and no light any more. The room around it looks larger and much darker than a moment ago. Somewhere a long way off a bell.
+**The homage.** A bare ring of rust-red stone with a clean, pale disc in the dust where the Compendium lay, and no light any more. The room around it looks larger and much darker than a moment ago. Somewhere a long way off a bell.
 
 **Invented.** The bell.

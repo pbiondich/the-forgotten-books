@@ -2,24 +2,26 @@
 
 *Legacy of the Ancients*, 1987, by John and Charles Dougherty for Quest Software. This page says what was its own in it, why that mattered to someone at a Commodore 64 that year, and what the remake must therefore do. It was written from the original’s maps, pictures, words and programs in `../data/`. Whoever builds a place, a screen or a sheet of art is judged against it.
 
-Each point has three parts: **the original**, with where it is in the data; **why it matters**, which is our reading of what the game did to its player and not anyone’s testimony; and **the rule**. A rule is meant to be followed as it stands. Where we could not check something it says so. Rules of the game are not decided here; where a look would force one, it is under “For Paul” at the end.
+Each point has three parts: **the original**, with where it is in the data; **why it matters**, which is our reading of what the game did to its player and not anyone’s testimony; and **the rule**. A rule is meant to be followed as it stands. Where we could not check something it says so. Rules of the game are not decided here. What only Paul can choose is in one list, in `../sources/art/packets/README.md`; what he has decided is in `decisions.md`.
+
+Points 16 to 19 were added last and keep the numbers of the others as they were. They are not the least: 16 is the heart of the story.
 
 The neighbour to keep apart from is Landor (*Questron II*, 1988). The two share a family: flat pixel figures in a solid, lit world, one lettering, one bar, one box. The differences are these.
 
 | | Landor | The Ancients |
 | --- | --- | --- |
 | Home | a castle, a wizard, visions | **a museum** seen through your own eyes, on a planet of farmers, built by beings from elsewhere |
-| How the story moves | ranks given by a wizard | **coins put into display cases**, each a doorway |
+| How the story moves | a wizard at home gives you ranks for deeds | an old man at home gives you levels for deeds too; but he **keeps a museum**, and the way to the deeds is **a coin put into a display case** |
 | Shops | their trade is written on the floor in front of them | **nothing is written anywhere**; you walk in and the roof comes off |
 | Townsfolk | townsfolk who stand about and talk | **only guards in the streets and one merchant behind each counter** |
-| Figures | drawn in many colours | **one flat colour each, and the colour says who it is** |
+| Figures | drawn in many colours | **one ruling colour each, and it says who it is**: white the hero and the keepers, yellow the guards, light green the Warlord |
 | Mountains | grey, with snow | **brown and black, no snow** |
-| Light | high noon, a green summer | **fire against cold glass**; outdoors a low sun in the north-west and long black shadows |
+| Light | sun, moon and weather change with the hours: mist at dawn, low sunbeams, snow | **two lights that never mix**, fire and cold glass; outdoors one sun that always stands in the north-west, and long black shadows |
 | Tone | a chronicle | **a museum guide with a dry sense of humour** |
 
 ## The face of the book
 
-**Two lights that never mix.** One is fire: straw-yellow with a white heart, on red brick. The other is the light of the Ancients: cold, clean, pulsing, in the colours of jewels. The title’s white museum on a planet of cottages, the pale blue counter in a pirate town, the moving floor in the Warlord’s rock, the box that heals you in a filthy dungeon: whenever something is not of this world, it has the second light. That contrast is the book’s mood, and no other book of the four has it.
+**Two lights that never mix.** One is fire: straw-yellow with a white heart, on red brick. The other is the light of the Ancients: cold, clean, pulsing, in the colours of jewels. The title’s white museum on a planet of cottages, the pale blue counter in a pirate town, the moving floor in the Warlord’s rock, the box that heals you in a filthy dungeon: whenever something is not of this world, it has the second light. That contrast is the book’s mood, and Landor does not have it.
 
 **The sleeve sets the depth.** Paul’s front painting (`../sources/art/title/sleeve-front.jpg`), after the cover of 1987, is an arch of blazing orange behind a wall of near-black foreground, a grey-blue beast on a stair, bronze, wet stone, and an open eye carved in the keystone. Interiors take their contrast from it: glowing middle, black edges, warm rim-light on cold bodies. The eye in the arch may be used as the sign of the Ancients. (Our idea: the original has no emblem.)
 
@@ -40,22 +42,24 @@ The neighbour to keep apart from is Landor (*Questron II*, 1988). The two share 
 | light red (10) | the fortress floor, some creatures | raw, rusty rose |
 | greys (11, 12) and black | rock, paving, the dark | charcoal, slate; blacks stay black |
 
-Bold areas of one colour, side by side, are the look. **Do not blend them into a tasteful brown.** A purple castle, a pale blue labyrinth and an orange counter should still be startling.
+Bold areas of one colour, side by side, are the look. **Do not blend them into a tasteful brown.** A purple castle, a pale blue labyrinth and an orange counter should still be startling. The paint in the colour strip of packet 00 is the least they may be: stronger is allowed, duller is not.
 
 **Materials.** Rough hand-made red brick. Polished white stone. Bronze gone blue-green. Lacquered walls with white piping. Broken black-and-white rock. Glazed tiles in two colours a house. Nothing rustic is cute, nothing magical is gothic.
 
 **The sun stands in the north-west.** In every town of the original, houses, trees, walls, chimneys and gravestones have a solid black shadow to the right and below, and trees are yellow at the upper left and *blue* at the lower right (`pictures/places/*.png`). Keep that direction in every outdoor place at every hour the player normally walks in; lengthen or cool the shadow with the time of day, but do not turn it round. Tree shade is blue.
 
+**And the side that faces us is not black.** Our camera looks north, so with this sun every front wall and every figure turned to us stands on the shaded side. Give that side a cool, soft light of its own from the south, without shadows: a white wall that faces us comes out at about half the brightness of its sunlit roof, blue-grey, with doorways, mats and patterns plain to read; and never less than a third, at any hour. The painted figures carry their own light, from the upper left, and take only the colour of the hour from the scene and not its shade. (The numbers are ours; try them in the first town.)
+
 ## 1. The museum is the hub, and you are inside it
 
-**The original.** The game begins, returns and ends in the Galactic Museum (`maps/museum.json`, 24 by 32 cells, wrapping round at the edges). It is seen in the first person, one cell at a time, turning by quarters: red brick, a low barrel vault, black floor, torches (`pictures`, museum views). Sixteen display cases are set into the walls like shop windows, their glass a field of dancing flecks. In the four cases we have pictures of, the flecks have the colour of the coin that opens the case: yellow for topaz, purple for amethyst, dark blue for sapphire, and pale blue for the case that needs none. Xamine reads you the plaque; you put in a coin; the flecks give way to a picture (`13A:4110-4720`); and most pictures are doors: to a town, an island, a dungeon, a game of dice, the back of a winged horse. Two parts of the building are closed at first. You go outside by a door without a knob, which only the gold armband opens. If you die, “the powers of the museum resurrect you from the grave”.
+**The original.** The game begins, returns and ends in the Galactic Museum (`maps/museum.json`, 24 by 32 cells, wrapping round at the edges). It is seen in the first person, one cell at a time, turning by quarters: red brick, a low barrel vault, black floor, torches (`pictures`, museum views). Sixteen display cases are set into the walls like shop windows, their glass a field of dancing flecks. The flecks have the colour of the coin that opens the case: green for jade, yellow for topaz, purple for amethyst, dark blue for sapphire, pale blue for turquoise, dark red for ruby, white for diamond. Of the three that need no coin, the empty pedestal’s are pale blue and the other two white. (Read by letting the original’s own code draw the view in front of each of the sixteen, `SYS 30048`; only some of those views are in `data/pictures`.) Xamine reads you the plaque; you put in a coin; the flecks give way to a picture (`13A:4110-4720`); and six of the pictures are doors: to a town, an island, two dungeons, a game of dice, the back of a winged horse. A seventh, the Lost Displays, opens a wing of the museum itself. Two parts of the building are closed at first. You go outside by a door without a knob, which only the gold armband opens. If you die, “the powers of the museum resurrect you from the grave”.
 
-**Why it matters.** This is the idea that no other game had. You did not follow a road through this game, you *collected admission*. Coming home with a new coin and walking the dim corridors to find what it opened was the reward for everything else. And it was a museum about the planet you were walking on.
+**Why it matters.** This is the idea the game is built on. You did not follow a road through this game, you *collected admission*. Coming home with a new coin and walking the dim corridors to find what it opened was the reward for everything else. And it was a museum about the planet you were walking on.
 
 **The rule.**
 
 - The museum is a real first-person place in the solid world, cell for cell from the map, with step and quarter-turn. It is never replaced by a menu, a list of exhibits or a plan with buttons.
-- Each closed case is a standing sheet of pulsing light in the colour of its coin. Ask nothing of the player to learn that; let him notice.
+- Each closed case is a standing sheet of pulsing light in the colour of its coin, seven colours as above. The first three a player opens are green. Ask nothing of the player to learn that; let him notice.
 - An exhibit opens **in its place in the wall**. The flecks draw together into the painting, 15 to 8, with the title below in the original’s letters. No separate screen, no zoom that leaves the corridor.
 - If the exhibit is a gateway, you go through the picture: the last thing seen of the museum is the painting growing up to the edges of the view.
 - The hum of a case rises as you near it, a torch crackles, and one can find one’s way by ear (`13A:1200`). Steps ring on stone.
@@ -76,7 +80,7 @@ Bold areas of one colour, side by side, are the look. **Do not blend them into a
 - It closes when he steps on the outer cell. After a fight or a theft inside, it stays off until he leaves town.
 - Each house keeps its own colours and pattern from `../sources/art/descriptions/06-town-houses.md`. The colour of the walls inside is a surprise, as it was.
 - Floors inside are nearly black. Light falls on the counter, the keeper and the goods. No furniture the map does not have.
-- **No signboards, no words on the ground, no icons over doors.** The house’s name appears when you deal with its keeper. (See “For Paul”, 1.)
+- **No signboards, no words on the ground, no icons over doors.** The house’s name appears when you deal with its keeper. (Recommended; see “For Paul”.)
 - Doorways are never covered: no awning, no guard at rest on the mat. North doors, hidden from a tilted camera by the house itself, have a step that reaches out beyond the eaves.
 - Walls of houses are low, about one and a half times the hero’s height, so that a town seen from above is a town of roofs.
 - Gates are two round white stones. They must be findable from the middle of the screen.
@@ -98,7 +102,7 @@ Bold areas of one colour, side by side, are the look. **Do not blend them into a
 **The rule.**
 
 - A figure covers two by two cells, and a doorway, a gap and a corridor are exactly as wide as they were for it.
-- Each kind of person has **one dominant colour over at least two thirds of the figure**: white, yellow, light green. No one else in the same scene may wear it.
+- Each kind of person has **one dominant colour over at least two thirds of the figure**: white, yellow, light green. **White is the hero’s and the keepers’**, as in the original. A keeper is told by his grey hair, his apron and his counter. No guard, and nobody in the street, wears white. Two creatures that stand beside the hero on the map are white too, the Bandit and the Huggyn; the shade of their card keeps them apart from him.
 - One sheet of drawings serves the guard and the disguised hero. If the disguise can be seen through at a glance, it is wrong.
 - Standing still means fists on hips and daylight between arm and body.
 - Four directions. The new figures get a back and a front, which the original had not; that is the family’s manner.
@@ -128,13 +132,13 @@ Bold areas of one colour, side by side, are the look. **Do not blend them into a
 
 - Keep the two stages. First only words, a sound and a direction. The figure is not shown, nor hinted at by shape or size, until the original would show it.
 - Fights stay **on the spot, on the map, at the hero’s side**. The camera may come closer. It does not cut to an arena. (Landor’s staged battlefield is Landor’s.)
-- One figure stands for the group, on the side it came from, on a soft round patch of shade in its card’s colour. Its number is written. Others may show behind it as dim repeats, smaller, at most three.
+- One figure stands for the group, however many they are, on the side it came from, on a soft round patch of shade in its card’s colour. The number is said in words, as in the original. No repeats behind it.
 - Each creature keeps its one colour and its outline. At thumbnail size the new picture must match the old one.
 - It stands. Movement is the game’s own (a sway, a lunge of the whole flat picture, a fall), not new poses.
 
 ## 7. Kelfor Castle
 
-**The original.** Two floors of 90 by 91 cells through the same 25 by 17 window. Walls are thick masses of one flat colour with double white piping: purple, dark red, pale blue, yellow round the garden (`pictures/places/castle-1.png`, `castle-2.png`). Floor checks in matching colours tell you where you are. No roofs, no torches. A river runs through it, a garden grows in it, forty-two chests stand about, sixty guards patrol. Many walls are false and look precisely like the true ones (codes 245 to 249). Some floors run or pulse with light. Four keys, one password, a spiral, a gas trap, seven stuffed heads.
+**The original.** Two floors of 90 by 91 cells through the same 25 by 17 window. Walls are thick masses of one flat colour with double white piping: purple, dark red, pale blue, yellow round the garden (`pictures/places/castle-1.png`, `castle-2.png`). Floor checks in matching colours tell you where you are. No roofs, no torches. A river runs through it, a garden grows in it, forty-two chests stand about, and more than sixty people are set down on each floor, nearly all of them guards. Many walls are false and look precisely like the true ones (codes 245 to 249). Some floors run or pulse with light. Four keys, one password, a spiral, a gas trap, seven stuffed heads on the ground floor and more above.
 
 **Why it matters.** It is the most original place in the game after the museum, and the least like a castle: a coloured labyrinth to be learned by hue.
 
@@ -143,6 +147,7 @@ Bold areas of one colour, side by side, are the look. **Do not blend them into a
 - Build it from the plan as solid coloured masses with flat tops and white piping along the edge. Their height is between the hero’s chest and the crown of his head, one height throughout, so that the plan can be read over them. No grey stone walls, no tapestries.
 - The colours stay where they are and stay strong.
 - **A secret way is exactly like the wall round it**, in shape, colour, sound and shade. The builder’s checks must include comparing the two.
+- **Inside a secret way** the wall stays whole and does not open, fade or sink: the original simply drew the hero on top of it. He shows through the mass as a flat white shape, his own outline without inner drawing or shadow, and so does a guard, in yellow. The piping and the flat top run on unbroken over him. Nothing marks the place before he steps in or after he has left.
 - Lit evenly, without visible lamps. The running floors are the only lights that move.
 - Chests stand open for ever once opened.
 
@@ -166,7 +171,7 @@ Bold areas of one colour, side by side, are the look. **Do not blend them into a
 - Only the hero’s own light. Clear to three cells, doubtful to five, then a flat grey.
 - A creature steps nearer by whole cells and stands. At one cell it fills the passage.
 - The hidden stays hidden: nothing in the picture gives away an unseen trap.
-- **No compass, no map that shows north, no heading in the messages before the compass is found.** (See “For Paul”, 2.)
+- **No compass, no map that shows north, no heading in the messages before the compass is found.** (Recommended; see “For Paul”.)
 - Museum and dungeon share their proportions. The same kit of parts should build both.
 
 ## 10. The flight
@@ -216,7 +221,7 @@ All of them play by the original’s rules (`tables/gaming.json`); this is about
 
 - **Blackjack** (`16D`, cards in `sheets/cards.png`). A green cloth, the dealer above and you below under your own name, up to five cards in a row, your total beneath. The cards have **no suits and no faces**: white, a red double corner, a light blue numeral. Everything above ten is a ten. The dealer’s first card lies there *blank*. *Rule:* keep all of that. Cards are dealt one at a time with a knock. The blank card is a face without a number, not a patterned back. No French pack; this is what cards look like on Tarmalon.
 - **Flip-Flop** (`16F`). Thirty-two little arrows in eight rows, purple pointing right and green left, that turn over at random *while you are reading them*. You bet, you name one of six buckets and a colour, white or red, against a ticking clock, and then follow the ball. *Rule:* the whole board is seen straight on at all times, every arrow legible, with GOLD, BET, NUMBER and COLOR in a column at its left. The ticking sharpens in two steps and the border turns red. The ball falls in distinct hops with a click for each. Nothing may be hidden by perspective. This is a game of reading, not of luck, and the picture has to respect that.
-- **Stones of Wisdom** (`177`). Liar’s dice against one dealer. His five stones stand above, blank; yours below, open; bids are said in words, “three fives”. *Rule:* big, heavy, orange stones with red sides on a dark table under a blue and gold board with the game’s name. The bids are the loudest thing on the screen. At a challenge all of his turn over together. Losing a match costs you intelligence, so the loser’s stone is taken away before your eyes.
+- **Stones of Wisdom** (`177`). Liar’s dice against one dealer. His five stones stand above, blank; yours below, open; bids are said in words, “three fives”. *Rule:* big, heavy, orange stones with red sides on a dark table under a blue and gold board with the game’s name. The bids are the loudest thing on the screen. At a challenge all of his turn over together. Whoever loses a challenge loses a stone, and it is taken away before your eyes. Losing the whole match costs you intelligence, winning it gives some.
 - **The training stadium** (`172`). You stand in the exact middle of an arena seen from straight above, turn to one of four gates, and stop the fire that comes out, with a shield or with arrows. Real time, seven levels, five hits and it is over. *Rule:* a steep view with all four gates equally far and equally visible; the figure never leaves the centre; a crowd that is only flecks of colour. The count of firebolts and hits stands at the top.
 
 **Why it matters.** Each was a complete small game with its own table manners, and the money and the points were real.
@@ -227,7 +232,7 @@ All of them play by the original’s rules (`tables/gaming.json`); this is about
 
 **Why it matters.** You steered by ear in the museum. The silence made the dungeons deeper, and the theme, when it came back after weeks, was the prize.
 
-**The rule.** The theme belongs to the title and the ending. If there is to be music in between at all it is sparse, quiet and never in the museum’s corridors or the dungeons. The near sounds come first and are placed in the room. (See “For Paul”, 4.)
+**The rule.** The theme belongs to the title and the ending. If there is to be music in between at all it is sparse, quiet and never in the museum’s corridors or the dungeons. The near sounds come first and are placed in the room. (See “For Paul”.)
 
 ## 14. The voice
 
@@ -239,11 +244,60 @@ All of them play by the original’s rules (`tables/gaming.json`); this is about
 
 ## 15. The pace
 
-**The original.** Nothing happens until you act. Two clocks run underneath: turns, which decide how strong the world’s creatures are and what shops have in stock, and days, which cost food (`tables/levels.json`, `clock`). A step in town is hardly any time, in the museum half a turn, outdoors a whole one. Waiting has a command of its own, Pass. Only three things are in real time: Flip-Flop’s clock, the stadium, and the floors that carry you.
+**The original.** Nothing happens until you act, with one exception: who waits too long at the prompt loses the turn, sooner at a fast game speed than at a slow one. Two clocks run underneath: turns, which decide how strong the world’s creatures are and what shops have in stock, and days, which cost food (`tables/levels.json`, `clock`). A step in town is hardly any time, in the museum half a turn, outdoors a whole one. Waiting has a command of its own, Pass. Only three things are wholly in real time: Flip-Flop’s clock, the stadium, and the floors that carry you.
 
-**Why it matters.** One could think. One also could not dawdle for ever, and nobody told you so.
+**Why it matters.** One could think, but not for ever, and nobody told you so.
 
-**The rule.** The world holds its breath between your steps. Idle movement in the picture (flames, water, flags, a swaying stalk) must never look like something taking its turn. Animations of a step or blow are short enough that a practised player never waits: the original’s fastest game speed is the measure.
+**The rule.**
+
+- The world holds its breath between your steps. Idle movement in the picture (flames, water, flags, a swaying stalk) must never look like something taking its turn.
+- A turn that passes by itself (Paul, 26 December 2026; see `decisions.md`) is told in words, like any other. No countdown is shown.
+- A practised player never waits. At game speed 1 a step outdoors, in a town or in a castle takes 160 milliseconds, a step or quarter-turn in the museum and the dungeons 220, a blow with its answer 350, a roof 400. A key pressed before that is kept and done next. Each slower game speed adds half as much again. (These numbers are ours. The original’s fastest speed adds no wait of its own, `118:925`; what remained was the time its programs took, which nobody has measured here.)
+
+## 16. The thing you carry
+
+**The original.** You are not sent for the evil thing. In the first minute, before the first picture, you take it yourself from a dead man’s arms: “You’ve never been a thief, yet something compels you to reach for the leather scroll” (`116:5200`). So the first case of the museum, “An Ancient Artifact”, shows an empty pedestal, and nobody says why. Some steps further in, the dead man’s own voice tells you out of the armband what you have there: “the leather scroll you now carry is the immensely evil wizards’ compendium” (`message:57`). You carry it for the first part of the game and can do nothing with it. Then bandits take it on the open road, now and then early on and without fail once you have reached level 3 (`14E:1304, 12000`): “You awake. The Compendium is gone.” And a voice: “Do not be discouraged. It was inevitable.” From then on you hear of it only through others: sold on the black market, sold to a warlord, towns burning. It takes four jewels out of the worst dungeon to still it (`122:20500`), and then you carry it once more, home, into the empty case.
+
+**Why it matters.** The evil of this story was in your own bag, you had put it there, and you lost it. The empty case was the first thing you could have understood and the last thing you did.
+
+**The rule.**
+
+- The empty case stands where the original has it and is not explained. The outline in the dust is all the help there is. Nothing in the bag, the journal or the map points from the one to the other before the voice has spoken.
+- While you carry the Compendium it is in your list of things, under its name after the voice, and it can be looked at: closed and tied, one picture. It gives nothing and does nothing.
+- The ambush has no first stage: no “unknown creatures”, no direction. The Bandit’s card is beside you at once, then blows, then dark. No warning, no way out, no staged scene, and no hint that the player did something wrong. When the picture comes back, he stands where he fell.
+- It is one object everywhere: a roll of hide that opens into bound leaves (Paul, 26 December 2026). Its one description is under `compendium` in `../sources/art/descriptions/10-fortress.md`.
+- In the fortress its room beats with light at every blow it strikes, and each jewel used slackens the beat. When it is stilled, the light is steady and it can be taken.
+- At the end the case is not empty, and the four jewels float round what lies in it, one after another going dark. It is the same room, the same lamp and the same pedestal. This is the picture the whole game has been leading to: let the player find it by himself, as the original does. The caretaker only says “Please look at the Ancient Artifact exhibit and then return here!”
+
+## 17. The caretaker and the ladder of deeds
+
+**The original.** Exhibit 14, “Information”, is a window too, and behind it is a person: the museum’s caretaker. He is courteous and hemmed in by rules (“although museum policy will not let me recover them, perhaps you would like to try”, `message:59`). There is no experience to be counted. There is a ladder of seven rungs, each a deed or a few (`tables/levels.json`): exhibits seen, a dungeon entered, the Pirate’s Lair, Armak, the magic ice, the Guardians met, the four jewels, the Compendium won back. When a rung is done, the museum calls out “The caretaker wants to see you!” as you come in; you walk to his window, and he gives you the level: “You have done well since I last saw you. By my power as caretaker… your level is now 4!!” Each raises the most hit points you can have. The coins that turn up in the world are the ones the next rungs ask for. He also brings the news, and it gets worse. The last level, the tenth, is for bringing the Compendium home; then he gives you a medal, and the ending.
+
+**Why it matters.** You grew by what you had done and seen, never by how much you had killed, and you had to come home to be told.
+
+**The rule.**
+
+- A level is given at his window, by him, and nowhere else. No bar that fills, no sum of points, no fanfare in the field.
+- The call comes on entering the museum, in words, and he does not come to you. His window glows white; one learns the way.
+- What the next rung asks for is never listed. His “You must do more before I can help you again” is all the original says. The journal may keep what he has said, word for word.
+- When he gives a level, his candle is the only light that changes, and the words come slowly. The new number stands in the picture’s own place, and then the hit points.
+- He is behind his glass at all times. We never see him walk, never meet him in a corridor, and nothing explains what he is.
+
+## 18. Weapons that some creatures dread
+
+**The original.** Every weapon hurts every creature, but five creatures of the open lands each dread one (`tables/creatures.json`, `14E:8040`). With it you always hit, and hard; with anything else you hardly scratch them. The Slash Nettle dreads the leaded club, the Sea Swallow the flail, the Thrust Creeper the knife, the Neural Cloud and the Maston Leaper the bladed staff. The fortune teller gives four of the five away, one at a time, among three dozen other sayings: “It works best to club the Slash Nettle to death.” Nobody tells you of the Thrust Creeper. The staff is the one from exhibit 1, second visit; the first visit gives a knife.
+
+**Why it matters.** It gave the old weapons a use, made the fortune teller worth her money, and tied a museum case to things met far out in the open lands.
+
+**The rule.** The game does not say it, by no sign, colour or word of its own. That a blow does next to nothing must be plain to see and hear, and that the right weapon goes home must be plainer. No table of weaknesses, and nothing in the journal but the fortune teller’s own words. The two weapons of exhibit 1 look the same in the hand as in the painting.
+
+## 19. What dying does
+
+**The original.** “You died!!!” Then: “The powers of the museum resurrect you from the grave!!” (`14E:409-431`). You wake outdoors, wherever it was you died, with full hit points, somewhere at random in the middle of the main land and not at the museum’s door (`tables/journeys.json`). Your weapons, herbs and spells are gone, most of your armour, nearly all your gold, and any raft; your level, your bank account and all that you have done remain.
+
+**Why it matters.** Death was dear and never the end, and it threw you into the country with bare hands, as on the first day. It also made the bank the wisest house in town.
+
+**The rule.** Words on black first, then the open land by daylight, and a man in white alone in it. No museum corridor, no angel, no menu that offers an older game. Where he stands is not said and not marked on the map unless he has been there. What he has lost is not listed for him: his things are simply no longer there. The second light, the Ancients’, may lie on the grass round him for a moment and go out; that is the museum’s power, and all the explanation there is.
 
 ## What is not a distinctive
 
@@ -260,10 +314,4 @@ These may follow the family’s manner freely:
 
 ## For Paul
 
-Looks that would touch a rule, or that only you should choose. Our recommendation comes first.
-
-1. **Shop signs.** *Recommended: none, but the parchment map and the journal remember each house you have been in, by name.* The original has no signs and Landor has. A newcomer will walk into a jail or two. That is the game; but it is a real difference in comfort.
-2. **The map and the compass.** *Recommended: in dungeons the family’s map stays blank, and shows neither cells nor north, until the compass is found; afterwards both.* The original never draws a map. Without this the compass, a real find in the original, would be worth nothing.
-3. **Fights on the map only.** *Recommended: yes.* It keeps this book apart from Landor and saves the second pose of every creature. If you miss Landor’s stage, one bigger staging could be kept for the Mammoth Screecher and the Warlord.
-4. **Music.** *Recommended: title, flight and ending only.* The flight had none in 1987; giving it the theme would be our one liberty.
-5. **The sun.** *Recommended: always from the north-west, day and night cycle allowed.* A sun that wanders would be more real and less this game.
+The questions about looks and play are in one list with those about the art, in the order you meet them: `../sources/art/packets/README.md`, “What is yours to decide”.

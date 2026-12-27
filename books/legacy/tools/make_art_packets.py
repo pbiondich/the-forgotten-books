@@ -497,7 +497,13 @@ def saved(image: Image.Image) -> Image.Image:
     return out
 
 
+def strength(colour) -> float:
+    return (max(colour) - min(colour)) / max(colour)
+
+
 def main() -> int:
+    for number in STRIP:
+        assert strength(PAINT[number]) > 0.85 * strength(RGB[number]), f"the paint for colour {number} is duller than the machine's"
     check = "--check" in sys.argv
     wanted = [a for a in sys.argv[1:] if a != "--check"]
     wrong = 0

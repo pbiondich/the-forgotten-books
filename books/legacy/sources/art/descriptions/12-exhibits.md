@@ -36,9 +36,9 @@ In the remake each is **a painting behind the glass**, 15 to 8, painted at the f
 
 **In the story.** “This wizards’ compendium was crafted by Tarmalon wizards millenia ago… confined to this exhibit by four special guard jewels.” “Never again will my people ignore the power of this evil device.”
 
-**The homage.** Exactly the first painting, with everything answered. The leather scroll lies unrolled in the light, creamy pages lifting slightly at the edges as if it breathed. Around it, in the dark at head height, hang the four jewels, emerald, sapphire, ruby and amethyst, each a cut stone with a drop of pale light under it, burning in turn. Their colours touch the edges of the pages. It is a prison, and beautiful.
+**The homage.** Exactly the first painting, with everything answered. The Compendium lies open in the light, its hide spread as a cover and its creamy bound leaves lifting slightly at the edges as if it breathed (see `compendium` in `10-fortress.md`: a roll of hide that opens into bound leaves). Around it, in the dark at head height, hang the four jewels, emerald, sapphire, ruby and amethyst, each a cut stone with a drop of pale light under it, burning in turn. Their colours touch the edges of the leaves. It is a prison, and beautiful.
 
-**Invented.** That the pages stir. *Moves:* the four jewels, one after another.
+**Invented.** That the leaves stir. *Moves:* the four jewels, one after another.
 
 ### exhibit-01-weaponry
 
@@ -212,11 +212,11 @@ In the remake each is **a painting behind the glass**, 15 to 8, painted at the f
 
 **Where.** Exhibit 9, one sapphire coin. It drops you at the very bottom of Armak. The ending uses the picture again.
 
-**The original.** A wall of orange and red brick with a pointed, irregular black opening in the middle. A door of dark planks or stones stands half open into it on the left, a wedge of orange floor leads in. Inside, where the dark begins, one short green stroke, slanting.
+**The original.** A wall of orange and red brick with a pointed, irregular black opening in the middle. A door of dark planks or stones stands half open into it on the left, a wedge of orange floor leads in. Inside, where the dark begins, a little below the middle of the opening, one short green stroke, slanting.
 
 **In the story.** “For many years, the rulers of Tarmalon have cast their best knights into these dungeon depths. Only a few ever make it back to the surface.”
 
-**The homage.** A cellar door left ajar on nothing. Warm brick, sweating, lit by us; a heavy studded door of black oak swung inwards; a tongue of light on the floor that gives up after a yard. Far inside, at the height of a man’s knee, one curved green gleam, as of an eye or a wet claw, and that is all we shall ever be told about it. Do not explain it.
+**The homage.** A cellar door left ajar on nothing. Warm brick, sweating, lit by us; a heavy studded door of black oak swung inwards; a tongue of light on the floor that gives up after a yard. Far inside, at about the height of a man’s belt, one curved green gleam, as of an eye or a wet claw, and that is all we shall ever be told about it. Do not explain it.
 
 **Invented.** Oak and studs. The green stroke is the original’s, unexplained there too.
 
@@ -230,11 +230,11 @@ In the remake each is **a painting behind the glass**, 15 to 8, painted at the f
 
 **Where.** Exhibit 10, one sapphire coin. It opens the inner museum for good.
 
-**The original.** A skeleton hangs in chains before a dark block wall: skull a little turned, two thin arms stretched up and out to shackles on pale blue chains, a white cage of ribs. It wears the remains of a dark hat with a white feather, and an orange beam or pole lies aslant over its head and across the right-hand chain, as if something had fallen.
+**The original.** A skeleton hangs in chains before a dark block wall: skull a little turned, two thin arms stretched up and out to shackles on pale blue chains, a white cage of ribs. It wears a tall, narrow dark hat with a white feather. An orange beam, bent in the middle, comes to a peak just over the hat: a short arm slopes down to the left, a long one to the right across the chain, as if a rafter had broken.
 
 **In the story.** “Some exhibits found there were just too dangerous. Museum insurance rates were skyrocketing!… Perhaps you have a chance. Probably, you don’t.”
 
-**The homage.** A former visitor. A clean white skeleton in a broad black hat with one jaunty white plume, wrists still in irons, hung from chains of blued steel in front of tumbled blocks. A splintered orange timber has come down across it at an angle. The skull grins in the direction of the exit. It should be horrid and funny in equal parts, which is the exact tone of the plaque.
+**The homage.** A former visitor. A clean white skeleton in a tall, narrow black hat with one jaunty white plume, wrists still in irons, hung from chains of blued steel in front of tumbled blocks. A splintered orange rafter, broken in two, has come down over it, its peak just above the hat. The skull grins in the direction of the exit. It should be horrid and funny in equal parts, which is the exact tone of the plaque.
 
 **Invented.** “Former visitor” is our reading of the hat.
 

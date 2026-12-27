@@ -285,7 +285,8 @@ def prove(small: bool) -> int:
                 mask.paste(piece.getchannel("A"), result.at[n])
                 kept[n] = 100 * area(ImageChops.multiply(mask, body)) / max(1, area(body.crop((x, y, x + w, y + h))))
                 added[n] = 100 * area(ImageChops.subtract(mask, truth)) / max(1, area(truth.crop((x, y, x + w, y + h))))
-            bad = result.said or min(kept.values()) < 99 or max(added.values()) > LOST
+            twice = 2 if small else 1                                    # at half size, edges are twice the share of a figure
+            bad = result.said or min(kept.values()) < 100 - twice or max(added.values()) > LOST * twice
             wrong += bool(bad)
             print(f"{'FAIL' if bad else 'ok  '} {name} on {came}: {len(result.pieces)} cut, at least {min(kept.values()):.1f} per cent of each kept" + "".join("\n     " + s for s in result.said))
     # and the fault must be seen when it is there: the purple things on the ground they must not stand on

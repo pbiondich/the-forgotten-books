@@ -1,10 +1,27 @@
 # Art packets for The Book of the Ancients
 
-Twenty-one packets, 00 to 20.
+Two ways lead to the finished art.
 
-**The method.** Every figure is made by changing a finished one: you give the model one approved picture, tell it what to keep, and name the one thing that changes. We tried it the other way first, with a style picture, the original’s white figure and a description, and got tall painted men; your hero came right at the first try once we started from Landor’s. The model copies what it sees far better than what it reads, so the pixels, the outline and the large heads come along by themselves.
+- **Everyone who stands in three views** (the hero’s armours, the guard, the keepers, the people of the story, the man in the stadium) is made by your sprite pipeline, `sprites/` at the top of the repository. Its handover is `sprites/sprite_pipeline_handover.md`. The words for each are fields in `sprites/manifests/characters.json`, and nowhere else.
+- **Everything else** (creatures, steps, raft and Pegasus, things, places, paintings) is made from the packets here. `sprites/PROPOSAL.md` says how steps, creatures and things could join the pipeline.
 
-Each packet is a folder with:
+The idea is the same in both. The model gets one finished picture, is told what to keep, and changes one thing. It copies what it sees far better than what it reads: from a description alone we got tall painted men, and from Landor’s hero, edited, we got yours. So the pixels, the outline and the large heads come along by themselves.
+
+## The pipeline
+
+In `sprites/`, once: `pip install -r scripts/requirements.txt`, and your `GEMINI_API_KEY` in the environment. The key is never written into a file here.
+
+1. **Make candidates.** `python3 scripts/generate_sprites.py --only hero_studded_hide` writes two into `raw/`. Without `--only` it runs all 22 characters. What is in `raw/` already is skipped.
+2. **Bring one onto the grid.** `python3 scripts/normalize_sprite.py raw/hero_studded_hide_c1.png --out-6x out_6x/hero_studded_hide.png --out-1x out_1x/hero_studded_hide.png`
+3. **Look at `qa/`.** `<id>_compare.png` shows the master’s front view, then the new front and side. Check that the armband or sword is on the right side in all three views, that the head is as large as the master’s, that white is white, and that no eye has lost its white. In `<id>_metrics.json`, `flags` must be empty, and heights should be 80 to 86 cells bare-headed, 88 to 94 with a hat. The back view is only in `out_6x/`.
+4. **Keep it or roll again.** For colour and contrast do not roll again; tell us and we correct the dots.
+5. **Commit** `raw/`, `out_6x/` and `out_1x/`. `python3 books/legacy/tools/art_intake.py --adopt` takes everything in `out_1x/` into the game.
+
+**In this order:** `hero_studded_hide`, `hero_ring_mail`, `hero_double_mail`, `hero_plated_mail`, `hero_mythan_plate`, and lay the five side by side: they must read as a climb at the size of a stamp. Then `guard`, the eight `keeper_…`, and the rest.
+
+## The packets
+
+Each is a folder with:
 
 - `sheet.png`: the original’s pictures with their names. For you to look at.
 - `start-….png`: finished figures to be changed. Send this **first**.
@@ -12,26 +29,13 @@ Each packet is a folder with:
 - `upload-….png`: the original’s picture, for paintings and for the few things that have no relative in Landor.
 - `prompts.md`: what to send, the words to paste, and a few single corrections.
 
-You need an image model that can **edit** a picture you give it.
-
-## What to do
-
-1. **The hero first:** he is approved. Now his steps (01, 2 and 3).
-2. **Then his armours** (20): the five standing ones in their order, side by side, and only then the ten walking ones.
-3. **Packet 00**, the four places, at any time. When they are approved we rebuild `style-place.png` from them. No figure waits for that.
-4. **Then in the order of the table.** A new chat for each picture.
-5. **Save what comes back, as it comes,** full size, **as PNG**, in `books/legacy/sources/art/returns/`, under the name that stands above each block. Do not cut, shrink or clean anything. A second version gets a letter: `03-1-standing-b.png`.
-
-Always start from the approved picture a block names, never from another edit, or the man changes a little each time.
+A new chat for each picture. Save what comes back as it comes, full size, **as PNG**, in `books/legacy/sources/art/returns/`, under the name that stands above each block. A second version gets a letter: `05-1-creatures-b.png`.
 
 | Packet | What | Wanted |
 | --- | --- | --- |
-| 01 hero | standing: approved; 2 pictures of his steps | first of all |
-| 20 armours | 5 standing, then 10 walking | next: they show the player’s progress |
-| 00 style | 4 places | early |
-| 03 guard | the hero in yellow, 3 pictures | first hour of play |
-| 04 people | 8 keepers, 4 people of the story; 3 pictures | first hour |
-| 02 exhibits, first visit | 6 paintings | first hour |
+| 01 hero’s steps | 2 pictures by hand, or the proposal | early |
+| 00 style | 4 places; we rebuild `style-place.png` from them | early |
+| 02 exhibits, first visit | 6 paintings | first hour of play |
 | 05, 06 creatures | road; grass and forest; 4 pictures | first hour |
 | 07, 08 creatures | swamp and desert; sea and mountains; 4 pictures | next |
 | 09 raft and Pegasus | 2 pictures | next |
@@ -39,8 +43,10 @@ Always start from the approved picture a block names, never from another edit, o
 | 12 exhibits | 6 paintings | later in the story |
 | 19 the Compendium | 1 painting, needed by 13, 14 and 17 | before 13 |
 | 13 exhibits | 6 paintings | later |
-| 14 curiosities, 15 games, 16 stadium | 5 pictures | later |
+| 14 curiosities, 15 games, 16 firebolts | 3 pictures | later |
 | 17 title and ending | 5 paintings | the title early, the rest last |
+
+03 and 04 only point to the pipeline.
 
 ## What a good return looks like
 
@@ -79,20 +85,15 @@ If one fails, send the picture back with the matching line:
 
 One list, for the art and for how the game looks and plays, in the order you will meet it. Our recommendation is in the packets already.
 
-1. **What does he wear at the start?** (20) The rules let him start in Studded Hide, and they also know a man without armour: after some deaths, when a slug has eaten it, or when it is sold. *Recommended:* your approved figure in the plain tunic is the hero whenever he wears no armour; Studded Hide, the same man with a few pieces of hide added, is how he first steps out of the museum. (The alternative: the plain tunic is shown in the opening only.)
+1. **Steps, creatures and things in the pipeline** (`sprites/PROPOSAL.md`). *Recommended:* yes, steps first.
 2. **The sun** (packet 00). *Recommended:* always in the north-west, with day and night. A sun that wanders would be more real and less this game.
-3. **Shop signs** (00, B). *Recommended:* none, but the map and the journal remember each house you have been in, by name. The original has no signs and Landor has. A newcomer will walk into a jail or two.
-4. **What is the caretaker?** (02) In the original he is not quite human. *Recommended:* leave it so, and never explain it.
-5. **The eight shopkeepers** (04). The original has one figure for all of them, as white as the hero. *Recommended:* one family in white and grey, told apart by what they hold, and from the hero by grey hair, apron and counter.
-6. **Fights** (05). *Recommended:* they stay on the map where you stand, with one still picture for each creature, as in the original; the game moves it. Landor’s stage and second pose stay Landor’s. A second row can be added later to any sheet.
-7. **How far may the Blue Lion lean on your sleeve?** (11) *Recommended:* the game’s own upright pose, with the sleeve’s muscle and orange light.
-8. **Coins, keys, crown and sceptre.** The original has no pictures of them, so there is no packet. *Recommended:* once the style is settled, a sheet like Landor’s treasures, made from words alone. Shall we write it?
-9. **Inside a secret wall** (the castle). In 1987 the hero was simply drawn on top of it. *Recommended:* the wall stays whole and he shows through it as a flat white shape.
-10. **The map in the dungeons.** *Recommended:* it stays blank, without cells and without north, until the compass is found. The original has no map; without this the compass would be worth nothing.
-11. **Music.** *Recommended:* title, flight and ending only. The flight had none in 1987; giving it the theme would be our one liberty.
+3. **The eight shopkeepers** (04). The original has one figure for all of them, as white as the hero. *Recommended:* one family in white and grey, told apart by what they hold, and from the hero by grey hair, apron and counter.
+4. **How far may the Blue Lion lean on your sleeve?** (11) *Recommended:* the game’s own upright pose, with the sleeve’s muscle and orange light.
+5. **Coins, keys, crown and sceptre.** The original has no pictures of them, so there is no packet. *Recommended:* once the style is settled, a sheet like Landor’s treasures, made from words alone. Shall we write it?
+6. **Inside a secret wall** (the castle). In 1987 the hero was simply drawn on top of it. *Recommended:* the wall stays whole and he shows through it as a flat white shape.
 
-Decided on 26 December 2026: **the hero is a man**, and his standing figure is approved; **he looks different in each of his five armours**, with white as his colour throughout; **the Compendium is a roll of hide that opens into bound leaves**, one object everywhere.
+Decided so far is in `books/legacy/docs/decisions.md`.
 
 ## For builders
 
-`python3 books/legacy/tools/make_art_packets.py` makes the sheets and `layouts.json` from the pictures in `data/`, from Landor’s finished figures and from the approved hero; never edit them by hand, and run it again when he is replaced. `python3 books/legacy/tools/art_intake.py` looks at everything in `returns/` and says what is wrong with it; run it the day a return comes. With `--adopt` it takes every good return whose pixels are exact blocks into the game, dot for dot: `web/art/figures.png`, with `web/art/figures.json` naming each square. The full description of every object is in `../descriptions/`. How the choices were made, and which figure each of ours starts from, is in `../NOTES.md`.
+`python3 books/legacy/tools/make_art_packets.py` makes the sheets and `layouts.json` from the pictures in `data/`, from Landor’s finished figures and from `sprites/master/master_reference.png`; never edit them by hand. `python3 books/legacy/tools/art_intake.py` looks at everything in `returns/` and says what is wrong with it; run it the day a return comes. With `--adopt` it takes `sprites/out_1x/`, and every good return whose pixels are exact blocks, into the game, dot for dot: `web/art/figures.png`, with `web/art/figures.json` naming each square. The full description of every object is in `../descriptions/`. How the choices were made, and which figure each of ours starts from, is in `../NOTES.md`.

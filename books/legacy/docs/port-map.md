@@ -13,8 +13,8 @@ Program numbers are the original's file numbers ("14E"). `14E:1070` is line 1070
 | Castle and fortress | both, on one set of rules | 122 | `src/castle.ts`, `src/words/castle.ts`, `src/pack/castle.ts` |
 | Museum (done) | sixteen displays, the Caretaker, levels | 13A | `src/museum.ts`, `src/words/museum.ts`, `src/pack/museum.ts` |
 | Dungeons (done) | three | 118 | `src/dungeon.ts`, `src/words/dungeon.ts`, `src/pack/dungeon.ts` |
-| Contests | Blackjack, Flip-Flop, Stones of Wisdom, the training schools | 16D, 16F, 177, 172 | `src/contests/*.ts`, `src/words/contests.ts`, `src/pack/contests.ts` |
-| Story and ending | the Guardians, the castle's three side rooms, the ending, the opening's words | 174, 12E, 131, 116 | `src/story.ts`, `src/words/story.ts` |
+| Contests (done) | Blackjack, Flip-Flop, Stones of Wisdom, the training schools | 16D, 16F, 177, 172 | `src/contests/*.ts`, `src/words/contests.ts`, `src/pack/contests.ts` |
+| Story and ending (done) | the Guardians, the castle's three side rooms, the ending, the opening's words | 174, 12E, 131, 116 | `src/story.ts`, `src/words/story.ts` |
 | Core (done) | what all of them use | the rest, and walking and guards for Towns and Castle | `src/guards.ts`, `src/state.ts`, `dice.ts`, `rules.ts`, `events.ts`, `turn.ts`, `game.ts`, `save.ts`, `pack.ts`, `places.ts`, `words.ts` |
 
 Contests and Story together are about one builder's work, which makes five. Towns is the largest. Museum and Dungeons are the most self-contained.
@@ -121,7 +121,7 @@ The town's program begins again after each of them [154:100]: the town makes its
 | `wizard(g)`, `baron(g)`, `casandra(g)` | castle | tiles 210, 204, 211 [122:4010] |
 | `ending(g)` | museum | [13A:4455] |
 
-**Scenes** (`{ e: 'scene', id }`), for a page that wants to stage them: `ambush`, `pegasus` (overworld, there and back); `warlord` [122:5000], `warlordFalls` [122:2900], `explosion` [122:1880], `trapRoom` [122:1920], `gasTrap` [122:1700], `jailer` [122:4400] (castle); `caretaker` [13A:4451], `level` [13A:9000], `medal` [13A:4454], `compendiumHome` [13A:4459] (museum); `jail` [154:8800] (town); `prize` [118:4590-4598] (dungeon: the coin, the crown or a jewel out of a chest at the bottom); `ending` [131] (story). The facts and words follow them in the list as for anything else.
+**Scenes** (`{ e: 'scene', id }`), for a page that wants to stage them: `ambush`, `pegasus` (overworld, there and back); `warlord` [122:5000], `warlordFalls` [122:2900], `explosion` [122:1880], `trapRoom` [122:1920], `gasTrap` [122:1700], `jailer` [122:4400] (castle); `caretaker` [13A:4451], `level` [13A:9000], `medal` [13A:4454], `compendiumHome` [13A:4459] (museum); `jail` [154:8800] (town); `prize` [118:4590-4598] (dungeon: the coin, the crown or a jewel out of a chest at the bottom); `guardians` [174], `wizard`, `baron`, `casandra` [12E], `ending` [131] and with it `ending1` to `ending5`, its five pictures (story). The facts and words follow them in the list as for anything else.
 
 ## The variables
 
@@ -512,9 +512,9 @@ Every variable that outlives a turn, and the field it became. Shared ones first;
 | --- | --- | --- |
 | 16D 100-200 | `blackjack` | |
 | 16D 255-368 | `hand` | |
-| 16D 500-640 | `dealerPlays`, `settle` | |
+| 16D 500-640 | `hand` | |
 | 16D 690-750 | `blackjack` | the next bet, up to 500 |
-| 16D 810-814 | `settle` | |
+| 16D 810-814 | `hand` | |
 | 16D 840-865 | words only | |
 | 16D 900-902 | `card` | 1 to 13, over 10 counts 10 |
 | 16D 910-915 | left out | windows |
@@ -527,17 +527,17 @@ Every variable that outlives a turn, and the field it became. Shared ones first;
 
 | Lines | Becomes | |
 | --- | --- | --- |
-| 16F 100-117 | `PAYS` | 1, 1, 2, 2, 5, 5 times the bet |
-| 16F 120-148 | `houseLevel` | |
+| 16F 100-117 | `PAYS` in `src/pack/contests.ts` | 1, 1, 2, 2, 5, 5 times the bet |
+| 16F 120-148 | `meetHouse`, `HOUSE` in the pack | |
 | 16F 150-591 | left out | windows and keys; the page moves the choice |
 | 16F 1000-1070 | `flipflop` | |
-| 16F 2000-2160 | `bet` | up to 500 |
-| 16F 2170-2310 | `play` | the contest itself |
-| 16F 2330-2420 | `lose` | |
-| 16F 3000-3205 | `win` | |
+| 16F 2000-2160 | `flipflop`, `place` | up to 500 |
+| 16F 2170-2310 | `release`, `patience`, `drop` | the contest itself |
+| 16F 2330-2420 | `flipflop` | lost |
+| 16F 3000-3205 | `flipflop` | won |
 | 16F 3210-3220 | `flipflop` | the house closes at INT(days / 500) * 500 + 800 won, at most 2,500 |
 | 16F 4000-4020 | `flipflop` | |
-| 16F 10000-10800 | words only | |
+| 16F 10000-10800 | `instructions` | with a ball to show how it falls |
 
 ### 177, Stones of Wisdom: `src/contests/stones.ts`
 
@@ -547,20 +547,20 @@ Every variable that outlives a turn, and the field it became. Shared ones first;
 | 177 210-250 | `heroBids` | |
 | 177 270-350 | `stones` | |
 | 177 400-446 | left out | drawing dice |
-| 177 910-993 | `ODDS` | |
+| 177 910-993 | `ODDS` in the pack, `Sitting` | |
 | 177 1010-1030 | left out | drawing |
-| 177 1110-1120 | `throwDice` | |
+| 177 1110-1120 | `Sitting.throwDice` | |
 | 177 1210 | left out | drawing |
-| 177 2005-2065 | `playAgain` | 50 gold |
+| 177 2005-2065 | `stones` | again for 50 gold |
 | 177 7010 | `heroBids` | |
-| 177 7105-7130 | words only | |
-| 177 7210-7260 | `count` | who was right |
-| 177 7501-7940 | `dealerBids` | |
-| 177 8000-8100 | `challenge` | won and lost in intelligence |
-| 177 8210-8230 | `secondThoughts` | |
-| 177 8310 | `dealerBids` | |
-| 177 8410-8520 | `learnFrom` | the dealer's nerve |
-| 177 8610-8635 | `odds` | |
+| 177 7105-7130 | left out | your bid in a window: event `bid` |
+| 177 7210-7260 | `showdown`, `Sitting.there` | who was right |
+| 177 7501-7940 | `Sitting.dealerBids`, `likeliest`, `settled`, `bidding` | |
+| 177 8000-8100 | `showdown`, `wits`, `Sitting.roundBegins` | won and lost in intelligence |
+| 177 8210-8230 | `Sitting.settled` | second thoughts |
+| 177 8310 | `Sitting.dealerBids` | |
+| 177 8410-8520 | `Sitting.learnFrom` | the dealer's nerve |
+| 177 8610-8635 | `Sitting.odds` | |
 | 177 8700-9080 | left out | windows |
 | 177 10040 | `ODDS` | |
 | 177 24010-24100 | left out | drawing |
@@ -571,12 +571,12 @@ Every variable that outlives a turn, and the field it became. Shared ones first;
 | Lines | Becomes | |
 | --- | --- | --- |
 | 172 100-200 | `stadium` | |
-| 172 500-630 | `session` | up from the level of your best mark, three waves each |
-| 172 2000-2340 | `mark` | better raises it and endurance or agility by the same, worse lowers both |
+| 172 500-630 | `stadium`, `beginsAt`, `boltsIn`, `wave` | up from the level of your best mark, three waves each |
+| 172 2000-2340 | `stadium`, `markFor` | better raises it and endurance or agility by the same, worse lowers both |
 | 172 2900-2970 | `stadium` | |
 | 172 5000-5295 | left out | fanfares and windows |
-| 172 9000-9280 | words only | |
-| 172 9300-9320 | `practice` | |
+| 172 9000-9280 | `stadium` | the briefing |
+| 172 9300-9320 | `stadium` | practice, for those who took the briefing |
 | 172 9900-9930 | left out | windows |
 
 ### 174, 12E, 131, 116: `src/story.ts`
@@ -584,8 +584,8 @@ Every variable that outlives a turn, and the field it became. Shared ones first;
 | Lines | Becomes | |
 | --- | --- | --- |
 | 174 100-250 | `guardians` | |
-| 174 300-392 | `welcome` | the ruby coin |
-| 174 500-550 | `fortressFound` | |
+| 174 300-392 | `guardians` | the ruby coin |
+| 174 500-550 | `guardians` | |
 | 174 700 | `guardians` | back to the town, which goes on as it was |
 | 174 800-900 | left out | waits, flashes |
 | 12E 100-140 | `wizard`, `baron`, `casandra` | |
@@ -598,7 +598,7 @@ Every variable that outlives a turn, and the field it became. Shared ones first;
 | 131 190-300 | `ending` | |
 | 131 305-350 | `ending` | the credits |
 | 131 400-410 | left out | letters one by one |
-| 131 1000-1103 | words only | |
+| 131 1000-1103 | `ending`, `PAGES`; the words are `story.ending1` to `ending11` | |
 | 116 5000-5340 | words only: `OPENING` in `src/words/story.ts` | |
 
 ### What only served the machine
@@ -646,12 +646,12 @@ Every address the BASIC uses, by its number. "Drawing" and "loading" carry no ru
 | SYS 11291 | `road.aboard` | done |
 | SYS 11294 | `townAt` | done |
 | SYS 11303 | `tileAt` | done |
-| SYS 20483, SYS 20486, SYS 20489 | flip-flop `Board`: how often a bumper turns | |
-| SYS 20480, SYS 20495, SYS 20498 | flip-flop `Board`, `drop` | |
+| SYS 20483, SYS 20486, SYS 20489 | flip-flop `Board`: how often a bumper turns | done |
+| SYS 20480, SYS 20495, SYS 20498 | flip-flop `Board`, `drop` | done |
 | SYS 27782 | dungeon `beastsStep` | |
 | SYS 27785 | `dungeon.beasts[i]` | |
 | SYS 27788, SYS 27791, SYS 27794 | dungeon `appear`, `gone`, `clear` | |
-| SYS 28755, PEEK 32322 | stadium `Arena` | |
+| SYS 28755, PEEK 32322 | stadium `Arena` | done |
 | POKE 29466, POKE 29578 | castle `lowerFortress`: cells (10, 7), (10, 8) of the lower fortress become 54, 55 | |
 | PEEK 29934, POKE 29934 | dungeon `toLevel` | |
 | PEEK 33024 | museum `cell` | |
@@ -692,12 +692,14 @@ All four games keep the original's rules, odds and payments; how they are presen
 
 Flip-Flop and the stadium need a quick hand, so the page has to run them, yet the rules must decide. Both are therefore small machines of their own, made from a seed, with no clock: a page advances them as time goes by, a test or a bot as fast as it likes.
 
-- The rule asks `{ ask: 'contest', contest, seed, terms }`, with `seed` from `newSeed(g.dice)` in `dice.ts`, and takes numbers as the answer.
-- **Flip-Flop.** `class Board { constructor(seed, interval) ; bumpers: boolean[] ; tick() }`, a tick being a sixtieth of a second; one bumper of 32 turns every `interval + 1` ticks. `drop(board)` lets the ball fall by the ledger's rule for SYS 20495. The answer is `{ ticks, bucket }`: the rule makes its own board from the seed, runs it that many ticks and drops the ball, so the page cannot be wrong about who won. Bumpers keep their state from ball to ball: carry the ticks on. Time runs out as in 16F:2220-2260, and then it is bucket 6.
-- **The stadium.** `class Arena { constructor(seed, speed, attackers, mode, hits) ; step(facing, firing) }` by the ledger's rule and table for SYS 28755. The answer is `{ hits }`.
-- Chance inside both is `StateDice` on the seed. Paul's decision: truly uniform, in the original's ranges (0 to 31 for a bumper; 0 to 255, 0 to 3 without a repeat, and 0 to 31 in the stadium).
+- The rule asks `{ ask: 'contest', contest, seed, terms }`, with `seed` from `seedOf(g)` in `src/contests/chance.ts`, and takes numbers as the answer. Nothing a page answers can break the rules: what is not a number that could be is put right.
+- **Flip-Flop.** `Board` in `src/contests/flipflop.ts`, a `tick()` being a sixtieth of a second; one bumper of 32 turns every `interval` + 1 ticks. `drop(board)` lets the ball fall by the ledger's rule for SYS 20495. `boardOf(question)` makes the board as it stands when the question is put. The page runs it `terms.scramble` ticks at an interval of 2, then on at its own interval until the player lets go, and answers `{ ticks, bucket }`: `ticks` from the end of the scramble. The rule makes its own board from the same start, runs it that many ticks and drops the ball, so the page cannot be wrong about who won. At `terms.limit` time is up, and then it is bucket 6. If the page let the bumpers turn while the hero was betting, as the original did, it says for how many ticks in `before`. One seed serves a visit: the bumpers keep their state from ball to ball.
+- **The stadium.** `Arena` in `src/contests/stadium.ts`: `step(turn, fire)` is one beat, `beats` says how many there are in a second, `news` what the last one brought. `arenaOf(question)` makes it. The answer is `{ hits, last }`, as they stand in it when it is `over`; `last` is the side the last bolt came from, which the next wave needs. The rule cannot check the hits, only keep them within what is possible.
+- Chance inside both is an even source on the seed, `machine` in `src/contests/chance.ts`; every other throw of the four contests is `fair` there. That file is the one place to change where they come from. Paul's decision: truly uniform, in the original's ranges (0 to 31 for a bumper; 0 to 255, 0 to 3 without a repeat, and 0 to 31 in the stadium).
 
-A bot answers by running the machine itself.
+A bot answers by running the machine itself: `test/contest-player.ts` shows how, with the time a hand takes.
+
+What lies on the table in any of the four is `table` in the state, so a page can draw it after loading too. The events `game`, `card`, `ball`, `dice`, `bid`, `challenge` and `wave` say what moves.
 
 ## Left out on purpose
 

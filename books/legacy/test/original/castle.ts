@@ -33,6 +33,12 @@ export class CastleBeside extends Beside {
   machine = guardsMachine(); private border = 11; private beyond = 0; private next: Input | null = null; tones: string[] = [];
   /** The next call in the same running program, with everything its variables were left at, and new dice and answers; `answers` are the first of them, if somebody knows what he wants. */
   goOn(input: Input, seed: number, answers: number[] = []) { const t = new Tape(seed ^ 0x2f6b1d3); Object.assign(this.tape, { seed, list: [], at: 0 }); this.answers = [...answers, ...Array.from({ length: 200 }, () => t.rnd())]; this.asked = 0; this.sounds = []; this.tones = []; this.b.out = ''; this.next = input; return this.b.gosub(400); }
+  /** Whether a held hero without a herb is out of everybody's reach for good, found out by the original's own guards: they are let loose on him, on dice of their own, and put back. */
+  private forgotten(): boolean {
+    const b = this.b, m = this.machine, n = (k: string) => b.num(k), x = n('X'), y = n('Y'), bow = [6, 8].includes(n('WT')), was = m.m.slice(AT.x, AT.y + 64), tape = this.tape; if (b.item('PI%', 3) > 0 || (n('AF') && n('VF') > 0)) return false;
+    const ranges = [bow ? 0 : 1, b.item('PI%', 24) + b.item('PI%', 25) > 0 ? (bow ? 19 : 10) : 0].filter(Boolean), roused = (n('AF') && n('V3') === 1) || ranges.some((r) => [0, 1, 2, 3].some((way) => m.sys(6166, x, y, way, r)[0] < 64)); if (!roused) return true;
+    let comes = false; for (let k = 0; k < 6 && !comes; k++) { this.tape = new Tape(k * 7717 + 3); m.m.set(was, AT.x); for (let i = 0; i < 70 && !comes; i++) { m.sys(6157, x, y, 1, 1); comes = m.v[15] > 0; } } m.m.set(was, AT.x); this.tape = tape; return !comes;
+  }
   /** The side rooms, program 12E, which 122 loads and which loads it again: with BASIC's variables as they stand, and on into the castle's turn. */
   room(): string {
     const castle = this.b, room = new Basic('12E', this); room.vars = castle.vars; room.arrays = castle.arrays; room.out = castle.out; this.b = room; const why = room.gosub(100); castle.out = room.out; this.b = castle; if (why !== 'load 34') throw new Error(`the room ended with ${why}`); return castle.gosub(100);
@@ -52,6 +58,7 @@ export class CastleBeside extends Beside {
       case 6199: { m.sys(address, a.n(0), a.n(1), a.n(2)); put('S0'); if (m.named.X !== undefined) b.set('X', m.named.X); if (m.named.Y !== undefined) b.set('Y', m.named.Y); return; }
       case 6154: case 6166: case 6169: case 6202: case 6205: case 6208: case 6211: case 6214: m.sys(address, ...Array.from({ length: a.count }, (_, i) => a.n(i))); put('S0', 'S1', 'S2'); return;
       case 49200: if (b.arrays.get('CH$')?.get('0') === 'GOLD') { b.set('CH', this.reply(2)); return; } return super.sys(b, address, a); // Casandra's two gifts
+      case 1: b.set('S9', this.forgotten() ? -1 : 0); return; // ours, for the line that Paul had mended
       case 6190: this.beyond = a.n(1); return;
       case 49185: { const f = FILES[a.n(0)]; if (f && a.count > 1) m.m.set(file(f), parseInt(a.text(1).replace('$', '').padEnd(4, '0') /* it takes B900 for a name, and names have two letters */, 16)); return; }
       case 49278: if (a.text(0) !== '174A') throw new Error('copies something else'); m.m.copyWithin(AT.people, AT.stash, AT.stash + 0xc0); return;

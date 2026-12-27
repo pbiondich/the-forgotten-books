@@ -38,7 +38,7 @@ export const castle: PlaceModule = {
   // 400-500 for a step, 700-800 for a command: the hero, then the guards, then whatever else is after him.
   *turn(g, call) {
     if (!g.s.castle) arrive(g); /* a game saved here before there was a castle */ const v = here(g), fortress = inFortress(g.s); let stepped = false;
-    if (call.do === 'move') { if (fortress && v.held === 1) g.say('castle.paralyzed'); else { stepped = true; walk(g, call.way); } } else if (call.do !== 'arrive') yield* command(g, call.do);
+    if (call.do === 'move') { if (fortress && v.held === 1 && !lostForGood(g.s)) g.say('castle.paralyzed'); else { if (v.held === 1) v.held = 2; stepped = true; walk(g, call.way); } } else if (call.do !== 'arrive') yield* command(g, call.do);
     const near = v.alarm && v.guise === 'none' ? guardsMove(g, v, fortress) : beside(v, v);
     if (stepped) { if (v.floor === 2 && v.guise === 'none' && !fortress) alarm(g, true); siren(g); } // only a step gives you away on the private level
     if (v.alarm && v.close > 0) guardsAttack(g, near); if (v.gas > 0) breathe(g); if (v.attack > 0) compendiumAttacks(g); if (v.warlord > 0) warlordAttacks(g);
@@ -159,13 +159,14 @@ function goOut(g: Game): never {
 }
 /** 1900-1910. The dark room is laid bare; from its far side a way on opens, too. */
 function secretWay(g: Game, onward: boolean) { g.sound(onward ? 39 : 35); fill(g, [2, 16], [13, 26], 6); g.sound(2); if (onward) fill(g, [7, 10], [6, 20], 2); }
-/** 1700-1730. KEPT, for Paul to decide when he can see it: the original writes three squares of a door into the great hall, (57 to 59, 32), and nothing into the gas room. */
+/** 1700-1730. KEPT BY PAUL, 27 December 2026: three squares of a door go up in the great hall, (57 to 59, 32), and nothing in the gas room. */
 function gasTrap(g: Game) { const v = here(g); g.sound(35); g.tell({ e: 'scene', id: 'gasTrap' }); g.say('castle.gasTrap'); fill(g, [11, 23], [79, 89], GAS, 3); put(g, [[57, 32, 165], [58, 32, 165], [59, 32, 165]]); v.gas = g.s.hero.maxHp / 4; alarm(g, true); }
-/** 1920-1995. The first of the two rooms you go into catches you, and from then on only that one ever does. */
+/** 1920-1995. The first of the two rooms you go into catches you, and from then on only that one ever does. CLOSED BY PAUL, 27 December 2026: the alarm is over when you wake, as in the towns' jail. In the original it goes
+ *  on, and then the jailer may set out for you at once, be caught behind the wall and never come [4400]. */
 function trapRoom(g: Game, room: number) {
   const s = g.s, v = here(g), caught = s.story.gasRoom; if (caught > 0 && caught !== room) return; const x = room === 9 ? 44 : 39; g.tell({ e: 'scene', id: 'trapRoom' }); put(g, [22, 27].flatMap((y) => [[x, y, 107], [x + 1, y, 108], [x + 2, y, 107]] as const));
   g.say('castle.slamShut'); g.sound(20); fill(g, [x, x + 2], [23, 26], GAS, 3); g.tone(47, 170, 1, 200); g.say('castle.gasFills'); g.tone(47, 10, 1, 255); g.say('castle.fallAsleep'); g.tell({ e: 'fell', how: 'unconscious' }); lay(g, [39, 41], [22, 27], 12); lay(g, [44, 46], [22, 27], 12);
-  for (const a of s.arms) a.kind = 0; s.weapon = { slot: null, kind: 0 }; s.armor = { slot: null, kind: 0 }; g.tell({ e: 'packs' }); v.x = 25; v.y = 45; s.story.gasRoom = room; g.tell({ e: 'moved', x: 25, y: 45, how: 'put' }); g.tell({ e: 'woke', where: 'jail' });
+  for (const a of s.arms) a.kind = 0; s.weapon = { slot: null, kind: 0 }; s.armor = { slot: null, kind: 0 }; g.tell({ e: 'packs' }); v.x = 25; v.y = 45; alarm(g, false); s.story.gasRoom = room; g.tell({ e: 'moved', x: 25, y: 45, how: 'put' }); g.tell({ e: 'woke', where: 'jail' });
 }
 const rush = (g: Game) => { g.sound(2); g.tone(141, 2, 2, 10); };
 /** 2000-2030. From the shore under the rock and back again to the first hall: a square at a time, each of them told. */
@@ -238,11 +239,26 @@ function killJailer(g: Game) {
   s.arms[0].kind = AXE; s.weapon = { slot: 0, kind: AXE }; g.tell({ e: 'packs' }); lay(g, ...CELL, 0);
 }
 
-/** 5000-5220. The Warlord walks in, talks, and walks off with the scroll. You have 28 hit points then, however many you had, and cannot take a step until you eat a herb. */
+/** 5000-5220. The Warlord walks in, talks, and walks off with the scroll. You have 28 hit points then, however many you had, and cannot take a step until you eat a herb (but see `lostForGood`). */
 function warlordScene(g: Game) {
   const v = here(g), step = (x: number, y: number) => guardsMove(g, { x, y }, true); g.tell({ e: 'scene', id: 'warlord' }); g.say('castle.seeCompendium'); g.sound(39); g.tone(17, 255, 1, 255); g.say('castle.sonic'); g.say('castle.cantMove'); g.say('castle.warlordAppears');
   setDown(g, WARLORD, 106, 47); for (let i = 0; i < 9; i++) { g.sound(17); step(v.x, 45); } g.put('hp', 28); g.say('castle.youFool'); g.say('castle.helpless'); g.say('castle.allLife');
   put(g, [[94, 48, 224], [99, 47, 164], [99, 48, 166], [100, 47, 165], [100, 48, 167]]); v.held = 1; fill(g, [71, 81], [40, 50], 40, 4); for (let i = 0; i < 8; i++) { g.sound(17); step(109, 48); } takeOff(g, WARLORD, 'vanished'); step(109, 48); v.siren = 630; g.sound(3, 5);
+}
+/** CLOSED BY PAUL, 27 December 2026: whether somebody whom the Warlord's spell holds would stand there for ever [122:410]. In the original only a herb frees him, and only a guard can end it otherwise; without either
+ *  the game was lost there and then. So the spell lets go of him at the next step he tries, if he has no herb, nobody is striking him, and nobody ever will: because the guards are not after him and he can strike
+ *  nobody to rouse them, or because none of them would find the way to him. He keeps the 28 hit points. In every other case it holds him as it always did. */
+export function lostForGood(s: State): boolean {
+  const v = s.castle!, it = s.items; if (it[ITEM.herbs] > 0 || (v.alarm && v.close > 0)) return false; const bow = R.isBow(s.weapon.kind), reach = [...(bow ? [] : [1]), ...(it[ITEM.flame] + it[ITEM.firebolt] > 0 ? [bow ? 19 : 10] : [])];
+  const after = (v.alarm && v.guise === 'none') || reach.some((range) => ([0, 1, 2, 3] as const).some((way) => trace(groundOf(s), v.guards, v.acting, v.x, v.y, way, range).what === 'guard')); return !after || !v.guards.some((p, i) => i < v.acting && p.x !== GONE && comes(s, p));
+}
+/** Whether a guard, going as guards go (SYS 6157: a step nearer, by the longer way first, by the other if that is barred, and to either side if he is straight before you), comes near enough to strike. */
+function comes(s: State, from: Spot): boolean {
+  const v = s.castle!, w = floorOf(s).width, free = ([x, y]: readonly number[]) => [tileOf(s, x, y), tileOf(s, x + 1, y), tileOf(s, x, y + 1), tileOf(s, x + 1, y + 1)].every((t) => t < 32 || t > 192), list = [[from.x, from.y]], seen = new Set([from.x + from.y * w]);
+  for (const [x, y] of list) {
+    const dx = v.x - x, dy = v.y - y, ax = Math.max(0, Math.abs(dx) - 1), ay = Math.max(0, Math.abs(dy) - 1), sides = (d: number) => (d ? [Math.sign(d)] : [1, -1]); if (ax > 16 || ay > 16) continue; if (ax < 2 && ay < 2) return true;
+    for (const sx of sides(dx)) for (const sy of sides(dy)) { const across = [x + sx, y], down = [x, y + sy], to = (ay >= ax ? [down, across] : [across, down]).find(free); if (to && !seen.has(to[0] + to[1] * w)) { seen.add(to[0] + to[1] * w); list.push(to); } }
+  } return false;
 }
 /** 2900-2991. The original sounds a note for each letter of what the loudspeakers say; here it is told once a line. */
 function warlordFalls(g: Game) {

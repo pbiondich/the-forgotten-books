@@ -1,0 +1,2636 @@
+{
+ "what": "Every piece of the original's art and where it is described. Written by tools/make_art_index.py; do not edit.",
+ "kinds": {
+  "figure": "a flat figure",
+  "material": "a material of the 3D world",
+  "model": "a solid model",
+  "interface": "an interface picture",
+  "painting": "a painting"
+ },
+ "art": [
+  {
+   "id": "title",
+   "group": "full-pictures",
+   "name": "The title picture: the museum",
+   "kind": "painting",
+   "file": "15-title-ending-letters.md",
+   "anchor": "title"
+  },
+  {
+   "id": "title-flag",
+   "group": "full-pictures",
+   "name": "The waving flag of the title",
+   "kind": "interface",
+   "file": "15-title-ending-letters.md",
+   "anchor": "title-flag"
+  },
+  {
+   "id": "hero",
+   "group": "people",
+   "name": "The hero",
+   "kind": "figure",
+   "file": "01-hero-and-people.md",
+   "anchor": "hero"
+  },
+  {
+   "id": "hero-invisible",
+   "group": "people",
+   "name": "The hero after eating magic seeds",
+   "kind": "figure",
+   "file": "01-hero-and-people.md",
+   "anchor": "hero-invisible"
+  },
+  {
+   "id": "hero-guard-armour",
+   "group": "people",
+   "name": "The hero in yellow guard armour",
+   "kind": "figure",
+   "file": "01-hero-and-people.md",
+   "anchor": "hero-guard-armour"
+  },
+  {
+   "id": "guard",
+   "group": "people",
+   "name": "Guard",
+   "kind": "figure",
+   "file": "01-hero-and-people.md",
+   "anchor": "guard"
+  },
+  {
+   "id": "warlord",
+   "group": "people",
+   "name": "The Warlord",
+   "kind": "figure",
+   "file": "01-hero-and-people.md",
+   "anchor": "warlord"
+  },
+  {
+   "id": "raft-sailing",
+   "group": "people",
+   "name": "The raft under sail",
+   "kind": "figure",
+   "file": "02-raft-and-pegasus.md",
+   "anchor": "raft-sailing"
+  },
+  {
+   "id": "raft-empty",
+   "group": "people",
+   "name": "The raft waiting, with a flag",
+   "kind": "figure",
+   "file": "02-raft-and-pegasus.md",
+   "anchor": "raft-empty"
+  },
+  {
+   "id": "pegasus-flying",
+   "group": "people",
+   "name": "Pegasus with the hero, flying",
+   "kind": "figure",
+   "file": "02-raft-and-pegasus.md",
+   "anchor": "pegasus-flying"
+  },
+  {
+   "id": "creature-00-pixie",
+   "group": "creatures",
+   "name": "Pixie",
+   "kind": "figure",
+   "file": "03-creatures-of-the-land.md",
+   "anchor": "creature-00-pixie"
+  },
+  {
+   "id": "creature-01-strider",
+   "group": "creatures",
+   "name": "Strider",
+   "kind": "figure",
+   "file": "03-creatures-of-the-land.md",
+   "anchor": "creature-01-strider"
+  },
+  {
+   "id": "creature-02-farmer",
+   "group": "creatures",
+   "name": "Farmer",
+   "kind": "figure",
+   "file": "03-creatures-of-the-land.md",
+   "anchor": "creature-02-farmer"
+  },
+  {
+   "id": "creature-03-eaton-warrior",
+   "group": "creatures",
+   "name": "Eaton Warrior",
+   "kind": "figure",
+   "file": "03-creatures-of-the-land.md",
+   "anchor": "creature-03-eaton-warrior"
+  },
+  {
+   "id": "creature-04-bandit",
+   "group": "creatures",
+   "name": "Bandit",
+   "kind": "figure",
+   "file": "03-creatures-of-the-land.md",
+   "anchor": "creature-04-bandit"
+  },
+  {
+   "id": "creature-05-shadow-wisp",
+   "group": "creatures",
+   "name": "Shadow Wisp",
+   "kind": "figure",
+   "file": "03-creatures-of-the-land.md",
+   "anchor": "creature-05-shadow-wisp"
+  },
+  {
+   "id": "creature-06-huggyn",
+   "group": "creatures",
+   "name": "Huggyn",
+   "kind": "figure",
+   "file": "03-creatures-of-the-land.md",
+   "anchor": "creature-06-huggyn"
+  },
+  {
+   "id": "creature-07-sprayfish",
+   "group": "creatures",
+   "name": "Sprayfish",
+   "kind": "figure",
+   "file": "03-creatures-of-the-land.md",
+   "anchor": "creature-07-sprayfish"
+  },
+  {
+   "id": "creature-08-wave-skimmer",
+   "group": "creatures",
+   "name": "Wave Skimmer",
+   "kind": "figure",
+   "file": "03-creatures-of-the-land.md",
+   "anchor": "creature-08-wave-skimmer"
+  },
+  {
+   "id": "creature-09-sea-swallow",
+   "group": "creatures",
+   "name": "Sea Swallow",
+   "kind": "figure",
+   "file": "03-creatures-of-the-land.md",
+   "anchor": "creature-09-sea-swallow"
+  },
+  {
+   "id": "creature-10-giant-mantray",
+   "group": "creatures",
+   "name": "Giant Mantray",
+   "kind": "figure",
+   "file": "03-creatures-of-the-land.md",
+   "anchor": "creature-10-giant-mantray"
+  },
+  {
+   "id": "creature-11-wind-stalker",
+   "group": "creatures",
+   "name": "Wind Stalker",
+   "kind": "figure",
+   "file": "03-creatures-of-the-land.md",
+   "anchor": "creature-11-wind-stalker"
+  },
+  {
+   "id": "creature-12-scorpod",
+   "group": "creatures",
+   "name": "Scorpod",
+   "kind": "figure",
+   "file": "03-creatures-of-the-land.md",
+   "anchor": "creature-12-scorpod"
+  },
+  {
+   "id": "creature-13-bone-dweller",
+   "group": "creatures",
+   "name": "Bone Dweller",
+   "kind": "figure",
+   "file": "03-creatures-of-the-land.md",
+   "anchor": "creature-13-bone-dweller"
+  },
+  {
+   "id": "creature-14-practon-piercer",
+   "group": "creatures",
+   "name": "Practon Piercer",
+   "kind": "figure",
+   "file": "03-creatures-of-the-land.md",
+   "anchor": "creature-14-practon-piercer"
+  },
+  {
+   "id": "creature-15-carrion-mangler",
+   "group": "creatures",
+   "name": "Carrion Mangler",
+   "kind": "figure",
+   "file": "03-creatures-of-the-land.md",
+   "anchor": "creature-15-carrion-mangler"
+  },
+  {
+   "id": "creature-16-ventro-flailer",
+   "group": "creatures",
+   "name": "Ventro Flailer",
+   "kind": "figure",
+   "file": "03-creatures-of-the-land.md",
+   "anchor": "creature-16-ventro-flailer"
+  },
+  {
+   "id": "creature-17-stinging-rakish",
+   "group": "creatures",
+   "name": "Stinging Rakish",
+   "kind": "figure",
+   "file": "03-creatures-of-the-land.md",
+   "anchor": "creature-17-stinging-rakish"
+  },
+  {
+   "id": "creature-18-blistopod",
+   "group": "creatures",
+   "name": "Blistopod",
+   "kind": "figure",
+   "file": "03-creatures-of-the-land.md",
+   "anchor": "creature-18-blistopod"
+  },
+  {
+   "id": "creature-19-pit-striker",
+   "group": "creatures",
+   "name": "Pit Striker",
+   "kind": "figure",
+   "file": "03-creatures-of-the-land.md",
+   "anchor": "creature-19-pit-striker"
+  },
+  {
+   "id": "creature-20-slash-nettle",
+   "group": "creatures",
+   "name": "Slash Nettle",
+   "kind": "figure",
+   "file": "03-creatures-of-the-land.md",
+   "anchor": "creature-20-slash-nettle"
+  },
+  {
+   "id": "creature-21-venom-floater",
+   "group": "creatures",
+   "name": "Venom Floater",
+   "kind": "figure",
+   "file": "03-creatures-of-the-land.md",
+   "anchor": "creature-21-venom-floater"
+  },
+  {
+   "id": "creature-22-pulp-crawler",
+   "group": "creatures",
+   "name": "Pulp Crawler",
+   "kind": "figure",
+   "file": "03-creatures-of-the-land.md",
+   "anchor": "creature-22-pulp-crawler"
+  },
+  {
+   "id": "creature-23-thrust-creeper",
+   "group": "creatures",
+   "name": "Thrust Creeper",
+   "kind": "figure",
+   "file": "03-creatures-of-the-land.md",
+   "anchor": "creature-23-thrust-creeper"
+  },
+  {
+   "id": "creature-24-slime-weird",
+   "group": "creatures",
+   "name": "Slime Weird",
+   "kind": "figure",
+   "file": "03-creatures-of-the-land.md",
+   "anchor": "creature-24-slime-weird"
+  },
+  {
+   "id": "creature-25-scrabbler",
+   "group": "creatures",
+   "name": "Scrabbler",
+   "kind": "figure",
+   "file": "03-creatures-of-the-land.md",
+   "anchor": "creature-25-scrabbler"
+  },
+  {
+   "id": "creature-26-neural-cloud",
+   "group": "creatures",
+   "name": "Neural Cloud",
+   "kind": "figure",
+   "file": "03-creatures-of-the-land.md",
+   "anchor": "creature-26-neural-cloud"
+  },
+  {
+   "id": "creature-27-churler",
+   "group": "creatures",
+   "name": "Churler",
+   "kind": "figure",
+   "file": "03-creatures-of-the-land.md",
+   "anchor": "creature-27-churler"
+  },
+  {
+   "id": "creature-28-rock-beetle",
+   "group": "creatures",
+   "name": "Rock Beetle",
+   "kind": "figure",
+   "file": "03-creatures-of-the-land.md",
+   "anchor": "creature-28-rock-beetle"
+  },
+  {
+   "id": "creature-29-mammoth-screecher",
+   "group": "creatures",
+   "name": "Mammoth Screecher",
+   "kind": "figure",
+   "file": "03-creatures-of-the-land.md",
+   "anchor": "creature-29-mammoth-screecher"
+  },
+  {
+   "id": "creature-30-mime-ghoul",
+   "group": "creatures",
+   "name": "Mime Ghoul",
+   "kind": "figure",
+   "file": "03-creatures-of-the-land.md",
+   "anchor": "creature-30-mime-ghoul"
+  },
+  {
+   "id": "creature-31-maston-leaper",
+   "group": "creatures",
+   "name": "Maston Leaper",
+   "kind": "figure",
+   "file": "03-creatures-of-the-land.md",
+   "anchor": "creature-31-maston-leaper"
+  },
+  {
+   "id": "dungeon-creature-00-nerve-streaker",
+   "group": "dungeon-creatures",
+   "name": "Nerve Streaker",
+   "kind": "figure",
+   "file": "04-dungeon-creatures.md",
+   "anchor": "dungeon-creature-00-nerve-streaker"
+  },
+  {
+   "id": "dungeon-creature-01-gnasher-turtle",
+   "group": "dungeon-creatures",
+   "name": "Gnasher Turtle",
+   "kind": "figure",
+   "file": "04-dungeon-creatures.md",
+   "anchor": "dungeon-creature-01-gnasher-turtle"
+  },
+  {
+   "id": "dungeon-creature-02-tendro-snapper",
+   "group": "dungeon-creatures",
+   "name": "Tendro Snapper",
+   "kind": "figure",
+   "file": "04-dungeon-creatures.md",
+   "anchor": "dungeon-creature-02-tendro-snapper"
+  },
+  {
+   "id": "dungeon-creature-03-night-stalker",
+   "group": "dungeon-creatures",
+   "name": "Night Stalker",
+   "kind": "figure",
+   "file": "04-dungeon-creatures.md",
+   "anchor": "dungeon-creature-03-night-stalker"
+  },
+  {
+   "id": "dungeon-creature-04-grappler",
+   "group": "dungeon-creatures",
+   "name": "Grappler",
+   "kind": "figure",
+   "file": "04-dungeon-creatures.md",
+   "anchor": "dungeon-creature-04-grappler"
+  },
+  {
+   "id": "dungeon-creature-05-knuckles",
+   "group": "dungeon-creatures",
+   "name": "Knuckles",
+   "kind": "figure",
+   "file": "04-dungeon-creatures.md",
+   "anchor": "dungeon-creature-05-knuckles"
+  },
+  {
+   "id": "dungeon-creature-06-dangler",
+   "group": "dungeon-creatures",
+   "name": "Dangler",
+   "kind": "figure",
+   "file": "04-dungeon-creatures.md",
+   "anchor": "dungeon-creature-06-dangler"
+  },
+  {
+   "id": "dungeon-creature-07-mr-potato",
+   "group": "dungeon-creatures",
+   "name": "Mr Potato",
+   "kind": "figure",
+   "file": "04-dungeon-creatures.md",
+   "anchor": "dungeon-creature-07-mr-potato"
+  },
+  {
+   "id": "dungeon-creature-08-raker-brute",
+   "group": "dungeon-creatures",
+   "name": "Raker Brute",
+   "kind": "figure",
+   "file": "04-dungeon-creatures.md",
+   "anchor": "dungeon-creature-08-raker-brute"
+  },
+  {
+   "id": "dungeon-creature-09-blue-lion",
+   "group": "dungeon-creatures",
+   "name": "Blue Lion",
+   "kind": "figure",
+   "file": "04-dungeon-creatures.md",
+   "anchor": "dungeon-creature-09-blue-lion"
+  },
+  {
+   "id": "dungeon-creature-10-giant-slug",
+   "group": "dungeon-creatures",
+   "name": "Giant Slug",
+   "kind": "figure",
+   "file": "04-dungeon-creatures.md",
+   "anchor": "dungeon-creature-10-giant-slug"
+  },
+  {
+   "id": "dungeon-creature-11-slime-wart",
+   "group": "dungeon-creatures",
+   "name": "Slime Wart",
+   "kind": "figure",
+   "file": "04-dungeon-creatures.md",
+   "anchor": "dungeon-creature-11-slime-wart"
+  },
+  {
+   "id": "building-hip-roof-yellow",
+   "group": "town-outside",
+   "name": "Yellow hip roof: the bank of Isle City",
+   "kind": "model",
+   "file": "06-town-houses.md",
+   "anchor": "building-hip-roof-yellow"
+  },
+  {
+   "id": "building-flat-roof-checkered",
+   "group": "town-outside",
+   "name": "Orange and pale blue chequered roof: the weapon shop of Isle City",
+   "kind": "model",
+   "file": "06-town-houses.md",
+   "anchor": "building-flat-roof-checkered"
+  },
+  {
+   "id": "building-roof-green",
+   "group": "town-outside",
+   "name": "Green roof: the food shop of Isle City",
+   "kind": "model",
+   "file": "06-town-houses.md",
+   "anchor": "building-roof-green"
+  },
+  {
+   "id": "building-hip-roof-white",
+   "group": "town-outside",
+   "name": "White hip roof: the magic shop of Isle City",
+   "kind": "model",
+   "file": "06-town-houses.md",
+   "anchor": "building-hip-roof-white"
+  },
+  {
+   "id": "building-flat-roof-yellow-stripes",
+   "group": "town-outside",
+   "name": "Flat roof with yellow stripes: armour and buy-back, Isle City",
+   "kind": "model",
+   "file": "06-town-houses.md",
+   "anchor": "building-flat-roof-yellow-stripes"
+  },
+  {
+   "id": "building-hip-roof-red",
+   "group": "town-outside",
+   "name": "Red cross-hipped roof: rafts and loans, Isle City",
+   "kind": "model",
+   "file": "06-town-houses.md",
+   "anchor": "building-hip-roof-red"
+  },
+  {
+   "id": "building-roof-planks",
+   "group": "town-outside",
+   "name": "Brown plank roof: rafts and food, Big Rapids",
+   "kind": "model",
+   "file": "06-town-houses.md",
+   "anchor": "building-roof-planks"
+  },
+  {
+   "id": "building-roof-slate-blue",
+   "group": "town-outside",
+   "name": "Dark blue slate roof: the healer of Big Rapids",
+   "kind": "model",
+   "file": "06-town-houses.md",
+   "anchor": "building-roof-slate-blue"
+  },
+  {
+   "id": "bridge-house-four-towers",
+   "group": "town-outside",
+   "name": "Red house over the river with four white towers",
+   "kind": "model",
+   "file": "06-town-houses.md",
+   "anchor": "bridge-house-four-towers"
+  },
+  {
+   "id": "tower-roof-white",
+   "group": "town-outside",
+   "name": "Square tower with a white pyramid roof",
+   "kind": "model",
+   "file": "06-town-houses.md",
+   "anchor": "tower-roof-white"
+  },
+  {
+   "id": "building-hip-roof-purple",
+   "group": "town-outside",
+   "name": "Purple hip roof: weapons and armour, Big Rapids",
+   "kind": "model",
+   "file": "06-town-houses.md",
+   "anchor": "building-hip-roof-purple"
+  },
+  {
+   "id": "building-gable-roof-pink",
+   "group": "town-outside",
+   "name": "Purple gable roof with seams: the jail of Thompson Crossing",
+   "kind": "model",
+   "file": "06-town-houses.md",
+   "anchor": "building-gable-roof-pink"
+  },
+  {
+   "id": "gatehouse-purple-ridge",
+   "group": "town-outside",
+   "name": "Two orange halls joined by a purple gatehouse over the road",
+   "kind": "model",
+   "file": "06-town-houses.md",
+   "anchor": "gatehouse-purple-ridge"
+  },
+  {
+   "id": "building-mansard-roof-red",
+   "group": "town-outside",
+   "name": "Red mansard roof: weapons and armour, Thompson Crossing",
+   "kind": "model",
+   "file": "06-town-houses.md",
+   "anchor": "building-mansard-roof-red"
+  },
+  {
+   "id": "building-long-roof-brown",
+   "group": "town-outside",
+   "name": "Long brown gable roof: food and loans, Thompson Crossing",
+   "kind": "model",
+   "file": "06-town-houses.md",
+   "anchor": "building-long-roof-brown"
+  },
+  {
+   "id": "mansion-white-two-lanterns",
+   "group": "town-outside",
+   "name": "White-roofed hall with a red and a purple lantern",
+   "kind": "model",
+   "file": "06-town-houses.md",
+   "anchor": "mansion-white-two-lanterns"
+  },
+  {
+   "id": "building-roof-domed-white",
+   "group": "town-outside",
+   "name": "White roof in three parts with a porch: armour, buy-back and Flip-Flop, Cobbleton",
+   "kind": "model",
+   "file": "06-town-houses.md",
+   "anchor": "building-roof-domed-white"
+  },
+  {
+   "id": "building-roof-tile-yellow-black",
+   "group": "town-outside",
+   "name": "Yellow and orange scale tiles: weapons and loans, Cobbleton",
+   "kind": "model",
+   "file": "06-town-houses.md",
+   "anchor": "building-roof-tile-yellow-black"
+  },
+  {
+   "id": "building-roof-blue-hip",
+   "group": "town-outside",
+   "name": "Blue hip roof: the jail of Cobbleton",
+   "kind": "model",
+   "file": "06-town-houses.md",
+   "anchor": "building-roof-blue-hip"
+  },
+  {
+   "id": "building-roof-cyan-purple",
+   "group": "town-outside",
+   "name": "Pale blue and purple shingles: the healer of Cobbleton",
+   "kind": "model",
+   "file": "06-town-houses.md",
+   "anchor": "building-roof-cyan-purple"
+  },
+  {
+   "id": "building-roof-white-navy",
+   "group": "town-outside",
+   "name": "White and navy roof: the bank of Cobbleton",
+   "kind": "model",
+   "file": "06-town-houses.md",
+   "anchor": "building-roof-white-navy"
+  },
+  {
+   "id": "building-roof-yellow-orange",
+   "group": "town-outside",
+   "name": "Yellow and orange roof: fortunes and cards, Cobbleton",
+   "kind": "model",
+   "file": "06-town-houses.md",
+   "anchor": "building-roof-yellow-orange"
+  },
+  {
+   "id": "building-roof-blue-shingle",
+   "group": "town-outside",
+   "name": "Blue shingle roof: the food shop of Cobbleton",
+   "kind": "model",
+   "file": "06-town-houses.md",
+   "anchor": "building-roof-blue-shingle"
+  },
+  {
+   "id": "building-roof-grey",
+   "group": "town-outside",
+   "name": "Large grey roof: loans, cards and Flip-Flop, Alanville",
+   "kind": "model",
+   "file": "06-town-houses.md",
+   "anchor": "building-roof-grey"
+  },
+  {
+   "id": "building-pyramid-roof-white",
+   "group": "town-outside",
+   "name": "Great white pyramid: the bank and mint of Alanville",
+   "kind": "model",
+   "file": "06-town-houses.md",
+   "anchor": "building-pyramid-roof-white"
+  },
+  {
+   "id": "building-roof-pastel-and-purple",
+   "group": "town-outside",
+   "name": "Pastel and purple roof: the magic shop of Alanville",
+   "kind": "model",
+   "file": "06-town-houses.md",
+   "anchor": "building-roof-pastel-and-purple"
+  },
+  {
+   "id": "keep-white-four-turrets",
+   "group": "town-outside",
+   "name": "White keep with four turrets: the magic shop of Grand Ledge",
+   "kind": "model",
+   "file": "06-town-houses.md",
+   "anchor": "keep-white-four-turrets"
+  },
+  {
+   "id": "cottage-yellow-red-roof",
+   "group": "town-outside",
+   "name": "Cottage with a yellow and red roof: cards at Grand Ledge",
+   "kind": "model",
+   "file": "06-town-houses.md",
+   "anchor": "cottage-yellow-red-roof"
+  },
+  {
+   "id": "church",
+   "group": "town-outside",
+   "name": "The church: healer, magic and fortunes, Holy Point",
+   "kind": "model",
+   "file": "06-town-houses.md",
+   "anchor": "church"
+  },
+  {
+   "id": "building-roof-pale-blue-L",
+   "group": "town-outside",
+   "name": "Flat pale blue and blue roof: the food shop of Mazelton",
+   "kind": "model",
+   "file": "06-town-houses.md",
+   "anchor": "building-roof-pale-blue-l"
+  },
+  {
+   "id": "farmhouse-white-yellow",
+   "group": "town-outside",
+   "name": "Farmhouse with a cream and grey hip roof: healer and school, Laingsburg",
+   "kind": "model",
+   "file": "06-town-houses.md",
+   "anchor": "farmhouse-white-yellow"
+  },
+  {
+   "id": "chimney-pale",
+   "group": "town-outside",
+   "name": "Chimney with a pale rim and its shadow",
+   "kind": "model",
+   "file": "06-town-houses.md",
+   "anchor": "chimney-pale"
+  },
+  {
+   "id": "chimney-low-pale",
+   "group": "town-outside",
+   "name": "Low roof opening with a pale rim",
+   "kind": "model",
+   "file": "06-town-houses.md",
+   "anchor": "chimney-low-pale"
+  },
+  {
+   "id": "chimney-stone",
+   "group": "town-outside",
+   "name": "Stone chimney beside a house",
+   "kind": "model",
+   "file": "06-town-houses.md",
+   "anchor": "chimney-stone"
+  },
+  {
+   "id": "block-white-pale-blue-top",
+   "group": "town-outside",
+   "name": "The white block where you land",
+   "kind": "model",
+   "file": "07-town-grounds.md",
+   "anchor": "block-white-pale-blue-top"
+  },
+  {
+   "id": "footbridge-planks",
+   "group": "town-outside",
+   "name": "Plank footbridge",
+   "kind": "model",
+   "file": "07-town-grounds.md",
+   "anchor": "footbridge-planks"
+  },
+  {
+   "id": "quay-posts",
+   "group": "town-outside",
+   "name": "Stone quay edged with posts",
+   "kind": "model",
+   "file": "07-town-grounds.md",
+   "anchor": "quay-posts"
+  },
+  {
+   "id": "pier",
+   "group": "town-outside",
+   "name": "Pier along the river bank",
+   "kind": "model",
+   "file": "07-town-grounds.md",
+   "anchor": "pier"
+  },
+  {
+   "id": "river-town",
+   "group": "town-outside",
+   "name": "River with broken banks",
+   "kind": "material",
+   "file": "07-town-grounds.md",
+   "anchor": "river-town"
+  },
+  {
+   "id": "bush-dark",
+   "group": "town-outside",
+   "name": "Dark undergrowth",
+   "kind": "model",
+   "file": "07-town-grounds.md",
+   "anchor": "bush-dark"
+  },
+  {
+   "id": "wall-brick-town",
+   "group": "town-outside",
+   "name": "Town wall of brown brick",
+   "kind": "model",
+   "file": "07-town-grounds.md",
+   "anchor": "wall-brick-town"
+  },
+  {
+   "id": "railing-rope",
+   "group": "town-outside",
+   "name": "Low railing between two towers",
+   "kind": "model",
+   "file": "07-town-grounds.md",
+   "anchor": "railing-rope"
+  },
+  {
+   "id": "wall-red-town",
+   "group": "town-outside",
+   "name": "Red town wall",
+   "kind": "model",
+   "file": "07-town-grounds.md",
+   "anchor": "wall-red-town"
+  },
+  {
+   "id": "thicket",
+   "group": "town-outside",
+   "name": "Triangular thicket",
+   "kind": "model",
+   "file": "07-town-grounds.md",
+   "anchor": "thicket"
+  },
+  {
+   "id": "ladder-road",
+   "group": "town-outside",
+   "name": "The short brick wall between town wall and gatehouse",
+   "kind": "model",
+   "file": "06-town-houses.md",
+   "anchor": "ladder-road"
+  },
+  {
+   "id": "moat-bridge-wood",
+   "group": "town-outside",
+   "name": "Dark wooden bridge over the moat",
+   "kind": "model",
+   "file": "07-town-grounds.md",
+   "anchor": "moat-bridge-wood"
+  },
+  {
+   "id": "moat-bridge-brick",
+   "group": "town-outside",
+   "name": "Brick bridge over the moat",
+   "kind": "model",
+   "file": "07-town-grounds.md",
+   "anchor": "moat-bridge-brick"
+  },
+  {
+   "id": "ruined-walls",
+   "group": "town-outside",
+   "name": "Roofless walls of an old building",
+   "kind": "model",
+   "file": "07-town-grounds.md",
+   "anchor": "ruined-walls"
+  },
+  {
+   "id": "canal-basin",
+   "group": "town-outside",
+   "name": "Canal basin with brick sides",
+   "kind": "model",
+   "file": "07-town-grounds.md",
+   "anchor": "canal-basin"
+  },
+  {
+   "id": "fence-posts-canal",
+   "group": "town-outside",
+   "name": "Canal with a stone and post edge",
+   "kind": "model",
+   "file": "07-town-grounds.md",
+   "anchor": "fence-posts-canal"
+  },
+  {
+   "id": "wall-stone",
+   "group": "town-outside",
+   "name": "Town wall of rough grey stone",
+   "kind": "model",
+   "file": "07-town-grounds.md",
+   "anchor": "wall-stone"
+  },
+  {
+   "id": "gate-stones",
+   "group": "town-outside",
+   "name": "Gate: two white stones",
+   "kind": "model",
+   "file": "07-town-grounds.md",
+   "anchor": "gate-stones"
+  },
+  {
+   "id": "tree-round",
+   "group": "town-outside",
+   "name": "Round tree with its shadow",
+   "kind": "model",
+   "file": "07-town-grounds.md",
+   "anchor": "tree-round"
+  },
+  {
+   "id": "tree-pair",
+   "group": "town-outside",
+   "name": "Two trees with blue shadows",
+   "kind": "model",
+   "file": "07-town-grounds.md",
+   "anchor": "tree-pair"
+  },
+  {
+   "id": "tree-large",
+   "group": "town-outside",
+   "name": "Large round tree",
+   "kind": "model",
+   "file": "07-town-grounds.md",
+   "anchor": "tree-large"
+  },
+  {
+   "id": "pool-with-stone",
+   "group": "town-outside",
+   "name": "Large pale pool with a stone in a frame",
+   "kind": "model",
+   "file": "07-town-grounds.md",
+   "anchor": "pool-with-stone"
+  },
+  {
+   "id": "pool-small",
+   "group": "town-outside",
+   "name": "Small pool with one stone",
+   "kind": "model",
+   "file": "07-town-grounds.md",
+   "anchor": "pool-small"
+  },
+  {
+   "id": "pond-stepping-stones",
+   "group": "town-outside",
+   "name": "Pond with three stones",
+   "kind": "model",
+   "file": "07-town-grounds.md",
+   "anchor": "pond-stepping-stones"
+  },
+  {
+   "id": "hedge",
+   "group": "town-outside",
+   "name": "Clipped hedge",
+   "kind": "model",
+   "file": "07-town-grounds.md",
+   "anchor": "hedge"
+  },
+  {
+   "id": "flower-bed-hedged",
+   "group": "town-outside",
+   "name": "Flower bed inside a hedge",
+   "kind": "model",
+   "file": "07-town-grounds.md",
+   "anchor": "flower-bed-hedged"
+  },
+  {
+   "id": "flower-bed",
+   "group": "town-outside",
+   "name": "Flower bed",
+   "kind": "model",
+   "file": "07-town-grounds.md",
+   "anchor": "flower-bed"
+  },
+  {
+   "id": "vegetable-patch",
+   "group": "town-outside",
+   "name": "The yellow bed behind the picket fence",
+   "kind": "model",
+   "file": "07-town-grounds.md",
+   "anchor": "vegetable-patch"
+  },
+  {
+   "id": "steps-white",
+   "group": "town-outside",
+   "name": "White steps with a rail",
+   "kind": "model",
+   "file": "07-town-grounds.md",
+   "anchor": "steps-white"
+  },
+  {
+   "id": "porch-white",
+   "group": "town-outside",
+   "name": "White colonnaded porch with hedges",
+   "kind": "model",
+   "file": "07-town-grounds.md",
+   "anchor": "porch-white"
+  },
+  {
+   "id": "door-side-red",
+   "group": "town-outside",
+   "name": "Door at the side: grey sill with a red edge",
+   "kind": "model",
+   "file": "07-town-grounds.md",
+   "anchor": "door-side-red"
+  },
+  {
+   "id": "door-mat-blue",
+   "group": "town-outside",
+   "name": "Blue door mat below a wall",
+   "kind": "model",
+   "file": "07-town-grounds.md",
+   "anchor": "door-mat-blue"
+  },
+  {
+   "id": "door-mat-grey",
+   "group": "town-outside",
+   "name": "Grey door sill above a wall",
+   "kind": "model",
+   "file": "07-town-grounds.md",
+   "anchor": "door-mat-grey"
+  },
+  {
+   "id": "graves",
+   "group": "town-outside",
+   "name": "Gravestones",
+   "kind": "model",
+   "file": "07-town-grounds.md",
+   "anchor": "graves"
+  },
+  {
+   "id": "graveyard",
+   "group": "town-outside",
+   "name": "Graveyard",
+   "kind": "model",
+   "file": "07-town-grounds.md",
+   "anchor": "graveyard"
+  },
+  {
+   "id": "river-narrow",
+   "group": "town-outside",
+   "name": "Narrow winding river with reeds",
+   "kind": "material",
+   "file": "07-town-grounds.md",
+   "anchor": "river-narrow"
+  },
+  {
+   "id": "bridge-red",
+   "group": "town-outside",
+   "name": "Red wooden bridge",
+   "kind": "model",
+   "file": "07-town-grounds.md",
+   "anchor": "bridge-red"
+  },
+  {
+   "id": "well",
+   "group": "town-outside",
+   "name": "Well with a pale rim",
+   "kind": "model",
+   "file": "07-town-grounds.md",
+   "anchor": "well"
+  },
+  {
+   "id": "picket-fence",
+   "group": "town-outside",
+   "name": "White picket fence",
+   "kind": "model",
+   "file": "07-town-grounds.md",
+   "anchor": "picket-fence"
+  },
+  {
+   "id": "picket-fence-corner",
+   "group": "town-outside",
+   "name": "White picket fence turning a corner",
+   "kind": "model",
+   "file": "07-town-grounds.md",
+   "anchor": "picket-fence-corner"
+  },
+  {
+   "id": "building-roof-yellow-grey",
+   "group": "town-outside",
+   "name": "Yellow and grey roof with two vents: the empty house of Mazelton",
+   "kind": "model",
+   "file": "06-town-houses.md",
+   "anchor": "building-roof-yellow-grey"
+  },
+  {
+   "id": "building-hip-roof-orange",
+   "group": "town-outside",
+   "name": "Orange and yellow hip roof with two chimneys: weapons and the jail, Thornberry",
+   "kind": "model",
+   "file": "06-town-houses.md",
+   "anchor": "building-hip-roof-orange"
+  },
+  {
+   "id": "building-roof-gold-maroon",
+   "group": "town-outside",
+   "name": "Gold and dark red roof: the mint and jail of Holy Point",
+   "kind": "model",
+   "file": "06-town-houses.md",
+   "anchor": "building-roof-gold-maroon"
+  },
+  {
+   "id": "building-roof-straw-red",
+   "group": "town-outside",
+   "name": "Straw-coloured and red roof: the food shop of Laingsburg",
+   "kind": "model",
+   "file": "06-town-houses.md",
+   "anchor": "building-roof-straw-red"
+  },
+  {
+   "id": "cottage-pale-yellow-red",
+   "group": "town-outside",
+   "name": "Cottage with a pale yellow and red roof: the bank of Grand Ledge",
+   "kind": "model",
+   "file": "06-town-houses.md",
+   "anchor": "cottage-pale-yellow-red"
+  },
+  {
+   "id": "building-roof-orange-red",
+   "group": "town-outside",
+   "name": "Orange and red roof above an orange hipped one: food and the jail, Alanville",
+   "kind": "model",
+   "file": "06-town-houses.md",
+   "anchor": "building-roof-orange-red"
+  },
+  {
+   "id": "building-roof-blue-two-tone",
+   "group": "town-outside",
+   "name": "Two-tone blue roof: the school of Alanville",
+   "kind": "model",
+   "file": "06-town-houses.md",
+   "anchor": "building-roof-blue-two-tone"
+  },
+  {
+   "id": "picket-fence-foot",
+   "group": "town-outside",
+   "name": "Corner of the picket fence at the foot",
+   "kind": "model",
+   "file": "07-town-grounds.md",
+   "anchor": "picket-fence-foot"
+  },
+  {
+   "id": "fence-gap",
+   "group": "town-outside",
+   "name": "Gap in the picket fence: the way out",
+   "kind": "model",
+   "file": "07-town-grounds.md",
+   "anchor": "fence-gap"
+  },
+  {
+   "id": "reeds-river-end",
+   "group": "town-outside",
+   "name": "End of the river with reeds and a tree",
+   "kind": "model",
+   "file": "07-town-grounds.md",
+   "anchor": "reeds-river-end"
+  },
+  {
+   "id": "door-sill-side",
+   "group": "town-outside",
+   "name": "Door at the side: grey sill with an orange edge",
+   "kind": "model",
+   "file": "07-town-grounds.md",
+   "anchor": "door-sill-side"
+  },
+  {
+   "id": "quay-island",
+   "group": "town-outside",
+   "name": "Paved island with a rail, a house and two footbridges",
+   "kind": "model",
+   "file": "06-town-houses.md",
+   "anchor": "quay-island"
+  },
+  {
+   "id": "moat",
+   "group": "town-outside",
+   "name": "The moat, west side",
+   "kind": "material",
+   "file": "07-town-grounds.md",
+   "anchor": "moat"
+  },
+  {
+   "id": "moat-east",
+   "group": "town-outside",
+   "name": "The moat, east side",
+   "kind": "material",
+   "file": "07-town-grounds.md",
+   "anchor": "moat-east"
+  },
+  {
+   "id": "terraced-wall",
+   "group": "town-outside",
+   "name": "Stone wall that steps down in the corner",
+   "kind": "model",
+   "file": "07-town-grounds.md",
+   "anchor": "terraced-wall"
+  },
+  {
+   "id": "counter-long",
+   "group": "town-inside",
+   "name": "Shop counter",
+   "kind": "model",
+   "file": "08-town-inside.md",
+   "anchor": "counter-long"
+  },
+  {
+   "id": "counter-chequered",
+   "group": "town-inside",
+   "name": "Counter in two colours",
+   "kind": "model",
+   "file": "08-town-inside.md",
+   "anchor": "counter-chequered"
+  },
+  {
+   "id": "counter-glass",
+   "group": "town-inside",
+   "name": "The pale blue counter: the healer of Eagle Hollow",
+   "kind": "model",
+   "file": "08-town-inside.md",
+   "anchor": "counter-glass"
+  },
+  {
+   "id": "merchant",
+   "group": "town-inside",
+   "name": "Merchant",
+   "kind": "figure",
+   "file": "01-hero-and-people.md",
+   "anchor": "merchant"
+  },
+  {
+   "id": "shelves-with-goods",
+   "group": "town-inside",
+   "name": "Shelf with yellow goods along its edge",
+   "kind": "model",
+   "file": "08-town-inside.md",
+   "anchor": "shelves-with-goods"
+  },
+  {
+   "id": "shelf-blue",
+   "group": "town-inside",
+   "name": "Blue shelf with goods",
+   "kind": "model",
+   "file": "08-town-inside.md",
+   "anchor": "shelf-blue"
+  },
+  {
+   "id": "shelf-grey",
+   "group": "town-inside",
+   "name": "Grey shelf with goods",
+   "kind": "model",
+   "file": "08-town-inside.md",
+   "anchor": "shelf-grey"
+  },
+  {
+   "id": "dining-table",
+   "group": "town-inside",
+   "name": "Blue table laid with plates, and orange stools",
+   "kind": "model",
+   "file": "08-town-inside.md",
+   "anchor": "dining-table"
+  },
+  {
+   "id": "dining-table-brick",
+   "group": "town-inside",
+   "name": "The dining tables of Holy Point",
+   "kind": "model",
+   "file": "08-town-inside.md",
+   "anchor": "dining-table-brick"
+  },
+  {
+   "id": "beds",
+   "group": "town-inside",
+   "name": "Two beds: pale pillow and purple cover",
+   "kind": "model",
+   "file": "08-town-inside.md",
+   "anchor": "beds"
+  },
+  {
+   "id": "fortune-table",
+   "group": "town-inside",
+   "name": "The fortune teller’s round table",
+   "kind": "model",
+   "file": "08-town-inside.md",
+   "anchor": "fortune-table"
+  },
+  {
+   "id": "school-desks",
+   "group": "town-inside",
+   "name": "Rows of small desks",
+   "kind": "model",
+   "file": "08-town-inside.md",
+   "anchor": "school-desks"
+  },
+  {
+   "id": "jail",
+   "group": "town-inside",
+   "name": "Jail with barred cells",
+   "kind": "model",
+   "file": "08-town-inside.md",
+   "anchor": "jail"
+  },
+  {
+   "id": "jail-bars-upright",
+   "group": "town-inside",
+   "name": "Upright jail bars",
+   "kind": "model",
+   "file": "08-town-inside.md",
+   "anchor": "jail-bars-upright"
+  },
+  {
+   "id": "jail-bars-level",
+   "group": "town-inside",
+   "name": "Level jail bars",
+   "kind": "model",
+   "file": "08-town-inside.md",
+   "anchor": "jail-bars-level"
+  },
+  {
+   "id": "mint",
+   "group": "town-inside",
+   "name": "The mint of Thornberry",
+   "kind": "model",
+   "file": "08-town-inside.md",
+   "anchor": "mint"
+  },
+  {
+   "id": "wall-inside-brick",
+   "group": "town-inside",
+   "name": "House of brown block from inside: weapons and armour, Big Rapids",
+   "kind": "model",
+   "file": "08-town-inside.md",
+   "anchor": "wall-inside-brick"
+  },
+  {
+   "id": "wall-inside-white",
+   "group": "town-inside",
+   "name": "House with a white wall from inside: the magic shop of Isle City",
+   "kind": "model",
+   "file": "08-town-inside.md",
+   "anchor": "wall-inside-white"
+  },
+  {
+   "id": "wall-inside-red",
+   "group": "town-inside",
+   "name": "House with a red wall from inside: the weapon shop of Isle City",
+   "kind": "model",
+   "file": "08-town-inside.md",
+   "anchor": "wall-inside-red"
+  },
+  {
+   "id": "wall-inside-blue",
+   "group": "town-inside",
+   "name": "House with a blue wall from inside: the bank and mint of Alanville",
+   "kind": "model",
+   "file": "08-town-inside.md",
+   "anchor": "wall-inside-blue"
+  },
+  {
+   "id": "wall-inside-pastel",
+   "group": "town-inside",
+   "name": "House with a pastel wall from inside: weapons, armour and rafts, Alanville",
+   "kind": "model",
+   "file": "08-town-inside.md",
+   "anchor": "wall-inside-pastel"
+  },
+  {
+   "id": "beds-brick",
+   "group": "town-inside",
+   "name": "Two beds: purple cover and pale pillow",
+   "kind": "model",
+   "file": "08-town-inside.md",
+   "anchor": "beds-brick"
+  },
+  {
+   "id": "fortune-table-brick",
+   "group": "town-inside",
+   "name": "The fortune teller’s round table, seen flatter",
+   "kind": "model",
+   "file": "08-town-inside.md",
+   "anchor": "fortune-table-brick"
+  },
+  {
+   "id": "school-desks-stone",
+   "group": "town-inside",
+   "name": "Rows of small desks",
+   "kind": "model",
+   "file": "08-town-inside.md",
+   "anchor": "school-desks-stone"
+  },
+  {
+   "id": "goods-corner",
+   "group": "town-inside",
+   "name": "Yellow goods in a corner and on a shelf",
+   "kind": "model",
+   "file": "08-town-inside.md",
+   "anchor": "goods-corner"
+  },
+  {
+   "id": "wall-inside-orange-brick",
+   "group": "town-inside",
+   "name": "House of orange brick from inside: armour and food, Thornberry",
+   "kind": "model",
+   "file": "08-town-inside.md",
+   "anchor": "wall-inside-orange-brick"
+  },
+  {
+   "id": "wall-inside-purple",
+   "group": "town-inside",
+   "name": "The church from inside: healer, magic and fortunes, Holy Point",
+   "kind": "model",
+   "file": "08-town-inside.md",
+   "anchor": "wall-inside-purple"
+  },
+  {
+   "id": "wall-inside-dark-red",
+   "group": "town-inside",
+   "name": "House with a dark red brick wall from inside: the jail of Alanville",
+   "kind": "model",
+   "file": "08-town-inside.md",
+   "anchor": "wall-inside-dark-red"
+  },
+  {
+   "id": "wall-inside-red-brick",
+   "group": "town-inside",
+   "name": "House with a red wall from inside: weapons and the jail, Thornberry",
+   "kind": "model",
+   "file": "08-town-inside.md",
+   "anchor": "wall-inside-red-brick"
+  },
+  {
+   "id": "wall-inside-blue-brown",
+   "group": "town-inside",
+   "name": "House with a blue and orange wall from inside: armour, buy-back and Flip-Flop, Cobbleton",
+   "kind": "model",
+   "file": "08-town-inside.md",
+   "anchor": "wall-inside-blue-brown"
+  },
+  {
+   "id": "wall-inside-pastel-chimney",
+   "group": "town-inside",
+   "name": "House with a blue-orange wall and a chimney from inside: the magic shop of Alanville",
+   "kind": "model",
+   "file": "08-town-inside.md",
+   "anchor": "wall-inside-pastel-chimney"
+  },
+  {
+   "id": "wall-inside-red-stone",
+   "group": "town-inside",
+   "name": "House with a red wall from inside: food and loans, Thompson Crossing",
+   "kind": "model",
+   "file": "08-town-inside.md",
+   "anchor": "wall-inside-red-stone"
+  },
+  {
+   "id": "wall-inside-orange-slats",
+   "group": "town-inside",
+   "name": "House with slatted orange walls from inside: the healer of Eagle Hollow",
+   "kind": "model",
+   "file": "08-town-inside.md",
+   "anchor": "wall-inside-orange-slats"
+  },
+  {
+   "id": "wall-inside-yellow",
+   "group": "town-inside",
+   "name": "House with a yellow wall from inside: the magic shop of Eagle Hollow",
+   "kind": "model",
+   "file": "08-town-inside.md",
+   "anchor": "wall-inside-yellow"
+  },
+  {
+   "id": "fireplace-back",
+   "group": "town-inside",
+   "name": "Back of a chimney from inside",
+   "kind": "model",
+   "file": "08-town-inside.md",
+   "anchor": "fireplace-back"
+  },
+  {
+   "id": "chest-closed",
+   "group": "castle-and-fortress",
+   "name": "Treasure chest, closed",
+   "kind": "model",
+   "file": "09-castle.md",
+   "anchor": "chest-closed"
+  },
+  {
+   "id": "door-across",
+   "group": "castle-and-fortress",
+   "name": "Locked door across a passage",
+   "kind": "model",
+   "file": "09-castle.md",
+   "anchor": "door-across"
+  },
+  {
+   "id": "door-upright",
+   "group": "castle-and-fortress",
+   "name": "Locked door at the end of a passage",
+   "kind": "model",
+   "file": "09-castle.md",
+   "anchor": "door-upright"
+  },
+  {
+   "id": "casandra",
+   "group": "castle-and-fortress",
+   "name": "Casandra behind her counter",
+   "kind": "model",
+   "file": "09-castle.md",
+   "anchor": "casandra"
+  },
+  {
+   "id": "casandra-figure",
+   "group": "castle-and-fortress",
+   "name": "Casandra",
+   "kind": "figure",
+   "file": "01-hero-and-people.md",
+   "anchor": "casandra-figure"
+  },
+  {
+   "id": "sick-nobleman",
+   "group": "castle-and-fortress",
+   "name": "The sick nobleman",
+   "kind": "figure",
+   "file": "01-hero-and-people.md",
+   "anchor": "sick-nobleman"
+  },
+  {
+   "id": "sick-nobleman-room",
+   "group": "castle-and-fortress",
+   "name": "The sick nobleman’s corner",
+   "kind": "model",
+   "file": "09-castle.md",
+   "anchor": "sick-nobleman-room"
+  },
+  {
+   "id": "potion-wizard",
+   "group": "castle-and-fortress",
+   "name": "The Wizard of Potions",
+   "kind": "figure",
+   "file": "01-hero-and-people.md",
+   "anchor": "potion-wizard"
+  },
+  {
+   "id": "potion-wizard-room",
+   "group": "castle-and-fortress",
+   "name": "The wizard of potions’ corner",
+   "kind": "model",
+   "file": "09-castle.md",
+   "anchor": "potion-wizard-room"
+  },
+  {
+   "id": "strange-plant",
+   "group": "castle-and-fortress",
+   "name": "The strange plant that bears the magic seeds",
+   "kind": "model",
+   "file": "09-castle.md",
+   "anchor": "strange-plant"
+  },
+  {
+   "id": "river-castle",
+   "group": "castle-and-fortress",
+   "name": "The river through the castle",
+   "kind": "model",
+   "file": "09-castle.md",
+   "anchor": "river-castle"
+  },
+  {
+   "id": "fountain",
+   "group": "castle-and-fortress",
+   "name": "Fountain",
+   "kind": "model",
+   "file": "09-castle.md",
+   "anchor": "fountain"
+  },
+  {
+   "id": "fountain-large",
+   "group": "castle-and-fortress",
+   "name": "Large fountain in the entrance hall",
+   "kind": "model",
+   "file": "09-castle.md",
+   "anchor": "fountain-large"
+  },
+  {
+   "id": "lawn",
+   "group": "castle-and-fortress",
+   "name": "Lawn with a stone edge",
+   "kind": "model",
+   "file": "09-castle.md",
+   "anchor": "lawn"
+  },
+  {
+   "id": "flower-garden",
+   "group": "castle-and-fortress",
+   "name": "Flower bed in a stone frame",
+   "kind": "model",
+   "file": "09-castle.md",
+   "anchor": "flower-garden"
+  },
+  {
+   "id": "dining-table-stools",
+   "group": "castle-and-fortress",
+   "name": "Dining hall: long table with stools",
+   "kind": "model",
+   "file": "09-castle.md",
+   "anchor": "dining-table-stools"
+  },
+  {
+   "id": "stool",
+   "group": "castle-and-fortress",
+   "name": "Stool or bench",
+   "kind": "model",
+   "file": "09-castle.md",
+   "anchor": "stool"
+  },
+  {
+   "id": "stool-side",
+   "group": "castle-and-fortress",
+   "name": "Stool from the side",
+   "kind": "model",
+   "file": "09-castle.md",
+   "anchor": "stool-side"
+  },
+  {
+   "id": "wall-thing-pale",
+   "group": "castle-and-fortress",
+   "name": "The pale head on the east wall",
+   "kind": "model",
+   "file": "09-castle.md",
+   "anchor": "wall-thing-pale"
+  },
+  {
+   "id": "stuffed-head-dark",
+   "group": "castle-and-fortress",
+   "name": "Stuffed head, dark with white and blue",
+   "kind": "model",
+   "file": "09-castle.md",
+   "anchor": "stuffed-head-dark"
+  },
+  {
+   "id": "stuffed-head-yellow",
+   "group": "castle-and-fortress",
+   "name": "Stuffed head, yellow",
+   "kind": "model",
+   "file": "09-castle.md",
+   "anchor": "stuffed-head-yellow"
+  },
+  {
+   "id": "stuffed-head-pale",
+   "group": "castle-and-fortress",
+   "name": "Stuffed head, pale blue with a white muzzle",
+   "kind": "model",
+   "file": "09-castle.md",
+   "anchor": "stuffed-head-pale"
+  },
+  {
+   "id": "stuffed-head-green",
+   "group": "castle-and-fortress",
+   "name": "Stuffed head, green",
+   "kind": "model",
+   "file": "09-castle.md",
+   "anchor": "stuffed-head-green"
+  },
+  {
+   "id": "stuffed-head-horned",
+   "group": "castle-and-fortress",
+   "name": "Stuffed head, white with a red stripe and a yellow beak",
+   "kind": "model",
+   "file": "09-castle.md",
+   "anchor": "stuffed-head-horned"
+  },
+  {
+   "id": "banquet-table",
+   "group": "castle-and-fortress",
+   "name": "Banquet table with stools",
+   "kind": "model",
+   "file": "09-castle.md",
+   "anchor": "banquet-table"
+  },
+  {
+   "id": "hedge-maze-wall",
+   "group": "castle-and-fortress",
+   "name": "Pale blue walls of the maze hall",
+   "kind": "model",
+   "file": "09-castle.md",
+   "anchor": "hedge-maze-wall"
+  },
+  {
+   "id": "spiral-room",
+   "group": "castle-and-fortress",
+   "name": "The spiral room",
+   "kind": "model",
+   "file": "09-castle.md",
+   "anchor": "spiral-room"
+  },
+  {
+   "id": "gas-trap-room",
+   "group": "castle-and-fortress",
+   "name": "The gas trap room",
+   "kind": "model",
+   "file": "09-castle.md",
+   "anchor": "gas-trap-room"
+  },
+  {
+   "id": "square-of-floors",
+   "group": "castle-and-fortress",
+   "name": "Chest in rings of red and purple floor",
+   "kind": "model",
+   "file": "09-castle.md",
+   "anchor": "square-of-floors"
+  },
+  {
+   "id": "entrance-hall",
+   "group": "castle-and-fortress",
+   "name": "The entrance hall",
+   "kind": "model",
+   "file": "09-castle.md",
+   "anchor": "entrance-hall"
+  },
+  {
+   "id": "treasure-island",
+   "group": "castle-and-fortress",
+   "name": "Chest on an island behind water and flowers",
+   "kind": "model",
+   "file": "09-castle.md",
+   "anchor": "treasure-island"
+  },
+  {
+   "id": "maze-hall",
+   "group": "castle-and-fortress",
+   "name": "The maze hall",
+   "kind": "model",
+   "file": "09-castle.md",
+   "anchor": "maze-hall"
+  },
+  {
+   "id": "maze-hall-upper",
+   "group": "castle-and-fortress",
+   "name": "The maze hall of the private level",
+   "kind": "model",
+   "file": "09-castle.md",
+   "anchor": "maze-hall-upper"
+  },
+  {
+   "id": "garden-hall",
+   "group": "castle-and-fortress",
+   "name": "The indoor garden behind yellow walls",
+   "kind": "model",
+   "file": "09-castle.md",
+   "anchor": "garden-hall"
+  },
+  {
+   "id": "river-castle-east",
+   "group": "castle-and-fortress",
+   "name": "The river through the castle, east side",
+   "kind": "model",
+   "file": "09-castle.md",
+   "anchor": "river-castle-east"
+  },
+  {
+   "id": "red-wall",
+   "group": "castle-and-fortress",
+   "name": "Red-walled block",
+   "kind": "model",
+   "file": "09-castle.md",
+   "anchor": "red-wall"
+  },
+  {
+   "id": "door-upright-second",
+   "group": "castle-and-fortress",
+   "name": "Locked door, private level",
+   "kind": "model",
+   "file": "09-castle.md",
+   "anchor": "door-upright-second"
+  },
+  {
+   "id": "door-upright-east",
+   "group": "castle-and-fortress",
+   "name": "Locked door, east side",
+   "kind": "model",
+   "file": "09-castle.md",
+   "anchor": "door-upright-east"
+  },
+  {
+   "id": "foul-water-edge",
+   "group": "castle-and-fortress",
+   "name": "Edge of the foul water",
+   "kind": "model",
+   "file": "10-fortress.md",
+   "anchor": "foul-water-edge"
+  },
+  {
+   "id": "red-floor",
+   "group": "castle-and-fortress",
+   "name": "The dark red cell",
+   "kind": "model",
+   "file": "10-fortress.md",
+   "anchor": "red-floor"
+  },
+  {
+   "id": "rock-edges",
+   "group": "castle-and-fortress",
+   "name": "Rock with its worn edges",
+   "kind": "model",
+   "file": "10-fortress.md",
+   "anchor": "rock-edges"
+  },
+  {
+   "id": "cannon",
+   "group": "castle-and-fortress",
+   "name": "Cannon pointing at the sea",
+   "kind": "model",
+   "file": "10-fortress.md",
+   "anchor": "cannon"
+  },
+  {
+   "id": "cannonballs",
+   "group": "castle-and-fortress",
+   "name": "Heap of cannonballs",
+   "kind": "model",
+   "file": "10-fortress.md",
+   "anchor": "cannonballs"
+  },
+  {
+   "id": "cannon-battery",
+   "group": "castle-and-fortress",
+   "name": "The battery on the shore",
+   "kind": "model",
+   "file": "10-fortress.md",
+   "anchor": "cannon-battery"
+  },
+  {
+   "id": "warlords-table",
+   "group": "castle-and-fortress",
+   "name": "The ornate office: table and chairs",
+   "kind": "model",
+   "file": "10-fortress.md",
+   "anchor": "warlords-table"
+  },
+  {
+   "id": "chair",
+   "group": "castle-and-fortress",
+   "name": "Chair",
+   "kind": "model",
+   "file": "10-fortress.md",
+   "anchor": "chair"
+  },
+  {
+   "id": "armour-box",
+   "group": "castle-and-fortress",
+   "name": "Box with the yellow guard armour",
+   "kind": "model",
+   "file": "10-fortress.md",
+   "anchor": "armour-box"
+  },
+  {
+   "id": "compendium",
+   "group": "castle-and-fortress",
+   "name": "The Wizards’ Compendium on its stand",
+   "kind": "model",
+   "file": "10-fortress.md",
+   "anchor": "compendium"
+  },
+  {
+   "id": "scroll-room",
+   "group": "castle-and-fortress",
+   "name": "The room of the scroll stand",
+   "kind": "model",
+   "file": "10-fortress.md",
+   "anchor": "scroll-room"
+  },
+  {
+   "id": "scroll-room-first-level",
+   "group": "castle-and-fortress",
+   "name": "The room where the Warlord appears",
+   "kind": "model",
+   "file": "10-fortress.md",
+   "anchor": "scroll-room-first-level"
+  },
+  {
+   "id": "jail-fortress",
+   "group": "castle-and-fortress",
+   "name": "The fortress jail",
+   "kind": "model",
+   "file": "10-fortress.md",
+   "anchor": "jail-fortress"
+  },
+  {
+   "id": "grate",
+   "group": "castle-and-fortress",
+   "name": "Grate",
+   "kind": "model",
+   "file": "10-fortress.md",
+   "anchor": "grate"
+  },
+  {
+   "id": "jail-door",
+   "group": "castle-and-fortress",
+   "name": "Jail door",
+   "kind": "model",
+   "file": "10-fortress.md",
+   "anchor": "jail-door"
+  },
+  {
+   "id": "foul-water",
+   "group": "castle-and-fortress",
+   "name": "Foul water",
+   "kind": "model",
+   "file": "10-fortress.md",
+   "anchor": "foul-water"
+  },
+  {
+   "id": "tunnel-floor",
+   "group": "castle-and-fortress",
+   "name": "The moving floor of the tunnel",
+   "kind": "model",
+   "file": "10-fortress.md",
+   "anchor": "tunnel-floor"
+  },
+  {
+   "id": "gas-room",
+   "group": "castle-and-fortress",
+   "name": "The gas room",
+   "kind": "model",
+   "file": "10-fortress.md",
+   "anchor": "gas-room"
+  },
+  {
+   "id": "rock",
+   "group": "castle-and-fortress",
+   "name": "Rock",
+   "kind": "material",
+   "file": "10-fortress.md",
+   "anchor": "rock"
+  },
+  {
+   "id": "shore-lawn",
+   "group": "castle-and-fortress",
+   "name": "Cave mouth with grass and two cannon",
+   "kind": "model",
+   "file": "10-fortress.md",
+   "anchor": "shore-lawn"
+  },
+  {
+   "id": "town-on-map",
+   "group": "land",
+   "name": "Town on the map",
+   "kind": "model",
+   "file": "05-the-land.md",
+   "anchor": "town-on-map"
+  },
+  {
+   "id": "castle-on-map",
+   "group": "land",
+   "name": "Kelfor Castle on the map",
+   "kind": "model",
+   "file": "05-the-land.md",
+   "anchor": "castle-on-map"
+  },
+  {
+   "id": "museum-on-map",
+   "group": "land",
+   "name": "The museum on the map",
+   "kind": "model",
+   "file": "05-the-land.md",
+   "anchor": "museum-on-map"
+  },
+  {
+   "id": "dungeon-on-map",
+   "group": "land",
+   "name": "The mouth of the Pirate’s Lair",
+   "kind": "model",
+   "file": "05-the-land.md",
+   "anchor": "dungeon-on-map"
+  },
+  {
+   "id": "museum-gate-islands",
+   "group": "land",
+   "name": "The way back to the museum",
+   "kind": "model",
+   "file": "05-the-land.md",
+   "anchor": "museum-gate-islands"
+  },
+  {
+   "id": "fortress-on-map",
+   "group": "land",
+   "name": "The Warlord’s fortress on the map",
+   "kind": "model",
+   "file": "05-the-land.md",
+   "anchor": "fortress-on-map"
+  },
+  {
+   "id": "sea",
+   "group": "land",
+   "name": "Sea",
+   "kind": "material",
+   "file": "05-the-land.md",
+   "anchor": "sea"
+  },
+  {
+   "id": "grassland",
+   "group": "land",
+   "name": "Grassland",
+   "kind": "material",
+   "file": "05-the-land.md",
+   "anchor": "grassland"
+  },
+  {
+   "id": "forest",
+   "group": "land",
+   "name": "Forest",
+   "kind": "material",
+   "file": "05-the-land.md",
+   "anchor": "forest"
+  },
+  {
+   "id": "swamp",
+   "group": "land",
+   "name": "Swamp",
+   "kind": "material",
+   "file": "05-the-land.md",
+   "anchor": "swamp"
+  },
+  {
+   "id": "desert",
+   "group": "land",
+   "name": "Desert",
+   "kind": "material",
+   "file": "05-the-land.md",
+   "anchor": "desert"
+  },
+  {
+   "id": "mountains",
+   "group": "land",
+   "name": "Mountains",
+   "kind": "material",
+   "file": "05-the-land.md",
+   "anchor": "mountains"
+  },
+  {
+   "id": "foothills",
+   "group": "land",
+   "name": "Mountains running out into the hills",
+   "kind": "material",
+   "file": "05-the-land.md",
+   "anchor": "foothills"
+  },
+  {
+   "id": "coast",
+   "group": "land",
+   "name": "Coast",
+   "kind": "material",
+   "file": "05-the-land.md",
+   "anchor": "coast"
+  },
+  {
+   "id": "islands-shore",
+   "group": "land",
+   "name": "Shore of the Three Sisters",
+   "kind": "material",
+   "file": "05-the-land.md",
+   "anchor": "islands-shore"
+  },
+  {
+   "id": "desert-crescent",
+   "group": "land",
+   "name": "Crescent of forest in the desert",
+   "kind": "material",
+   "file": "05-the-land.md",
+   "anchor": "desert-crescent"
+  },
+  {
+   "id": "chest-open",
+   "group": "castle-and-fortress",
+   "name": "Treasure chest, open",
+   "kind": "model",
+   "file": "09-castle.md",
+   "anchor": "chest-open"
+  },
+  {
+   "id": "scroll-stand-empty",
+   "group": "castle-and-fortress",
+   "name": "The stand without the Compendium",
+   "kind": "model",
+   "file": "10-fortress.md",
+   "anchor": "scroll-stand-empty"
+  },
+  {
+   "id": "armour-box-open",
+   "group": "castle-and-fortress",
+   "name": "The armour box, open",
+   "kind": "model",
+   "file": "10-fortress.md",
+   "anchor": "armour-box-open"
+  },
+  {
+   "id": "castle-tile-116",
+   "group": "moving-tiles",
+   "name": "Water of river and fountains",
+   "kind": "material",
+   "file": "09-castle.md",
+   "anchor": "castle-tile-116"
+  },
+  {
+   "id": "castle-tile-23",
+   "group": "moving-tiles",
+   "name": "Gas cloud",
+   "kind": "material",
+   "file": "09-castle.md",
+   "anchor": "castle-tile-23"
+  },
+  {
+   "id": "castle-tile-8",
+   "group": "moving-tiles",
+   "name": "Pulsing floor",
+   "kind": "material",
+   "file": "09-castle.md",
+   "anchor": "castle-tile-8"
+  },
+  {
+   "id": "castle-tile-10",
+   "group": "moving-tiles",
+   "name": "Running floor, first tile",
+   "kind": "material",
+   "file": "09-castle.md",
+   "anchor": "castle-tile-10"
+  },
+  {
+   "id": "castle-tile-11",
+   "group": "moving-tiles",
+   "name": "Running floor, second tile",
+   "kind": "material",
+   "file": "09-castle.md",
+   "anchor": "castle-tile-11"
+  },
+  {
+   "id": "castle-tile-12",
+   "group": "moving-tiles",
+   "name": "Running floor, third tile",
+   "kind": "material",
+   "file": "09-castle.md",
+   "anchor": "castle-tile-12"
+  },
+  {
+   "id": "fortress-tile-116",
+   "group": "moving-tiles",
+   "name": "Foul water, moving",
+   "kind": "material",
+   "file": "10-fortress.md",
+   "anchor": "fortress-tile-116"
+  },
+  {
+   "id": "fortress-tile-23",
+   "group": "moving-tiles",
+   "name": "Gas cloud",
+   "kind": "material",
+   "file": "10-fortress.md",
+   "anchor": "fortress-tile-23"
+  },
+  {
+   "id": "fortress-tile-26",
+   "group": "moving-tiles",
+   "name": "Moving tunnel floor",
+   "kind": "material",
+   "file": "10-fortress.md",
+   "anchor": "fortress-tile-26"
+  },
+  {
+   "id": "overworld-sea",
+   "group": "moving-tiles",
+   "name": "Glints on the sea",
+   "kind": "material",
+   "file": "05-the-land.md",
+   "anchor": "overworld-sea"
+  },
+  {
+   "id": "corridor",
+   "group": "dungeon-views",
+   "name": "Corridor",
+   "kind": "model",
+   "file": "13-dungeon.md",
+   "anchor": "corridor"
+  },
+  {
+   "id": "corridor-brown",
+   "group": "dungeon-views",
+   "name": "Corridor in the catacombs of Armak",
+   "kind": "model",
+   "file": "13-dungeon.md",
+   "anchor": "corridor-brown"
+  },
+  {
+   "id": "dungeon-poison-gas-vent",
+   "group": "dungeon-things",
+   "name": "Poison gas vent",
+   "kind": "model",
+   "file": "13-dungeon.md",
+   "anchor": "dungeon-poison-gas-vent"
+  },
+  {
+   "id": "dungeon-floor-hole",
+   "group": "dungeon-things",
+   "name": "Floor hole",
+   "kind": "model",
+   "file": "13-dungeon.md",
+   "anchor": "dungeon-floor-hole"
+  },
+  {
+   "id": "dungeon-slime-splotch",
+   "group": "dungeon-things",
+   "name": "Slime splotch",
+   "kind": "model",
+   "file": "13-dungeon.md",
+   "anchor": "dungeon-slime-splotch"
+  },
+  {
+   "id": "dungeon-trip-wire",
+   "group": "dungeon-things",
+   "name": "Trip wire",
+   "kind": "model",
+   "file": "13-dungeon.md",
+   "anchor": "dungeon-trip-wire"
+  },
+  {
+   "id": "dungeon-ceiling-hole",
+   "group": "dungeon-things",
+   "name": "Ceiling hole",
+   "kind": "model",
+   "file": "13-dungeon.md",
+   "anchor": "dungeon-ceiling-hole"
+  },
+  {
+   "id": "dungeon-treasure-chest",
+   "group": "dungeon-things",
+   "name": "Treasure chest",
+   "kind": "model",
+   "file": "13-dungeon.md",
+   "anchor": "dungeon-treasure-chest"
+  },
+  {
+   "id": "dungeon-box",
+   "group": "dungeon-things",
+   "name": "Box",
+   "kind": "model",
+   "file": "13-dungeon.md",
+   "anchor": "dungeon-box"
+  },
+  {
+   "id": "corridor-with-things",
+   "group": "dungeon-views",
+   "name": "Corridor with a chest, a vent and a creature",
+   "kind": "model",
+   "file": "13-dungeon.md",
+   "anchor": "corridor-with-things"
+  },
+  {
+   "id": "museum-corridor",
+   "group": "museum-views",
+   "name": "Corridor with torches and a case at the side",
+   "kind": "model",
+   "file": "11-museum.md",
+   "anchor": "museum-corridor"
+  },
+  {
+   "id": "museum-case-ahead",
+   "group": "museum-views",
+   "name": "A display case straight ahead",
+   "kind": "model",
+   "file": "11-museum.md",
+   "anchor": "museum-case-ahead"
+  },
+  {
+   "id": "museum-case-far",
+   "group": "museum-views",
+   "name": "A display case at the end of a corridor",
+   "kind": "model",
+   "file": "11-museum.md",
+   "anchor": "museum-case-far"
+  },
+  {
+   "id": "museum-long-corridor",
+   "group": "museum-views",
+   "name": "Long corridor",
+   "kind": "model",
+   "file": "11-museum.md",
+   "anchor": "museum-long-corridor"
+  },
+  {
+   "id": "museum-door",
+   "group": "museum-views",
+   "name": "A door without a knob",
+   "kind": "model",
+   "file": "11-museum.md",
+   "anchor": "museum-door"
+  },
+  {
+   "id": "museum-door-side",
+   "group": "museum-views",
+   "name": "The door seen at the side",
+   "kind": "model",
+   "file": "11-museum.md",
+   "anchor": "museum-door-side"
+  },
+  {
+   "id": "museum-blank-wall",
+   "group": "museum-views",
+   "name": "A museum wall straight ahead",
+   "kind": "material",
+   "file": "11-museum.md",
+   "anchor": "museum-blank-wall"
+  },
+  {
+   "id": "torch-near",
+   "group": "museum-things",
+   "name": "A torch on the wall",
+   "kind": "model",
+   "file": "11-museum.md",
+   "anchor": "torch-near"
+  },
+  {
+   "id": "exhibit-00-ancient-artifact",
+   "group": "exhibits",
+   "name": "An Ancient Artifact: the empty pedestal",
+   "kind": "painting",
+   "file": "12-exhibits.md",
+   "anchor": "exhibit-00-ancient-artifact"
+  },
+  {
+   "id": "exhibit-00-ancient-artifact-second",
+   "group": "exhibits",
+   "name": "An Ancient Artifact: the Compendium and its guards",
+   "kind": "painting",
+   "file": "12-exhibits.md",
+   "anchor": "exhibit-00-ancient-artifact-second"
+  },
+  {
+   "id": "exhibit-01-weaponry",
+   "group": "exhibits",
+   "name": "The Ancient Art of Weaponry: the stone knife",
+   "kind": "painting",
+   "file": "12-exhibits.md",
+   "anchor": "exhibit-01-weaponry"
+  },
+  {
+   "id": "exhibit-01-weaponry-second",
+   "group": "exhibits",
+   "name": "The Ancient Art of Weaponry: the Staff of Sacrifice",
+   "kind": "painting",
+   "file": "12-exhibits.md",
+   "anchor": "exhibit-01-weaponry-second"
+  },
+  {
+   "id": "exhibit-02-thornberry",
+   "group": "exhibits",
+   "name": "A Typical Town of Tarmalon: Thornberry",
+   "kind": "painting",
+   "file": "12-exhibits.md",
+   "anchor": "exhibit-02-thornberry"
+  },
+  {
+   "id": "exhibit-03-a-fountain",
+   "group": "exhibits",
+   "name": "The Enchanted Flower Fountain",
+   "kind": "painting",
+   "file": "12-exhibits.md",
+   "anchor": "exhibit-03-a-fountain"
+  },
+  {
+   "id": "exhibit-04-herb-of-life",
+   "group": "exhibits",
+   "name": "The Herb of Life",
+   "kind": "painting",
+   "file": "12-exhibits.md",
+   "anchor": "exhibit-04-herb-of-life"
+  },
+  {
+   "id": "exhibit-05-pirate-treasure",
+   "group": "exhibits",
+   "name": "Pirate Treasure",
+   "kind": "painting",
+   "file": "12-exhibits.md",
+   "anchor": "exhibit-05-pirate-treasure"
+  },
+  {
+   "id": "exhibit-06-native-currency",
+   "group": "exhibits",
+   "name": "Native Currency",
+   "kind": "painting",
+   "file": "12-exhibits.md",
+   "anchor": "exhibit-06-native-currency"
+  },
+  {
+   "id": "exhibit-07-stones-of-wisdom",
+   "group": "exhibits",
+   "name": "Stones of Wisdom",
+   "kind": "painting",
+   "file": "12-exhibits.md",
+   "anchor": "exhibit-07-stones-of-wisdom"
+  },
+  {
+   "id": "exhibit-08-a-tapestry",
+   "group": "exhibits",
+   "name": "A Tapestry",
+   "kind": "painting",
+   "file": "12-exhibits.md",
+   "anchor": "exhibit-08-a-tapestry"
+  },
+  {
+   "id": "exhibit-09-the-test",
+   "group": "exhibits",
+   "name": "A Test for Knights",
+   "kind": "painting",
+   "file": "12-exhibits.md",
+   "anchor": "exhibit-09-the-test"
+  },
+  {
+   "id": "exhibit-10-lost-displays",
+   "group": "exhibits",
+   "name": "The Lost Displays",
+   "kind": "painting",
+   "file": "12-exhibits.md",
+   "anchor": "exhibit-10-lost-displays"
+  },
+  {
+   "id": "exhibit-11-the-guardian",
+   "group": "exhibits",
+   "name": "The Guardian",
+   "kind": "painting",
+   "file": "12-exhibits.md",
+   "anchor": "exhibit-11-the-guardian"
+  },
+  {
+   "id": "exhibit-12-four-jewels",
+   "group": "exhibits",
+   "name": "The Four Jewels",
+   "kind": "painting",
+   "file": "12-exhibits.md",
+   "anchor": "exhibit-12-four-jewels"
+  },
+  {
+   "id": "exhibit-13-pegasus",
+   "group": "exhibits",
+   "name": "A Flight of Fancy: Pegasus",
+   "kind": "painting",
+   "file": "12-exhibits.md",
+   "anchor": "exhibit-13-pegasus"
+  },
+  {
+   "id": "exhibit-14-information",
+   "group": "exhibits",
+   "name": "Information: the caretaker",
+   "kind": "painting",
+   "file": "12-exhibits.md",
+   "anchor": "exhibit-14-information"
+  },
+  {
+   "id": "exhibit-15-welcome",
+   "group": "exhibits",
+   "name": "Welcome to the Famed Tarmalon Museum",
+   "kind": "painting",
+   "file": "12-exhibits.md",
+   "anchor": "exhibit-15-welcome"
+  },
+  {
+   "id": "ending-1-the-book",
+   "group": "ending",
+   "name": "The open Compendium",
+   "kind": "painting",
+   "file": "15-title-ending-letters.md",
+   "anchor": "ending-1-the-book"
+  },
+  {
+   "id": "ending-2-burning-town",
+   "group": "ending",
+   "name": "A town burning in a valley",
+   "kind": "painting",
+   "file": "15-title-ending-letters.md",
+   "anchor": "ending-2-burning-town"
+  },
+  {
+   "id": "ending-3-the-peasant",
+   "group": "ending",
+   "name": "A figure against the rising sun",
+   "kind": "painting",
+   "file": "15-title-ending-letters.md",
+   "anchor": "ending-3-the-peasant"
+  },
+  {
+   "id": "ending-4-dungeon-door",
+   "group": "ending",
+   "name": "The dungeon door of exhibit 9",
+   "kind": "painting",
+   "file": "15-title-ending-letters.md",
+   "anchor": "ending-4-dungeon-door"
+  },
+  {
+   "id": "ending-5-warlord-with-scroll",
+   "group": "ending",
+   "name": "The Warlord with the scroll, and the hero with his sword raised",
+   "kind": "painting",
+   "file": "15-title-ending-letters.md",
+   "anchor": "ending-5-warlord-with-scroll"
+  },
+  {
+   "id": "flip-flop-board",
+   "group": "gaming-houses",
+   "name": "The Flip-Flop board",
+   "kind": "interface",
+   "file": "14-games.md",
+   "anchor": "flip-flop-board"
+  },
+  {
+   "id": "flip-flop-bumper",
+   "group": "gaming-houses",
+   "name": "Bumper",
+   "kind": "interface",
+   "file": "14-games.md",
+   "anchor": "flip-flop-bumper"
+  },
+  {
+   "id": "flip-flop-ball",
+   "group": "gaming-houses",
+   "name": "Ball",
+   "kind": "interface",
+   "file": "14-games.md",
+   "anchor": "flip-flop-ball"
+  },
+  {
+   "id": "card-01",
+   "group": "gaming-houses",
+   "name": "Ace",
+   "kind": "interface",
+   "file": "14-games.md",
+   "anchor": "card-01"
+  },
+  {
+   "id": "card-02",
+   "group": "gaming-houses",
+   "name": "Card 2",
+   "kind": "interface",
+   "file": "14-games.md",
+   "anchor": "card-02"
+  },
+  {
+   "id": "card-03",
+   "group": "gaming-houses",
+   "name": "Card 3",
+   "kind": "interface",
+   "file": "14-games.md",
+   "anchor": "card-03"
+  },
+  {
+   "id": "card-04",
+   "group": "gaming-houses",
+   "name": "Card 4",
+   "kind": "interface",
+   "file": "14-games.md",
+   "anchor": "card-04"
+  },
+  {
+   "id": "card-05",
+   "group": "gaming-houses",
+   "name": "Card 5",
+   "kind": "interface",
+   "file": "14-games.md",
+   "anchor": "card-05"
+  },
+  {
+   "id": "card-06",
+   "group": "gaming-houses",
+   "name": "Card 6",
+   "kind": "interface",
+   "file": "14-games.md",
+   "anchor": "card-06"
+  },
+  {
+   "id": "card-07",
+   "group": "gaming-houses",
+   "name": "Card 7",
+   "kind": "interface",
+   "file": "14-games.md",
+   "anchor": "card-07"
+  },
+  {
+   "id": "card-08",
+   "group": "gaming-houses",
+   "name": "Card 8",
+   "kind": "interface",
+   "file": "14-games.md",
+   "anchor": "card-08"
+  },
+  {
+   "id": "card-09",
+   "group": "gaming-houses",
+   "name": "Card 9",
+   "kind": "interface",
+   "file": "14-games.md",
+   "anchor": "card-09"
+  },
+  {
+   "id": "card-10",
+   "group": "gaming-houses",
+   "name": "Card 10",
+   "kind": "interface",
+   "file": "14-games.md",
+   "anchor": "card-10"
+  },
+  {
+   "id": "card-hidden",
+   "group": "gaming-houses",
+   "name": "The dealer’s hidden card",
+   "kind": "interface",
+   "file": "14-games.md",
+   "anchor": "card-hidden"
+  },
+  {
+   "id": "stones-of-wisdom-title",
+   "group": "gaming-houses",
+   "name": "The title strip of Stones of Wisdom",
+   "kind": "interface",
+   "file": "14-games.md",
+   "anchor": "stones-of-wisdom-title"
+  },
+  {
+   "id": "die",
+   "group": "gaming-houses",
+   "name": "Die",
+   "kind": "interface",
+   "file": "14-games.md",
+   "anchor": "die"
+  },
+  {
+   "id": "stadium-armor",
+   "group": "training",
+   "name": "The stadium: armour training",
+   "kind": "model",
+   "file": "14-games.md",
+   "anchor": "stadium-armor"
+  },
+  {
+   "id": "stadium-weapon",
+   "group": "training",
+   "name": "The stadium: weapon training",
+   "kind": "model",
+   "file": "14-games.md",
+   "anchor": "stadium-weapon"
+  },
+  {
+   "id": "stadium-moving-things",
+   "group": "training",
+   "name": "Firebolts and arrows",
+   "kind": "figure",
+   "file": "14-games.md",
+   "anchor": "stadium-moving-things"
+  },
+  {
+   "id": "stadium-figure-armor",
+   "group": "training",
+   "name": "The figure with a shield",
+   "kind": "figure",
+   "file": "14-games.md",
+   "anchor": "stadium-figure-armor"
+  },
+  {
+   "id": "stadium-figure-weapon",
+   "group": "training",
+   "name": "The figure with a bow",
+   "kind": "figure",
+   "file": "14-games.md",
+   "anchor": "stadium-figure-weapon"
+  },
+  {
+   "id": "letters",
+   "group": "letters",
+   "name": "The game’s letters",
+   "kind": "interface",
+   "file": "15-title-ending-letters.md",
+   "anchor": "letters"
+  }
+ ]
+}

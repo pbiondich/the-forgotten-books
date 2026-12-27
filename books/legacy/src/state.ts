@@ -152,6 +152,7 @@ export interface CastleVisit {
   grabbed: boolean; // the Compendium, on this visit [V0]
   siren: number; // counts down, and the alarm sounds as it does [S0%]
   alarmLevel: 0 | 1 | 2; // the lower fortress's alarm tiles. The original keeps this in the colour of the border [53280]
+  beyond?: number; // the tile that is drawn beyond the map's edge: 104 round the castle, 191 on its private level, 75, the sea, round the fortress; two squares of the fortress change it [SYS 6190]
 }
 
 /** A visit to a dungeon. `dungeon.ts` plays it. */

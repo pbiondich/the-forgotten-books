@@ -1,6 +1,6 @@
 {
- "updated": "2026-12-26T23:00:00-05:00",
- "now": "Four of the seven places now play without a screen: the open country, the museum, the dungeons and the twelve towns. Builders are on the castle and fortress, and on the contests with the story and ending. The hero has a look that fits the family. The sleeve has its dust, its fix, and a disk after the real 1987 one.",
+ "updated": "2026-12-26T23:08:00-05:00",
+ "now": "The hero is approved. Four of the seven places play without a screen. Builders are on the castle and fortress, the contests with the story and ending, the first page you can play in a browser, and the figure packets, now rewritten on the method that made the hero.",
  "books": [
   {
    "id": "questron",
@@ -33,8 +33,8 @@
  ],
  "for_paul": [
   {
-   "what": "The hero: approve the third try?",
-   "note": "Made as an edit of Landor’s hero: true pixel art, the family’s proportions, one gold band, wrapped feet. The tunic is cream where it should be white, and he is a little pale beside Landor’s figures; a tool can put both right. And: should his look change with his armour, as Landor’s hero does?"
+   "what": "Does the hero’s look change with his armour?",
+   "note": "In 1987 he was one white figure throughout, turning yellow only in the guards’ disguise and grey with the magic seeds. Landor’s hero has a look for each armour. Recommended: a look for each of the five armours, with the white tunic kept over it so he is always the one in white."
   },
   {
    "what": "Jail: confirm a trap closed",
@@ -67,6 +67,10 @@
   {
    "what": "A larger copy of the sleeve painting",
    "note": "You will try to make one. The sleeve’s tool takes the painting at any size, so it can be dropped in when it comes."
+  },
+  {
+   "what": "The mark on the disk’s paper sleeve",
+   "note": "It is all white, as the original publisher’s was. Should the leaf keep its green?"
   }
  ],
  "phases": [
@@ -187,18 +191,18 @@
    "tasks": [
     {
      "t": "The original look, drawn from the recovered tiles",
-     "s": "todo",
-     "who": "Opus"
+     "s": "doing",
+     "who": "Opus (page builder)"
     },
     {
      "t": "The page: bar, map, journal, satchel, menu, saves, controller and touch",
-     "s": "todo",
-     "who": "Opus"
+     "s": "doing",
+     "who": "Opus (page builder)"
     },
     {
      "t": "Original theme and effects playing where the game asks for them",
-     "s": "todo",
-     "who": "Opus"
+     "s": "doing",
+     "who": "Opus (page builder)"
     }
    ]
   },
@@ -221,7 +225,7 @@
      "t": "A rich description of every art object, from the original's own picture",
      "s": "done",
      "who": "Opus (art builder)",
-     "note": "All 328 described. 20 packets with sheets, words and a tool that cuts up what comes back. The hero packet is being reworked from Paul’s first returns: he is now made as an edit of Landor’s hero."
+     "note": "All 328 described. The hero is approved (sources/art/returns/01-1-standing.png): made as an edit of Landor’s hero, then a white tunic, deeper contrast and a flat mouth. The figure packets are being rewritten on that method."
     },
     {
      "t": "Tarmalon out of doors",
@@ -284,6 +288,10 @@
   }
  ],
  "calls": [
+  {
+   "when": "26 December, just after 11 at night",
+   "call": "Paul approved the hero after four tries with an image model and three small corrections to the mouth, done by hand a dot at a time. What was learned: start every figure from a finished one and ask the model to change who it is, not how it is drawn. Started the builder of the first playable page."
+  },
   {
    "when": "26 December, 11 at night",
    "call": "Merged the towns and the sleeve’s third pass, ran the checks on the whole (172 tests) and let the bot play its games to the end. Looked at the sleeve’s new frames: the disk is the real one’s cousin now, and the booklet and disk lie clear of the sleeve when it turns."

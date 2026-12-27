@@ -42,8 +42,8 @@
     "master": "master_reference",
     "identity": "The same man as in the reference: about 25, plain, open, weathered face, lean and not muscular. The mouth: one short flat line, not a smile.",
     "head_hair": "Bare-headed. Sandy hair pulled back and tied in a short tail at the nape of the neck, exactly as in the reference.",
-    "torso": "The white tunic of the reference, belted with cord, worn over a shirt of plain grey iron rings that shows only as sleeves to the elbow and as a narrow grey hem below the white skirt. White stays the largest and brightest area.",
-    "legs_feet": "Tan rawhide leggings, plain brown leather guards on the shins, feet wrapped in hide.",
+    "torso": "A shirt of plain grey iron ring mail worn on the outside over the white tunic, belted at the waist with the tied brown cord. The grey iron ring mail predominates across the torso, covering the chest, back, shoulders, and short sleeves to the elbow with crisp pixel ring-mail texture. Only a small touch of the clean bright white tunic shows underneath: at the V-neck collar and as a narrow bright white skirt hem peeking out below the grey ring-mail hem. Bare forearms below the elbow.",
+    "legs_feet": "Tan rawhide leggings on the thighs, distinct plain dark brown leather shin guards covering the lower legs from knee to ankle (darker and smoother than the rawhide wraps), and feet wrapped in hide.",
     "pose": {
       "side": "Arms hang naturally at his sides.",
       "front_and_back": "Both fists rest on his hips, with elbows out and a clear gap of pure magenta (#FF00FF) between each arm and the torso."
@@ -76,9 +76,9 @@
     "original": "hero",
     "master": "master_reference",
     "identity": "The same man as in the reference: about 25, plain, open, weathered face, lean and not muscular. The mouth: one short flat line, not a smile.",
-    "head_hair": "A close hood of bright grey mail over the hair, following the shape of the head so that the head keeps its size. The face is open. No hair shows.",
-    "torso": "A clean bright white surcoat to mid-thigh with a dark leather belt, over a coat of bright grey mail with long sleeves to the wrist. A round steel cap on each shoulder. White stays the largest and brightest area.",
-    "legs_feet": "Bright grey mail leggings, steel guards on the shins, dark leather shoes.",
+    "head_hair": "A close-fitting hood (coif) of bright steel-grey mail covering the head, hair, and neck, following the exact shape of the head so the head keeps its size. The face is open and unchanged from the reference. No hair shows.",
+    "torso": "A heavy hauberk of bright steel-grey double mail covering the entire torso, chest, back, and long mail sleeves all the way down to the wrists, belted at the waist with a sturdy dark brown leather belt and plain steel buckle. A smooth round steel cap on each shoulder. Heavy steel-grey mail predominates over the whole body with no white tunic or surcoat showing.",
+    "legs_feet": "Bright steel-grey mail leggings on the thighs, plain polished steel guards on the shins, and sturdy dark brown leather boots.",
     "pose": {
       "side": "Arms hang naturally at his sides.",
       "front_and_back": "Both fists rest on his hips, with elbows out and a clear gap of pure magenta (#FF00FF) between each arm and the torso."
@@ -92,6 +92,8 @@
       }
     ],
     "exclusions": [
+      "no white tunic",
+      "no surcoat",
       "no weapon",
       "no shield",
       "no cloak",
@@ -99,7 +101,7 @@
       "no plume"
     ],
     "post_process": {
-      "clean_white_garment": true,
+      "clean_white_garment": false,
       "outline_target_luma": 30
     },
     "note": "Third look: twice as much grey, and something on his head. The gold band is worn over the mail."
@@ -110,9 +112,9 @@
     "original": "hero",
     "master": "master_reference",
     "identity": "The same man as in the reference: about 25, plain, open, weathered face, lean and not muscular. The mouth: one short flat line, not a smile.",
-    "head_hair": "An open, polished steel helmet close to the head, with a cheek plate on either side. The face is open. The head keeps its size.",
-    "torso": "A clean bright white surcoat to mid-thigh with a narrow gold hem, over polished steel. Large shoulder plates that make him visibly broader, plates on the upper arms, steel gauntlets that end below the gold band. White stays the largest and brightest area.",
-    "legs_feet": "Legs and feet all in polished steel plate.",
+    "head_hair": "A sturdy, plain open helmet of polished medium-grey steel fitting closely over the head with steel cheek plates on either side and a rounded crown (so the head keeps its size). The face is open and unchanged from the reference. No hair shows. No crest, no plume, no gold trim.",
+    "torso": "Whole-body functional polished steel plate armour — sturdy, heavy, and plain (not ornate). A solid steel breastplate and backplate, large rounded steel shoulder plates (pauldrons) that make him visibly broader, steel plates on the upper arms and forearms with articulated steel gauntlets (leaving the gold wrist band clearly visible on his right wrist), a dark brown leather belt at the waist, and layered steel hip tassets over dark grey mail at the joints. Whole-body plain polished steel plate with no white surcoat and no gold trim.",
+    "legs_feet": "Legs and feet fully encased in plain polished steel plate: steel thigh plates, rounded knee plates, steel shin greaves, and armoured steel boots (sabatons).",
     "pose": {
       "side": "Arms hang naturally at his sides.",
       "front_and_back": "Both fists rest on his hips, with elbows out and a clear gap of pure magenta (#FF00FF) between each arm and the torso."
@@ -126,15 +128,20 @@
       }
     ],
     "exclusions": [
+      "no white surcoat",
+      "no tunic",
+      "no gold trim",
+      "no filigree",
+      "no crest",
+      "no plume",
+      "no visor",
       "no weapon",
       "no shield",
       "no cloak",
-      "no plume",
-      "no visor",
-      "no sign on the surcoat"
+      "no gems"
     ],
     "post_process": {
-      "clean_white_garment": true,
+      "clean_white_garment": false,
       "outline_target_luma": 30
     },
     "note": "Fourth look: heavy, polished, broad."
@@ -145,9 +152,9 @@
     "original": "hero",
     "master": "master_reference",
     "identity": "The same man as in the reference: about 25, plain, open, weathered face, lean and not muscular. The mouth: one short flat line, not a smile.",
-    "head_hair": "An open helmet of pale silver-white metal with ice-blue shadows, thin gold edges and a low crest that sweeps back. The face is open. The head keeps its size.",
-    "torso": "A long white surcoat to the knee with a gold hem, the whitest thing in the picture, over plates of a pale silver-white metal with ice-blue shadows and thin gold edges, smooth as glass and without rivets. The largest shoulder plates of all five looks, plates on arms and hands that leave the gold band free.",
-    "legs_feet": "Legs and feet in the same pale silver-white metal with ice-blue shadows and thin gold edges.",
+    "head_hair": "An ornate open helmet of gleaming pale silver-white metal with cool ice-blue shadows, rich bright gold trim along the brow and cheek guards, and a low sculpted gold-trimmed crest sweeping back along the crown (compact, keeping the head proportional). The face is open and unchanged from the reference. No hair shows.",
+    "torso": "Whole-body ornate legendary Mythan plate armour — the grandest, most impressive suit of all, smooth as glass and without rivets. Gleaming pale silver-white metal with cool ice-blue reflections and rich gold trim, filigree, and edging along every plate: a sculpted ornate silver-white breastplate and backplate with gold trim and a clean gold chevron/emblem across the chest, the largest layered ornate shoulder pauldrons with bright gold edging that give him a heroic broad silhouette, ornate silver-white arm plates and gauntlets with gold trim (leaving his broad plain gold wrist band visible on his right wrist), and an ornate gold-trimmed waist belt with layered sculpted hip tassets. Whole-body ornate silver-white and gold plate with no white surcoat.",
+    "legs_feet": "Legs and feet fully encased in matching ornate pale silver-white Mythan plate with cool ice-blue shadows and bright gold trim on the cuisses, sculpted knee guards, shin greaves, and armoured sabaton boots.",
     "pose": {
       "side": "Arms hang naturally at his sides.",
       "front_and_back": "Both fists rest on his hips, with elbows out and a clear gap of pure magenta (#FF00FF) between each arm and the torso."
@@ -161,15 +168,19 @@
       }
     ],
     "exclusions": [
+      "no white surcoat",
+      "no tunic",
       "no weapon",
       "no shield",
       "no cloak",
       "no rivets",
       "no wings",
-      "no gems"
+      "no gems",
+      "no feather plume",
+      "no visor"
     ],
     "post_process": {
-      "clean_white_garment": true,
+      "clean_white_garment": false,
       "outline_target_luma": 30
     },
     "note": "Fifth look: the best there is, and not of this world."
@@ -205,7 +216,9 @@
       "no spear",
       "no shield",
       "no cloak",
-      "no plume"
+      "no plume",
+      "no grey steel",
+      "no mail"
     ],
     "post_process": {
       "clean_white_garment": false,

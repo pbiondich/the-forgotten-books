@@ -1,6 +1,6 @@
 # 19 The Compendium
 
-The most important object of the game, painted once, so that it is the same thing in packets 13, 14 and 17. The game’s words call it a leather scroll and its pictures show an open book. You decided that both are true: a roll of hide that opens into bound leaves. This picture is not shown in the game; it goes along with the others. `sheet.png` has the original’s three pictures of it. If a result is nearly right, do not start again. Send it back to the model with one correction at a time from the table in `../README.md`.
+The most important object of the game, painted once, so that it is the same thing in packets 13 and 17. The small ones of the game itself, `compendium_closed` and `compendium_open`, are made by the sprite pipeline. The game’s words call it a leather scroll and its pictures show an open book. You decided that both are true: a roll of hide that opens into bound leaves. This picture is not shown in the game; it goes along with the others. `sheet.png` has the original’s three pictures of it. If a result is nearly right, do not start again. Send it back to the model with one correction at a time from the table in `../README.md`.
 
 ## Closed and open
 

@@ -1,7 +1,7 @@
 // The towns beside the original's program 154 and its machine code: the same states, the same dice, the same answers.
 import test from 'node:test'; import assert from 'node:assert/strict'; import { readFileSync } from 'node:fs';
 import { Game } from '../src/game.ts'; import { TOWNS } from '../src/pack/town.ts'; import { load, save } from '../src/save.ts';
-import { ITEM, type Dir, type State } from '../src/state.ts'; import { GUESTS } from '../src/town.ts'; import { groundOf, swapRoof } from '../src/town/ground.ts'; import { under } from '../src/guards.ts'; import { COMMANDS, type Call, type Command } from '../src/turn.ts'; import { TOWN } from '../src/words/town.ts'; import type { Event } from '../src/events.ts';
+import { ITEM, type Dir, type State } from '../src/state.ts'; import { GUESTS } from '../src/town.ts'; import { groundOf, houseAt, swapRoof } from '../src/town/ground.ts'; import { under } from '../src/guards.ts'; import { COMMANDS, type Call, type Command } from '../src/turn.ts'; import { TOWN } from '../src/words/town.ts'; import type { Event } from '../src/events.ts';
 import { Basic, CHOSEN } from './original/basic.ts'; import { squeeze, Tape } from './original/beside.ts'; import { still } from './original/still.ts'; import { TownBeside } from './original/town.ts'; import { call, hero, inTown, spots } from './town-states.ts'; import { routeIn } from './town-bot.ts';
 
 const MANY = process.env.FULL ? 30000 : 2500;
@@ -37,6 +37,8 @@ test('whole visits, in which the original keeps what it has from turn to turn', 
   for (let k = 0; turns < MANY || (turns < 4 * MANY && !(jailed > 0 && left > 3)); k++) {
     const t = new Tape(k * 1299709 + 3), id = k % 12, start = hero(t); start.dealings.wantedIn = t.rnd() < 0.15 ? id : null; start.hero.hp = 150 + t.rnd() * 1500; start.hero.maxHp = 2000; const { b, g, diff: first } = arrive(k + 77, start, id); assert.deepEqual(first, [], `visit ${k}`);
     for (let n = 0; n < 150 && g.s.place === 'town'; n++) {
+      // Being carried about can leave the jail's house shut for good, and the original would look for its cell for ever [154:8820]. Such a visit ends here.
+      { const v = g.s.town!, jail = TOWNS[v.id].jail, house = jail && houseAt(v, jail.x, jail.y); if (house !== null && v.opened.includes(house) && !v.lifted.includes(house)) break; }
       turns++; const v = g.s.town!, set = (name: string, what: number) => b.b.set(name, what);
       if (t.rnd() < 0.12 && !(under(groundOf(v), v.x, v.y) === 215 && v.cell)) { const at = [...spots(v).values()], one = at[Math.floor(t.rnd() * at.length)], p = one[Math.floor(t.rnd() * one.length)]; v.x = p.x; v.y = p.y; set('X', p.x); set('Y', p.y); b.m.m[0x2188] = p.x; b.m.m[0x2189] = p.y; } // carried to somewhere else, to see more of the town
       if (t.rnd() < 0.05) { g.s.hero.hp = Math.floor(20 + t.rnd() * 900); set('HP', g.s.hero.hp); }

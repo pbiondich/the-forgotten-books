@@ -181,7 +181,7 @@ CHANGES = {
         {"when": "tile 221 (S0=16) stepped on: the Warlord", "source": "122:5000-5220",
          "cells": [[94, 48]], "with": 224, "alsoCells": {"cells": [[99, 47], [100, 47], [99, 48], [100, 48]], "with": [164, 165, 166, 167]},
          "fills": [{"x": [71, 81], "y": [40, 50]}], "fillWith": "40 + INT(RND*4): rock, blocked"},
-        {"when": "tile 194 or 209 underfoot and MAGIC ICE used", "source": "122:20205-20206", "random": True, "fills": [{"x": [44, 54], "y": [42, 48]}, {"x": [38, 48], "y": [49, 54]}], "with": "19 + INT(RND*3): ice, walkable"},
+        {"when": "tile 194 or 209 underfoot and MAGIC ICE used", "source": "122:20205-20206", "random": True, "fills": [{"x": [44, 54], "y": [42, 48]}, {"x": [38, 54], "y": [49, 54]}], "with": "19 + INT(RND*3): ice, walkable"},
         {"when": "tile 255 (S0=13) stepped on: down to the second level", "source": "122:2300-2340", "goes": "fortress-2"},
     ],
     "fortress-2": [

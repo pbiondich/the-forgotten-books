@@ -37,7 +37,7 @@ export type Event =
   | { e: 'plaque'; display: number; coin: number; closed: boolean; used: number } // read, before any coin is paid. `coin` is the item it takes, 0 for none; `used` is how often before, as the original counts it
   | { e: 'case'; display: number; open: boolean; second: boolean }
   | { e: 'light'; dim: boolean } // the light goes, or comes back
-  | { e: 'altered'; cells: number[] } // squares of the map here that are not what they were: see the visit's `changed`
+  | { e: 'altered'; cells: number[]; tiles?: number[] } // squares of the map here that are not what they were: see the visit's `changed`. The castle and the fortress also say what each becomes, because some change again before the turn is over (a door that slams, a jailer who lets himself in)
   // the dungeons. Squares in `altered` count through all eight levels: x + y * 16 + (level - 1) * 256
   | { e: 'floor'; floor: number; how: 'climb' | 'fall' } // another level of the same place, on the same square. Beasts go along where they stood, but for those that vanish
   | { e: 'sprung'; what: number } // a trap, by its number on the map when it is seen: 9 gas, 10 a hole, 11 slime, 12 a wire, 14 a chest. The harm follows as `attacked` by a trap
@@ -45,6 +45,10 @@ export type Event =
   | { e: 'vanished'; at: number } // a beast is no longer here, and was not killed
   | { e: 'spoiled'; what: 'weapon' | 'armor'; kind: number } // a beast has broken what you held, or eaten what you wore
   | { e: 'cast'; spell: number; worked: boolean } // a spell without a target, by its item; false if it was wasted or turned on you
+  // the castle and the fortress, besides what they share with towns (`alarm`, `aimed`). Squares in `altered` count x + y * width of the floor the hero is on, and after `floor` that map begins afresh
+  | { e: 'guise'; guise: 'none' | 'invisible' | 'uniform' } // how you look to them
+  | { e: 'siren'; level: 0 | 1 | 2 } // the fortress's lights: not yet, yellow, red
+  | { e: 'beyond'; tile: number } // what lies past the edge of the map is drawn otherwise from now on
   // the gaming houses, the schools and the Stones (src/contests/). What lies on the table at any moment is `table` in the state; these say what moves
   | { e: 'game'; game: 'blackjack' | 'flipflop' | 'stones' | 'stadium'; on: boolean } // you sit down, or get up again
   | { e: 'card'; to: 'hero' | 'dealer'; place: number; card: number | null } // 1 to 10, null for one that lies face down. The dealer's first is told again, in its place, when he turns it up

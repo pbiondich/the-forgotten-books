@@ -1,6 +1,6 @@
 {
- "updated": "2026-12-27T00:34:00-05:00",
- "now": "All seven places are ported; the castle and fortress are being joined to the rest so a whole game plays with nothing stood in. An independent audit of Flip-Flop and Stones of Wisdom against the raw original files found both true to the original, and one error in the port, now being fixed. Also at work: the first playable page and the Commodore’s own number generators.",
+ "updated": "2026-12-27T01:35:00-05:00",
+ "now": "Every place of The Book of the Ancients is ported, and a bot plays a whole game from a new hero to the ending with nothing stood in, on every one of 24 seeds. Paul’s pipeline has drawn the hero, his five armours and the guard. At work: the first playable page, and the Commodore’s own number generators.",
  "books": [
   {
    "id": "questron",
@@ -33,8 +33,12 @@
  ],
  "for_paul": [
   {
-   "what": "Your sprite pipeline is in the repository: sprites/",
-   "note": "On your Mac now, in sprites/. You accepted the three proposals (walking steps, one-view creatures, things); the art builder is building them into the pipeline: manifests for all 44 creatures and the things, one-view masters from Landor, and the normaliser’s new modes. Nothing but the hero has been drawn yet."
+   "what": "Your sprite pipeline: scripts consolidated, on your Mac",
+   "note": "One generator with both providers and four kinds (characters, steps, creatures, things), the batch normaliser, and manifests for 21 step sheets, 47 creatures and 38 things. Drawn so far: the hero, his five armours, the guard. The guard’s sheets are not yet committed. No step, creature or thing has been tried with a model yet."
+  },
+  {
+   "what": "The fortress jailer, one rare case left",
+   "note": "On a second or later visit, if you lead the jailer away from his post and then walk into the room that catches you, he may not find the door. Putting him back at his post when you wake would close it. Not done; say if you want it."
   },
   {
    "what": "One number needs the real machine: how long Flip-Flop’s ball takes to fall",
@@ -134,9 +138,9 @@
     },
     {
      "t": "Castle and fortress: traps, keys, jail, the Warlord",
-     "s": "review",
+     "s": "done",
      "who": "Opus (castle builder)",
-     "note": "All of the original’s castle program, proved beside the original with its own machine code doing walking, guards, doors and chests. Paul kept the gas trap as it was and had two ways of being stuck for good closed. Being joined to the real side rooms and the whole game before it is merged."
+     "note": "All of the original’s castle program, with the real side rooms. Paul kept the gas trap and had the holding spell and the fortress jail closed as ways to lose a game for good. In 24 whole games the careful bot met none of the three; a careless one was held for good on 263 of 418 journeys in the original’s way, which is what the closing prevents."
     },
     {
      "t": "Dungeons: levels, hidden things, monsters that follow",
@@ -154,7 +158,7 @@
      "t": "The story from first day to victory, and a bot that plays all of it",
      "s": "done",
      "who": "Opus (contests and story builder)",
-     "note": "The Guardians, the castle’s three rooms and the ending. A bot plays a whole game from a new hero to the last page in the real towns and dungeons, in about 35,000 calls; only the castle and fortress are stood in for."
+     "note": "The Guardians, the castle’s three rooms and the ending. A bot plays a whole game with every place real: 24 seeds of 24 reach the ending, in 37,000 to 62,000 calls and 2 to 16 deaths."
     },
     {
      "t": "Check every rule against the recovered original",
@@ -204,7 +208,7 @@
      "t": "A rich description of every art object, from the original's own picture",
      "s": "done",
      "who": "Opus (art builder)",
-     "note": "All 328 described. The hero is approved (sources/art/returns/01-1-standing.png): made as an edit of Landor’s hero, then a white tunic, deeper contrast and a flat mouth. The figure packets are being rewritten on that method."
+     "note": "All 328 described. The hero and his five armours are drawn by Paul’s pipeline and approved. Being built into the pipeline: walking steps, the 44 creatures, the things."
     },
     {
      "t": "Tarmalon out of doors",
@@ -280,6 +284,14 @@
  ],
  "calls": [
   {
+   "when": "27 December, half past 1 in the morning",
+   "call": "Merged the castle and fortress: the rules of the whole game are now in. Flip-Flop’s ball is corrected from the original’s own cycle counts (the builder found the same count as the auditor, and that every ball after the first of a visit takes a sixtieth longer). The sprite scripts were consolidated with Paul’s own changes and put on his Mac."
+  },
+  {
+   "when": "27 December, 1 in the morning",
+   "call": "Paul’s own pipeline drew the hero’s five armours in half an hour: hide jerkin, ring mail, full mail with coif, steel plate, Mythan plate in silver-white and gold. He rewrote the armour descriptions so the armour is what you see, which overturned the “white stays on top” rule; recorded as his decision. All landed on the master’s grid with no flags."
+  },
+  {
    "when": "27 December, half past midnight",
    "call": "The audit Paul asked for is in (research/audits/flip-flop-and-stones/report.md). Flip-Flop is a game of skill by the original’s own words; a blind player loses 38 to 55 hundredths of a bet per ball, a perfect reader wins 77 balls in 100 at the easiest speed and 59 at the hardest. The Stones dealer never sees your dice; a player who ignores his bids wins 26 matches in 100, one who listens wins half, a tuned one 65. The port’s ball fell too slowly, which made Flip-Flop harder than the original; being corrected. Paul also decided the castle’s three questions: the gas trap stays, the holding spell and the fortress jail can no longer end a game."
   },
@@ -349,7 +361,7 @@
   }
  ],
  "weak": [
-  "Castle, fortress, contests and the ending are still stand-ins. No played-through game has yet gone from a new hero into a dungeon or a town’s contest and out again with everything real.",
+  "The whole game is played by a bot through the rules, not yet by a person through a page. The page is being built.",
   "Sums carry more digits than a Commodore did, so a result a hair from a whole number could differ by one. The tests share this and would not show it.",
   "37 calls of the original’s resident machine code had no reading in the research. Six carry a rule; one was run, five were only read.",
   "Nobody knows yet what opens the fortress’s doors, if anything.",

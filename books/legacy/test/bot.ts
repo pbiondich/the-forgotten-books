@@ -1,7 +1,7 @@
 // A player who never tires: plays through the same calls a person has, one to a tick. It knows the maps, obeys every rule, spends only what
-// it has, and can die. So far it plays the open country, the museum, the dungeons, the towns (town-bot.ts) and the contests (contest-player.ts); campaign.ts makes it follow the story to its end. Each module that is ported adds what to do in its place (`play` below).
+// it has, and can die. So far it plays the open country, the museum, the dungeons, the towns (town-bot.ts), the castle and the fortress (castle-bot.ts) and the contests (contest-player.ts); campaign.ts makes it follow the story to its end. Each module that is ported adds what to do in its place (`play` below).
 import { Game } from '../src/game.ts'; import * as L from '../src/land.ts';
-import { EXHIBIT, ITEM, type Dir, type Road, type Spot, type State } from '../src/state.ts'; import { HEIGHT, MAP, WIDTH } from '../src/pack/museum.ts'; import { MAPS } from '../src/pack/dungeon.ts'; import type { Answer, Question } from '../src/turn.ts'; import type { Event } from '../src/events.ts'; import type { WordId } from '../src/words.ts'; import { Townsman } from './town-bot.ts';
+import { EXHIBIT, ITEM, type Dir, type Road, type Spot, type State } from '../src/state.ts'; import { HEIGHT, MAP, WIDTH } from '../src/pack/museum.ts'; import { MAPS } from '../src/pack/dungeon.ts'; import type { Answer, Question } from '../src/turn.ts'; import type { Event } from '../src/events.ts'; import type { WordId } from '../src/words.ts'; import { Townsman } from './town-bot.ts'; import { Castellan } from './castle-bot.ts';
 import { StateDice } from '../src/dice.ts'; import { atTheTable, type Purse } from './contest-player.ts';
 import displays from '../data/maps/museum.json' with { type: 'json' };
 
@@ -12,6 +12,7 @@ export class Bot {
   g: Game; goals: Spot[]; tally: Tally = { turns: 0, deaths: 0, faints: 0, met: 0, slain: 0, deals: 0, entered: [], starved: 0, robbed: 0, displays: [], levels: [], dungeons: [], opened: 0, prizes: 0, strength: [] }; done = ''; events: Event[] = [];
   /** One visit in so many is a crime. 0 is an honest life. */
   rogue = 0; crimes = { counters: 0, robbed: 0, killed: 0, jailed: 0, fled: 0 }; protected townsman: Townsman | null = null; private visits = 0; private wary = false; // who has died does not begin the next visit with a crime, or would never get out of the first town
+  protected castellan: Castellan | null = null;
   protected path: Leg[] = []; private blows = 0; private starving = false; private asked = false; private round = new Set<number>(); private lair = false;
   /** `goals` are doors to go in at, in turn. */
   constructor(g: Game, goals: Spot[]) { this.g = g; this.goals = [...goals]; }
@@ -23,11 +24,13 @@ export class Bot {
   }
   protected note(e: Event) {
     const t = this.tally; if (e.e === 'change' && e.what === 'food') this.starving = e.now <= 0; this.events.push(e); if (this.events.length > 40) this.events.shift();
-    if (e.e === 'fell') { if (e.how === 'died') { t.deaths++; this.wary = true; if (this.starving) t.starved++; } else t.faints++; this.path = []; } if (e.e === 'met') t.met++; if (e.e === 'slain') t.slain++; if (e.e === 'parted' && e.why === 'dealt') t.deals++; if (e.e === 'scene' && e.id === 'ambush') t.robbed++; if (e.e === 'entered') { const w = this.townsman; if (w) { for (const k of Object.keys(w.tally) as (keyof typeof w.tally)[]) this.crimes[k] += w.tally[k]; } this.townsman = null; if (e.place !== 'overworld') t.entered.push(e.place + e.which); if (e.place === 'town') { this.townsman = new Townsman(this.g, this.rogue > 0 && ++this.visits % this.rogue === 0 && !this.wary); this.wary = false; } } if (e.e === 'say' && e.id === 'town.latestOffer' && this.townsman) this.townsman.last = e.text; if (e.e === 'moved' && e.how === 'put') this.path = [];
+    if (e.e === 'fell') { if (e.how === 'died') { t.deaths++; this.wary = true; if (this.starving) t.starved++; } else t.faints++; this.path = []; } if (e.e === 'met') t.met++; if (e.e === 'slain') t.slain++; if (e.e === 'parted' && e.why === 'dealt') t.deals++; if (e.e === 'scene' && e.id === 'ambush') t.robbed++; if (e.e === 'entered') { const w = this.townsman; if (w) { for (const k of Object.keys(w.tally) as (keyof typeof w.tally)[]) this.crimes[k] += w.tally[k]; } this.townsman = null; this.castellan = null; if (e.place !== 'overworld') t.entered.push(e.place + e.which); if (e.place === 'town') { this.townsman = new Townsman(this.g, this.rogue > 0 && ++this.visits % this.rogue === 0 && !this.wary); this.wary = false; } } if (e.e === 'say' && e.id === 'town.latestOffer' && this.townsman) this.townsman.last = e.text; if (e.e === 'moved' && e.how === 'put') this.path = [];
     if (e.e === 'entered') { this.path = []; this.round.clear(); } if (e.e === 'entered') { if (e.place === 'dungeon') { t.dungeons.push(e.which); this.lair = true; } else if (e.place === 'museum') this.lair = false; } if (e.e === 'opened') t.opened++; if (e.e === 'scene' && e.id === 'prize') t.prizes++; if (e.e === 'change' && e.what === 'strength') t.strength.push(e.now); if (e.e === 'case' && e.open) t.displays.push(e.display); if (e.e === 'change' && e.what === 'level') t.levels.push(e.now);
   }
 
-  protected play() { const g = this.g; if (g.s.over) { this.done = g.s.over; return; } if (g.s.place === 'museum') return this.museum(); if (g.s.place === 'dungeon') return this.below(); if (g.s.place === 'town' && g.s.town) { this.townsman ??= new Townsman(g, false); this.townsman.g = g; this.townsman.tick(); return; } if (g.s.place !== 'overworld') { if (!g.do('leave')) this.done = `cannot leave the ${g.s.place}`; return; } this.road(); }
+  protected play() { const g = this.g; if (g.s.over) { this.done = g.s.over; return; } if (g.s.place === 'museum') return this.museum(); if (g.s.place === 'dungeon') return this.below(); if (g.s.place === 'town' && g.s.town) { this.townsman ??= new Townsman(g, false); this.townsman.g = g; this.townsman.tick(); return; } if (g.s.place === 'castle' || g.s.place === 'fortress') { const c = (this.castellan ??= this.castellanFor()); c.g = g; if (!c.tick()) this.done = c.done || `at a loss in the ${g.s.place}`; return; } if (g.s.place !== 'overworld') { if (!g.do('leave')) this.done = `cannot leave the ${g.s.place}`; return; } this.road(); }
+  /** Who goes about the castle or the fortress for it. Without the Caretaker's key he only looks in. */
+  protected castellanFor(): Castellan { return new Castellan(this.g, this.g.s.hero.maxHp < 1000 || !this.g.s.items[ITEM.ironKey]); }
   /** A round of the museum, as somebody would go it who has read the signs: the welcome, the way into the rest, the Caretaker, every case there is a coin
    *  for and that has something new, and out at the nearest door. What is behind a wall waits for another visit. */
   protected museum(): void {
@@ -70,7 +73,7 @@ export class Bot {
   protected purse: Purse = { bet: 40, came: 0, games: 0 }; private chance = new StateDice({ dice: 1 });
   protected answer(q: Question): Answer {
     const game = atTheTable(q, this.g.s.table, this.g.s.hero.gold, this.purse, () => this.chance.rnd()); if (game !== null) return game;
-    const own = this.townsman?.answer(q); if (own !== undefined && own !== null) return own;
+    const own = this.castellan?.answer(q) ?? this.townsman?.answer(q); if (own !== undefined && own !== null) return own;
     const h = this.g.s.hero, price = Number((/for (\d+) gold/.exec(q.text) ?? [])[1] ?? 0), id: WordId = q.id;
     if (q.ask === 'yes') {
       if (id === 'overworld.enter' || id === 'overworld.returnTo') { const goal = this.goal, r = this.g.s.road; return !!goal && Math.abs(goal.x - r.x) + Math.abs(goal.y - r.y) === 1; }
@@ -118,6 +121,13 @@ export function wellFitted(id: 1 | 2 | 3, seed: number, fit = true): Game {
   const g = Game.begin('Bot', seed), s = g.s, hp = 1500 * (fit ? [0, 0.8, 1.2, 1.6][id] : 0.2); Object.assign(s.hero, { level: 4, hp, maxHp: hp, food: 300, strength: 30, agility: 40, intelligence: 30 }); s.items[ITEM.compendium] = 0; if (fit) { s.items[ITEM.herbs] = 15; for (let i = 24; i < 29; i++) s.items[i] = 5; }
   s.arms[0] = { kind: 7, quality: 2 }; s.arms[5] = { kind: 12, quality: 2 }; s.armor = { slot: 5, kind: 12 }; if (id === 1) { s.place = 'overworld'; Object.assign(s.road, { land: 1, x: LAIR.x, y: LAIR.y }); } enter(g, id); g.take(); return g;
 }
+/** The same for the castle and the fortress: as strong as somebody is who has come that far, or a quarter of it, with the Caretaker's key and ice and the four jewels. */
+export function wellFittedInside(place: 'castle' | 'fortress', seed: number, fit = true): Game {
+  const g = Game.begin('Bot', seed), s = g.s, hp = fit ? 2900 : 700, it = s.items; Object.assign(s.hero, { level: 7, hp, maxHp: hp, food: 300, strength: 45, agility: 36, endurance: 38, intelligence: 35 }); it[ITEM.compendium] = 0; it[ITEM.herbs] = 39; it[ITEM.magicIce] = 1; it[ITEM.flame] = it[ITEM.firebolt] = 9; if (place === 'castle') it[ITEM.ironKey] = 1; else it[ITEM.guardJewel] = 4;
+  s.arms[0] = { kind: 7, quality: 2 }; s.arms[5] = { kind: 13, quality: 2 }; s.armor = { slot: 5, kind: 13 }; s.story.exhibits[EXHIBIT.guardian] = 1; s.place = 'overworld'; Object.assign(s.road, place === 'castle' ? { land: 0, x: 136, y: 136 } : { land: 2, x: 166, y: 76 }); goInside(g, place); g.take(); return g;
+}
+/** In at the door of the castle or the fortress, as the land sends you. */
+export const goInside = (g: Game, place: 'castle' | 'fortress') => (g as unknown as { play(c: object, a: []): boolean }).play({ do: 'arrive', at: place }, []);
 /** In at a dungeon's door, as the land and the museum send you. */
 export const enter = (g: Game, id: number) => (g as unknown as { play(c: object, a: []): boolean }).play({ do: 'arrive', at: 'dungeon', how: { which: id } }, []);
 /** Straight out of the museum, for a test that is about something else: the hero is put at a door, and turns the armband there. */

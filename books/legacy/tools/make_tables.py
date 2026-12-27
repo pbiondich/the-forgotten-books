@@ -313,6 +313,52 @@ def journeys():
 
 # ---------------------------------------------------------------- gaming and training
 
+# What the screen and the interrupts take away from the ball of Flip-Flop: so much longer it falls than its own instructions last. AN ESTIMATE, by the audit in
+# research/audits/flip-flop-and-stones (6.7 in 100 for the screen, some 900 cycles for each interrupt). To be replaced by a measurement on an emulator of the whole machine:
+# the sixtieths from the call of SYS 20495 to its return, times 17045, over "down" in "cycles", less 1. Then run `npm run data`; the port and the tests take the rest from the table.
+MACHINE_LOAD = .137
+TICK = 17045                                                                 # cycles between two interrupts of an American Commodore's clock
+
+
+def ball_falls():
+    """When the ball of Flip-Flop meets each row and is down, counted on the original's own code (file 171, $53A7), which waits in a loop between its steps.
+
+    The board is one of bumpers that point right and left by turns. Which way the ball goes changes these times by less than one sixtieth. The first ball of a visit
+    falls one sixtieth quicker: how long the first wait is, is left over from the ball before."""
+    from lib.darkroom import CPU
+    memory, code, base, marks = bytearray(65536), original("171"), load_address("171"), []
+    memory[base:base + len(code)] = code
+    for i in range(32):
+        cell = memory[0x5112 + 2 * i] | memory[0x5113 + 2 * i] << 8
+        memory[cell] = memory[cell + 1] = 0x59 - i % 2
+    cpu = CPU(memory, hooks={0xC066: lambda c: marks.append(("told", c.cycles))})
+    step, watched = cpu.step, {0x54ED: "read", 0x5550: "held", 0x558B: "free"}
+
+    def look():
+        if cpu.pc in watched:
+            marks.append((watched[cpu.pc], cpu.cycles))
+        step()
+    cpu.step, balls = look, []
+    for _ in range(2):
+        marks.clear()
+        began = cpu.cycles
+        cpu.call(0x500F, 10_000_000)
+        at = {name: [c - began for n, c in marks if n == name] for name in ("read", "held", "free", "told")}
+        held = {b - a for a, b in zip(at["held"], at["free"])}
+        assert len(at["read"]) == 9 and len(held) == 1 and len(at["told"]) == 2
+        balls.append({"rows": at["read"][:8], "down": at["told"][1]})             # it looks at a ninth row, which there is not, and only falls on; and first it tells the colour, at the eighth
+    first, later, held = balls[0], balls[1], held.pop()
+    long = (1 + MACHINE_LOAD) / TICK                                              # sixtieths to a cycle, by the clock on the wall
+    lost = held * long - 1                                                        # while a bumper flashes no interrupt is let through, and only one waits: the board stands still for the rest
+
+    def table(ball):
+        return {"ticks": {"rows": [int(c * long - i * lost) for i, c in enumerate(ball["rows"])], "down": int(ball["down"] * long - 8 * lost)},
+                "sixtieths": {"rows": [round(c * long, 1) for c in ball["rows"]], "down": round(ball["down"] * long, 1)}}
+    return {"what": "when the ball meets each of the eight rows, and when it is down. 'ticks' is how far the board's own count has come, which decides how many bumpers turn; 'sixtieths' is the time that goes by, for showing it. They differ because the board stands still while a bumper flashes",
+            "exact": "cycles: counted on the original's code in file 171, $53A7 to $55A9, of any ball but the first of a visit", "estimated": "load: what the screen and the interrupts add. Ticks and sixtieths follow from both",
+            "cycles": {**later, "held": held}, "tick": TICK, "load": MACHINE_LOAD, **table(later), "firstOfVisit": {"what": "one sixtieth quicker; the port lets it fall as the others", "cycles": first, **table(first)}}
+
+
 def stadium_paths(stadium, base):
     """Where bolts and arrows start and how far they go in a step, in 256ths of a dot of the screen, by the way they come from or fly to: up, right, down, left."""
     def place(low, high=None):
@@ -368,14 +414,14 @@ def gaming():
             "scramble": "before each ball the interval is 2 for a while, then back (16F:2180)",
             "ball": {"rule": ["bumpers are numbered 0 to 31 row by row; a bumper is 1 when it points right, 0 left, read at the moment the ball is there", "c = 0. Rows 1 to 6 begin at bumper 0, 1, 3, 6, 10, 15: y = bumper(begin + c), c = c + y", "row 7: y = 1 when c = 0, y = 0 when c = 6 (the walls), else y = bumper(20 + c); k = c + y - 1", "row 8: y = bumper(26 + k); place = 2*k + y",
                               "bucket = place 0 to 11 of 6,5,4,3,2,1,1,2,3,4,5,6; colour red when y = 1, white when 0"],
-                     "times": "sixtieths of a second after the drop: rows at 16, 50, 84, 118, 152, 187, 221, 255; down at 286", "odds": "with fair bumpers of 256: buckets 1 and 2 70 each, 3 and 4 42 each, 5 and 6 16 each; colours even",
-                     "source": "interface-ledger/legacy_5000-7FFF.json, SYS 20495, checked there in all 256 cases; it corrects the bucket table of minigame-machine-code-analysis.json"},
+                     "times": ball_falls(), "odds": "with fair bumpers of 256: buckets 1 and 2 70 each, 3 and 4 42 each, 5 and 6 16 each; colours even",
+                     "source": "interface-ledger/legacy_5000-7FFF.json, SYS 20495, checked there in all 256 cases (its times are wrong: see research/audits/flip-flop-and-stones/report.md); it corrects the bucket table of minigame-machine-code-analysis.json"},
             "closing": "winnings of 800 + 500 for every 500 days, at most 2500, in one sitting: THE HOUSE IS CLOSED, alarm up (16F:3210-3220)", "resets": "after 400 gold ahead the level is worked out again (16F:2000)"},
         "stones": {
             "at": "177", "costs": {"first": "the AMETHYST COIN of exhibit 7", "again": "50 gold a match"}, "dice": "five each, INT(RND*6+1)", "bid": "more dice, or as many of a higher value", "loses": "the challenger loses a die when there are at least as many as bid, else the bidder; whoever loses his last die loses the match",
             "intelligence": {"won": "+1 below 60, and +1 more below 30, and +1 more below 15", "lost": "-1 above 9, and -1 more above 39, and -1 more above 49", "at": "177:8050"},
             "odds": {"what": "chance in 100 that the dealer allows for k more dice of a value among u unknown ones: rows u = 1 to 5, columns k = 1 to 5; 100 when k <= 0, 0 when k > u", "table": [odds[i:i + 5] for i in range(0, 25, 5)], "at": "177:9080-10040, 8610-8630"},
-            "dealer": {"patience": "ST%(33), set to 50 at every start, kept within 40 to 67; he challenges when the odds are below it. *1.2 when you challenge him rightly and your own last bid had been untrue, *.95 when his own challenge fails", "listing": "177:7501-7940, 8210-8230, 8410-8520: follow the listing itself; the research's prose is in minigame-machine-code-analysis.json"},
+            "dealer": {"patience": "ST%(33), set to 50 at every start, never under 40. When he has challenged you and was right, and it stands above 67, it goes back to 67; otherwise nothing holds it from above (177:8012, 8013). He challenges when the odds are below it. *1.2 when you challenge him rightly and your own last bid had been untrue, *.95 when his own challenge fails", "listing": "177:7501-7940, 8210-8230, 8410-8520: follow the listing itself; the research's prose is in minigame-machine-code-analysis.json"},
             "first": "you begin the first round; then whoever lost a die begins"},
         "training": {
             "at": "172, file 173", "costs": 50, "kinds": {"armour": "turn to face the bolt and it is stopped: raises ENDURANCE, ST%(20)", "weapons": "shoot the bolts: raises DEXTERITY, ST%(21), in Alanville and Laingsburg"},
@@ -420,7 +466,7 @@ FORMULAS = {
         F("your blow hits a guard", "122:2502", None, "RND < (AG+13)*(99+11*WT)/7500/V5, V5 = 1 in the castle, AG/26 in the fortress; magic RND < .17*SQR(SM)"),
         F("your blow", "122:2550", None, "b = INT(ZT*(WT/2+1)/7); INT(b+2*RND*b). Magic: (1.5 or 2.5)*(28+28*RND)/distance, a fifth of it in the fortress", source="122:2840"),
         F("a guard's blow", "122:3020, 3200", None, "misses when RND < AG/99; else INT(V1^1.8*V6*(300+600*RND)/(A+2)/EN^.9+2); V1 = level 1 or 2, V6 = 1 castle, 3.5 fortress; A as in town"),
-        F("guards' hit points", "122:380-381", None, "Q+RND: 30 on castle level 1, 50 on level 2 (V1=2 adds 20), 140 in the fortress level 1, 160 on level 2", note="Q=30-110*(V%=2)-20*(V1=2)"),
+        F("guards' hit points", "122:380-381", None, "Q+RND: 30 on castle level 1, 50 on level 2 (V1=2 adds 20), 140 in the fortress. On the fortress's second level nobody is given new ones: each guard has what the one of his number on the first was left with", note="Q=30-110*(V%=2)-20*(V1=2); 122:2300-2340 does not go through 380, as 122:1660 does"),
         F("gas", "122:3800-3810", None, "each turn INT(V2+RND*50); V2 = ST%(19)/4 after the gas trap"),
         F("the Compendium attacks", "122:5500-5597, 20500-20540", None, "VD starts at 140; each turn INT(VD/2+RND*VD/2), and with 25 herbs or more INT(h/2+RND*h/2) of them, h = INT(herbs/9). A jewel at 222: VD*.95; at 223: ends it"),
         F("the Warlord attacks", "122:5700-5740", None, "each turn INT(80+99*RND); he has 420 hit points (122:7250)")],

@@ -55,7 +55,7 @@ CASTLE = {
         one([[8, 8], [10, 12]], "floor that XAMINE calls pulsing: THE FLOOR PULSES AROUND YOU", "122:6040"),
         one([[19, 21]], "ice over water: walkable", "122:6000, 122:20290"), one([[23, 25]], "gas: walkable; every turn costs V2+RND*50 hit points", "122:3800"),
         one([[32, 191]], "solid", "SYS 6199", RUN),
-        one([[153, 158]], "a closed chest, 2 wide and 3 high; becomes 159 to 164 when it is opened", "SYS 6211", RUN),
+        one([[153, 158]], "a closed chest, 3 wide and 2 high; becomes 159 to 164 when it is opened", "SYS 6211", RUN),
         one([[165, 171]], "a door: solid; a blow says HIT DOOR. IT HOLDS; the right key turns it into floor", "122:2450, SYS 6208", RUN),
         one([[192, 192]], "in front of a door for key 4; stops guards", "SYS 6208", RUN, door={"item": 4, "becomes": 2}),
         one([[193, 193]], "in front of a door for key 7", "SYS 6208", RUN, door={"item": 7, "becomes": 2}),

@@ -7,8 +7,9 @@ What was decided and why, what was corrected, what we could not tell, and what i
 All on 26 December 2026, and recorded in `docs/decisions.md`.
 
 - **The hero is a man**, a young country man in white with tied hair and the gold armband. **His standing figure is approved** (`returns/01-1-standing.png`), with a short flat mouth.
-- **He looks different in each of his five armours**, to show progress. White stays his colour.
-- **The Compendium is a roll of hide that opens into bound leaves**, one object everywhere, so that the game’s word “scroll” and its pictures of an open book are both true. The one description is under `compendium` in `descriptions/10-fortress.md`; packet 19 paints it closed and open, and packets 13, 14 and 17 are given that picture.
+- **He looks different in each of his five armours**, to show progress, and the armour is what you see: each look plainly heavier than the last, and the white goes. Paul wrote and drew all five himself, with his pipeline, and approved them (27 December 2026): a dark jerkin with brass studs over the white tunic; a ring-mail shirt with a touch of white at collar and hem; full mail with a hood and steel caps; polished steel plate with an open helmet; Mythan Plate, pale silver with ice-blue shadows, gold trim and a gold crest.
+- **Steps, creatures and things are made by the sprite pipeline** (27 December 2026). What was built is in `sprites/PROPOSAL.md`.
+- **The Compendium is a roll of hide that opens into bound leaves**, one object everywhere, so that the game’s word “scroll” and its pictures of an open book are both true. The one description is under `compendium` in `descriptions/10-fortress.md`; packet 19 paints it closed and open, and packets 13 and 17 are given that picture. The small ones are `compendium_closed` and `compendium_open` in `things.json`.
 
 What is still his to decide is in one list, in `packets/README.md`.
 
@@ -21,19 +22,19 @@ What is still his to decide is in one list, in `packets/README.md`.
 5. **One pose for each outdoor creature.** The original has one. Fights now have a scene of their own (`docs/decisions.md`); whether that wants a second pose is open.
 6. **No signs on houses.** The original has none; decided by Paul.
 7. **Creatures with a light patch behind them** (Wind Stalker, Carrion Mangler, Venom Floater) are sent to the image model without it, like the others. The Neural Cloud is the exception: we take the yellow patch for the cloud itself.
-8. **The enlarged sheets come twice**, with words and without. Image models copy words into their pictures. The title’s lettering is covered with its own sky for the same reason.
-9. **The upload sheets change three things in the original’s pictures, and nothing else.** The floor or card round an object is taken away from the edge inwards. Small enclosed holes in the dungeon creatures (pupils, mouths), where the dark corridor showed, are filled with near-black, or a model would paint them magenta; the large gaps under the Nerve Streaker’s arch and between the Tendro Snapper’s shoots stay open. The dark hollow of the Blistopod’s hood stays, although it is open at one side. Nothing in `data/` is touched.
+8. **The pictures to send carry no words.** Image models copy words into their pictures. The title’s lettering is covered with its own sky for the same reason.
+9. **The pictures in `sprites/originals/` change three things in the original’s pictures, and nothing else.** The floor or card round an object is taken away from the edge inwards. Small enclosed holes in the dungeon creatures (pupils, mouths), where the dark corridor showed, are filled with near-black, or a model would paint them magenta; the large gaps under the Nerve Streaker’s arch and between the Tendro Snapper’s shoots stay open. The dark hollow of the Blistopod’s hood stays, although it is open at one side. Nothing in `data/` is touched.
 10. **Buildings, ground, walls, water, chests and doors have descriptions but no packet.** In Landor these are built in code, and the family stays that way. If a painted roof covering or a wall is wanted later, `make_art_packets.py` can cut one from the same pictures.
-11. **The Guardians, the lender and the banker** have no picture of their own in the original; they use the merchant’s. Packet 04 gives the healer the ice-blue cloth, and the Guardian of Eagle Hollow is that healer.
+11. **The Guardians, the lender and the banker** have no picture of their own in the original; they use the merchant’s. `keeper_healer` has the ice-blue cloth, and the Guardian of Eagle Hollow is that healer.
 12. **Four pictures of places come before the hero**, unlike in Landor, where the style sheet was a finished screen. This book has none yet to show.
 13. **Tarmalon’s outline on the tapestry** should come from the game’s map. The exhibit’s own picture agrees with it as far as 120 by 64 dots can.
 14. **The hero** is a white tunic, sandy tied hair and an armband on the right wrist, where it shows when he walks to the right. The text gives rawhide, bare hands and the armband; the figure gives white and the stance; the hair is from the sleeve.
 15. **Edition of words.** Quotations keep the game’s spelling (magnificient, millenia) and are set in mixed case only so that they can be read. They are not a copy edit.
 
-16. **Every figure is an edit of a finished one.** The first packets sent a style picture, the original’s figure as a template and a description; the model followed the template’s shoulders and drew tall painted men, twice (`returns/first-try/`). An edit of Landor’s hero, enlarged in exact blocks, came back with his pixels, outline and proportions at once. Whoever stands in three views is made by Paul’s sprite pipeline (`sprites/`), as an edit of the approved hero or of Landor’s; the words for them are in `sprites/manifests/characters.json`. The hero’s steps and Pegasus’s rider start from the approved hero, and creatures, raft and horse from the nearest finished figure of Landor’s (table below). The original’s picture goes along second, for silhouette and colour only. Only one step is asked for front and back, since the original’s second is the first mirrored, and so is facing left in the stadium.
-17. **Pixels.** Starting sheets are exact blocks of 4, 5 or 6 dots, so that a return can be taken into the game dot for dot. Creatures of the dungeon are 96 dots like all others now, not 140; larger than life they will show larger pixels, as Landor’s do.
-18. **White belongs to the hero and to the keepers**, as in the original.
-19. **Purple things stand on green** (packet 18). On magenta, half of the Giant Slug and more of the purple arrow went to the key.
+16. **Every figure is an edit of a finished one.** The first packets sent a style picture, the original’s figure as a template and a description; the model followed the template’s shoulders and drew tall painted men, twice (`returns/first-try/`). An edit of Landor’s hero, enlarged in exact blocks, came back with his pixels, outline and proportions at once. Whoever stands in three views is made by Paul’s sprite pipeline (`sprites/`), as an edit of the approved hero or of Landor’s; the words for them are in `sprites/manifests/characters.json`. A step starts from the figure’s own standing sheet, a creature or thing from the nearest finished figure of Landor’s (table below). The original’s picture goes along second, for silhouette and colour only. Only one step is asked for front and back, since the original’s second is the first mirrored, and so is facing left in the stadium.
+17. **Pixels.** Every sheet of the pipeline is exact blocks of 6 dots, and the game takes the small one dot for dot. Creatures of the dungeon are 96 dots like all others now, not 140; larger than life they will show larger pixels, as Landor’s do.
+18. **White belongs to the plain hero and to the keepers**, as in the original. In armour he is known by the look he has earned.
+19. **Purple things stand on green**: the Giant Slug, the right-hand bumper, the amethyst coin. On magenta, half of the Giant Slug and more of the purple arrow went to the key.
 20. **The paint is never duller than the machine’s colours.** The lower row of the strip was; it has been strengthened, and a test compares the two.
 
 21. **The plain tunic is the hero without armour**, and Studded Hide is his first look: decided by Paul.
@@ -43,56 +44,62 @@ What is still his to decide is in one list, in `packets/README.md`.
 
 ## Which finished figure each of ours starts from
 
-Landor’s sheets are in `books/landor/web/art/`; the number is the square, counted from 0 in rows of 16. The list the tool uses is `FROM` in `tools/make_art_packets.py`. We looked at all of them; `dungeon-foes.png` was left out, because its monsters are the 1988 pictures smoothed and not the family’s drawing. The nearest is often not near: what comes along is the size of the pixels, the outline and the amount of detail, not the animal.
+The entry in `sprites/manifests/` names it, and `tools/make_sprite_inputs.py` cuts it from Landor’s sheets; the number is the square, counted from 0 in rows. We looked at all of them; `dungeon-foes.png` was left out, because its monsters are the 1988 pictures smoothed and not the family’s drawing. The nearest is often not near: what comes along is the size of the pixels, the outline and the amount of detail, not the animal.
 
-| Ours | Starts from | Sheet and square |
-| --- | --- | --- |
-| Pixie | the goblin with the bone | `cast96.png`, 68 |
-| Strider | the hooded man in blue | `new96.png`, 18 |
-| Farmer | the shopkeeper in the apron | `new96.png`, 13 |
-| Eaton Warrior | the blue knight | `new96.png`, 26 |
-| Bandit | the man with the raised club | `new96.png`, 24 |
-| Shadow Wisp | the flame spirit: a face in a licking flame | `new96.png`, 65 |
-| Huggyn | the Winsel, reared up | `cast96.png`, 37 |
-| Sprayfish | the goldfish | `new96.png`, 28 |
-| Wave Skimmer | the ant | `new96.png`, 76 |
-| Sea Swallow | the brown mound, mouth open | `new96.png`, 63 |
-| Giant Mantray | the manta ray | `cast96.png`, 58 |
-| Wind Stalker | the eagle | `new96.png`, 98 |
-| Scorpod | the crab | `new96.png`, 34 |
-| Bone Dweller | the heap of bones: the bones are drawn already | `new96.png`, 17 |
-| Practon Piercer | the ant, reared up | `new96.png`, 80 |
-| Carrion Mangler | the Hideous Pluck | `cast96.png`, 26 |
-| Ventro Flailer | the Weird Thing, attacking | `cast96.png`, 25 |
-| Stinging Rakish | the winged insect | `new96.png`, 70 |
-| Blistopod | the brown mound, mouth open | `new96.png`, 63 |
-| Pit Striker | the coiled golden snake | `new96.png`, 77 |
-| Slash Nettle | the spiny star | `new96.png`, 69 |
-| Venom Floater | the Weird Thing | `cast96.png`, 24 |
-| Pulp Crawler | the brown lump | `new96.png`, 59 |
-| Thrust Creeper | the yellow worm | `new96.png`, 67 |
-| Slime Weird | the blue ribbon-snake: slanting ribbons | `cast96.png`, 73 |
-| Scrabbler | the pale ghoul | `cast96.png`, 60 |
-| Neural Cloud | the angry cloud | `new96.png`, 74 |
-| Churler | the Mindless Drone | `cast96.png`, 40 |
-| Rock Beetle | the beetle | `new96.png`, 66 |
-| Mammoth Screecher | the brown eye monster, mouth open | `new96.png`, 54 |
-| Mime Ghoul | the pale ghoul, attacking | `cast96.png`, 61 |
-| Maston Leaper | the small red lizard | `new96.png`, 42 |
-| Nerve Streaker | the coiled orange beast: an arched back over a low body | `new96.png`, 79 |
-| Gnasher Turtle | the Vicious Toad | `cast96.png`, 20 |
-| Tendro Snapper | the Nasty Vine: loops with a bud on top | `cast96.png`, 22 |
-| Grappler | the grey worm in its ring of stones | `cast96.png`, 62 |
-| Knuckles | the horned beast | `new96.png`, 19 |
-| Mr Potato | the brown eye monster: a lump that stands on its own feet | `new96.png`, 50 |
-| Raker Brute | the Churl Ogre | `cast96.png`, 56 |
-| Blue Lion | the baboon, sitting: sits upright and looks at us | `new96.png`, 58 |
-| Giant Slug | the brown mound, mouth open | `new96.png`, 63 |
-| Slime Wart | the green ogre: huge shoulders, facing us; the legs must go | `new96.png`, 21 |
-| the raft | the ship | `new96.png`, 94 |
-| Pegasus | the horse | `new96.png`, 86 |
+| Ours | Starts from | Master | Sheet and square |
+| --- | --- | --- | --- |
+| Practon Piercer, Stinging Rakish, Wave Skimmer | the ant, reared up | `creature_ant` | `new96.png`, 80 |
+| Huggyn | the Winsel, reared up | `creature_ape` | `cast96.png`, 37 |
+| Blue Lion | the baboon, sitting | `creature_baboon` | `new96.png`, 58 |
+| Rock Beetle | the beetle | `creature_beetle` | `new96.png`, 66 |
+| Carrion Mangler | the Hideous Pluck | `creature_bird` | `cast96.png`, 26 |
+| Bone Dweller | the heap of bones | `creature_bones` | `new96.png`, 17 |
+| Bandit | the man with the raised club | `creature_clubman` | `new96.png`, 24 |
+| Neural Cloud | the angry cloud | `creature_cloud` | `new96.png`, 74 |
+| Nerve Streaker | the coiled orange beast | `creature_coil` | `new96.png`, 79 |
+| Scorpod | the crab | `creature_crab` | `new96.png`, 34 |
+| Wind Stalker | the eagle | `creature_eagle` | `new96.png`, 98 |
+| Mammoth Screecher, Mr Potato | the brown eye monster, mouth open | `creature_eye_monster` | `new96.png`, 54 |
+| Sprayfish | the goldfish | `creature_fish` | `new96.png`, 28 |
+| Shadow Wisp | the flame spirit | `creature_flame` | `new96.png`, 65 |
+| Scrabbler, Mime Ghoul | the pale ghoul | `creature_ghoul` | `cast96.png`, 60 |
+| Pixie | the goblin with the bone | `creature_goblin` | `cast96.png`, 68 |
+| Churler | the Mindless Drone | `creature_golem` | `cast96.png`, 40 |
+| Grappler | the grey worm in its ring of stones | `creature_grey_worm` | `cast96.png`, 62 |
+| Knuckles | the horned beast | `creature_horned` | `new96.png`, 19 |
+| Pegasus with the hero, wings level | the horse | `creature_horse` | `new96.png`, 86 |
+| Eaton Warrior | the blue knight | `creature_knight` | `new96.png`, 26 |
+| Maston Leaper | the small red lizard | `creature_lizard` | `new96.png`, 42 |
+| Pulp Crawler | the brown lump | `creature_lump` | `new96.png`, 59 |
+| Giant Mantray | the manta ray | `creature_manta` | `cast96.png`, 58 |
+| Blistopod, Sea Swallow | the brown mound, mouth open | `creature_mound` | `new96.png`, 63 |
+| Giant Slug | the same, on green | `creature_mound_green` | `new96.png`, 63 |
+| Raker Brute | the Churl Ogre | `creature_ogre` | `cast96.png`, 56 |
+| Slime Wart | the green ogre | `creature_ogre_bare` | `new96.png`, 21 |
+| Slime Weird | the blue ribbon-snake | `creature_ribbon` | `cast96.png`, 73 |
+| Strider | the hooded man in blue | `creature_robed` | `new96.png`, 18 |
+| Farmer | the shopkeeper in the apron | `creature_shopkeeper` | `new96.png`, 13 |
+| Pit Striker | the coiled golden snake | `creature_snake` | `new96.png`, 77 |
+| Slash Nettle | the spiny star | `creature_star` | `new96.png`, 69 |
+| Ventro Flailer, Venom Floater | the Weird Thing | `creature_tentacles` | `cast96.png`, 24 |
+| Gnasher Turtle | the Vicious Toad | `creature_toad` | `cast96.png`, 20 |
+| Tendro Snapper, The strange plant | the Nasty Vine | `creature_vine` | `cast96.png`, 22 |
+| Thrust Creeper | the yellow worm | `creature_worm` | `new96.png`, 67 |
+| The Compendium, open | the book | `thing_book` | `relics.png`, 16 |
+| Firebolt, coming at us, Firebolt, flying right | the fire | `thing_fire` | `relics.png`, 15 |
+| Bucket of Flip-Flop, white | the goblet | `thing_goblet` | `relics.png`, 18 |
+| Iron Key, Copper Key, Brass Key, Stone Key | the key | `thing_key` | `relics.png`, 2 |
+| The jewelled crown of Mancella | the key with a crown | `thing_key_crown` | `relics.png`, 5 |
+| Jade coin | the medallion | `thing_medallion` | `relics.png`, 19 |
+| Amethyst coin | the same, on green | `thing_medallion_green` | `relics.png`, 19 |
+| Ball of Flip-Flop | the orb | `thing_orb` | `relics.png`, 20 |
+| The Compendium, closed and tied | the scroll | `thing_scroll` | `relics.png`, 21 |
+| Raft under sail, sail full | the ship | `thing_ship` | `new96.png`, 94 |
+| Arrow, The jewelled sceptre of Mancella | the wand | `thing_wand` | `relics.png`, 14 |
 
-**Nothing near:** the Night Stalker (a hole in the dark with one eye), the Dangler (hangs head down), the firebolts, the purple arrow, the stuffed heads and the other curiosities (14) and the pieces of the games (15). These are still redrawn from the original with `style-figures.png` for manner. If they come back painted, a first good one should become the start of the others.
+**From another of ours:** Pegasus’s wings up and down from the level one, the other sails and the waiting raft from the full sail, five coins from the jade one, five stuffed heads from the dark one, the red bucket from the white.
+
+**Nothing near:** the Night Stalker (a hole in the dark with one eye), the Dangler (hangs head down), the card, the stone, the bumpers and the first stuffed head. For these the first image shows only the manner, and the first good one becomes the master. The remaining curiosities of the castle are built in code.
 
 ## Names corrected
 
@@ -138,9 +145,10 @@ These two facts belong in `routines.json`.
 
 ## Weak
 
-- **Apart from the hero, no image model was tried with these sheets.** Only the hero is proved. Most likely to go wrong: the leg in front (01, 2), five armours that do not climb, long gowns from a master in leather and breeches (Casandra above all), creatures that stay too much what they were (the Slime Weird from a snake, the Slime Wart with legs, the Rock Beetle without its antler), and all that is still redrawn from the original, the Night Stalker above all (models add teeth).
+- **Apart from the hero and his five armours, no image model was tried.** The steps, creatures and things of the pipeline are checked only as far as the tools go: sheets that are already right come back unchanged. Most likely to go wrong: the leg in front of a step, long gowns from a master in leather and breeches (Casandra above all), creatures that stay too much what they were (the Slime Weird from a snake, the Slime Wart with legs, the Rock Beetle without its antler), and what has nothing near it, the Night Stalker above all (models add teeth).
+- **Mythan Plate has the gold band in the front view only.** From the side and from behind the right wrist is plain metal with a thin gold edge. The entry asks for the band in all three.
 - The style of this book is told in words and references. Until pictures A to D of packet 00 are back, nobody has seen it.
-- The intake tool was proved on stand-ins, on Landor’s returns and on the approved hero. It adopts only exact blocks; a JPG or a smoothed return has to be asked for again. What comes back for a green ground is a guess.
+- The green ground was tried with our own pictures, as PNG and as JPEG, and not with a return of the model.
 - The paint colours in the strip are our proposal, chosen by eye. So are the numbers for fill light and pace in `docs/distinctives.md`; the original’s own pace was not measured.
 - The descriptions of town houses run close to one another where the houses do, and many of their “In the story” lines are only small jokes.
 - Some invented touches are small jokes of ours. They are marked under “Invented” and can go without loss.

@@ -32,8 +32,12 @@ export class Tape implements Dice {
   get stand() { return `${this.n} draws` + (this.real ? `, ${JSON.stringify(this.c.s.commodore)}` : ''); }
   /** Let the original's machine code draw from here: its generator [$03A6] and what begins it again [$0396] are answered by the port's, with the carry the code really has. test/commodore.test.ts
    *  holds the port's to the code itself. */
-  drives(m: Cpu) { m.hooks.set(0x396, () => this.restart()); m.hooks.set(0x3a6, (c) => { const b = this.byte(c.p & 1); if (this.real) c.p = (c.p & 0xfe) | this.c.s.commodore.small[3]; c.m[0x393] = b; c.gives(b); }); }
+  drives(m: Cpu) { drive(m, () => this); }
+  /** The carry the last number of the machine code's left, or null for even dice. */
+  get carry() { return this.real ? this.c.s.commodore.small[3] : null; }
 }
+/** The same for a machine whose tape may be changed for another. */
+export function drive(m: Cpu, tape: () => Tape) { m.hooks.set(0x396, () => tape().restart()); m.hooks.set(0x3a6, (c) => { const t = tape(), b = t.byte(c.p & 1); if (t.carry !== null) c.p = (c.p & 0xfe) | t.carry; c.m[0x393] = b; c.gives(b); }); }
 
 const slot = (w: Worn) => w.slot ?? 99, away = 32767, pack = (p: { x: number; y: number } | null) => (p ? p.x * 256 + p.y - 32767 : away), bits = (a: boolean[]) => a.reduce((n, v, i) => n + (v ? 2 ** i : 0), 0);
 export type Field = [name: string, get: (s: State) => number];
@@ -128,7 +132,7 @@ export abstract class Beside implements Machine {
     for (const [k, get] of FIELDS) same(k, b.num(k), get(s)); for (const [i, get] of STORY) same(`ST%(${i})`, b.item('ST%', i), get(s));
     s.arms.forEach((a, i) => { same(`PW%(${i})`, b.item('PW%', i), a.kind); if (a.kind) same(`PQ%(${i})`, b.item('PQ%', i), a.quality); }); s.items.forEach((v, i) => same(`PI%(${i})`, b.item('PI%', i), v)); s.chests.forEach((v, i) => same(`CC%(${i})`, b.item('CC%', i), v)); s.story.exhibits.forEach((v, i) => same(`EX%(${i})`, b.item('EX%', i), v));
     this.s.story.coins.forEach((c, i) => same(`coin ${i}`, c, s.story.coins[i])); if (JSON.stringify(this.s.road.rafts) !== JSON.stringify(s.road.rafts)) out.push(`rafts: ${JSON.stringify(this.s.road.rafts)} there, ${JSON.stringify(s.road.rafts)} here`);
-    if (this.tape.real && this.stood !== this.tape.stand) out.push(`dice: ${this.stood} there, ${this.tape.stand} here`);
+    if (this.tape.real && this.stood && this.stood !== this.tape.stand) out.push(`dice: ${this.stood} there, ${this.tape.stand} here`);
     if (!moved) this.own(b, s, same, (what) => out.push(what));
     const theirs = squeeze(b.out).replace(this.ignore.there, ''), ours = squeeze(events.filter((e) => e.e === 'say').map((e) => e.text).join(' ')).replace(this.ignore.here, ''); if (theirs !== ours) out.push(`words:\n    there ${theirs}\n    here  ${ours}`);
     const noise = events.flatMap((e) => (e.e === 'sound' ? [e.level === undefined ? String(e.id) : `${e.id}@${e.level}`] : [])); if (noise.join() !== this.sounds.join()) out.push(`sounds: ${this.sounds.join()} there, ${noise.join()} here`);

@@ -1,35 +1,10 @@
 # 16 The stadium
 
-The hero in training, turning on the spot in the middle of the ring. In the original one looks straight down on his head; here he is your finished hero, changed. He faces left by mirroring, as in the original. If a result is nearly right, do not start again. Send it back to the model with one correction at a time from the table in `../README.md`.
-
-## 1. With the shield
-
-Send `returns/01-1-standing.png` first, then `upload-1-shield.png`. Save as `returns/16-1-shield.png`.
-
-```text
-This is an edit, not a new drawing. The first image is finished pixel art from my game: the same man three times, from the side, from the front and from behind. Keep everything about how it is drawn: the size of the pixels, the outline, the colours, the proportions, the size and the place of every figure, and the flat magenta background, #FF00FF. Change only what I list, in the same simple style. No new detail, no shadow, no text.
-
-The second image shows the original’s tiny pictures of the same man in training, seen from straight above. Take from it only the colours and where he holds the shield. Draw him standing, as in the first image.
-
-Change, on all three figures alike:
-- Clothes: bare chest and a white headcloth instead of the tunic; the rawhide leggings and the gold armband on the right wrist stay.
-- Stance: a slight crouch, knees bent, feet where they are.
-- He holds a large round shield of light blue steel up before him with both arms. Left figure: the shield is at the right, seen from its edge. Middle figure: it covers him from chin to knee, his eyes above it. Right figure, from behind: it shows as a blue crescent on both sides of him.
-```
-
-## 2. With the bow
-
-Send your finished `returns/16-1-shield.png` first, then `upload-2-bow.png`. Save as `returns/16-2-bow.png`.
-
-```text
-This is an edit, not a new drawing. The first image is finished pixel art from my game: the same man three times in training, with a shield, from the side, from the front and from behind. Keep everything about how it is drawn: the size of the pixels, the outline, the colours, the proportions, the size and the place of every figure, and the flat magenta background, #FF00FF. Change only what I list, in the same simple style. No new detail, no shadow, no text.
-
-The second image shows the original’s tiny pictures of the same man with a bow, seen from straight above, for the colours only.
-
-Change only what he holds: instead of the shield a bow of light blue wood with a white string, at full draw. Left figure: he aims to the right. Middle figure: he aims straight at us. Right figure: he aims away from us. Everything else stays.
-```
+The hero in training is made by the sprite pipeline: `trainee_shield` and `trainee_bow` in `sprites/manifests/characters.json`. Only the firebolts are asked for here. `sheet.png` shows the original’s pictures, seen from straight above. If a result is nearly right, do not start again: send it back with one correction at a time.
 
 ## 3. The firebolts
+
+Nothing of Landor’s is near, so these are redrawn from the original.
 
 Send `../00-style/style-figures.png` first, then `upload-3-firebolts.png`. Save as `returns/16-3-firebolts.png`.
 

@@ -9,3 +9,7 @@ site/
 
 # rendered again from the SID files by research/tools/render_with_vsid.py
 research/extraction/media/audio-renders-resid/*.wav
+
+# comparisons and metrics, made again from sprites/out_6x by sprites/scripts/normalize_sprite.py; raw/ is kept, since no candidate can be made twice
+sprites/qa/*
+!sprites/qa/.gitkeep

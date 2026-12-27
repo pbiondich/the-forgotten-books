@@ -49,6 +49,14 @@ export type Event =
   | { e: 'guise'; guise: 'none' | 'invisible' | 'uniform' } // how you look to them
   | { e: 'siren'; level: 0 | 1 | 2 } // the fortress's lights: not yet, yellow, red
   | { e: 'beyond'; tile: number } // what lies past the edge of the map is drawn otherwise from now on
+  // the gaming houses, the schools and the Stones (src/contests/). What lies on the table at any moment is `table` in the state; these say what moves
+  | { e: 'game'; game: 'blackjack' | 'flipflop' | 'stones' | 'stadium'; on: boolean } // you sit down, or get up again
+  | { e: 'card'; to: 'hero' | 'dealer'; place: number; card: number | null } // 1 to 10, null for one that lies face down. The dealer's first is told again, in its place, when he turns it up
+  | { e: 'ball'; way: number[]; bucket: number; red: boolean; wanted: number | null } // a ball of Flip-Flop fell: at each of the eight rows 1 to the right, 0 to the left. `wanted` is the bucket you named, null when the house only shows you
+  | { e: 'dice'; hero: number[]; dealer: number[] | null } // the Stones as you see them: his are null until somebody challenges
+  | { e: 'bid'; by: 'hero' | 'dealer'; count: number; value: number }
+  | { e: 'challenge'; by: 'hero' | 'dealer'; count: number; value: number; there: number; won: boolean } // the bid, how many there really were, and whether it went your way
+  | { e: 'wave'; level: number; wave: number; hits: number } // a wave of the stadium is over; `hits` in this session so far
   | { e: 'scene'; id: string } // the page may stop and show something: 'ambush', 'pegasus', 'warlord'... The names are listed in docs/port-map.md
   // towns
   | { e: 'roof'; house: number; off: boolean; cells: number[] } // a house opens before you or closes behind you: the squares are the map's (`changed`), and `altered` is not told as well

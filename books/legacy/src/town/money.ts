@@ -10,15 +10,15 @@ export function till(g: Game) { const gold = 150 + R.int(g.dice.rnd() * 10) * 10
 /** 5000 */
 export function robBank(g: Game) { serve(g, 'bank'); if (++here(g).taken.bank > 1) return g.say('town.bankEmpty'); till(g); }
 
-/** 5007-5180. The interest is added before anything else, but the day it was reckoned to is written down only when the balance is told. So
- *  somebody who asks for nothing gets it, and gets it again the next time. The original's; kept. */
+/** 5007-5180. MENDED BY PAUL, 26 December 2026: the day is noted as the interest is added, so it is paid once for the days that have passed. The original
+ *  notes it only when it tells the balance, and somebody who asks for nothing is paid the same again the next time. */
 export function* bank(g: Game): Turn {
-  const s = g.s, h = s.hero; g.put('bank', R.withInterest(h.bank, s.days, s.dealings.bankDay)); serve(g, 'bank'); g.told('town.bank'); g.say('town.services');
+  const s = g.s, h = s.hero; g.put('bank', R.withInterest(h.bank, s.days, s.dealings.bankDay)); s.dealings.bankDay = R.int(s.days); serve(g, 'bank'); g.told('town.bank'); g.say('town.services');
   const what = yield* g.pick('town.makeChoice', undefined, [{ id: 0, label: PACK.items[0] }, { id: 1, label: g.text('town.deposit') }, { id: 2, label: g.text('town.withdraw') }, { id: 3, label: g.text('town.inquiry') }], 0); let moved = 0;
   if (!what) { g.say('town.noBanking'); return yield* leaveCounter(g); }
   if (what === 1) { if (h.gold < 1) { g.say('town.nothingToDeposit'); return yield* leaveCounter(g); } moved = yield* g.amount('town.depositHowMuch', undefined, offered(h.gold)); if (!(yield* canPay(g, moved))) return; g.change('gold', -moved); g.change('bank', moved); }
   if (what === 2) { if (h.bank < 1) { g.say('town.nothingToWithdraw'); return yield* leaveCounter(g); } moved = yield* g.amount('town.withdrawHowMuch', { bank: h.bank }, offered(h.bank)); if (moved > h.bank) return yield* tooDear(g); g.change('gold', moved); g.change('bank', -moved); g.say('town.withdrew', { gold: moved }); }
-  if (moved) g.sound(25); s.dealings.bankDay = R.int(s.days); g.say('town.balance', { bank: h.bank }); yield* leaveCounter(g);
+  if (moved) g.sound(25); g.say('town.balance', { bank: h.bank }); yield* leaveCounter(g);
 }
 
 /** 8000-8270. You owe one and a half times what you borrow. A part payment takes only four fifths of itself off. */

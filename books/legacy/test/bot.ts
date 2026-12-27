@@ -1,7 +1,8 @@
 // A player who never tires: plays through the same calls a person has, one to a tick. It knows the maps, obeys every rule, spends only what
-// it has, and can die. So far it plays the open country, the museum, the dungeons, the towns (town-bot.ts), the castle and the fortress (castle-bot.ts); each module that is ported adds what to do in its place (`play` below).
+// it has, and can die. So far it plays the open country, the museum, the dungeons, the towns (town-bot.ts), the castle and the fortress (castle-bot.ts) and the contests (contest-player.ts); campaign.ts makes it follow the story to its end. Each module that is ported adds what to do in its place (`play` below).
 import { Game } from '../src/game.ts'; import * as L from '../src/land.ts';
 import { EXHIBIT, ITEM, type Dir, type Road, type Spot, type State } from '../src/state.ts'; import { HEIGHT, MAP, WIDTH } from '../src/pack/museum.ts'; import { MAPS } from '../src/pack/dungeon.ts'; import type { Answer, Question } from '../src/turn.ts'; import type { Event } from '../src/events.ts'; import type { WordId } from '../src/words.ts'; import { Townsman } from './town-bot.ts'; import { Castellan } from './castle-bot.ts';
+import { StateDice } from '../src/dice.ts'; import { atTheTable, type Purse } from './contest-player.ts';
 import displays from '../data/maps/museum.json' with { type: 'json' };
 
 export interface Tally { turns: number; deaths: number; faints: number; met: number; slain: number; deals: number; entered: string[]; starved: number; robbed: number; displays: number[]; levels: number[]; dungeons: number[]; opened: number; prizes: number; strength: number[] }
@@ -10,9 +11,9 @@ const at = (p: Spot) => p.x * 256 + p.y;
 export class Bot {
   g: Game; goals: Spot[]; tally: Tally = { turns: 0, deaths: 0, faints: 0, met: 0, slain: 0, deals: 0, entered: [], starved: 0, robbed: 0, displays: [], levels: [], dungeons: [], opened: 0, prizes: 0, strength: [] }; done = ''; events: Event[] = [];
   /** One visit in so many is a crime. 0 is an honest life. */
-  rogue = 0; crimes = { counters: 0, robbed: 0, killed: 0, jailed: 0, fled: 0 }; private townsman: Townsman | null = null; private visits = 0; private wary = false; // who has died does not begin the next visit with a crime, or would never get out of the first town
-  private castellan: Castellan | null = null;
-  private path: Leg[] = []; private blows = 0; private starving = false; private asked = false; private round = new Set<number>(); private lair = false;
+  rogue = 0; crimes = { counters: 0, robbed: 0, killed: 0, jailed: 0, fled: 0 }; protected townsman: Townsman | null = null; private visits = 0; private wary = false; // who has died does not begin the next visit with a crime, or would never get out of the first town
+  protected castellan: Castellan | null = null;
+  protected path: Leg[] = []; private blows = 0; private starving = false; private asked = false; private round = new Set<number>(); private lair = false;
   /** `goals` are doors to go in at, in turn. */
   constructor(g: Game, goals: Spot[]) { this.g = g; this.goals = [...goals]; }
 
@@ -21,28 +22,30 @@ export class Bot {
     const g = this.g; if (this.done) return false; if (g.question) { if (!g.answer(this.answer(g.question))) throw new Error(`no answer to ${g.question.id}`); } else { this.tally.turns++; this.play(); }
     for (const e of g.take()) this.note(e); return !this.done;
   }
-  private note(e: Event) {
+  protected note(e: Event) {
     const t = this.tally; if (e.e === 'change' && e.what === 'food') this.starving = e.now <= 0; this.events.push(e); if (this.events.length > 40) this.events.shift();
     if (e.e === 'fell') { if (e.how === 'died') { t.deaths++; this.wary = true; if (this.starving) t.starved++; } else t.faints++; this.path = []; } if (e.e === 'met') t.met++; if (e.e === 'slain') t.slain++; if (e.e === 'parted' && e.why === 'dealt') t.deals++; if (e.e === 'scene' && e.id === 'ambush') t.robbed++; if (e.e === 'entered') { const w = this.townsman; if (w) { for (const k of Object.keys(w.tally) as (keyof typeof w.tally)[]) this.crimes[k] += w.tally[k]; } this.townsman = null; this.castellan = null; if (e.place !== 'overworld') t.entered.push(e.place + e.which); if (e.place === 'town') { this.townsman = new Townsman(this.g, this.rogue > 0 && ++this.visits % this.rogue === 0 && !this.wary); this.wary = false; } } if (e.e === 'say' && e.id === 'town.latestOffer' && this.townsman) this.townsman.last = e.text; if (e.e === 'moved' && e.how === 'put') this.path = [];
     if (e.e === 'entered') { this.path = []; this.round.clear(); } if (e.e === 'entered') { if (e.place === 'dungeon') { t.dungeons.push(e.which); this.lair = true; } else if (e.place === 'museum') this.lair = false; } if (e.e === 'opened') t.opened++; if (e.e === 'scene' && e.id === 'prize') t.prizes++; if (e.e === 'change' && e.what === 'strength') t.strength.push(e.now); if (e.e === 'case' && e.open) t.displays.push(e.display); if (e.e === 'change' && e.what === 'level') t.levels.push(e.now);
   }
 
-  private play() { const g = this.g; if (g.s.over) { this.done = g.s.over; return; } if (g.s.place === 'museum') return this.museum(); if (g.s.place === 'dungeon') return this.below(); if (g.s.place === 'town' && g.s.town) { this.townsman ??= new Townsman(g, false); this.townsman.g = g; this.townsman.tick(); return; } if (g.s.place === 'castle' || g.s.place === 'fortress') { const c = (this.castellan ??= new Castellan(g, g.s.hero.maxHp < 1000 || !g.s.items[ITEM.ironKey]) /* without the Caretaker's key he only looks in */); c.g = g; if (!c.tick()) this.done = c.done || `at a loss in the ${g.s.place}`; return; } if (g.s.place !== 'overworld') { if (!g.do('leave')) this.done = `cannot leave the ${g.s.place}`; return; } this.road(); }
+  protected play() { const g = this.g; if (g.s.over) { this.done = g.s.over; return; } if (g.s.place === 'museum') return this.museum(); if (g.s.place === 'dungeon') return this.below(); if (g.s.place === 'town' && g.s.town) { this.townsman ??= new Townsman(g, false); this.townsman.g = g; this.townsman.tick(); return; } if (g.s.place === 'castle' || g.s.place === 'fortress') { const c = (this.castellan ??= new Castellan(g, g.s.hero.maxHp < 1000 || !g.s.items[ITEM.ironKey]) /* without the Caretaker's key he only looks in */); c.g = g; if (!c.tick()) this.done = c.done || `at a loss in the ${g.s.place}`; return; } if (g.s.place !== 'overworld') { if (!g.do('leave')) this.done = `cannot leave the ${g.s.place}`; return; } this.road(); }
   /** A round of the museum, as somebody would go it who has read the signs: the welcome, the way into the rest, the Caretaker, every case there is a coin
    *  for and that has something new, and out at the nearest door. What is behind a wall waits for another visit. */
-  private museum(): void {
+  protected museum(): void {
     const g = this.g, s = g.s, m = s.museum, ex = s.story.exhibits, shut = (x: number, y: number) => (m.changed[x + y * WIDTH] ?? 0) >= 126, round = this.round;
     if (m.display === EXHIBIT.caretaker && m.close && !this.asked) { this.asked = true; g.do('speak'); return; } // once more, in case
-    const wants = (d: number) => (d === EXHIBIT.welcome ? shut(3, 10) : d === EXHIBIT.caretaker || d === EXHIBIT.artifact ? ex[d] >= 0 : s.items[coinOf(d)] > 0 && (ex[d] === 0 || (d === EXHIBIT.weaponry && ex[d] === 1) || (d === EXHIBIT.fountain && s.items[ITEM.tulip] > 0)));
+    const wants = (d: number) => (d === EXHIBIT.welcome ? shut(3, 10) : d === EXHIBIT.caretaker || d === EXHIBIT.artifact ? ex[d] >= 0 : s.items[coinOf(d)] > 0 && this.wants(d));
     let way: Dir[] | null = null, goal = -1;
     for (const d of [EXHIBIT.welcome, EXHIBIT.artifact, EXHIBIT.caretaker, 1, 3, 4, 6, 8, 10, 11, 7, 2, 5, 9, 12, 13]) if (!round.has(d) && wants(d) && (way = indoors(s, (x, y, f) => before(d, x, y, f)))) { goal = d; break; }
     if (!way && shut(12, 13)) way = indoors(s, (x, y) => x === 12 && y === 13);
     if (way && !way.length) { round.add(goal); this.asked = false; g.do('xamine'); return; } if (way) { g.move(way[0]); return; }
     way = indoors(s, (x, y) => MAP[x + y * WIDTH] === 115); if (!way) { this.done = `shut in the museum at ${m.x},${m.y}`; return; } if (way.length) g.move(way[0]); else if (s.held !== ITEM.armband) g.do('hold', ITEM.armband); else g.do('use');
   }
+  /** Whether a display that there is a coin for is worth it. */
+  protected wants(d: number): boolean { const s = this.g.s, ex = s.story.exhibits; return ex[d] === 0 || (d === EXHIBIT.weaponry && ex[d] === 1) || (d === EXHIBIT.fountain && s.items[ITEM.tulip] > 0); }
   /** Down to what the dungeon is for, and out again, opening whatever lies on the way; searching before each hidden thing it knows of; and out at once when it
    *  goes badly. It turns to whatever stands beside it and fights that first. */
-  private below(): void {
+  protected below(): void {
     const g = this.g, s = g.s, v = s.dungeon!, h = s.hero, it = s.items, step = (f: number) => ({ x: (v.x + AHEAD[f][0]) & 15, y: (v.y + AHEAD[f][1]) & 15 }), low = h.hp < h.maxHp * 0.4, toward = (f: number): Dir => (((f - v.facing) & 3) as Dir);
     if (v.befuddled) { g.pass(); return; } if (low && it[ITEM.herbs]) { if (s.held !== ITEM.herbs) g.do('hold', ITEM.herbs); else g.do('use'); return; }
     const beside = ([0, 1, 2, 3] as Dir[]).filter((f) => { const p = step(f); return v.beasts.some((b) => b?.x === p.x && b.y === p.y) && square(s, v.level, p.x, p.y) !== 255; });
@@ -52,8 +55,8 @@ export class Bot {
     if (p === 'climb') { g.do(v.here === 5 ? 'xamine' : 'climb'); return; } if (p !== v.facing) { g.move(toward(p) === 2 ? 1 : toward(p)); return; } const to = step(p), t = square(s, v.level, to.x, to.y); if (t > 0 && t < 5) { g.do('xamine'); return; } g.move(0);
   }
   /** On another land, unless the next goal is a door there, the way home; but on the Three Sisters the Pirate's Lair first, once in a journey, while its treasure is still to be won. */
-  private get goal(): Spot | undefined { const r = this.g.s.road, goal = this.goals[0]; return goal && r.land && L.groundAt(r.land, goal.x, goal.y) > 7 ? goal : r.land === 1 ? (this.lair || this.g.s.story.learned[EXHIBIT.pirates] ? SISTERS_GATE : LAIR) : r.land === 2 ? { x: 175, y: 76 } : this.goals[0]; }
-  private road(): void {
+  protected get goal(): Spot | undefined { const r = this.g.s.road, goal = this.goals[0]; return goal && r.land && L.groundAt(r.land, goal.x, goal.y) > 7 ? goal : r.land === 1 ? (this.lair || this.g.s.story.learned[EXHIBIT.pirates] ? SISTERS_GATE : LAIR) : r.land === 2 ? { x: 175, y: 76 } : this.goals[0]; }
+  protected road(): void {
     const g = this.g, s = g.s, h = s.hero, r = s.road, m = r.meeting;
     if (m?.stage === 'friendly') { g.do('speak'); return; }
     if (m?.stage === 'hostile') { this.blows++; const best = this.dreaded(m.weakness); if (best !== null && s.weapon.slot !== best) { g.do('weapon', best); return; } if (h.hp < 45 && this.blows % 5) { this.path = []; g.move((((m.from ?? 0) + 2) & 3) as Dir); return; } g.do('fight'); return; }
@@ -64,7 +67,10 @@ export class Bot {
   }
   /** Where the weapon a creature dreads is, if it is carried; otherwise the best one. */
   private dreaded(weakness: number): number | null { const a = this.g.s.arms.slice(0, 5), i = a.findIndex((v) => v.kind && v.kind === weakness); if (i >= 0) return i; let best = -1; a.forEach((v, k) => { if (v.kind > (best < 0 ? 0 : a[best].kind)) best = k; }); return best < 0 ? null : best; }
-  private answer(q: Question): Answer {
+  /** How it plays at a table, and with what in mind: see contest-player.ts. */
+  protected purse: Purse = { bet: 40, came: 0, games: 0 }; private chance = new StateDice({ dice: 1 });
+  protected answer(q: Question): Answer {
+    const game = atTheTable(q, this.g.s.table, this.g.s.hero.gold, this.purse, () => this.chance.rnd()); if (game !== null) return game;
     const own = this.castellan?.answer(q) ?? this.townsman?.answer(q); if (own !== undefined && own !== null) return own;
     const h = this.g.s.hero, price = Number((/for (\d+) gold/.exec(q.text) ?? [])[1] ?? 0), id: WordId = q.id;
     if (q.ask === 'yes') {
@@ -81,7 +87,7 @@ const SISTERS_GATE = door(L.TERRAIN.museum2);
 /** The door of the first dungeon, on the same land. */
 export const LAIR = door(L.TERRAIN.dungeon);
 /** The coin a display takes, from data/maps/museum.json and not from the rules. */
-const coinOf = (d: number) => displays.exhibits.find((e) => e.number === d)?.coin ?? 0;
+export const coinOf = (d: number) => displays.exhibits.find((e) => e.number === d)?.coin ?? 0;
 const AHEAD = [[0, -1], [1, 0], [0, 1], [-1, 0]] as const;
 const CASES = displays.exhibits.map((e) => e.at), before = (d: number, x: number, y: number, f: Dir) => x + AHEAD[f][0] === CASES[d][0] && y + AHEAD[f][1] === CASES[d][1];
 /** The keys to press to stand somewhere in the museum: 0 ahead, 1 and 3 turn. Empty if the hero is there, null if there is no way. */

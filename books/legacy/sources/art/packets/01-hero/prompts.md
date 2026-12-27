@@ -1,66 +1,53 @@
 # 01 The hero
 
-The person the player looks at for the whole game, and the pattern for everyone else. So first one picture of him standing, from three sides. **Only when you like that man, go on.** (If you have made him already with the words you were given to try, save him under the name below; they ask for the same thing.) The steps are then small changes to that same picture. Always start from it, never from another step. `sheet.png` shows all the shapes the original has. If a result is nearly right, do not start again. Send it back to the model with one correction at a time from the table in `../README.md`.
+**He is approved** (26 December 2026) and is the master of the sprite pipeline: `sprites/master/master_reference.png` at the top of the repository. How he was got is told in `returns/README.md`. His five armours are in `sprites/manifests/characters.json`.
 
-## 1. Standing, from three sides
+What the pipeline does not have yet are his steps; `sprites/PROPOSAL.md` says how it could. Until you accept that, or change it, here is the way by hand. The starting pictures show him standing wherever a step is wanted. Ask for a PNG: a JPG smears the pixels. `sheet.png` shows all the shapes the original has. If a result is nearly right, do not start again: send it back with one correction at a time.
 
-Send `../00-style/style-figures.png` first, then `upload.png`. Save as `returns/01-1-standing.png`.
+## 2. Walking, from the side
 
-```text
-You are drawing pixel art for a private remake of a fantasy role-playing game from 1987. In the finished game flat pixel art figures stand in a solid, lit 3D world.
-
-The first image shows finished figures from the sister game, people above and creatures below, not to one scale. Draw in exactly that manner: the same size of pixel, the same dark outline, clean shading in few flat tones. Copy none of them.
-
-The second image holds the original’s own tiny picture of the hero, enlarged: from the side, from the front and from behind. Redraw him as one finished figure in those three views.
-
-Rules:
-- Three figures in one row, in the same places as in the second image, large, all exactly the same height, feet on one line.
-- The whole background is one flat pure magenta, #FF00FF, right into the corners. No scenery, ground, shadow, border, line, number or text.
-- A wide gap round every object. Nothing touches a neighbour or the edge.
-- No magenta, violet or hot pink inside the figures.
-- Proportions: large-headed, as in the first image, the head about a third of the height. From the second image take only the stance, the direction, the broad shoulders and the main colour.
-- True pixel art: crisp square pixels, about 96 of them from head to foot, few colours, no blur.
-- Seen at eye level, never from above.
-- Soft, even light from the upper left. The game adds its own light and shadow.
-- One landscape image, 1536 x 1024 or larger.
-
-The figures: one and the same man, standing still, with the same face, hair, clothes and colours. Left: seen from the side, facing right, arms hanging. Middle: facing us, feet apart, both fists on his hips, elbows out, a clear gap between each arm and the body. Right: the same stance seen from behind. This stance is the most important thing in the picture.
-
-Who: a poor country man of about 25, lean and broad-shouldered, with a weathered, open face and sandy hair tied at the back of the neck. An undyed white tunic to mid-thigh, belted with cord, over tan rawhide leggings, feet wrapped in hide. White is his colour: the tunic is the largest and brightest area of the figure. On his right wrist a broad, plain gold armband, the only valuable thing he owns: it is on the arm nearer to us when he faces right, and at the left of the picture when he faces us. No weapon, no cloak, no hat, no armour.
-```
-
-## 2. The leg nearer to us in front
-
-Send your approved `returns/01-1-standing.png`, alone. Save as `returns/01-2-near-leg.png`.
+Send `start-2-steps-side.png`, alone. Save as `returns/01-2-steps-side.png`.
 
 ```text
-This is an edit, not a new drawing. The first image is finished pixel art from my game: the same man three times, from the side, from the front and from behind. Keep everything about how it is drawn: the size of the pixels, the outline, the colours, the proportions, the size and the place of every figure, and the flat magenta background, #FF00FF. Change only what I list, in the same simple style. No new detail, no shadow, no text.
+Edit this picture. It shows one finished pixel art game figure three times, all alike, standing and facing right.
 
-Left figure: he walks to the right with a long, loose step. The leg nearer to us is in front, stretched out, its heel just touching the ground; all of it can be seen. The leg farther from us is behind, on its toes, half hidden. The nearer arm, with the gold band, swings back; the farther arm swings forward.
-Middle figure: he walks towards us. The fists have left the hips and both arms hang loosely. The leg at the right of the picture is lifted: knee bent, foot clear of the ground.
-Right figure, from behind: he walks away from us, arms hanging loosely. The leg at the right of the picture is lifted: knee bent, a little of the sole to be seen.
+Keep exactly: the size and place of every figure; the size of the square pixels; the mouth: one short flat line, not a smile; the thin dark outline; the simple shading in few flat tones; and the flat pure magenta background (#FF00FF) with nothing else in the picture.
+Keep also the large head (about a third of the figure’s height), the face, the hair, the clothes and the gold band on the arm nearer to us.
+
+Change only the legs and arms, so that the three figures become three moments of one walk to the right:
+- Left figure: a long step. The leg nearer to us is in front, its heel just touching the ground, all of it to be seen. The leg farther from us is behind. The nearer arm swings back.
+- Middle figure: the legs pass. The nearer leg is straight and carries him. The farther leg is bent behind it, its foot off the ground. The arms hang.
+- Right figure: a long step with the other leg. The leg farther from us is in front, its thigh half hidden behind the nearer one. The leg nearer to us is behind, on its toes. The nearer arm swings forward.
+
+Do not add detail, do not make anything taller or more realistic, and do not smooth the pixels.
 ```
 
-## 3. The leg farther from us in front
+If it is nearly right, one of these, one at a time:
 
-Send `returns/01-1-standing.png` again, alone. Save as `returns/01-3-far-leg.png`.
+- “Keep everything. Only change the right figure: the leg farther from us is in front, the nearer leg behind.”
+- “Keep everything. Only make all three figures the same height, feet on one line.”
+- “Keep everything. Only make the mouth one short flat line.”
+
+## 3. Walking, from the front and from behind
+
+Send `start-3-steps-front-back.png`, alone. Save as `returns/01-3-steps-front-back.png`.
 
 ```text
-This is an edit, not a new drawing. The first image is finished pixel art from my game: the same man three times, from the side, from the front and from behind. Keep everything about how it is drawn: the size of the pixels, the outline, the colours, the proportions, the size and the place of every figure, and the flat magenta background, #FF00FF. Change only what I list, in the same simple style. No new detail, no shadow, no text.
+Edit this picture. It shows one finished pixel art game figure twice: from the front and from behind.
 
-Left figure: he walks to the right with a long, loose step. The leg farther from us is in front, stretched out, its heel just touching the ground; the top of it is hidden behind the other thigh. The leg nearer to us is behind, on its toes, and all of it can be seen. The nearer arm, with the gold band, swings forward; the farther arm swings back.
-Leave the middle and the right figure exactly as they are.
+Keep exactly: the size and place of every figure; the size of the square pixels; the mouth: one short flat line, not a smile; the thin dark outline; the simple shading in few flat tones; and the flat pure magenta background (#FF00FF) with nothing else in the picture.
+Keep also the large head (about a third of the figure’s height), the face, the hair, the clothes and the gold band on his right wrist.
+
+Change only the arms and one leg, so that both are in the middle of a step:
+- Left figure, walking towards us: the arms hang loosely, no fists on the hips. The leg at the right of the picture is lifted, knee bent, foot clear of the ground.
+- Right figure, walking away from us: the arms hang loosely. The leg at the right of the picture is lifted, knee bent.
+
+Do not add detail, do not make anything taller or more realistic, and do not smooth the pixels.
 ```
 
-## 4. The legs passing
+If it is nearly right, one of these, one at a time:
 
-Send `returns/01-1-standing.png` again, alone. Save as `returns/01-4-passing.png`.
+- “Keep everything. Only lift the foot at the right of each figure a little higher.”
+- “Keep everything. Only let the arms hang down.”
 
-```text
-This is an edit, not a new drawing. The first image is finished pixel art from my game: the same man three times, from the side, from the front and from behind. Keep everything about how it is drawn: the size of the pixels, the outline, the colours, the proportions, the size and the place of every figure, and the flat magenta background, #FF00FF. Change only what I list, in the same simple style. No new detail, no shadow, no text.
-
-Left figure: the middle of a step to the right. The leg nearer to us is straight and carries him. The leg farther from us passes behind it, knee bent, foot off the ground. Both arms hang close to the body.
-Leave the middle and the right figure exactly as they are.
-```
-
-To judge 2 and 3, lay them side by side: the front leg must be whole in 2 and disappear behind the other thigh in 3. If both look the same, name the leg again. The other step of the front and back view is made by mirroring, as in the original.
+The other step is made by mirroring, as in the original, so the gold band changes sides with it.

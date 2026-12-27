@@ -22,7 +22,7 @@ Museum:
 13. **Looking at the inventory changes nothing.** In the original it also turned the light up in the dark part and closed an open case, because it drew the view anew (13A:2100, 30500). Inventory is the page's here (3).
 14. **The Caretaker's own count at the end.** Spoken to with S when the medal is due, the original writes a left-over number into EX%(14) as it loads the ending. Here the count stays as it is. Nothing reads it afterwards.
 15. **After Stones of Wisdom** the original loads the museum anew, so the inner doors shut again if they were not open for good, the knife's case opens again, and the hero stands turned as he was. The same here, in one turn: `stones` is played inside the turn that paid the coin, then the museum begins again (`entered` is told).
-16. **While the ending is not built**, the hero comes back into the museum after the medal. The line goes when `ending` sets `over`.
+16. **While the ending was not built** the hero came back into the museum after the medal. It is built, and nobody comes back.
 17. **Titles and questions.** "WOULD YOU LIKE TO GO TO" and "DO YOU WANT TO" are put together from pieces in the original; here each question is a whole line, for the copy edit. Hyphens that only broke a line are gone ("PASS-WORD"); "north-east" keeps its own.
 
 Dungeons:
@@ -36,7 +36,7 @@ Dungeons:
 
 Towns:
 
-24. **A killing is forgotten in jail.** Whoever kills a merchant and is not found out yet (V8 counts his steps), then robs the bank or the mint and is overwhelmed, sits in jail with the count still running. The jailer does not answer while it runs, and when it is up the alarm goes, and he does not answer because of that. No guard can reach into the cell, nothing can be struck through the bars, LEAVE is refused: in the original the game is over there and then, without saying so. Here the count stops with the jail. Besides the last fortune, which Paul has mended, it is the only rule of the towns that differs from the original; `test/town.test.ts` names both.
+24. **A killing is forgotten in jail.** Whoever kills a merchant and is not found out yet (V8 counts his steps), then robs the bank or the mint and is overwhelmed, sits in jail with the count still running. The jailer does not answer while it runs, and when it is up the alarm goes, and he does not answer because of that. No guard can reach into the cell, nothing can be struck through the bars, LEAVE is refused: in the original the game is over there and then, without saying so. Here the count stops with the jail. Besides what Paul has had mended (below), it is the only rule of the towns that differs from the original; `test/town.test.ts` names both. **Settled by Paul, 26 December 2026: it stays so.**
 25. **Remembered and in debt.** When the guards remember you, the original does not look whether the lender is waiting (154:25100 jumps over it) and leaves in that variable what the open country last kept there, the number of creatures of the last meeting. So after a stay in jail the shops might or might not serve you. Here they do.
 26. **The spell last chosen** is an item's number here (call 6 above). The town's menu still shows flame, bolt and nothing, had or not, and stands on the flame unless the bolt was last.
 27. **Lists.** A shop's list is the choices of its question, with prices. Where the original had a heading over a part of the list (“dungeon use only”) or a note beside an entry (“not needed”), it stands in brackets behind the name. “Gold: 123”, “Items” and “Prices” over the lists and “Press key to continue” are left to the page.
@@ -45,22 +45,36 @@ Towns:
 30. **Less than no gold.** A shop can be made to end up with a negative offer (see below), and somebody who takes it owes gold. The fortune teller’s price is then reckoned as for no gold; the original stops with an error on the root of a negative number.
 31. **A game saved in a town before the towns were built** has no visit in it. LEAVE leaves; anything else begins the visit.
 
+Contests and story:
+
+32. **A bid that nobody can top.** When the dealer at Stones has bid all the dice there are and in sixes, or more than there are, the original still offers you a bid, asks for one of no numbers, writes its list over its own program [SYS 49200, $AF03] and is lost for good. Here only the challenge is offered then. It happens about once in two thousand rounds. [177:230]
+33. **The Baron and the fallen fortress.** Spoken to again, he marks you again and sets story number 18 back to 1 [12E:300]. Kept while the Compendium is still to be won. But once the fortress is rubble (4) it stays 4: otherwise the bandits could take the Compendium from a hero who has brought it home that far, which Paul has closed, and from level 6 on Pegasus will not fly a second time.
+34. **How long Flip-Flop waits** is reckoned, not read: the original counts BASIC loops (seven passes at the easiest level and five at the hardest, with 28 to 21 looks at the keys in each). Taken as 14.5 sixtieths for the empty loop and 1.8 for a look, which makes 7.6 seconds at the first level and 4.4 at the last, and 108 sixtieths for the quick turning before each ball. A tenth more or less would not surprise. The bumpers and the ball go by the machine's own clock and are exact.
+35. **One throw for a seed** is made where the original's machine code used a source of its own: one for a visit to Flip-Flop, one for a wave in the stadium. The random numbers inside are even ones in the original's ranges, by Paul's decision.
+36. **The button in the stadium is up as a wave begins.** The original looks at it once more before the first beat, so somebody who holds it down already shoots up to three beats earlier, some hundredths of a second.
+37. **What touches what in the stadium** is reckoned from the original's own figures, dot by dot, in the lines that the screen drew since the last beat, because it left that to the video chip. The chip's lines are taken to begin where the interrupt was asked for; the real machine is a few lines later.
+38. **The bumpers' haste.** They turn quickly (8) while the house pays or gloats, for as long as the original's waits come to; in practice they turned at 50 while you were asked whether to go on, which is left to the page (`before`).
+39. **Instructions, briefing and practice** are asked for at each visit, as in the original. A page may answer for a player who knows the game.
+40. **The credits** are said once. The original goes round with them for ever.
+
 Castle and fortress:
 
-32. **Nothing is mended here, and three things wait for Paul** (“For Paul, some day”, at the end): the gas trap's door, the hero who is held fast without a herb, and the jailer who does not come. Two of them can end a game for good. The original's way is what plays; `test/castle.test.ts` shows each beside another.
-33. **The spell last chosen** is forgotten on coming in, as in the original (122:120), so the menu stands on the flame. The spells go by their short names there, Flame and Bolt.
-34. **What only paces.** The original sounds a note for each letter of what the loudspeakers say when the Warlord falls; here `tone` is told once a line. It also throws the dice 182 times to make the light of the explosion flicker (122:1891), after which it loads the open country. Those throws are not made.
-35. **The way through the tunnel** is told square by square, 199 of them, each with its sound, because the original shows them one at a time. A page may well run them together: the scene `tunnel` comes first.
-36. **Who strikes.** The original only counts who can reach you. Here `attacked` also says who, by the list. When it counts somebody who is no longer there (in uniform, after a miss, the guards are not counted anew), `at` is -1.
-37. **A game saved in the castle or the fortress before they were built** begins the visit.
+41. **Nothing is mended here, and three things wait for Paul** (“For Paul, some day”, at the end): the gas trap's door, the hero who is held fast without a herb, and the jailer who does not come. Two of them can end a game for good. The original's way is what plays; `test/castle.test.ts` shows each beside another.
+42. **The spell last chosen** is forgotten on coming in, as in the original (122:120), so the menu stands on the flame. The spells go by their short names there, Flame and Bolt.
+43. **What only paces.** The original sounds a note for each letter of what the loudspeakers say when the Warlord falls; here `tone` is told once a line. It also throws the dice 182 times to make the light of the explosion flicker (122:1891), after which it loads the open country. Those throws are not made.
+44. **The way through the tunnel** is told square by square, 199 of them, each with its sound, because the original shows them one at a time. A page may well run them together: the scene `tunnel` comes first.
+45. **Who strikes.** The original only counts who can reach you. Here `attacked` also says who, by the list. When it counts somebody who is no longer there (in uniform, after a miss, the guards are not counted anew), `at` is -1.
+46. **A game saved in the castle or the fortress before they were built** begins the visit.
 
 ## Settled by Paul: slips that are not kept
 
-All of his decisions are in [decisions.md](decisions.md). The first two concern the open country, the third the towns. The comparison runs the original with the line as he wants it (`MENDED` in `test/original/basic.ts`), and one more test holds that line to the original's wherever they should agree.
+All of his decisions are in [decisions.md](decisions.md). The first two concern the open country, the next three the towns. The comparison runs the original with the line as he wants it (`MENDED` in `test/original/basic.ts`), and one more test holds that line to the original's wherever they should agree.
 
 - **Food from a friendly stranger.** The original has `.45+.2*(FO<50)`, and yes is -1, so somebody with under 50 days of food was offered it 25 times in 100 and everybody else 45. Now it is 65 and 45. [14E:4100] Mended by Paul, 26 December 2026.
 - **The bandits after the fortress.** They take the Compendium from anybody of level 3 to 6 at the next meeting in the open, and now and then from a lower one. Whoever put off the Caretaker's call for level 7 came out of the fortress at level 6 and could be robbed on the way back to Pegasus, or later on Tarmalon if he carried it out of the museum again. The fortress is rubble by then, so the game was lost for good. Now nobody is robbed while story number 18 (`story.guardians`) is 4. Only one line ever sets that: leaving the fortress alive with the Compendium in hand [122:1850], and it is the very test that says "Only rubble is left" [14E:1204]. The Compendium can only be won back inside the fortress, so whoever has it at 0 to 3 has never lost it yet, and for him the bandits are the original's to the last throw. The throw for the ambush is made as before, so nothing after it shifts. [14E:1304] Closed by Paul, 26 December 2026.
 - **The last fortune.** The original's count turns back after the thirty-sixth, so nobody ever heard the last of the 37. Now all are told in turn. [154:8570] Mended by Paul, 26 December 2026.
+- **The bank's interest.** The original adds it before anything else, but noted the day it was reckoned to only when it told the balance [154:5070]. Whoever asked for nothing, or had nothing to deposit, was paid the same interest again the next time. Now the day is noted in the line that adds the interest [154:5008]. Nothing else about the bank is changed. Mended by Paul, 26 December 2026.
+- **The raft in Alanville.** With more than three rafts bought, the original took the raft you had longest before it asked whether you wanted another [154:5201]. Now it goes once the new one is paid for, before that is put in the water (after 5220). Mended by Paul, 26 December 2026.
 
 Put right on the same day, from the list "Found while porting the museum" below: `data/tables/levels.json` (in `tools/make_tables.py`), `test/words.test.ts`, and the remark on the turquoise coin.
 
@@ -114,8 +128,6 @@ Dungeons:
 
 Towns:
 
-- The bank adds the interest before anything else, but writes down the day it was reckoned to only when it tells the balance. Whoever then asks for nothing, or has nothing to deposit, is paid the same interest again the next time, as often as he likes. The disk has the same. [154:5008, 5030, 5070]
-- With more than three rafts bought, asking for one in Alanville takes away the raft you had longest, also if you then do not buy. [154:5201]
 - Of spells you may carry 100, of Kill Flash 20. But somebody with gold for only one of them is sold it without a question and past that number. [154:4960]
 - A robber whose hands are full loses his poorest weapon or armour for the new one. If it was the one in use, the new one is in use and goes on counting as the old, until he chooses again. [154:4791]
 - A counter goes on serving after its merchant is dead, once the alarm is over (which only jail brings about). [154:4100]
@@ -147,6 +159,23 @@ Castle and fortress:
 - One jewel is as good as four, and none is used up. Away from the stand it says “To far” (the original's spelling), beside it the scroll loses a twentieth. [122:20500]
 - “Self-destruction in 5 minutes”: there is no such clock, however long you stay. [122:2960]
 - The ground of the dark room can be spoilt: one step on the ring of pulsing squares (202) lays the whole floor bare and takes away the square that opens the way on (217). Then it has to be left by the stairs and tried again. This is surely meant; it is here because it is easily taken for a fault. [122:1900]
+
+Contests and story:
+
+- An ace that the dealer may not have, because his hidden card is one too, still counts as a card, so the ten that he always gets as his fifth comes one card early. [16D:315, 950]
+- Five cards win only under 21. With exactly 21 the dealer plays on and may tie, since that line comes first. [16D:365, 366]
+- At exactly 2,000 gold won you may go on playing, and yet leaving then counts as breaking the bank. [16D:693, 2000]
+- The house at Flip-Flop looks at what you won in this visit before it grows harder, and forgets it when it does: `ahead` begins again at 1. [16F:2000]
+- When the Stones dealer bluffs with another value he bids as many as the last of his dice shows, whatever that is; and when he bluffs with more dice, it is always sixes, because a loop had left a 7. [177:7815, 7820]
+- He takes a tenth off a bid by the number of dice he cannot see and not by its value, because the same variable was used for both. [177:7655]
+- His lists stand one behind the other, and a few sums read over the end of one into the next. Kept, by keeping the lists as they stood. [177:7910]
+- There is no word for ten: ten dice of a value would be called " fives". [177:8023]
+- A better mark at a school raises endurance or dexterity by the difference, and a worse one takes as much away again. So whoever has trained well should not come back tired. [172:2220]
+- The first bolt of a visit to the stadium never comes from above. [$72F9]
+- Only whoever listens to the briefing is offered practice. [172:200, 9300]
+- The wizard makes the lesser of agility and endurance 36, also when it was more. [12E:250]
+- The Baron marks you again whenever you ask, and the Guardians then begin again with their coin. See call 33. [12E:300]
+- Somebody with five guard jewels would be congratulated and never told of the fortress. Nobody can have five: the chests of the third dungeon stop at four. [174:220]
 
 ## Wrong in the research files
 
@@ -184,6 +213,12 @@ Found while porting the castle and the fortress:
 - `interface-ledger` is right about SYS 6208, 6211 and 6214 to the last square that was tried. If a chest's top left square is not among the squares looked at, SYS 6211 answers with the chest that was opened before. No square on the maps lets that happen: all 42 were opened from every square beside them.
 - `interface-ledger/legacy_8000-9FFF_and_variables.json` takes (57 to 59, 32) for the gas room's exit. It is not there, as the data's builder saw.
 
+Found while porting the contests:
+
+- `data/tables/gaming.json` said that five cards "not over 21" win at Blackjack; it is under 21 (16D:365 comes before 366). Corrected in `tools/make_tables.py`, which now also writes where the stadium's bolts and arrows start and go, and their shapes.
+- `minigame-machine-code-analysis.json` has the stadium's entry points wrong (7000 and 7015 are no such things) and says that its random numbers pick a target; the ledger has it right. What the ledger leaves out: a bolt that is stopped or shot keeps its place for twelve steps more, until its burst is over; it goes on moving while it bursts; and one arrow can take two bolts in one beat.
+- `test/words.test.ts` could not find words that stand in DATA without quotation marks. It does now.
+
 ## Uncertain
 
 - ST%(32) is set to -99 at a death and in a new hero, and never read. EX%(16) exists and is never used.
@@ -210,14 +245,14 @@ Castle and fortress:
 
 ## For Paul, some day
 
-Call 5, and from the castle and the fortress:
+From the castle and the fortress:
 
 - **The gas trap** [122:1730]. As it is, somebody who steps on one of the pulsing squares between the gas room and the five chests loses a quarter of his most hit points and up to 49 more at once and for every further turn in the gas, but the way he came stands open behind him, and so do the chests before him. The cloud is one to four turns deep from there: four are deadly. The three squares of door go up in the great hall where he cannot see them. If they went up at the gas room's own door (27, 83 to 85), he would be shut in: that door opens only from the other side, and the secret ways lead only round to the chests. He would keep the chests, and get out only by dying in the gas. Kept, until he can see it.
 - **Held fast for good** [122:410, 20420]. The Warlord's spell leaves you with 28 hit points and unable to take a step, and only a healing herb breaks it. Somebody who has none, and whom no guard is after, stands there for ever: he cannot walk, nothing comes to kill him, and since this game saves itself there is no going back. In 1987 one loaded the last save. Kept. It could be mended with one condition (held only while there is a herb in the pack), or the page could offer to go back to before the fortress.
 - **The jailer who does not come** [122:4400]. If the alarm is up when the trap room catches you, the jailer sets out toward you at once, gets caught behind the wall of the jail, and does not find the door when he is called; from then on he only shouts. There is no other way out and nobody can strike you. It cannot happen the first time you are caught, because nobody is near enough before that to raise the alarm, only on a later journey, to somebody who runs back through the room that caught him before. Of 60 tries 25 ended so. Kept. In the towns' jail the alarm is over when you wake (154:8850); the same here would mend it.
 
-And from the towns:
+Call 5, call 24, the bank's interest and Alanville's raft are decided, in [decisions.md](decisions.md). Told to Paul on 26 December 2026, with nothing asked of him:
 
-- Call 24: whether it is right that jail ends a killing that was not found out yet. The original locks the hero in for ever.
-- The bank’s interest for nothing. It is the only slip here that makes gold without end. Kept.
-- Whether the raft in Alanville should go only when a new one is bought. Kept.
+- **Flip-Flop pays whoever can read it.** A player who follows the line and waits for one to an outer bucket wins about seven balls in ten at the easy level and makes one and a half times his bet on each, until the house grows harder and in the end closes at 800 gold and more (`test/contest-player.ts` plays so). That is the original's own rule, and its instructions say so ("as much skill as chance"). Ported as it is.
+- **The Stones dealer is strong.** A careful player who only reckons wins about one match in four against him, and loses intelligence with each he loses. As the original.
+- Stones that cannot be topped (call 32) and the Baron (call 33) are the two places where the original was not followed.

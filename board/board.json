@@ -1,6 +1,6 @@
 {
- "updated": "2026-12-26T23:00:00-05:00",
- "now": "Four of the seven places now play without a screen: the open country, the museum, the dungeons and the twelve towns. Builders are on the castle and fortress, and on the contests with the story and ending. The hero has a look that fits the family. The sleeve has its dust, its fix, and a disk after the real 1987 one.",
+ "updated": "2026-12-27T00:13:00-05:00",
+ "now": "A whole game now plays from a new hero to the ending without a screen, with stand-ins only for the castle and fortress. Paul’s sprite pipeline is set up in the repository with the approved hero as its master. At work: the castle and fortress, the first playable page, the Commodore’s own number generators, and an independent audit of Flip-Flop and Stones of Wisdom against the original files.",
  "books": [
   {
    "id": "questron",
@@ -33,40 +33,24 @@
  ],
  "for_paul": [
   {
-   "what": "The hero: approve the third try?",
-   "note": "Made as an edit of Landor’s hero: true pixel art, the family’s proportions, one gold band, wrapped feet. The tunic is cream where it should be white, and he is a little pale beside Landor’s figures; a tool can put both right. And: should his look change with his armour, as Landor’s hero does?"
+   "what": "Your sprite pipeline is in the repository: sprites/",
+   "note": "Take sprites/master/master_reference.png as your master (it has the flat mouth). characters.json holds 22 characters in your schema, with one added field: which master each is edited from. Three small changes were made to your scripts, each in its own commit with the reason. sprites/PROPOSAL.md proposes how walking steps, one-view creatures and things could join the pipeline, for you to accept or change. Nothing but the hero has been drawn yet."
   },
   {
-   "what": "Jail: confirm a trap closed",
-   "note": "In the original, a hero jailed after a killing that has not yet been found out is locked in for ever: the jailer never answers and no guard can reach him. The towns builder made jail forget such a killing. It is in as built; say if you want the original’s way."
-  },
-  {
-   "what": "Two town slips that make or cost something",
-   "note": "Kept for now by your rule. 1. The bank pays the same interest again to anyone who then asks for nothing: gold without end. 2. Asking for a raft in Alanville with more than three bought takes your oldest away even if you then decline."
-  },
-  {
-   "what": "The crown: confirm a trap closed",
-   "note": "In the original, bringing the crown out of the Pirate’s Lair without the sapphire coin and then trading crown and sceptre for the Magic Ice means the crown can never be had again, and the game cannot be won. The dungeons builder closed this: the crown stays available until crown and coin have come out together. It is in as built; say if you want the original’s way."
-  },
-  {
-   "what": "Saving: as you play, or by hand as in 1987?",
-   "note": "The original saved only by a command, outdoors and in dungeons. The builders assumed a save after every turn, and the sleeve says “Saves as you play”."
-  },
-  {
-   "what": "Starving in a dungeon kills you twice",
-   "note": "The original says “You died!”, puts you in the open with no food, and you die again next turn. Kept. Should the page skip the first of the two?"
-  },
-  {
-   "what": "Art questions, when you get to them",
-   "note": "Ten, each with a recommendation, in books/legacy/sources/art/packets/README.md: the sun’s place, shop signs, the Caretaker’s look, the shopkeepers, fights on the map, the Blue Lion, coins and keys, what is seen inside a secret wall, the dungeon map, music."
+   "what": "Flip-Flop and Stones of Wisdom: audit under way",
+   "note": "You doubted that two games could lean so far one way. An independent check against the raw original files is running; results when it reports."
   },
   {
    "what": "The gas trap in the castle",
-   "note": "It changes a wall in the wrong hall. You said: decide when the castle is built and it can be seen in play."
+   "note": "It changes a wall in the wrong hall. To decide when the castle is built and it can be seen in play."
+  },
+  {
+   "what": "The words of the sleeve, and the whole game’s copy edit",
+   "note": "Yours when you are ready: books/legacy/docs/sleeve.md."
   },
   {
    "what": "A larger copy of the sleeve painting",
-   "note": "You will try to make one. The sleeve’s tool takes the painting at any size, so it can be dropped in when it comes."
+   "note": "You will try to make one; the tool takes any size."
   }
  ],
  "phases": [
@@ -165,19 +149,21 @@
     },
     {
      "t": "Games of chance and skill: Flip-Flop, the stadium, the casino",
-     "s": "doing",
+     "s": "done",
      "who": "Opus (contests and story builder)",
-     "note": "They play as the originals did, shown in a modern way."
+     "note": "Blackjack, Flip-Flop, Stones of Wisdom and the stadium, each proved beside the original (the stadium beat by beat against its machine code). An independent audit of Flip-Flop and Stones against the raw original files is running, at Paul’s asking."
     },
     {
      "t": "The story from first day to victory, and a bot that plays all of it",
-     "s": "doing",
-     "who": "Opus (contests and story builder)"
+     "s": "done",
+     "who": "Opus (contests and story builder)",
+     "note": "The Guardians, the castle’s three rooms and the ending. A bot plays a whole game from a new hero to the last page in the real towns and dungeons, in about 35,000 calls; only the castle and fortress are stood in for."
     },
     {
      "t": "Check every rule against the recovered original",
-     "s": "todo",
-     "who": "Fable"
+     "s": "doing",
+     "who": "Fable and an independent auditor",
+     "note": "Every module was compared with the original run beside it. Now: an audit of the two games Paul doubted, from the original files alone; and the Commodore’s own number generators put back outside the gaming houses."
     }
    ]
   },
@@ -187,18 +173,18 @@
    "tasks": [
     {
      "t": "The original look, drawn from the recovered tiles",
-     "s": "todo",
-     "who": "Opus"
+     "s": "doing",
+     "who": "Opus (page builder)"
     },
     {
      "t": "The page: bar, map, journal, satchel, menu, saves, controller and touch",
-     "s": "todo",
-     "who": "Opus"
+     "s": "doing",
+     "who": "Opus (page builder)"
     },
     {
      "t": "Original theme and effects playing where the game asks for them",
-     "s": "todo",
-     "who": "Opus"
+     "s": "doing",
+     "who": "Opus (page builder)"
     }
    ]
   },
@@ -221,7 +207,7 @@
      "t": "A rich description of every art object, from the original's own picture",
      "s": "done",
      "who": "Opus (art builder)",
-     "note": "All 328 described. 20 packets with sheets, words and a tool that cuts up what comes back. The hero packet is being reworked from Paul’s first returns: he is now made as an edit of Landor’s hero."
+     "note": "All 328 described. The hero is approved (sources/art/returns/01-1-standing.png): made as an edit of Landor’s hero, then a white tunic, deeper contrast and a flat mouth. The figure packets are being rewritten on that method."
     },
     {
      "t": "Tarmalon out of doors",
@@ -257,6 +243,18 @@
      "t": "A fresh critic goes through the frames; then another full pass",
      "s": "todo",
      "who": "Opus"
+    },
+    {
+     "t": "New music in the manner of the 1987 theme, for the lands, towns, museum, dungeons, castle, fortress and fights",
+     "s": "todo",
+     "who": "Opus",
+     "note": "Paul’s decision. The original theme stays at the title and the ending."
+    },
+    {
+     "t": "The fight scene: full staging for a first meeting, a short one after",
+     "s": "todo",
+     "who": "Opus",
+     "note": "A departure from the original that Paul chose; the rules of a fight do not change."
     }
    ]
   },
@@ -284,6 +282,18 @@
   }
  ],
  "calls": [
+  {
+   "when": "27 December, a quarter past midnight",
+   "call": "Merged the contests and the story, and the sprite pipeline. Paul settled the fights (full scene at the first fight with each kind of creature) and asked for the two games of chance to be checked against the original first; a fresh auditor is doing that from the raw files, without the builder’s work. Started the change to the Commodore’s own number generators."
+  },
+  {
+   "when": "26 December, half past 11 at night",
+   "call": "Paul reviewed the open questions. Closed for good: the crown trap and the jail trap. Mended: the bank’s endless interest and Alanville’s raft. Kept: the lost coin and the lost knife. The game saves as you play; a starved hero is shown dying once. Fights get a scene of their own; dungeons get a map once the compass is found; no shop signs; music widely, in new pieces in the manner of the original theme. Outside the gaming houses the Commodore’s own number generators come back. Studded Hide is the approved hero with hide pieces added. All in books/legacy/docs/decisions.md."
+  },
+  {
+   "when": "26 December, just after 11 at night",
+   "call": "Paul approved the hero after four tries with an image model and three small corrections to the mouth, done by hand a dot at a time. What was learned: start every figure from a finished one and ask the model to change who it is, not how it is drawn. Started the builder of the first playable page. He also chose a look for each of the five armours: “that’s a way of showing progress”."
+  },
   {
    "when": "26 December, 11 at night",
    "call": "Merged the towns and the sleeve’s third pass, ran the checks on the whole (172 tests) and let the bot play its games to the end. Looked at the sleeve’s new frames: the disk is the real one’s cousin now, and the booklet and disk lie clear of the sleeve when it turns."

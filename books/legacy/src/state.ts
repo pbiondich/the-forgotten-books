@@ -185,6 +185,14 @@ export interface MuseumVisit {
   stale: boolean; // a plaque has been read, so the next step draws the view again even if a wall stops it, and the torches are heard [V3]
 }
 
+/** What lies on the table in a game that is going on, as the player may see it, so that a page can draw it from the state alone, also after a saved game is loaded in
+ *  the middle of a question. The contests write it and never read it: what they go by is in the turn. */
+export type Table =
+  | { game: 'blackjack'; bet: number; hero: number[]; dealer: (number | null)[] } // cards, 1 to 10; null lies face down
+  | { game: 'flipflop'; bet: number; red: boolean; bucket: number; seed: number; bumpers: number; since: number; interval: number } // the last four are how the board stands: `boardAt` in contests/flipflop.ts. 0 for `interval` is a board at rest
+  | { game: 'stones'; hero: number[]; dealer: (number | null)[]; bid: { by: 'hero' | 'dealer'; count: number; value: number } | null } // dice; the dealer's are null while they are covered
+  | { game: 'stadium'; school: 'armor' | 'weapon'; level: number; wave: number; hits: number }; // level 0 is practice
+
 export interface State {
   v: 1;
   dice: number; // where the dice stand (dice.ts)
@@ -202,6 +210,7 @@ export interface State {
   chests: number[]; // 42 in the castle: gold if over 25, else an item; below 0 once emptied [CC%]
   story: Story; dealings: Dealings;
   road: Road; museum: MuseumVisit; town: TownVisit | null; castle: CastleVisit | null; dungeon: DungeonVisit | null;
+  table: Table | null; // null when no game is going on. Invented: the original had it on the screen
 }
 
 /** A new hero, exactly as the original starts one (its file 112; research/extraction/interface-ledger/legacy_8000-9FFF_and_variables.json, new_character_state). */
@@ -223,6 +232,6 @@ export function newState(name: string, seed: number): State {
       armorValue: 0, weaponValue: 0, faintAt: -1000, oddsOther: 0, oddsFriendly: 0, mealSteps: 0, mealRisk: 0, meeting: null,
     },
     museum: { x: 3, y: 1, facing: 3, here: 0, changed: {}, display: 0, close: false, call: -10, dim: false, stale: false },
-    town: null, castle: null, dungeon: null,
+    town: null, castle: null, dungeon: null, table: null,
   };
 }

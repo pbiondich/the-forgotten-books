@@ -2,7 +2,7 @@
 import test from 'node:test'; import assert from 'node:assert/strict'; import { readFileSync } from 'node:fs';
 import { Game } from '../src/game.ts'; import { TOWNS } from '../src/pack/town.ts'; import { load, save } from '../src/save.ts';
 import { ITEM, type Dir, type State } from '../src/state.ts'; import { GUESTS } from '../src/town.ts'; import { groundOf, swapRoof } from '../src/town/ground.ts'; import { under } from '../src/guards.ts'; import { COMMANDS, type Call, type Command } from '../src/turn.ts'; import { TOWN } from '../src/words/town.ts'; import type { Event } from '../src/events.ts';
-import { squeeze, Tape } from './original/beside.ts'; import { still } from './original/still.ts'; import { TownBeside } from './original/town.ts'; import { call, hero, inTown, spots } from './town-states.ts'; import { routeIn } from './town-bot.ts';
+import { Basic, CHOSEN } from './original/basic.ts'; import { squeeze, Tape } from './original/beside.ts'; import { still } from './original/still.ts'; import { TownBeside } from './original/town.ts'; import { call, hero, inTown, spots } from './town-states.ts'; import { routeIn } from './town-bot.ts';
 
 const MANY = process.env.FULL ? 30000 : 2500;
 // The contests and the Guardians have tests of their own, and so has the open country: here only that they are called, and what the town does afterwards.
@@ -90,7 +90,20 @@ test('Paul’s choices: interest on 5,000 at most; LEAVE not while a killing is 
   for (const [theft, alarm, place] of [[0, false, 'overworld'], [1, false, 'town'], [0, true, 'town']] as const) { const g = at(0, 207); Object.assign(g.s.town!, { theft, alarm, guards: [], acting: 0 }); g.do('leave'); assert.equal(g.s.place, place); if (place === 'town') assert.deepEqual(said(g), ['town.walkOut']); }
   const g = at(5, 212, (s) => { s.dealings.fortune = 1; s.hero.gold = 1e6; s.story.coins = [0, 0, 0]; }), told: string[] = []; for (let n = 0; n < 74; n++) { g.s.town!.fortunes = 0; g.do('speak', true); told.push(said(g).at(-1)!); } assert.deepEqual(told, Array.from({ length: 74 }, (_, n) => `town.fortune${n % 37}`)); g.s.town!.fortunes = 3; g.do('speak', true); assert.equal(said(g).at(-1), 'town.knowNoMore');
 });
-test('the bank’s slip: interest is paid again to somebody who asks for nothing', () => { const g = at(0, 207, (s) => { s.hero.bank = 5000; s.days = 100; s.dealings.bankDay = 0; }); g.do('speak', 0); g.do('speak', 0); assert.equal(g.s.hero.bank, 6000); assert.equal(g.s.dealings.bankDay, 0); });
+/** Lines of the towns' program as the original has them, or with Paul's choices only, or as he had them mended. Machine calls are gathered. */
+function lines(from: number, stop: number, instead: Record<number, string> | undefined, vars: Record<string, number>, story: Record<number, number>) { const calls: number[] = [], b = new Basic('154', { rnd: () => 0.5, sys: (b, a) => { calls.push(a); if (a === 49293) b.set('CH', vars.CH); } }, instead); for (const [k, v] of Object.entries(vars)) b.set(k, v); for (const [i, v] of Object.entries(story)) b.put('ST%', +i, v); b.stops = new Set([stop]); b.gosub(from); return { b, calls }; }
+test('mended by Paul: interest once for the days that have passed. The original pays again to somebody who asks for nothing', () => {
+  const twice = (instead?: Record<number, string>) => { let bank = 5000, day = 0; for (let i = 0; i < 2; i++) { const { b } = lines(5007, 5009, instead, { BU: bank, TM: 99.9 }, { 36: day }); bank = b.num('BU'); day = b.item('ST%', 36); } return [bank, day]; };
+  const g = at(0, 207, (s) => { s.hero.bank = 5000; s.days = 99.9; s.dealings.bankDay = 0; }); g.do('speak', 0); g.do('speak', 0);
+  assert.deepEqual([twice(CHOSEN['154']), twice(), [g.s.hero.bank, g.s.dealings.bankDay]], [[5990, 0], [5495, 99], [5495, 99]]);
+  g.s.days = 199; g.do('speak', 3); assert.equal(g.s.hero.bank, 5995, 'and for the next hundred days, on 5,000 of it'); const poor = at(0, 207, (s) => { s.hero.bank = 5000; s.hero.gold = 0; s.days = 99; s.dealings.bankDay = 0; }); poor.do('speak', 1); poor.do('speak', 1); assert.equal(poor.s.hero.bank, 5495, 'nor for having nothing to deposit');
+});
+test('mended by Paul: in Alanville the oldest raft goes when a new one is bought. The original takes it for the asking', () => {
+  const taken = (instead: Record<number, string> | undefined, CH: number) => { const { b, calls } = lines(5200, CH ? 5270 : 5230, instead, { VC: 2, V0: 1, GD: 1000, CH }, { 13: 4 }); return [calls.includes(11276), b.item('ST%', 13)]; };
+  assert.deepEqual([taken(CHOSEN['154'], 1), taken(undefined, 1), taken(CHOSEN['154'], 0), taken(undefined, 0)], [[true, 3], [false, 4], [true, 3], [true, 3]]);
+  const rafts = () => [70, 71, 72, 73, 74].map((x) => (x === 70 ? null : { x, y: 90 })), seller = (gold: number) => at(2, 202, (s) => { s.hero.gold = gold; s.road.raftsBought = 4; s.road.rafts = rafts(); }), no = seller(1000), poor = seller(5), yes = seller(1000); no.do('speak', false, false); poor.do('speak', true); yes.do('speak', true);
+  for (const g of [no, poor]) assert.deepEqual([g.s.road.rafts, g.s.road.raftsBought], [rafts(), 4]); assert.deepEqual([yes.s.road.rafts[4]?.x === 74, yes.s.road.rafts.filter(Boolean).length, yes.s.road.raftsBought], [false, 4, 4]);
+});
 test('out of jail: with a killing not yet found out as well, and from the cell one can walk out of the town', () => { for (const id of [1, 2, 5, 6, 7, 10]) {
   const s = inTown(new Tape(9), id), v = s.town!; Object.assign(v, { ...TOWNS[id].entry, changed: {}, opened: [], lifted: [], house: null, behind: {}, indoors: false, cell: true, alarm: true, theft: 7 }); s.hero.hp = 50; s.hero.gold = 400; v.guards.forEach((o, i) => Object.assign(o, i < 2 ? { x: v.x + (v.x > 40 ? -2 : 2), y: v.y + 2 * i } : { x: 255, y: 255 })); const g = new Game(s); g.pass();
   assert.ok(said(g).includes('town.inJail'), `town ${id}`); assert.equal(g.s.town!.alarm, false); assert.equal(g.s.town!.theft, 0); g.do('leave'); assert.deepEqual(said(g), ['town.walkOut']); g.do('speak', true); assert.ok(said(g).includes('town.getOut')); assert.equal(g.s.hero.gold, 200); assert.equal(g.s.town!.cell, false);

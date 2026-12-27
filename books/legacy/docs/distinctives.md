@@ -80,7 +80,7 @@ Bold areas of one colour, side by side, are the look. **Do not blend them into a
 - It closes when he steps on the outer cell. After a fight or a theft inside, it stays off until he leaves town.
 - Each house keeps its own colours and pattern from `../sources/art/descriptions/06-town-houses.md`. The colour of the walls inside is a surprise, as it was.
 - Floors inside are nearly black. Light falls on the counter, the keeper and the goods. No furniture the map does not have.
-- **No signboards, no words on the ground, no icons over doors.** The house’s name appears when you deal with its keeper. (Recommended; see “For Paul”.)
+- **No signboards, no words on the ground, no icons over doors.** The house’s name appears when you deal with its keeper, and the map and the journal remember it. (Paul’s decision.)
 - Doorways are never covered: no awning, no guard at rest on the mat. North doors, hidden from a tilted camera by the house itself, have a step that reaches out beyond the eaves.
 - Walls of houses are low, about one and a half times the hero’s height, so that a town seen from above is a town of roofs.
 - Gates are two round white stones. They must be findable from the middle of the screen.
@@ -103,6 +103,7 @@ Bold areas of one colour, side by side, are the look. **Do not blend them into a
 
 - A figure covers two by two cells, and a doorway, a gap and a corridor are exactly as wide as they were for it.
 - Each kind of person has **one dominant colour over at least two thirds of the figure**: white, yellow, light green. **White is the hero’s and the keepers’**, as in the original. A keeper is told by his grey hair, his apron and his counter. No guard, and nobody in the street, wears white. Two creatures that stand beside the hero on the map are white too, the Bandit and the Huggyn; the shade of their card keeps them apart from him.
+- The hero’s look changes with each of his five armours, to show how far he has come (Paul, 26 December 2026; the original has one figure throughout). White stays his colour: tunic or surcoat, over whatever armour shows at shoulders, arms, legs and head. The two changes the original makes stay as they are, yellow in the disguise and dark grey with the seeds.
 - One sheet of drawings serves the guard and the disguised hero. If the disguise can be seen through at a glance, it is wrong.
 - Standing still means fists on hips and daylight between arm and body.
 - Four directions. The new figures get a back and a front, which the original had not; that is the family’s manner.
@@ -131,7 +132,7 @@ Bold areas of one colour, side by side, are the look. **Do not blend them into a
 **The rule.**
 
 - Keep the two stages. First only words, a sound and a direction. The figure is not shown, nor hinted at by shape or size, until the original would show it.
-- Fights stay **on the spot, on the map, at the hero’s side**. The camera may come closer. It does not cut to an arena. (Landor’s staged battlefield is Landor’s.)
+- Fights have **a scene of their own**. This is Paul’s decision and a departure from the original, described in `decisions.md`: the first battle staged in full, later ones shorter, with the creature large on the ground you stand on. What must survive of the original is the lead-in above, the one figure in its one colour, and the ground of the very place where you met it.
 - One figure stands for the group, however many they are, on the side it came from, on a soft round patch of shade in its card’s colour. The number is said in words, as in the original. No repeats behind it.
 - Each creature keeps its one colour and its outline. At thumbnail size the new picture must match the old one.
 - It stands. Movement is the game’s own (a sway, a lunge of the whole flat picture, a fall), not new poses.
@@ -171,7 +172,7 @@ Bold areas of one colour, side by side, are the look. **Do not blend them into a
 - Only the hero’s own light. Clear to three cells, doubtful to five, then a flat grey.
 - A creature steps nearer by whole cells and stands. At one cell it fills the passage.
 - The hidden stays hidden: nothing in the picture gives away an unseen trap.
-- **No compass, no map that shows north, no heading in the messages before the compass is found.** (Recommended; see “For Paul”.)
+- **No compass, no map that shows north, no heading in the messages before the compass is found.** Afterwards the map fills in as you walk. (Paul’s decision; the original has no map.)
 - Museum and dungeon share their proportions. The same kit of parts should build both.
 
 ## 10. The flight
@@ -232,7 +233,7 @@ All of them play by the original’s rules (`tables/gaming.json`); this is about
 
 **Why it matters.** You steered by ear in the museum. The silence made the dungeons deeper, and the theme, when it came back after weeks, was the prize.
 
-**The rule.** The theme belongs to the title and the ending. If there is to be music in between at all it is sparse, quiet and never in the museum’s corridors or the dungeons. The near sounds come first and are placed in the room. (See “For Paul”.)
+**The rule.** Music plays widely, in new pieces in the manner of the one theme (Paul’s decision, `decisions.md`; a departure from the original). The original’s own theme stays with the title and the ending, so that it is still the prize. The near sounds come first and are placed in the room: no piece may cover the hum of a case, the crackle of a torch or a step on stone.
 
 ## 14. The voice
 

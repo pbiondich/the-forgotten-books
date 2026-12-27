@@ -4,7 +4,7 @@ The working notes for The Book of the Ancients: what each file does, what comes 
 
 The original is Legacy of the Ancients (John and Charles Dougherty, Quest Software for Electronic Arts, 1987) for the Commodore 64: eighteen BASIC programs that load one another, and the machine code they call. All of it was recovered into `research/extraction/`. Where the cartridge and the disk release differ in a rule, Paul has chosen, five times (`research/extraction/legacy-rule-decisions.json`).
 
-**State of things.** The state, dice, events, questions, saving and the shared rules are done, and so are the open country, the museum and the three dungeons with everything in them, and the twelve towns, but for the contests and the Guardians, who are guests there, and the castle and the fortress, but for the castle's three side rooms. All places can be played. There is no page.
+**State of things.** The state, dice, events, questions, saving and the shared rules are done, and so are the open country, the museum and the three dungeons with everything in them, the twelve towns, the four contests, the people of the story and the ending. The castle and the fortress are done too, so a whole game can be played with nothing stood in. The rules have no page yet.
 
 ## What each file does
 
@@ -20,7 +20,8 @@ The original is Legacy of the Ancients (John and Charles Dougherty, Quest Softwa
 - `src/dungeon.ts` is the three dungeons: walking, hidden things, ladders and falls, chests, the beasts and the magic of the deep. `src/pack/dungeon.ts` is their maps and the beasts' names.
 - `src/town.ts` is the twelve towns: a turn, walking, doors, guards and their blows, fighting, who answers when you speak, robbing, jail. What is said and sold at the counters is in `src/town/`: `shops.ts` (food and letters, arms, magic, rafts, the healer, the fortune teller), `buyback.ts` (selling, haggling), `money.ts` (bank and lender), `counter.ts` (what all of them share, and the merchant with a museum coin). `src/town/ground.ts` is the map while you are in it, with the houses whose roofs come off. `src/pack/town.ts` has the towns as the original's files have them.
 - `src/castle.ts` is Kelfor Castle and the Warlord's fortress, two floors each: walking, doors and keys, chests, traps, guards and disguise, the jail, the Warlord and the Compendium. `src/pack/castle.ts` is their floors, with everybody's post and the places of the chests.
-- `story.ts` and `contests/` are to be ported. `src/places.ts` says which plays which place.
+- `src/contests/` has Blackjack, Flip-Flop, Stones of Wisdom and the stadium of the training schools; they are turns inside a turn, called by a town or the museum. Every throw they make goes through `src/contests/chance.ts`, the one place to give the gaming houses a source of their own. `src/pack/contests.ts` is their numbers. `src/story.ts` is the Guardians, the castle's three side rooms and the ending.
+- `src/places.ts` says which plays which place.
 - `src/words.ts` and `src/words/` hold every line the game says, each with the place in the original it comes from.
 - `src/pack.ts` is what the rules need of the original's tables. `src/pack-from-data.ts` makes it from `data/`.
 
@@ -33,7 +34,7 @@ The original is Legacy of the Ancients (John and Charles Dougherty, Quest Softwa
 
 ## Original
 
-- Every number, chance and order of throws in `rules.ts`, `land.ts`, `guards.ts`, `overworld.ts`, `museum.ts`, `town.ts` and `town/`, including the slips. The ones a player can notice are listed in [OPEN.md](OPEN.md).
+- Every number, chance and order of throws in `rules.ts`, `land.ts`, `guards.ts`, `overworld.ts`, `museum.ts`, `town.ts`, `town/`, `contests/` and `story.ts`, including the slips. The ones a player can notice are listed in [OPEN.md](OPEN.md).
 - The words, apart from capitals and quotation marks.
 - That the Compendium is stolen in an ambush, whatever you do; that death costs weapons, herbs, spells and most armour, but not the level, the bank or the story; that the museum's coins on offer are settled each time you go into a place; that the clock is pushed forward or held back at each door to keep the shops in step with the story.
 
@@ -44,6 +45,8 @@ The original is Legacy of the Ancients (John and Charles Dougherty, Quest Softwa
 - Time does not pass by itself in the rules. The original passed your turn when nothing had been pressed for a while. A page may call `pass()` for that, or not.
 - The dice are better than the original's: evenly spread, and every game can be played again. The odds are the same.
 - Going to jail ends the count to being found out for a killing. In the original it went on, and there was no way out of the jail any more ([OPEN.md](OPEN.md), call 24).
+- How long the house at Flip-Flop waits, in sixtieths of a second. The original waits in BASIC loops; the number of loops is its own, the time each takes is reckoned (`LOOP` and `LOOK` in `contests/flipflop.ts`).
+- `table` in the state: what the original had on the screen while a game was going on.
 - `resume`, `take`, answers given along with a call, and the checks on them exist only here.
 
 ## How it is tested
@@ -52,6 +55,8 @@ The original is Legacy of the Ancients (John and Charles Dougherty, Quest Softwa
 - `test/overworld.test.ts` does that from thousands of made-up states, and for every way of arriving. `test/rules.test.ts` holds each formula against the very lines it came from; `test/land.test.ts` and `test/guards.test.ts` hold steps, storms, rafts, blows and guards against the machine code, on the original's own maps.
 - `test/museum.test.ts` does the same for the museum: single turns from made-up states, every way of coming in, and whole visits in which the original's program runs on from turn to turn with everything its variables were left at. Then a bot climbs the whole ladder, from a new hero to the medal, with the rest of the world played by a stand-in that does its deeds.
 - `test/town.test.ts` does the same for the towns: single turns from anywhere in any town, arrivals, haggling, and whole visits in which the original keeps its own memory from turn to turn. There the original's machine code itself does the walking, the guards, the houses and the shelves (`test/original/town.ts`), so map and houses are compared byte for byte. `test/town-map.test.ts` holds the maps, roofs and shelves against its files and routines. `test/town-life.test.ts` is towns as part of a whole game.
+- `test/contests.test.ts` plays whole visits to each of the four games in the port and in the original's lines, and runs the two machines, the board of Flip-Flop and the stadium, beside the machine code itself, tick by tick and beat by beat. `test/story.test.ts` does the same for the people of the story, and holds the ending to the original's own pages.
+- `test/whole-game.test.ts` plays from a new hero to the last page, by the real rules everywhere but in the castle and the fortress. `test/campaign.ts` is the bot that knows the story, on top of `bot.ts` (the open country, the museum, the dungeons), `town-bot.ts` (the streets) and `contest-player.ts` (the tables); `test/stand-ins.ts` stands in for the two places that are not ported. `npm run play -- whole` tells how such a game went: some 26,000 to 40,000 calls and answers, about ten seconds.
 - Where Paul had a slip of the original mended, the line as he wants it stands in `MENDED` in `basic.ts`, and the port is compared with that.
 - `test/dungeon.test.ts` does it for the dungeons, and there the beasts are moved by the original's own machine code on its own map, for every turn that is compared. Whole visits are played on both sides on all twenty-four levels.
 - `test/castle.test.ts` does it for the castle and the fortress, with walking, guards, blows, doors and chests moved by the original's machine code in its own memory (`test/original/castle.ts`): single turns, whole visits, every chest from every square beside it, every lock with every key. Three tests there show the original's three traps for Paul beside what they might be.
@@ -91,3 +96,15 @@ The original is Legacy of the Ancients (John and Charles Dougherty, Quest Softwa
 - `attacked` by `gas`, `compendium` and `warlord` need nobody near. While the Warlord fights (`castle.warlord` not 0) every blow that lands on anybody is his: `struck` gives his hit points as `left`.
 - Scenes, with their facts and words after them: `gasTrap`, `trapRoom` (then `fell` unconscious and `woke` in jail, without any weapon or armour), `tunnel` (199 squares, told one by one as `moved` by `put`), `jailer`, `warlord` (he walks in, talks and walks off with the scroll; the hit points are 28 after it), `warlordFights`, `warlordFalls`, `explosion`.
 - Time does not pass and nobody gets hungry in here.
+
+## The contests and the ending, for whoever draws them
+
+- While a game goes on, `table` in the state says what lies on it, as the player may see it: after loading a game in the middle of a hand it is there, though the events are not. `game` says that you sit down and get up.
+- **What each asks of the player.** Blackjack asks for judgement only. Stones asks for reckoning and bluff: how likely is it that there are so many of a value under his hand and yours. Flip-Flop asks for reading: every bumper shows which way it will send the ball, and whoever follows the line from the top knows where a ball dropped now would land; but four to nine of the thirty-two turn over while it falls, and there are seven seconds at first and four in the end to choose. So the bumpers must be plain to read at a glance, and to be seen turning. The stadium asks for quickness: in armour, to face the bolt that arrives at the moment it arrives; with a bow, to face it and shoot in time, with two arrows in the air at most. A bolt is on its way for a second and a half at first and under one in the end.
+- **Blackjack.** `card` puts a card in a place; null lies face down, and the dealer's first is told again when he turns it up. No card has a suit. `contests.total` comes as a question (hit or stay) or, when there is nothing to choose, as a line.
+- **Flip-Flop.** Show `boardOf(question)`. The bumpers are numbered by rows of 1, 2, 3, 4, 5, 6, 5 and 6; the seventh row stands between two walls. The buckets under the twelve slots are 6, 5, 4, 3, 2, 1, 1, 2, 3, 4, 5, 6, white and red by turns. `ball` tells the way it went, and `AT_ROW` and `FALL` when it is where. Lines come with the ball's event after them or before: `contests.willPay` is said as it is let go.
+- **Stones.** `dice` tells yours and hides his until a `challenge`, which has the bid, what there was, and who was right.
+- **The stadium.** Run `arenaOf(question)` at `beats` a second. Positions are in 256ths of a dot of the old screen, 320 by 200, on which the hero stands in the middle, near 172, 140. `news` is for sounds and sparks.
+- **The ending.** `ending1` to `ending5` are the five pictures; each stays under the pages that follow. The eight notes and sound 12 come before the fourth. The original then goes round for ever with pictures and credits. `won` is the last event, and `over` is set.
+- The opening is not told by any rule: `OPENING` in `src/words/story.ts` has its two pages.
+- The gaming house's own name is the town's (`places` in its map); the contests do not know it.

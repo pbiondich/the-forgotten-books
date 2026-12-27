@@ -1,6 +1,6 @@
 // A player who never tires: plays through the same calls a person has, one to a tick. It knows the maps, obeys every rule, spends only what
 // it has, and can die. So far it plays the open country, the museum and the dungeons; each module that is ported adds what to do in its place (`play` below).
-import type { Game } from '../src/game.ts'; import * as L from '../src/land.ts';
+import { Game } from '../src/game.ts'; import * as L from '../src/land.ts';
 import { EXHIBIT, ITEM, type Dir, type Road, type Spot, type State } from '../src/state.ts'; import { HEIGHT, MAP, WIDTH } from '../src/pack/museum.ts'; import { MAPS } from '../src/pack/dungeon.ts'; import type { Answer, Question } from '../src/turn.ts'; import type { Event } from '../src/events.ts'; import type { WordId } from '../src/words.ts';
 import displays from '../data/maps/museum.json' with { type: 'json' };
 
@@ -104,6 +104,13 @@ export function below(s: State, want: (level: number, x: number, y: number) => b
     if (t === 13 || t === 5) { if (l === 1) out ??= first.get(c) ?? 'climb'; else go(c - 256, 'climb'); } else if (t === 10 || t === 2) go(c + 256, 'climb');
   } return out;
 }
+/** A hero in the middle of a game, at the beginning of a dungeon: as strong as the story makes one by then, or a fifth of it. */
+export function wellFitted(id: 1 | 2 | 3, seed: number, fit = true): Game {
+  const g = Game.begin('Bot', seed), s = g.s, hp = 1500 * (fit ? [0, 0.8, 1.2, 1.6][id] : 0.2); Object.assign(s.hero, { level: 4, hp, maxHp: hp, food: 300, strength: 30, agility: 40, intelligence: 30 }); s.items[ITEM.compendium] = 0; if (fit) { s.items[ITEM.herbs] = 15; for (let i = 24; i < 29; i++) s.items[i] = 5; }
+  s.arms[0] = { kind: 7, quality: 2 }; s.arms[5] = { kind: 12, quality: 2 }; s.armor = { slot: 5, kind: 12 }; if (id === 1) { s.place = 'overworld'; Object.assign(s.road, { land: 1, x: LAIR.x, y: LAIR.y }); } enter(g, id); g.take(); return g;
+}
+/** In at a dungeon's door, as the land and the museum send you. */
+export const enter = (g: Game, id: number) => (g as unknown as { play(c: object, a: []): boolean }).play({ do: 'arrive', at: 'dungeon', how: { which: id } }, []);
 /** Straight out of the museum, for a test that is about something else: the hero is put at a door, and turns the armband there. */
 export function stepOut(g: Game): boolean { Object.assign(g.s.museum, { x: 8, y: 1, facing: 2, here: 115 }); g.s.held = ITEM.armband; return g.do('use'); }
 

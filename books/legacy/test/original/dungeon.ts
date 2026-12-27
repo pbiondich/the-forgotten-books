@@ -27,8 +27,12 @@ export function laid(m: Machine64, s: State): string[] {
 /** Dice that fall on the edges more often than they should, so that what happens three times in a hundred is seen as well. Both sides read the same ones. */
 export class Loaded extends Tape { override rnd() { const r = super.rnd(); return r < 0.5 ? 8 * r ** 4 : Math.min(0.9999999, 1 - 8 * (1 - r) ** 4); } }
 
+/** Dice that fall on either side of the program's own limits, or on them, half the time. */
+export class Edged extends Tape { override rnd() { const r = super.rnd(), e = LIMITS[Math.floor(r * 2 * LIMITS.length)]; return e === undefined ? 2 * r - 1 : e + [-1e-6, 0, 1e-6][Math.floor(r * 1e6) % 3]; } }
+const LIMITS = [0.05, 0.055, 0.3, 0.6, 0.84, 0.93, 0.94, 0.97];
+
 export class DungeonBeside extends Beside {
-  constructor(seed: number, loaded = false) { super(seed); if (loaded) this.tape = new Loaded(seed); }
+  constructor(seed: number, dice: 'even' | 'loaded' | 'edged' = 'even') { super(seed); if (dice !== 'even') this.tape = dice === 'loaded' ? new Loaded(seed) : new Edged(seed); }
   readonly program = '118'; protected override readonly ignore = { there: new RegExp(`^(?:${COMMAND_NAMES.slice(0, 16).join('|')}|WEAPON|XAMINE)|SELECTABOVE`, 'g'), here: /CHOOSEABOVE|SELECTABOVE|THATPLACEISNOTBUILTYET/g };
   machine = beastsMachine(); private set_ = 0; private next: Input | null = null; tones: string[] = []; files: number[] = [];
   private labels = ['', '']; /* what the last of the three choices of magic is called, there and here */

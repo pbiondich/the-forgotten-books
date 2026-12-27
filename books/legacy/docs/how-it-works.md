@@ -4,7 +4,7 @@ The working notes for The Book of the Ancients: what each file does, what comes 
 
 The original is Legacy of the Ancients (John and Charles Dougherty, Quest Software for Electronic Arts, 1987) for the Commodore 64: eighteen BASIC programs that load one another, and the machine code they call. All of it was recovered into `research/extraction/`. Where the cartridge and the disk release differ in a rule, Paul has chosen, five times (`research/extraction/legacy-rule-decisions.json`).
 
-**State of things.** The state, dice, events, questions, saving and the shared rules are done, and so are the open country and the museum with everything in them. The other places stand in for themselves: the hero can go in and come out. There is no page.
+**State of things.** The state, dice, events, questions, saving and the shared rules are done, and so are the open country, the museum and the three dungeons with everything in them. The other places stand in for themselves: the hero can go in and come out. There is no page.
 
 ## What each file does
 
@@ -17,7 +17,8 @@ The original is Legacy of the Ancients (John and Charles Dougherty, Quest Softwa
 - `src/land.ts` is what lies on each square of the three lands and whether and how dearly it can be crossed. `src/guards.ts` is the same for towns, the castle and the fortress, and how guards come after you.
 - `src/overworld.ts` is the open country: walking, rafts, storms, Pegasus, creatures and strangers, the ambush, and dying, which always ends there. It is the model for the other places.
 - `src/museum.ts` is the Galactic Museum: walking with a facing, the sixteen displays, the Caretaker and the ladder of levels. `src/pack/museum.ts` is its map.
-- `src/town.ts`, `castle.ts`, `dungeon.ts`, `story.ts` and `contests/` are to be ported. `src/places.ts` says which plays which place; `src/not-yet.ts` stands in.
+- `src/dungeon.ts` is the three dungeons: walking, hidden things, ladders and falls, chests, the beasts and the magic of the deep. `src/pack/dungeon.ts` is their maps and the beasts' names.
+- `src/town.ts`, `castle.ts`, `story.ts` and `contests/` are to be ported. `src/places.ts` says which plays which place; `src/not-yet.ts` stands in.
 - `src/words.ts` and `src/words/` hold every line the game says, each with the place in the original it comes from.
 - `src/pack.ts` is what the rules need of the original's tables. `src/pack-from-data.ts` makes it from `data/`.
 
@@ -40,6 +41,7 @@ The original is Legacy of the Ancients (John and Charles Dougherty, Quest Softwa
 - `test/original/basic.ts` runs the original's BASIC and `test/original/cpu.ts` its machine code. `beside.ts` (with a class for each program: `road.ts`) plays one turn in the original's lines and one in the port, from the same state, on the same dice, with the same answers, and compares every variable, every word, every sound and the number of throws.
 - `test/overworld.test.ts` does that from thousands of made-up states, and for every way of arriving. `test/rules.test.ts` holds each formula against the very lines it came from; `test/land.test.ts` and `test/guards.test.ts` hold steps, storms, rafts, blows and guards against the machine code, on the original's own maps.
 - `test/museum.test.ts` does the same for the museum: single turns from made-up states, every way of coming in, and whole visits in which the original's program runs on from turn to turn with everything its variables were left at. Then a bot climbs the whole ladder, from a new hero to the medal, with the rest of the world played by a stand-in that does its deeds.
+- `test/dungeon.test.ts` does it for the dungeons, and there the beasts are moved by the original's own machine code on its own map, for every turn that is compared. Whole visits are played on both sides on all twenty-four levels.
 - `test/bot.ts` plays by the same calls a person has. `test/game.test.ts` lets it walk to all eleven towns of Tarmalon through its deaths, sail to the castle, and play a game that is saved and loaded after every call.
 - `test/data-agrees.test.ts` holds a new hero against the data pack, which other hands made, and sees that `src/` reads nothing outside this book. `test/data.test.mjs` checks the data itself.
 - `test/port-map.test.ts` fails if a line of the original's BASIC or one of its machine calls has no place in the plan.
@@ -52,3 +54,14 @@ The original is Legacy of the Ancients (John and Charles Dougherty, Quest Softwa
 - `plaque` is the sign on a case, before a coin is paid. `case` with `open` is looking in; `second` picks the other picture of display 0 (the Compendium in it) and 1 (the staff). It closes at the next look round, and only then does the Caretaker stop listening: `speak` reaches him while case 14 is open.
 - The long texts come a page to a `say`. The id gives the record and page (`museum.message37_2`), and `data/text/messages.json` has the original's pauses and colours for it under `marked`.
 - Scenes: `caretaker`, `level`, `compendiumHome`, `medal`.
+
+## The dungeons, for whoever draws them
+
+- `dungeon.level`, `x`, `y`, `facing` is where the hero stands; the map is `MAPS[id - 1]` in `src/pack/dungeon.ts` with `dungeon.changed` over it (square x + 16y + 256(level - 1)). 0 is open and 255 a wall, 9 to 15 are things to be seen. **1 to 7 are hidden: a page must draw nothing there**, and no map may give them away. Edges meet: a step off one side comes in at the other.
+- `moved`, `turned`, `bump` and `altered` mean what they mean in the museum, so one first-person view serves both. `floor` is another level on the same square, by `climb` or by `fall`; the square there has just become the other end of the way (`altered`).
+- `sprung` names the trap, `attacked` by `trap` what it took. In plain sight a trap does nothing: you may walk over it.
+- `arrives`, `walks`, `slain` and `vanished` keep a list of beasts true, by their place in `dungeon.beasts` (kind, hit points and `side` are there). A beast whose square on this level is a wall is in the rock: do not draw it, it cannot be struck and does not strike until it has stepped out.
+- `attacked` by `beast` comes once for each beast, in the order in which they strike, with its words beside it. The words name a beast only if you face it; `beasts[at].side` (1 north to 4 west) says where it is.
+- `struck` with `at` -1 is a spell that met nobody. `cast` is a spell without a target: Befuddle, Psycho Strength, Kill Flash. `dungeon.confused`, `befuddled` and `strong` say how long each goes on; while `befuddled` is above 0 whatever is called for is lost.
+- `opened` says what a chest or box holds before it is given. `spoiled` is a weapon broken or armour eaten. Scene: `prize`.
+- There is no darkness here, no lamp and no map to look at: the original has none. The compass only puts the direction into the words of a step. A page that shows a compass rose should do so only for somebody who carries one.

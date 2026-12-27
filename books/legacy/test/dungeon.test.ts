@@ -1,8 +1,8 @@
 // The dungeons beside the original's program 118: the same states, the same dice, the same answers; and the beasts beside its machine code.
 import test from 'node:test'; import assert from 'node:assert/strict';
 import { Game } from '../src/game.ts'; import { dungeon } from '../src/dungeon.ts'; import { MAPS } from '../src/pack/dungeon.ts';
-import { EXHIBIT, ITEM, newState, type Dir, type DungeonVisit, type State } from '../src/state.ts'; import { COMMANDS, type Command } from '../src/turn.ts'; import { readFileSync } from 'node:fs'; import { DUNGEON } from '../src/words/dungeon.ts'; import type { Event } from '../src/events.ts';
-import { squeeze, Tape, type Input } from './original/beside.ts'; import { DungeonBeside } from './original/dungeon.ts'; import { Bot, LAIR } from './bot.ts'; import { load, save } from '../src/save.ts'; import { MAP } from '../src/pack/museum.ts'; import { listing } from './original/basic.ts'; import { still } from './original/still.ts';
+import { EXHIBIT, ITEM, newState, type Dir, type DungeonVisit, type State } from '../src/state.ts'; import { COMMANDS, type Command } from '../src/turn.ts'; import { readFileSync } from 'node:fs'; import { findBelow } from '../src/rules.ts'; import { DUNGEON } from '../src/words/dungeon.ts'; import type { Event } from '../src/events.ts';
+import { squeeze, Tape, type Input } from './original/beside.ts'; import { Basic } from './original/basic.ts'; import { DungeonBeside } from './original/dungeon.ts'; import { Bot, enter, LAIR, wellFitted } from './bot.ts'; import { load, save } from '../src/save.ts'; import { MAP } from '../src/pack/museum.ts'; import { listing } from './original/basic.ts'; import { still } from './original/still.ts';
 
 const MANY = process.env.FULL ? 200000 : 9000, STEP = [[0, -1], [1, 0], [0, 1], [-1, 0]], NAMES = Object.keys(COMMANDS) as Command[];
 function alone<T>(play: () => T): T { const back = still('dungeon'); try { return play(); } finally { back(); } }
@@ -12,11 +12,12 @@ const tile = (d: DungeonVisit, x: number, y: number, level = d.level) => d.chang
 function anywhere(t: Tape): State {
   const n = (k: number) => Math.floor(t.rnd() * k), one = <T>(a: readonly T[]) => a[n(a.length)], s = newState('T', 0), h = s.hero, y = s.story; s.place = 'dungeon';
   Object.assign(h, { level: one([1, 2, 3, 4, 5, 6, 7, 8, 10]), maxHp: 200 + n(2500), food: one([0.04, 0.05, 3, 40 + t.rnd() * 400]), gold: one([0, t.rnd() * 6000, 20000, 60000]), strength: 15 + n(45), agility: 15 + n(60), endurance: 15 + n(30), intelligence: 15 + n(30) }); h.hp = t.rnd() < 0.2 ? 1 + t.rnd() * 60 : t.rnd() < 0.1 ? h.maxHp - 0.5 : t.rnd() < 0.05 ? h.maxHp + 5 : 1 + t.rnd() * h.maxHp;
-  s.turns = one([n(500), n(12000), n(25000)]); s.days = n(2000); s.items = s.items.map((_, i) => (t.rnd() < 0.45 ? 1 + n(2) : 0)); s.items[0] = 0; if (t.rnd() < 0.5) s.items[ITEM.compass] = 0; if (t.rnd() < 0.7) s.items[ITEM.magicIce] = 0; s.items[ITEM.guardJewel] = one([0, 1, 3, 4, 5]); if (t.rnd() < 0.3) for (let i = 26; i < 29; i++) s.items[i] = 0; s.held = one([0, ITEM.herbs, ITEM.compass, ITEM.climbingGear, ITEM.armband]); if (s.held) s.items[s.held] ||= 1; s.magic = one([0, 24, 25, 26, 27, 28, 29]);
+  if (t.rnd() < 0.15) h.hp = one([249.9, 250]); s.turns = one([n(500), n(12000), n(25000)]); s.days = n(2000); s.items = s.items.map((_, i) => (t.rnd() < 0.45 ? 1 + n(2) : 0)); s.items[0] = 0; if (t.rnd() < 0.5) s.items[ITEM.compass] = 0; if (t.rnd() < 0.7) s.items[ITEM.magicIce] = 0; s.items[ITEM.guardJewel] = one([0, 1, 3, 4, 5]); if (t.rnd() < 0.3) for (let i = 26; i < 29; i++) s.items[i] = 0; s.held = one([0, ITEM.herbs, ITEM.compass, ITEM.climbingGear, ITEM.armband]); if (s.held) s.items[s.held] ||= 1; s.magic = one([0, 24, 25, 26, 27, 28, 29]);
   const full = t.rnd() < 0.4 ? 1 : 0.5; s.arms = [0, 1, 2, 3, 4, 5, 6, 7].map((i) => ({ kind: t.rnd() < full ? (i < 5 ? 1 + n(8) : 9 + n(5)) : 0, quality: n(5) })); const rank = (k: number) => (s.arms[k].kind || 255) * 8 + s.arms[k].quality; s.arms = [...[0, 1, 2, 3, 4].sort((a, b) => rank(a) - rank(b)), ...[5, 6, 7].sort((a, b) => rank(a) - rank(b))].map((i) => s.arms[i]);
   const w = n(5), a = 5 + n(3); if (s.arms[w].kind) s.weapon = { slot: w, kind: t.rnd() < 0.05 ? 1 + n(8) : s.arms[w].kind }; s.armor = s.arms[a].kind ? { slot: a, kind: s.arms[a].kind } : { slot: null, kind: 0 };
   y.learned = y.learned.map((_, i) => i > 0 && i < 15 && t.rnd() < 0.4); y.coinStage = n(8); const coins = n(4); y.coins = [0, 1, 2].map((i) => (i < coins ? 17 + n(7) : 0)) as [number, number, number]; y.beenBelow = t.rnd() < 0.9; s.dealings.enduranceTraining = n(9);
   const d: DungeonVisit = (s.dungeon = { id: (1 + n(3)) as 1 | 2 | 3, level: t.rnd() < 0.25 ? 8 : 1 + n(8), x: 0, y: 1, facing: n(4) as Dir, here: 0, changed: {}, beasts: Array(8).fill(null), close: 0, confused: one([0, 0, 0, 0, -0.5, 0.5, 1, 12.75, 30]), befuddled: t.rnd() < 0.05 ? 1 + n(9) : 0, strong: one([0, 0, 0, -0.3, 0.6, 1.4, 21.2]), richAt: one([26000, 30000]) });
+  if (t.rnd() < 0.1) d.richAt = h.gold;
   const open: [number, number][] = [], base = (d.level - 1) * 256; for (let c = 0; c < 256; c++) if (tile(d, c & 15, c >> 4) !== 255) open.push([c & 15, c >> 4]); const things = open.filter(([x, y]) => tile(d, x, y) > 0);
   const lastRow = open.filter(([x, y]) => y === 8 && x > 7 && tile(d, x, y) === 14); [d.x, d.y] = d.level === 8 && lastRow.length && t.rnd() < 0.3 ? one(lastRow) : t.rnd() < 0.55 ? one(things) : one(open);
   for (let i = 0; i < 40; i++) if (t.rnd() < 0.5) { const [x, y] = one(open), was = tile(d, x, y); d.changed[x + y * 16 + base] = was > 0 && was < 8 ? was + 8 : was > 13 ? 0 : one([was, was, d.level < 8 ? 10 : was, 13]); } // on this level, what was found and opened, and holes that were not there
@@ -34,13 +35,10 @@ function both(b: DungeonBeside, g: Game, why: string, what: Command | null, way:
   if (b.tape.at !== thrown) diff.push(`throws: ${thrown} there, ${b.tape.at} here`); if (out.asked !== asked) diff.push(`questions: ${asked} there, ${out.asked} here`); return { diff, events: out.events, left };
 }
 
-/** In at the door, as the land and the museum send you. */
-const enter = (g: Game, id: number) => (g as unknown as { play(c: object, a: []): boolean }).play({ do: 'arrive', at: 'dungeon', how: { which: id } }, []);
-
 test('any turn, from anywhere in the dungeons: the same as in the original', () => alone(() => {
   const seen: Record<string, number> = {}, bad: string[] = [], went: Record<string, number> = {};
   for (let k = 0; k < MANY; k++) {
-    const t = new Tape(k * 7919 + 13), start = anywhere(t), d = start.dungeon!, b = new DungeonBeside(k + 1, k % 2 === 1), way = Math.floor(t.rnd() * 4) as Dir, r = t.rnd(); let what: Command | null = r < 0.3 ? null : dungeon.commands[Math.floor(t.rnd() * dungeon.commands.length)]; if (d.here > 13 && t.rnd() < 0.6) what = 'open'; if ((d.here === 10 || d.here === 13) && t.rnd() < 0.6) what = 'climb'; if (d.beasts.some((b) => b && Math.sign(b.x - d.x) === STEP[d.facing][0] && Math.sign(b.y - d.y) === STEP[d.facing][1]) && t.rnd() < 0.5) what = t.rnd() < 0.7 ? 'fight' : 'magic';
+    const t = new Tape(k * 7919 + 13), start = anywhere(t), d = start.dungeon!, b = new DungeonBeside(k + 1, (['even', 'loaded', 'edged'] as const)[k % 3]), way = Math.floor(t.rnd() * 4) as Dir, r = t.rnd(); let what: Command | null = r < 0.3 ? null : dungeon.commands[Math.floor(t.rnd() * dungeon.commands.length)]; if (d.here > 13 && t.rnd() < 0.6) what = 'open'; if ((d.here === 10 || d.here === 13) && t.rnd() < 0.6) what = 'climb'; if (d.beasts.some((b) => b && Math.sign(b.x - d.x) === STEP[d.facing][0] && Math.sign(b.y - d.y) === STEP[d.facing][1]) && t.rnd() < 0.5) what = t.rnd() < 0.7 ? 'fight' : 'magic';
     const basic = b.original(start, what ? { command: COMMANDS[what] } : { way }); let why: string; try { why = basic.gosub(400); } catch (e) { throw new Error(`case ${k}, the original (${what ?? way}): ${(e as Error).message}`); }
     const g = new Game(structuredClone(start), b.tape); let out; try { out = both(b, g, why, what, way); } catch (e) { throw new Error(`case ${k}, the port (${what ?? way}): ${(e as Error).stack}`); }
     if (out.left) went[out.left] = (went[out.left] ?? 0) + 1; for (const e of out.events) { const id = e.e === 'say' ? e.id : e.e; seen[id] = (seen[id] ?? 0) + 1; }
@@ -48,6 +46,13 @@ test('any turn, from anywhere in the dungeons: the same as in the original', () 
   }
   assert.equal(bad.length, 0, `${bad.length} different:\n${bad.join('\n')}`); if (process.env.SHOW) console.log(went, seen);
   assert.deepEqual(Object.keys(went).sort(), ['58', '78']); assert.deepEqual(Object.keys(DUNGEON).filter((k) => !seen[`dungeon.${k}`] && k !== 'other' && !k.startsWith('thing')), [], 'every line was said by both');
+}));
+
+test('Befuddle turns on you from 250 hit points on, one time in fourteen', () => alone(() => {
+  let back = 0; for (let k = 0; k < 600; k++) {
+    const s = anywhere(new Tape(k * 613 + 2)), d = s.dungeon!; Object.assign(d, { befuddled: 0 }); s.items[26] = 2; s.items[27] = s.items[28] = 0; s.hero.hp = [249.9, 250, 250.1][k % 3]; const b = new DungeonBeside(k, 'edged'); b.answers = [0.9, 0.9, ...b.answers]; const why = b.original(s, { command: COMMANDS.magic }).gosub(400), g = new Game(structuredClone(s), b.tape), out = both(b, g, why, 'magic', 0);
+    assert.deepEqual(out.diff, [], `case ${k}`); if (out.events.some((e) => e.e === 'cast' && !e.worked)) { back++; assert.ok(s.hero.hp >= 250); }
+  } assert.ok(back > 10, String(back));
 }));
 
 test('coming in, from the museum and from the land: a new map each time, and the same as in the original', () => alone(() => {
@@ -61,7 +66,7 @@ test('coming in, from the museum and from the land: a new map each time, and the
 test('whole visits, one after another, with the original running on from turn to turn', () => alone(() => {
   let turns = 0, visits = 0; const left: Record<string, number> = {}, floors = new Set<string>(); let far = 0;
   while (turns < MANY) {
-    const t = new Tape(++visits * 65537 + 3), n = (m: number) => Math.floor(t.rnd() * m), s = anywhere(t), id = (1 + (visits % 3)) as 1 | 2 | 3, b = new DungeonBeside(visits * 100, visits % 4 === 0); s.dungeon = null; s.place = 'museum'; s.hero.food = 60 + n(400); s.hero.gold = n(9000); if (visits % 5) { s.hero.hp = s.hero.maxHp = 2000 + n(2500); s.hero.agility += 20; s.hero.strength += 20; }
+    const t = new Tape(++visits * 65537 + 3), n = (m: number) => Math.floor(t.rnd() * m), s = anywhere(t), id = (1 + (visits % 3)) as 1 | 2 | 3, b = new DungeonBeside(visits * 100, visits % 4 ? 'even' : 'loaded'); s.dungeon = null; s.place = 'museum'; s.hero.food = 60 + n(400); s.hero.gold = n(9000); if (visits % 5) { s.hero.hp = s.hero.maxHp = 2000 + n(2500); s.hero.agility += 20; s.hero.strength += 20; }
     const g = new Game(structuredClone(s), b.tape), basic = b.original(s, null); basic.set('V2', id); basic.set('VF', 0); assert.equal(basic.gosub(120), 'again'); let out = b.port(g, (g) => enter(g, id)); assert.deepEqual(b.compare(g.s, out.events, false), [], `visit ${visits}, coming in`);
     // The bot says what a player would do next; one time in ten something else is done. The answers are anybody's.
     let why = 'again', input: Input = { command: 11 }, told: Event[] = []; const eyes = { get s() { return g.s; }, question: null, take: () => told, pass: () => (input = { command: 11 }), move: (way: Dir) => (input = { way }), do: (c: Command) => (input = { command: COMMANDS[c] }) } as unknown as Game, bot = new Bot(eyes, []);
@@ -123,7 +128,7 @@ test('the dead wake on Tarmalon, whichever dungeon it was, without what they had
 
 test('the bot goes down each dungeon, takes what it is for and comes out; and dies there when it is not fit for it', () => {
   const ends: Record<string, number> = {}; for (const [id, display] of [[1, 5], [2, 9], [3, 12]] as const) for (let seed = 1; seed <= (process.env.FULL ? 40 : 6); seed++) {
-    const g = Game.begin('Bot', seed), s = g.s, fit = seed % 3 > 0, h = s.hero, power = fit ? [0, 0.8, 1.2, 1.6][id] : 0.2; Object.assign(h, { level: 4, hp: Math.round(1500 * power), maxHp: Math.round(1500 * power), food: 300, strength: 30, agility: 40, intelligence: 30 }); s.items[ITEM.compendium] = 0; if (fit) { s.items[ITEM.herbs] = 15; for (let i = 24; i < 29; i++) s.items[i] = 5; } s.arms[0] = { kind: 7, quality: 2 }; s.arms[5] = { kind: 12, quality: 2 }; s.armor = { slot: 5, kind: 12 }; if (id === 1) { s.place = 'overworld'; Object.assign(s.road, { land: 1, x: LAIR.x, y: LAIR.y }); } enter(g, id); g.take();
+    const fit = seed % 3 > 0, g = wellFitted(id, seed, fit);
     const b = new Bot(g, []); let i = 0; while (g.s.place === 'dungeon' && i++ < 6000) assert.ok(b.tick(), b.done); const dead = b.tally.deaths > 0; assert.ok(i < 6000, `dungeon ${id}, seed ${seed}: still below after ${i} turns`); ends[`${id} ${fit ? 'fit' : 'unfit'} ${dead ? 'dead' : g.s.story.learned[display] ? 'won' : 'out'}`] = (ends[`${id} ${fit ? 'fit' : 'unfit'} ${dead ? 'dead' : g.s.story.learned[display] ? 'won' : 'out'}`] ?? 0) + 1;
     if (g.s.story.learned[display]) assert.equal(b.tally.prizes, [0, 2, 0, 4][id]);
   } if (process.env.SHOW) console.log(ends); for (const id of [1, 2, 3]) assert.ok(ends[`${id} fit won`] > 0, JSON.stringify(ends)); assert.ok(Object.keys(ends).some((k) => k.includes('unfit dead')));
@@ -135,6 +140,17 @@ test('left out: the crown is not kept from somebody who has the ice but has not 
     DungeonBeside.mended = mended; try { const b = new DungeonBeside(3), basic = b.original(s, { command: COMMANDS.open }); basic.gosub(400); assert.equal(basic.item('PI%', 16), mended && !won ? 1 : 0); } finally { DungeonBeside.mended = true; } const g = new Game(s); g.do('open'); assert.equal(g.s.items[ITEM.crown], won ? 0 : 1);
   }
 }));
+
+test('weapons and armour out of chests: the original’s own lines, at every stage of the game', () => {
+  for (let k = 0; k < MANY; k++) {
+    const t = new Tape(k * 37 + 5), turns = Math.floor(t.rnd() * 26000), armor = k % 2 > 0, tape = new Tape(k), b = new Basic('118', { rnd: () => tape.rnd(), sys() {} }); b.stops.add(4565); b.set('TQ', turns); b.gosub(armor ? 4561 : 4560); tape.at = 0;
+    const a = findBelow(tape, armor, turns), i = armor ? 7 : 4; assert.deepEqual([b.item('PW%', i), b.item('PQ%', i), Math.floor(b.num('S1'))], [a.kind, a.quality, a.kind], `after ${turns} turns`);
+  }
+});
+test('a save made in the third dungeon, in the middle of a spell: loads, is answered, and plays on to the way out', () => {
+  const g = load(readFileSync(new URL('saves/dungeon.json', import.meta.url), 'utf8'))!; assert.ok(g); assert.equal(g.s.name, 'Third'); assert.equal(g.question?.id, 'common.chooseAbove'); const had = g.s.items[ITEM.killFlash]; assert.ok(g.s.dungeon!.beasts.some(Boolean)); assert.ok(g.answer(ITEM.killFlash)); assert.equal(g.s.items[ITEM.killFlash], had - 1); assert.ok(!g.s.dungeon!.beasts.some(Boolean));
+  const b = new Bot(g, []); let i = 0; while (g.s.place === 'dungeon' && i++ < 6000) assert.ok(b.tick(), b.done); assert.notEqual(g.s.place, 'dungeon');
+});
 
 test('words: every line is what the program says at that line', () => {
   const source = listing('118'); for (const [k, [where, text]] of Object.entries(DUNGEON)) { const said = squeeze(where.slice(4).split(' ').map((n) => [...source.get(+n)!.matchAll(/"([^"]*)"?/g)].map((m) => m[1]).join(' ')).join(' ').replace(/\\x[0-9A-F]{2}/g, ' ')); for (const w of text.replace(/\{\w+\}/g, ' ').split(/\s+/)) assert.ok(said.includes(squeeze(w)), `${k}: ${w} is not at ${where}`); }

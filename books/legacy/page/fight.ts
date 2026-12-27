@@ -8,7 +8,7 @@ import { BLACK, Screen, WHITE } from './screen.ts';
 
 export interface Fight { kind: number; count: number; name: string; first: boolean }
 /** How long each part takes, in thousandths of a second at game speed 1. */
-export const STAGING = { open: 160, close: 160, linger: 240 };
+export const STAGING = { open: 90, close: 90, linger: 130 };
 const BIG = 3, CARD = { w: 26, h: 23 }, AT = { card: [88, 12], hero: [18, 62] } as const;
 /** Lay one screen on another, every dot BIG by BIG. */
 function enlarge(s: Screen, from: Screen, x: number, y: number) { for (let j = 0; j < s.h; j++) for (let i = 0; i < s.w; i++) { const a = x + Math.floor(i / BIG), b = y + Math.floor(j / BIG); s.dots[j * s.w + i] = from.dots[b * from.w + a]; } }

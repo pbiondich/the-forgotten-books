@@ -1,8 +1,8 @@
 // Shows what a turn did. The rules have settled everything already; this takes the events one after another and lets each have its moment: a step slides, a blow
 // lands, a line is said, a long speech is spelled out and waits to be read. It changes nothing in the game.
 //
-// Times are for game speed 1 and grow with a slower one (docs/distinctives.md, 15): a step out of doors 160 thousandths of a second, one in a corridor 220, a
-// blow and its answer 350, a roof 400.
+// Times are for game speed 1, the one a new player gets, and grow with a slower one. Paul found the first draft too slow (27 December 2026): a step out of doors
+// takes 105 thousandths of a second, one in a corridor or a turn there 72, a blow 115.
 import type { Event } from '../src/events.ts';
 import type { Game } from '../src/game.ts';
 import type { WordId } from '../src/words.ts';
@@ -28,7 +28,7 @@ export interface Stage {
   /** Take the picture away, or give it back. */ dark(on: boolean, ms?: number): Promise<void>;
   /** A letter of a speech, or a game's cards on the table: for what is drawn elsewhere. */ other(e: Event): void;
 }
-const STEP = 160, TURN = 220, BLOW = 175, ROOF = 400, HANG = 1400, CELL = 95, /** A square of the fortress's tunnel, which carries you off for 199 of them. */ RUSH = 34;
+const STEP = 105, TURN = 130, BLOW = 115, ROOF = 220, HANG = 700, CELL = 60, /** A square of the fortress's tunnel, which carries you off for 199 of them. */ RUSH = 22;
 /** What goes off about you in the castle and the fortress: a moment before the words. */
 const SHOCKS = new Set(['gasTrap', 'trapRoom', 'explosion', 'warlordFights']);
 /** A card is laid down [16D:1000]. */
@@ -72,7 +72,7 @@ export class Show {
           if (spell) { await this.o.ask(); said = 0; } else said++; break;
         }
         case 'sound': {
-          if (flight && e.id === 3) break; if (ending && (e.id === 11 || e.id === 12)) { noise.music(e.id === 11 ? 'title' : 'ending'); break; } const now = performance.now(); if (now < this.ends && e.id !== 1 && e.id !== 2) await this.wait(Math.min(this.ends - now, 420)); const long = noise.play(e.id, e.level); this.ends = performance.now() + Math.min(long, 900); break;
+          if (flight && e.id === 3) break; if (ending && (e.id === 11 || e.id === 12)) { noise.music(e.id === 11 ? 'title' : 'ending'); break; } const now = performance.now(); if (now < this.ends && e.id !== 1 && e.id !== 2) await this.wait(Math.min(this.ends - now, 170 * slow)); const long = noise.play(e.id, e.level); this.ends = performance.now() + Math.min(long, 900); break;
         }
         case 'tone': if (seen.ending) { if (!knocks++) noise.music(null); noise.tone(e.tone); await this.wait(KNOCKS[knocks - 1] ?? 300); break; } this.ends = performance.now() + noise.tone(e.tone); break;
         case 'change': seen.apply(e, g); this.o.numbers(); if (e.what === 'hp') this.o.glow(e.by < 0 ? 'hurt' : 'good'); break;
@@ -83,24 +83,24 @@ export class Show {
         }
         case 'walks': { if (seen.place === 'dungeon') { seen.apply(e, g); break; } const guards = this.guards(events, i - 1, seen, g); if (guards.size) { m.guards = guards; await this.run(STEP * slow * 0.8, (q) => { m.step = q; }); m.guards = new Map(); m.step = 1; } break; }
         case 'turned': seen.apply(e, g); m.since = 0; await this.wait(TURN * slow * 0.55); break;
-        case 'met': this.o.other(e); seen.apply(e, g); m.card = [0, 0]; m.fall = 0; await this.run(260 * slow, (q) => { m.fall = q; }); break;
+        case 'met': this.o.other(e); seen.apply(e, g); m.card = [0, 0]; m.fall = 0; await this.run(150 * slow, (q) => { m.fall = q; }); break;
         case 'struck': await this.near(slow); await (this.o.staged?.({ what: 'blow', hit: e.hit, with: e.with, spell: e.spell }) ?? this.blow(e.hit, e.at < 0 && e.spell)); break;
-        case 'attacked': if (e.by === 'trap' || e.by === 'gas') { this.o.glow('hurt'); await this.wait(BLOW * slow); } else { if (e.by === 'beast') await this.near(slow); if (e.total > 0 && this.o.seen.fight) setTimeout(() => this.o.glow('hurt'), 150); await (this.o.staged?.({ what: 'lunge', hit: e.total > 0 }) ?? this.lunge(e.total > 0)); } break;
-        case 'slain': if (seen.place === 'overworld') { const last = g.s.road.meeting === null || events.slice(i).some((x) => x.e === 'parted'); await this.run((last ? 320 : 180) * slow, (q) => { m.fall = last ? 1 - q : Math.abs(1 - 2 * q); }); } else if (seen.place === 'dungeon') await this.run(420 * slow, (q) => { m.fall = 1 - q; }); else await this.wait(BLOW * slow); seen.apply(e, g); if (seen.place === 'dungeon') m.fall = 1; break;
+        case 'attacked': if (e.by === 'trap' || e.by === 'gas') { this.o.glow('hurt'); await this.wait(BLOW * slow); } else { if (e.by === 'beast') await this.near(slow); await (this.o.staged?.({ what: 'lunge', hit: e.total > 0 }) ?? this.lunge(e.total > 0)); } break;
+        case 'slain': if (seen.place === 'overworld') { const last = g.s.road.meeting === null || events.slice(i).some((x) => x.e === 'parted'); await this.run((last ? 200 : 110) * slow, (q) => { m.fall = last ? 1 - q : Math.abs(1 - 2 * q); }); } else if (seen.place === 'dungeon') await this.run(240 * slow, (q) => { m.fall = 1 - q; }); else await this.wait(BLOW * slow); seen.apply(e, g); if (seen.place === 'dungeon') m.fall = 1; break;
         case 'parted': if (seen.fight) { await this.wait(STAGING.linger * slow); await this.o.dark(true, STAGING.close); seen.apply(e, g); m.fall = 1; m.card = [0, 0]; await this.o.dark(false, STAGING.close); break; } seen.apply(e, g); m.fall = 1; m.card = [0, 0]; break;
         case 'roof': seen.apply(e, g); await this.wait(ROOF * slow * 0.5); break;
-        case 'fell': fallen = true; if (e.how === 'unconscious') await this.wait(400 * slow); seen.apply(e, g); await this.wait(300); await this.o.dark(true); seen.card = null; break;
-        case 'woke': fallen = false; seen.all(g.s); this.o.numbers(); await this.wait(500); await this.o.dark(false); if (e.where === 'museum') this.o.glow('museum'); break;
-        case 'left': if (seen.place === 'museum' && seen.open && !this.o.calm() && !ending) for (const n of [2, 3]) { m.gate = n; await this.wait(190); } seen.apply(e, g); await this.o.dark(true); m.gate = 1; break;
+        case 'fell': fallen = true; if (e.how === 'unconscious') await this.wait(250 * slow); seen.apply(e, g); await this.wait(150 * slow); await this.o.dark(true); seen.card = null; break;
+        case 'woke': fallen = false; seen.all(g.s); this.o.numbers(); await this.wait(250 * slow); await this.o.dark(false); if (e.where === 'museum') this.o.glow('museum'); break;
+        case 'left': if (seen.place === 'museum' && seen.open && !this.o.calm() && !ending) for (const n of [2, 3]) { m.gate = n; await this.wait(110 * slow); } seen.apply(e, g); await this.o.dark(true); m.gate = 1; break;
         case 'entered': seen.apply(e, g); this.o.numbers(); noise.hush(); if (flight || fallen) break; if (!events.slice(i).some((x) => x.e === 'fell' || x.e === 'left')) await this.o.dark(false); break;
-        case 'floor': await this.o.dark(true); seen.apply(e, g); await this.wait(180); await this.o.dark(false); break;
-        case 'scene': if (e.id === 'ending') ending = true; if (e.id === 'tunnel') rides = true; if (SHOCKS.has(e.id)) for (let k = e.id === 'explosion' ? 3 : 1; k; k--) { this.o.glow('hurt'); await this.wait(420 * slow); } seen.apply(e, g); if (e.id === 'ambush') { seen.card = { ...BANDIT }; m.fall = 1; await this.wait(700 * slow); } if (e.id === 'pegasus') await this.fly(events, g); this.o.other(e); break;
+        case 'floor': await this.o.dark(true); seen.apply(e, g); await this.wait(80 * slow); await this.o.dark(false); break;
+        case 'scene': if (e.id === 'ending') ending = true; if (e.id === 'tunnel') rides = true; if (SHOCKS.has(e.id)) for (let k = e.id === 'explosion' ? 3 : 1; k; k--) { this.o.glow('hurt'); await this.wait(280 * slow); } seen.apply(e, g); if (e.id === 'ambush') { seen.card = { ...BANDIT }; m.fall = 1; await this.wait(420 * slow); } if (e.id === 'pegasus') await this.fly(events, g); this.o.other(e); break;
         case 'packs': break;
         case 'ball': await this.o.ball(e.way); break;
-        case 'card': seen.apply(e, g); noise.tone(CARD); await this.wait(330 * slow); break; // one at a time, each with its knock [16D:1000]
-        case 'dice': seen.apply(e, g); await this.wait((e.dealer ? 700 : 350) * slow); break;
-        case 'bid': seen.apply(e, g); await this.wait(350 * slow); break;
-        case 'case': seen.apply(e, g); this.o.other(e); if (e.open && !this.o.calm()) { await this.run(700, (q) => { m.reveal = q; }); } m.reveal = 1; break; // the flecks draw together into the picture
+        case 'card': seen.apply(e, g); noise.tone(CARD); await this.wait(180 * slow); break; // one at a time, each with its knock [16D:1000]
+        case 'dice': seen.apply(e, g); await this.wait((e.dealer ? 420 : 180) * slow); break;
+        case 'bid': seen.apply(e, g); await this.wait(180 * slow); break;
+        case 'case': seen.apply(e, g); this.o.other(e); if (e.open && !this.o.calm()) { await this.run(420 * slow, (q) => { m.reveal = q; }); } m.reveal = 1; break; // the flecks draw together into the picture
         default: seen.apply(e, g); this.o.other(e); break;
       }
     }

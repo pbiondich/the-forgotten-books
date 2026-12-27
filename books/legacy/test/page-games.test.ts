@@ -5,6 +5,7 @@ import { boardAt } from '../src/contests/flipflop.ts'; import { SEEN_AT_ROW, SEE
 import { ARENA, arenaView, ballAt, stepsBy, BOARD, boardView, bucketAt, COLUMN, GAMES } from '../page/boards.ts'; import { Screen } from '../page/screen.ts'; import { Contest } from '../page/contest.ts'; import { SILENT } from '../page/noise.ts';
 import * as made from '../page/sound/made.ts'; import type { Pokes } from '../page/sound/made.ts'; import { Engine } from '../page/sound/engine.ts';
 import { BallMachine } from './original/contests.ts'; import { displayView, dungeonView, flicker, H, W } from '../page/corridor.ts'; import { choiceName, coins, itemName } from '../page/names.ts'; import { Game } from '../src/game.ts'; import { EXHIBIT, ITEM } from '../src/state.ts';
+import { brought } from '../page/prefs.ts';
 import { arts } from './page/arts.ts';
 
 test('the ball falls where the original’s ball falls', () => {
@@ -40,3 +41,4 @@ test('none of the sounds the two games make for themselves is silent, and none c
   const all: [string, Pokes][] = [['click', made.click()], ['tick', made.tick(16)], ['ball', made.ball(SEEN_AT_ROW, SEEN_DOWN)], ['sweeps', made.sweeps(3)], ['done', made.done()], ...(['launched', 'blocked', 'shot', 'hit'] as const).map((k): [string, Pokes] => [k, made.arena[k](89)])];
   for (const [name, pokes] of all) { const e = new Engine(22050), out = new Float32Array(11025); e.poke(pokes); e.mix(out); const loud = out.reduce((a, v) => Math.max(a, Math.abs(v)), 0); assert.ok(loud > 0.03 && loud < 1, `${name}: ${loud.toFixed(2)}`); }
 });
+test('settings stored by the first draft move to the brisk speed once, and what is chosen later stays', () => { assert.deepEqual(brought({ speed: 2, sound: false }), { v: 2, speed: 1, sound: false }); assert.deepEqual(brought({ v: 2, speed: 4 }), { v: 2, speed: 4 }); });

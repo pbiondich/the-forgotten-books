@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-27T02:51:00-05:00",
+ "updated": "2026-12-27T03:20:00-05:00",
  "now": "The page’s second pass is merged and your private copy is updated: the first minutes now tell you about your two Jade Coins and the displays, and the critic’s list is worked through. The world builder is on the modern 2.5D look (museum, the land round it, Thornberry, fights). The generators are held back by one failing castle test.",
  "books": [
   {
@@ -33,20 +33,16 @@
  ],
  "for_paul": [
   {
-   "what": "Play it again: the first page after its second pass",
-   "note": "https://claude.ai/artifact/HcD4fsUvUeoXuNFQApq4EW — private to you. It is still the 1987 look; the modern one is being built. New: opening lines about your two Jade Coins, coins in the bar in the museum, hints that show once at level 1. Two questions from the builder: do the hints say too much, and should they stop after level 1?"
+   "what": "Play it again: faster, and with the first minutes rewritten",
+   "note": "https://claude.ai/artifact/HcD4fsUvUeoXuNFQApq4EW — private to you. Still the 1987 look; the modern one is being built. Speed now starts at the fastest, about twice as quick as what you played. Tell me whether it is quick enough, and whether the first-minute hints say too much."
   },
   {
-   "what": "Confirm the direction taken overnight",
-   "note": "You found the original slow and not good to look at, and said its open feel of movement is key (no block-by-block stepping as in Questron). I took that as: the remake’s own look is a modern 2.5D world with your figures, gliding and brisk, never a board of hero-sized blocks; the 1987 look stays as a choice. Say if that is wrong."
+   "what": "A dedication line for the About page",
+   "note": "The About page now opens by naming John and Charles Dougherty, with the music and artwork credits from the original’s ending. The line of dedication to the family is yours to write, whenever you like."
   },
   {
-   "what": "The About page does not name the brothers",
-   "note": "It says only that Legacy of the Ancients (1987) was rebuilt from the original. The critic would name John and Charles Dougherty first and add a line of dedication. You left them off the sleeve and disk “for now”, so About is as it was. Your call, and your line to write."
-  },
-  {
-   "what": "Four small questions from the page",
-   "note": "Game speed starts at 2 of 5 (the original’s 4 feels slow today)? The theme starts only by its button? No map in the castle and fortress, since finding the way is the point there? Gamespeed, Inventory and End stay in the command list as in 1987? The builder recommends yes to all four."
+   "what": "Sprites for tomorrow",
+   "note": "Steps for the other four armours; the bandit a little smaller (he is 99 dots, the limit is 96); more creatures; then things such as chests and rafts."
   },
   {
    "what": "Your sprites: committed and in the game’s sheet",
@@ -222,7 +218,7 @@
      "t": "The solid world, first hour: museum, the land round it, one town, fights; gliding, open movement",
      "s": "doing",
      "who": "Opus (world builder)",
-     "note": "Started 27 December on Paul’s words after playing the first page. The reading (2.5D as Landor’s, free smooth walking over the same rules, original look kept as a choice) waits for his yes."
+     "note": "Paul confirmed the direction on 27 December: 2.5D as the remake’s own look, his figures in it, gliding and brisk; the 1987 look stays as a choice."
     },
     {
      "t": "Study the references: the original's screens and Landor's world",
@@ -314,6 +310,14 @@
   }
  ],
  "calls": [
+  {
+   "when": "27 December, 20 past 3 in the morning",
+   "call": "Merged the faster default speed and the About page’s names (252 of 252) and updated Paul’s private copy. A step in a town now takes about 120 thousandths of a second with a key held; at the setting Paul played it was about 240."
+  },
+  {
+   "when": "27 December, 3 in the morning (Paul)",
+   "call": "Paul confirmed the 2.5D direction; found the speed he played too slow, so the fastest becomes the default and gets brisker; commands stay; no castle map for now; the About page will name the makers."
+  },
   {
    "when": "27 December, 3 in the morning",
    "call": "Merged the page’s second pass (251 of 251) and updated Paul’s private copy. Held the generators back: one castle test fails on that branch and the builder was told to find the cause, not to move the expectation."

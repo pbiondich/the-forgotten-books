@@ -1,9 +1,12 @@
 // The player's own preferences, kept apart from the saved game. After Landor's src/comforts.ts, with this book's own: the original's game speed.
 import { badge } from './badges.ts';
-export interface Prefs { speed: 1 | 2 | 3 | 4 | 5; text: 'normal' | 'large' | 'largest'; still: boolean; stick: boolean; buzz: boolean; speech: 'letters' | 'pages'; sound: boolean; effects: number; music: number; /** The solid world, or the original's own picture. */ look: 'solid' | 'original' }
+export interface Prefs { /** Which defaults these were stored under. */ v: number; speed: 1 | 2 | 3 | 4 | 5; text: 'normal' | 'large' | 'largest'; still: boolean; stick: boolean; buzz: boolean; speech: 'letters' | 'pages'; sound: boolean; effects: number; music: number; /** The solid world, or the original's own picture. */ look: 'solid' | 'original' }
 const STORE = 'forgotten-legacy-prefs';
-export const prefs: Prefs = { speed: 2, text: 'normal', still: false, stick: true, buzz: true, speech: 'letters', sound: true, effects: 0.8, music: 0.8, look: 'solid' };
-try { Object.assign(prefs, JSON.parse(localStorage.getItem(STORE) ?? '{}')); } catch { /* storage may be refused */ }
+const NOW = 2;
+export const prefs: Prefs = { v: NOW, speed: 1, text: 'normal', still: false, stick: true, buzz: true, speech: 'letters', sound: true, effects: 0.8, music: 0.8, look: 'solid' };
+/** Settings stored under older defaults move to the new speed once; whatever is chosen after that stays (Paul found the first draft too slow, 27 December 2026). */
+export function brought(stored: Partial<Prefs>): Partial<Prefs> { return (stored.v ?? 1) < NOW ? { ...stored, v: NOW, speed: 1 } : stored; }
+try { const had = localStorage.getItem(STORE); if (had) { Object.assign(prefs, brought(JSON.parse(had))); localStorage.setItem(STORE, JSON.stringify(prefs)); } } catch { /* storage may be refused */ }
 const query = matchMedia('(prefers-reduced-motion: reduce)');
 /** Less motion, by the device's own wish or by the player's. */
 export const calmly = () => prefs.still || query.matches;
@@ -11,7 +14,8 @@ export const calmly = () => prefs.still || query.matches;
 export const slower = () => 1 + (prefs.speed - 1) / 2;
 /** How long the original waited for a key before it passed the turn: 8 times 256 rounds of its waiting loop for each step of game speed, and a round is 1,350 cycles of a 1.02 megahertz machine [SYS 49194, file 101 $AB6E]. */
 export const PATIENCE = 2.7;
-export const patience = () => PATIENCE * prefs.speed * 1000;
+/** The fastest setting waits as long as the second: it is meant to be brisk, not to hurry whoever is reading. */
+export const patience = () => PATIENCE * Math.max(2, prefs.speed) * 1000;
 export type Hands = 'keys' | 'touch' | 'pad';
 let hands: Hands = matchMedia('(pointer: coarse)').matches ? 'touch' : 'keys'; const heard = new Set<() => void>();
 export const handsNow = () => hands, onPrefs = (f: () => void) => heard.add(f);

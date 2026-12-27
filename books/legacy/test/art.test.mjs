@@ -148,6 +148,11 @@ test("what the pipeline starts from is what the tool makes", { skip: !pillow && 
   assert.equal(run.status, 0, run.stdout + run.stderr);
 });
 
+test("the generator makes every kind through either provider, without a network and without a key", () => {
+  const run = spawnSync("python3", ["-B", join(book, "test", "generator_check.py")], { cwd: sprites, encoding: "utf8" });
+  assert.equal(run.status, 0, run.stdout + run.stderr);
+});
+
 test("a sheet that is already right comes back from the normaliser unchanged, in every mode", { skip: !pillow && "Pillow is not installed" }, () => {
   const work = mkdtempSync(join(tmpdir(), "sprites-"));
   try {

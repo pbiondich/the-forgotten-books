@@ -106,6 +106,7 @@ export function makeSynth() {
     horn: (m) => several(m, HORN, 2, 4, 0.4, { vib: 2, rate: 4.6, trem: 0.05, breath: 0.03, breathAt: hz(m) * 2, air: 1.4, scoop: 26, speak: 0.05, rove: 2 }),
     lute: (m) => pluck(m, LUTE, { t60: clamp(2.6 - (m - 40) * 0.02, 1.6, 2.8), damp: 0.1, snap: 0.8, snapFor: 0.32, course: 2, pick: 0.09, pickAt: 2200, sec: 2.2, soft: 0.006 }),
     harp: (m) => pluck(m, HARP, { t60: clamp(4 - (m - 40) * 0.05, 1.6, 4), damp: 0.12, snap: 0.5, snapFor: 0.5, sec: 3, soft: 0.004, pick: 0.03, pickAt: 1600 }),
+    pizz: (m) => pluck(m, CELLOS, { t60: clamp(2.4 - (m - 36) * 0.05, 0.8, 2.4), damp: 0.14, snap: 0.5, snapFor: 0.3, sec: 1.8, soft: 0.006, pick: 0.03, pickAt: 700 }),
     // a kettledrum's skin sounds at 1, 1.5, 1.99, 2.44 ... of its lowest true note, over a thud that has none
     timpani: (m) => { const f = hz(m); return shotOf(mix(1.8, [ring([[f, 1, 1.5], [f * 1.004, 0.5, 1.1], [f * 1.504, 0.3, 0.9], [f * 1.99, 0.16, 0.7], [f * 2.44, 0.08, 0.5], [f * 2.9, 0.04, 0.4]], 1.8, 0.004), 1], [noise(0.12, 'low', 420, 120, 0.7, 0.002, 38), 0.5])); },
   };

@@ -15,7 +15,7 @@ HERE = os.path.dirname(os.path.abspath(__file__)); TRACE = os.path.join(HERE, '.
 SR = 44100; LATE = .135; FIRST = 122 / 60; BAR = 2.0
 STEMS = ['wind', 'strings', 'ac_guitar', 'piano', 'keys', 'bass', 'drums']
 PARTS = [('opening', 0, 2), ('leap 1', 2, 10), ('leap 2', 10, 18), ('rock 1', 18, 26), ('rock 2', 26, 34), ('alone', 34, 42), ('walk', 42, 50), ('leap 3', 50, 58), ('run', 58, 66), ('leap 4', 66, 74), ('close', 74, 75)]
-GROUPS = {'wind': (['wind'], ['flute', 'recorder', 'horn']), 'strings': (['strings', 'bass'], ['fiddle', 'violins', 'cellos']), 'plucked': (['ac_guitar', 'piano', 'keys'], ['lute', 'harp']), 'drums': (['drums'], ['timpani', 'frame', 'finger'])}
+GROUPS = {'wind': (['wind'], ['flute', 'recorder', 'horn']), 'strings': (['strings', 'bass'], ['fiddle', 'violins', 'cellos', 'pizz']), 'plucked': (['ac_guitar', 'piano', 'keys'], ['lute', 'harp']), 'drums': (['drums'], ['timpani', 'frame', 'finger'])}
 BANDS = [(20, 60), (60, 100), (100, 150), (150, 300), (300, 500), (500, 1000), (1000, 2000), (2000, 4000), (4000, 11000)]
 db = lambda p: 10 * np.log10(p + 1e-12)
 NAMES = 'C C# D D# E F F# G G# A A# B'.split(); name = lambda m: NAMES[m % 12] + str(m // 12 - 1)
@@ -49,7 +49,8 @@ class Sound:
     def cut(self, a, b): i = int((self.s + a) * SR); return self.y[..., max(0, i):int((self.s + b) * SR)]
     def mono(self): return Sound(self.y.mean(0), self.s) if self.y.ndim > 1 else self
 def reference(folder, n): return Sound(librosa.load(os.path.join(folder, 'medieval-orchestral.mp3' if n == 'mix' else f'stems/{n}.mp3'), sr=SR, mono=False)[0], FIRST + LATE)
-def ours(folder, n): return Sound(np.fromfile(os.path.join(folder, n + '.f32'), '<f4').reshape(-1, 2).T, 0)
+def ours(folder, n):
+    f = os.path.join(folder, n + '.f32'); return Sound(np.fromfile(f, '<f4').reshape(-1, 2).T if os.path.exists(f) else np.zeros((2, 153 * SR), 'f4'), 0)
 def together(sounds): n = min(s.y.shape[-1] for s in sounds); return Sound(sum(s.y[..., :n] for s in sounds), sounds[0].s)
 
 
@@ -105,7 +106,7 @@ def balance(ref, out):
 
 
 # instrument, stem, part, voice, octave it is heard at (semitones from the written note), overtones looked at, shortest note
-LOOK = [('flute', 'wind', 'alone', 'tune', 12, 7, .5), ('recorder', 'wind', 'leap 1', 'tune', 0, 7, .5), ('fiddle', 'strings', 'leap 2', 'tune', 0, 10, .5), ('violins', 'strings', 'walk', 'tune', 0, 10, .5), ('cellos', 'strings+bass', 'rock 2', 'bass', 0, 8, .5),
+LOOK = [('flute', 'wind', 'alone', 'tune', 12, 7, .5), ('recorder', 'wind', 'leap 1', 'tune', 0, 7, .5), ('fiddle', 'strings', 'leap 2', 'tune', 0, 10, .5), ('violins', 'strings', 'walk', 'tune', 0, 10, .5), ('pizz', 'bass', 'rock 2', 'bass', 0, 8, .5), ('cellos', 'strings', 'walk', 'bass', 0, 8, .5),
         ('horn', 'wind', 'opening', 'middle', 0, 7, .16), ('lute', 'ac_guitar', 'leap 3', 'middle', 0, 8, .33), ('lute', 'ac_guitar', 'leap 4', 'bass', 0, 8, .33), ('harp', 'piano+keys', 'rock 2', 'bass', 12, 8, .5)]
 def instruments(ref, out):
     print('\nEach instrument against its stem, over the same notes: middle values; "rec" the recording, "ours" the band')

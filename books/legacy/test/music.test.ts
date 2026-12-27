@@ -2,6 +2,7 @@
 import test from 'node:test'; import assert from 'node:assert/strict'; import { readFileSync } from 'node:fs';
 import { DRUMS, lay, made, SEATS } from '../page/music/band.ts';
 import { read } from '../page/music/notes.ts';
+import { Choice, lift, REACH, type Table } from '../page/music/takes.ts';
 import { makeSynth } from '../page/music/synth.ts';
 import { COUNTS, ORDER, SPEED, theme, VOICES } from '../page/music/theme.ts';
 
@@ -53,4 +54,21 @@ test('the instruments can be made anywhere, always come out the same, and join a
 });
 test('a note begins and ends in silence and never jumps', () => {
   const count = 60 / SPEED; for (const n of theme().notes) { const l = lay(n, count); assert.ok(l.stop > l.from && l.from >= 0); let at = -1; for (const q of l.moves) { assert.ok(q.at >= at, `${n.i} at ${n.t}: moves in order`); assert.ok(q.to >= 0 && q.to < 2.5); at = q.at; } assert.equal(l.moves[l.moves.length - 1].to, 0); }
+});
+
+const table = JSON.parse(readFileSync(new URL('../page/music/takes.json', import.meta.url), 'utf8')) as Table, tape = readFileSync(new URL('../page/music/takes.mp3', import.meta.url));
+test('every real note has its source, and every source is free of rights', () => {
+  assert.ok(tape.length < 2.2e6, `the tape is ${tape.length} bytes`); let end = 0;
+  for (const [name, l] of Object.entries(table.libraries)) { assert.ok(['CC0-1.0', 'Public domain'].includes(l.licence), `${name}: ${l.licence}`); assert.match(l.address, /^https:/); assert.match(l.commit, /^[0-9a-f]{40}$/); }
+  for (const [inst, kind] of Object.entries(table.band)) { assert.ok(SEATS[inst], inst); for (const t of kind.takes) { assert.ok(t.file && table.libraries[t.from], `${inst}: ${t.file} from ${t.from}`); if (t.also) assert.ok(table.libraries[t.alsoFrom!]); assert.ok(t.at >= end, 'laid one after another'); end = t.at + t.long; } }
+  assert.ok(!table.silent && !table.gain, 'the table of our own band, not of a trial');
+});
+test('the band has a real note for everything in the theme, within reach, and seldom the same one twice running', () => {
+  const c = new Choice(table), last = new Map<string, unknown>(); let all = 0, same = 0;
+  for (const n of theme().notes) { const t = c.pick(n.i, n.m, n.v); assert.ok(t, `${n.i} ${n.m}`); if (table.band[n.i].how !== 'stroke') assert.ok(Math.abs(t.m! - n.m) <= (table.band[n.i].reach ?? REACH)); all++; if (last.get(n.i) === t) same++; last.set(n.i, t); }
+  assert.ok(same / all < 0.02, `${same} of ${all}`);
+});
+test('a held note goes round without a jump', () => {
+  const rate = 8000, x = Float32Array.from({ length: rate * 3 }, (_, i) => 0.5 * Math.sin((2 * Math.PI * 330 * i) / rate)), c = lift([x], 0, rate, { how: 'hold', wide: false, takes: [] }, { at: 0.1, long: 2.35, k: 1, m: 64, from: '', file: '' }), y = c.ch[0], [a, b] = c.loop!.map((t) => Math.round(t * rate));
+  assert.equal(b, y.length); assert.ok(b - a > rate / 2); assert.ok(Math.abs(y[a] - y[b - 1]) < 0.2); for (const v of y) assert.ok(Math.abs(v) < 0.56);
 });

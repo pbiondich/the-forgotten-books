@@ -54,18 +54,18 @@ export const theme = (): Tune => {
     S(8, line('fiddle', 0.6, V.leap.tune), line('flute', 0.4, V.leap.tune, { up: UP }), line('lute', 0.74, V.leap.middle), line('lute', 0.61, V.leap.bass), line('harp', 0.28, V.leap.bass, { up: UP }), beat('timpani', 0.56, 'X........xo.|X...........', 36), beat('frame', 0.62, 'X........x..|X...........')),
     // the woodwinds alone, with a few low plucked notes
     S(8, line('flute', 0.63, V.rock.tune, { up: UP }), line('recorder', 0.55, V.rock.tune), line('lute', 0.5, V.rock.bass, { up: UP }), line('harp', 0.35, V.rock.middle, { up: UP })),
-    // the same with the low strings under it, the harp, and fingers on the drum
-    S(8, line('flute', 0.61, V.rock.tune, { up: UP }), line('recorder', 0.57, V.rock.tune), line('cellos', 0.6, V.rock.bass), line('cellos', 0.35, V.rock.middle), line('harp', 0.5, V.rock.bass), line('harp', 0.6, V.rock.bass, { up: UP }), line('harp', 0.49, V.rock.middle, { up: UP }), beat('finger', 0.47, 'X..o..o..o..|X..o..o.xo..')),
+    // the same over plucked low strings, with the cellos on the middle voice, the harp, and fingers on the drum
+    S(8, line('flute', 0.61, V.rock.tune, { up: UP }), line('recorder', 0.57, V.rock.tune), line('cellos', 0.35, V.rock.middle), line('pizz', 0.53, V.rock.bass), line('harp', 0.6, V.rock.bass, { up: UP }), line('harp', 0.49, V.rock.middle, { up: UP }), beat('finger', 0.47, 'X..o..o..o..|X..o..o.xo..')),
     // one flute, and a harp picking out the tune two octaves below it
     S(8, line('flute', 0.59, V.alone.tune, { up: UP }), line('harp', 0.49, V.alone.tune, { up: -UP })),
     // the strings by themselves, a horn just audible on the middle voice
-    S(8, line('violins', 0.67, V.walk.tune), line('cellos', 0.5, V.walk.middle), line('cellos', 0.55, V.walk.bass), line('harp', 0.45, V.walk.bass), line('horn', 0.2, V.walk.middle), line('harp', 0.54, V.walk.bass, { up: UP })),
+    S(8, line('violins', 0.67, V.walk.tune), line('cellos', 0.5, V.walk.middle), line('cellos', 0.55, V.walk.bass), line('pizz', 0.58, V.walk.bass), line('horn', 0.2, V.walk.middle), line('harp', 0.54, V.walk.bass, { up: UP })),
     // everybody
-    S(8, ...handOver(0.87, 0.47), line('horn', 0.75, V.leap.tune), line('recorder', 0.3, V.leap.tune), line('lute', 0.81, V.leap.middle), line('lute', 0.71, V.leap.bass), line('harp', 0.4, V.leap.bass, { up: UP }), line('cellos', 0.47, V.leap.bass), beat('timpani', 0.55, 'X........xo.|X...........', 36), beat('frame', 0.75, 'X........x..|X...........')),
+    S(8, ...handOver(0.87, 0.47), line('recorder', 0.7, V.leap.tune), line('lute', 0.81, V.leap.middle), line('lute', 0.71, V.leap.bass), line('harp', 0.4, V.leap.bass, { up: UP }), line('cellos', 0.47, V.leap.bass), beat('timpani', 0.55, 'X........xo.|X...........', 36), beat('frame', 0.75, 'X........x..|X...........')),
     // the strings again, in two octaves, with the harp running below them
-    S(8, line('violins', 0.53, V.run.tune), line('violins', 0.53, V.run.tune, { up: UP }), line('cellos', 0.58, V.run.bass), line('harp', 0.45, V.run.bass), line('harp', 0.43, V.run.middle), line('lute', 0.2, V.run.middle)),
+    S(8, line('violins', 0.53, V.run.tune), line('violins', 0.53, V.run.tune, { up: UP }), line('cellos', 0.58, V.run.bass), line('pizz', 0.65, V.run.bass), line('harp', 0.43, V.run.middle), line('lute', 0.2, V.run.middle)),
     // everybody, a little louder
-    S(8, ...handOver(0.88, 0.51), line('horn', 0.73, V.leap.tune), line('recorder', 0.33, V.leap.tune), line('lute', 0.86, V.leap.middle), line('lute', 0.76, V.leap.bass), line('harp', 0.4, V.leap.bass, { up: UP }), line('cellos', 0.46, V.leap.bass), beat('timpani', 0.54, 'X........xo.|X...........|X........xo.|X...........|X........xo.|X...........|X........xo.|X........X..', 36), beat('frame', 0.78, 'X........x..|X...........|X........x..|X...........|X........x..|X...........|X........x..|X........X..')),
-    S(1, line('cellos', 0.4, V.close.bass), line('lute', 0.5, V.close.middle), beat('timpani', 0.5, 'X...........', 36), beat('frame', 0.95, 'X...........')),
+    S(8, ...handOver(0.88, 0.51), line('recorder', 0.7, V.leap.tune), line('lute', 0.86, V.leap.middle), line('lute', 0.76, V.leap.bass), line('harp', 0.4, V.leap.bass, { up: UP }), line('cellos', 0.46, V.leap.bass), beat('timpani', 0.54, 'X........xo.|X...........|X........xo.|X...........|X........xo.|X...........|X........xo.|X........X..', 36), beat('frame', 0.78, 'X........x..|X...........|X........x..|X...........|X........x..|X...........|X........x..|X........X..')),
+    S(1, line('cellos', 0.4, V.close.bass), line('lute', 0.5, V.close.middle), beat('timpani', 0.5, 'X...........', 36), beat('frame', 0.82, 'X...........')),
   ]);
 };

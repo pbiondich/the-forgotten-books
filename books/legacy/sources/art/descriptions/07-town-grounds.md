@@ -628,7 +628,7 @@ Two tile sets, two climates. The stone-and-water set has deep blue moving water,
 
 **The original.** Dark blue dashes on black, three or four cells wide, lying in the house’s shadow.
 
-**In the story.** The most important small thing in any town: “step here”.
+**In the story.** We found no line in the town program that describes it. For the player it is the most important small thing in any town, because it shows where the door is.
 
 **The homage.** A coarse woven mat, indigo and black, right across the doorway, in the shade of the eaves but always clearly blue. Keep it free of anything that could cover it: no awning, no tree, no guard at rest.
 

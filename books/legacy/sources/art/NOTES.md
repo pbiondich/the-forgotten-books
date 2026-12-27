@@ -83,3 +83,4 @@ What that pass found and changed:
 - The rules at the head of three prompts contradicted what followed (pixel size of the dungeon creatures; “never from above” for two creatures that lie in the water). They agree now.
 - One description named a yellow that is not in the picture (the farmhouse of Laingsburg), and two claimed to know what players of 1987 thought. Gone.
 - `docs/distinctives.md` had claimed that ten trades have screens of their own; it is eight. It had nothing on the flashing screens of the original, which must not come back.
+- Every quotation in the descriptions, the distinctives and the prompts was looked up in `data/` by program, and those not found whole were compared with the listings. Two were our own words in quotation marks under “In the story”, as if the game said them (the long counter and the blue door mat). Both are gone. The rest are the original’s lines, some of them put together from the parts its code prints, or plainly our own remarks.

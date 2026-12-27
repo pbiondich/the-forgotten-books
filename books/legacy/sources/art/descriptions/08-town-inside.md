@@ -16,7 +16,7 @@ For the remake: floors of near-black boards or flags with lamplight falling only
 
 **The original.** A plain orange bar, one cell thick, straight or bent like an L.
 
-**In the story.** “Stand here and speak.”
+**In the story.** We found no line in the town program that describes it. It is simply the thing that stands between you and the shopkeeper.
 
 **The homage.** Oiled wood the orange of a new terracotta pot, waist high, worn pale along the customer’s edge, lit by one lamp from above. It is the brightest surface in the room and always the same colour in all towns: orange means business.
 

@@ -42,7 +42,7 @@ Misprints in the words (“Sceptor”, “Millenia”, “Whenver”, “Fowards
 
 ## The look (26 December 2026)
 
-- **The hero is a man**: a young country man in a white tunic, hair tied back, the gold armband on his wrist.
+- **The hero is a man**: a young country man in a white tunic, hair tied back, the gold armband on his wrist. His standing figure is approved: `sources/art/returns/01-1-standing.png` (side, front, back), with a flat mouth, not a smile. Every other picture of him, and the other figures of the book, are made as edits of that picture.
 - **The Compendium is a roll of hide that opens into bound leaves.** One object everywhere it is shown (the exhibit, the castle, the ending), so that the game's word “scroll” and its pictures of an open book are both true.
 - The box is a record-style sleeve with Paul's painting on the front; its drawing is never altered.
 

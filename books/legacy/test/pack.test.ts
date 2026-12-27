@@ -1,0 +1,9 @@
+// What the rules read of the original's tables, whoever provides it (src/pack.ts).
+import test from 'node:test'; import assert from 'node:assert/strict'; import { createHash } from 'node:crypto';
+import { PACK } from '../src/pack.ts'; import { ITEM } from '../src/state.ts';
+const hash = (a: ArrayLike<number>) => createHash('sha256').update(Uint8Array.from(a)).digest('hex').slice(0, 16);
+/** Of the original's own files: 14F, 150, 151 and 10B. */
+const HASHES = { lands: [[4096, 'c4786c68f9cc2ab1'], [4096, 'c7c4a002ffcdbe26'], [4096, 'f06c46dc085799d7']], tiles: [996, '5a4bc1d4b7e31f0b'] };
+test('the three lands and the tiles they are made of, byte for byte', () => { assert.deepEqual(PACK.lands.map((l) => [l.tiles.length, hash(l.tiles)]), HASHES.lands); assert.deepEqual([PACK.landTiles.length, hash(PACK.landTiles)], HASHES.tiles); for (const l of PACK.lands) for (let i = 0; i < 4096; i++) assert.ok(l.tiles[i] * 4 + 3 < PACK.landTiles.length); });
+test('thirty-two creatures, five of which dread one weapon', () => { assert.equal(PACK.foes.length, 32); const f = PACK.foes[31]; assert.deepEqual([f.name, f.strength, Math.floor(f.agility), f.hp, f.weakness, f.gold, Math.floor(f.food)], ['Maston Leaper', 90, 45, 35, 3, 40, 12]); assert.deepEqual(PACK.foes.filter((f) => f.weakness < 99).map((f) => [f.name, PACK.arms[f.weakness]]), [['Sea Swallow', 'Flail'], ['Slash Nettle', 'Leaded Club'], ['Thrust Creeper', 'Knife'], ['Neural Cloud', 'Bladed Staff'], ['Maston Leaper', 'Bladed Staff']]); });
+test('names stand where the numbers say', () => { assert.deepEqual([PACK.items.length, PACK.items[ITEM.compendium], PACK.items[ITEM.seek], PACK.items[ITEM.amethystCoin], PACK.uses[ITEM.armband], PACK.arms[6], PACK.arms[13], PACK.towns[7], PACK.qualities[4]], [30, 'Compendium', 'Seek Spell', 'Amethyst Coin', 'Twist', 'Bow & Arrow', 'Mythan Plate', 'Thompson Crossing', 'superb']); });

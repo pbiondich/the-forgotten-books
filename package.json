@@ -3,8 +3,8 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "check": "npm --prefix books/landor run check",
-    "test": "npm --prefix books/landor test",
+    "check": "npm --prefix books/landor run check && npm --prefix books/legacy run check",
+    "test": "npm --prefix books/landor test && npm --prefix books/legacy test",
     "build": "npm --prefix books/landor run build"
   }
 }

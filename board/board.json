@@ -1,6 +1,6 @@
 {
- "updated": "2026-12-26T22:40:00-05:00",
- "now": "The data of The Book of the Ancients is in: every map, table, line of text, picture and sound of the original, laid out for the game. One builder is finishing the core of the rules; another has started on what makes this book itself, the description of all 328 pieces of art, and the art packets for Paul.",
+ "updated": "2026-12-26T22:55:00-05:00",
+ "now": "The data of The Book of the Ancients is in: every map, table, line of text, picture and sound of the original, laid out for the game. Three builders are at work: one finishing the core of the rules, one on what makes this book itself and the art packets for Paul, one on the record sleeve.",
  "books": [
   {
    "id": "questron",
@@ -237,9 +237,9 @@
    "tasks": [
     {
      "t": "The box of The Book of the Ancients: a record-style sleeve",
-     "s": "todo",
-     "who": "Opus and Paul",
-     "note": "Paul's front painting is in. Still to do: weather it, add the stickers and the publisher's band, give the sleeve its depth, and make the back."
+     "s": "doing",
+     "who": "Opus (sleeve builder) and Paul",
+     "note": "Paul’s front painting is in. A builder is weathering it, adding the stickers and the publisher’s band, drafting the back, and making it an object you can turn over, as Landor’s box is."
     },
     {
      "t": "The shelf: the boxes in the room",

@@ -36,6 +36,8 @@ const $ = <E extends HTMLElement = HTMLElement>(q: string) => document.querySele
 const ORDER: Command[] = ['armor', 'climb', 'disembark', 'fight', 'hold', 'leave', 'magic', 'open', 'pass', 'rob', 'speak', 'take', 'use', 'weapon', 'xamine'];
 const name = (c: string) => c[0].toUpperCase() + c.slice(1);
 /** The original's own keys for walking [101 $AB0D], beside the arrows. */
+/** Under a thumb the three that are wanted most come first: what one reads with, speaks with and uses things with. */
+const firstBy = (e: HTMLElement) => ['c-use', 'c-speak', 'c-xamine'].indexOf(e.dataset.k ?? '') + 1;
 const WALK: Record<string, Dir> = { ArrowUp: 0, ArrowRight: 1, ArrowDown: 2, ArrowLeft: 3, '@': 0, ';': 1, '/': 2, ':': 3, '8': 0, '6': 1, '2': 2, '4': 3 };
 interface Said { t: string; tone: Tone; step: boolean; n: number; turn: number; /** A question: what is answered is put behind it. */ asked?: boolean; }
 /** What the menu and the title need of the page. */
@@ -61,7 +63,12 @@ export class Page {
   }
 
   // ---- the solid world (page/solid/) -------------------------------------------------------------------------
-  private choose() { const on = prefs.look === 'solid'; if (on && !this.solid) { this.solid = Solid.make(this.arts, { seen: () => this.seen, state: () => this.game.s, motion: this.motion, free: () => this.free(), stride: (d) => this.stride(d), command: (c) => this.command(c), staged: (k, now) => { const was = this.memory.staged.has(k); if (now) this.memory.staged.add(k); return was; }, pace: () => [1, 0.86, 0.72, 0.6, 0.5][prefs.speed - 1] }); if (this.solid) this.view.before(this.solid.canvas); } else if (!on && this.solid) { this.solid.canvas.remove(); this.solid = null; } }
+  private choose() { const on = prefs.look === 'solid'; if (on && !this.solid) { this.solid = Solid.make(this.arts, { seen: () => this.seen, state: () => this.game.s, motion: this.motion, free: () => this.free(), stride: (d) => this.stride(d), command: (c) => this.command(c), staged: (k, now) => { const was = this.memory.staged.has(k); if (now) this.memory.staged.add(k); return was; }, pace: () => [1, 0.86, 0.72, 0.6, 0.5][prefs.speed - 1] }); if (this.solid) this.view.before(this.solid.canvas); else this.cannot = true; } else if (!on && this.solid) { this.solid.canvas.remove(); this.solid = null; } }
+  /** The new world was asked for and cannot be drawn here. It is said once in a game. */ private cannot = false;
+  /** What the page has to say about its own picture, each thing once. */
+  private ofTheLook() { const say = (k: string, t: string) => { if (this.memory.told.has(k)) return; this.memory.told.add(k); this.line(t, 'page', false, true); }; if (prefs.look !== 'solid') return; if (this.cannot || this.solid?.lost) say('noWorld', W.noWorld); else if (this.solid && !this.seen.table && !this.solid.shows(this.seen)) say('unbuilt', W.unbuilt); }
+  private meter: HTMLElement | null = null; private meterAt = 0;
+  private measure(now: number) { const on = prefs.meter && this.inSolid; if (!on) { this.meter?.remove(); this.meter = null; return; } if (!this.meter) { this.meter = document.createElement('div'); this.meter.id = 'meter'; this.view.after(this.meter); } if (now - this.meterAt < 500) return; this.meterAt = now; const t = this.solid!.told(); this.meter.textContent = W.meter(Math.round(1000 / Math.max(1, t.beat)), t.step, t.of, t.size.join(' × ')); }
   /** Whether what is seen just now is the solid world, and not the original's picture in its frame. */
   get inSolid() { return !!this.solid && !!this.seen && this.solid.shows(this.seen); }
   /** Whether the hero is walking there, for whoever waits for him to stand still. */
@@ -111,7 +118,7 @@ export class Page {
   private changing: 'hold' | 'weapon' | 'armor' | null = null;
   /** A turn is over: what a stranger would want to know is said, each thing once, and what is now in hand or worn after it was changed. The words are the page's own. */
   private after(g: Game) {
-    const s = g.s, c = this.changing; this.changing = null; if (s.over) return; if (c) this.line(c === 'hold' ? (s.held ? W.nowHeld(itemName(s, s.held)) : W.nowNothing) : c === 'weapon' ? (s.weapon.kind ? W.nowUsed(PACK.arms[s.weapon.kind]) : W.nowBare) : s.armor.kind ? W.nowWorn(PACK.arms[s.armor.kind]) : W.nowPlain, 'page', false, true);
+    const s = g.s, c = this.changing; this.changing = null; if (s.over) return; this.ofTheLook(); if (c) this.line(c === 'hold' ? (s.held ? W.nowHeld(itemName(s, s.held)) : W.nowNothing) : c === 'weapon' ? (s.weapon.kind ? W.nowUsed(PACK.arms[s.weapon.kind]) : W.nowBare) : s.armor.kind ? W.nowWorn(PACK.arms[s.armor.kind]) : W.nowPlain, 'page', false, true);
     const tell = (k: keyof typeof W.hints, on: boolean) => { if (!on || s.hero.level > 1 || this.memory.told.has(k)) return; this.memory.told.add(k); this.line(W.hints[k](handsNow() === 'touch'), 'page', false, true); };
     tell('onward', s.place === 'museum' && !!s.weapon.kind && s.story.exhibits[EXHIBIT.welcome] < 2);
     if (s.place === 'museum') { const m = s.museum, v = this.seen.you, [dx, dy] = [[0, -1], [1, 0], [0, 1], [-1, 0]][v.face], t = this.seen.corridor[v.x + dx + (v.y + dy) * 24]; tell('way', s.story.exhibits[EXHIBIT.welcome] >= 2); tell('case', t >= 224 && !m.close); tell('door', t === 129); } tell('knife', !s.weapon.kind && s.arms.slice(0, 5).some((a) => a.kind)); tell('outside', s.place === 'overworld' && !s.road.aboard && !s.road.meeting); tell('town', s.place === 'town');
@@ -177,7 +184,7 @@ export class Page {
   private frame(now: number) {
     this.pad.poll(now); if (!this.playing) return; const m = this.motion; m.calm = calmly(); if (!m.calm) { const t = (now * 60) / 1000; m.since += t - m.clock; m.clock = t; } const past = now - this.beat; this.beat = now; if (!this.room.menu.open) { if (!document.hidden) this.contest.frame(past, m.calm); this.paint(); }
     // Whoever waits too long loses the turn. Not while anything is open, being told, or out of sight, and not with less motion.
-    if (!this.free() || !this.awake || document.hidden || m.calm) { this.idle = now; return; } if (now - this.idle > patience()) { this.idle = now; this.act(() => { this.name('pass'); return this.game.pass(); }, false); }
+    this.measure(now); if (!this.free() || !this.awake || document.hidden || m.calm || this.solid?.looksAbout) { this.idle = now; return; } if (now - this.idle > patience()) { this.idle = now; this.act(() => { if (this.inSolid) this.line(W.timePasses, 'dim', true); else this.name('pass'); return this.game.pass(); }, false); }
   }
   private paint() {
     const solid = this.inSolid, f = $('#frame'); if (f.dataset.look !== (solid ? 'solid' : 'old')) { f.dataset.look = $('#game').dataset.look = solid ? 'solid' : 'old'; f.dataset.hung = String(!solid && !!this.solid); this.fit(); }
@@ -263,7 +270,7 @@ export class Page {
     const s = this.game.s; if (!this.busy || !this.offered) { const arm = (w: 'weapon' | 'armor') => { const o = s[w]; return o.kind ? PACK.arms[o.kind] : w === 'weapon' ? W.bareHands : W.noArmour; }; this.offered = { can: PLACES[s.place].commands, note: { armor: arm('armor'), weapon: arm('weapon'), hold: s.held ? itemName(s, s.held) : W.nothing.toLowerCase() } }; } const { can, note } = this.offered; // not before the turn has been shown
     const one = (label: string, on: () => void, k: string, o: { note?: string; last?: boolean; page?: boolean } = {}) => { const b = h('button', { type: 'button', cls: `cmd ${o.last ? 'last' : ''} ${o.page ? 'page' : ''}`.trim(), on, 'data-k': k, title: o.last ? W.repeats : undefined, 'aria-keyshortcuts': label[0] }, h('span', {}, h('b', {}, label[0]), label.slice(1)), o.note ? h('small', {}, o.note) : null); return b; };
     const own: [string, () => void, string, string?][] = [[W.end, () => this.room.menu.show('saves'), 'c-end', W.endNote], [W.gamespeed, () => this.speed(), 'c-speed', String(prefs.speed)], [W.inventory, () => this.room.menu.show('satchel'), 'c-inventory', W.satchel.toLowerCase()]];
-    const all = [...ORDER.filter((c) => can.includes(c)).map((c) => ({ label: name(c), el: one(name(c), () => this.command(c), 'c-' + c, { note: note[c], last: c === this.last }) })), ...own.filter(([, , k]) => k !== 'c-end' || this.saves()).map(([label, on, k, n]) => ({ label, el: one(label, on, k, { note: n, page: true }) }))].sort((a, b) => (a.label < b.label ? -1 : 1));
+    const all = [...ORDER.filter((c) => can.includes(c)).map((c) => ({ label: name(c), el: one(name(c), () => this.command(c), 'c-' + c, { note: note[c], last: c === this.last }) })), ...own.filter(([, , k]) => k !== 'c-end' || this.saves()).map(([label, on, k, n]) => ({ label, el: one(label, on, k, { note: n, page: true }) }))].sort((a, b) => (handsNow() === 'touch' ? firstBy(b.el) - firstBy(a.el) : 0) || (a.label < b.label ? -1 : 1));
     return h('div', { cls: 'cmds', role: 'toolbar', 'aria-label': W.commands }, ...all.map((a) => a.el));
   }
 

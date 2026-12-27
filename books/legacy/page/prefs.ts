@@ -1,9 +1,9 @@
 // The player's own preferences, kept apart from the saved game. After Landor's src/comforts.ts, with this book's own: the original's game speed.
 import { badge } from './badges.ts';
-export interface Prefs { /** Which defaults these were stored under. */ v: number; speed: 1 | 2 | 3 | 4 | 5; text: 'normal' | 'large' | 'largest'; still: boolean; stick: boolean; buzz: boolean; speech: 'letters' | 'pages'; sound: boolean; effects: number; music: number; /** The solid world, or the original's own picture. */ look: 'solid' | 'original' }
+export interface Prefs { /** Which defaults these were stored under. */ v: number; speed: 1 | 2 | 3 | 4 | 5; text: 'normal' | 'large' | 'largest'; still: boolean; stick: boolean; buzz: boolean; speech: 'letters' | 'pages'; sound: boolean; effects: number; music: number; /** The solid world, or the original's own picture. */ look: 'solid' | 'original'; /** A small readout of how fast the solid world is drawn. */ meter: boolean }
 const STORE = 'forgotten-legacy-prefs';
 const NOW = 2;
-export const prefs: Prefs = { v: NOW, speed: 1, text: 'normal', still: false, stick: true, buzz: true, speech: 'letters', sound: true, effects: 0.8, music: 0.8, look: 'solid' };
+export const prefs: Prefs = { v: NOW, speed: 1, text: 'normal', still: false, stick: true, buzz: true, speech: 'letters', sound: true, effects: 0.8, music: 0.8, look: 'solid', meter: false };
 /** Settings stored under older defaults move to the new speed once; whatever is chosen after that stays (Paul found the first draft too slow, 27 December 2026). */
 export function brought(stored: Partial<Prefs>): Partial<Prefs> { return (stored.v ?? 1) < NOW ? { ...stored, v: NOW, speed: 1 } : stored; }
 try { const had = localStorage.getItem(STORE); if (had) { Object.assign(prefs, brought(JSON.parse(had))); localStorage.setItem(STORE, JSON.stringify(prefs)); } } catch { /* storage may be refused */ }

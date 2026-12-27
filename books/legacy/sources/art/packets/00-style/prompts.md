@@ -1,6 +1,6 @@
 # 00 The style of this book
 
-Four pictures of places. They settle the look, so they matter more than any other sheet. Make A first. If only one succeeds, let it be A. When all four are approved we rebuild `style-place.png` from them. The figures do not wait for that. `sheet.png` is for you to read. If a result is nearly right, do not start again. Send it back to the model with one correction at a time from the table in `../README.md`.
+Four pictures of places. They settle the look, so they matter more than any other sheet. Make A first. If only one succeeds, let it be A. When all four are approved we rebuild `style-place.png` from them. `sheet.png` is for you to read. If a result is nearly right, do not start again. Send it back to the model with one correction at a time from the table in `../README.md`.
 
 ## A. Inside the museum
 

@@ -1,0 +1,70 @@
+[
+  {
+    "id": "step_near",
+    "applies_to": [
+      "hero",
+      "hero_studded_hide",
+      "hero_ring_mail",
+      "hero_double_mail",
+      "hero_plated_mail",
+      "hero_mythan_plate",
+      "guard"
+    ],
+    "what": "The figures take one step: the NEAR leg goes first in the side view.",
+    "keep": "face, mouth (one short flat line, not a smile), hair or helmet, clothes, held and worn things, size of the head, height",
+    "change": {
+      "side": "A long step to the right. The leg NEARER to the viewer is in front, its heel just touching the ground, all of it visible. The leg FARTHER from the viewer is behind. The near arm swings back, the far arm swings forward.",
+      "front": "A step towards the viewer. Arms hang loosely, no fists on the hips. The leg on the VIEWER'S RIGHT is lifted: knee bent, foot clear of the ground.",
+      "back": "A step away from the viewer. Arms hang loosely, no fists on the hips. The leg on the VIEWER'S RIGHT is lifted: knee bent."
+    },
+    "views_used": [
+      "side",
+      "front",
+      "back"
+    ]
+  },
+  {
+    "id": "step_pass",
+    "applies_to": [
+      "hero",
+      "hero_studded_hide",
+      "hero_ring_mail",
+      "hero_double_mail",
+      "hero_plated_mail",
+      "hero_mythan_plate",
+      "guard"
+    ],
+    "what": "In the side view the legs pass each other.",
+    "keep": "face, mouth (one short flat line, not a smile), hair or helmet, clothes, held and worn things, size of the head, height",
+    "change": {
+      "side": "The middle of a step to the right. The leg NEARER to the viewer is straight and carries the body. The leg FARTHER from the viewer is bent behind it, its foot off the ground. Both arms hang close to the body.",
+      "front": "Leave exactly as it is.",
+      "back": "Leave exactly as it is."
+    },
+    "views_used": [
+      "side"
+    ]
+  },
+  {
+    "id": "step_far",
+    "applies_to": [
+      "hero",
+      "hero_studded_hide",
+      "hero_ring_mail",
+      "hero_double_mail",
+      "hero_plated_mail",
+      "hero_mythan_plate",
+      "guard"
+    ],
+    "what": "The figures take the OTHER step: the FAR leg goes first in the side view.",
+    "keep": "face, mouth (one short flat line, not a smile), hair or helmet, clothes, held and worn things, size of the head, height",
+    "change": {
+      "side": "A long step to the right. The leg FARTHER from the viewer is in front, its heel just touching the ground, its thigh half hidden behind the nearer one. The leg NEARER to the viewer is behind, on its toes, all of it visible. The near arm swings forward, the far arm swings back.",
+      "front": "Leave exactly as it is.",
+      "back": "Leave exactly as it is."
+    },
+    "views_used": [
+      "side"
+    ]
+  }
+]

@@ -92,7 +92,7 @@ New art is an homage to the original's, done as modern 2.5D: the original's own 
 - For each art object a builder writes a **rich description** grounded in what the original shows: what the thing is and does in the game, how the original drew it (silhouette, pose, colours, the two or three marks that make it recognisable), what must survive into the new picture, and what the new picture may add. Nothing in a description is invented without saying so.
 - A packet is a base sheet made from the original pictures, the book's style sheet, the descriptions, and the words to give an image model. Packets wait for Paul under "Waiting on Paul" on the board; what he sends back goes into the book the way Landor's returns do.
 
-**Figures.** Characters in three views are made by Paul’s sprite pipeline in `sprites/`, for all books: a character is an entry in `sprites/manifests/characters.json`, the image model edits a master sheet, and a tool snaps the result onto the master’s exact grid. A book takes the native sheets from `sprites/out_1x/` into its own art (Legacy: `tools/art_intake.py --adopt`). Packets remain for creatures, objects, places and paintings; `sprites/PROPOSAL.md` says how the first two could follow.
+**Everything drawn in pixels** is made by Paul’s sprite pipeline in `sprites/`, for all books: characters in three views, walking steps, creatures and things. Each is an entry in `sprites/manifests/`, the image model edits a finished sheet, and a tool snaps the result onto the master’s exact grid. A book takes the native sheets from `sprites/out_1x/` into its own art (Legacy: `tools/art_intake.py --adopt`). Packets remain for places and paintings. `sprites/PROPOSAL.md` says how steps, creatures and things were added.
 
 ## What makes each book itself
 

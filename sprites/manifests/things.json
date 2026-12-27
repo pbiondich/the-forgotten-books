@@ -1,0 +1,954 @@
+[
+  {
+    "id": "card_blank",
+    "name": "Playing card, blank",
+    "original": "card-hidden",
+    "original_also": [
+      "card-01",
+      "card-02",
+      "card-03",
+      "card-04",
+      "card-05",
+      "card-06",
+      "card-07",
+      "card-08",
+      "card-09",
+      "card-10"
+    ],
+    "kind": "thing",
+    "anchor": "centre",
+    "master": null,
+    "manner": "thing_book",
+    "what": "A playing card of thick ivory card stock, a double angle bracket stamped in dark red ink in each of the four corners, and nothing in the middle. Seen straight from the front.",
+    "silhouette": "Nearly square, slightly rounded corners, about 60 x 60 cells.",
+    "main_colour": "Ivory, the brackets dark red.",
+    "exclusions": [
+      "no number",
+      "no suit",
+      "no pattern",
+      "no face",
+      "no hand",
+      "no ground",
+      "no shadow"
+    ],
+    "chroma_key": "magenta",
+    "post_process": {
+      "outline_target_luma": 30
+    },
+    "note": "Nothing in the family is near. The first image only shows the manner; the first good one is the master of its kind. The game sets the numerals on it."
+  },
+  {
+    "id": "stone_blank",
+    "name": "Stone of Wisdom, blank",
+    "original": "die",
+    "original_frame": 0,
+    "kind": "thing",
+    "anchor": "centre",
+    "master": null,
+    "manner": "thing_orb",
+    "what": "A gaming stone: a cube of polished terracotta-orange jasper with well-worn edges, seen from the front with a little of its left side and its underside.",
+    "silhouette": "A square with rounded corners, a narrow darker side at the left and below, about 50 x 50 cells.",
+    "main_colour": "Terracotta orange, the side and underside dark red.",
+    "exclusions": [
+      "no spots",
+      "no signs",
+      "no hand",
+      "no ground",
+      "no shadow"
+    ],
+    "chroma_key": "magenta",
+    "post_process": {
+      "outline_target_luma": 30
+    },
+    "note": "Nothing in the family is near. The first image only shows the manner; the first good one is the master of its kind. The game sets the spots on it."
+  },
+  {
+    "id": "ball",
+    "name": "Ball of Flip-Flop",
+    "original": "flip-flop-ball",
+    "kind": "thing",
+    "anchor": "centre",
+    "master": "thing_orb",
+    "what": "A heavy polished brass ball with one bright yellow highlight.",
+    "silhouette": "A circle, about 40 cells across.",
+    "main_colour": "Brass yellow.",
+    "exclusions": [
+      "no stand",
+      "no spiral",
+      "no blue",
+      "no hand",
+      "no ground",
+      "no shadow"
+    ],
+    "chroma_key": "magenta",
+    "post_process": {
+      "outline_target_luma": 30
+    }
+  },
+  {
+    "id": "bumper_left",
+    "name": "Bumper of Flip-Flop, pointing left",
+    "original": "flip-flop-bumper",
+    "original_frame": 1,
+    "kind": "thing",
+    "anchor": "centre",
+    "master": null,
+    "manner": "thing_medallion",
+    "what": "A small enamelled arrowhead with a black edge and a brass pin in its middle, seen straight from the front.",
+    "silhouette": "A triangle pointing LEFT, about 40 x 40 cells.",
+    "main_colour": "Leaf green.",
+    "exclusions": [
+      "no shaft",
+      "no feathers",
+      "no hand",
+      "no ground",
+      "no shadow"
+    ],
+    "chroma_key": "magenta",
+    "post_process": {
+      "outline_target_luma": 30
+    },
+    "note": "Nothing in the family is near. The first image only shows the manner; the first good one is the master of its kind."
+  },
+  {
+    "id": "bumper_right",
+    "name": "Bumper of Flip-Flop, pointing right",
+    "original": "flip-flop-bumper",
+    "original_frame": 0,
+    "kind": "thing",
+    "anchor": "centre",
+    "master": null,
+    "manner": "thing_medallion_green",
+    "what": "A small enamelled arrowhead with a black edge and a brass pin in its middle, seen straight from the front.",
+    "silhouette": "A triangle pointing RIGHT, about 40 x 40 cells.",
+    "main_colour": "Orchid purple.",
+    "exclusions": [
+      "no shaft",
+      "no feathers",
+      "no green",
+      "no hand",
+      "no ground",
+      "no shadow"
+    ],
+    "chroma_key": "green",
+    "post_process": {
+      "outline_target_luma": 30
+    },
+    "note": "Purple, so it stands on green and cannot be an edit of bumper_left, whose finished sheet is on magenta. Look at bumper_left when choosing: they are a pair."
+  },
+  {
+    "id": "bucket_white",
+    "name": "Bucket of Flip-Flop, white",
+    "original": "flip-flop-board",
+    "kind": "thing",
+    "anchor": "centre",
+    "master": "thing_goblet",
+    "what": "An empty square cup of enamel, open at the top, dark inside, seen straight from the front.",
+    "silhouette": "Wider than high, thick walls, about 60 x 40 cells.",
+    "main_colour": "Bone white, near-black inside.",
+    "exclusions": [
+      "no letter",
+      "no number",
+      "no stem",
+      "no foot",
+      "no hand",
+      "no ground",
+      "no shadow"
+    ],
+    "chroma_key": "magenta",
+    "post_process": {
+      "outline_target_luma": 30
+    },
+    "note": "The board round it is built by the game."
+  },
+  {
+    "id": "bucket_red",
+    "name": "Bucket of Flip-Flop, red",
+    "original": "flip-flop-board",
+    "kind": "thing",
+    "anchor": "centre",
+    "master": null,
+    "edit_of": "bucket_white",
+    "what": "The same cup.",
+    "silhouette": "The same.",
+    "main_colour": "Dark red enamel, near-black inside.",
+    "exclusions": [
+      "no letter",
+      "no number",
+      "no hand",
+      "no ground",
+      "no shadow"
+    ],
+    "chroma_key": "magenta",
+    "post_process": {
+      "outline_target_luma": 30
+    }
+  },
+  {
+    "id": "head_dark",
+    "name": "Stuffed head, dark",
+    "original": "stuffed-head-dark",
+    "kind": "thing",
+    "anchor": "centre",
+    "master": null,
+    "manner": "creature_eye_monster",
+    "what": "The stuffed head of an animal nobody has ever seen alive, a hunting trophy on a plain round wall-plate, seen from the front and very slightly from below, neck and head only, mouth open. A black boar-like beast, bright blue glass eyes, two short white tusks turned outward.",
+    "silhouette": "A round plate behind, the head coming out of its middle towards us, about 80 cells high.",
+    "main_colour": "Black, the plate dark red.",
+    "exclusions": [
+      "no body",
+      "no legs",
+      "no hand",
+      "no ground",
+      "no shadow"
+    ],
+    "chroma_key": "magenta",
+    "post_process": {
+      "outline_target_luma": 30
+    },
+    "note": "Nothing in the family is near. The first image only shows the manner; the first good one is the master of its kind, and the other five are edits of it. The original draws the heads from above: take only its colours."
+  },
+  {
+    "id": "head_yellow",
+    "name": "Stuffed head, yellow",
+    "original": "stuffed-head-yellow",
+    "kind": "thing",
+    "anchor": "centre",
+    "master": null,
+    "edit_of": "head_dark",
+    "what": "The stuffed head of an animal nobody has ever seen alive, a hunting trophy on a plain round wall-plate, seen from the front and very slightly from below, neck and head only, mouth open. A maned cat with dark ear-tips and a heavy blunt muzzle, mouth open as if in a yawn.",
+    "silhouette": "A round plate behind, the head coming out of its middle towards us, about 80 cells high.",
+    "main_colour": "Tawny yellow, the plate dark red.",
+    "exclusions": [
+      "no tusks",
+      "no body",
+      "no legs",
+      "no hand",
+      "no ground",
+      "no shadow"
+    ],
+    "chroma_key": "magenta",
+    "post_process": {
+      "outline_target_luma": 30
+    }
+  },
+  {
+    "id": "head_pale",
+    "name": "Stuffed head, pale",
+    "original": "stuffed-head-pale",
+    "kind": "thing",
+    "anchor": "centre",
+    "master": null,
+    "edit_of": "head_dark",
+    "what": "The stuffed head of an animal nobody has ever seen alive, a hunting trophy on a plain round wall-plate, seen from the front and very slightly from below, neck and head only, mouth open. A gentle creature, half calf and half seal, chalk-white face, black button eyes, wide grey nose.",
+    "silhouette": "A round plate behind, the head coming out of its middle towards us, about 80 cells high.",
+    "main_colour": "Pale blue and white, the plate dark red.",
+    "exclusions": [
+      "no tusks",
+      "no teeth",
+      "no body",
+      "no legs",
+      "no hand",
+      "no ground",
+      "no shadow"
+    ],
+    "chroma_key": "magenta",
+    "post_process": {
+      "outline_target_luma": 30
+    }
+  },
+  {
+    "id": "head_green",
+    "name": "Stuffed head, green",
+    "original": "stuffed-head-green",
+    "kind": "thing",
+    "anchor": "centre",
+    "master": null,
+    "edit_of": "head_dark",
+    "what": "The stuffed head of an animal nobody has ever seen alive, a hunting trophy on a plain round wall-plate, seen from the front and very slightly from below, neck and head only, mouth open. A broad lizard with a ridge of black scales and a grey tongue.",
+    "silhouette": "A round plate behind, the head coming out of its middle towards us, about 80 cells high.",
+    "main_colour": "Green, the plate dark red.",
+    "exclusions": [
+      "no tusks",
+      "no fur",
+      "no body",
+      "no legs",
+      "no hand",
+      "no ground",
+      "no shadow"
+    ],
+    "chroma_key": "magenta",
+    "post_process": {
+      "outline_target_luma": 30
+    }
+  },
+  {
+    "id": "head_white",
+    "name": "Stuffed head, white",
+    "original": "stuffed-head-horned",
+    "kind": "thing",
+    "anchor": "centre",
+    "master": null,
+    "edit_of": "head_dark",
+    "what": "The stuffed head of an animal nobody has ever seen alive, a hunting trophy on a plain round wall-plate, seen from the front and very slightly from below, neck and head only, mouth open. A great bird of prey, neck feathers spread like a ruff, a blood-red stripe from crown to nape, a thick yellow beak wide open.",
+    "silhouette": "A round plate behind, the head coming out of its middle towards us, about 80 cells high.",
+    "main_colour": "White, the plate dark red.",
+    "exclusions": [
+      "no tusks",
+      "no fur",
+      "no body",
+      "no legs",
+      "no hand",
+      "no ground",
+      "no shadow"
+    ],
+    "chroma_key": "magenta",
+    "post_process": {
+      "outline_target_luma": 30
+    }
+  },
+  {
+    "id": "head_great",
+    "name": "Stuffed head, great pale",
+    "original": "wall-thing-pale",
+    "kind": "thing",
+    "anchor": "centre",
+    "master": null,
+    "edit_of": "head_dark",
+    "what": "The stuffed head of an animal nobody has ever seen alive, a hunting trophy on a plain round wall-plate, seen from the front and very slightly from below, neck and head only, mouth open. The largest: a ragged beast with branching growths like antlers or gills spreading up and down, chiefly an open mouth.",
+    "silhouette": "A round plate behind, the head coming out of its middle towards us, about 80 cells high.",
+    "main_colour": "Ice blue and white, the plate black.",
+    "exclusions": [
+      "no tusks",
+      "no body",
+      "no legs",
+      "no hand",
+      "no ground",
+      "no shadow"
+    ],
+    "chroma_key": "magenta",
+    "post_process": {
+      "outline_target_luma": 30
+    }
+  },
+  {
+    "id": "strange_plant",
+    "name": "The strange plant",
+    "original": "strange-plant",
+    "kind": "thing",
+    "anchor": "floor",
+    "master": "creature_vine",
+    "what": "A square tub of white marble with a thin gilt line, in it a low glossy cushion of leaves, and from it exactly two tall stems, each with one pale star-shaped flower, like two eyes on stalks.",
+    "silhouette": "A square tub, a low cushion above it, two thin stems up from it, about 60 x 90 cells.",
+    "main_colour": "White tub, black-green leaves, straw-yellow stems and flowers.",
+    "exclusions": [
+      "no eyes",
+      "no red bulbs",
+      "no tangle of vines",
+      "no hand",
+      "no ground",
+      "no shadow"
+    ],
+    "chroma_key": "magenta",
+    "post_process": {
+      "outline_target_luma": 30
+    }
+  },
+  {
+    "id": "compendium_closed",
+    "name": "The Compendium, closed and tied",
+    "original": "compendium",
+    "game_item": "COMPENDIUM",
+    "kind": "thing",
+    "anchor": "centre",
+    "master": "thing_scroll",
+    "what": "The Wizards' Compendium: a roll of old yellow hide, its edge laced all along with green thong, thousands of years old. Closed: a plain thick roll, tied round twice with the same green thong.",
+    "silhouette": "A thick roll lying at a slight angle, about 90 x 40 cells.",
+    "main_colour": "Old yellow hide, green thong.",
+    "exclusions": [
+      "no map",
+      "no writing outside",
+      "no wooden rods",
+      "no seal",
+      "no hand",
+      "no ground",
+      "no shadow"
+    ],
+    "chroma_key": "magenta",
+    "post_process": {
+      "outline_target_luma": 30
+    },
+    "note": "Paul's decision: a roll of hide that opens into bound leaves. The original shows it only open."
+  },
+  {
+    "id": "compendium_open",
+    "name": "The Compendium, open",
+    "original": "compendium",
+    "original_also": [
+      "ending-1-the-book"
+    ],
+    "game_item": "COMPENDIUM",
+    "kind": "thing",
+    "anchor": "centre",
+    "master": "thing_book",
+    "what": "The Wizards' Compendium: a roll of old yellow hide, its edge laced all along with green thong, thousands of years old. Open: the hide lies flat as a cover, dark on the inside, and bound into it is a block of heavy cream-coloured leaves covered with rows of tiny dark marks that are no letters, a few of them glowing orange like coals.",
+    "silhouette": "A wide open book seen from the front and a little from above, about 94 x 60 cells.",
+    "main_colour": "Cream leaves on dark hide, its rim yellow with green lacing.",
+    "exclusions": [
+      "no sun emblem",
+      "no blue",
+      "no metal corners",
+      "no real letters",
+      "no hand",
+      "no ground",
+      "no shadow"
+    ],
+    "chroma_key": "magenta",
+    "post_process": {
+      "outline_target_luma": 30
+    }
+  },
+  {
+    "id": "raft_sail_full",
+    "name": "Raft under sail, sail full",
+    "original": "raft-sailing",
+    "original_frame": 5,
+    "kind": "thing",
+    "anchor": "floor",
+    "master": "thing_ship",
+    "what": "A raft seen from the side, sailing right: seven or eight peeled logs lashed with rope into one shallow curve, both ends lifted like the rim of a dish, one short mast and one great patched white sail much too large for it, straining. A small man in a white tunic, sandy hair tied back, sits at the stern at the left with a steering oar.",
+    "silhouette": "A tall sail like a shark's fin over a low flat dish, about 90 x 90 cells.",
+    "main_colour": "White sail, pale peeled wood.",
+    "exclusions": [
+      "no hull",
+      "no cross on the sail",
+      "no water",
+      "no cabin",
+      "no hand",
+      "no ground",
+      "no shadow"
+    ],
+    "chroma_key": "magenta",
+    "post_process": {
+      "outline_target_luma": 30
+    }
+  },
+  {
+    "id": "raft_sail_filling",
+    "name": "Raft under sail, sail filling",
+    "original": "raft-sailing",
+    "original_frame": 4,
+    "kind": "thing",
+    "anchor": "floor",
+    "master": null,
+    "edit_of": "raft_sail_full",
+    "what": "The same raft and the same man. Only the sail changes. The sail is half full.",
+    "silhouette": "The same.",
+    "main_colour": "White sail, pale peeled wood.",
+    "exclusions": [
+      "no water",
+      "no hand",
+      "no ground",
+      "no shadow"
+    ],
+    "chroma_key": "magenta",
+    "post_process": {
+      "outline_target_luma": 30
+    }
+  },
+  {
+    "id": "raft_sail_slack",
+    "name": "Raft under sail, sail slack",
+    "original": "raft-sailing",
+    "original_frame": 3,
+    "kind": "thing",
+    "anchor": "floor",
+    "master": null,
+    "edit_of": "raft_sail_full",
+    "what": "The same raft and the same man. Only the sail changes. The sail hangs slack.",
+    "silhouette": "The same.",
+    "main_colour": "White sail, pale peeled wood.",
+    "exclusions": [
+      "no water",
+      "no hand",
+      "no ground",
+      "no shadow"
+    ],
+    "chroma_key": "magenta",
+    "post_process": {
+      "outline_target_luma": 30
+    }
+  },
+  {
+    "id": "raft_waiting_1",
+    "name": "Raft waiting, flag 1",
+    "original": "raft-empty",
+    "original_frame": 0,
+    "kind": "thing",
+    "anchor": "floor",
+    "master": null,
+    "edit_of": "raft_sail_full",
+    "what": "The same raft moored, nobody on it: no sail set, the sail stowed round its yard, the mast bare, and at the masthead a ragged white flag half as wide as the raft, blowing to the LEFT.",
+    "silhouette": "A bare mast on a low flat dish, a large flag at its top to the left.",
+    "main_colour": "White flag, pale peeled wood.",
+    "exclusions": [
+      "no man",
+      "no open sail",
+      "no water",
+      "no hand",
+      "no ground",
+      "no shadow"
+    ],
+    "chroma_key": "magenta",
+    "post_process": {
+      "outline_target_luma": 30
+    }
+  },
+  {
+    "id": "raft_waiting_2",
+    "name": "Raft waiting, flag 2",
+    "original": "raft-empty",
+    "original_frame": 1,
+    "kind": "thing",
+    "anchor": "floor",
+    "master": null,
+    "edit_of": "raft_waiting_1",
+    "what": "The same moored raft. Only the flag changes: its end curls up.",
+    "silhouette": "The same.",
+    "main_colour": "White flag, pale peeled wood.",
+    "exclusions": [
+      "no man",
+      "no open sail",
+      "no water",
+      "no hand",
+      "no ground",
+      "no shadow"
+    ],
+    "chroma_key": "magenta",
+    "post_process": {
+      "outline_target_luma": 30
+    }
+  },
+  {
+    "id": "raft_waiting_3",
+    "name": "Raft waiting, flag 3",
+    "original": "raft-empty",
+    "original_frame": 2,
+    "kind": "thing",
+    "anchor": "floor",
+    "master": null,
+    "edit_of": "raft_waiting_1",
+    "what": "The same moored raft. Only the flag changes: its end curls down.",
+    "silhouette": "The same.",
+    "main_colour": "White flag, pale peeled wood.",
+    "exclusions": [
+      "no man",
+      "no open sail",
+      "no water",
+      "no hand",
+      "no ground",
+      "no shadow"
+    ],
+    "chroma_key": "magenta",
+    "post_process": {
+      "outline_target_luma": 30
+    }
+  },
+  {
+    "id": "firebolt_front",
+    "name": "Firebolt, coming at us",
+    "original": "stadium-moving-things",
+    "original_frame": 2,
+    "kind": "thing",
+    "anchor": "centre",
+    "master": "thing_fire",
+    "what": "A ball of magic fire coming straight at us, round and swelling, white at the heart, small orange flames above it.",
+    "silhouette": "Round below, pointed flames above, about 45 cells.",
+    "main_colour": "Yellow and white, orange flames.",
+    "exclusions": [
+      "no bowl",
+      "no stand",
+      "no hand",
+      "no ground",
+      "no shadow"
+    ],
+    "chroma_key": "magenta",
+    "post_process": {
+      "outline_target_luma": 30
+    }
+  },
+  {
+    "id": "firebolt_side",
+    "name": "Firebolt, flying right",
+    "original": "stadium-moving-things",
+    "original_frame": 14,
+    "kind": "thing",
+    "anchor": "centre",
+    "master": "thing_fire",
+    "what": "A fist-sized ball of magic fire flying to the RIGHT, a dark blue streak along its middle, a torn orange tail behind it at the left.",
+    "silhouette": "A drop lying on its side, about 70 x 35 cells.",
+    "main_colour": "Yellow and white, orange tail.",
+    "exclusions": [
+      "no bowl",
+      "no stand",
+      "no hand",
+      "no ground",
+      "no shadow"
+    ],
+    "chroma_key": "magenta",
+    "post_process": {
+      "outline_target_luma": 30
+    }
+  },
+  {
+    "id": "arrow",
+    "name": "Arrow",
+    "original": null,
+    "kind": "thing",
+    "anchor": "centre",
+    "master": "thing_wand",
+    "what": "A plain wooden arrow, a small steel head, two white feathers, pointing RIGHT.",
+    "silhouette": "A thin straight line, about 70 x 10 cells.",
+    "main_colour": "Pale wood, steel, white.",
+    "exclusions": [
+      "no bow",
+      "no star",
+      "no crystal",
+      "no hand",
+      "no ground",
+      "no shadow"
+    ],
+    "chroma_key": "magenta",
+    "post_process": {
+      "outline_target_luma": 30
+    },
+    "note": "The original's arrow is among stadium-moving-things. The game turns it."
+  },
+  {
+    "id": "key_iron",
+    "name": "Iron Key",
+    "original": null,
+    "game_item": "IRON KEY",
+    "kind": "thing",
+    "anchor": "centre",
+    "master": "thing_key",
+    "what": "One large old key. Black-grey wrought iron, a plain square bow.",
+    "silhouette": "A key lying aslant, its bow at the lower left, its bit at the upper right, about 90 x 90 cells.",
+    "main_colour": "Dark grey iron.",
+    "exclusions": [
+      "no jewel",
+      "no hand",
+      "no ground",
+      "no shadow"
+    ],
+    "chroma_key": "magenta",
+    "post_process": {
+      "outline_target_luma": 30
+    },
+    "note": "The original has no picture of it, only the name; the look is ours."
+  },
+  {
+    "id": "key_copper",
+    "name": "Copper Key",
+    "original": null,
+    "game_item": "COPPER KEY",
+    "kind": "thing",
+    "anchor": "centre",
+    "master": "thing_key",
+    "what": "One large old key. Reddish copper gone green in the corners, a round bow with a hole.",
+    "silhouette": "A key lying aslant, its bow at the lower left, its bit at the upper right, about 90 x 90 cells.",
+    "main_colour": "Copper red.",
+    "exclusions": [
+      "no square bow",
+      "no jewel",
+      "no hand",
+      "no ground",
+      "no shadow"
+    ],
+    "chroma_key": "magenta",
+    "post_process": {
+      "outline_target_luma": 30
+    },
+    "note": "The original has no picture of it, only the name; the look is ours."
+  },
+  {
+    "id": "key_brass",
+    "name": "Brass Key",
+    "original": null,
+    "game_item": "BRASS KEY",
+    "kind": "thing",
+    "anchor": "centre",
+    "master": "thing_key",
+    "what": "One large old key. Bright worn brass, a bow of three rings like a clover leaf.",
+    "silhouette": "A key lying aslant, its bow at the lower left, its bit at the upper right, about 90 x 90 cells.",
+    "main_colour": "Brass yellow.",
+    "exclusions": [
+      "no square bow",
+      "no jewel",
+      "no hand",
+      "no ground",
+      "no shadow"
+    ],
+    "chroma_key": "magenta",
+    "post_process": {
+      "outline_target_luma": 30
+    },
+    "note": "The original has no picture of it, only the name; the look is ours."
+  },
+  {
+    "id": "key_stone",
+    "name": "Stone Key",
+    "original": null,
+    "game_item": "STONE KEY",
+    "kind": "thing",
+    "anchor": "centre",
+    "master": "thing_key",
+    "what": "One large old key. Carved from one piece of pale grey stone, thick and clumsy, a flat round bow with a small eye cut into it.",
+    "silhouette": "A key lying aslant, its bow at the lower left, its bit at the upper right, about 90 x 90 cells.",
+    "main_colour": "Pale grey stone.",
+    "exclusions": [
+      "no square bow",
+      "no metal shine",
+      "no jewel",
+      "no hand",
+      "no ground",
+      "no shadow"
+    ],
+    "chroma_key": "magenta",
+    "post_process": {
+      "outline_target_luma": 30
+    },
+    "note": "The original has no picture of it, only the name; the look is ours."
+  },
+  {
+    "id": "coin_jade",
+    "name": "Jade coin",
+    "original": null,
+    "game_item": "JADE COIN",
+    "kind": "thing",
+    "anchor": "centre",
+    "master": "thing_medallion",
+    "what": "A museum coin: a round disc cut from one piece of polished stone, a thin bronze rim, one open eye engraved in the middle. Seen straight from the front.",
+    "silhouette": "A circle, about 60 cells across.",
+    "main_colour": "Milky green jade, the rim bronze.",
+    "exclusions": [
+      "no chain",
+      "no gold frame",
+      "no pearl",
+      "no hand",
+      "no ground",
+      "no shadow"
+    ],
+    "chroma_key": "magenta",
+    "post_process": {
+      "outline_target_luma": 30
+    },
+    "note": "The original has no picture of it. Colour from the name and from the glass of its case; the eye is ours, after the sleeve."
+  },
+  {
+    "id": "coin_topaz",
+    "name": "Topaz coin",
+    "original": null,
+    "game_item": "TOPAZ COIN",
+    "kind": "thing",
+    "anchor": "centre",
+    "master": null,
+    "edit_of": "coin_jade",
+    "what": "A museum coin: a round disc cut from one piece of polished stone, a thin bronze rim, one open eye engraved in the middle. Seen straight from the front.",
+    "silhouette": "A circle, about 60 cells across.",
+    "main_colour": "Clear golden-yellow topaz, the rim bronze.",
+    "exclusions": [
+      "no chain",
+      "no gold frame",
+      "no pearl",
+      "no hand",
+      "no ground",
+      "no shadow"
+    ],
+    "chroma_key": "magenta",
+    "post_process": {
+      "outline_target_luma": 30
+    },
+    "note": "The original has no picture of it. Colour from the name and from the glass of its case; the eye is ours, after the sleeve."
+  },
+  {
+    "id": "coin_amethyst",
+    "name": "Amethyst coin",
+    "original": null,
+    "game_item": "AMETHYST COIN",
+    "kind": "thing",
+    "anchor": "centre",
+    "master": "thing_medallion_green",
+    "what": "A museum coin: a round disc cut from one piece of polished stone, a thin bronze rim, one open eye engraved in the middle. Seen straight from the front.",
+    "silhouette": "A circle, about 60 cells across.",
+    "main_colour": "Purple amethyst, the rim bronze.",
+    "exclusions": [
+      "no chain",
+      "no gold frame",
+      "no pearl",
+      "no green",
+      "no hand",
+      "no ground",
+      "no shadow"
+    ],
+    "chroma_key": "green",
+    "post_process": {
+      "outline_target_luma": 30
+    },
+    "note": "The original has no picture of it. Colour from the name and from the glass of its case; the eye is ours, after the sleeve. Purple, so it stands on green and is not an edit of coin_jade."
+  },
+  {
+    "id": "coin_sapphire",
+    "name": "Sapphire coin",
+    "original": null,
+    "game_item": "SAPPHIRE COIN",
+    "kind": "thing",
+    "anchor": "centre",
+    "master": null,
+    "edit_of": "coin_jade",
+    "what": "A museum coin: a round disc cut from one piece of polished stone, a thin bronze rim, one open eye engraved in the middle. Seen straight from the front.",
+    "silhouette": "A circle, about 60 cells across.",
+    "main_colour": "Deep blue sapphire, the rim bronze.",
+    "exclusions": [
+      "no chain",
+      "no gold frame",
+      "no pearl",
+      "no hand",
+      "no ground",
+      "no shadow"
+    ],
+    "chroma_key": "magenta",
+    "post_process": {
+      "outline_target_luma": 30
+    },
+    "note": "The original has no picture of it. Colour from the name and from the glass of its case; the eye is ours, after the sleeve."
+  },
+  {
+    "id": "coin_turquoise",
+    "name": "Turquoise coin",
+    "original": null,
+    "game_item": "TURQUOISE COIN",
+    "kind": "thing",
+    "anchor": "centre",
+    "master": null,
+    "edit_of": "coin_jade",
+    "what": "A museum coin: a round disc cut from one piece of polished stone, a thin bronze rim, one open eye engraved in the middle. Seen straight from the front.",
+    "silhouette": "A circle, about 60 cells across.",
+    "main_colour": "Pale blue-green turquoise, the rim bronze.",
+    "exclusions": [
+      "no chain",
+      "no gold frame",
+      "no pearl",
+      "no hand",
+      "no ground",
+      "no shadow"
+    ],
+    "chroma_key": "magenta",
+    "post_process": {
+      "outline_target_luma": 30
+    },
+    "note": "The original has no picture of it. Colour from the name and from the glass of its case; the eye is ours, after the sleeve."
+  },
+  {
+    "id": "coin_ruby",
+    "name": "Ruby coin",
+    "original": null,
+    "game_item": "RUBY COIN",
+    "kind": "thing",
+    "anchor": "centre",
+    "master": null,
+    "edit_of": "coin_jade",
+    "what": "A museum coin: a round disc cut from one piece of polished stone, a thin bronze rim, one open eye engraved in the middle. Seen straight from the front.",
+    "silhouette": "A circle, about 60 cells across.",
+    "main_colour": "Dark red ruby, the rim bronze.",
+    "exclusions": [
+      "no chain",
+      "no gold frame",
+      "no pearl",
+      "no hand",
+      "no ground",
+      "no shadow"
+    ],
+    "chroma_key": "magenta",
+    "post_process": {
+      "outline_target_luma": 30
+    },
+    "note": "The original has no picture of it. Colour from the name and from the glass of its case; the eye is ours, after the sleeve."
+  },
+  {
+    "id": "coin_diamond",
+    "name": "Diamond coin",
+    "original": null,
+    "game_item": "DIAMOND COIN",
+    "kind": "thing",
+    "anchor": "centre",
+    "master": null,
+    "edit_of": "coin_jade",
+    "what": "A museum coin: a round disc cut from one piece of polished stone, a thin bronze rim, one open eye engraved in the middle. Seen straight from the front.",
+    "silhouette": "A circle, about 60 cells across.",
+    "main_colour": "White, clear diamond, the rim bronze.",
+    "exclusions": [
+      "no chain",
+      "no gold frame",
+      "no pearl",
+      "no hand",
+      "no ground",
+      "no shadow"
+    ],
+    "chroma_key": "magenta",
+    "post_process": {
+      "outline_target_luma": 30
+    },
+    "note": "The original has no picture of it. Colour from the name and from the glass of its case; the eye is ours, after the sleeve."
+  },
+  {
+    "id": "crown",
+    "name": "The jewelled crown of Mancella",
+    "original": null,
+    "game_item": "CROWN",
+    "kind": "thing",
+    "anchor": "centre",
+    "master": "thing_key_crown",
+    "what": "An old crown of gold, five blunt points, a large dull jewel on each, a little bent on one side. Seen from the front.",
+    "silhouette": "Wide band, five points, about 80 x 60 cells.",
+    "main_colour": "Gold with dark jewels of several colours.",
+    "exclusions": [
+      "no key",
+      "no silver",
+      "no velvet",
+      "no hand",
+      "no ground",
+      "no shadow"
+    ],
+    "chroma_key": "magenta",
+    "post_process": {
+      "outline_target_luma": 30
+    },
+    "note": "The original has no picture of it; the caretaker calls it priceless and jewelled."
+  },
+  {
+    "id": "sceptre",
+    "name": "The jewelled sceptre of Mancella",
+    "original": null,
+    "game_item": "SCEPTOR",
+    "kind": "thing",
+    "anchor": "centre",
+    "master": "thing_wand",
+    "what": "A short heavy sceptre of gold, a knob of dark jewels at its head, worn smooth where a hand held it.",
+    "silhouette": "A straight rod lying aslant, its head at the upper right, about 90 x 90 cells.",
+    "main_colour": "Gold with dark jewels.",
+    "exclusions": [
+      "no star",
+      "no ice crystal",
+      "no white shaft",
+      "no hand",
+      "no ground",
+      "no shadow"
+    ],
+    "chroma_key": "magenta",
+    "post_process": {
+      "outline_target_luma": 30
+    },
+    "note": "The original has no picture of it."
+  }
+]

@@ -301,10 +301,11 @@ def make_qa_strip(master_path: Path, candidate_6x: Image.Image, out_path: Path, 
         strip.paste(candidate_6x.crop((460, 200, 1070, 815)), (670, 15))
         strip.save(out_path)
         return
-    strip = Image.new("RGB", (980, 600), (255, 0, 255))
+    strip = Image.new("RGB", (1310, 600), (255, 0, 255))
     strip.paste(master.crop((610, 240, 920, 815)), (15, 15))
     strip.paste(candidate_6x.crop((610, 240, 920, 815)), (340, 15))
     strip.paste(candidate_6x.crop((145, 240, 395, 815)), (680, 15))
+    strip.paste(candidate_6x.crop((1125, 240, 1435, 815)), (985, 15))
     strip.save(out_path)
 
 

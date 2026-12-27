@@ -1,0 +1,231 @@
+{
+ "id": "museum",
+ "kind": "museum",
+ "name": "The Galactic Museum",
+ "nameFrom": "117 DATA 2000",
+ "file": "13B",
+ "tileSet": "museum",
+ "meaning": "museum",
+ "width": 24,
+ "height": 32,
+ "wraps": "x=24 becomes 0; y is ANDed with 31",
+ "start": {
+  "from": "ST%(1)",
+  "packed": 3107,
+  "x": 3,
+  "y": 1,
+  "facing": 3,
+  "source": "13A:30000-30003, new game value from file 112"
+ },
+ "doorsOutside": {
+  "cell": 115,
+  "at": [[8, 1], [21, 7], [12, 28]],
+  "door": 129,
+  "note": "the spot before a door (the wall cell 129 beside it). USE the gold armband there to go out (13A:5025-5050). Arriving on such a spot turns you round (13A:30040)"
+ },
+ "exhibits": [
+  {
+   "number": 0,
+   "cell": 224,
+   "at": [8, 4],
+   "case": "ANCIENT ARTIFACT",
+   "coin": null,
+   "coinName": null,
+   "does": "the caretaker's last call: once EX%(0)=2 it takes you to the ending (13A:4454)"
+  },
+  {
+   "number": 1,
+   "cell": 225,
+   "at": [10, 12],
+   "case": "WEAPONRY",
+   "coin": 17,
+   "coinName": "JADE COIN",
+   "does": "a knife, and on the second visit the bladed staff, into weapon slot 4 (13A:4350)"
+  },
+  {
+   "number": 2,
+   "cell": 226,
+   "at": [11, 7],
+   "case": "THORNBERRY",
+   "coin": 17,
+   "coinName": "JADE COIN",
+   "does": "gold, then the town of Thornberry itself (13A:4400)"
+  },
+  {
+   "number": 3,
+   "cell": 227,
+   "at": [19, 7],
+   "case": "A FOUNTAIN",
+   "coin": 17,
+   "coinName": "JADE COIN",
+   "does": "the search for the tulip: gold now, charm when it is brought back (13A:4480)"
+  },
+  {
+   "number": 4,
+   "cell": 228,
+   "at": [20, 2],
+   "case": "HERB OF LIFE",
+   "coin": 18,
+   "coinName": "TOPAZ COIN",
+   "does": "the fruit, after which herbs work (13A:4440)"
+  },
+  {
+   "number": 5,
+   "cell": 229,
+   "at": [4, 7],
+   "case": "PIRATE TREASURE",
+   "coin": 18,
+   "coinName": "TOPAZ COIN",
+   "does": "takes you to the Three Sisters at 164,98 (13A:4420)"
+  },
+  {
+   "number": 6,
+   "cell": 230,
+   "at": [19, 22],
+   "case": "NATIVE CURRENCY",
+   "coin": 18,
+   "coinName": "TOPAZ COIN",
+   "does": "gold (13A:4500)"
+  },
+  {
+   "number": 7,
+   "cell": 231,
+   "at": [6, 6],
+   "case": "STONES OF WISDOM",
+   "coin": 19,
+   "coinName": "AMETHYST COIN",
+   "does": "a game of Stones of Wisdom (13A:4520)"
+  },
+  {
+   "number": 8,
+   "cell": 232,
+   "at": [17, 13],
+   "case": "A TAPESTRY",
+   "coin": 19,
+   "coinName": "AMETHYST COIN",
+   "does": "words only: the tapestry map (13A:4540)"
+  },
+  {
+   "number": 9,
+   "cell": 233,
+   "at": [3, 19],
+   "case": "THE TEST",
+   "coin": 20,
+   "coinName": "SAPPHIRE COIN",
+   "does": "dungeon 2, starting at level 8 (13A:4560)"
+  },
+  {
+   "number": 10,
+   "cell": 234,
+   "at": [6, 16],
+   "case": "LOST DISPLAYS",
+   "coin": 20,
+   "coinName": "SAPPHIRE COIN",
+   "does": "opens the inner section of the museum for good (13A:4580)"
+  },
+  {
+   "number": 11,
+   "cell": 235,
+   "at": [14, 23],
+   "case": "THE GUARDIAN",
+   "coin": 21,
+   "coinName": "TURQUOISE COIN",
+   "does": "words only: the password (13A:4600), and the case closes"
+  },
+  {
+   "number": 12,
+   "cell": 236,
+   "at": [23, 26],
+   "case": "FOUR JEWELS",
+   "coin": 22,
+   "coinName": "RUBY COIN",
+   "does": "dungeon 3 (13A:4620)"
+  },
+  {
+   "number": 13,
+   "cell": 237,
+   "at": [3, 25],
+   "case": "PEGASUS",
+   "coin": 23,
+   "coinName": "DIAMOND COIN",
+   "does": "Pegasus: the flight across the sea (13A:4640)"
+  },
+  {
+   "number": 14,
+   "cell": 238,
+   "at": [6, 0],
+   "case": "INFORMATION",
+   "coin": null,
+   "coinName": null,
+   "does": "the caretaker speaks (13A:4450)"
+  },
+  {
+   "number": 15,
+   "cell": 239,
+   "at": [2, 11],
+   "case": "WELCOME",
+   "coin": null,
+   "coinName": null,
+   "does": "the welcome; opens the wall at (3,10) (13A:4660)"
+  }
+ ],
+ "changes": [
+  {
+   "when": "on entry, while EX%(15)<2",
+   "source": "13A:30030",
+   "cells": [[3, 10], [4, 1], [12, 13]],
+   "with": [128, 128, 126]
+  },
+  {"when": "exhibit 15 used", "source": "13A:4665", "cells": [[3, 10]], "with": 49},
+  {
+   "when": "stepping on 126",
+   "source": "13A:1110-1130",
+   "cells": [[4, 1], [12, 13]],
+   "with": [2, 32],
+   "says": "message 57",
+   "sets": "EX%(15)+1"
+  },
+  {
+   "when": "exhibit 10 used, and on entry once EX%(10)>0",
+   "source": "13A:4590",
+   "cells": [[3, 15], [4, 15], [5, 15], [6, 15], [7, 15], [8, 15], [9, 15], [6, 16]],
+   "with": [2, 2, 2, 2, 2, 2, 2, 3],
+   "note": "(6,16) is the case itself, so this opens the way south through it"
+  },
+  {"when": "on entry with LV>5 and PI%(15)=1", "source": "13A:30031", "sets": "EX%(13)=-2 (Pegasus closed)"}
+ ],
+ "rows": [
+  "808080828080ee8081808080808080808080808082808080",
+  "800203030280438073808280808082808010213243322382",
+  "8003828000113213020203020302038080008080e4800280",
+  "800280800080808280808080828002020302808080800180",
+  "8203808000808280e0808280808001808280808080800080",
+  "800280102132433241322312210000808280808080800080",
+  "800382808080e78080808080328080020312318080800180",
+  "80028042e5808080808080e243828000808042e381730280",
+  "800382338082808080808082338080018082338080800382",
+  "801280220203028080808080220000028080238203820380",
+  "823342318082038080808082138080030302120302030280",
+  "8080ef808080028080808080028080828280808203820380",
+  "80808280808001808080e180018080808040302012800280",
+  "8002030202030213223140302080808080e8808080800280",
+  "800080808082808280108080808080808080808080090382",
+  "800000112233423322118000000080800000000000088080",
+  "808080808082ea8280808000800080800080808080008080",
+  "808080808082038280808000800080800080808080008080",
+  "808080808080028080808000800080800080808080008080",
+  "808080e98080090800000000800080800080808080008080",
+  "802232433222808080808080800080800080808080008080",
+  "820380828003828280080000800080800080808080000080",
+  "80028080800203030209800000008080088080e682800880",
+  "8002010203038282808080808080eb800921324333220980",
+  "820380808203808080808002223342318080808280808080",
+  "800280ed8002808280808203808280110001020302113080",
+  "8022334333220203800203028080800280808080808041ec",
+  "800382828203800280028080818082038080808082803280",
+  "800280808002800382030280738080020302030203022382",
+  "800203020302800280800000000202038280828080801280",
+  "808082808280010203020180800380020302030203020180",
+  "808080808080808082808080808280808080808082808080"
+ ]
+}

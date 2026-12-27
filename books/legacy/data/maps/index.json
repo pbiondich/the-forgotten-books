@@ -1,0 +1,167 @@
+{
+ "what": "Every map, in the order the game numbers them.",
+ "maps": [
+  {"id": "tarmalon", "kind": "overworld", "name": "Tarmalon", "path": "maps/tarmalon.json", "tileSet": "overworld"},
+  {
+   "id": "three-sisters",
+   "kind": "overworld",
+   "name": "Three Sisters",
+   "path": "maps/three-sisters.json",
+   "tileSet": "overworld"
+  },
+  {"id": "flight", "kind": "overworld", "name": "Across the sea", "path": "maps/flight.json", "tileSet": "overworld"},
+  {
+   "id": "towns/isle-city",
+   "kind": "town",
+   "number": 0,
+   "name": "ISLE CITY",
+   "path": "maps/towns/isle-city.json",
+   "tileSet": "town-stone"
+  },
+  {
+   "id": "towns/cobbleton",
+   "kind": "town",
+   "number": 1,
+   "name": "COBBLETON",
+   "path": "maps/towns/cobbleton.json",
+   "tileSet": "town-brick"
+  },
+  {
+   "id": "towns/alanville",
+   "kind": "town",
+   "number": 2,
+   "name": "ALANVILLE",
+   "path": "maps/towns/alanville.json",
+   "tileSet": "town-brick"
+  },
+  {
+   "id": "towns/grand-ledge",
+   "kind": "town",
+   "number": 3,
+   "name": "GRAND LEDGE",
+   "path": "maps/towns/grand-ledge.json",
+   "tileSet": "town-brick"
+  },
+  {
+   "id": "towns/big-rapids",
+   "kind": "town",
+   "number": 4,
+   "name": "BIG RAPIDS",
+   "path": "maps/towns/big-rapids.json",
+   "tileSet": "town-stone"
+  },
+  {
+   "id": "towns/thornberry",
+   "kind": "town",
+   "number": 5,
+   "name": "THORNBERRY",
+   "path": "maps/towns/thornberry.json",
+   "tileSet": "town-brick"
+  },
+  {
+   "id": "towns/mazelton",
+   "kind": "town",
+   "number": 6,
+   "name": "MAZELTON",
+   "path": "maps/towns/mazelton.json",
+   "tileSet": "town-brick"
+  },
+  {
+   "id": "towns/thompson-crossing",
+   "kind": "town",
+   "number": 7,
+   "name": "THOMPSON CROSSING",
+   "path": "maps/towns/thompson-crossing.json",
+   "tileSet": "town-stone"
+  },
+  {
+   "id": "towns/merchant-square",
+   "kind": "town",
+   "number": 8,
+   "name": "MERCHANT SQUARE",
+   "path": "maps/towns/merchant-square.json",
+   "tileSet": "town-stone"
+  },
+  {
+   "id": "towns/laingsburg",
+   "kind": "town",
+   "number": 9,
+   "name": "LAINGSBURG",
+   "path": "maps/towns/laingsburg.json",
+   "tileSet": "town-brick"
+  },
+  {
+   "id": "towns/holy-point",
+   "kind": "town",
+   "number": 10,
+   "name": "HOLY POINT",
+   "path": "maps/towns/holy-point.json",
+   "tileSet": "town-brick"
+  },
+  {
+   "id": "towns/eagle-hollow",
+   "kind": "town",
+   "number": 11,
+   "name": "EAGLE HOLLOW",
+   "path": "maps/towns/eagle-hollow.json",
+   "tileSet": "town-stone"
+  },
+  {
+   "id": "castle-1",
+   "kind": "castle",
+   "level": 1,
+   "name": "Kelfor Castle, ground level",
+   "path": "maps/castle-1.json",
+   "tileSet": "castle"
+  },
+  {
+   "id": "castle-2",
+   "kind": "castle",
+   "level": 2,
+   "name": "Kelfor Castle, private level",
+   "path": "maps/castle-2.json",
+   "tileSet": "castle"
+  },
+  {
+   "id": "fortress-1",
+   "kind": "fortress",
+   "level": 1,
+   "name": "The Warlord's fortress, first level",
+   "path": "maps/fortress-1.json",
+   "tileSet": "fortress"
+  },
+  {
+   "id": "fortress-2",
+   "kind": "fortress",
+   "level": 2,
+   "name": "The Warlord's fortress, second level",
+   "path": "maps/fortress-2.json",
+   "tileSet": "fortress"
+  },
+  {
+   "id": "dungeon-1",
+   "kind": "dungeon",
+   "number": 1,
+   "name": "The Pirate's Lair",
+   "path": "maps/dungeon-1.json",
+   "tileSet": "dungeon"
+  },
+  {
+   "id": "dungeon-2",
+   "kind": "dungeon",
+   "number": 2,
+   "name": "The catacombs of Armak",
+   "path": "maps/dungeon-2.json",
+   "tileSet": "dungeon"
+  },
+  {
+   "id": "dungeon-3",
+   "kind": "dungeon",
+   "number": 3,
+   "name": "The four jewel dungeon",
+   "path": "maps/dungeon-3.json",
+   "tileSet": "dungeon"
+  },
+  {"id": "museum", "kind": "museum", "name": "The Galactic Museum", "path": "maps/museum.json", "tileSet": "museum"}
+ ]
+}

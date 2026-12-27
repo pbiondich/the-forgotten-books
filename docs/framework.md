@@ -80,6 +80,8 @@ Landor's title is a game box of 1988 that the player can turn over and open (`sr
 - **Back:** a line of three beats ("One hero. Two worlds. Six sorcerers."), two paragraphs, four pictures from the game with captions, a short list, the "At a glance" panel, the system requirements, the product number and the line "Based on <original> (<year>)".
 - **Inside:** the disk, which goes into the drive in the room at a quarter to three in the morning (`src/room.ts`, `src/micro.ts`).
 
+A box follows its original's packaging where that was distinctive. The Book of the Ancients comes in a flat, square record-style sleeve, as its 1987 publisher sold games; Paul's front painting for it is in `books/legacy/sources/art/title/`, and keeps the original cover's own banner lettering in place of Landor's gold title. What the boxes share is their furniture: the publisher's band, the sticker, the layout of the back.
+
 The shelf can then be what it sounds like: the four boxes standing in that room. Pick one up, turn it over, open it. Landor's box, room and machine are the first things to move to `shared/` when the shelf is built.
 
 ## Art

@@ -1,5 +1,5 @@
 {
-  "updated": "2026-12-26T20:50:00-05:00",
+  "updated": "2026-12-26T20:58:00-05:00",
   "now": "Two builders are at work on The Book of the Ancients: one writes the book's data from the recovered original, the other lays the core of the rules and the plan for porting the rest.",
   "books": [
     {
@@ -224,9 +224,10 @@
       "about": "The book's game box, its place in the room, and the last checks.",
       "tasks": [
         {
-          "t": "The box of The Book of the Ancients",
+          "t": "The box of The Book of the Ancients: a record-style sleeve",
           "s": "todo",
-          "who": "Opus and Paul"
+          "who": "Opus and Paul",
+          "note": "Paul's front painting is in. Still to do: weather it, add the stickers and the publisher's band, give the sleeve its depth, and make the back."
         },
         {
           "t": "The shelf: the boxes in the room",
@@ -257,6 +258,10 @@
     {
       "when": "26 Dec",
       "call": "From Paul: one family, four faces. Each book keeps what made its original look and play like itself. A list of those distinctives is written from the original's screens before the look is built, and the look is judged against it."
+    },
+    {
+      "when": "26 Dec",
+      "call": "From Paul: this book's box is a square record-style sleeve, as the 1987 original was sold, and it keeps the cover's own banner lettering. The family likeness comes from the shared band, sticker and back."
     }
   ],
   "weak": [

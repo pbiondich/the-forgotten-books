@@ -75,8 +75,8 @@ function lowerFortress(g: Game) { const v = here(g); toFloor(g, 2, 11, 7); v.act
 function beyond(g: Game, tile: number) { here(g).beyond = tile; g.tell({ e: 'beyond', tile }); } // SYS 6190
 
 // ---- the map as it changes ------------------------------------------------------------------------------
-function put(g: Game, cells: readonly (readonly [x: number, y: number, tile: number])[]) { const v = here(g), w = floorOf(g.s).width; for (const [x, y, t] of cells) v.changed[x + y * w] = t; g.tell({ e: 'altered', cells: cells.map(([x, y]) => x + y * w) }); }
-/** A stretch of floor, row by row: one number, or any of `kinds` from it on, which costs a throw a square even if there is only one kind. 20295, 1995 */
+function put(g: Game, cells: readonly (readonly [x: number, y: number, tile: number])[]) { const v = here(g), w = floorOf(g.s).width; for (const [x, y, t] of cells) v.changed[x + y * w] = t; g.tell({ e: 'altered', cells: cells.map(([x, y]) => x + y * w), tiles: cells.map((c) => c[2]) }); }
+/** A stretch of floor, row by row: one number, or any of so many `kinds` from it on, at a throw a square. 20295, 1995 */
 function fill(g: Game, [x1, x2]: readonly number[], [y1, y2]: readonly number[], tile: number, kinds = 0) { const cells: [number, number, number][] = []; for (let y = y1; y <= y2; y++) for (let x = x1; x <= x2; x++) cells.push([x, y, kinds ? tile + R.int(g.dice.rnd() * kinds) : tile]); put(g, cells); }
 /** The same with one kind, where the original throws all the same. */
 function lay(g: Game, x: readonly number[], y: readonly number[], tile: number) { for (let i = (x[1] - x[0] + 1) * (y[1] - y[0] + 1); i > 0; i--) g.dice.rnd(); fill(g, x, y, tile); }

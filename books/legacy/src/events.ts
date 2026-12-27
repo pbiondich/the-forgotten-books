@@ -37,7 +37,7 @@ export type Event =
   | { e: 'plaque'; display: number; coin: number; closed: boolean; used: number } // read, before any coin is paid. `coin` is the item it takes, 0 for none; `used` is how often before, as the original counts it
   | { e: 'case'; display: number; open: boolean; second: boolean }
   | { e: 'light'; dim: boolean } // the light goes, or comes back
-  | { e: 'altered'; cells: number[] } // squares of the map here that are not what they were: see the visit's `changed`
+  | { e: 'altered'; cells: number[]; tiles?: number[] } // squares of the map here that are not what they were: see the visit's `changed`. The castle and the fortress also say what each becomes, because some change again before the turn is over (a door that slams, a jailer who lets himself in)
   // the dungeons. Squares in `altered` count through all eight levels: x + y * 16 + (level - 1) * 256
   | { e: 'floor'; floor: number; how: 'climb' | 'fall' } // another level of the same place, on the same square. Beasts go along where they stood, but for those that vanish
   | { e: 'sprung'; what: number } // a trap, by its number on the map when it is seen: 9 gas, 10 a hole, 11 slime, 12 a wire, 14 a chest. The harm follows as `attacked` by a trap

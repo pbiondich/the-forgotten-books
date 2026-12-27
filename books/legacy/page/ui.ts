@@ -34,7 +34,7 @@ const ORDER: Command[] = ['armor', 'climb', 'disembark', 'fight', 'hold', 'leave
 const name = (c: string) => c[0].toUpperCase() + c.slice(1);
 /** The original's own keys for walking [101 $AB0D], beside the arrows. */
 const WALK: Record<string, Dir> = { ArrowUp: 0, ArrowRight: 1, ArrowDown: 2, ArrowLeft: 3, '@': 0, ';': 1, '/': 2, ':': 3, '8': 0, '6': 1, '2': 2, '4': 3 };
-interface Said { t: string; tone: Tone; step: boolean; n: number; turn: number; /** Steps taken one after another share a line. */ trail?: { t: string; n: number }[] }
+interface Said { t: string; tone: Tone; step: boolean; n: number; turn: number; /** A question: what is answered is put behind it. */ asked?: boolean; /** Steps taken one after another share a line. */ trail?: { t: string; n: number }[] }
 /** What the menu and the title need of the page. */
 export interface Room { menu: { open: boolean; show(p: 'map' | 'journal' | 'satchel' | 'menu' | 'saves' | 'settings'): void; hide(): void; back1(): void; turn(by: number): void; el: HTMLElement }; noise: Noise; /** To the title. */ home(): void }
 
@@ -66,7 +66,7 @@ export class Page {
   leave() { this.show.stop(); this.contest.stop(); this.room.noise.music(null); this.room.noise.where(null); this.playing = false; this.hold(-1); document.body.dataset.playing = 'false'; this.typing = this.waiting = null; }
   card(): Card { const s = this.game.s; return { at: Date.now(), place: this.placeName(), name: s.name, level: s.hero.level, day: Math.floor(s.days) + 1, pic: this.snap(), over: !!s.over, lines: this.lines.slice(-400), memory: this.memory.kept() }; }
   /** The picture as it stands, for the list of saved games. */
-  private snap() { if (performance.now() - this.picAt > 1500 || !this.pic) { try { this.pic = this.view.toDataURL('image/png'); } catch { /* no picture then */ } this.picAt = performance.now(); } return this.pic; }
+  private snap() { if (this.blank > 0) return this.pic; if (performance.now() - this.picAt > 1500 || !this.pic) { try { this.pic = this.view.toDataURL('image/png'); } catch { /* no picture then */ } this.picAt = performance.now(); } return this.pic; }
   /** After every turn (Paul, 26 December 2026). The game is whole at any moment, also in the middle of a question. */
   private save() { if (this.playing) keep('auto', this.game, this.card()); }
   keepIn(k: Key) { return keep(k, this.game, this.card()); }
@@ -87,7 +87,7 @@ export class Page {
   command(c: Command, ...answers: Answer[]) { this.act(() => { if (!this.game.commands.includes(c)) return false; this.last = c; this.name(c); return this.game.do(c, ...answers); }); }
   /** The original writes the command's name before anything comes of it; where the rules say it themselves, it is not said twice. */
   private name(c: Command) { const s = this.game.s.place; if (s === 'town' && /^(speak|rob|xamine|pass|fight)$/.test(c)) return; this.line(name(c), 'dim', true); }
-  answer(a: Answer) { const g = this.game; if (!g.question || this.busy) return; this.asked = 0; void this.run(() => g.answer(a)); }
+  answer(a: Answer) { const g = this.game, q = g.question; if (!q || this.busy) return; this.asked = 0; const l = this.feed.at(-1), said = saidOf(q, a); if (l?.asked && said) l.t += ` ${said}`; void this.run(() => g.answer(a)); }
   private walk(d: Dir) { if (this.free()) this.move(d); }
   private hold(d: Dir | -1) { this.held = d; if (d < 0) this.heldKey = ''; else if (this.free()) this.walk(d as Dir); else if (this.playing && this.busy && !this.waiting && !this.typing && !this.room.menu.open) this.next = () => this.walk(d as Dir); }
   /** A press on the picture: one step that way, or a turn. */
@@ -143,7 +143,7 @@ export class Page {
     if (!this.free() || document.hidden || m.calm) { this.idle = now; return; } if (now - this.idle > patience()) { this.idle = now; this.act(() => { this.name('pass'); return this.game.pass(); }, false); }
   }
   private paint() {
-    const s = this.seen, t = s.table; if (this.game.s.over !== 'won' || this.busy) this.wonAt = this.beat; else if (!this.motion.calm) s.ending = 1 + ((4 + Math.floor((this.beat - this.wonAt) / 7000)) % 5); s.board = t?.game === 'flipflop' ? this.contest.boardNow(t) : null; s.arena = t?.game === 'stadium' ? this.contest.arenaNow(t) : null; const p = this.look.draw(s, this.motion), v = this.view; if (v.width !== p.w || v.height !== p.h || !this.image) { v.width = p.w; v.height = p.h; this.image = this.g.createImageData(p.w, p.h); this.fit(); }
+    const s = this.seen, t = s.table; if (this.game.s.over !== 'won' || this.busy) this.wonAt = this.beat; else if (!this.motion.calm) s.ending = 1 + ((4 + Math.floor((this.beat - this.wonAt) / 7000)) % 5); s.board = t?.game === 'flipflop' ? this.contest.boardNow(t) : null; if (s.board && this.game.question?.id === 'contests.whatColor') s.board.red = null; s.arena = t?.game === 'stadium' ? this.contest.arenaNow(t) : null; const p = this.look.draw(s, this.motion), v = this.view; if (v.width !== p.w || v.height !== p.h || !this.image) { v.width = p.w; v.height = p.h; this.image = this.g.createImageData(p.w, p.h); this.fit(); }
     const out = new Uint32Array(this.image.data.buffer); if (this.blank >= 1) out.fill(0xff000000); else { (p as Screen).paint(out); if (this.blank > 0) shade(out, p.w, this.blank); } this.g.putImageData(this.image, 0, 0);
   }
   /** Black comes over the picture and goes again in the machine's own way, by whole dots. */
@@ -202,7 +202,7 @@ export class Page {
   /** Dealing in one of eight houses fills the picture with that house, from the moment its keeper serves you until the turn is over: what he says, and what he asks. */
   private get dealt() { return !!this.shop && this.shop.at in TRADES; }
   private dealing() {
-    const c = $('#counter'), q = this.busy ? null : this.game.question; c.hidden = !this.dealt; if (!this.dealt) return; const priced = q?.ask === 'pick' && q.choices.some((x) => x.price !== undefined), said = this.feed.filter((l) => l.turn >= this.dealtFrom && !l.step && l.t !== titleOf(this.shop!) && l.t !== q?.text).slice(-4);
+    const c = $('#counter'), q = this.busy ? null : this.game.question; c.hidden = !this.dealt; if (!this.dealt) return; const priced = q?.ask === 'pick' && q.choices.some((x) => x.price !== undefined), said = this.feed.filter((l) => l.turn >= this.dealtFrom && !l.step && !l.asked && l.t !== titleOf(this.shop!) && l.t !== q?.text).slice(-4);
     patch(c, [counterCard(this.shop!, this.seen.hero.gold, priced ? priceList(q as Extract<Question, { ask: 'pick' }>, (a) => this.answer(a)) : h('div', { cls: 'talk' }, ...said.map((l) => h('p', {}, l.t)), ...(q ? this.questions(q) : [])))]);
   }
   /** The story is told. The original goes round with its five pictures for ever [131:330-341]. */
@@ -218,7 +218,7 @@ export class Page {
   }
 
   // ---- questions ------------------------------------------------------------------------------------------------------
-  private put(q: Question, cold = false) { const t = q.text; if (q.ask === 'contest') this.contest.ask(q, cold); if (!LISTS.has(q.id) && this.feed.at(-1)?.t !== t) { this.line(t, 'gold', false, true); } this.words(); this.draw(); const box = this.box(); (box.querySelector<HTMLElement>('input') ?? box.querySelector<HTMLElement>('.main') ?? box.querySelector<HTMLElement>('button'))?.focus({ preventScroll: true }); }
+  private put(q: Question, cold = false) { const t = q.text; if (q.ask === 'contest') this.contest.ask(q, cold); if (!LISTS.has(q.id) && this.feed.at(-1)?.t !== t) { this.line(t, 'gold', false, true).asked = true; } this.words(); this.draw(); const box = this.box(); (box.querySelector<HTMLElement>('input') ?? box.querySelector<HTMLElement>('.main') ?? box.querySelector<HTMLElement>('button'))?.focus({ preventScroll: true }); }
   private questions(q: Question): HTMLElement[] {
     const head = h('h2', {}, LISTS.has(q.id) ? name(this.last) : q.text); // the original's list stood above its question; here it has the name of the command for a heading
     switch (q.ask) {
@@ -236,6 +236,8 @@ export class Page {
     return h('div', { cls: 'asks amount' }, head, h('div', { cls: 'count' }, button('−', () => by(-1), { k: 'less', label: W.less }), box, button('+', () => by(1), { k: 'more', label: W.more })), h('div', { cls: 'row' }, button(bet ? W.most(all) : W.all(all), () => { box.value = String(all); }, { k: 'all' }), button(W.none, () => { box.value = '0'; send(); }, { k: 'none' })), button(W.done, send, { k: 'done', cls: 'main', key: 'Enter' }));
   }
 }
+/** An answer in words, to stand behind its question. */
+const saidOf = (q: Question, a: Answer) => (q.ask === 'yes' ? (a ? W.yes : W.no) : q.ask === 'pick' ? (q.choices.find((c) => c.id === a)?.label ?? '') : q.ask === 'amount' ? Number(a).toLocaleString('en') : q.ask === 'way' ? [W.north, W.east, W.south, W.west][a as number] : '');
 /** “– choose above”: the original's list stood above these words. Here it stands beside them, under the name of the command, and they would only mislead. */
 const LISTS = new Set<string>(['common.chooseAbove', 'common.selectAbove']);
 /** Who starves in a dungeon dies there, and again in the open after the next turn: `woke` comes only then. The rules keep both deaths and the page shows one (Paul, 26 December 2026), so it lets that turn go by at once. */

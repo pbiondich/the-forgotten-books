@@ -7,4 +7,4 @@ type Look = keyof typeof figures.figures;
 /** By the armour's number, 9 Studded Hide to 13 Mythan Plate; 0 is none. */
 const LOOKS: Record<number, Look> = {};
 export const lookOf = (s: State): Look => LOOKS[s.armor.kind] ?? 'hero-front-standing';
-export function portrait(s: State): HTMLElement { const f = figures.figures[lookOf(s)], n = f.square, x = n % figures.columns, y = Math.floor(n / figures.columns), z = 2, c = figures.cell; return h('div', { cls: 'portrait', role: 'img', 'aria-label': s.name, style: `width:${c * z}px;height:${c * z}px;background-size:${figures.columns * c * z}px auto;background-position:${-x * c * z}px ${-y * c * z}px` }); }
+export function portrait(s: State): HTMLElement { const f = figures.figures[lookOf(s)], n = f.square, x = n % figures.columns, y = Math.floor(n / figures.columns), z = 2, c = figures.cell, across = Math.min(figures.columns, Object.keys(figures.figures).length); return h('div', { cls: 'portrait', role: 'img', 'aria-label': s.name, style: `width:${c * z}px;height:${c * z}px;background-size:${across * c * z}px auto;background-position:${-x * c * z}px ${-y * c * z}px` }); }

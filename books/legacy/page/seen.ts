@@ -69,14 +69,14 @@ export class Seen {
       case 'plaque': this.plaque = e.display; this.open = null; break;
       case 'case': if (e.open) { this.plaque = e.display; this.open = { display: e.display, second: e.second }; } else this.plaque = this.open = null; break;
       case 'floor': this.floor = e.floor; if (this.ground && s.castle && (this.place === 'castle' || this.place === 'fortress')) this.all(s); break;
-      default: this.more(e as { e: string } & Record<string, any>); break;
+      default: this.more(e as { e: string } & Record<string, any>, s.table); break;
     }
   }
   /** How the water is about a raft: the original makes it quicker and fuller of light as the storm rises. */
   private look(s: State) { this.water = this.aboard ? (['calm', 'storm', 'outer'] as const)[seaZone(s.road.land, this.you.x, this.you.y)] : 'calm'; }
   /** Things that places not ported yet will tell; by name, so that this file needs no change when they come. */
-  private more(e: { e: string } & Record<string, any>) { const t = this.table; if (e.e === 'game') this.table = e.on ? BEGINS[e.game as Table['game']]() : null; if (e.e === 'wave' && t?.game === 'stadium') Object.assign(t, { level: e.level, wave: e.wave, hits: e.hits });
-    if (e.e === 'card' && t?.game === 'blackjack') (e.to === 'hero' ? t.hero : t.dealer)[e.place] = e.card; if (e.e === 'dice' && t?.game === 'stones') { t.hero = [...e.hero]; t.dealer = e.dealer ? [...e.dealer] : t.dealer.map(() => null); } if (e.e === 'bid' && t?.game === 'stones') t.bid = { by: e.by, count: e.count, value: e.value };
+  private more(e: { e: string } & Record<string, any>, now: Table | null) { const t = this.table; if (e.e === 'game') this.table = e.on ? BEGINS[e.game as Table['game']]() : null; if (e.e === 'wave' && t?.game === 'stadium') Object.assign(t, { level: e.level, wave: e.wave, hits: e.hits });
+    if (e.e === 'card' && e.card === null && t?.game === 'blackjack') { t.hero = []; t.dealer = []; } /* a card that lies face down is the first of a new hand */ if (e.e === 'card' && t?.game === 'blackjack') (e.to === 'hero' ? t.hero : t.dealer)[e.place] = e.card; if (e.e === 'dice' && t?.game === 'stones') { if (!e.dealer) t.bid = null; t.hero = [...e.hero]; t.dealer = e.dealer ? [...e.dealer] : Array.from({ length: now?.game === 'stones' ? now.dealer.length : 5 }, () => null); /* how many he has left is not told */ } if (e.e === 'bid' && t?.game === 'stones') t.bid = { by: e.by, count: e.count, value: e.value };
     if (e.e === 'scene' && /^ending\d$/.test(e.id)) this.ending = +e.id.slice(6); if (e.e === 'guise') this.guise = e.guise; if (e.e === 'siren') this.siren = e.level; if (e.e === 'beyond' && this.ground) this.ground.outside = e.tile; }
   /** A visit begins as the map has it: what else the same turn does there is told after `entered`. */
   private start(p: Place, s: State) { if (p === 'overworld') this.card = null; if (p === 'dungeon') this.beasts = this.beasts.map(() => null); }

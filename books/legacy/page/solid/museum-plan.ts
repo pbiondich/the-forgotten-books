@@ -18,6 +18,17 @@ export function plan(map: ArrayLike<number>): Plan {
   }
   return { rooms, sides };
 }
+// ---- the dungeons ----
+/** The passage in the first level of the second dungeon that goes on round the edge of the map. The original lets you walk it and draws a wall there. Paul has been asked which it is to be:
+ *  'wall' is the original's, 'way' shows it open. Everything here follows this one word. */
+export const ROUND_THE_EDGE: 'wall' | 'way' = 'wall';
+export const LEVEL = 16, ROCK = 255;
+/** What stands on a square of a level, as it is to be built: beyond the edge there is rock, or the other side. `map` is the whole dungeon, eight levels one after another. */
+export const below = (map: ArrayLike<number>, floor: number, x: number, y: number) => { if (y < 0 || y > 15) return ROCK; if (x < 0 || x > 15) { if (ROUND_THE_EDGE === 'wall' || x < -6 || x > 21) return ROCK; x &= 15; } return map[(floor - 1) * 256 + y * LEVEL + x] ?? ROCK; };
+export function levelPlan(map: ArrayLike<number>, floor: number): Plan {
+  const rooms: Room[] = [], sides: Side[] = [], open = (x: number, y: number) => below(map, floor, x, y) !== ROCK, more = ROUND_THE_EDGE === 'way' ? 6 : 0; for (let y = 0; y < LEVEL; y++) for (let x = -more; x < LEVEL + more; x++) { if (!open(x, y) || ((x < 0 || x > 15) && !(open(0, y) && open(15, y)))) continue; const o = WAYS.map(([a, b]) => open(x + a, y + b)), ns = o[0] || o[2], ew = o[1] || o[3]; rooms.push({ x, y, open: o, vault: ns && ew ? 'cross' : ew ? 'x' : 'z' }); WAYS.forEach((_, way) => { if (!o[way]) sides.push({ x, y, way, on: 'brick', display: -1 }); }); }
+  return { rooms, sides };
+}
 /** The way from one square to another by steps, first the one you are on; null if there is none. */
 export function route(from: { x: number; y: number }, to: { x: number; y: number }, free: (x: number, y: number) => boolean, wide: number, high: number, most = 4000): { x: number; y: number }[] | null {
   const key = (x: number, y: number) => x + y * wide, was = new Map<number, number>([[key(from.x, from.y), -1]]), q = [key(from.x, from.y)], goal = key(to.x, to.y);

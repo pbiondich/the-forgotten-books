@@ -176,6 +176,17 @@ test('for Paul: whoever falls into the trap room with the alarm up may find that
   } if (process.env.SHOW) console.log(`the jailer did not come ${stuck} times in ${tries} with the alarm up`); assert.equal(calm, tries); assert.ok(stuck > tries / 6, String(stuck));
 }));
 
+test('how far a blow, an arrow and a spell reach, with a bow in hand and without', () => alone(() => {
+  const far: Record<string, number> = {}; for (const kind of [7, 6, 8]) for (const what of ['fight', 'magic'] as const) for (let away = 2; away < 24; away++) {
+    const s = standing('castle', 2, 37, 25, (s) => { s.arms[0].kind = kind; s.weapon = { slot: 0, kind }; s.castle!.guards.forEach((p, i) => Object.assign(p, i ? { x: 255, y: 255 } : { x: 37 + away, y: 21, hp: 50 })); s.castle!.y = 21; }).s, r = command(s, what, away, what === 'fight' ? [0.3] : [0, 0.3]); assert.deepEqual(r.diff, [], `${what} with ${kind} at ${away}`); if (r.events.some((e) => e.e === 'struck')) far[`${what} ${kind}`] = away - 1;
+  } assert.deepEqual(far, { 'fight 7': 1, 'magic 7': 10, 'fight 6': 10, 'magic 6': 19, 'fight 8': 10, 'magic 8': 19 });
+}));
+test('the Warlord: any blow on anybody is his, one that takes all he has leaves him one, and he falls with whoever falls next; a spell that kills then also sounds the alarm', () => alone(() => {
+  let spared = 0, late = 0, bells = 0; for (let k = 0; k < 400; k++) {
+    const spell = k % 2 > 0, make = (warlord: number, hp: number) => standing('fortress', 2, 12, 40, (s) => { Object.assign(s.castle!, { warlord, grabbed: true, alarm: true }); s.items[ITEM.compendium] = 1; s.castle!.guards.forEach((p, i) => Object.assign(p, i === 3 ? { x: 14, y: 40, hp } : { x: 255, y: 255 })); }).s, answers = spell ? [0, 0.3] : [0.3], first = command(make(400, 900), spell ? 'magic' : 'fight', k, answers), blow = first.events.find((e) => e.e === 'struck'); assert.deepEqual(first.diff, []); if (!blow || blow.e !== 'struck' || !blow.hit) continue;
+    for (const [warlord, hp] of [[blow.amount, 900], [blow.amount - 1, 900], [blow.amount - 1, 1], [-5, 1]]) { if (!warlord) continue; const r = command(make(warlord, hp), spell ? 'magic' : 'fight', k, answers), v = r.g.s.castle; assert.deepEqual(r.diff, [], `${k}: ${warlord}, ${hp}`); if (!v) continue; if (warlord === blow.amount) { spared++; assert.equal(v.warlord, 1); } else if (hp > 1) { late++; assert.equal(v.warlord, -1); } else { assert.equal(v.warlord, 0); assert.ok(r.events.some((e) => e.e === 'scene' && e.id === 'warlordFalls')); if (spell) { bells++; assert.ok(r.events.some((e) => e.e === 'sound' && e.id === 10)); } } }
+  } assert.ok(spared > 50 && late > 50 && bells > 20, `${spared}, ${late}, ${bells}`);
+}));
 test('the people of the castle are asked in, each by his square, and the guards have their turn afterwards', () => alone(() => {
   const came: string[] = []; others.wizard = function* (g) { came.push('wizard'); g.change('gold', 5); }; others.baron = function* () { came.push('baron'); }; others.casandra = function* () { came.push('casandra'); };
   for (const [tile, who] of [[210, 'wizard'], [204, 'baron'], [211, 'casandra']] as const) for (const floor of [1, 2] as const) for (const [x, y] of spots('castle', floor, tile).slice(0, 3)) { came.length = 0; const g = standing('castle', floor, x, y, (s) => { s.castle!.alarm = true; Object.assign(s.castle!.guards[0], { x: x + 6, y }); }); g.do('speak'); assert.deepEqual(came, [who]); assert.ok(g.take().some((e) => e.e === 'walks' && e.at === 0)); }

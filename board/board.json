@@ -1,6 +1,6 @@
 {
  "updated": "2026-12-27T09:54:00-05:00",
- "now": "Paused at Paul’s word (27 December, about 10 in the morning) so that he can take stock. Nothing is running. On main and in his private copy: the whole game in the 1987 look, and in the modern 2.5D look the museum, the open land and sea, seven towns, the three dungeons and fights. Parked on a branch, not merged: a rough version of the five stone-built towns. Not begun in the new look: the castle, the fortress, the gaming tables, the ending.",
+ "now": "Winding down at Paul’s word (27 December, 10 in the morning): the one task already begun is being finished, the five stone-built towns in the new look, and no new work is started after it. On main and in his private copy: the whole game in the 1987 look, and in the modern 2.5D look the museum, the open land and sea, seven towns, the three dungeons and fights. Not begun in the new look: the castle, the fortress, the gaming tables, the ending.",
  "books": [
   {
    "id": "questron",
@@ -243,10 +243,20 @@
      "note": "Both passes merged 27 December (293 of 293). The second critic’s 25 points and 8 bugs are worked through: dark dungeons with black side openings, a chest that opens, shafts for going in, climbing and falling, the alarm, being overwhelmed, death and the storm given pictures, Cobbleton paved grey."
     },
     {
-     "t": "The solid world: the five stone-built towns, then the castle and the fortress",
+     "t": "The solid world: the five stone-built towns",
+     "s": "doing",
+     "who": "Opus (world builder)",
+     "note": "Being finished from a rough version (Isle City, Big Rapids, Thompson Crossing, Merchant Square, Eagle Hollow). Its critic’s round waits for Paul’s word."
+    },
+    {
+     "t": "The solid world: Kelfor Castle and the Warlord’s fortress",
      "s": "todo",
-     "who": "Opus (world builder), paused",
-     "note": "Paused 27 December. A rough version of the five towns is on the branch legacy/world as work in progress (not merged, full tests not run on it); the Guardians’ scene at Eagle Hollow has not been seen working. The castle and the fortress are not begun."
+     "note": "Not begun. Waits for Paul’s word after his stock-taking."
+    },
+    {
+     "t": "The solid world: the gaming tables and the ending",
+     "s": "todo",
+     "note": "Not begun."
     },
     {
      "t": "Study the references: the original's screens and Landor's world",
@@ -341,7 +351,7 @@
  "calls": [
   {
    "when": "27 December, 10 in the morning (Paul)",
-   "call": "Paul asked for a pause to take stock. The world builder committed its work in progress and stopped; the scheduled check-in was cancelled; nothing is running."
+   "call": "Paul asked for a pause to take stock: “You can complete the tasks that started, but don’t let agents take on new work”. The world builder finishes the five stone-built towns and stops; the castle and fortress are withdrawn from its job; the scheduled check-in was cancelled."
   },
   {
    "when": "27 December, half past 10 in the morning",

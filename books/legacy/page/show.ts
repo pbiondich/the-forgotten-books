@@ -1,0 +1,124 @@
+// Shows what a turn did. The rules have settled everything already; this takes the events one after another and lets each have its moment: a step slides, a blow
+// lands, a line is said, a long speech is spelled out and waits to be read. It changes nothing in the game.
+//
+// Times are for game speed 1 and grow with a slower one (docs/distinctives.md, 15): a step out of doors 160 thousandths of a second, one in a corridor 220, a
+// blow and its answer 350, a roof 400.
+import type { Event } from '../src/events.ts';
+import type { Game } from '../src/game.ts';
+import type { WordId } from '../src/words.ts';
+import journeys from '../data/tables/journeys.json' with { type: 'json' };
+import { STAGING, type Fight } from './fight.ts';
+import type { Motion } from './look.ts';
+import type { Noise } from './noise.ts';
+import type { Seen } from './seen.ts';
+
+export type Tone = '' | 'dim' | 'good' | 'bad' | 'gold';
+export interface Stage {
+  seen: Seen; motion: Motion; noise: Noise; slower(): number; calm(): boolean;
+  /** Put a line where the words are. `spell` spells it out; it comes back once that is done. */ say(text: string, o: { tone: Tone; step: boolean; spell: boolean; /** The picture shows it too, so the journal does without it. */ told: boolean }): Promise<void>;
+  /** Wait until the player has read this far. */ ask(): Promise<void>;
+  /** Lines that a press is still to clear. */ full(): boolean;
+  /** The creature before you, for the scene of a fight. */ fight(): Fight | null;
+  /** A ball of Flip-Flop falls the way it went. */ ball(way: number[]): Promise<void>;
+  /** The numbers beside the picture. */ numbers(): void;
+  /** The light at the picture's edge: hurt, healed, or the museum's. */ glow(kind: 'hurt' | 'good' | 'museum'): void;
+  /** Take the picture away, or give it back. */ dark(on: boolean, ms?: number): Promise<void>;
+  /** A letter of a speech, or a game's cards on the table: for what is drawn elsewhere. */ other(e: Event): void;
+}
+const STEP = 160, TURN = 220, BLOW = 175, ROOF = 400, HANG = 1400, CELL = 95, /** A square of the fortress's tunnel, which carries you off for 199 of them. */ RUSH = 34;
+/** What goes off about you in the castle and the fortress: a moment before the words. */
+const SHOCKS = new Set(['gasTrap', 'trapRoom', 'explosion', 'warlordFights']);
+/** A card is laid down [16D:1000]. */
+const CARD = [99, 15, 1, 4] as const;
+/** What the eight knocks before the ending's fourth picture wait for each other, reckoned from the original's loops [131:205]. */
+const KNOCKS = [1120, 1120, 490, 130, 130, 130, 520, 520];
+/** Who robs you stands there at once, in the north, and nothing says so [14E:12000]. No scene of a fight: there is none to be had. */
+const BANDIT = { kind: 4, from: 0 as const };
+/** Long texts, read out rather than told: they are spelled, and each page waits. */
+const SPEECH = /^(museum\.message|museum\.doneWell|museum\.byMyPower|story\.(ending|opening))/;
+/** What people say to you at the turns of the story: spelled out too, but a page waits only when the window is full. */
+const VOICE = /^(story\.(welcome|devoted|fourJewels|rubyCoin|located|inFortress|beCareful|congratulations|takeToMuseum|safeAgain|notStrongEnough|lastHope|secretMark|markOnArm|passageways)|castle\.(youFool|helpless|allLife|alert|leaderKilled|blockDoors|destruction))$/;
+/** Lines that only say what the picture shows as you walk; the journal does without them. */
+const STEPS = new Set<string>(['overworld.move', 'museum.walk', 'museum.turn', 'museum.bump', 'dungeon.move', 'dungeon.moveTo', 'dungeon.turn', 'dungeon.turnTo', 'town.walk', 'town.nowhere', 'castle.walk', 'castle.nowhere', 'town.pass', 'castle.pass', 'town.speak', 'town.rob', 'town.xamine', 'town.way']);
+const TONES: [Tone, RegExp][] = [
+  ['bad', /\.(sick|died|hitBy|hitPointsLost|blow|ambush|fallThrough|ambushed|youLose|starv|discovered|rememberYou|overwhelmed|inJail|veryRough|raftSinks|stormAhead|unconscious|weaponBroken|armorEaten|enduranceDrain|backfires)/],
+  ['gold', /\.(gold|findGold|hereIsGold|bagsOfGold|itCost|tookGold)/], ['good', /\.(resurrected|dies|guardKilled|find|bought|useWell|levelNow|hitPointsGained|stormBehind|dangerPast|strength|tingling|leaveDone)/],
+];
+export const toneOf = (id: WordId): Tone => (STEPS.has(id) ? 'dim' : (TONES.find(([, r]) => r.test('.' + id.split('.')[1]))?.[0] ?? ''));
+
+export class Show {
+  private o: Stage; private cut = 0; private ends = 0;
+  constructor(o: Stage) { this.o = o; }
+  /** What is being shown is not wanted any more: another game has begun. */
+  stop() { this.cut++; }
+  private wait(ms: number) { return new Promise<void>((ok) => setTimeout(ok, this.o.calm() ? Math.min(ms, 60) : ms)); }
+  /** Move something along from 0 to 1. */
+  private run(ms: number, f: (q: number) => void) {
+    if (this.o.calm()) { f(1); return this.wait(ms * 0.6); } const t0 = performance.now();
+    return new Promise<void>((ok) => { const go = () => { const q = Math.min(1, (performance.now() - t0) / ms); f(q); if (q < 1) requestAnimationFrame(go); else ok(); }; go(); });
+  }
+  async play(events: Event[], g: Game) {
+    const mine = this.cut, { seen, motion: m, noise } = this.o, slow = this.o.slower(); let said = 0, fallen = false, ending = false, knocks = 0, rides = false;
+    const flight = events.some((e) => e.e === 'scene' && e.id === 'pegasus');
+    for (let i = 0; i < events.length; i++) {
+      const e = events[i]; if (mine !== this.cut) return;
+      switch (e.e) {
+        case 'say': {
+          if (flight && e.id === 'overworld.pegasus') { seen.flying = false; } const spell = SPEECH.test(e.id), step = STEPS.has(e.id); if (spell && said) { await this.o.ask(); said = 0; }
+          else if (!spell && !e.told && !step && this.o.full()) { await this.o.ask(); } if (mine !== this.cut) return; await this.o.say(e.text, { tone: spell ? '' : toneOf(e.id), step, spell: spell || VOICE.test(e.id), told: !!e.told }); if (mine !== this.cut) return;
+          if (spell) { await this.o.ask(); said = 0; } else said++; break;
+        }
+        case 'sound': {
+          if (flight && e.id === 3) break; if (ending && (e.id === 11 || e.id === 12)) { noise.music(e.id === 11 ? 'title' : 'ending'); break; } const now = performance.now(); if (now < this.ends && e.id !== 1 && e.id !== 2) await this.wait(Math.min(this.ends - now, 420)); const long = noise.play(e.id, e.level); this.ends = performance.now() + Math.min(long, 900); break;
+        }
+        case 'tone': if (seen.ending) { if (!knocks++) noise.music(null); noise.tone(e.tone); await this.wait(KNOCKS[knocks - 1] ?? 300); break; } this.ends = performance.now() + noise.tone(e.tone); break;
+        case 'change': seen.apply(e, g); this.o.numbers(); if (e.what === 'hp') this.o.glow(e.by < 0 ? 'hurt' : 'good'); break;
+        case 'moved': {
+          const from = { ...seen.you }, far = Math.abs(e.x - from.x) + Math.abs(e.y - from.y); seen.apply(e, g);
+          if (rides && e.how === 'put' && far === 1) { Object.assign(m, { dx: e.x - from.x, dy: e.y - from.y }); await this.run(RUSH, (q) => { m.step = q; }); Object.assign(m, { dx: 0, dy: 0, step: 1 }); break; } if (e.how === 'put' || e.how === 'flight') { m.step = 1; break; } if (!seen.above) { m.since = 0; await this.wait(TURN * slow * 0.55); break; }
+          if (far > 2) break; const guards = this.guards(events, i, seen, g); Object.assign(m, { dx: e.x - from.x, dy: e.y - from.y, guards }); await this.run(STEP * slow * Math.max(1, far), (q) => { m.step = q; }); Object.assign(m, { dx: 0, dy: 0, step: 1, guards: new Map() }); break;
+        }
+        case 'walks': { if (seen.place === 'dungeon') { seen.apply(e, g); break; } const guards = this.guards(events, i - 1, seen, g); if (guards.size) { m.guards = guards; await this.run(STEP * slow * 0.8, (q) => { m.step = q; }); m.guards = new Map(); m.step = 1; } break; }
+        case 'turned': seen.apply(e, g); m.since = 0; await this.wait(TURN * slow * 0.55); break;
+        case 'met': this.o.other(e); seen.apply(e, g); m.card = [0, 0]; m.fall = 0; await this.run(260 * slow, (q) => { m.fall = q; }); break;
+        case 'struck': await this.near(slow); await this.blow(e.hit, e.at < 0 && e.spell); break;
+        case 'attacked': if (e.by === 'trap' || e.by === 'gas') { this.o.glow('hurt'); await this.wait(BLOW * slow); } else { if (e.by === 'beast') await this.near(slow); await this.lunge(e.total > 0); } break;
+        case 'slain': if (seen.place === 'overworld') { const last = g.s.road.meeting === null || events.slice(i).some((x) => x.e === 'parted'); await this.run((last ? 320 : 180) * slow, (q) => { m.fall = last ? 1 - q : Math.abs(1 - 2 * q); }); } else await this.wait(BLOW * slow); seen.apply(e, g); break;
+        case 'parted': if (seen.fight) { await this.wait(STAGING.linger * slow); await this.o.dark(true, STAGING.close); seen.apply(e, g); m.fall = 1; m.card = [0, 0]; await this.o.dark(false, STAGING.close); break; } seen.apply(e, g); m.fall = 1; m.card = [0, 0]; break;
+        case 'roof': seen.apply(e, g); await this.wait(ROOF * slow * 0.5); break;
+        case 'fell': fallen = true; if (e.how === 'unconscious') await this.wait(400 * slow); seen.apply(e, g); await this.wait(300); await this.o.dark(true); seen.card = null; break;
+        case 'woke': fallen = false; seen.all(g.s); this.o.numbers(); await this.wait(500); await this.o.dark(false); if (e.where === 'museum') this.o.glow('museum'); break;
+        case 'left': seen.apply(e, g); await this.o.dark(true); break;
+        case 'entered': seen.apply(e, g); this.o.numbers(); noise.hush(); if (flight || fallen) break; if (!events.slice(i).some((x) => x.e === 'fell' || x.e === 'left')) await this.o.dark(false); break;
+        case 'floor': await this.o.dark(true); seen.apply(e, g); await this.wait(180); await this.o.dark(false); break;
+        case 'scene': if (e.id === 'ending') ending = true; if (e.id === 'tunnel') rides = true; if (SHOCKS.has(e.id)) for (let k = e.id === 'explosion' ? 3 : 1; k; k--) { this.o.glow('hurt'); await this.wait(420 * slow); } seen.apply(e, g); if (e.id === 'ambush') { seen.card = { ...BANDIT }; m.fall = 1; await this.wait(700 * slow); } if (e.id === 'pegasus') await this.fly(events, g); this.o.other(e); break;
+        case 'packs': break;
+        case 'ball': await this.o.ball(e.way); break;
+        case 'card': seen.apply(e, g); noise.tone(CARD); await this.wait(330 * slow); break; // one at a time, each with its knock [16D:1000]
+        case 'dice': seen.apply(e, g); await this.wait((e.dealer ? 700 : 350) * slow); break;
+        case 'bid': seen.apply(e, g); await this.wait(350 * slow); break;
+        default: seen.apply(e, g); this.o.other(e); break;
+      }
+    }
+    if (mine !== this.cut) return; seen.settle(g.s); m.fall = 1; m.card = [0, 0]; this.o.numbers();
+  }
+  /** The guards who step in the same breath, from here to the next thing that is not a guard's step. */
+  private guards(events: Event[], from: number, seen: Seen, g: Game) {
+    const out = new Map<number, [number, number]>(); if (seen.place === 'overworld') return out;
+    for (let i = from + 1; i < events.length; i++) { const e = events[i]; if (e.e === 'say' || e.e === 'sound') continue; if (e.e !== 'walks') break; const o = seen.guards[e.at]; if (!o) continue; const d: [number, number] = [e.x - o.x, e.y - o.y]; if (!d[0] && !d[1]) continue; seen.apply(e, g); out.set(e.at, d); } return out;
+  }
+  /** A fight begins: the picture goes for a moment and comes back close by. Only out of doors; below ground you are close enough. */
+  private async near(slow: number) { const { seen } = this.o; if (seen.fight || seen.place !== 'overworld' || !seen.card) return; const f = this.o.fight(); if (!f) return; await this.o.dark(true, STAGING.open * slow); seen.fight = f; await this.o.dark(false, STAGING.open * slow); }
+  private async blow(hit: boolean, nobody: boolean) { const m = this.o.motion; if (nobody) return this.wait(BLOW * this.o.slower()); if (this.o.seen.fight) { m.hero = [14, -8]; await this.wait(50); m.hero = [0, 0]; } if (hit) { m.card = [4, 0]; await this.wait(60); m.card = [-2, 0]; await this.wait(50); m.card = [0, 0]; await this.wait(Math.max(0, BLOW * this.o.slower() - 110)); } else await this.wait(BLOW * this.o.slower()); }
+  private async lunge(hit: boolean) { const m = this.o.motion, from = this.o.seen.card?.from ?? 3, [dx, dy] = this.o.seen.fight ? [-7, 5] : [[0, 5], [-5, 0], [0, -5], [5, 0]][from]; m.card = [dx, dy]; await this.wait(70); if (hit) this.o.glow('hurt'); m.card = [0, 0]; if (this.o.seen.fight && hit) { m.hero = [-5, 2]; await this.wait(60); m.hero = [0, 0]; } await this.wait(Math.max(0, BLOW * this.o.slower() - 70)); }
+  /** Pegasus. Five legs, and between them he hangs in the air. Nothing can be done, and nothing is said until he sets you down [14E:3000-3450]. */
+  private async fly(events: Event[], g: Game) {
+    const { seen, motion: m, noise } = this.o, mine = this.cut, back = !events.some((e) => e.e === 'say' && e.id === 'overworld.pegasus'), legs = journeys.flight.legs, order = back ? [...legs].reverse() : legs, start = seen.land; seen.land = 2; seen.card = null; seen.flying = true; seen.aboard = true; this.o.numbers();
+    await this.o.dark(false);
+    for (const [n, l] of order.entries()) {
+      const [a, b] = back ? [l.x[1], l.x[0]] : [l.x[0], l.x[1]], way = back ? -1 : 1; seen.water = l.water === 'storm' ? 'storm' : 'calm'; noise.play(3, l.water === 'storm' ? 3 : 2); seen.you = { x: a, y: l.y, face: back ? 3 : 1 };
+      for (let x = a; x !== b; x += way) { if (mine !== this.cut) return; seen.you.x = x + way; Object.assign(m, { dx: way, dy: 0 }); await this.run(CELL, (q) => { m.step = q; }); } Object.assign(m, { dx: 0, step: 1 }); if (n < 4) await this.wait(HANG);
+    }
+    seen.flying = false; seen.aboard = false; if (back) seen.land = start; else void g; noise.hush();
+  }
+}

@@ -9,5 +9,6 @@ Nothing here is needed to play or build the game. It is the full-size material b
 | `art/packets/` | Six packets for the paintings and the look of the places: sheets, words, and instructions in `README.md`, also for the sprite pipeline. The sheets are made by `tools/make_art_packets.py`, and `tools/art_intake.py` looks at what comes back. Everything drawn in pixels is made in `sprites/` at the top of the repository; `tools/make_sprite_inputs.py` makes what it starts from, and `tools/art_intake.py --adopt` takes the finished sheets into `web/art/figures.png` |
 | `art/returns/` | The paintings as they come back, named by packet, and the approved hero |
 | `art/NOTES.md` | What was decided about the art, names corrected, and what is weak |
+| `page-checks/` | Twelve pictures of the first page of the game, 27 December 2026, from `tools/page/tour.ts` |
 
 The box of this book is a flat, square record-style sleeve, as the original's publisher sold its games, not a tall box like Landor's. The builders weather the painting, add the stickers and give the sleeve its depth; the painting itself is not repainted.

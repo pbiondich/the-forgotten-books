@@ -1,6 +1,6 @@
 {
- "updated": "2026-12-27T09:54:00-05:00",
- "now": "Winding down at Paul’s word (27 December, 10 in the morning): the one task already begun is being finished, the five stone-built towns in the new look, and no new work is started after it. On main and in his private copy: the whole game in the 1987 look, and in the modern 2.5D look the museum, the open land and sea, seven towns, the three dungeons and fights. Not begun in the new look: the castle, the fortress, the gaming tables, the ending.",
+ "updated": "2026-12-27T10:22:00-05:00",
+ "now": "Stopped at Paul’s word (27 December) while he takes stock: the last task in flight is finished and merged, and nothing is running. In the modern 2.5D look, on main and in his private copy: the museum, the open land and sea, all twelve towns, the three dungeons, and fights. Still shown in the 1987 look: the castle, the fortress, the gaming tables and the ending.",
  "books": [
   {
    "id": "questron",
@@ -244,9 +244,9 @@
     },
     {
      "t": "The solid world: the five stone-built towns",
-     "s": "doing",
+     "s": "done",
      "who": "Opus (world builder)",
-     "note": "Being finished from a rough version (Isle City, Big Rapids, Thompson Crossing, Merchant Square, Eagle Hollow). Its critic’s round waits for Paul’s word."
+     "note": "Merged 27 December (299 of 299): Isle City, Big Rapids, Thompson Crossing, Merchant Square, Eagle Hollow, with the Guardians’ scene played. One pass with the builder’s own second look; no critic’s round yet, which waits for Paul’s word."
     },
     {
      "t": "The solid world: Kelfor Castle and the Warlord’s fortress",
@@ -349,6 +349,10 @@
   }
  ],
  "calls": [
+  {
+   "when": "27 December, half past 10 in the morning",
+   "call": "Merged the five stone-built towns (299 of 299) and updated Paul’s private copy. No critic was started on them and no further job was given, as Paul asked."
+  },
   {
    "when": "27 December, 10 in the morning (Paul)",
    "call": "Paul asked for a pause to take stock: “You can complete the tasks that started, but don’t let agents take on new work”. The world builder finishes the five stone-built towns and stops; the castle and fortress are withdrawn from its job; the scheduled check-in was cancelled."
@@ -476,6 +480,7 @@
  ],
  "weak": [
   "The new look has only ever been drawn in software here: nobody has felt its pace by hand, and its speed on a real graphics chip or a phone is unknown (the open land is the heaviest view). Not tried in it: Safari, Firefox, a controller, sound, dying and waking, guards giving chase, storms, long raft trips. Creatures Paul has not drawn appear as the original’s card beside his figures.",
+  "The five stone-built towns have had no outside critic yet. In them: only Isle City was robbed; the Guardians’ two later visits were not played; in Merchant Square guards went on striking a weak hero and nobody followed that to its end.",
   "No person has yet walked the page’s first minutes since they were rewritten, and nobody has listened to its sound. No real phone, Safari, Firefox or controller has been tried. In the private copy the title cannot take the keyboard until you click once in it.",
   "The whole long test run (FULL=1, about 38 minutes) has not been run on main since the page’s last fixes; the two files that failed in it now pass in full.",
   "Sums carry more digits than a Commodore did, so a result a hair from a whole number could differ by one. The tests share this and would not show it.",

@@ -17,7 +17,8 @@ const DEEP_F = `uniform sampler2D skin, lean; uniform float time, left, foot, gr
 float grain(vec2 q, float k) { return noise2(q * .06 + k) * .45 + noise2(q * .17 + k * 3.) * .3 + noise2(q * .5 + k * 5.) * .25; }
 /** How far from the middle of its square, by the longer way, with a torn edge. */ float torn(vec2 p, float by) { vec2 c = abs(p - floor(p / 2.) * 2. - 1.), k = floor(p * 26.) / 26.; return max(c.x, c.y) + (noise2(k * 3.7 + 2.) - .5) * by + (hash2(k * 26.) - .5) * by * .3; }
 void main() {
-  float kind = floor(vMake.x + .5), seed = vMake.y, open = vMake.w; vec3 n = normalize(vN), an = abs(n), eye = normalize(cameraPosition - vP), albedo, own = vec3(0.); float shine = 0., tight = 18., thing = 0.;
+  float kind = floor(vMake.x + .5), seed = vMake.y, open = vMake.w; vec3 n = normalize(vN), an = abs(n), eye = normalize(cameraPosition - vP), albedo, own = vec3(0.); float shine = 0., tight = 18., thing = 0., far_ = .16 + .75 * smoothstep(3.5, 7., length(vP - me)); // what is thin and lies flat is drawn a little stronger far off, or a coarse picture would lose it
+ 
   vec2 on = an.y > .7 ? vP.xz : an.x > an.z ? vP.zy : vP.xy, q = floor(on * 64.); float g = grain(q, seed);
   if (left < 1. && hash2(floor(on * 22.) + 3.) > left) discard;
   if (kind < .5) { // brick. No wall is the mirror of the one across from it
@@ -30,7 +31,7 @@ void main() {
   else if (kind > 3.5 && kind < 4.5) { albedo = vec3(.62, .36, .085) * (.55 + g * .8) * vMake.z; shine = 1.3; tight = 34.; thing = 1.; }
   else if (kind < 6.5) { albedo = vec3(0.); }
   else if (kind < 7.5) { albedo = vec3(0.); own = glow[0] * vMake.z; thing = 1.; }
-  else if (kind < 10.5) { vec2 k = floor(vP.xz * 24.); float r_ = hash2(k); albedo = vec3(.0055, .005, .0065) * (.5 + g); shine = .05 + damp * .5 * smoothstep(.5, .7, noise2(vP.xz * 1.9)); if (r_ > .985) albedo = vec3(.2, .012, .012); else if (r_ > .976) albedo = vec3(.07, .068, .075); if (seed > .5) { float e = torn(vP.xz, .15); if (e < .6) discard; if (e < .685) { albedo = hash2(k + 5.) > .22 ? vec3(.2, .012, .01) : vec3(.03); own = albedo * .16; thing = 1.; } } }
+  else if (kind < 10.5) { vec2 k = floor(vP.xz * 24.); float r_ = hash2(k); albedo = vec3(.0055, .005, .0065) * (.5 + g); shine = .05 + damp * .5 * smoothstep(.5, .7, noise2(vP.xz * 1.9)); if (r_ > .985) albedo = vec3(.2, .012, .012); else if (r_ > .976) albedo = vec3(.07, .068, .075); if (seed > .5) { float e = torn(vP.xz, .15); if (e < .6) discard; if (e < .685) { albedo = hash2(k + 5.) > .22 ? vec3(.2, .012, .01) : vec3(.03); own = albedo * far_; thing = 2.4; } } }
   else if (kind < 11.5) { vec2 c_ = vP.xz - floor(vP.xz / 2.) * 2. - 1., k_ = floor(vP.xz * 26.) / 26.; float e_ = .95 - length(c_) * 1.05 + (noise2(k_ * 2.7 + 4. + time * .05) - .5) * 1.1 + (noise2(k_ * 7. - time * .13) - .5) * .4; if (e_ < .4) discard; float in_ = clamp((e_ - .4) * 2., 0., 1.); albedo = e_ < .47 ? vec3(.62, .8, .1) : mix(vec3(.1, .16, .008), vec3(.26, .36, .02), step(.62, noise2(k_ * 9. + time * .25) * .7 + in_ * .4)); shine = 2.2; tight = 26.; n = normalize(vec3((noise2(k_ * 9. + time * .3) - .5) * .8, 1., (noise2(k_ * 9. + 20. - time * .3) - .5) * .8)); thing = 1.; }
   else if (kind < 12.5) { float plank = mod(q.y, 14.) < 1. ? .3 : 1.; albedo = (mod(q.x + floor(q.y / 2.), 4.) < 2. ? vec3(.2, .02, .016) : vec3(.27, .036, .026)) * (.6 + g * .8) * vMake.z * plank; shine = .2; thing = 1.; }
   else if (kind < 13.5) { albedo = vec3(.035, .06, .3) * (.6 + g * .8) * vMake.z; shine = 1.; tight = 28.; thing = 1.; }
@@ -38,7 +39,7 @@ void main() {
   else if (kind < 15.5) { albedo = mix(vec3(.2, .12, .04), vec3(.52, .36, .15), step(.5, fract(vP.y * 11. + vP.x * 6. + vP.z * 6.))) * vMake.z; thing = 1.; }
   else if (kind < 16.5) { vec2 k = floor(vRun * 26.) / 26.; float e = 1. - length((k - .5) * vec2(2., 2.)) + (noise2(k * 6. + seed) - .5) * .9; if (e < .3) discard; albedo = seed > 5. ? vec3(.09, .02, .012) : vec3(.006, .007, .009); shine = .5; }
   else if (kind < 17.5) { albedo = vec3(.62, .05, .5) * vMake.z; own = vec3(.2, .012, .17) * vMake.z; thing = 1.; }
-  else { albedo = vec3(.5, .03, .02); thing = 1.; }
+  else { albedo = vec3(.5, .03, .02); own = albedo * far_ * .5; thing = 2.4; }
   vec3 to = me - vP; float d = length(to), k = inLine(vP.xz + normalize(vN).xz * .05), lit = fall(d); if (thing > .5) lit = max(lit, .3);
   if (vP.y < -.02) lit *= smoothstep(-.42, -.02, vP.y - min(me.y - 1., 0.)); if (vP.y > 1.9) lit *= smoothstep(.5, 0., vP.y - 1.86 - max(me.y - 1.1, 0.)); // a shaft is black but for its first course
   vec3 ray = vec3(1.2, 1.03, .86) * .86 * lit * (.95 + .05 * sin(time * 9.) * sin(time * 5.3)), half_ = normalize(to / d + eye), col = albedo * ray * (.32 + .68 * max(dot(n, to / d), 0.)) + ray * pow(max(dot(n, half_), 0.), tight) * shine * .16;

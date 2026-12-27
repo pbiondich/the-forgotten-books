@@ -166,8 +166,8 @@ export class Solid {
   /** A chest or a box goes open before him. */
   opened(e: { what: number; holds: string; kind: number }): number { const v = this.host.seen(); return v.place === 'dungeon' && !this.host.motion.calm ? this.deep(v).opens_(e, v) : 0; }
   /** He goes down: guards close in on him, or he falls where he stands. */ private fallen: { t: number; how: 'died' | 'unconscious' } | null = null; /** The light of the Ancients on the ground about whoever has woken, going out. */ private grace = 0;
-  falls(how: 'died' | 'unconscious'): Promise<void> | null { if (this.host.motion.calm) return null; this.halt(); this.fallen = { t: 0, how }; return new Promise((ok) => setTimeout(ok, this.host.seen().place === 'dungeon' ? 620 : 760)); }
-  wakes(where: 'here' | 'museum' | 'jail') { const died = this.fallen?.how === 'died'; this.fallen = null; if (where !== 'jail' && died) this.grace = 1; }
+  falls(how: 'died' | 'unconscious'): Promise<void> | null { this.halt(); if (this.host.motion.calm) return Promise.resolve(); this.fallen = { t: 0, how }; return new Promise((ok) => setTimeout(ok, this.host.seen().place === 'dungeon' ? 620 : 760)); }
+  wakes(where: 'here' | 'museum' | 'jail') { const died = this.fallen?.how === 'died'; this.fallen = null; if (where !== 'jail' && died && !this.host.motion.calm) this.grace = 1; }
   /** A small copy of the picture, for the list of saved games. */
   snap(): string { if (!this.pic || performance.now() - this.picAt > 1500) { this.wantsPic = true; if (!this.pic) this.draw(performance.now(), 0); } return this.pic ?? ''; }
   private snapNow() { this.wantsPic = false; const c = document.createElement('canvas'); c.width = 184; c.height = 136; const g = c.getContext('2d')!, s = this.canvas, k = Math.max(c.width / s.width, c.height / s.height), w = c.width / k, h = c.height / k; try { g.drawImage(s, (s.width - w) / 2, (s.height - h) / 2, w, h, 0, 0, c.width, c.height); this.pic = c.toDataURL('image/webp', 0.8); } catch { /* no picture then */ } this.picAt = performance.now(); }

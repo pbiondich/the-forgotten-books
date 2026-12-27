@@ -42,7 +42,8 @@ The look a player meets: Paul's flat pixel figures standing in a solid, lit worl
 | `outdoors.ts`, `lie.ts`, `land3d.ts`, `flora.ts`, `places3d.ts` | sun and camera; heights out of the original's dots; the ground, sea and rock; trees; what stands for a town or the museum |
 | `town-plan.ts`, `town-style.ts`, `town3d.ts` | what every square of a town is; the roofs, a line to a wing; the building |
 | `brawl.ts` | blows in a town, on the street where they fall |
-| `dungeon3d.ts` | the dungeons: the museum's vault in other stone, what lies about, the creatures, the eye's own weapon |
+| `dungeon3d.ts`, `deep.ts` | the dungeons: what lies about, landmarks, shafts, chests, the creatures, the hand and its weapon; their stone and light |
+| `goods.ts` | what lies on the counters, by trade; the bell of the alarm |
 | `garden.ts`, `mark3d.ts` | grass, flowers; the mark a press leaves on the ground |
 | `figures.ts`, `beasts.ts`, `weapons.ts`, `fight3d.ts`, `spring.ts` | figures dot for dot; creatures; weapons; the fight |
 | `mason.ts`, `kit.ts`, `colours.ts`, `lens.ts` | bricks, tiles and boards worked out dot by dot; the colours; the last pass over the picture |
@@ -53,9 +54,11 @@ The look a player meets: Paul's flat pixel figures standing in a solid, lit worl
 
 **Another town.** Add its number and roofs to `STYLES`. `town-plan.ts` reads the brick set (Thornberry, Cobbleton, Alanville, Grand Ledge, Mazelton, Laingsburg, Holy Point) and calls what it does not know `other`; the tests fail while a house has any of those. The stone set (Isle City, Big Rapids, Thompson Crossing, Merchant Square, Eagle Hollow) numbers its tiles differently and needs a reading of its own.
 
-**The dungeons** are the museum's building with another `Stone`: `Dungeon3D` extends `Museum3D`, and `levelPlan` in `museum-plan.ts` reads a level's 256 squares. Blue, brown in Armak, green with growth. No torch: the only light is the hero's own, and a healing box's. Sight is clear for three squares and ends in grey at five, as the original's did. The creatures are the original's own five drawings by distance, cut out of their dark, whole; when Paul's come they go in the same place. A trap that has been seen is shown and a pressed walk goes round it; one that has not been seen is never given away, and the tests hold every level to that. `ROUND_THE_EDGE` in `museum-plan.ts` is the one switch for the passage of call 7: `'wall'` as now, a wall one can walk through, or `'way'`, an open passage.
+**The dungeons** are the museum's building in other stone: `Dungeon3D` extends `Museum3D`, `levelPlan` in `museum-plan.ts` reads a level's 256 squares, and `deep.ts` has the material and the light. The only light is the hero's, a healing box's and a little day in a hole above. It is whole to one square, half to the eye at two, a quarter at three, and goes round no corner: a side passage is black until he stands at its mouth. Grey comes in loose dots after three squares and closes at five. The creatures are the original's own five drawings by distance, in the same light as the walls; when Paul's come they go in the same place. A trap that is hidden is never given away, and the tests hold every level to that. `ROUND_THE_EDGE` in `museum-plan.ts` is the one switch for the passage of call 7: `'wall'` as now, a wall one can walk through, or `'way'`, an open passage.
 
-**Invented:** all heights; where trees, stones and tufts stand within a wood or a meadow; the vaults, ribs and the reach of the torches in the museum; the names over the fights; the daylight, always the same; the walls and chimneys under the roofs; the staging of the fights; what a railing, a bridge, a chimney or a meadow of a town is made of, from its tile; in the dungeons the growth on the walls, the ladder that hangs from a hole above, the light of a healing box. In the open the hero is drawn before a small building whose squares he shares, where the rules let the two overlap.
+**What happens is shown by the look, if it can.** `Stage` in `show.ts` has a few hooks that may give back nothing: `travels` (through a shaft to another level), `opened` (a chest), `falls`, `curtain` and `wakes` (going down, the words on the black, the light again). The old look has none of them and does as it always did. Between `falls` and `wakes` nothing beside the picture changes. `quick.ts` says which turns a walk may run through: `plain`, `chase` for blows on the run, and `inSight` with `nearer` for a creature below.
+
+**Invented:** all heights; where trees, stones and tufts stand within a wood or a meadow; the vaults, ribs and the reach of the torches in the museum; the names over the fights; the daylight, always the same; the walls and chimneys under the roofs; the staging of the fights; what a railing, a bridge, a chimney or a meadow of a town is made of, from its tile; in the dungeons the ladder that hangs from a hole above, the light of a healing box, the shafts, how the stone changes with depth and the landmarks (calls 74 to 77); the goods in the shops; the roofs by which a town is known on the land; rain, waves and the light of a storm. In the open the hero is drawn before a small building whose squares he shares, where the rules let the two overlap.
 
 **To look at it:** `node --experimental-strip-types tools/page/solid.ts <folder> town,fight,motion [w h ratio]`; the names are in the file. Without a graphics chip Chrome draws about five pictures a second, so what moves is seen in jumps.
 
@@ -73,6 +76,7 @@ A third book will want all of this. `press.ts`, `patch.ts`, `thumb.ts`, `badges.
 
 - **The fight's scene** in the original look is the land under you, three times as large, with the creature's card and your figure. The solid world stages the first fight with each kind in full; `Fight.first` says when it is one, and the save remembers who has been met.
 - **Creatures without a drawing** stand in the solid world as the original's own card, whole, on its dark patch, and are fought in the short way (`solid/beasts.ts`; add a drawing's name to `DRAWN`). `staged` in the page's memory says which creatures have had their great first fight, apart from `met`, so one that was met as a card is still staged in full the first time after its drawing has come.
+- **Goods, the alarm's bell, the forearm below, coins** are drawn in code (`goods.ts`, `weapons.ts`).
 - **Weapons** in a blow are small pictures of the page's own (`solid/weapons.ts`), until there are drawings.
 - **The four better armours** have no walking steps yet. The steps are looked up by name (`hero-ring-mail-side-near-leg` and so on), so they are used as soon as they are on the sheet, with no change in the code. Boats and rafts are sold by the jailer's figure, used goods and armour by the armourer's, and the bank and the lender have the schoolmaster's (`KEEPERS` in `solid/town3d.ts`).
 - **Music**: `PIECES` in `sound.ts` is empty. It says which piece belongs where, for the pieces still to be written.
@@ -165,14 +169,37 @@ The solid world:
 63. Blows in a town are seen where they fall: whoever strikes goes across and back, whoever is hit flashes. The camera stays where it is, because a chase goes on around them.
 64. A guard or a keeper who is struck down goes in grains, like a creature.
 65. A fight below stays in the corridor and is seen through the hero's eyes, his weapon coming up from the foot of the picture.
-66. A creature below is the original's drawing for its distance, so that it grows by steps as it comes, while the passage glides.
+66. A creature below is the original's drawing for its distance, so that it grows by steps as it comes, while the passage glides. It has the light of the walls, a dark patch under it, a few lit dots on its upper edge, and is a tenth larger beside you. The blue and grey dots at the Night Stalker's edges are left out: they were the wall behind him.
 67. The dungeons have no torches. Light falls from the hero, and the end of sight is grey and not black, as in 1987.
 68. A hole above has a ladder of rope hanging from it, so that a way up and a way down cannot be taken for each other.
-69. A pressed walk goes round a trap that has been seen. It says nothing of one that has not.
+69. A pressed walk goes over a trap that has been seen, because in plain sight none does anything [118:1140; `src/dungeon.ts`]. It says nothing of one that has not. (It used to go round.)
 70. The false wall of call 7 stays a wall to look at, and one walks through it.
 71. In a fight on the water the hero stays on his raft. The creature comes to him, and his own blow goes no further than the edge of the boards.
 72. The storm comes on over some eight squares and not at a line. The rules’ own line lies somewhere in the middle of that.
 73. What is south of a door inside a town is shown by the same sunk wall in every house, the bank and the jail too.
+
+After the second critic. What is marked *invented* has nothing behind it in the original:
+
+74. *Invented.* Each dungeon begins in the stone of 1987, and going on changes it slowly: the Pirate's Lair towards green-black, the Four Jewel Dungeon towards a cold violet, both wetter and more overgrown; Armak, which one enters at the bottom, towards a paler ochre. More ribs are broken the further one comes.
+75. *Invented.* Some crossings have a mark of their own: a broken rib, a fallen block, roots, a niche, a stain. It comes from the square's own number. None stands on or beside a square on which anything is hidden or lies, so that a mark is never a hint (tested).
+76. *Invented.* Between two levels lies a shaft. One climbs past the rungs, falls with a jolt and dust, and comes into a dungeon from above, with its name on the black. There is no static in the solid look any more: darkness closes in from the edges.
+77. Whoever arrives with his nose to a wall looks to the open side. The hero does not turn, and the look comes back with the first step.
+78. Where something lies at his feet the eye steps back and looks down at it; under a hole it looks up a little. Not while a creature is beside him.
+79. A chest opens before you: lid, warm light, coins, or the weapon that was in it; then it goes in grains. Climb and Open glow in the list when they would do something just there.
+80. The hand on the weapon below is a stand-in drawn by the page, bare or in the colour of the armour.
+81. A creature that comes into sight below, or nearer, ends a held key, with the original's sound for one that shows itself out of doors (24).
+82. In a chase only the first blow ends a held key. After that he runs on, and the blows are seen and counted as he goes, until something stands in his way.
+83. When the alarm goes up all guards turn on that frame, a bell stands over the nearest, and the light goes a little towards violet for as long as it lasts. What the robbed keeper says is told in the window, because his board would cover the street.
+84. Overwhelmed, the guards close in and he lies there: his own drawing by a quarter turn, dot for dot. Dying below, the eye goes down.
+85. Death: at least two seconds of black with the original's two lines, the numbers beside it standing still at nothing; then day, and a cold light round him that goes out.
+86. Three seas: calm; storm, with less light, rain, a raft that rolls and broken green lines on the crests; and the outer sea, with black troughs and pale edges. Each step out there sinks the raft a little further.
+87. A sea creature that nobody has drawn stays the card of 1987, a third of it under water, and the camera does not come down for it.
+88. While he is under a roof the walls to his south sink to a hand's height, the neighbour's roof lies down to its eaves, and the frames of side doors go with their own roof.
+89. *Invented, a stand-in.* Small flat goods by trade lie on counters and shelves, until Paul's things are drawn. No signs and no icons over doors.
+90. The paving is the grey brick with dark red joints of 1987, and the fenced meadows of Laingsburg are green and mown. Mazelton's lawns are a tone darker, so that its white walls read from above.
+91. *Invented.* The seven towns built so far have roofs in their own colours on the land, and one thing each: a white tower, a white block, a fence. In 1987 all towns were one picture. The hero stands before a town and not on it.
+92. With climbing gear he stands on the mountain and not in it.
+93. On a phone the commands begin with Fight, Open, Climb and Xamine below ground.
 
 ## Weak, or not checked
 

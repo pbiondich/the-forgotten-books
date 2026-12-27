@@ -57,6 +57,15 @@ Contests and story:
 39. **Instructions, briefing and practice** are asked for at each visit, as in the original. A page may answer for a player who knows the game.
 40. **The credits** are said once. The original goes round with them for ever.
 
+Castle and fortress:
+
+41. **Two things are closed here** (“Settled by Paul”, below), and the gas trap's door is kept. Everything else of the castle and the fortress is the original's.
+42. **The spell last chosen** is forgotten on coming in, as in the original (122:120), so the menu stands on the flame. The spells go by their short names there, Flame and Bolt.
+43. **What only paces.** The original sounds a note for each letter of what the loudspeakers say when the Warlord falls; here `tone` is told once a line. It also throws the dice 182 times to make the light of the explosion flicker (122:1891), after which it loads the open country. Those throws are not made.
+44. **The way through the tunnel** is told square by square, 199 of them, each with its sound, because the original shows them one at a time. A page may well run them together: the scene `tunnel` comes first.
+45. **Who strikes.** The original only counts who can reach you. Here `attacked` also says who, by the list. When it counts somebody who is no longer there (in uniform, after a miss, the guards are not counted anew), `at` is -1.
+46. **A game saved in the castle or the fortress before they were built** begins the visit.
+
 ## Settled by Paul: slips that are not kept
 
 All of his decisions are in [decisions.md](decisions.md). The first two concern the open country, the next three the towns. The comparison runs the original with the line as he wants it (`MENDED` in `test/original/basic.ts`), and one more test holds that line to the original's wherever they should agree.
@@ -66,6 +75,10 @@ All of his decisions are in [decisions.md](decisions.md). The first two concern 
 - **The last fortune.** The original's count turns back after the thirty-sixth, so nobody ever heard the last of the 37. Now all are told in turn. [154:8570] Mended by Paul, 26 December 2026.
 - **The bank's interest.** The original adds it before anything else, but noted the day it was reckoned to only when it told the balance [154:5070]. Whoever asked for nothing, or had nothing to deposit, was paid the same interest again the next time. Now the day is noted in the line that adds the interest [154:5008]. Nothing else about the bank is changed. Mended by Paul, 26 December 2026.
 - **The raft in Alanville.** With more than three rafts bought, the original took the raft you had longest before it asked whether you wanted another [154:5201]. Now it goes once the new one is paid for, before that is put in the water (after 5220). Mended by Paul, 26 December 2026.
+
+- **Held fast for good.** The Warlord's spell leaves you with 28 hit points and unable to take a step, and only a healing herb breaks it [122:410, 20420]. Somebody without one, whom nobody was after, stood there for ever, could not even die, and in a game that saves itself had lost it. Now the spell lets go of him at the next step he tries, if (1) he has no herb, (2) nobody is striking him, and (3) nobody ever will: either the guards are not after him and there is nobody he could strike, by hand or with a spell he has, to rouse them; or none of those who take part would find the way to him, going as guards go (SYS 6157). It costs him nothing more than the spell already has: he goes on with 28 hit points and no herb. It is the narrowest condition there is, because in every state where a herb, a guard or a blow of his own could still have ended it, all of these fail and the original's line holds him as before; and it is reckoned from where everybody stands, so there is no waiting and no throw. The guards' way is reckoned for each by himself. That one guard is pushed aside by another, and so gets round a corner that he would not have got round alone, could matter from a single square, (109, 39). It is no rare case: a bot that flew to the fortress as soon as it could, with the herbs it happened to have, was held so on 263 of its 418 journeys there (415 of them got as far as the Warlord). `lostForGood` in `src/castle.ts`; the comparison finds out the same by letting the original's own guards loose on him. Closed by Paul, 27 December 2026.
+- **The jailer who did not come.** The alarm is over when you wake in the fortress's jail, as in the towns' [122:1970, after 154:8850]. In the original it went on; then the jailer set out toward you at once, was caught behind the wall, and did not find the door when he was called [122:4400]. With the alarm up it ended so in 25 of 60 tries. Nothing else about the jail is changed. Closed by Paul, 27 December 2026.
+- **The gas trap is as the original has it** [122:1730]: the gas hurts, the way back stays open, and the three stray squares of a door go up in the great hall, where one walks round them. Kept by Paul, 27 December 2026.
 
 Put right on the same day, from the list "Found while porting the museum" below: `data/tables/levels.json` (in `tools/make_tables.py`), `test/words.test.ts`, and the remark on the turquoise coin.
 
@@ -129,6 +142,28 @@ Towns:
 - Someone overwhelmed in the house of a mint he has just robbed leaves its roof off. It goes on over him when he next goes in, and off as he comes out. He can always get out again. [154:903, 8820]
 - “Purchase how many Healing Herbss?”: an S is put behind every name. Kept for the copy edit. [154:6155]
 
+Castle and fortress:
+
+- **The gas trap writes three squares of a door into the great hall**, (57 to 59, 32), far from the gas room at 11 to 23, 79 to 89, and nothing into the room. They stand in the hall and have to be walked round until you have been on the other floor. [122:1730] Kept by Paul, 27 December 2026. The cloud is one to four turns deep, and four are deadly. At the gas room's own door (27, 83 to 85), which opens only from the other side, they would have shut you in with the chests for good.
+- The other floor is new each time: guards back at their posts and alive, doors locked again, ice water again. Only the chests stay as they are. The river before the stairs is water again when you come up. [122:1630]
+- The castle's stairs give the guards new hit points; the fortress's do not. Each guard below has what the one of his number above was left with, so where one was killed his namesake falls at the first blow. [122:2300-2340 has no GOSUB 380] The data and the first port map say 160 for that floor. Nobody ever has it.
+- On a step the guards of the private level see you at once; on a command they do not. Somebody who only stands there and opens a chest is found out by the chest. [122:450, 720]
+- Walls do not keep a guard from striking you, only from coming nearer. [SYS 6157]
+- Beside the castle's largest fountain and beside the sick nobleman OPEN says “Doors locked”; beside a door that is open already it says so too, and Xamine that it is locked. [122:11000, 6070]
+- A coin out of a chest makes it one coin of that kind, however many you had. The gold that was in the chest is gone. [122:11100, 11120]
+- With a bow in hand a spell flies nineteen squares and not ten. [122:2420]
+- In the fortress a bow drops its arrow, always. [122:2415]
+- In the fortress keys say “Unlock door” at three kinds of square and open nothing. [122:20120, SYS 6208]
+- The box with the armour is never empty: each time you take from it you have one more, in the last place of the pack, whatever was there, and the guards lose you again. [122:7020-7025]
+- In uniform a blow that misses raises the alarm but does not give you away: nobody comes, and whoever could reach you when you put it on goes on striking. [122:2505, 450]
+- The guards “eye you warily” once, and nothing comes of it. [122:2200]
+- Of the two trap rooms the first you go into catches you, and from then on only that one ever does, on every later visit as well. [122:1920]
+- The jailer's axe is put in the first place of the pack, whatever was there. [122:4560] He is not counted among the fallen. [122:4520]
+- While the Warlord fights, every blow that lands on anybody is his. A blow that takes exactly what he has left leaves him one. If it is not he who is struck last, he stops fighting, and falls together with the next who does. [122:2565, 2595]
+- One jewel is as good as four, and none is used up. Away from the stand it says “To far” (the original's spelling), beside it the scroll loses a twentieth. [122:20500]
+- “Self-destruction in 5 minutes”: there is no such clock, however long you stay. [122:2960]
+- The ground of the dark room can be spoilt: one step on the ring of pulsing squares (202) lays the whole floor bare and takes away the square that opens the way on (217). Then it has to be left by the stairs and tried again. This is surely meant; it is here because it is easily taken for a fault. [122:1900]
+
 Contests and story:
 
 - An ace that the dealer may not have, because his hidden card is one too, still counts as a card, so the ten that he always gets as his fifth comes one card early. [16D:315, 950]
@@ -173,6 +208,15 @@ Found while porting the towns:
 
 - `maps/meanings.json` says of tile 219 that the three cells after it are cleared. It is the cell itself and the two after it: SYS 49269 gives the place of the tile it finds, not of the next one. The port map said the same and is put right.
 
+Found while porting the castle and the fortress:
+
+- `data/maps/fortress-1.json`, `changes`: the second stretch that ice covers is x 38 to 54, not 38 to 48. S2 is still 54 from the first [122:20206]. Corrected in `tools/make_maps.py`, 27 December 2026.
+- `data/maps/meanings.json` says of a chest (153 to 158) that it is 2 wide and 3 high. It is 3 wide and 2 high [SYS 6214]. Corrected in `tools/make_meanings.py`.
+- `data/tables/formulas.json`, “guards' hit points”: 160 on the fortress's second level is never given (above). Corrected in `tools/make_tables.py`.
+- `src/state.ts` says of `castle.siren` that it counts down. It counts up, by 3 a step to 15,800 and a little [122:460]; the remark is put right. What it says of the armour box, “empty” for 2, is only that you have had something out of it.
+- `interface-ledger` is right about SYS 6208, 6211 and 6214 to the last square that was tried. If a chest's top left square is not among the squares looked at, SYS 6211 answers with the chest that was opened before. No square on the maps lets that happen: all 42 were opened from every square beside them.
+- `interface-ledger/legacy_8000-9FFF_and_variables.json` takes (57 to 59, 32) for the gas room's exit. It is not there, as the data's builder saw.
+
 Found while porting the contests:
 
 - `data/tables/gaming.json` said that five cards "not over 21" win at Blackjack; it is under 21 (16D:365 comes before 366). Corrected in `tools/make_tables.py`, which now also writes where the stadium's bolts and arrows start and go, and their shapes.
@@ -185,7 +229,7 @@ Found while porting the contests:
 - Sums are made with more digits here than on a Commodore. A result that falls within a hair of a whole number could be one different. The interpreter in the tests shares this, so it would not show.
 - On the real machine the sea moves, and a wave could now and then make a mountain by the sea cost 15 after all (the ledger says so). Not reproduced.
 - Whether RND(0), which the castle uses in three places, is meant to differ from RND(1). It draws from a clock on the Commodore. Treat it as any other throw.
-- What opens the fortress's doors, if anything (the ledger's own question). For whoever ports the castle.
+- What opens the fortress's doors, if anything (the ledger's own question). **Answered:** there are two. The jail's (79, at 25 to 27, 50) opens when the jailer comes in and shuts behind him, and stays open once he is dead [122:4410-4450]. The other (80, at 34 and 35, 48), behind a grate on either side, nothing opens. No key, password or blow does anything to them; the way out of the jail is over the frozen water. On the second floor there is no door at all.
 - Rules that were not compared with the original's lines yet are only the formulas for places not ported; each was held against its own line in `test/rules.test.ts`, but not in the course of a turn.
 
 - Museum: the pauses and colours inside the long texts are left to the page (`marked` in `data/text/messages.json`).
@@ -198,7 +242,15 @@ Towns:
 - Whether the store of the houses in the original also loses anything else when every 206 in it is made 0 (154:971). In the three towns where it happens it does not: compared byte for byte.
 - The contests and the Guardians were not there yet. The tests put a guest in their place who does nothing, or says that the house has closed. What the town does before and after them was compared; what they do to the town’s own state (nothing, by the listing) must be looked at once more when they are in.
 
+Castle and fortress:
+
+- What a guard meets who walks below the last row at the castle's gate. The original reads on into the start of its file 112 there. The port and the test have bare floor.
+
 ## For Paul, some day
+
+From the castle and the fortress:
+
+- **What is left of the jail that nobody comes to.** Ending the alarm makes sure of a jailer who is at his post when you are caught, and he always is the first time. But if you have led him away from it earlier in the same visit, he does not find the door either: from all but 27 of the 720 squares he could be led to. For that you must be there a second time or later, go in by the room that does not catch you, rouse the guards near the frozen water, come all the way back and walk into the other room. In no game the bot has played did it happen. It could be closed by putting him back at his post when you wake. Not done, because Paul has decided only about the alarm.
 
 Call 5, call 24, the bank's interest and Alanville's raft are decided, in [decisions.md](decisions.md). Told to Paul on 26 December 2026, with nothing asked of him:
 

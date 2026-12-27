@@ -94,7 +94,7 @@
    "when": "tile 194 or 209 underfoot and MAGIC ICE used",
    "source": "122:20205-20206",
    "random": true,
-   "fills": [{"x": [44, 54], "y": [42, 48]}, {"x": [38, 48], "y": [49, 54]}],
+   "fills": [{"x": [44, 54], "y": [42, 48]}, {"x": [38, 54], "y": [49, 54]}],
    "with": "19 + INT(RND*3): ice, walkable"
   },
   {"when": "tile 255 (S0=13) stepped on: down to the second level", "source": "122:2300-2340", "goes": "fortress-2"}

@@ -77,6 +77,10 @@ export const MENDED: Record<string, Record<number, string>> = {
     1304: 'IFPI%(15)>0ANDTQ>500AND(RND(1)<.06ORLV>2)ANDLV<7ANDST%(18)<4THEN12000', // the original robs you of the Compendium after the fortress is gone, too
     4100: 'IFRND(1)>(.45-.2*(FO<50))THEN4200', // the original: .45+.2*(FO<50), so less food for the hungry
   },
+  '122': {
+    410: 'IFV%=2ANDVC=1THENSYS1:VC=1-S9:IFS9=0THENPRINT:PRINT"LEGS PARALYZED.";:GOTO720', // the original has no SYS 1: it holds whoever has no herb for ever. S9 is yes (-1) if nobody would ever come to end it (test/original/castle.ts)
+    1970: 'X=25:Y=45:AF=0:FORN=0TO3500:NEXT:GOSUB1020:POKE53265,27:ST%(17)=S0:RETURN', // the original leaves the alarm up when you wake in jail, and then the jailer may never come
+  },
   '154': {
     5008: 'BU=INT(BU+N*(INT(TM)-ST%(36))/999):ST%(36)=TM', // the disk's line, which Paul chose, and the day noted at once: the original notes it only at 5070, with the balance, and pays again until then
     5201: 'REM', 5221: 'IFVC=2ANDST%(13)>3THENSYS11276,4:ST%(13)=3', // the original has this at 5201, before it asks whether you want a raft; 5221 is after you have paid

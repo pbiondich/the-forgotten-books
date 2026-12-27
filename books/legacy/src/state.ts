@@ -177,6 +177,8 @@ export interface MuseumVisit {
   display: number; // the last one you read the plaque of [V2]
   close: boolean; // you are looking into a case [PEEK(2768) = 0]
   call: number; // what the Caretaker has for you, as the original numbers it; -10 is nothing [V7]
+  dim: boolean; // the light is low; the original keeps this in the colour of the floor [53283, 11 and not 8]
+  stale: boolean; // a plaque has been read, so the next step draws the view again even if a wall stops it, and the torches are heard [V3]
 }
 
 export interface State {
@@ -216,7 +218,7 @@ export function newState(name: string, seed: number): State {
       x: 178, y: 106, land: 0, terrain: 2, aboard: false, rafts: Array(5).fill(null), raftsAtHome: Array(4).fill(null), raftsBought: 0, lastStep: 0, stormSteps: 0, stepped: false,
       armorValue: 0, weaponValue: 0, faintAt: -1000, oddsOther: 0, oddsFriendly: 0, mealSteps: 0, mealRisk: 0, meeting: null,
     },
-    museum: { x: 3, y: 1, facing: 3, here: 0, changed: {}, display: 0, close: false, call: -10 },
+    museum: { x: 3, y: 1, facing: 3, here: 0, changed: {}, display: 0, close: false, call: -10, dim: false, stale: false },
     town: null, castle: null, dungeon: null,
   };
 }

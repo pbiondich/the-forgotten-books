@@ -1,11 +1,11 @@
 // The running game as whoever plays it sees it: calls, questions, saving at any moment, playing again on the same dice.
 import test from 'node:test'; import assert from 'node:assert/strict'; import { readFileSync } from 'node:fs';
 import { Game } from '../src/game.ts'; import { complete, load, save, VERSION } from '../src/save.ts'; import { ITEM, newState, type State } from '../src/state.ts'; import { StateDice } from '../src/dice.ts'; import { fits } from '../src/turn.ts'; import { townAt } from '../src/land.ts';
-import { Bot, route, townsOnFoot } from './bot.ts'; import type { Event } from '../src/events.ts';
+import { Bot, route, stepOut, townsOnFoot } from './bot.ts'; import type { Event } from '../src/events.ts';
 
-const out = (seed: number) => { const g = Game.begin('Paul', seed); assert.ok(g.do('leave')); g.take(); return g; };
+const out = (seed: number) => { const g = Game.begin('Paul', seed); assert.ok(stepOut(g)); g.take(); return g; };
 
-test('a new game begins in the museum, and its door leads to Tarmalon', () => { const g = Game.begin('Paul', 1); assert.equal(g.s.place, 'museum'); assert.deepEqual([g.s.museum.x, g.s.museum.y, g.s.museum.facing], [3, 1, 3]); g.do('leave'); assert.equal(g.s.place, 'overworld'); assert.deepEqual([g.s.road.x, g.s.road.y, g.s.road.land], [178, 106, 0]); });
+test('a new game begins in the museum, and its door leads to Tarmalon', () => { const g = Game.begin('Paul', 1); assert.equal(g.s.place, 'museum'); assert.deepEqual([g.s.museum.x, g.s.museum.y, g.s.museum.facing], [3, 1, 3]); assert.ok(stepOut(g)); assert.equal(g.s.place, 'overworld'); assert.deepEqual([g.s.road.x, g.s.road.y, g.s.road.land], [178, 106, 0]); });
 
 test('only what the place has can be called for, and nothing while a question is open', () => {
   const g = out(3); assert.equal(g.do('rob'), false); assert.equal(g.do('take'), false); assert.ok(g.do('weapon')); assert.equal(g.question, null, 'nobody asks what to wield of somebody who has nothing');

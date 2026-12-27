@@ -1,13 +1,18 @@
 #!/usr/bin/env python3
-"""Batch-generate three-view pixel-art sprite candidates using Nano Banana (Gemini API)."""
+"""Batch-generate three-view pixel-art sprite candidates using Nano Banana (Gemini API or OpenRouter)."""
 
 import argparse
+import base64
 import json
+import mimetypes
 import os
+import urllib.error
+import urllib.request
 from pathlib import Path
-from PIL import Image
-from google import genai
-from google.genai import types
+
+
+OPENROUTER_CHAT_URL = "https://openrouter.ai/api/v1/chat/completions"
+OPENROUTER_MODELS_URL = "https://openrouter.ai/api/v1/models"
 
 
 def expand_asymmetry(items: list[dict]) -> str:
@@ -156,6 +161,92 @@ def list_jobs(args: argparse.Namespace) -> list[tuple[str, list[Path], str]]:
     return jobs
 
 
+def _extract_image_bytes(data_or_url: str) -> tuple[bytes, str]:
+    if data_or_url.startswith("data:"):
+        header, b64 = data_or_url.split(",", 1)
+        mime = header.split(";")[0].split(":", 1)[1]
+        ext = ".jpg" if "jpeg" in mime or "jpg" in mime else ".png"
+        return base64.b64decode(b64), ext
+    req = urllib.request.Request(data_or_url, headers={"User-Agent": "forgotten-books-sprites/1.0"})
+    with urllib.request.urlopen(req, timeout=120) as resp:
+        ctype = resp.headers.get("Content-Type", "image/png")
+        ext = ".jpg" if "jpeg" in ctype or "jpg" in ctype else ".png"
+        return resp.read(), ext
+
+
+def generate_openrouter(api_key: str, model: str, images: list[Path], prompt: str) -> tuple[bytes, str, dict] | None:
+    pictures = []  # in the order the prompt speaks of them
+    for path in images:
+        mime = mimetypes.guess_type(str(path))[0] or "image/png"
+        b64 = base64.b64encode(path.read_bytes()).decode("ascii")
+        pictures.append({"type": "image_url", "image_url": {"url": f"data:{mime};base64,{b64}"}})
+    payload = {
+        "model": model,
+        "modalities": ["image", "text"],
+        "image_config": {"aspect_ratio": "3:2"},
+        "messages": [
+            {
+                "role": "user",
+                "content": [
+                    *pictures,
+                    {"type": "text", "text": prompt},
+                ],
+            }
+        ],
+    }
+    req = urllib.request.Request(
+        OPENROUTER_CHAT_URL,
+        data=json.dumps(payload).encode("utf-8"),
+        headers={
+            "Authorization": f"Bearer {api_key}",
+            "Content-Type": "application/json",
+            "X-Title": "The Forgotten Books Sprite Pipeline",
+        },
+        method="POST",
+    )
+    try:
+        with urllib.request.urlopen(req, timeout=180) as resp:
+            body = json.loads(resp.read().decode("utf-8"))
+    except urllib.error.HTTPError as exc:
+        detail = exc.read().decode("utf-8", errors="replace")
+        raise SystemExit(f"OpenRouter HTTP {exc.code}: {detail}") from exc
+
+    usage = body.get("usage") or {}
+    choices = body.get("choices") or []
+    if not choices:
+        return None
+    msg = choices[0].get("message") or {}
+
+    for img_obj in msg.get("images") or []:
+        url = (img_obj.get("image_url") or {}).get("url") or img_obj.get("url")
+        if url:
+            data, ext = _extract_image_bytes(url)
+            return data, ext, usage
+
+    content = msg.get("content")
+    if isinstance(content, list):
+        for part in content:
+            if isinstance(part, dict):
+                url = (part.get("image_url") or {}).get("url")
+                if url:
+                    data, ext = _extract_image_bytes(url)
+                    return data, ext, usage
+    return None
+
+
+def list_openrouter_image_models() -> None:
+    req = urllib.request.Request(OPENROUTER_MODELS_URL, headers={"User-Agent": "forgotten-books-sprites/1.0"})
+    with urllib.request.urlopen(req, timeout=60) as resp:
+        models = json.loads(resp.read().decode("utf-8")).get("data", [])
+    for m in models:
+        mid = m.get("id", "")
+        out_mods = (m.get("architecture") or {}).get("output_modalities") or []
+        if "image" in out_mods or "image" in mid.lower():
+            if mid.startswith("google/"):
+                pricing = m.get("pricing") or {}
+                print(f"{mid}\tpricing={pricing}")
+
+
 def main() -> None:
     parser = argparse.ArgumentParser()
     parser.add_argument("--kind", choices=["characters", "steps", "creatures", "things"], default="characters")
@@ -166,44 +257,86 @@ def main() -> None:
     parser.add_argument("--master", help="Use this one sheet for every entry instead")
     parser.add_argument("--out-dir", default="raw")
     parser.add_argument("--candidates", type=int, default=2)
-    parser.add_argument("--model", default="gemini-2.5-flash-image")
+    parser.add_argument("--provider", choices=["auto", "gemini", "openrouter"], default="auto")
+    parser.add_argument("--model", default=None, help="Override default model for the chosen provider")
     parser.add_argument("--only", nargs="*", help="Optional list of IDs to run. For steps: character IDs, step IDs, or both")
+    parser.add_argument("--list-openrouter-models", action="store_true", help="List live Google image models on OpenRouter")
     args = parser.parse_args()
+
+    if args.list_openrouter_models:
+        list_openrouter_image_models()
+        return
+
     jobs = list_jobs(args)  # before anything is paid for: stops here if a sheet is missing
 
-    api_key = os.environ.get("GEMINI_API_KEY")
-    if not api_key:
-        raise SystemExit("Set GEMINI_API_KEY in your environment first.")
+    gemini_key = os.environ.get("GEMINI_API_KEY")
+    openrouter_key = os.environ.get("OPENROUTER_API_KEY")
 
-    client = genai.Client(api_key=api_key)
+    provider = args.provider
+    if provider == "auto":
+        if gemini_key:
+            provider = "gemini"
+        elif openrouter_key:
+            provider = "openrouter"
+        else:
+            raise SystemExit("Set GEMINI_API_KEY or OPENROUTER_API_KEY in your environment first.")
+
+    if provider == "gemini":
+        if not gemini_key:
+            raise SystemExit("Set GEMINI_API_KEY in your environment first.")
+        from PIL import Image
+        from google import genai
+        from google.genai import types
+        client = genai.Client(api_key=gemini_key)
+        model = args.model or "gemini-2.5-flash-image"
+    else:
+        if not openrouter_key:
+            raise SystemExit("Set OPENROUTER_API_KEY in your environment first.")
+        client = None
+        model = args.model or "google/gemini-nano-banana-3"
+
     out_dir = Path(args.out_dir)
     out_dir.mkdir(parents=True, exist_ok=True)
 
     for cid, images, prompt in jobs:
         for k in range(1, args.candidates + 1):
-            out_path = out_dir / f"{cid}_c{k}.png"
-            there = next(out_dir.glob(f"{cid}_c{k}.*"), None)  # also one that was saved as .jpg
-            if there:
-                print(f"[skip] {there}")
+            existing = next((p for ext in (".png", ".jpg", ".jpeg") if (p := out_dir / f"{cid}_c{k}{ext}").exists()), None)
+            if existing is not None:
+                print(f"[skip] {existing}")
                 continue
-            print(f"[gen]  {cid} candidate {k}/{args.candidates} ...")
-            resp = client.models.generate_content(
-                model=args.model,
-                contents=[*(Image.open(p) for p in images), prompt],
-                config=types.GenerateContentConfig(
-                    response_modalities=["IMAGE"],
-                    image_config=types.ImageConfig(aspect_ratio="3:2"),
-                ),
-            )
-            saved = False
-            for part in resp.candidates[0].content.parts:
-                if part.inline_data is not None:
-                    out_path.write_bytes(part.inline_data.data)
-                    print(f"  -> saved {out_path}")
-                    saved = True
-                    break
-            if not saved:
-                print(f"  [warn] no image returned for {cid} c{k}")
+            print(f"[gen]  {cid} candidate {k}/{args.candidates} via {provider} ({model}) ...")
+            if provider == "gemini":
+                resp = client.models.generate_content(
+                    model=model,
+                    contents=[*(Image.open(p) for p in images), prompt],
+                    config=types.GenerateContentConfig(
+                        response_modalities=["IMAGE"],
+                        image_config=types.ImageConfig(aspect_ratio="3:2"),
+                    ),
+                )
+                saved = False
+                for part in resp.candidates[0].content.parts:
+                    if part.inline_data is not None:
+                        out_path = out_dir / f"{cid}_c{k}.png"
+                        out_path.write_bytes(part.inline_data.data)
+                        print(f"  -> saved {out_path}")
+                        saved = True
+                        break
+                if not saved:
+                    print(f"  [warn] no image returned for {cid} c{k}")
+            else:
+                result = generate_openrouter(openrouter_key, model, images, prompt)
+                if result is None:
+                    print(f"  [warn] no image returned for {cid} c{k}")
+                else:
+                    data, ext, usage = result
+                    out_path = out_dir / f"{cid}_c{k}{ext}"
+                    out_path.write_bytes(data)
+                    cost = usage.get("cost")
+                    pt = usage.get("prompt_tokens")
+                    ct = usage.get("completion_tokens")
+                    cost_str = f"${cost:.5f}" if isinstance(cost, (int, float)) else str(cost)
+                    print(f"  -> saved {out_path} | cost={cost_str} (prompt_tokens={pt}, completion_tokens={ct})")
 
 
 if __name__ == "__main__":

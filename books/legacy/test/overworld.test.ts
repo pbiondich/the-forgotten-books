@@ -3,7 +3,7 @@ import test from 'node:test'; import assert from 'node:assert/strict';
 import { Game } from '../src/game.ts'; import * as L from '../src/land.ts';
 import { ITEM, newState, type Dir, type Meeting, type State } from '../src/state.ts';
 import { COMMANDS, type Command } from '../src/turn.ts'; import { PACK } from '../src/pack.ts'; import { crowd, foeHp } from '../src/rules.ts';
-import { Beside, Tape } from './original/beside.ts';
+import { Tape } from './original/beside.ts'; import { RoadBeside } from './original/road.ts';
 import { overworld } from '../src/overworld.ts'; import { OVERWORLD } from '../src/words/overworld.ts';
 
 const MANY = process.env.FULL ? 60000 : 6000;
@@ -35,7 +35,7 @@ const PLACES: Record<string, string[]> = { '84': ['town'], '34': ['castle', 'for
 test('any turn, from anywhere: the same as in the original', () => {
   const seen: Record<string, number> = {}, bad: string[] = [];
   for (let k = 0; k < MANY; k++) {
-    const t = new Tape(k * 7919 + 13), start = anywhere(t), b = new Beside(k + 1), way = Math.floor(t.rnd() * 4) as Dir, cmds = overworld.commands, what = t.rnd() < 0.45 ? null : cmds[Math.floor(t.rnd() * cmds.length)];
+    const t = new Tape(k * 7919 + 13), start = anywhere(t), b = new RoadBeside(k + 1), way = Math.floor(t.rnd() * 4) as Dir, cmds = overworld.commands, what = t.rnd() < 0.45 ? null : cmds[Math.floor(t.rnd() * cmds.length)];
     const basic = b.original(start, what ? { command: COMMANDS[what] } : { way }); let why: string; try { why = basic.gosub(400); } catch (e) { throw new Error(`case ${k}, the original: ${(e as Error).message}`); }
     const thrown = b.tape.at, asked = b.asked, g = new Game(structuredClone(start), b.tape); let out; try { out = b.port(g, (g) => (what ? g.do(what) : g.move(way))); } catch (e) { throw new Error(`case ${k}, the port (${what ?? way}): ${(e as Error).stack}`); }
     const left = why.startsWith('load '), to = why.slice(5); let diff = b.compare(g.s, out.events, left);
@@ -52,7 +52,7 @@ test('any turn, from anywhere: the same as in the original', () => {
 
 test('arriving: from a town, dead or alive, and by Pegasus', () => {
   for (let k = 0; k < MANY / 10; k++) {
-    const t = new Tape(k * 104729 + 5), start = anywhere(t), b = new Beside(k + 9); start.road.meeting = null; start.road.stepped = false; const flight = k % 5 === 0; start.road.aboard = flight; if (flight) { start.road.land = 3; start.hero.food += 60; } if (k % 3 === 0) start.hero.hp = k % 2 ? 0 : -4.5; if (k % 31 === 0) start.hero.endurance = 0;
+    const t = new Tape(k * 104729 + 5), start = anywhere(t), b = new RoadBeside(k + 9); start.road.meeting = null; start.road.stepped = false; const flight = k % 5 === 0; start.road.aboard = flight; if (flight) { start.road.land = 3; start.hero.food += 60; } if (k % 3 === 0) start.hero.hp = k % 2 ? 0 : -4.5; if (k % 31 === 0) start.hero.endurance = 0;
     start.place = 'town'; const basic = b.original(start, null), why = basic.gosub(200); assert.equal(why, 'again'); const thrown = b.tape.at, g = new Game(structuredClone(start), b.tape), out = b.port(g, (g) => g.do('leave'));
     const diff = b.compare(g.s, out.events, false); if (b.tape.at !== thrown) diff.push(`throws: ${thrown} there, ${b.tape.at} here`); assert.deepEqual(diff, [], `case ${k}`); assert.equal(g.s.place, 'overworld'); if (flight && start.hero.hp > 0 && start.hero.endurance > 0) { assert.equal(g.s.road.land, 2); assert.ok(out.events.some((e) => e.e === 'say' && e.id === 'overworld.pegasus')); }
   }

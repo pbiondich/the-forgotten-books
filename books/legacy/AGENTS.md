@@ -8,7 +8,7 @@ Node 22 or later, in this folder.
 
     npm install
     npm run check     # types, of the game and of its tests
-    npm test          # about 40 seconds; the rules beside the original's own code
+    npm test          # about half a minute; the rules beside the original's own code
     npm run play      # five games by the bot, without a screen
     FULL=1 npm test   # every square of every land and ten times the cases, some minutes; before a big change is handed in
 

@@ -36,7 +36,7 @@ The original is Legacy of the Ancients (John and Charles Dougherty, Quest Softwa
 
 ## How it is tested
 
-- `test/original/basic.ts` runs the original's BASIC and `test/original/cpu.ts` its machine code. `beside.ts` plays one turn in the original's lines and one in the port, from the same state, on the same dice, with the same answers, and compares every variable, every word, every sound and the number of throws.
+- `test/original/basic.ts` runs the original's BASIC and `test/original/cpu.ts` its machine code. `beside.ts` (with a class for each program: `road.ts`) plays one turn in the original's lines and one in the port, from the same state, on the same dice, with the same answers, and compares every variable, every word, every sound and the number of throws.
 - `test/overworld.test.ts` does that from thousands of made-up states, and for every way of arriving. `test/rules.test.ts` holds each formula against the very lines it came from; `test/land.test.ts` and `test/guards.test.ts` hold steps, storms, rafts, blows and guards against the machine code, on the original's own maps.
 - `test/bot.ts` plays by the same calls a person has. `test/game.test.ts` lets it walk to all eleven towns of Tarmalon through its deaths, sail to the castle, and play a game that is saved and loaded after every call.
 - `test/port-map.test.ts` fails if a line of the original's BASIC or one of its machine calls has no place in the plan.

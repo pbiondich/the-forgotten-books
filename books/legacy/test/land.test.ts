@@ -33,6 +33,11 @@ test('the storm runs its course at every edge, whatever came before', () => {
       const s = m.sys(STEP, x, y, 1, 0, land, 1), t = L.tryStep(at({ land, aboard: true, lastStep: last }), x, y, 'walk'); assert.deepEqual([t.terrain, t.step], [s[0], s[1]], `${land}: (${x}, ${y}) after ${last}`); } }
 });
 
+test('the storm’s edges, square by square', () => {
+  const xs = [32, 33, 40, 41, 42, 43, 44, 50, 51, 205, 206, 212, 213, 214, 215, 216, 223, 224], ys = [32, 33, 41, 42, 43, 44, 50, 51, 130, 131, 137, 138, 139, 215, 216];
+  for (const land of [0, 1] as const) { const m = machine(land); xs.forEach((x, i) => ys.forEach((y, j) => { const last = (i + j * 2) % 9; m.m[LAST] = last; const s = m.sys(STEP, x, y, 1, 0, land, 1), t = L.tryStep(at({ land, aboard: true, lastStep: last }), x, y, 'walk'); assert.deepEqual([t.terrain, t.step], [s[0], s[1]], `${land}: (${x}, ${y}) after ${last}`); })); }
+});
+
 test('rafts are left, found, stepped on and forgotten as in the original', () => {
   const m = machine(0), d = new StateDice({ dice: 11 }); for (let i = 0; i < 5; i++) m.sys(EMPTY, i); const mine: (Spot | null)[] = Array(5).fill(null);
   const sea: Spot[] = []; for (let y = 70; y < 180; y++) for (let x = 70; x < 180; x++) if (L.groundAt(0, x, y) === 7) sea.push({ x, y });

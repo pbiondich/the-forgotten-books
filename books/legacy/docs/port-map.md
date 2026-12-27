@@ -23,14 +23,14 @@ Towns and Castle share `src/guards.ts`, which is done and checked: make a `Groun
 
 **So that nobody is in anybody's way:**
 
-- All the files above exist and are wired together (`places.ts`, `words.ts` and the calls between modules are finished). Until a module is ported it stands in for itself: you can go in, are told it is not built, and can leave. So every module can be played alone from the first day.
+- All the files above, but for those in `src/pack/`, which are yours to make, exist and are wired together (`places.ts`, `words.ts` and the calls between modules are finished). Until a module is ported it stands in for itself: you can go in, are told it is not built, and can leave. So every module can be played alone from the first day.
 - Work only in your own files. The four core files that you may add to are `state.ts` (a new field, with its start in `newState` or in your visit's own beginning), `events.ts` (a new kind of event), `rules.ts` (a formula that two modules use; look first, most are there) and `game.ts` (a helper that two modules use). Add; do not change what is there. If something there is wrong, say so in `docs/OPEN.md` and tell the orchestrator.
 - A table or map from the original goes in `src/pack/<module>.ts`, read from `data/` (branch `legacy/data`). `src/pack.ts` is only for what several modules read. Never read `research/` from `src/`; the one file that does is marked temporary.
 - The port is not done until its turns have been played beside the original's own lines and nothing differs (see "How to prove it").
 
 ## How a turn is written
 
-- **A place** is a `PlaceModule` (`game.ts`): the commands it has, `arrive` (what the original's program does on loading) and `turn` (one thing the player does and all that follows until the next key).
+- **A place** is a `PlaceModule` (`game.ts`): the commands it has, `arrive` (what the original's program does on loading; it is not called when a saved game is loaded, which goes on as it was) and `turn` (one thing the player does and all that follows until the next key).
 - **`turn` is a generator**, so it reads from top to bottom like the BASIC. Where the original stops to ask, write `yield* g.yes(...)`, `g.way`, `g.amount` or `g.pick`; the answer is the value. A save made during a question plays the turn again up to it, so a turn may use local variables but must keep nothing outside the state.
 - **Going elsewhere** (`LOAD` in the BASIC) is `g.go('museum')`. It never returns. The core empties the visit that is left.
 - **`SYS 980`** forgets where the program came from. In a port it is `return` from the right function, or `g.enough()` from deep inside to end the turn at once, without the guards' turn that would follow.
@@ -46,9 +46,9 @@ Towns and Castle share `src/guards.ts`, which is done and checked: make a `Groun
 
 - `basic.ts` runs any lines of any BASIC program with the variables you give it. `CHOSEN` there puts the disk's lines in where Paul chose them.
 - `cpu.ts` runs the original's machine code. Check your version of each routine (doors, the dungeon's beasts, the ball) against the routine itself first, on many random states: `test/land.test.ts` and `test/guards.test.ts` show how.
-- `beside.ts` then plays a whole turn of your program with your routines answering its `SYS` calls, and the same turn in the port, on the same dice and answers, and compares every variable, word, sound and number of throws. `FIELDS` and `STORY` there are the shared variables; add your own like `ROAD`. `test/overworld.test.ts` makes the random states.
+- `beside.ts` then plays a whole turn of your program with your routines answering its `SYS` calls, and the same turn in the port, on the same dice and answers, and compares every variable, word, sound and number of throws. The shared variables and calls are there; your program gets a class on top of it in a file of its own, as `road.ts` is for the open country. `test/overworld.test.ts` makes the random states and shows how to write down a difference that is meant.
 
-The overworld took a day's worth of small slips that reading had missed, and one mistake in the research files; expect the same.
+For the overworld this found half a dozen slips that careful reading had missed (a left-over variable, a sound, who comes to a doorstep) and a mistake in the research files. Expect the same, and break a rule on purpose now and then to see that your test notices.
 
 ## Between the modules
 
@@ -657,6 +657,8 @@ Calls through a variable: `SYS Q1`, `Q2`, `Q3` are 50950, 50944 and 50992. `SYS 
 The hardware's own cells (53248 and up) and BASIC's and the system's (below 1024) carry no rule but one: the border's colour in the lower fortress (122:1607), which is `castle.alarmLevel`.
 
 ## Contests played by hand
+
+All four games keep the original's rules, odds and payments; how they are presented is the page's affair.
 
 Flip-Flop and the stadium need a quick hand, so the page has to run them, yet the rules must decide. Both are therefore small machines of their own, made from a seed, with no clock: a page advances them as time goes by, a test or a bot as fast as it likes.
 

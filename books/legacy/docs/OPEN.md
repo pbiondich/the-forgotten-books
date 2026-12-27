@@ -22,7 +22,7 @@ What a player might notice, and might be asked about one day:
 
 - Somebody short of food (under 50 days) is offered food less often than others, 25 times in 100 and not 45: a minus sign where a plus was meant. [14E:4100]
 - Mountains beside the sea cost as little as the sea, 2 and not 15. [SYS 11273]
-- "Mixed terrain" has the four weakest creatures and grassland the six harder ones. Which was meant is unknown. [14E:1604]
+- "Mixed terrain" has four creatures of its own (Eaton Warrior to Huggyn) and grassland six (Wind Stalker to Ventro Flailer). The line before, which gives the chance of a meeting, takes the two grounds in the other order, so one of the two lines probably has them exchanged. Which was meant is unknown. [14E:1302, 1604]
 - Getting off a raft puts you on whatever is beside it, mountains and open water too, and the next creature may still come out of the water. [14E:1913]
 - A weapon taken from you in a faint still counts for your blows until you choose another or go somewhere. [14E:1374, 2050]
 - With less than one hit point left, but not none, you fight on. [14E:1367]

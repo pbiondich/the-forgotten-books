@@ -23,6 +23,8 @@ FOOT_BOTTOM_Y = 799       # bottom-most pixel row = 794..799
 GRID_X_MOD = 0            # unified global x%6 == 0
 GRID_Y_MOD = 2            # unified global y%6 == 2
 MASTER_FOOT_CX = [284.5, 764.5, 1277.5]  # Side, Front, Back
+MASTER_HEAD_CX = [278.5, 764.5, 1277.5]  # Middle of the top 20 sprite rows; for steps, where a foot is lifted
+HEAD_ROWS = 20
 
 
 def luma(c: tuple[int, int, int]) -> float:
@@ -169,7 +171,30 @@ def normalize_outlines(grid: list[list[tuple[int, int, int]]], target_luma: floa
             grid[gy][gx] = (50, 22, 11)
 
 
-def render_aligned(grid: list[list[tuple[int, int, int]]]) -> tuple[Image.Image, Image.Image, dict]:
+def measure_standing(path: Path) -> tuple[list[float], list[int]]:
+    """Head centers (px) and heights (cells) of a finished 6x standing sheet, for the steps made from it."""
+    img = Image.open(path).convert("RGB")
+    centers, heights = [], []
+    for b in range(3):
+        cells = [
+            (x, y)
+            for y in range(GRID_Y_MOD, CANVAS_H - CELL + 1, CELL)
+            for x in range(b * CANVAS_W // 3, (b + 1) * CANVAS_W // 3)
+            if x % CELL == 0 and img.getpixel((x, y)) != (255, 0, 255)
+        ]
+        top, bottom = min(y for _, y in cells), max(y for _, y in cells)
+        xs = [x for x, y in cells if y < top + HEAD_ROWS * CELL]
+        centers.append((min(xs) + max(xs) + CELL - 1) / 2.0)
+        heights.append((bottom - top) // CELL + 1)
+    return centers, heights
+
+
+def render_aligned(
+    grid: list[list[tuple[int, int, int]]],
+    align: str = "feet",
+    standing: Path | None = None,
+) -> tuple[Image.Image, Image.Image, dict]:
+    """align "feet": foot centers on the master's. "head": head centers on those of the standing sheet (or the master)."""
     gh, gw = len(grid), len(grid[0])
     bands = [(0, gw // 3), (gw // 3, 2 * gw // 3), (2 * gw // 3, gw)]
 
@@ -180,6 +205,7 @@ def render_aligned(grid: list[list[tuple[int, int, int]]]) -> tuple[Image.Image,
     out_1x = Image.new("RGB", (CANVAS_W // CELL, (CANVAS_H - GRID_Y_MOD) // CELL), (255, 0, 255))
     px1 = out_1x.load()
 
+    head_cx, standing_h = measure_standing(standing) if standing else (MASTER_HEAD_CX, None)
     fig_reports = []
     for fi, (bx0, bx1) in enumerate(bands):
         xs = [gx for gy in range(gh) for gx in range(bx0, bx1) if grid[gy][gx] != (255, 0, 255)]
@@ -188,12 +214,14 @@ def render_aligned(grid: list[list[tuple[int, int, int]]]) -> tuple[Image.Image,
             raise ValueError(f"Figure band {fi} is empty!")
         minx, maxx, miny, maxy = min(xs), max(xs), min(ys), max(ys)
 
-        # Foot center from bottom 3 sprite rows
-        fxs = [gx for gy in range(maxy - 2, maxy + 1) for gx in range(bx0, bx1) if grid[gy][gx] != (255, 0, 255)]
+        # Foot center from bottom 3 sprite rows; head center from the top 20
+        rows = range(maxy - 2, maxy + 1) if align == "feet" else range(miny, miny + HEAD_ROWS)
+        fxs = [gx for gy in rows for gx in range(bx0, bx1) if grid[gy][gx] != (255, 0, 255)]
         fcx = (min(fxs) + max(fxs) + 1) / 2.0
+        target_cx = MASTER_FOOT_CX if align == "feet" else head_cx
 
         oy = (FOOT_BOTTOM_Y - (CELL - 1)) - maxy * CELL  # ensures bottom row covers 794..799 (y%6==2)
-        ox_ideal = MASTER_FOOT_CX[fi] - fcx * CELL
+        ox_ideal = target_cx[fi] - fcx * CELL
         ox = round((ox_ideal - GRID_X_MOD) / CELL) * CELL + GRID_X_MOD
 
         for gy in range(miny, maxy + 1):
@@ -222,6 +250,11 @@ def render_aligned(grid: list[list[tuple[int, int, int]]]) -> tuple[Image.Image,
         f"view {f['view']}: {f['cells_h']} cells tall. Not on the master's scale: re-roll, do not resize"
         for f in fig_reports if not 74 <= f["cells_h"] <= 100
     ]
+    if standing_h:
+        flags += [
+            f"view {f['view']}: {f['cells_h']} cells tall, {h} when standing. A step stays within 3"
+            for f, h in zip(fig_reports, standing_h) if abs(f["cells_h"] - h) > 3
+        ]
     return out_6x, out_1x, {"figures": fig_reports, "flags": flags}
 
 
@@ -241,6 +274,8 @@ def main() -> None:
     parser.add_argument("--out-1x", type=Path, required=True)
     parser.add_argument("--master", type=Path, default=Path("master/master_reference.png"))
     parser.add_argument("--qa-dir", type=Path, default=Path("qa"))
+    parser.add_argument("--align", choices=["feet", "head"], default="feet", help="head: for steps, where a foot is off the ground")
+    parser.add_argument("--standing", type=Path, help="With --align head: the finished 6x standing sheet the step was made from")
     parser.add_argument("--normalize-outlines", action="store_true", default=True)
     args = parser.parse_args()
 
@@ -248,7 +283,7 @@ def main() -> None:
     grid, meta = extract_clean_grid(img)
     if args.normalize_outlines:
         normalize_outlines(grid, target_luma=30.0)
-    out_6x, out_1x, report = render_aligned(grid)
+    out_6x, out_1x, report = render_aligned(grid, args.align, args.standing)
 
     args.out_6x.parent.mkdir(parents=True, exist_ok=True)
     args.out_1x.parent.mkdir(parents=True, exist_ok=True)

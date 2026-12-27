@@ -60,33 +60,74 @@ CHANGE ONLY WHO IT IS (the exact same person in all three views):
 """
 
 
+def build_step_prompt(step: dict) -> str:
+    return f"""Edit this pixel art sprite sheet image (aspect ratio 3:2, 1536x1024). It is a finished character of a game, standing, in three views.
+
+KEEP EXACTLY:
+- The person: {step['keep']}.
+- The exact layout, positions and scale of the three figures in a horizontal row: left = side profile facing right, center = front view, right = back view.
+- The exact pixel art style: large crisp square pixels (same pixel block size), thin dark outline, crisp simple pixel shading.
+- The completely flat pure magenta background (#FF00FF) with nothing else in the image (no shadows, no ground, no text, no artifacts).
+- Do NOT make the figures taller or more realistic, do NOT add extra detail, and do NOT smooth or anti-alias the pixels.
+
+CHANGE ONLY THE LEGS AND ARMS. {step['what']}
+- Left figure (side view, facing right): {step['change']['side']}
+- Center figure (front view): {step['change']['front']}
+- Right figure (back view): {step['change']['back']}
+"""
+
+
+def needs(path: Path, why: str) -> Path:
+    if not path.exists():
+        raise SystemExit(f"{path} does not exist yet. {why}")
+    return path
+
+
+def list_jobs(args: argparse.Namespace) -> list[tuple[str, list[Path], str]]:
+    """Every call to make: output name, pictures to send in order, prompt."""
+    manifest = json.loads(Path(args.manifest or f"manifests/{args.kind}.json").read_text(encoding="utf-8"))
+    chosen = set(args.only or [])
+    jobs = []
+    if args.kind == "steps":
+        steps = {s["id"] for s in manifest}
+        who, which = chosen - steps, chosen & steps
+        for step in manifest:
+            for cid in step["applies_to"]:
+                if (not who or cid in who) and (not which or step["id"] in which):
+                    sheet = needs(Path(args.done_dir) / f"{cid}.png", f"A step is made from the finished standing sheet: finish {cid} first, or choose others with --only.")
+                    jobs.append((f"{cid}__{step['id']}", [sheet], build_step_prompt(step)))
+        return jobs
+    for entry in manifest:
+        if chosen and entry["id"] not in chosen:
+            continue
+        master = args.master or Path(args.master_dir) / f"{entry.get('master', 'master_reference')}.png"
+        jobs.append((entry["id"], [Path(master)], build_prompt(entry)))
+    return jobs
+
+
 def main() -> None:
     parser = argparse.ArgumentParser()
-    parser.add_argument("--manifest", default="manifests/characters.json")
+    parser.add_argument("--kind", choices=["characters", "steps"], default="characters")
+    parser.add_argument("--manifest", help="Default: manifests/<kind>.json")
+    parser.add_argument("--done-dir", default="out_6x", help="Finished 6x sheets, from which steps are made")
     parser.add_argument("--master-dir", default="master", help="Holds the anchors an entry names in its \"master\" field")
     parser.add_argument("--master", help="Use this one sheet for every entry instead")
     parser.add_argument("--out-dir", default="raw")
     parser.add_argument("--candidates", type=int, default=2)
     parser.add_argument("--model", default="gemini-2.5-flash-image")
-    parser.add_argument("--only", nargs="*", help="Optional list of character IDs to run")
+    parser.add_argument("--only", nargs="*", help="Optional list of IDs to run. For steps: character IDs, step IDs, or both")
     args = parser.parse_args()
+    jobs = list_jobs(args)  # before anything is paid for: stops here if a sheet is missing
 
     api_key = os.environ.get("GEMINI_API_KEY")
     if not api_key:
         raise SystemExit("Set GEMINI_API_KEY in your environment first.")
 
     client = genai.Client(api_key=api_key)
-    manifest = json.loads(Path(args.manifest).read_text())
     out_dir = Path(args.out_dir)
     out_dir.mkdir(parents=True, exist_ok=True)
 
-    for entry in manifest:
-        cid = entry["id"]
-        if args.only and cid not in args.only:
-            continue
-        prompt = build_prompt(entry)
-        master_path = args.master or Path(args.master_dir) / f"{entry.get('master', 'master_reference')}.png"
-        master_img = Image.open(master_path)
+    for cid, images, prompt in jobs:
         for k in range(1, args.candidates + 1):
             out_path = out_dir / f"{cid}_c{k}.png"
             if out_path.exists():
@@ -95,7 +136,7 @@ def main() -> None:
             print(f"[gen]  {cid} candidate {k}/{args.candidates} ...")
             resp = client.models.generate_content(
                 model=args.model,
-                contents=[master_img, prompt],
+                contents=[*(Image.open(p) for p in images), prompt],
                 config=types.GenerateContentConfig(
                     response_modalities=["IMAGE"],
                     image_config=types.ImageConfig(aspect_ratio="3:2"),

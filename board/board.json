@@ -1,6 +1,6 @@
 {
- "updated": "2026-12-27T09:39:00-05:00",
- "now": "In the modern 2.5D look, each through a critic’s round: the museum, the open land and sea, seven towns, the three dungeons, and fights, all in your private copy. The dungeons are dark now, lit only by the hero. The builder goes on to the five stone-built towns (Isle City, Big Rapids, Thompson Crossing, Merchant Square, Eagle Hollow), then the castle and the fortress. Still in the 1987 look besides those: the gaming tables and the ending.",
+ "updated": "2026-12-27T09:54:00-05:00",
+ "now": "Paused at Paul’s word (27 December, about 10 in the morning) so that he can take stock. Nothing is running. On main and in his private copy: the whole game in the 1987 look, and in the modern 2.5D look the museum, the open land and sea, seven towns, the three dungeons and fights. Parked on a branch, not merged: a rough version of the five stone-built towns. Not begun in the new look: the castle, the fortress, the gaming tables, the ending.",
  "books": [
   {
    "id": "questron",
@@ -244,9 +244,9 @@
     },
     {
      "t": "The solid world: the five stone-built towns, then the castle and the fortress",
-     "s": "doing",
-     "who": "Opus (world builder)",
-     "note": "Started 27 December. The gaming tables and the ending come after."
+     "s": "todo",
+     "who": "Opus (world builder), paused",
+     "note": "Paused 27 December. A rough version of the five towns is on the branch legacy/world as work in progress (not merged, full tests not run on it); the Guardians’ scene at Eagle Hollow has not been seen working. The castle and the fortress are not begun."
     },
     {
      "t": "Study the references: the original's screens and Landor's world",
@@ -339,6 +339,10 @@
   }
  ],
  "calls": [
+  {
+   "when": "27 December, 10 in the morning (Paul)",
+   "call": "Paul asked for a pause to take stock. The world builder committed its work in progress and stopped; the scheduled check-in was cancelled; nothing is running."
+  },
   {
    "when": "27 December, half past 10 in the morning",
    "call": "Merged the full pass on towns, dungeons and sea (293 of 293) and updated Paul’s private copy. Found from the rules: a trap in plain sight does nothing in the original, so the page no longer walks round one."

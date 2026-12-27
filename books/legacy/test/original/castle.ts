@@ -2,8 +2,8 @@
 //
 // Steps, guards, blows, doors and chests are the original's own code (file 10F, called at $1700 and on), run here on its own maps in its own memory; BASIC reads
 // and writes the same map. So nothing of guards.ts, nor of the port's keys and chests, stands in for the original.
-import { FLOORS, SPELL_NAMES } from '../../src/pack/castle.ts'; import { byte } from '../../src/dice.ts'; import { ITEM, type State } from '../../src/state.ts'; import type { Event } from '../../src/events.ts';
-import { Basic, type Args } from './basic.ts'; import { Beside, Tape, type Field, type Input } from './beside.ts'; import { file, Machine64 } from './cpu.ts'; import { COMMAND_NAMES } from './museum.ts'; import { Edged, Loaded } from './dungeon.ts';
+import { FLOORS, SPELL_NAMES } from '../../src/pack/castle.ts'; import { ITEM, type State } from '../../src/state.ts'; import type { Event } from '../../src/events.ts';
+import { Basic, type Args } from './basic.ts'; import { Beside, drive, Tape, type Field, type Input } from './beside.ts'; import { file, Machine64 } from './cpu.ts'; import { COMMAND_NAMES } from './museum.ts'; import { Edged, Loaded } from './dungeon.ts';
 
 const v = (s: State) => s.castle!, yes = (b: boolean) => +b, fort = (s: State) => s.place === 'fortress';
 const INSIDE: Field[] = [
@@ -28,7 +28,7 @@ export function lay(m: Machine64, s: State) {
 const once = (tones: string[]) => tones.filter((t, i) => !(t.startsWith('243,') && tones[i - 1] === t));
 
 export class CastleBeside extends Beside {
-  constructor(seed: number, dice: 'even' | 'loaded' | 'edged' = 'even') { super(seed); if (dice !== 'even') this.tape = dice === 'loaded' ? new Loaded(seed) : new Edged(seed); this.machine.hooks.set(0x3a6, (c) => { const b = byte(this.tape); c.m[0x393] = b; c.gives(b); }); }
+  constructor(seed: number, dice: 'even' | 'loaded' | 'edged' = 'even') { super(seed, dice === 'even'); if (dice !== 'even') this.tape = dice === 'loaded' ? new Loaded(seed) : new Edged(seed); drive(this.machine, () => this.tape); }
   readonly program = '122'; protected override readonly ignore = { there: new RegExp(`^(?:${COMMAND_NAMES.slice(0, 16).join('|')}|WEAPON|XAMINE)|CHOOSEABOVE`, 'g'), here: /CHOOSEABOVE|SELECTABOVE/g };
   machine = guardsMachine(); private border = 11; private beyond = 0; private next: Input | null = null; tones: string[] = [];
   /** The next call in the same running program, with everything its variables were left at, and new dice and answers; `answers` are the first of them, if somebody knows what he wants. */
@@ -37,7 +37,7 @@ export class CastleBeside extends Beside {
   private forgotten(): boolean {
     const b = this.b, m = this.machine, n = (k: string) => b.num(k), x = n('X'), y = n('Y'), bow = [6, 8].includes(n('WT')), was = m.m.slice(AT.x, AT.y + 64), tape = this.tape; if (b.item('PI%', 3) > 0 || (n('AF') && n('VF') > 0)) return false;
     const ranges = [bow ? 0 : 1, b.item('PI%', 24) + b.item('PI%', 25) > 0 ? (bow ? 19 : 10) : 0].filter(Boolean), roused = (n('AF') && n('V3') === 1) || ranges.some((r) => [0, 1, 2, 3].some((way) => m.sys(6166, x, y, way, r)[0] < 64)); if (!roused) return true;
-    let comes = false; for (let k = 0; k < 6 && !comes; k++) { this.tape = new Tape(k * 7717 + 3); m.m.set(was, AT.x); for (let i = 0; i < 70 && !comes; i++) { m.sys(6157, x, y, 1, 1); comes = m.v[15] > 0; } } m.m.set(was, AT.x); this.tape = tape; return !comes;
+    let comes = false; for (let k = 0; k < 14 && !comes; k++) { this.tape = new Tape(Math.imul(k + 1, 0x9e3779b1) >>> 0); /* even ones, from starts far apart, for neighbouring ones begin alike: whether he can come at all is asked, and now and then it is one chance in two at the first step */ m.m.set(was, AT.x); for (let i = 0; i < 70 && !comes; i++) { m.sys(6157, x, y, 1, 1); comes = m.v[15] > 0; } } m.m.set(was, AT.x); this.tape = tape; return !comes;
   }
   /** The side rooms, program 12E, which 122 loads and which loads it again: with BASIC's variables as they stand, and on into the castle's turn. */
   room(): string {

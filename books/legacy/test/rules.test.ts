@@ -8,12 +8,12 @@ interface Run { [name: string]: number | string }
 const n = (t: Tape, from: number, to: number) => from + Math.floor(t.rnd() * (to - from + 1));
 /** Run lines of a program with these variables until one of `stops`, and give back everything it knows, with `why` it stopped and how many throws it made. */
 function there(id: string, line: number, stops: number[], vars: Vars, dice: Tape, lists: Record<string, number[]> = {}): Run {
-  const b = new Basic(id, { rnd: () => dice.rnd(), sys: () => {} }); dice.at = 0; for (const [k, v] of Object.entries(vars)) b.set(k, v); for (const [k, a] of Object.entries(lists)) a.forEach((v, i) => b.put(k, i, v)); b.stops = new Set(stops);
+  const b = new Basic(id, { rnd: () => dice.rnd(), rndZero: () => dice.rnd(), sys: () => {} }); dice.at = 0; for (const [k, v] of Object.entries(vars)) b.set(k, v); for (const [k, a] of Object.entries(lists)) a.forEach((v, i) => b.put(k, i, v)); b.stops = new Set(stops);
   const why = b.gosub(line); const out: Run = Object.fromEntries(b.vars); for (const [k, a] of b.arrays) for (const [i, v] of a) out[`${k}(${i})`] = v; return { ...out, why, throws: dice.at };
 }
 /** Try a rule many times. `each` gives the original's numbers and the port's; the port throws the same dice from the beginning. */
 function beside(name: string, each: (t: Tape, dice: Tape) => { theirs: unknown[]; ours: () => unknown[]; throws: number }) {
-  test(name, () => { for (let k = 0; k < 300; k++) { const t = new Tape(k * 31 + 7), dice = new Tape(k + 1), { theirs, ours, throws } = each(t, dice); dice.at = 0; const mine = ours(); assert.deepEqual(mine, theirs, `try ${k}`); assert.equal(dice.at, throws, `throws in try ${k}`); } });
+  test(name, () => { for (let k = 0; k < 300; k++) { const t = new Tape(k * 31 + 7), dice = new Tape(k + 1, true), { theirs, ours, throws } = each(t, dice); dice.at = 0; const mine = ours(); assert.deepEqual(mine, theirs, `try ${k}`); assert.equal(dice.at, throws, `throws in try ${k}`); } });
 }
 const line = (k: number) => `line ${k}`;
 
@@ -65,7 +65,7 @@ beside('below: traps and chests', (t, dice) => { const V2 = n(t, 1, 3), V5 = n(t
 beside('below: the hero’s blow, 2.5 against 1.5 with the strength spell', (t, dice) => { const h = hero(t), VD = 1 + t.rnd() * 9, VE = n(t, 0, 3), hit = there('118', 7020, [7025, 7030], h, dice), r = there('118', 7030, [7035], { ...h, VD, VE }, dice); return { theirs: [hit.why === line(7030), r['S0%']], ours: () => { const a = R.hitsBeast(dice, h.AG); dice.at = 0; return [a, R.strikesBeast(dice, h.ZT, VD, VE > 0)]; }, throws: 1 }; });
 beside('below: spells', (t, dice) => {
   const SM = n(t, 5, 40), VB = n(t, 1, 5), MT = n(t, 24, 25), cast = there('118', 8035, [8040, 8050], { SM }, dice), found = cast.why === line(8040); let damage: number | string = 0;
-  if (found) { dice.rnd(); const rest = new Tape(0); rest.list = dice.list.slice(2); damage = there('118', 8045, [7035], { VB, MT }, rest)['S0%']; } // its third throw
+  if (found) { dice.at = 0; dice.rnd(); dice.rnd(); const rest = new Tape(0); rest.list = [dice.rnd()]; damage = there('118', 8045, [7035], { VB, MT }, rest)['S0%']; } // its third throw
   return { theirs: [damage], ours: () => [R.spellBelow(dice, MT, VB, SM).damage], throws: found ? 3 : 2 };
 });
 test('herbs: half of your best, and only towns and castles drop the fraction', () => {

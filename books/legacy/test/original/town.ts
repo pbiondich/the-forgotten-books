@@ -1,7 +1,7 @@
 // A town's program, 154, beside src/town.ts and src/town/. The walking, guards, blows, houses and shelves are not answered by the port's own versions here, as in
 // road.ts, but by the original's machine code itself, which keeps the town in its own memory. So the map, the store of the houses and the guards are
 // compared byte for byte after every turn, and a slip in the port's version of a routine shows as well as one in the rules.
-import { byte } from '../../src/dice.ts'; import * as L from '../../src/land.ts'; import { SHOPS, TOWNS, WIDTH } from '../../src/pack/town.ts'; import type { State, TownVisit } from '../../src/state.ts';
+import * as L from '../../src/land.ts'; import { SHOPS, TOWNS, WIDTH } from '../../src/pack/town.ts'; import type { State, TownVisit } from '../../src/state.ts';
 import { stored, tileOf } from '../../src/town/ground.ts'; import { TOWN } from '../../src/words/town.ts'; import type { Event } from '../../src/events.ts'; import type { Game } from '../../src/game.ts'; import type { Answer, Question } from '../../src/turn.ts';
 import { Stopped, type Args, type Basic } from './basic.ts'; import { Beside, caps, squeeze, Tape, type Field, type Input } from './beside.ts'; import { file, Machine64 } from './cpu.ts';
 
@@ -52,14 +52,14 @@ export class TownBeside extends Beside {
   /** Haggle down each time to about where the shop will meet you. The original comes first, so what is asked there is kept for the port. */
   close = false; private asks = new Map<number, number>();
   /** Which town the original comes to, when it begins at its first line. */
-  constructor(seed: number, arriveAt = 0) { super(seed); this.town = arriveAt; }
+  constructor(seed: number, arriveAt = 0) { super(seed, true); this.town = arriveAt; }
   protected begin(b: Basic, s: State) {
-    const v = s.town, id = v?.id ?? this.town; this.town = id; this.m = townMachine(id); this.m.hooks.set(0x3a6, (c) => { const n = byte(this.tape); c.m[0x393] = n; c.gives(n); }); MENU.forEach((w, i) => b.put('CH$', i, w)); this.magic = s.magic; b.set('MT', s.magic === 25 ? 1 : 0); b.set('VC', id); b.put('ST%', 34, 0); b.put('ST%', 31, s.dealings.wantedIn ?? -1);
+    const v = s.town, id = v?.id ?? this.town; this.town = id; this.m = townMachine(id); this.tape.drives(this.m); MENU.forEach((w, i) => b.put('CH$', i, w)); this.magic = s.magic; b.set('MT', s.magic === 25 ? 1 : 0); b.set('VC', id); b.put('ST%', 34, 0); b.put('ST%', 31, s.dealings.wantedIn ?? -1);
     let read = 0; (b as unknown as { datum(): string }).datum = () => TOWNS[id].names[SHOPS[read++]].toUpperCase(); // READ gets the names over the doors out of the town's file
     if (!v) return; const t = TOWNS[id]; for (const [k, get] of VISIT) b.set(k, get(s)); b.set('V5', v.cell ? jailAt(id) : t.jail ? 0 : -1); b.set('VE', t.guardHp); b.set('VD', t.guard); b.set('VB', t.might); b.set('V0', t.rate); b.put('ST%', 34, 1); v.guards.forEach((g, i) => b.put('AH%', i, g.hp)); SHOPS.forEach((k, i) => b.put('B$', i, t.names[k].toUpperCase())); putVisit(this.m, v);
   }
   /** Go on with the next call in the same town, on fresh dice, with everything the original keeps still where it was. */
-  next(input: Input, seed: number) { this.tape = new Tape(seed); const t = new Tape(seed ^ 0x5bd1e995); this.answers = Array.from({ length: 200 }, () => t.rnd()); this.asked = 0; this.sounds = []; this.b.out = ''; this['input'] = input; }
+  next(input: Input, seed: number) { this.tape = new Tape(seed, true); this.tape.drives(this.m); const t = new Tape(seed ^ 0x5bd1e995); this.answers = Array.from({ length: 200 }, () => t.rnd()); this.asked = 0; this.sounds = []; this.b.out = ''; this['input'] = input; }
   /** Run the original from a line, through whatever other programs it loads and comes back from. */
   run(line: number): string {
     let why = this.b.gosub(line); while (/^load (109|111|114|116)$/.test(why)) { this.guests++; if (why === 'load 109' || why === 'load 111') { if (this.closed) this.b.set('AF', 1); } if (why === 'load 116') this.b.put('ST%', 34, 10); why = this.b.gosub(100); } return why;
@@ -67,7 +67,7 @@ export class TownBeside extends Beside {
   override sys(b: Basic, address: number, a: Args) {
     const m = this.m, r = this.s.road, put = (k: string, v: number) => b.set(k, v), call = (n: number) => { const s = m.sys(address, ...Array.from({ length: n }, (_, i) => Math.floor(a.n(i)))); for (const k of [0, 1, 2]) if (s[k] !== undefined) put(`S${k}`, s[k]); if (m.v[15] !== undefined) put('VF', m.v[15]); if (m.named.X !== undefined) put('X', m.named.X); if (m.named.Y !== undefined) put('Y', m.named.Y); }, hex = (i: number) => parseInt(a.text(i).replace('$', '').padEnd(4, '0'), 16); // the interpreter takes B900 for a name, and names have two letters
     switch (address) {
-      case 6154: case 6169: case 6187: return call(1); case 6202: case 6205: return call(2); case 6199: case 6217: return call(3); case 6157: case 6166: return call(4); case 6175: case 6193: case 6220: case 6223: return call(0);
+      case 6154: case 6169: case 6187: return call(1); case 6202: case 6205: return call(2); case 6199: case 6217: return call(3); case 6157: case 6166: return call(4); case 6175: case 6193: case 6220: case 6223: if (address === 6223) m.p &= 0xfe; /* loading the town just before leaves the carry clear */ return call(0);
       case 6184: m.m[0x2188] = a.n(0); m.m[0x2189] = a.n(1); return; case 6160: case 6172: case 6190: return;
       case 11276: r.rafts[a.n(0)] = null; return; case 11270: return L.leaveRaft(r.rafts, a.n(0), a.n(1)); case 11309: { const p = r.rafts[a.n(0)]; put('S0', p?.x ?? 255); put('S1', p?.y ?? 255); return; }
       case 49269: { const from = hex(0), at = m.m.subarray(from, hex(1)).indexOf(a.n(2)); put('S0', at); return; }
@@ -90,7 +90,7 @@ export class TownBeside extends Beside {
 
   // ---- the port's side: a question's choices are words too ----
   override port(g: Game, play: (g: Game) => boolean): { events: Event[]; asked: number } {
-    this.tape.at = 0; g.dice = this.tape; g.events = []; let asked = 0; if (!play(g)) throw new Error('the port would not take the call');
+    this.stood = this.tape.stand; this.tape.at = 0; g.dice = this.tape; g.events = []; let asked = 0; if (!play(g)) throw new Error('the port would not take the call');
     while (g.question) { const q = g.question, text = listOf(q); const last = g.events.at(-1), after = last?.e === 'say' && (last.id === 'town.robbery' || last.id === 'town.readyForHerbs') ? g.events.pop() : null; if (text) g.events.push({ e: 'say', id: q.id, text }); if (after) g.events.push(after); g.events.push({ e: 'say', id: q.id, text: q.text }); if (!g.answer(this.answerTo(q, asked++))) throw new Error(`the port would not take the answer to ${q.id}`); } return { events: g.take(), asked };
   }
   override compare(s: State, events: Event[], moved: boolean): string[] {

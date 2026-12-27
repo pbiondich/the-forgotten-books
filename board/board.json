@@ -1,6 +1,6 @@
 {
- "updated": "2026-12-27T03:20:00-05:00",
- "now": "The page’s second pass is merged and your private copy is updated: the first minutes now tell you about your two Jade Coins and the displays, and the critic’s list is worked through. The world builder is on the modern 2.5D look (museum, the land round it, Thornberry, fights). The generators are held back by one failing castle test.",
+ "updated": "2026-12-27T03:54:00-05:00",
+ "now": "The Commodore’s own number generators are merged, so luck outside the gaming houses now falls as it could have in 1987. The page is faster and names the makers. The world builder is on the modern 2.5D look (museum, the land round it, Thornberry, fights). Two of the page’s tests fail in the long run only and are with the page builder.",
  "books": [
   {
    "id": "questron",
@@ -39,6 +39,10 @@
   {
    "what": "A dedication line for the About page",
    "note": "The About page now opens by naming John and Charles Dougherty, with the music and artwork credits from the original’s ending. The line of dedication to the family is yours to write, whenever you like."
+  },
+  {
+   "what": "Should loading a saved game restart the luck, as in 1987?",
+   "note": "The Commodore’s random numbers go round in a loop, and about one start in six lands in a short one of only 724 numbers. The original escaped it whenever a saved game was loaded, because it restarted its generator then; ours does not yet. I recommend yes: it is what the original did, and it is one line."
   },
   {
    "what": "Sprites for tomorrow",
@@ -311,6 +315,10 @@
  ],
  "calls": [
   {
+   "when": "27 December, a quarter to 4 in the morning",
+   "call": "Merged the Commodore’s generators (263 of 263). The failing castle test was a real fault in the closing of the holding spell: guards can bar each other’s way, so a hero could still be held for ever. The rule now keeps to Paul’s decision. Two page tests fail only in the long run (FULL=1), on main too; sent to the page builder."
+  },
+  {
    "when": "27 December, 20 past 3 in the morning",
    "call": "Merged the faster default speed and the About page’s names (252 of 252) and updated Paul’s private copy. A step in a town now takes about 120 thousandths of a second with a key held; at the setting Paul played it was about 240."
   },
@@ -409,6 +417,7 @@
  ],
  "weak": [
   "No person has yet walked the page’s first minutes since they were rewritten, and nobody has listened to its sound. No real phone, Safari, Firefox or controller has been tried. In the private copy the title cannot take the keyboard until you click once in it.",
+  "In the long test run (FULL=1) two of the page’s tests fail: once in a long random game the page shows a display’s case closed when it is open, and 12 of 3,704 dungeon views in one dungeon differ from the original’s. The everyday run does not reach them.",
   "Sums carry more digits than a Commodore did, so a result a hair from a whole number could differ by one. The tests share this and would not show it.",
   "37 calls of the original’s resident machine code had no reading in the research. Six carry a rule; one was run, five were only read.",
   "Nobody knows yet what opens the fortress’s doors, if anything.",

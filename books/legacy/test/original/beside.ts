@@ -11,13 +11,33 @@ import type { Game } from '../../src/game.ts';
 import { PACK } from '../../src/pack.ts';
 import { tidy } from '../../src/rules.ts';
 import type { Dir, State, Worn } from '../../src/state.ts';
-import type { Dice } from '../../src/dice.ts';
+import { commodore, CommodoreDice, type Dice } from '../../src/dice.ts'; import type { Cpu } from './cpu.ts';
 import type { Answer, Question } from '../../src/turn.ts';
 import type { Event } from '../../src/events.ts';
 import { Basic, Stopped, type Args, type Machine } from './basic.ts';
 
-/** One list of throws, read by both sides from its beginning. */
-export class Tape implements Dice { at = 0; seed: number; list: number[] = []; constructor(seed: number) { this.seed = seed; } rnd() { while (this.list.length <= this.at) { this.seed = (Math.imul(this.seed, 1664525) + 1013904223) >>> 0; this.list.push(((this.seed ^ (this.seed >>> 15)) >>> 0) / 4294967296); } return this.list[this.at++]; } }
+/** The same throws for both sides, each reading them from their beginning (`at = 0`). `real` ones are the Commodore's own two generators, as in the game; the others
+ *  are even, for making up states and for the gaming houses. `at` counts every draw, RND and machine code together. */
+export class Tape implements Dice {
+  seed: number; list: number[] = []; readonly real: boolean; private n = 0; private made = -1; private its = new CommodoreDice({ commodore: commodore(0) });
+  constructor(seed: number, real = false) { this.seed = seed; this.real = real; }
+  get at() { return this.n; } set at(v: number) { this.n = v; if (!v) this.made = -1; }
+  /** The Commodore's generators, begun anew after every rewinding. */
+  private get c() { if (this.made !== this.seed) { this.its = new CommodoreDice({ commodore: commodore(this.seed) }); this.made = this.seed; } return this.its; }
+  rnd() { if (this.real) { this.n++; return this.c.rnd(); } while (this.list.length <= this.at) { this.seed = (Math.imul(this.seed, 1664525) + 1013904223) >>> 0; this.list.push(((this.seed ^ (this.seed >>> 15)) >>> 0) / 4294967296); } return this.list[this.at++]; }
+  rndZero() { if (!this.real) return this.rnd(); this.n++; return this.c.rndZero(); }
+  byte(carry?: number) { if (!this.real) return Math.floor(this.rnd() * 256); this.n++; return this.c.byte(carry); }
+  restart() { if (this.real) this.c.restart(); }
+  /** Where both generators stand and how much was drawn, to be compared when both sides are done. */
+  get stand() { return `${this.n} draws` + (this.real ? `, ${JSON.stringify(this.c.s.commodore)}` : ''); }
+  /** Let the original's machine code draw from here: its generator [$03A6] and what begins it again [$0396] are answered by the port's, with the carry the code really has. test/commodore.test.ts
+   *  holds the port's to the code itself. */
+  drives(m: Cpu) { drive(m, () => this); }
+  /** The carry the last number of the machine code's left, or null for even dice. */
+  get carry() { return this.real ? this.c.s.commodore.small[3] : null; }
+}
+/** The same for a machine whose tape may be changed for another. */
+export function drive(m: Cpu, tape: () => Tape) { m.hooks.set(0x396, () => tape().restart()); m.hooks.set(0x3a6, (c) => { const t = tape(), b = t.byte(c.p & 1); if (t.carry !== null) c.p = (c.p & 0xfe) | t.carry; c.m[0x393] = b; c.gives(b); }); }
 
 const slot = (w: Worn) => w.slot ?? 99, away = 32767, pack = (p: { x: number; y: number } | null) => (p ? p.x * 256 + p.y - 32767 : away), bits = (a: boolean[]) => a.reduce((n, v, i) => n + (v ? 2 ** i : 0), 0);
 export type Field = [name: string, get: (s: State) => number];
@@ -47,8 +67,12 @@ export abstract class Beside implements Machine {
   tape: Tape; answers: number[]; sounds: string[] = []; asked = 0; b!: Basic;
   /** A copy of the state that the original's side works on: rafts, coins and whatever else its machine code keeps outside BASIC's variables. */
   protected s!: State; private input: Input | null = null;
-  constructor(seed: number) { this.tape = new Tape(seed); const t = new Tape(seed ^ 0x5bd1e995); this.answers = Array.from({ length: 200 }, () => t.rnd()); }
+  /** `real`: on the Commodore's own generators, as the game is played. */
+  constructor(seed: number, real = false) { this.tape = new Tape(seed, real); const t = new Tape(seed ^ 0x5bd1e995); this.answers = Array.from({ length: 200 }, () => t.rnd()); }
   rnd() { return this.tape.rnd(); }
+  rndZero() { return this.tape.rndZero(); }
+  /** Where the dice stood when the original was done. */
+  protected stood = '';
   /** The k-th answer, for either side: a share of the ways a question can be answered. */
   protected reply(ways: number, k = this.asked++) { return Math.floor(this.answers[k] * ways); }
 
@@ -96,7 +120,7 @@ export abstract class Beside implements Machine {
   // ---- the port's side ----
   /** The same in the port. The game must have been made with this tape as its dice. */
   port(g: Game, play: (g: Game) => boolean): { events: Event[]; asked: number } {
-    this.tape.at = 0; g.events = []; let asked = 0; if (!play(g)) throw new Error('the port would not take the call');
+    this.stood = this.tape.stand; this.tape.at = 0; g.events = []; let asked = 0; if (!play(g)) throw new Error('the port would not take the call');
     while (g.question) { const q = g.question; g.events.push({ e: 'say', id: q.id, text: q.text }); if (!g.answer(this.answerTo(q, asked++))) throw new Error(`the port would not take the answer to ${q.id}`); } return { events: g.take(), asked };
   }
   /** `pick` goes by the place in the list, so give the choices in the original's order. */
@@ -108,6 +132,7 @@ export abstract class Beside implements Machine {
     for (const [k, get] of FIELDS) same(k, b.num(k), get(s)); for (const [i, get] of STORY) same(`ST%(${i})`, b.item('ST%', i), get(s));
     s.arms.forEach((a, i) => { same(`PW%(${i})`, b.item('PW%', i), a.kind); if (a.kind) same(`PQ%(${i})`, b.item('PQ%', i), a.quality); }); s.items.forEach((v, i) => same(`PI%(${i})`, b.item('PI%', i), v)); s.chests.forEach((v, i) => same(`CC%(${i})`, b.item('CC%', i), v)); s.story.exhibits.forEach((v, i) => same(`EX%(${i})`, b.item('EX%', i), v));
     this.s.story.coins.forEach((c, i) => same(`coin ${i}`, c, s.story.coins[i])); if (JSON.stringify(this.s.road.rafts) !== JSON.stringify(s.road.rafts)) out.push(`rafts: ${JSON.stringify(this.s.road.rafts)} there, ${JSON.stringify(s.road.rafts)} here`);
+    if (this.tape.real && this.stood && this.stood !== this.tape.stand) out.push(`dice: ${this.stood} there, ${this.tape.stand} here`);
     if (!moved) this.own(b, s, same, (what) => out.push(what));
     const theirs = squeeze(b.out).replace(this.ignore.there, ''), ours = squeeze(events.filter((e) => e.e === 'say').map((e) => e.text).join(' ')).replace(this.ignore.here, ''); if (theirs !== ours) out.push(`words:\n    there ${theirs}\n    here  ${ours}`);
     const noise = events.flatMap((e) => (e.e === 'sound' ? [e.level === undefined ? String(e.id) : `${e.id}@${e.level}`] : [])); if (noise.join() !== this.sounds.join()) out.push(`sounds: ${this.sounds.join()} there, ${noise.join()} here`);

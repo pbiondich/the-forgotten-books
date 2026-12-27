@@ -40,7 +40,7 @@ export function tryStep(g: Ground, guards: Spot[], acting: number, x: number, y:
  *  throw dice for the side they would go round by, even when they are far off. */
 export function guardsStep(d: Dice, g: Ground, guards: Spot[], acting: number, target: Spot, closing: boolean): number {
   const left = Math.max(0, target.x - 11), right = Math.min(g.width, target.x + 13); let close = 0;
-  const side = (n: number) => { if (n) return Math.sign(n); for (;;) { const b = byte(d); if (b) return b < 128 ? 1 : -1; } };
+  const side = (n: number) => { if (n) return Math.sign(n); let b = byte(d, 1); while (!b) b = byte(d); return b < 128 ? 1 : -1; }; // the subtraction that came to 0 leaves the carry set [$1DA3 to $1FCD]
   for (let i = 0; i < acting; i++) {
     const v = guards[i]; if (v.y >= 128) continue; const dx = target.x - v.x, dy = target.y - v.y, sx = side(dx), sy = side(dy), ax = Math.max(0, Math.abs(dx) - 1), ay = Math.max(0, Math.abs(dy) - 1); if (ax > 16 || ay > 16) continue;
     if (ax <= 1 && ay <= 1) { close++; if (ax + ay === 1 || !closing) continue; }

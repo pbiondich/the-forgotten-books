@@ -90,6 +90,8 @@ export const MENDED: Record<string, Record<number, string>> = {
 
 export interface Machine {
   rnd(): number;
+  /** RND(0), if it is to be told from RND(1). */
+  rndZero?(): number;
   sys(b: Basic, address: number, args: Args): void;
   peek?(b: Basic, address: number): number;
   poke?(b: Basic, address: number, value: number): void;
@@ -226,7 +228,7 @@ export class Basic {
     if (n.k === 'word') {
       this.need('('); const a = this.expr(), rest: number[] = []; while (this.take(',')) rest.push(this.expr() as number); this.need(')'); const x = a as number, s = a as string;
       switch (n.v) {
-        case 'RND': return this.m.rnd(); case 'INT': return Math.floor(x); case 'ABS': return Math.abs(x); case 'SGN': return Math.sign(x); case 'SQR': return Math.sqrt(x); case 'PEEK': return this.m.peek?.(this, x) ?? 0; case 'FRE': return 0;
+        case 'RND': return x === 0 && this.m.rndZero ? this.m.rndZero() : this.m.rnd(); case 'INT': return Math.floor(x); case 'ABS': return Math.abs(x); case 'SGN': return Math.sign(x); case 'SQR': return Math.sqrt(x); case 'PEEK': return this.m.peek?.(this, x) ?? 0; case 'FRE': return 0;
         case 'LEN': return s.length; case 'STR$': return `${x < 0 ? '' : ' '}${x}`; case 'VAL': return parseFloat(s) || 0; case 'ASC': return s.charCodeAt(0); case 'CHR$': return String.fromCharCode(x);
         case 'LEFT$': return s.slice(0, rest[0]); case 'RIGHT$': return rest[0] ? s.slice(-rest[0]) : ''; case 'MID$': return s.slice(rest[0] - 1, rest[1] === undefined ? undefined : rest[0] - 1 + rest[1]);
       }

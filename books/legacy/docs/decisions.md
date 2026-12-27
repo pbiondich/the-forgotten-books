@@ -20,7 +20,8 @@ Also: the stray write in file 10F is left out.
 
 - **Flip-Flop and Stones of Wisdom were checked against the raw original files by an independent auditor** at Paul's asking (27 December 2026; `research/audits/flip-flop-and-stones/report.md`). Both play as the original: Flip-Flop is a game of skill by its own words (“as much skill as chance”), and the Stones dealer never sees your dice and is beatable by a player who listens to his bids. One error was found in the port and is to be put right: the ball in Flip-Flop fell about a quarter too slowly. The exact length of the fall depends on the real machine's interrupts and should be measured on an emulator of the whole machine.
 
-- The gaming houses use truly random numbers, with the original's ranges (26 December 2026). A builder extended one even source of chance to shop shelves and guards (`docs/OPEN.md`, call 5); Paul has not been asked about that yet.
+- The gaming houses use truly random numbers, with the original's ranges (26 December 2026).
+- Everywhere else chance comes from the Commodore's own two generators, reproduced (Paul, 27 December: "Original generators elsewhere"): BASIC's RND and the machine code's small generator, each proved against the original's own code, begun anew for every new game. Merged 27 December. One thing of the original is not yet carried over and waits for Paul: in 1987 RND began anew whenever a saved game was loaded, which also got a hero out of RND's short loop of 724 numbers (about one start in six falls into it); `docs/OPEN.md`.
 - Rules of the games of chance are not changed without asking. “I want the ability to nudge the rules a bit, but I really want to honor what made each game distinctive.”
 
 ## Slips of the original (26 December 2026)

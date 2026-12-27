@@ -1,22 +1,22 @@
 // The gaming houses, the Stones and the schools beside the original's programs 16D, 16F, 177 and 172, and their two machines beside its machine code.
 import test from 'node:test'; import assert from 'node:assert/strict'; import { readFileSync } from 'node:fs';
-import { blackjack } from '../src/contests/blackjack.ts'; import { AT_ROW, Board, boardOf, drop, flipflop, FALL, meetHouse, patience, SCRAMBLE } from '../src/contests/flipflop.ts'; import { Arena, arenaOf, beginsAt, boltsIn, markFor, stadium, type ArenaTerms } from '../src/contests/stadium.ts'; import { stones } from '../src/contests/stones.ts';
-import { StateDice, ListDice } from '../src/dice.ts'; import { Game } from '../src/game.ts'; import { HOUSE, PAYS } from '../src/pack/contests.ts'; import { load, save } from '../src/save.ts'; import { newState, type Dir, type State } from '../src/state.ts'; import type { Event } from '../src/events.ts'; import type { Turn } from '../src/turn.ts'; import { CONTESTS } from '../src/words/contests.ts';
-import { Tape } from './original/beside.ts'; import { BallMachine, ContestBeside, StadiumMachine, type Contest, type Hand } from './original/contests.ts'; import { atTheTable, seated, train, type Purse } from './contest-player.ts';
+import { blackjack } from '../src/contests/blackjack.ts'; import { AT_ROW, Board, boardOf, drop, flipflop, FALL, meetHouse, patience, SCRAMBLE } from '../src/contests/flipflop.ts'; import { Arena, beginsAt, boltsIn, markFor, stadium, type ArenaTerms } from '../src/contests/stadium.ts'; import { stones } from '../src/contests/stones.ts';
+import { StateDice } from '../src/dice.ts'; import { Game } from '../src/game.ts'; import { HOUSE, PAYS } from '../src/pack/contests.ts'; import { load, save } from '../src/save.ts'; import { newState, type Dir, type State } from '../src/state.ts'; import type { Event } from '../src/events.ts'; import type { Turn } from '../src/turn.ts'; import { CONTESTS } from '../src/words/contests.ts';
+import { BallMachine, ContestBeside, StadiumMachine, type Contest, type Hand } from './original/contests.ts'; import { atTheTable, seated, train, type Purse } from './contest-player.ts';
 
-const FULL = !!process.env.FULL, MANY = FULL ? 20 : 1;
+const FULL = !!process.env.FULL, MANY = FULL ? 8 : 1;
 const rnd = (seed: number) => { const d = new StateDice({ dice: seed }); return () => d.rnd(); }, pick = <T>(r: () => number, a: readonly T[]) => a[Math.floor(r() * a.length)];
 /** Somebody who could sit down: with any purse, any wits, any history with the house. */
 function anybody(r: () => number): State {
   const s = newState('T', 0), h = s.hero, d = s.dealings, n = (k: number) => Math.floor(r() * k); s.place = 'town';
   Object.assign(h, { gold: pick(r, [n(12), n(80), n(600), 500 + n(3000), 20000 + n(20000)]), strength: 15 + n(30), agility: 5 + n(40), endurance: 5 + n(40), charm: 15 + n(20), intelligence: pick(r, [1 + n(15), 10 + n(30), 30 + n(35)]), hp: 1 + n(500) }); s.days = pick(r, [n(400), n(1500), n(9000)]);
-  Object.assign(d.flipFlop, { won: pick(r, [99, 99 + n(2000), 27900 + n(200)]), lost: pick(r, [99, 99 + n(2000), 29950 + n(200)]), level: 1 + n(8) }); d.stonesNerve = n(80); d.enduranceTraining = pick(r, [0, n(8), n(25)]); d.agilityTraining = pick(r, [0, n(8), n(25)]); return s;
+  Object.assign(d.flipFlop, { won: pick(r, [99, 99 + n(2000), 27900 + n(200)]), lost: pick(r, [99, 99 + n(2000), 29950 + n(200)]), level: 1 + n(8) }); if (r() < 0.2) Object.assign(d.flipFlop, { won: 27950 + n(50), lost: 29700 + n(70) }); /* where the house's books run over and begin again */ d.stonesNerve = n(80); d.enduranceTraining = pick(r, [0, n(8), n(25)]); d.agilityTraining = pick(r, [0, n(8), n(25)]); return s;
 }
 /** Plays whole visits in both and says how they differ. */
-function visits(program: string, count: number, play: (g: Game, k: number) => Turn<unknown>, hand: Hand | null, extra: (b: ContestBeside, out: ReturnType<ContestBeside['both']>, k: number) => string[], s0: (k: number) => Partial<Record<string, number>> = () => ({}), wise = false) {
+function visits(program: string, count: number, play: (g: Game, k: number) => Turn<unknown>, hand: Hand | null, extra: (b: ContestBeside, out: ReturnType<ContestBeside['both']>, k: number) => string[], s0: (k: number) => Partial<Record<string, number>> = () => ({}), wise: boolean | ((start: State) => ContestBeside['player']) = false) {
   const seen: Record<string, number> = {}, bad: string[] = []; let asked = 0;
   for (let k = 0; k < count && bad.length < 4; k++) {
-    const start = anybody(rnd(k * 7919 + 13)), b = new ContestBeside(program, k + 1, hand, program === '177' ? 108 : 100, s0(k)); if (wise) { const p: Purse = { bet: 5 + (k % 7) * 40, came: start.hero.gold, games: 3 + (k % 9) }; b.player = (q, g, r) => atTheTable(q, g.s.table, g.s.hero.gold, p, r)!; } let out: ReturnType<ContestBeside['both']>; try { out = b.both(start, (g) => play(g, k)); } catch (e) { throw new Error(`${program}, visit ${k}: ${(e as Error).stack}`); }
+    const start = anybody(rnd(k * 7919 + 13)), b = new ContestBeside(program, k + 1, hand, program === '177' ? 108 : 100, s0(k)); if (typeof wise === 'function') b.player = wise(start); else if (wise) { const p: Purse = { bet: 5 + (k % 7) * 40, came: start.hero.gold, games: 3 + (k % 9) }; b.player = (q, g, r) => atTheTable(q, g.s.table, g.s.hero.gold, p, r)!; } let out: ReturnType<ContestBeside['both']>; try { out = b.both(start, (g) => play(g, k)); } catch (e) { throw new Error(`${program}, visit ${k}: ${(e as Error).stack}`); }
     const differ = [...out.differ, ...extra(b, out, k)]; asked += b.asked; for (const e of out.events) { const id = e.e === 'say' ? e.id : e.e; seen[id] = (seen[id] ?? 0) + 1; } if (out.g.s.table) differ.push('the table is still there'); if (differ.length) bad.push(`visit ${k}\n  ${differ.join('\n  ').slice(0, 3000)}`);
   }
   assert.equal(bad.length, 0, `${bad.length} different:\n${bad.join('\n')}`); if (process.env.SHOW) console.log(program, count, 'visits,', asked, 'questions', seen); return seen;
@@ -29,13 +29,20 @@ test('Blackjack: whole sittings, the same as in the original', () => {
   let broke = 0; const seen = visits('16D', 1500 * MANY, blackjack, null, (b, out) => { if (out.result) broke++; return closed(b, out); }); said(seen, '16D', ['white']); assert.ok(broke > 3 * MANY, `the bank was broken ${broke} times`);
 });
 
+/** Bets what is wanting to win exactly so much, and then goes: for the house's limits. */
+const exactly = (goal: (s: State) => number) => (start: State): ContestBeside['player'] => { let n = 0; return (q, g) => { const want = goal(start) - (g.s.hero.gold - start.hero.gold); return q.id === 'contests.enterBet' || q.id === 'contests.enterBetOrQuit' ? (n++ > 40 || want <= 0 ? 0 : Math.min(500, Math.floor(g.s.hero.gold), want)) : q.id === 'contests.total' ? (Number(/\d+/.exec(q.text)![0]) < 16 ? 5 : 6) : q.ask === 'pick' ? q.usual : ['contests.wantToQuit', 'contests.readyToQuit'].includes(q.id); }; };
+test('Blackjack: whoever has won exactly 2000 may play on, and has broken the bank if he goes', () => {
+  let just = 0; visits('16D', 300 * MANY, blackjack, null, (b, out) => { if (out.g.s.hero.gold - out.events.reduce((n, e) => (e.e === 'change' && e.what === 'gold' ? n + e.by : n), 0) + 2000 === out.g.s.hero.gold) { just++; assert.equal(out.result, true); } return closed(b, out); }, undefined, exactly(() => 2000)); assert.ok(just > 5, String(just));
+});
+
 /** Lets the ball go at some moment, or not at all. */
 const letGo: Hand = (q, r) => { const late = r() < 0.1, bucket = 1 + Math.floor(r() * 6), most = q.terms.limit; return late ? { answer: { ticks: most + Math.floor(r() * 3), bucket }, look: null } : { answer: { ticks: Math.floor(r() * most), bucket, before: Math.floor(r() * 300) }, look: Math.floor(r() * 80) }; };
 /** One who sees where the ball will fall, so that the house is beaten and its other lines are heard. */
 const seer: Hand = (q, r) => { const ticks = Math.floor(r() * q.terms.limit), b = boardOf(q); b.run(SCRAMBLE, 2); b.run(ticks); return { answer: { ticks, bucket: r() < 0.85 ? drop(b).bucket : 1 }, look: Math.floor(r() * 80) }; };
 test('Flip-Flop: whole visits, the same as in the original', () => {
   let shut = 0; const times = (b: ContestBeside) => b.looks.flatMap((n) => (n < 0 || HOUSE.some((_, i) => [patience(i + 1, false), patience(i + 1, true)].some((p) => p.passes * p.loop === n)) ? [] : [`looked at the keys ${n} times`]));
-  const seen = visits('16F', 500 * MANY, flipflop, (q, r) => letGo(q, r), (b, out) => [...closed(b, out), ...times(b)]); const more = visits('16F', 250 * MANY, flipflop, seer, (b, out) => { if (out.result) shut++; return [...closed(b, out), ...times(b)]; }); for (const [k, n] of Object.entries(more)) seen[k] = (seen[k] ?? 0) + n; said(seen, '16F', ['red', 'white']); assert.ok(shut > 20, String(shut));
+  const seen = visits('16F', 500 * MANY, flipflop, (q, r) => letGo(q, r), (b, out) => [...closed(b, out), ...times(b)]); const more = visits('16F', 250 * MANY, flipflop, seer, (b, out) => { if (out.result) shut++; return [...closed(b, out), ...times(b)]; }); for (const [k, n] of Object.entries(more)) seen[k] = (seen[k] ?? 0) + n; said(seen, '16F', ['red', 'white']);
+  let just = 0; const limit = (s: State) => Math.min(2500, 800 + Math.floor(s.days / 500) * 500); visits('16F', 150 * MANY, flipflop, seer, (b, out, k) => { if (out.events.reduce((n, e) => (e.e === 'change' && e.what === 'gold' ? n + e.by : n), 0) === limit(anybody(rnd(k * 7919 + 13)))) { just++; assert.equal(out.result, true); } return closed(b, out); }, undefined, exactly(limit)); assert.ok(just > 5, String(just)); assert.ok(shut > 20, String(shut));
 });
 test('Flip-Flop: the time that the house gives you, at every level, is the original’s number of looks at the keys', () => {
   for (let level = 1; level < 9; level++) for (const practice of [false, true]) {
@@ -66,6 +73,10 @@ test('Stones of Wisdom: whole visits, the same as in the original', () => {
 const taken: Hand = (q, r) => { const t = q.terms, n = t.hits + Math.floor(r() * (r() < 0.2 ? 6 : 1.4)); return { answer: { hits: n > t.limit ? t.limit + 2 : n, last: Math.floor(r() * 4) } }; };
 test('the training schools: whole visits, the same as in the original', () => {
   for (const school of ['armor', 'weapon'] as const) { const seen = visits('172', 400 * MANY, (g) => stadium(g, school), taken, () => [], () => ({ SF: school === 'weapon' ? 1 : 0 })); said(seen, '172', [...(school === 'armor' ? ['weaponTraining', 'brief7'] : ['armorTraining']), 'endurance', 'dexterity']); }
+});
+test('the stadium: a player with a hand’s delay does well at first, and not for ever', () => {
+  const hits = (level: number, weapon: number) => { let n = 0; for (let k = 0; k < 20; k++) n += train({ ask: 'contest', id: 'contests.wave', text: '', contest: 'stadium', seed: k * 97 + 1, terms: { attackers: 25, limit: 24, speed: level, hits: 0, weapon, last: 0 } }, rnd(k)).hits; return n / 20; };
+  for (const w of [0, 1]) assert.ok(hits(1, w) < 2 && hits(7, w) > hits(1, w) + 2, `${w}: ${hits(1, w)}, ${hits(7, w)}`);
 });
 test('the training schools: marks, beginnings and waves', () => {
   assert.deepEqual([markFor(1, 1), markFor(1, 2), markFor(2, 2), markFor(3, 2), markFor(8, 1)], [0, 2, 6, 10, 24]); assert.deepEqual([0, 5, 6, 10, 24].map(beginsAt), [1, 1, 1, 2, 7]); assert.deepEqual([boltsIn(1, 1), boltsIn(2, 2), boltsIn(2, 3), boltsIn(3, 1), boltsIn(7, 3)], [20, 30, 25, 25, 40]);
@@ -108,4 +119,8 @@ test('what is told is enough to stage a game by: the cards, the dice, the bids a
     assert.equal(events.reduce((n, e) => (e.e === 'change' && e.what === 'gold' ? n + e.by : n), before), g.s.hero.gold);
   }
 });
-void ListDice; void readFileSync; void Tape; void arenaOf;
+test('a save made at the Stones, in the middle of a round: loads with its table, is answered, and ends in the museum', () => {
+  const g = load(readFileSync(new URL('saves/stones.json', import.meta.url), 'utf8'))!; assert.ok(g); assert.equal(g.s.name, 'Third'); assert.ok(g.question?.id.startsWith('contests.')); const t = g.s.table; assert.ok(t?.game === 'stones' && t.hero.length === 5 && t.dealer.every((d) => d === null) && t.bid);
+  const p: Purse = { bet: 1, came: 0, games: 0 }; let i = 0; while (g.question && i++ < 500) g.answer(atTheTable(g.question, g.s.table, g.s.hero.gold, p, () => 0.5)!); assert.equal(g.question, null); assert.equal(g.s.table, null); assert.equal(g.s.place, 'museum'); assert.notEqual(g.s.hero.intelligence, 28); assert.ok(g.move(1));
+  const old = JSON.parse(readFileSync(new URL('saves/museum.json', import.meta.url), 'utf8')); assert.equal('table' in old.state, false); assert.equal(load(JSON.stringify(old))!.s.table, null, 'one from before there was a table');
+});

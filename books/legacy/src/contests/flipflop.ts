@@ -100,11 +100,12 @@ function* place(g: Game): Turn<number | null> {
 }
 
 /** The page plays this one by hand. It gets the board as it stands (`seed` and `terms`, for `boardAt`), and shows it: `scramble` ticks at an interval of 2, then on
- *  at `interval` until the ball is let go, `limit` ticks at most. The answer: `ticks` from the end of the scramble to the release, `bucket` 1 to 6, and `before`, how many
+ *  at `interval` until the ball is let go, `limit` ticks at most, which are `passes` equal parts: the original ticks once at the start of each, a little
+ *  higher in the last three and highest in the last, when the border turns red as well (not in practice, which has a hundred of them). The answer: `ticks` from the end of the scramble to the release, `bucket` 1 to 6, and `before`, how many
  *  ticks the page had let the board run at `interval` while the hero was still betting (0 if it did not). At the limit the ball falls by itself, and the bucket is the sixth. 2180-2260 */
 function* release(g: Game, board: Board, practice: boolean, usual: number, level: number): Turn<number> {
-  const limit = patience(level, practice).ticks; if (practice) g.told('contests.practiceTry'); const now = board.now;
-  const a = (yield { ask: 'contest', id: 'contests.toRelease', text: g.text('contests.toRelease'), contest: 'flipflop', seed: now.seed, terms: { bumpers: now.bumpers, since: now.since, interval: now.interval, scramble: SCRAMBLE, limit, bucket: usual, practice: +practice } }) as Record<string, number>;
+  const { ticks: limit, passes } = patience(level, practice); if (practice) g.told('contests.practiceTry'); const now = board.now;
+  const a = (yield { ask: 'contest', id: 'contests.toRelease', text: g.text('contests.toRelease'), contest: 'flipflop', seed: now.seed, terms: { bumpers: now.bumpers, since: now.since, interval: now.interval, scramble: SCRAMBLE, limit, passes, bucket: usual, practice: +practice } }) as Record<string, number>;
   const whole = (v: number | undefined, most: number) => Math.max(0, Math.min(most, Math.floor(v || 0))), ticks = whole(a.ticks, limit), late = ticks >= limit;
   board.run(whole(a.before, LONGEST)); board.run(SCRAMBLE, EASY); board.run(ticks); return late ? 6 : [1, 2, 3, 4, 5, 6].includes(a.bucket) ? a.bucket : usual;
 }

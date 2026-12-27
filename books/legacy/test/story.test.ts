@@ -7,7 +7,7 @@ const MANY = process.env.FULL ? 20000 : 1500;
 function anybody(k: number): State {
   const d = new StateDice({ dice: k * 7919 + 5 }), n = (m: number) => Math.floor(d.rnd() * m), one = <T>(a: readonly T[]) => a[n(a.length)], s = newState('T', 0), h = s.hero, y = s.story;
   Object.assign(h, { gold: one([n(2500), 2500, 2499, 2500 + n(9000)]), strength: 20 + n(12), agility: 10 + n(40), endurance: 10 + n(40), charm: 15 + n(30) }); y.potion = d.rnd() < 0.3; y.casandra = d.rnd() < 0.3; y.guardians = n(5); y.learned[EXHIBIT.fountain] = d.rnd() < 0.5;
-  s.items[ITEM.tulip] = n(2); s.items[ITEM.guardJewel] = one([0, 2, 4, 4]); s.items[ITEM.rubyCoin] = n(3); s.items[ITEM.compendium] = n(2); return s;
+  s.items[ITEM.tulip] = n(2); s.items[ITEM.guardJewel] = one([0, 3, 4, 4, 5]); s.items[ITEM.rubyCoin] = n(3); s.items[ITEM.compendium] = n(2); return s;
 }
 test('the Guardians and the castle’s three rooms: the same as in the original', () => {
   const seen = new Set<string>(); let marked = 0;

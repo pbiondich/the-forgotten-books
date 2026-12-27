@@ -355,7 +355,7 @@ def gaming():
         "blackjack": {
             "at": "16D", "cards": "a fresh INT(RND*13+1), above 10 counts 10; there is no deck, and no suits. The ace is 11, or 1 when 11 would be too much", "bet": "up to your gold, at most 500; 0 ends", "table": {"you": "HIT or STAY", "dealer": "one card open; draws to 17 after you stay"},
             "order": "the dealer's first card lies face down, his second open; two aces are never dealt to him at once. Then your two",
-            "wins": {"natural": "21 with two cards: twice the bet, even when the dealer has it too", "five cards": "five cards not over 21: the bet", "more than the dealer": "the bet", "dealer over 21": "the bet", "equal": "nothing changes", "over 21": "you lose the bet"},
+            "wins": {"natural": "21 with two cards: twice the bet, even when the dealer has it too", "five cards": "five cards under 21: the bet. With exactly 21 the dealer still plays (16D:365 comes before 366)", "more than the dealer": "the bet", "dealer over 21": "the bet", "equal": "nothing changes", "over 21": "you lose the bet"},
             "dealerBlackjack": "21 with two cards: you lose at once, before you can draw, unless you have a natural",
             "leaning": [{"what": "half of the dealer's naturals are undone: his hidden card is drawn again", "at": "16D:320-340"}, {"what": "a dealer's card that would make 17 to 21 and beat you is drawn again with chance .3, unless it is an ace", "at": "16D:951"},
                         {"what": "the dealer's fifth card is a ten when he has less than 17", "at": "16D:950"}, {"what": "a card that puts you over 21 without an ace is drawn again with chance .35", "at": "16D:983-987"}],

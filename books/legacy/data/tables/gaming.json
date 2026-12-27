@@ -9,7 +9,7 @@
   "order": "the dealer's first card lies face down, his second open; two aces are never dealt to him at once. Then your two",
   "wins": {
    "natural": "21 with two cards: twice the bet, even when the dealer has it too",
-   "five cards": "five cards not over 21: the bet",
+   "five cards": "five cards under 21: the bet. With exactly 21 the dealer still plays (16D:365 comes before 366)",
    "more than the dealer": "the bet",
    "dealer over 21": "the bet",
    "equal": "nothing changes",

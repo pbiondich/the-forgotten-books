@@ -1,0 +1,282 @@
+{
+ "place": 31,
+ "name": "The Conclave of Sorcerers",
+ "tiles": "CONCLAVE.ICN",
+ "floor": 94,
+ "map": {
+  "w": 50,
+  "h": 50,
+  "out": 26,
+  "facing": 0,
+  "x": 1,
+  "y": 48,
+  "walk": 83,
+  "grid": "GhoaGhoaGhoaGhoaGhoaGhoaGhoaGxgcGhoaGhoaGhoaGhoaGhoaGhoaGxgYGBgYGBwaGhoaGhoaGhoaGhoaGhoaGhoaGhofXxcYGBgYGBgYGBgYGBgYGBgYGBgZX19fX19fIBoaGhoaGhoaGhoaGhoaGhoaGhoaGh9fX19fX19fX19fX19fX19fX19fX19fX19fX18gGhoaGhoaGhoaGhoaGhoaGhoaGhoaHRUVFRUVFRUVFRUVFRUVFRUVFRUVFRUVFRUWXyAaGxgYGBgYGBgYGBgYGBgYGBwaGhoaGhoaGhobGBgYGBgYGBgYGBgYGBgYGBwaGh9fIBofX19fX19fX19fX19fX19fIBoaGhoaGhoaGh9fX19fX19fX19fX19fX19fIBoaH18gGh9fX19fX19fX19fX19fX18gGhoaGhobGBgYGV9eXl5eXl5eXl5eXl5eRV8gGhofXyAaH19fFBUVFRUVFRUVFRZfXxcYGBgYGBlfX19fX15eXlJeXl5eXl5eUl5eXyAaGh9fIBofX18gGhoaGhoaGxgYGV9fX19fX19fX19fX19fXl5eXl5+kI+OjV5eXl5fIBoaH18gGh9fXyAaGhoaGhofX19fX19fX19fX19fX19fX19eXl5ed39eXl6Mi15eXl8gGhofXyAaH19fIBoaGhoaGh9fX19fX19fX19fX19fX19fX15eXnR4XpGYl16KXl5eXyAaGh9fIBofX18gGhoaGhoaH19fX19fFBUVFRUVFRUVFRZfXl5SdXlekjCWXoleUl5fIBoaH18gGh9fXyAaGhoaGhodFRUWX18gGhoaGhoaGhoaH19eXl52el6TlJVeiF5eXl8gGhofXyAaH19fFxgYGBgcGhoaGh9fXyAaGhoaGhoaGhofX15eXl57gF5eXoeGXl5eXyAaGh9fIBofX19fX19fXyAaGhoaH19fIBoaGxgcGhoaGh9fXl5eXpl9gYOEhV5eXl5fIBoaH18gGh9fX19fX19fFxgYGBgZX18gGhsZXiAaGhoaH19eXl5SXl5egl5eXlJeXl8gGhofXyAaH19fX19fX19fX19fX19fXyAaH15eIBoaGhofX15eXl5eXl5eXl5eXl5eXyAaGh9fIBofX19fX19fX19fX19fX19fIBofUF4gGhoaGh9fX19fX19fX19fX19fX19fIBoaH18gGh0VFRUWUF5QXlAUFRZeFBUeGh0WXhccGhoaHRUVFRUVFRUVFRUVFRUVFRUeGhofXyAaGhoaGh9eUF5QXiAaH14gGhobGBleXiAaGhoaGhoaGhoaGhoaGhoaGhoaGhoaGh9fIBoaGhobGVBeUF5QFxwfUBcYGBleXl5eIBoaGhoaGhoaGhoaGhoaGhoaGhoaGhoaH18gGhsYGBleXl5eXl5eIB9eXl5eXl4UFl4XGBgYGBgYGBgYGBgYGBgYGBgYGBgYGBgZXyAaH15eXl5eXl5eXl4gHRUVFRUVFR4fXl5eUF5eXl5eXl5QXl5eXl5eUF5QXlBeUF5fIBofUFBQXl5eXl5eXiAaGhoaGhoaGh0VFRUVFRUVFRUVFRUVFRUVFRUVFRUVFRUVFRUeGh9eXl5eXl4HXl5eIBoaGhoaGhobGBgYGBwaGhobGBgYGBgYGBgYGBgYGBgcGhoaGhoaHRUVFl5eXl1eXl4gGhoaGhoaGh8BS0wDIBoaGh9eXl5eXl5eXl5eXl5eXiAaGhoaGhoaGhofBwcHXQcHByAaGhoaGhoaHRZNThQeGhoaH15eFBUVFRUVFRUVFRZeIBoaGhoaGhoaGxleXl5dXl5eIBobGBgYGBgYGUhJFxgYGBgZXl4gGhoaGhoaGhoaH14gGhoaGhoaGhofXl5eXgdeUF4gGh9eXl5eXl5eXl5eXlBeXl5eXiAaGhoaGhoaGhofXiAaGhoaGhoaGh9eXl5eXl5eXiAaHRZeFBUVFRUVFRUVFRUVFl5eFxgYGBgYGBgYGBleIBoaGhoaGhoaH15eUF5eXl5eIBoaH14gGhoaGhoaGhoaGhofXl5eXl5eXl5eXl5eXl4gGhoaGhoaGhofXl5eXl5eXl4XHBsZXRccGhoaGhoaGhoaGh0VFRUVFRUVFRUVFRUWXiAaGhoaGhoaGh9eXl5eXl5eXl4gH15dXiAaGhoaGhoaGhoaGhoaGhoaGhoaGhoaGh9eIBoaGhoaGhoaH15eXl5eXl5eXiAfUAdeIBoaGhoaGhoaGhoaGhoaGhoaGhoaGhoaH14gGhoaGhoaGhofXl5eXl5eXl5eIB9eXl4gGhoaGhoaGhoaGhoaGhoaGhoaGhoaGhofXiAaGhoaGhoaGh9eXl5eXl5eXl4gH15eXiAaGhoaGhoaGhoaGhoaGhoaGhoaGhoaGh9eIBoaGhoaGhobGV5eUF5eXl5QXhcZXl5eIBoaGhoaGhoaGhoaGhoaGhoaGhoaGhoaH14gGhoaGhoaGh9eXl5eXl5eXl5eXl5eXl4gGhoaGhoaGhobGBgYGBgYGBgYGBgYGBgZXiAaGhoaGhoaH15eXl5eXl5eXl5eXlBeXiAaGhsYGBgYGBleXl5eXl5eXl5eXl5eXl5eIBoaGhoaGhofXl5eXl5eXl5eXl5eXl5eIBoaH15eXl5eXl4UFRUVFRZeXl5eXl4UFl4gGhoaGhoaGh0VFRUVFRUVFRUVFRUWXlAgGhofXhQVFRUWUCAaGhoaH15eXl5eUCAfXiAaGhoaGhoaGhoaGhoaGhoaGhoaGh9QXiAaGh9eIBoaGh9QIBoaGhofXl5eXl5eIB9eIBoaGhoaGhoaGhoaGhoaGxgcGhoaHRUVHhoaH14XGBwaH1AgGhoaGh9eXl5eXl4gH14XGBwaGhobGBgYGBgYGBgZUBcYGBgYGBgYGBgZXl5eIBofUCAaGhoaH15eXl5eXiAfXl5eIBoaGh9eXl5eXl5eXl5eXl5eXl5eXl5eXl1dB14gGh9QIBoaGhodFRUVFRUVHh0VFl4gGhoaH15eFBUVFRUVFlAUFRUVFRUVFRUVFl5eXiAaHRUeGxgYGBgYGBwaGhoaGhofXiAaGhofXl4gGhoaGhodFR4aGhoaGhoaGhofXhQVHhoaGhofUF5QXlBeIBoaGhoaGh9eIBoaGh9eXiAaGhoaGhoaGhoaGhoaGhoaGh9eFxgYGBgYGBleUF5QXlAXGBgYGBgYGV4gGhoaH15eIBoaGhoaGhoaGhoaGhoaGhoaH15eXl5eXl5eXl4UFRUWXl5eXl5eXl5eXiAaGhodFRUeGhoaGhoaGhoaGhoaGhoaGhodFRUVFRUVFRUVFR4aGh0VFRUVFRUVFRUVHhoaGg=="
+ },
+ "guards": [
+  [
+   20,
+   17
+  ],
+  [
+   6,
+   18
+  ],
+  [
+   8,
+   18
+  ],
+  [
+   10,
+   18
+  ],
+  [
+   7,
+   19
+  ],
+  [
+   9,
+   19
+  ],
+  [
+   6,
+   20
+  ],
+  [
+   8,
+   20
+  ],
+  [
+   10,
+   20
+  ],
+  [
+   14,
+   20
+  ],
+  [
+   25,
+   22
+  ],
+  [
+   33,
+   22
+  ],
+  [
+   40,
+   22
+  ],
+  [
+   42,
+   22
+  ],
+  [
+   44,
+   22
+  ],
+  [
+   46,
+   22
+  ],
+  [
+   2,
+   23
+  ],
+  [
+   3,
+   23
+  ],
+  [
+   4,
+   23
+  ],
+  [
+   10,
+   28
+  ],
+  [
+   26,
+   28
+  ],
+  [
+   6,
+   30
+  ],
+  [
+   15,
+   33
+  ],
+  [
+   6,
+   36
+  ],
+  [
+   11,
+   36
+  ],
+  [
+   15,
+   38
+  ],
+  [
+   17,
+   40
+  ],
+  [
+   28,
+   40
+  ],
+  [
+   40,
+   40
+  ],
+  [
+   16,
+   41
+  ],
+  [
+   28,
+   41
+  ],
+  [
+   28,
+   42
+  ],
+  [
+   10,
+   43
+  ],
+  [
+   28,
+   43
+  ],
+  [
+   28,
+   44
+  ],
+  [
+   10,
+   45
+  ],
+  [
+   31,
+   46
+  ],
+  [
+   33,
+   46
+  ],
+  [
+   35,
+   46
+  ],
+  [
+   32,
+   47
+  ],
+  [
+   34,
+   47
+  ],
+  [
+   36,
+   47
+  ]
+ ],
+ "wizards": [
+  [
+   32,
+   7
+  ],
+  [
+   40,
+   7
+  ],
+  [
+   31,
+   11
+  ],
+  [
+   41,
+   11
+  ],
+  [
+   32,
+   15
+  ],
+  [
+   40,
+   15
+  ]
+ ],
+ "mantor": [
+  42,
+  6
+ ],
+ "book": [
+  36,
+  11
+ ],
+ "guardHp": [
+  90,
+  105
+ ],
+ "wizardHp": [
+  90,
+  105
+ ],
+ "morle": {
+  "tiles": [
+   [
+    22,
+    25
+   ],
+   [
+    23,
+    25
+   ],
+   [
+    22,
+    26
+   ],
+   [
+    23,
+    26
+   ]
+  ],
+  "barrier": [
+   [
+    21,
+    27
+   ],
+   [
+    22,
+    27
+   ],
+   [
+    23,
+    27
+   ]
+  ],
+  "callsAt": [
+   23,
+   28
+  ],
+  "says": "Morle yells: Quickly! In moments the evil book will be born!"
+ },
+ "wake": {
+  "x": 28,
+  "y1": 7,
+  "y2": 10
+ },
+ "castBox": [
+  34,
+  9,
+  41,
+  17
+ ],
+ "mindZap": [
+  20,
+  51
+ ]
+}

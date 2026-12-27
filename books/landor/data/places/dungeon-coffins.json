@@ -1,0 +1,19 @@
+{
+ "note": "Dungeon coffins in the order they are opened, over the whole game; empty afterwards.",
+ "texts": [
+  "\rA sweet scent escapes. H.P. +400",
+  "\rMartial music sounds inside your head. Strength +3",
+  "\rA bat darts toward you.  You spend minutes dodging it. Agility +2",
+  "\rYou find a corpse.",
+  "\rYou find 1000 gold pieces.",
+  "\rThe top pops off and hits your head. Agility -1",
+  "\rBlue powder flies into your eyes.  You blink and feel refreshed.\rIntelligence +5",
+  "\rYou find an excellent fauchard.",
+  "\rThe coffin explodes.  H.P. -150",
+  "\rA liquid splashes on your hand.  Your vision fades... and returns.  Agility +3",
+  "\rA spider bites your finger.  Stamina -1",
+  "\rYou find a weighted spear.",
+  "\rA sweet smelling vapor escapes.  You fall asleep.  When you awaken you find that some of your gold is gone.",
+  "\rYou find a used suit of chain mail."
+ ]
+}

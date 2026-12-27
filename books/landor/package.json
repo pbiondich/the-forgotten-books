@@ -1,0 +1,19 @@
+{
+  "name": "questron-web",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "test": "node --experimental-strip-types --test test/rules.test.ts test/story.test.ts test/rumours.test.ts test/tale.test.ts test/wayout.test.ts",
+    "check": "tsc --noEmit",
+    "build": "node tools/build.mjs",
+    "home": "node tools/build.mjs && node tools/home.mjs"
+  },
+  "devDependencies": {
+    "esbuild": "*",
+    "typescript": "*",
+    "@types/three": "^0.188.0"
+  },
+  "dependencies": {
+    "three": "^0.188.0"
+  }
+}

@@ -4,10 +4,10 @@ What concerns the maps, tables, words and pictures is in [data/OPEN.md](../data/
 
 ## Calls that were made
 
-1. **The rafts and the museum's door.** On the cartridge, going into the museum from Tarmalon (14E:1205 to 3111, 3115) throws away every raft and puts back those that were written down at the last save, so a raft bought since is gone. The disk goes in without touching them. This difference is not among Paul's five, and `RECOVERY_NEXT.md` lists the line as "not a rule"; it is one. This game counts as saved after every turn, and then the cartridge's way comes to the same as the disk's: the rafts stay. Followed so. The test names it as a meant difference.
+1. **The rafts and the museum's door.** On the cartridge, going into the museum from Tarmalon (14E:1205 to 3111, 3115) throws away every raft and puts back those that were written down at the last save, so a raft bought since is gone. The disk goes in without touching them. This difference is not among Paul's five, and `RECOVERY_NEXT.md` lists the line as "not a rule"; it is one. This game counts as saved after every turn, and then the cartridge's way comes to the same as the disk's: the rafts stay. Followed so. The test names it as a meant difference. **Settled by Paul, 26 December 2026: the rafts stay.**
 2. **A save is whole.** The original wrote out BASIC's memory, and on loading began the place anew: guards, beasts and doors back at their beginnings, dice wherever they were, and a fifth raft (place 0) forgotten. Here everything comes back as it was.
 3. **Looking at the inventory costs nothing.** In the original it was a turn, so whoever stood before you struck. Inventory, game speed and saving are the page's here.
-4. **Time does not pass by itself.** The original passes your turn after about 2,000 turns of a waiting loop for each step of game speed. The rules offer `pass()`; whether a page calls it is for the page and for Paul.
+4. **Time does not pass by itself.** The original passes your turn after about 2,000 turns of a waiting loop for each step of game speed. The rules offer `pass()`; whether a page calls it is for the page and for Paul. **Settled by Paul, 26 December 2026: time passes; the page calls it** (how, is in `decisions.md`).
 5. **All chance is one evenly spread source**, as the plan asked. The original's BASIC used the Commodore's RND, and its machine code a small generator with a cycle of a few hundred. The odds are the original's (a shelf loses a quality 65 times in 256). Paul decided this for the casino; for the shelves and for the side a guard goes round by, it is this builder's call.
 6. **The last spell chosen** (`magic`, MT) is one thing here. In the original the open country and dungeons keep an item's number in it and towns a place in a menu. Somebody who threw a bolt in a town, had no spells left and asked for magic outside would then throw the gold armband, lose it, and never leave the museum by its door again. Not reproduced. **Settled by Paul, 26 December 2026: leave it out.**
 7. **"Check your supplies!!"** after a faint is said by the original whether or not anything is gone, except in one case on a doorstep where a left-over number is 0. Always said here.
@@ -25,11 +25,19 @@ Museum:
 16. **While the ending is not built**, the hero comes back into the museum after the medal. The line goes when `ending` sets `over`.
 17. **Titles and questions.** "WOULD YOU LIKE TO GO TO" and "DO YOU WANT TO" are put together from pieces in the original; here each question is a whole line, for the copy edit. Hyphens that only broke a line are gone ("PASS-WORD"); "north-east" keeps its own.
 
+## Settled by Paul: slips that are not kept
+
+All of his decisions are in [decisions.md](decisions.md). These two concern the open country. The comparison runs the original with the line as he wants it (`MENDED` in `test/original/basic.ts`), and one more test holds that line to the original's wherever they should agree.
+
+- **Food from a friendly stranger.** The original has `.45+.2*(FO<50)`, and yes is -1, so somebody with under 50 days of food was offered it 25 times in 100 and everybody else 45. Now it is 65 and 45. [14E:4100] Mended by Paul, 26 December 2026.
+- **The bandits after the fortress.** They take the Compendium from anybody of level 3 to 6 at the next meeting in the open, and now and then from a lower one. Whoever put off the Caretaker's call for level 7 came out of the fortress at level 6 and could be robbed on the way back to Pegasus, or later on Tarmalon if he carried it out of the museum again. The fortress is rubble by then, so the game was lost for good. Now nobody is robbed while story number 18 (`story.guardians`) is 4. Only one line ever sets that: leaving the fortress alive with the Compendium in hand [122:1850], and it is the very test that says "Only rubble is left" [14E:1204]. The Compendium can only be won back inside the fortress, so whoever has it at 0 to 3 has never lost it yet, and for him the bandits are the original's to the last throw. The throw for the ambush is made as before, so nothing after it shifts. [14E:1304] Closed by Paul, 26 December 2026.
+
+Put right on the same day, from the list "Found while porting the museum" below: `data/tables/levels.json` (in `tools/make_tables.py`), `test/words.test.ts`, and the remark on the turquoise coin.
+
 ## Slips of the original that are kept
 
 What a player might notice, and might be asked about one day:
 
-- Somebody short of food (under 50 days) is offered food less often than others, 25 times in 100 and not 45: a minus sign where a plus was meant. [14E:4100]
 - Mountains beside the sea cost as little as the sea, 2 and not 15. [SYS 11273]
 - "Mixed terrain" has four creatures of its own (Eaton Warrior to Huggyn) and grassland six (Wind Stalker to Ventro Flailer). The line before, which gives the chance of a meeting, takes the two grounds in the other order, so one of the two lines probably has them exchanged. Which was meant is unknown. [14E:1302, 1604]
 - Getting off a raft puts you on whatever is beside it, mountains and open water too, and the next creature may still come out of the water. [14E:1913]
@@ -89,7 +97,4 @@ Found while porting the museum:
 
 ## For Paul, some day
 
-- **A game can be lost for good after the fortress.** The bandits take the Compendium from anybody of level 3 to 6 at the next meeting in the open, and now and then from a lower one [14E:1304]. Whoever did not go to the Caretaker for level 7 before flying to the fortress comes out of it at level 6, and can be robbed on the way back to Pegasus, when the fortress is already rubble. Then nothing can end the game. It is in `overworld.ts` as in the original. It could be left out by not robbing anybody once the Guardians are at 4 (`story.guardians > 3`). Found while following the museum's ladder; nothing was changed.
-
-- The food offer the wrong way round, and the strider at the castle's door: kept, because everything is. Say if either should go.
-- Whether a page should let time pass by itself, as the original did.
+Nothing at the moment, but for call 5.

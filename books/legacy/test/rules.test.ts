@@ -84,3 +84,10 @@ test('packs are sorted as the original’s machine code sorts them, and what is 
   }
 });
 test('a new hero has what file 112 gives one', () => { const s = newState('T', 1); assert.deepEqual([s.hero.hp, s.hero.food, s.hero.gold, s.hero.strength, s.hero.level, s.items[ITEM.jadeCoin], s.items[ITEM.compendium], s.items[ITEM.armband], s.armor.kind, s.arms[5].kind], [200, 40, 20, 15, 1, 2, 1, 1, 9, 9]); });
+
+test('food from the road: more often for the hungry, as Paul had it mended; otherwise the original\'s line', () => {
+  const original = (FO: number, throwOf: number) => { const b = new Basic('14E', { rnd: () => throwOf, sys: () => {} }, {}); b.set('FO', FO); b.stops = new Set([4110, 4200]); return b.gosub(4100) === line(4110); };
+  const mended = (FO: number, throwOf: number) => { const b = new Basic('14E', { rnd: () => throwOf, sys: () => {} }); b.set('FO', FO); b.stops = new Set([4110, 4200]); return b.gosub(4100) === line(4110); };
+  const often = (offered: (food: number, throwOf: number) => boolean, food: number) => { let k = 0; for (let i = 0; i < 1000; i++) k += +offered(food, (i + 0.5) / 1000); return k; }, ours = (food: number, throwOf: number) => R.foodOffered({ rnd: () => throwOf }, food);
+  for (const [food, was, is] of [[0, 250, 650], [49.9, 250, 650], [50, 450, 450], [200, 450, 450]]) assert.deepEqual([often(original, food), often(mended, food), often(ours, food)], [was, is, is], `${food} days`);
+});

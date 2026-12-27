@@ -3,7 +3,7 @@ import test from 'node:test'; import assert from 'node:assert/strict';
 import { Game } from '../src/game.ts'; import * as L from '../src/land.ts';
 import { ITEM, newState, type Dir, type Meeting, type State } from '../src/state.ts';
 import { COMMANDS, type Command } from '../src/turn.ts'; import { PACK } from '../src/pack.ts'; import { crowd, foeHp } from '../src/rules.ts';
-import { Tape } from './original/beside.ts'; import { RoadBeside } from './original/road.ts';
+import { Basic } from './original/basic.ts'; import { Tape } from './original/beside.ts'; import { RoadBeside } from './original/road.ts';
 import { still } from './original/still.ts'; import { overworld } from '../src/overworld.ts'; import { OVERWORLD } from '../src/words/overworld.ts';
 
 const MANY = process.env.FULL ? 60000 : 6000;
@@ -57,4 +57,15 @@ test('arriving: from a town, dead or alive, and by Pegasus', () => {
     start.place = 'town'; const basic = b.original(start, null), why = basic.gosub(200); assert.equal(why, 'again'); const thrown = b.tape.at, g = new Game(structuredClone(start), b.tape), out = b.port(g, (g) => g.do('leave'));
     const diff = b.compare(g.s, out.events, false); if (b.tape.at !== thrown) diff.push(`throws: ${thrown} there, ${b.tape.at} here`); assert.deepEqual(diff, [], `case ${k}`); assert.equal(g.s.place, 'overworld'); if (flight && start.hero.hp > 0 && start.hero.endurance > 0) { assert.equal(g.s.road.land, 2); assert.ok(out.events.some((e) => e.e === 'say' && e.id === 'overworld.pegasus')); }
   }
+});
+
+test('the bandits: as in the original until the fortress is rubble, and never after', () => {
+  // The two versions of the line itself, for every kind of hero. They part only where the fortress is gone.
+  const robbed = (lines: Record<number, string> | undefined, v: Record<string, number>, items: number, guardians: number, early: boolean) => { const b = new Basic('14E', { rnd: () => (early ? 0.05 : 0.5), sys: () => {} }, lines); for (const [k, n] of Object.entries(v)) b.set(k, n); b.put('PI%', 15, items); b.put('ST%', 18, guardians); b.stops = new Set([1305, 12000]); return b.gosub(1304) === 'line 12000'; };
+  for (let LV = 1; LV <= 10; LV++) for (const TQ of [500, 501, 20000]) for (const items of [0, 1]) for (const early of [true, false]) for (let guardians = 0; guardians <= 4; guardians++) { const was = robbed({}, { LV, TQ }, items, guardians, early); assert.equal(robbed(undefined, { LV, TQ }, items, guardians, early), was && guardians < 4, `level ${LV}, ${TQ} turns, Guardians ${guardians}`); }
+  // And the game: the same hero on the same dice, on his way from the fortress to Pegasus.
+  for (const guardians of [0, 1, 2, 3, 4]) { let taken = 0;
+    for (let k = 0; k < 60; k++) { const t = new Tape(k + 1), s = newState('T', 0); Object.assign(s, { place: 'overworld', turns: 15000 }); Object.assign(s.hero, { level: 6, hp: 900, maxHp: 1600, food: 300 }); s.story.guardians = guardians; Object.assign(s.road, { land: 2, x: 171, y: 79, terrain: L.groundAt(2, 171, 79), stepped: false });
+      const g = new Game(s, t); for (let i = 0; i < 12 && !g.s.road.meeting && g.s.items[ITEM.compendium]; i++) g.move((i % 4) as Dir); taken += +!g.s.items[ITEM.compendium]; }
+    if (guardians > 3) assert.equal(taken, 0); else assert.ok(taken > 10, `Guardians ${guardians}: robbed ${taken} times in 60`); }
 });

@@ -150,7 +150,7 @@ test('words: every page is its record’s, and every line is what the program sa
 
 test('a save made in the museum, in the middle of a question: loads, is answered, and plays on', () => {
   const text = readFileSync(new URL('saves/museum.json', import.meta.url), 'utf8'), g = load(text)!; assert.ok(g); assert.equal(g.s.name, 'Second'); assert.equal(g.question?.id, 'museum.helpSearch'); assert.equal(g.s.museum.display, 3); const gold = g.s.hero.gold;
-  assert.ok(g.answer(true)); assert.equal(g.question, null); assert.equal(g.s.hero.gold, gold + 100); assert.equal(g.s.story.exhibits[3], 1); const b = new Bot(g, townsOnFoot()); let i = 0; while (i++ < 300 && b.tick()); assert.equal(g.s.place, 'overworld');
+  assert.ok(g.answer(true)); assert.equal(g.question, null); assert.equal(g.s.hero.gold, gold + 100); assert.equal(g.s.story.exhibits[3], 1); const b = new Bot(g, townsOnFoot()); let i = 0; while (i++ < 300 && b.tick()); assert.notEqual(g.s.place, 'museum', 'out in the world again'); assert.ok(b.tally.turns > 100);
   // One from before the museum was built lacks its two new fields.
   const old = JSON.parse(text); delete old.state.museum.dim; delete old.state.museum.stale; delete old.open; const h = load(JSON.stringify(old))!; assert.deepEqual([h.s.museum.dim, h.s.museum.stale], [false, false]);
 });

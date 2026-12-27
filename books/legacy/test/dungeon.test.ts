@@ -65,7 +65,7 @@ test('coming in, from the museum and from the land: a new map each time, and the
 
 test('whole visits, one after another, with the original running on from turn to turn', () => alone(() => {
   let turns = 0, visits = 0; const left: Record<string, number> = {}, floors = new Set<string>(); let far = 0;
-  while (turns < MANY) {
+  while (turns < MANY || (floors.size < 24 && turns < 6 * MANY)) {
     const t = new Tape(++visits * 65537 + 3), n = (m: number) => Math.floor(t.rnd() * m), s = anywhere(t), id = (1 + (visits % 3)) as 1 | 2 | 3, b = new DungeonBeside(visits * 100, visits % 4 ? 'even' : 'loaded'); s.dungeon = null; s.place = 'museum'; s.hero.food = 60 + n(400); s.hero.gold = n(9000); if (visits % 5) { s.hero.hp = s.hero.maxHp = 2000 + n(2500); s.hero.agility += 20; s.hero.strength += 20; }
     const g = new Game(structuredClone(s), b.tape), basic = b.original(s, null); basic.set('V2', id); basic.set('VF', 0); assert.equal(basic.gosub(120), 'again'); let out = b.port(g, (g) => enter(g, id)); assert.deepEqual(b.compare(g.s, out.events, false), [], `visit ${visits}, coming in`);
     // The bot says what a player would do next; one time in ten something else is done. The answers are anybody's.

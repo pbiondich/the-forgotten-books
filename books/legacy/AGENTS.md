@@ -18,7 +18,7 @@ The game reads the original's tables and maps from `data/` (`data/README.md` say
 
 - Keep the original's numbers, its order of throws and its slips, except the few slips Paul had mended (`docs/decisions.md`). A slip that is kept is noted beside the code and in `docs/OPEN.md`. Nothing is made gentler here; if there is ever a gentler game, it is a second setting, and invented.
 - Paul's choices are in `docs/decisions.md` (all of them for this book: which release to follow, the slips he had mended, the look) and, for the cartridge and disk differences, line by line in `research/extraction/legacy-rule-decisions.json`. Do not reopen them or stretch them.
-- Every chance comes from `g.dice`. Never `Math.random`, never a clock.
+- Every chance comes from `g.dice`, which are the Commodore's own generators, or in the four contests from `fair(g)`. Never `Math.random`, never a clock.
 - A turn keeps nothing outside the state, because a save made at a question plays the turn again.
 - No drawing, no browser and no Node in `src/`. Data files are imported (`with { type: 'json' }`), not read, so that a page can be built from them.
 - Saved games keep working. Add fields with a default, never rename or drop one. `test/saves/first.json` is the first save ever made of this book: never change it, and put a new one beside it when the state has grown a good deal.

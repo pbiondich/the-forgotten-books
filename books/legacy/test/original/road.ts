@@ -10,7 +10,7 @@ const ROAD: Field[] = [
 const MADE_OUT: Field[] = [['V%', (s) => met(s)!.kind], ['V1', (s) => met(s)!.met], ['V8', (s) => met(s)!.strength], ['V9', (s) => met(s)!.agility], ['V4', (s) => met(s)!.weakness], ['V2', (s) => met(s)!.blocked]];
 
 export class RoadBeside extends Beside {
-  readonly program = '14E'; protected override readonly ignore = { there: /SELECTABOVE|^RAFT/g, here: /CHOOSEABOVE|THATPLACEISNOTBUILTYET/g };
+  readonly program = '14E'; constructor(seed: number) { super(seed, true); } protected override readonly ignore = { there: /SELECTABOVE|^RAFT/g, here: /CHOOSEABOVE|THATPLACEISNOTBUILTYET/g };
   private mode = 0; private terrain = 0; private map = 0; // what the machine code at $2C00 keeps for itself: afloat or not, the ground of the last step, the land it has loaded
   protected begin(b: Basic, s: State) {
     const r = s.road, m = met(s); this.mode = +r.aboard; this.terrain = r.terrain; this.map = Math.min(r.land, 2); for (const [k, get] of ROAD) b.set(k, get(s)); if (m) { b.set('V0%', m.count); for (const [k, get] of MADE_OUT) b.set(k, get(s)); m.hp.forEach((v, i) => b.put('AH%', i + 1, v)); }

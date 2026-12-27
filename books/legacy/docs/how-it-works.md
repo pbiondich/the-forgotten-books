@@ -9,7 +9,7 @@ The original is Legacy of the Ancients (John and Charles Dougherty, Quest Softwa
 ## What each file does
 
 - `src/state.ts` is everything a game is, as plain data, with the original's variable named beside each field, and `newState`, a new hero exactly as the original starts one.
-- `src/dice.ts` is the one source of chance. Where the dice stand is part of the state, so the same calls always make the same game.
+- `src/dice.ts` is the one source of chance, and `src/commodore.ts` the two generators of the Commodore behind it ("How chance works", below). Where all dice stand is part of the state, so the same calls always make the same game.
 - `src/events.ts` lists what the game can tell: facts for a look that stages things, and the original's own words and noises in its own order for one that does not. The rules settle a whole turn first; what happened is read afterwards. That is what lets a fight be staged after the dice are thrown.
 - `src/turn.ts` is how the game asks. A turn is a generator that stops at a question and goes on with the answer. `src/game.ts` runs it, and has what all places share: telling, asking, changing the hero, going elsewhere.
 - `src/save.ts` turns a game into text and back, at any moment. In the middle of a question the save holds the state from before the turn and the answers so far, and the turn is played again.
@@ -19,7 +19,7 @@ The original is Legacy of the Ancients (John and Charles Dougherty, Quest Softwa
 - `src/museum.ts` is the Galactic Museum: walking with a facing, the sixteen displays, the Caretaker and the ladder of levels. `src/pack/museum.ts` is its map.
 - `src/dungeon.ts` is the three dungeons: walking, hidden things, ladders and falls, chests, the beasts and the magic of the deep. `src/pack/dungeon.ts` is their maps and the beasts' names.
 - `src/town.ts` is the twelve towns: a turn, walking, doors, guards and their blows, fighting, who answers when you speak, robbing, jail. What is said and sold at the counters is in `src/town/`: `shops.ts` (food and letters, arms, magic, rafts, the healer, the fortune teller), `buyback.ts` (selling, haggling), `money.ts` (bank and lender), `counter.ts` (what all of them share, and the merchant with a museum coin). `src/town/ground.ts` is the map while you are in it, with the houses whose roofs come off. `src/pack/town.ts` has the towns as the original's files have them.
-- `src/contests/` has Blackjack, Flip-Flop, Stones of Wisdom and the stadium of the training schools; they are turns inside a turn, called by a town or the museum. Every throw they make goes through `src/contests/chance.ts`, the one place to give the gaming houses a source of their own. `src/pack/contests.ts` is their numbers. `src/story.ts` is the Guardians, the castle's three side rooms and the ending.
+- `src/contests/` has Blackjack, Flip-Flop, Stones of Wisdom and the stadium of the training schools; they are turns inside a turn, called by a town or the museum. Every throw they make goes through `src/contests/chance.ts`, which gives them even dice of their own. `src/pack/contests.ts` is their numbers. `src/story.ts` is the Guardians, the castle's three side rooms and the ending.
 - `src/castle.ts` is to be ported. `src/places.ts` says which plays which place; `src/not-yet.ts` stands in.
 - `src/words.ts` and `src/words/` hold every line the game says, each with the place in the original it comes from.
 - `src/pack.ts` is what the rules need of the original's tables. `src/pack-from-data.ts` makes it from `data/`.
@@ -42,11 +42,25 @@ The original is Legacy of the Ancients (John and Charles Dougherty, Quest Softwa
 - A game can be saved at any moment and comes back exactly as it was. The original saved from its main loop, and put guards, creatures and doors back to their beginnings on loading.
 - Looking at what you carry, saving and the speed of the game are the page's and cost no turn. In the original they gave whoever stood before you a blow.
 - Time does not pass by itself in the rules. The original passed your turn when nothing had been pressed for a while. A page may call `pass()` for that, or not.
-- The dice are better than the original's: evenly spread, and every game can be played again. The odds are the same.
+- The gaming houses have even dice (Paul's decision). Everywhere else the numbers are the Commodore's, but a new game begins them from true chance and not from the time since the machine was switched on, and a game can be played again exactly.
 - Going to jail ends the count to being found out for a killing. In the original it went on, and there was no way out of the jail any more ([OPEN.md](OPEN.md), call 24).
 - How long the house at Flip-Flop waits, in sixtieths of a second. The original waits in BASIC loops; the number of loops is its own, the time each takes is reckoned (`LOOP` and `LOOK` in `contests/flipflop.ts`).
 - `table` in the state: what the original had on the screen while a game was going on.
 - `resume`, `take`, answers given along with a call, and the checks on them exist only here.
+
+## How chance works
+
+There are three sources, all in the state.
+
+- **`g.dice.rnd()` is BASIC's RND(1)**, bit for bit: the ROM's multiplication (with its slip over bytes that are 0), addition and turning round of the four bytes. Every 1987 game of this book drew these numbers. `rndZero(g.dice)` is RND(0).
+- **`byte(g.dice, carry)` is the machine code's**, from $03A6: which side a guard goes round by, and what is off a town's shelves. The carry of the processor has a part in the number, so a routine that asks says what it is there. `restart(g.dice)` is $0396, where the original begins it again from the clock.
+- **`g.fair` are even dice**, for the four contests only, through `src/contests/chance.ts`. They are `dice` in the state; the other two are `commodore`.
+
+A new hero gets all of them from one number, `Game.begin(name)`, which is true chance if none is given. Afterwards nothing is begun from outside: where the original looks at its clock, the reading is thrown from dice of its own in the state (`commodore.clock`), because on the real machine it hung on how long the player had taken.
+
+**Kept of the original:** the sequences themselves, with their patterns; the few hundred numbers after which the machine code's come round; the 256 looks of a town; RND's loop of 724. BASIC's is begun with RND(-TI), as the original did, TI being any sixtieth of a second of a day, so every sequence here could have come up there. **Not kept:** that a game began the same if the same was done in the same time after switching on; that waiting, and in the castle the moving tiles, moved things along; and that loading a saved game began RND anew.
+
+`test/commodore.test.ts` holds RND to what the ROM's own code made of the same seeds (`test/original/rnd.json`; the ROM is not here) and the other to the original's code, run on the tests' own processor.
 
 ## How it is tested
 

@@ -4,6 +4,8 @@
 // in docs/port-map.md. ST%(n) is the original's list of story numbers, PI%(n) what is carried, EX%(n) the exhibits.
 // Add fields with a value in `newState`; never rename or drop one. A visit (town, castle, dungeon, museum) belongs to
 // the module that plays it, and is null when the hero is somewhere else.
+import { commodore, type Commodore } from './dice.ts';
+
 export type Dir = 0 | 1 | 2 | 3; // north, east, south, west; indoors in the first person also ahead, right, back, left
 export type Place = 'overworld' | 'town' | 'castle' | 'fortress' | 'dungeon' | 'museum';
 export interface Spot { x: number; y: number }
@@ -194,7 +196,8 @@ export type Table =
 
 export interface State {
   v: 1;
-  dice: number; // where the dice stand (dice.ts)
+  dice: number; // where the even dice of the gaming houses stand (dice.ts)
+  commodore: Commodore; // where the Commodore's two generators stand, which everything else goes by
   name: string; // [NA$]
   place: Place; // [ST%(34)]
   over: 'won' | null; // the ending has been shown. Death is not an end: the museum brings you back
@@ -215,7 +218,7 @@ export interface State {
 /** A new hero, exactly as the original starts one (its file 112; research/extraction/interface-ledger/legacy_8000-9FFF_and_variables.json, new_character_state). */
 export function newState(name: string, seed: number): State {
   return {
-    v: 1, dice: seed >>> 0, name, place: 'museum', over: null,
+    v: 1, dice: seed >>> 0, commodore: commodore(seed), name, place: 'museum', over: null,
     hero: { hp: 200, maxHp: 200, food: 40, gold: 20, bank: 0, level: 1, strength: 15, agility: 15, endurance: 15, charm: 15, intelligence: 15 },
     days: 0, turns: 0,
     arms: [0, 0, 0, 0, 0, 9, 0, 0].map((kind) => ({ kind, quality: 0 })), weapon: { slot: null, kind: 0 }, armor: { slot: 5, kind: 9 },

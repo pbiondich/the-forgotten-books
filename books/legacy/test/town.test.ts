@@ -34,7 +34,7 @@ test('coming to a town: what is on the shelves, who remembers you, whom you owe,
 
 test('whole visits, in which the original keeps what it has from turn to turn', () => {
   let turns = 0, jailed = 0, left = 0;
-  for (let k = 0; turns < MANY; k++) {
+  for (let k = 0; turns < MANY || (turns < 4 * MANY && !(jailed > 0 && left > 3)); k++) {
     const t = new Tape(k * 1299709 + 3), id = k % 12, start = hero(t); start.dealings.wantedIn = t.rnd() < 0.15 ? id : null; start.hero.hp = 150 + t.rnd() * 1500; start.hero.maxHp = 2000; const { b, g, diff: first } = arrive(k + 77, start, id); assert.deepEqual(first, [], `visit ${k}`);
     for (let n = 0; n < 150 && g.s.place === 'town'; n++) {
       turns++; const v = g.s.town!, set = (name: string, what: number) => b.b.set(name, what);

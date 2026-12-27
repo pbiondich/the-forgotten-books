@@ -53,10 +53,10 @@ export function listing(id: string): Map<number, string> {
   const p = analysis!.programs.find((p) => p.original_cartridge_id === id); if (!p) throw new Error(`no BASIC program ${id}`);
   return new Map(p.complete_basic_source.map((l) => [l.line, l.source]));
 }
-/** `disk` puts lines of the disk release in place of the cartridge's, where Paul chose the disk. */
-function program(id: string, disk: Record<number, string>) {
-  const key = id + JSON.stringify(disk); let p = programs.get(key); if (p) return p;
-  const text = listing(id); for (const [n, s] of Object.entries(disk)) text.set(+n, s);
+/** `instead` puts other lines in place of the cartridge's: the disk release's where Paul chose the disk, and the slips he had mended. */
+function program(id: string, instead: Record<number, string>) {
+  const key = id + JSON.stringify(instead); let p = programs.get(key); if (p) return p;
+  const text = listing(id); for (const [n, s] of Object.entries(instead)) text.set(+n, s);
   const list = [...text].sort((a, b) => a[0] - b[0]).map(([no, s]) => ({ no, ...tokens(s) }));
   programs.set(key, p = { list, at: new Map(list.map((l, i) => [l.no, i])) }); return p;
 }
@@ -69,6 +69,14 @@ export const CHOSEN: Record<string, Record<number, string>> = {
     5007: 'N=BU:IFN>5000THENN=5000', 5008: 'BU=INT(BU+N*(INT(TM)-ST%(36))/999)',
   },
   '13A': { 4162: 'IFV4>0AND(V2<>1ORV4<>1)THENPRINT:GOTO4164' },
+};
+
+/** Slips of the original that Paul had mended or closed (docs/OPEN.md, "Settled by Paul"): the line as he wants it, in place of the original's, for every comparison. */
+export const MENDED: Record<string, Record<number, string>> = {
+  '14E': {
+    1304: 'IFPI%(15)>0ANDTQ>500AND(RND(1)<.06ORLV>2)ANDLV<7ANDST%(18)<4THEN12000', // the original robs you of the Compendium after the fortress is gone, too
+    4100: 'IFRND(1)>(.45-.2*(FO<50))THEN4200', // the original: .45+.2*(FO<50), so less food for the hungry
+  },
 };
 
 export interface Machine {
@@ -89,7 +97,7 @@ export class Basic {
   /** Lines at which to stop, before running them. */
   stops = new Set<number>(); steps = 0;
   private p; private m: Machine; private stack: Frame[] = []; private line = 0; private st = 0; private toks: Token[] = []; private t = 0; private dataAt = 0; private jumped = false;
-  constructor(id: string, machine: Machine, disk: Record<number, string> = CHOSEN[id] ?? {}) { this.p = program(id, disk); this.m = machine; }
+  constructor(id: string, machine: Machine, instead: Record<number, string> = { ...CHOSEN[id], ...MENDED[id] }) { this.p = program(id, instead); this.m = machine; }
 
   num(name: string): number { return (this.vars.get(name) as number) ?? 0; }
   set(name: string, v: Value) { this.vars.set(name, name.endsWith('%') ? whole(v as number) : v); }

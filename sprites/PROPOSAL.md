@@ -1,81 +1,49 @@
-# Proposal: what the pipeline does not cover yet
+# Steps, creatures and things in the pipeline
 
-Three additions in the manner of the handover, for you to accept, change or drop. Nothing here is built, apart from one example sheet in `proposal/`. Until you decide, the packets in `books/legacy/sources/art/packets/` keep the way by hand.
+Accepted by Paul, 27 December 2026; built as follows. How to run it, and in which order, is in `books/legacy/sources/art/packets/README.md`.
 
 ## 1. Walking steps
 
-**A step is an edit of the character’s own finished standing sheet,** not of the master: `out_6x/<id>.png` goes in, and only the legs and arms change. So a character needs his standing sheet approved first, and his clothes carry over by themselves.
+`manifests/steps.json` holds each step once for the whole cast: `step_near`, `step_pass`, `step_far`, for the hero, his five looks and the guard, 21 sheets. **A step is an edit of the character’s own finished standing sheet,** `out_6x/<id>.png`. The generator looks for it before anything is paid for, and stops with its name if it is missing.
 
-A second manifest, `steps.json`, holds each step once for the whole cast. Worked example:
-
-```json
-{
-  "id": "step_near",
-  "applies_to": ["hero", "hero_studded_hide", "guard"],
-  "change": {
-    "side": "A long step to the right. The leg NEARER to the viewer is in front, its heel just touching the ground, all of it visible. The leg FARTHER from the viewer is behind. The near arm swings back, the far arm forward.",
-    "front": "A step towards the viewer. Arms hang loosely. The leg on the VIEWER'S RIGHT is lifted: knee bent, foot clear of the ground.",
-    "back": "A step away from the viewer. Arms hang loosely. The leg on the VIEWER'S RIGHT is lifted: knee bent."
-  },
-  "keep": "face, hair, clothes, held things, size of the head, height"
-}
-```
-
-Two more complete the walk, `step_pass` (side: the legs pass, the near leg straight, the far foot lifted) and `step_far` (side: the leg farther from the viewer in front). Only the side view is used from those two. The second step of the front and back view is the first one mirrored, as in the original; a thing worn on one side changes sides with it.
-
-- **Files:** `raw/<id>__step_near_c1.png` and so on, `out_1x/<id>__step_near.png`.
-- **Anchors:** the floor stays at y = 799. The feet cannot give the middle any more, because the normaliser would push the body sideways when one foot is lifted. The head can: on the master the middle of the top 20 rows of cells is at **278.5, 764.5 and 1277.5** (side, front, back). So `render_aligned` would take `--align head` with these three numbers. A step should also land within 3 cells of the height of its own standing sheet.
-- **To watch in QA:** the same leg in front in `step_near` and `step_far`. It happened to Landor’s hero. Lay the two side by side.
-- **Cost:** three calls a character and candidate. The hero, his five looks and the guard are the only ones who walk: 21 sheets.
+- **Files:** `raw/<id>__step_near_c1.png`, `out_6x/<id>__step_near.png`, `out_1x/<id>__step_near.png`.
+- **Anchors:** `normalize_sprite.py --align head --standing out_6x/<id>.png`. The floor stays at y = 799. The middle comes from the head (the top 20 rows of cells), since a lifted foot would push the body sideways. On the master the heads are at 278.5, 764.5 and 1277.5.
+- **Flag:** a step more than 3 cells taller or shorter than the standing figure.
+- **The second step** of the front and back view is the first one mirrored, by `art_intake.py`. The armband changes sides with it, as everything on the original’s figure does. Only the side view is used from `step_pass` and `step_far`.
 
 ## 2. Creatures with one view
 
-**One figure, on the middle anchor, same grid, same floor.** A creature is an edit of a finished creature of Landor’s of about the same bulk, so there is a small set of one-view masters instead of one. `proposal/creature_large.png` is an example: Landor’s brown mound, 80 x 95 cells, middle at 764.5, floor at 799.
+`manifests/creatures.json`: 32 of the open lands, 12 of the dungeons, and Pegasus in three wing beats. One figure on the middle anchor, 764.5, the same grid, the same floor.
 
-| Size class | Cells tall or wide | A master from Landor |
+- **Start:** each entry names a finished creature of Landor’s in `master/creature_….png`. The original’s own picture goes along second, from `originals/`, “for silhouette, direction and colour only”.
+- **Normaliser:** `--views 1` takes the whole sheet as one band, `--key green` takes a green ground, and `--size-class` flags what is too large or small for its class:
+
+| Class | Cells wide | Cells tall |
 | --- | --- | --- |
-| `creature_large` | 85 to 95 | the brown mound (standing masses) |
-| `creature_wide` | 70 to 95 wide, 60 to 80 tall | the crab, the manta ray |
-| `creature_upright` | 85 to 95 tall, 50 to 80 wide | the blue knight, the horned beast |
+| `upright` | 45 to 96 | 72 to 96 |
+| `large` | 70 to 96 | 72 to 96 |
+| `wide` | 70 to 96 | 50 to 88 |
 
-Which finished figure suits each of ours is listed for all 42 in `books/legacy/sources/art/NOTES.md`; the entry can name it directly. Worked example for `creatures.json`:
-
-```json
-{
-  "id": "blistopod",
-  "original": "creature-18-blistopod",
-  "master": "creature_large",
-  "what": "A great domed walker whose blistered mantle falls in heavy lobes to the ground on both sides like a cloak held shut.",
-  "silhouette": "A bell with a small knob on top, as wide as it is high. In the dark hollow at the front a small sour face with slanting eyes and a round mouth.",
-  "main_colour": "moss green, in darker and lighter tones, over nearly the whole body",
-  "stance": "Stands still, facing the viewer.",
-  "exclusions": ["no open red mouth", "no arms", "no ground", "no moss or leaves around it"],
-  "chroma_key": "magenta",
-  "post_process": { "outline_target_luma": 30 }
-}
-```
-
-- **Prompt:** the handover’s, with “the one figure” for “the three figures” and *What, Silhouette, Main colour, Stance* for the person’s fields.
-- **A second picture:** the original’s own creature, enlarged (`originals-….png` in the packets), “for silhouette and colour only”.
-- **Normaliser:** needs a `--views 1` that takes the whole sheet as one band with the middle anchor; the height flag would come from the size class.
-- **`chroma_key`:** purple creatures cannot stand on magenta. On it, the Giant Slug loses about half of itself. It wants green, and the test for ground in `extract_clean_grid` would have to follow.
+- **Green:** the Giant Slug, the right-hand bumper and the amethyst coin are purple and stand on green. On magenta the slug lost about half of itself. The finished sheets are on magenta again, like all others.
+- **Night Stalker and Dangler** have nothing near them in Landor. Their entries say `"master": null`, and `manner` names a sheet that only shows how to draw. The first good one becomes its own master; the note in the entry says how.
 
 ## 3. Things
 
-Cards, stones, the ball, the raft, the stuffed heads: the same schema as creatures with `"kind": "thing"`, no `stance`, and `"anchor": "centre"`, because a card has no feet. Example:
+`manifests/things.json`: card, stone, ball, bumpers and buckets, the stuffed heads and the strange plant, the Compendium closed and open, the raft, firebolts and arrow, keys, coins, crown and sceptre. The same fields, `"anchor": "centre"` where a thing does not stand on a floor (`--align centre`, the middle of its height at 511.5).
 
-```json
-{
-  "id": "card_blank",
-  "original": "card-hidden",
-  "kind": "thing",
-  "anchor": "centre",
-  "master": null,
-  "what": "A nearly square playing card of thick ivory stock, a double angle bracket stamped in dark red in each corner, nothing in the middle.",
-  "silhouette": "A square with slightly rounded corners, 60 x 60 cells.",
-  "main_colour": "ivory",
-  "exclusions": ["no number", "no suit", "no pattern"]
-}
-```
+**The first good one becomes the master of its kind:** card, stone, bumper, and the dark stuffed head. Paintings stay outside the pipeline.
 
-No finished thing of the family is near these, so the first good one of them should become their master. Paintings (exhibits, title, ending) are not pixel art and stay outside the pipeline.
+## One command for each kind
+
+`scripts/normalize_batch.py --kind characters`, `steps`, `creatures` or `things` finds every candidate in `raw/`, reads from the manifest which flags it needs, and writes `out_6x/`, `out_1x/` and `qa/`.
+
+## What changed in the building
+
+- **More masters, one for each kind of body.** The proposal had three, one for each size class. There are 48, because what a creature starts from matters more than its size: a snake from a snake, a winged one from an eagle.
+- **`edit_of`.** Some things start from another finished one of ours, so that they match: Pegasus’s wings, the sails, the raft waiting, five coins, five stuffed heads, the red bucket.
+- **Masters have been through the normaliser once,** so that they come back from it unchanged. Landor’s outlines are a little lighter than yours and were deepened.
+- **The middle of a creature is the middle of its whole width,** not of its feet, which may stand anywhere under it.
+- **The middle of a head comes from the character’s own standing sheet,** and from the master only when none is given. A helmet with a crest has its middle elsewhere.
+- **Coins, keys, crown and sceptre were added.** The original only names them. They start from Landor’s keys and treasures.
+- **The comparison picture shows the back view too,** and for creatures and things what they started from.
+- **Nothing here has been tried with the image model,** apart from the three-view characters.

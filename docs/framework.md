@@ -22,6 +22,8 @@ the-forgotten-books/
   research/                  recovery of the originals: extraction/, tools/, RECOVERY_*.md
 ```
 
+Each book is a package of its own with its own `package.json`, installed and built from inside its folder; the root `package.json` only passes `check`, `test` and `build` on to the books that have them. The root becomes an npm workspace on the day the first piece moves to `shared/`, not before, so that Landor keeps installing exactly as it did in its own repository.
+
 Each book has a `book.json` that the shelf reads: its name, the original it comes from, how far along it is, where its page is and what its saved games are called.
 
 ## A book

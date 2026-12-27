@@ -384,7 +384,7 @@ FORMULAS = {
     "town": [
         F("your blow hits a guard", "154:2500", None, "RND < (AG+16)*(99+8*WT)/7000/VD, VD = guardDefenceTimes99/99; magic RND < .15*SQR(SM)"),
         F("your blow", "154:2555", None, "b = INT(1+ZT*(WT/2+1)/4); INT(b/2+RND*b). Magic: b = (1.5 flame, 2.5 firebolt)*(22+22*RND); INT(b/distance+1)", source="154:2840"),
-        F("a guard's blow", "154:3020-3030", None, "misses when RND < AG/80; else INT(VB*(120+250*RND)/(A+3)^.8/EN^.8+3), VB = guardAttackTimes99/99, A = AT-8 with armour (1 to 5), 0 without", basic_note="AT+8*(AT>0)"),
+        F("a guard's blow", "154:3020-3030", None, "misses when RND < AG/80; else INT(VB*(120+250*RND)/(A+3)^.8/EN^.8+3), VB = guardAttackTimes99/99, A = AT-8 with armour (1 to 5), 0 without", note="AT+8*(AT>0)"),
         F("guards' hit points", "154:25030", None, "guardHitPoints of the town, all alike"),
         F("buy-back bargaining", "154:7200-7480", None, "S8 = min(price, INT(price*KA^.7/11)); his first offer S5 = INT(S8*6/14 + RND*S8/14), the most he will pay S8. Follow the listing for the steps between")],
     "castle": [

@@ -132,7 +132,7 @@
    "at": "154:3020-3030",
    "basic": null,
    "reads": "misses when RND < AG/80; else INT(VB*(120+250*RND)/(A+3)^.8/EN^.8+3), VB = guardAttackTimes99/99, A = AT-8 with armour (1 to 5), 0 without",
-   "basic_note": "AT+8*(AT>0)"
+   "note": "AT+8*(AT>0)"
   },
   {"name": "guards' hit points", "at": "154:25030", "basic": null, "reads": "guardHitPoints of the town, all alike"},
   {

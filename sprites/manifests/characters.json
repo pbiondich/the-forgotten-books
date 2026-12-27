@@ -231,9 +231,9 @@
     "name": "Food seller",
     "original": "merchant",
     "master": "master_reference",
-    "identity": "A solid, round-faced shopkeeper of about 50 with a warm sunburnt face.",
-    "head_hair": "Bare-headed. Short grey hair, gone from the front.",
-    "torso": "A clean bright white shirt with rolled sleeves under a long clean white apron to below the knee. White, grey and skin are the only large colours.",
+    "identity": "A stout, round-faced shopkeeper of about 50 with a warm sunburnt face and a big belly. From far away he must read as one white apron under a ginger moustache.",
+    "head_hair": "Bare-headed. Bald on top, with a fringe of ginger-brown hair at the sides and a large ginger-brown moustache. No ponytail.",
+    "torso": "A long clean bright white apron from the chest to below the knee, tied at the back, over a warm russet-brown shirt with the sleeves rolled above the elbow. The white apron is his one large colour.",
     "legs_feet": "Plain grey trousers and dark brown shoes.",
     "pose": {
       "side": "The near hand is raised to chest height with the palm open, in the middle of a bargain. The far arm is at the side.",
@@ -251,95 +251,106 @@
       "no gold band",
       "no cord belt",
       "no cap",
+      "no chef's hat",
       "no weapon in the hands",
-      "no other bright colour",
       "no counter"
     ],
     "post_process": {
       "clean_white_garment": true,
       "outline_target_luma": 30
-    }
+    },
+    "note": "In the original every keeper is the one white merchant. Here each is dressed by the trade, with one piece of white kept as the merchant's mark. Paul, 27 December."
   },
   {
     "id": "keeper_weapons",
     "name": "Weapon seller",
     "original": "merchant",
     "master": "master_reference",
-    "identity": "A broad shopkeeper of about 45 with heavy forearms and a square jaw.",
-    "head_hair": "Bare-headed. Cropped iron-grey hair and a short grey beard.",
-    "torso": "A clean bright white shirt with rolled sleeves under a long clean white apron to below the knee. White, grey and skin are the only large colours.",
-    "legs_feet": "Plain grey trousers and dark brown shoes.",
+    "identity": "A broad, heavy-armed smith of about 40 with a square jaw and soot on his forearms. From far away he must read as one dark leather apron and two bare arms.",
+    "head_hair": "Cropped black hair and a short black beard. A narrow white cloth is tied round the brow as a sweatband. No ponytail.",
+    "torso": "A thick smith's apron of dark brown leather from the chest to the knee, scorched black in patches, held by a strap round the neck. Under it a sleeveless dark grey shirt, so that both arms are bare to the shoulder. The white headcloth is the only white on him.",
+    "legs_feet": "Dark brown trousers and heavy black boots.",
     "pose": {
-      "side": "The near hand is raised to chest height with the palm open, in the middle of a bargain. The far arm is at the side.",
-      "front_and_back": "His right hand (viewer's LEFT in the front view, viewer's RIGHT in the back view) is raised to chest height with the palm open, in the middle of a bargain. The other arm is at the side."
+      "side": "Arms hang naturally at his sides.",
+      "front_and_back": "Both fists rest on his hips, with elbows out and a clear gap of pure magenta (#FF00FF) between each arm and the torso."
     },
     "asymmetry": [
       {
-        "item": "A short hammer stuck in the apron string",
+        "item": "A short iron hammer with a wooden handle, stuck head-up in the apron string",
         "anatomical_side": "left",
         "location": "hip",
         "opposite_side_note": "nothing on the right hip"
       }
     ],
     "exclusions": [
+      "no white tunic",
+      "no white apron",
       "no gold band",
       "no cord belt",
-      "no cap",
+      "no helmet",
+      "no armour",
       "no weapon in the hands",
-      "no other bright colour",
+      "no anvil",
       "no counter"
     ],
     "post_process": {
-      "clean_white_garment": true,
+      "clean_white_garment": false,
       "outline_target_luma": 30
-    }
+    },
+    "note": "In the original every keeper is the one white merchant. Here each is dressed by the trade, with one piece of white kept as the merchant's mark. Paul, 27 December."
   },
   {
     "id": "keeper_magic",
     "name": "Magic seller",
     "original": "merchant",
     "master": "master_reference",
-    "identity": "A thin, sharp-nosed shopkeeper of about 60 with raised eyebrows.",
-    "head_hair": "Bare-headed. Long grey hair combed straight back.",
-    "torso": "A clean bright white shirt with rolled sleeves under a long clean white apron to below the knee. White, grey and skin are the only large colours.",
-    "legs_feet": "Plain grey trousers and dark brown shoes.",
+    "identity": "A thin, sharp-nosed man of about 60 with raised eyebrows, who knows more than he will sell. From far away he must read as one tall plum-purple shape with a white collar.",
+    "head_hair": "Bare-headed. Long silver hair combed straight back to the shoulders. No beard. No ponytail.",
+    "torso": "A narrow robe of deep plum purple with close sleeves, buttoned to the neck, with a broad flat collar of clean white linen lying on the shoulders. A thin black belt.",
+    "legs_feet": "The robe reaches the ankles. Pointed black shoes.",
     "pose": {
-      "side": "The near hand is raised to chest height with the palm open, in the middle of a bargain. The far arm is at the side.",
-      "front_and_back": "His right hand (viewer's LEFT in the front view, viewer's RIGHT in the back view) is raised to chest height with the palm open, in the middle of a bargain. The other arm is at the side."
+      "side": "The near arm is bent and holds a small phial up at chest height. The far arm is at the side.",
+      "front_and_back": "His right hand (viewer's LEFT in the front view, viewer's RIGHT in the back view) holds a small phial up at chest height, beside the body, not in front of it. The left arm hangs at the side."
     },
     "asymmetry": [
       {
-        "item": "A small glass phial with one bright spark in it",
-        "anatomical_side": "left",
+        "item": "A small clear glass phial with one blue-white spark in it",
+        "anatomical_side": "right",
         "location": "hand",
-        "opposite_side_note": "the right hand is empty and raised"
+        "opposite_side_note": "the left hand is empty and hangs"
       }
     ],
     "exclusions": [
+      "no white tunic",
+      "no apron",
+      "no pointed hat",
+      "no stars on the robe",
+      "no staff",
+      "no beard",
       "no gold band",
       "no cord belt",
-      "no cap",
-      "no weapon in the hands",
-      "no other bright colour",
+      "no black robe",
+      "no orange bottle",
       "no counter"
     ],
     "post_process": {
-      "clean_white_garment": true,
+      "clean_white_garment": false,
       "outline_target_luma": 30
-    }
+    },
+    "note": "In the original every keeper is the one white merchant. Here each is dressed by the trade, with one piece of white kept as the merchant's mark. Paul, 27 December."
   },
   {
     "id": "keeper_healer",
     "name": "Healer",
     "original": "merchant",
     "master": "master_reference",
-    "identity": "A calm woman of about 50 with a kind, tired face.",
-    "head_hair": "Bare-headed. Grey hair in a plain knot at the back.",
-    "torso": "A clean bright white shirt with rolled sleeves under a long clean white apron to below the knee. White, grey and skin are the only large colours.",
-    "legs_feet": "Plain grey trousers and dark brown shoes.",
+    "identity": "A calm, sturdy woman of about 40 with a kind, tired face. From far away she must read as one oatmeal-coloured shape under a white headcloth.",
+    "head_hair": "A plain white linen coif that covers the hair and ties under the chin. A little brown hair shows at the forehead.",
+    "torso": "A plain long-sleeved habit of undyed oatmeal-coloured linen, belted with a strip of the same cloth. The sleeves are pushed back from the wrists. No apron.",
+    "legs_feet": "The habit reaches the ankles. Plain brown shoes.",
     "pose": {
-      "side": "The near hand is raised to chest height with the palm open, in the middle of a bargain. The far arm is at the side.",
-      "front_and_back": "Her right hand (viewer's LEFT in the front view, viewer's RIGHT in the back view) is raised to chest height with the palm open, in the middle of a bargain. The other arm is at the side."
+      "side": "The hands are held together in front of the waist.",
+      "front_and_back": "The hands are folded together in front of the waist. In the back view only the elbows show."
     },
     "asymmetry": [
       {
@@ -350,154 +361,171 @@
       }
     ],
     "exclusions": [
+      "no white tunic",
+      "no apron",
+      "no red cross",
       "no gold band",
       "no cord belt",
-      "no cap",
-      "no weapon in the hands",
-      "no other bright colour",
+      "no jewels",
+      "no weapon",
       "no counter"
     ],
     "post_process": {
-      "clean_white_garment": true,
+      "clean_white_garment": false,
       "outline_target_luma": 30
-    }
+    },
+    "note": "In the original every keeper is the one white merchant. Here each is dressed by the trade, with one piece of white kept as the merchant's mark. Paul, 27 December."
   },
   {
     "id": "keeper_fortune_teller",
     "name": "Fortune teller",
     "original": "merchant",
     "master": "master_reference",
-    "identity": "A small old woman with a lined face and half-closed eyes.",
-    "head_hair": "Bare-headed. Loose grey-white hair to the shoulders.",
-    "torso": "A clean bright white shirt with rolled sleeves under a long clean white apron to below the knee. White, grey and skin are the only large colours.",
-    "legs_feet": "Plain grey trousers and dark brown shoes.",
+    "identity": "A small, bent old woman with a lined brown face and half-closed eyes. From far away she must read as one dark red shawl with a pale ball of glass in the middle.",
+    "head_hair": "A fringed shawl of dark wine red is drawn over the head and falls over both shoulders to the elbows. Loose grey-white hair shows at the temples.",
+    "torso": "Under the shawl a blouse of clean white linen with full sleeves. The fringe of the shawl is a dull gold. She holds, in both hands and in the middle of the chest, a milky glass ball the size of an apple.",
+    "legs_feet": "A long full skirt of charcoal grey that reaches the ground. No feet show.",
     "pose": {
-      "side": "The near hand is raised to chest height with the palm open, in the middle of a bargain. The far arm is at the side.",
-      "front_and_back": "Her right hand (viewer's LEFT in the front view, viewer's RIGHT in the back view) is raised to chest height with the palm open, in the middle of a bargain. The other arm is at the side."
+      "side": "Both hands hold a glass ball in front of the chest.",
+      "front_and_back": "Both hands cup a glass ball in front of the chest. In the back view only the elbows show and the ball is hidden."
     },
-    "asymmetry": [
-      {
-        "item": "A milky glass ball the size of an apple, held against the chest",
-        "anatomical_side": "left",
-        "location": "hand",
-        "opposite_side_note": "the right hand is empty and raised"
-      }
-    ],
+    "asymmetry": [],
     "exclusions": [
+      "no white tunic",
+      "no apron",
+      "no hoop earrings",
+      "no coins",
+      "no cards",
+      "no pointed hat",
       "no gold band",
       "no cord belt",
-      "no cap",
-      "no weapon in the hands",
-      "no other bright colour",
+      "no table",
       "no counter"
     ],
     "post_process": {
-      "clean_white_garment": true,
+      "clean_white_garment": false,
       "outline_target_luma": 30
-    }
+    },
+    "note": "In the original every keeper is the one white merchant. Here each is dressed by the trade, with one piece of white kept as the merchant's mark. Paul, 27 December."
   },
   {
     "id": "keeper_schoolmaster",
     "name": "Schoolmaster",
     "original": "merchant",
     "master": "master_reference",
-    "identity": "A lean, very upright man of about 55 with a stern face.",
-    "head_hair": "Bare-headed. Short grey hair, parted at the side, and a narrow grey moustache.",
-    "torso": "A clean bright white shirt with rolled sleeves under a long clean white apron to below the knee. White, grey and skin are the only large colours.",
-    "legs_feet": "Plain grey trousers and dark brown shoes.",
+    "identity": "A lean, very upright man of about 55 with a stern face. From far away he must read as one black gown with two white tabs at the throat and thin pale legs.",
+    "head_hair": "Bare-headed. Short grey hair, parted at the side, and a narrow grey moustache. No ponytail.",
+    "torso": "A black scholar's gown that hangs open from the shoulders to the knee, with wide sleeves. At the throat two short white linen bands. Under the gown a dark grey coat buttoned to the neck.",
+    "legs_feet": "Dark grey breeches to the knee, white stockings and black buckled shoes. The legs show below the gown.",
     "pose": {
-      "side": "The near hand is raised to chest height with the palm open, in the middle of a bargain. The far arm is at the side.",
-      "front_and_back": "His right hand (viewer's LEFT in the front view, viewer's RIGHT in the back view) is raised to chest height with the palm open, in the middle of a bargain. The other arm is at the side."
+      "side": "Arms hang at his sides. The near hand holds a thin pointer, its tip toward the ground.",
+      "front_and_back": "His right hand (viewer's LEFT in the front view, viewer's RIGHT in the back view) holds a thin pointer at his side, its tip toward the ground. The left arm hangs at the side."
     },
     "asymmetry": [
       {
-        "item": "A thin wooden pointer",
-        "anatomical_side": "left",
+        "item": "A thin straight wooden pointer about as long as his arm",
+        "anatomical_side": "right",
         "location": "hand",
-        "opposite_side_note": "the right hand is empty and raised"
+        "opposite_side_note": "the left hand is empty"
       }
     ],
     "exclusions": [
+      "no white tunic",
+      "no apron",
+      "no mortarboard",
+      "no cap",
+      "no spectacles",
+      "no book",
       "no gold band",
       "no cord belt",
-      "no cap",
-      "no weapon in the hands",
-      "no other bright colour",
+      "no floor-length robe",
       "no counter"
     ],
     "post_process": {
-      "clean_white_garment": true,
+      "clean_white_garment": false,
       "outline_target_luma": 30
-    }
+    },
+    "note": "In the original every keeper is the one white merchant. Here each is dressed by the trade, with one piece of white kept as the merchant's mark. Paul, 27 December."
   },
   {
     "id": "keeper_card_dealer",
     "name": "Card dealer",
     "original": "merchant",
     "master": "master_reference",
-    "identity": "A smooth-faced man of about 40 with a knowing look. The mouth: one short flat line.",
-    "head_hair": "Bare-headed. Sleek dark grey hair combed back.",
-    "torso": "A clean bright white shirt with rolled sleeves under a long clean white apron to below the knee. White, grey and skin are the only large colours.",
-    "legs_feet": "Plain grey trousers and dark brown shoes.",
+    "identity": "A smooth-faced man of about 35 with a knowing look. The mouth: one short flat line. From far away he must read as white sleeves, a black waistcoat and a fan of red cards.",
+    "head_hair": "Bare-headed. Sleek black hair combed straight back. No beard. No ponytail.",
+    "torso": "A close black waistcoat with small brass buttons over a clean white shirt with full sleeves. A black garter on each upper arm. No apron.",
+    "legs_feet": "Plain dark grey trousers and black shoes.",
     "pose": {
-      "side": "The near hand is raised to chest height with the palm open, in the middle of a bargain. The far arm is at the side.",
-      "front_and_back": "His right hand (viewer's LEFT in the front view, viewer's RIGHT in the back view) is raised to chest height with the palm open, in the middle of a bargain. The other arm is at the side."
+      "side": "The near arm is bent and holds a fan of cards up at chest height. The far hand is held out low with the palm open.",
+      "front_and_back": "His right hand (viewer's LEFT in the front view, viewer's RIGHT in the back view) holds a fan of cards up at chest height, beside the body. His left hand is held out low with the palm open, inviting a bet."
     },
     "asymmetry": [
       {
-        "item": "A small fan of blank white cards",
-        "anatomical_side": "left",
+        "item": "A fan of five playing cards seen from the back: each a clear separate rectangle of dark red with a white edge",
+        "anatomical_side": "right",
         "location": "hand",
-        "opposite_side_note": "the right hand is empty and raised"
+        "opposite_side_note": "the left hand is empty and open"
       }
     ],
     "exclusions": [
+      "no white tunic",
+      "no apron",
+      "no hat",
+      "no eyeshade",
+      "no signs or numbers on the cards",
+      "no coins",
+      "no dice",
       "no gold band",
       "no cord belt",
-      "no cap",
-      "no weapon in the hands",
-      "no other bright colour",
-      "no counter",
-      "no signs on the cards"
+      "no table",
+      "no counter"
     ],
     "post_process": {
-      "clean_white_garment": true,
+      "clean_white_garment": false,
       "outline_target_luma": 30
-    }
+    },
+    "note": "In the original every keeper is the one white merchant. Here each is dressed by the trade, with one piece of white kept as the merchant's mark. Paul, 27 December."
   },
   {
     "id": "keeper_jailer",
     "name": "Jailer",
     "original": "merchant",
     "master": "master_reference",
-    "identity": "A heavy, good-humoured man of about 50 with a thick neck.",
-    "head_hair": "Bare-headed. Bald, with a grey fringe and grey side-whiskers.",
-    "torso": "A clean bright white shirt with rolled sleeves under a long clean white apron to below the knee. White, grey and skin are the only large colours.",
-    "legs_feet": "Plain grey trousers and dark brown shoes.",
+    "identity": "A heavy, good-humoured man of about 50 with a thick neck and a big belly. From far away he must read as a bald head, a black-brown jerkin and a ring of keys.",
+    "head_hair": "Bare-headed. Bald, with dark brown side-whiskers down to the jaw. No ponytail.",
+    "torso": "A long sleeveless jerkin of black-brown leather to the top of the thigh, with one row of dull iron studs down the front. Under it a grubby off-white shirt with the sleeves rolled to the elbow. A broad black belt with a square iron buckle.",
+    "legs_feet": "Plain grey trousers and heavy black boots.",
     "pose": {
-      "side": "The near hand is raised to chest height with the palm open, in the middle of a bargain. The far arm is at the side.",
-      "front_and_back": "His right hand (viewer's LEFT in the front view, viewer's RIGHT in the back view) is raised to chest height with the palm open, in the middle of a bargain. The other arm is at the side."
+      "side": "Arms hang naturally at his sides.",
+      "front_and_back": "Both fists rest on his hips, with elbows out and a clear gap of pure magenta (#FF00FF) between each arm and the torso."
     },
     "asymmetry": [
       {
-        "item": "A large iron ring with three keys, hanging from the apron string",
+        "item": "A large iron ring with three big keys, hanging from the belt",
         "anatomical_side": "left",
         "location": "hip",
         "opposite_side_note": "nothing on the right hip"
       }
     ],
     "exclusions": [
+      "no white tunic",
+      "no apron",
       "no gold band",
       "no cord belt",
-      "no cap",
+      "no helmet",
+      "no armour plates",
+      "no yellow",
+      "no club",
+      "no sword",
       "no weapon in the hands",
-      "no other bright colour",
       "no counter"
     ],
     "post_process": {
-      "clean_white_garment": true,
+      "clean_white_garment": false,
       "outline_target_luma": 30
-    }
+    },
+    "note": "In the original every keeper is the one white merchant. Here each is dressed by the trade, with one piece of white kept as the merchant's mark. Paul, 27 December."
   },
   {
     "id": "casandra",

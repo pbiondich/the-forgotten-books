@@ -18,8 +18,8 @@ import { W } from './words.ts';
 
 type Asked = Extract<Question, { ask: 'contest' }>;
 type Phase = 'rest' | 'ready' | 'scramble' | 'choose' | 'let go' | 'fall' | 'after' | 'title' | 'run';
-export interface Host { noise: Noise; answer(a: Answer): void; draw(): void; /** The edge of the picture turns red, or back. */ late(on: boolean): void; hurt(): void; gold(): number }
-const EASY = 2, HASTE = 8, AFTER = 130, /** Beats for which a touch counts at the least, so that a quick one is not missed between two looks. */ TOUCH = 7;
+export interface Host { noise: Noise; answer(a: Answer): void; draw(): void; /** The edge of the picture turns red, or back. */ late(on: boolean): void; hurt(): void; gold(): number; /** On a phone: the bet and the colour, which the picture there leaves out. */ told(): HTMLElement | null }
+const EASY = 2, HASTE = 8, AFTER = 130, /** The ball lies in its bucket for a moment before anybody speaks. */ RESTS = 50, /** Beats for which a touch counts at the least, so that a quick one is not missed between two looks. */ TOUCH = 7;
 
 export class Contest {
   private o: Host; private phase: Phase = 'rest'; private q: Asked | null = null; private over = 0;
@@ -52,7 +52,7 @@ export class Contest {
       case 'rest': if (b.interval && !calm && this.before < LONGEST) { turn(); this.before++; } break; // while he thinks about his bet
       case 'scramble': { const was = b.interval; b.interval = EASY; turn(); b.interval = was; if (++this.t >= SCRAMBLE) { this.phase = 'choose'; this.t = 0; this.pass(); this.o.draw(); } break; }
       case 'choose': turn(); if (++this.t >= this.q!.terms.limit) this.go(6); else this.pass(); break;
-      case 'fall': { const was = this.t++, count = (t: number) => Math.floor((t * FALL) / SEEN_DOWN); if (count(this.t) > count(was)) turn(); /* the board counts a little more slowly than the time goes by */ if (this.t >= SEEN_DOWN) { this.phase = 'after'; this.t = 0; this.fallen?.(); this.fallen = null; } break; }
+      case 'fall': { if (this.t >= SEEN_DOWN) { if (++this.t >= SEEN_DOWN + RESTS) { this.phase = 'after'; this.t = 0; this.fallen?.(); this.fallen = null; } break; } const was = this.t++, count = (t: number) => Math.floor((t * FALL) / SEEN_DOWN); if (count(this.t) > count(was)) turn(); /* the board counts a little more slowly than the time goes by */ break; }
       case 'after': { if (!this.q || !b.interval || this.t++ > AFTER) break; const was = b.interval; b.interval = HASTE; turn(); b.interval = was; break; }
     }
   }
@@ -68,8 +68,8 @@ export class Contest {
   /** The ball falls as the rules have it. */
   fall(way: number[]) { if (!this.board) return Promise.resolve(); this.phase = 'fall'; this.way = way; this.t = 0; this.over = 0; this.o.noise.poke(BALL(SEEN_AT_ROW, SEEN_DOWN)); return new Promise<void>((ok) => { this.fallen = ok; }); }
   /** A press on the picture. */
-  bucket(x: number, y: number) { const n = this.phase === 'choose' ? bucketAt(x, y) : null; if (n) this.go(n); }
-  boardNow(t: Table & { game: 'flipflop' }): BoardNow { const up = this.phase === 'fall' || this.phase === 'after'; return { bumpers: this.board?.bumpers ?? boardAt(t).bumpers, turned: this.turned, ball: up && this.way ? ballAt(this.way, this.phase === 'after' ? SEEN_DOWN : this.t) : ballAt([], 0), gold: this.o.gold(), bet: t.bet, number: this.number, red: t.bet ? t.red : null }; }
+  bucket(x: number, y: number, wide: number) { const n = this.phase === 'choose' ? bucketAt(x + 320 - wide, y) : null; if (n) this.go(n); }
+  boardNow(t: Table & { game: 'flipflop' }): BoardNow { const up = this.phase === 'fall' || this.phase === 'after'; return { bumpers: this.board?.bumpers ?? boardAt(t).bumpers, turned: this.turned, ball: up && this.way ? ballAt(this.way, this.phase === 'after' ? SEEN_DOWN : Math.min(this.t, SEEN_DOWN)) : ballAt([], 0), gold: this.o.gold(), bet: t.bet, number: this.number, red: t.bet ? t.red : null }; }
 
   // ---- the stadium
   private begin() { if (this.phase !== 'ready' || !this.arena) return; const level = this.q!.terms.speed; this.begun = true; this.phase = 'title'; if (level) { this.o.noise.poke(sweeps(level)); this.t = sweepsLast(level) + 300; } else this.t = 500; this.o.draw(); }
@@ -86,11 +86,13 @@ export class Contest {
   arenaNow(t: Table & { game: 'stadium' }): ArenaNow { const a = this.arena; return { weapon: t.school === 'weapon', facing: a?.facing ?? 0, bolts: a?.bolts ?? [], arrows: a?.arrows ?? [], waiting: a?.waiting ?? 0, hits: Math.min(this.q?.terms.limit === 4 ? 5 : 11, a?.hits ?? t.hits), title: (this.phase === 'ready' || this.phase === 'title') && this.q ? this.q.text : null }; }
 
   // ---- beside the picture
+  /** While the ball falls: what has been chosen, still in its place. */
+  standing(): HTMLElement | null { return this.q?.contest === 'flipflop' && this.board ? this.panel(this.q) : null; }
   panel(q: Asked): HTMLElement {
-    const head = h('h2', {}, q.text);
+    const wait = this.phase === 'scramble', head = h('h2', {}, wait ? W.contest.wait : q.text);
     if (q.contest === 'flipflop') {
       if (this.phase === 'ready') return h('div', { cls: 'asks' }, head, button(W.contest.go, () => { this.scramble(); this.o.draw(); }, { cls: 'main', k: 'go' }));
-      return h('div', { cls: 'asks picks buckets' }, head, ...[1, 2, 3, 4, 5, 6].map((n) => { const b = button(String(n), () => this.go(n), { k: 'bucket' + n, note: W.contest.pays(PAYS[n - 1]) }) as HTMLButtonElement; b.disabled = this.phase !== 'choose'; return b; }), q.terms.practice ? null : h('div', { cls: 'time', role: 'presentation' }, h('i', { id: 'time' })));
+      return h('div', { cls: 'asks picks buckets' }, head, ...[1, 2, 3, 4, 5, 6].map((n) => { const b = button(String(n), () => this.go(n), { k: 'bucket' + n, note: W.contest.pays(PAYS[n - 1]), cls: this.number === n ? 'taken' : '' }) as HTMLButtonElement; b.disabled = this.phase !== 'choose'; return b; }), this.o.told(), q.terms.practice ? null : h('div', { cls: 'time', role: 'presentation' }, h('i', { id: 'time' })));
     }
     const weapon = !!q.terms.weapon, how = h('p', {}, `${weapon ? W.contest.shoot : W.contest.block} ${matchMedia('(pointer: coarse)').matches ? W.contest.touch : weapon ? W.contest.shootKeys : W.contest.blockKeys}`); if (this.phase === 'ready') return h('div', { cls: 'asks' }, head, how, button(W.contest.go, () => this.begin(), { cls: 'main', k: 'go', key: 'Enter' }));
     const arrow = (k: 'north' | 'east' | 'south' | 'west', d: Dir) => { const b = button(icon({ north: 'up', east: 'right', south: 'down', west: 'left' }[k]) as unknown as Node, () => { /* by the finger, below */ }, { k: 'face' + k, cls: `way ${k}`, label: W[k] }), up = () => this.hands(null, false); b.addEventListener('pointerdown', (e) => { e.preventDefault(); try { b.setPointerCapture(e.pointerId); } catch { /* gone already */ } this.hands(d, weapon); }); for (const e of ['pointerup', 'pointercancel'] as const) b.addEventListener(e, up); return b; };

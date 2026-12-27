@@ -27,7 +27,7 @@ export class Stride {
   run(dt: number, pace: number, r: Rules) {
     let left = dt; const was = [this.x, this.y]; this.moving = false; if (this.first) { this.first = false; const p = r.at(); this.put(p.x, p.y); }
     for (let n = 0; n < 12; n++) {
-      const to = r.at(), dx = to.x - this.x, dy = to.y - this.y, far = Math.max(Math.abs(dx), Math.abs(dy)); if (far > 2.6) { this.put(to.x, to.y); return; }
+      const to = { ...r.at() }, dx = to.x - this.x, dy = to.y - this.y, far = Math.max(Math.abs(dx), Math.abs(dy)); if (far > 2.6) { this.put(to.x, to.y); return; }
       if (far > 1e-6) { const each = pace * (Math.abs(dx) > 1e-6 && Math.abs(dy) > 1e-6 ? SLANT : 1), need = far / each; this.moving = true; if (need > left) { this.x += clampTo(dx, each * left); this.y += clampTo(dy, each * left); this.walked(was); return; } this.x = to.x; this.y = to.y; left -= need; }
       if (left <= 0) break; if (this.done && !this.road.length) { const f = this.done; this.done = null; if (r.free() && !this.held.length) f(); break; } const wish = this.wish(); if (!wish.length || !r.free()) break; const go = wish.filter((d) => r.open(d));
       if (!go.length) { const k = `${wish}@${to.x},${to.y}`; if (this.road.length) { this.road = []; this.done = null; } else if (this.pushed !== k) { this.pushed = k; this.face = wish[0]; this.pulse = null; r.step(wish[0]); } this.pulse = null; break; } // a push against what is in the way is told once
@@ -58,7 +58,7 @@ export class Gait {
     const swing = () => { let by = (((r.facing() - this.turn) % 4) + 6) % 4 - 2; if (by === -2) by = 2; return by; };
     { const by = swing(), most = spin * dt, soft = Math.abs(by) * (1 - Math.exp(-dt * 13)), go = Math.min(Math.abs(by), Math.max(Math.min(most, soft * 1.35), dt * 0.4)); if (Math.abs(by) > 1e-4) { this.turning = Math.abs(by) > 0.02; this.turn += Math.sign(by) * go; } else this.turn = Math.round(this.turn); }
     for (let n = 0; n < 8; n++) {
-      const to = r.at(), dx = to.x - this.x, dy = to.y - this.y, far = Math.max(Math.abs(dx), Math.abs(dy)); if (far > 2.2) { this.put(to.x, to.y, r.facing()); return; }
+      const to = { ...r.at() }, dx = to.x - this.x, dy = to.y - this.y, far = Math.max(Math.abs(dx), Math.abs(dy)); if (far > 2.2) { this.put(to.x, to.y, r.facing()); return; }
       if (far > 1e-6) { const need = far / pace; this.moving = true; if (need > left) { this.x += clampTo(dx, pace * left); this.y += clampTo(dy, pace * left); return; } this.x = to.x; this.y = to.y; left -= need; }
       if (!this.road.length && this.end === r.facing() && !this.queue.length) { const f = this.done; this.stop(); if (f && Math.abs(swing()) < 0.5) f(); else if (f) { this.end = r.facing(); this.done = f; } break; }
       const way = this.next(r.facing()); if (way === null || !r.free()) break; const side = way === 1 || way === 3; if (Math.abs(swing()) > (side ? 0.5 : 0.42)) break; // the next thing begins while the last turn is still coming round

@@ -61,7 +61,7 @@ export class Page {
     this.show.stop(); this.typing = this.waiting = this.next = null; this.game = g; this.seen = new Seen(g.s); if (g.question && g.s.place === 'museum' && g.s.museum.stale) this.seen.plaque = g.s.museum.display; this.memory = new Memory(card?.memory); this.lines = card?.lines ?? []; this.feed = []; this.fresh = 0; this.shop = null; this.offered = null; this.group = g.s.road.meeting?.count ?? 1; this.playing = true; this.busy = true; this.last = 'pass'; Object.assign(this.motion, STILL, { guards: new Map(), calm: calmly() }); for (const l of this.lines.slice(-4)) this.feed.push({ t: l.t, tone: 'dim', step: false, n: l.n ?? 1, turn: 0 });
     document.body.dataset.playing = 'true'; this.blank = 1; this.fit(); this.draw(); this.words(); this.memory.look(this.seen, g.s); const e = g.take(); await this.dark(false); if (g !== this.game) return; if (e.length) await this.shown(e); this.busy = false; if (g.question) this.put(g.question); this.idle = performance.now(); this.draw(); this.save();
   }
-  leave() { this.show.stop(); this.playing = false; this.hold(-1); document.body.dataset.playing = 'false'; this.typing = this.waiting = null; }
+  leave() { this.show.stop(); this.room.noise.where(null); this.playing = false; this.hold(-1); document.body.dataset.playing = 'false'; this.typing = this.waiting = null; }
   card(): Card { const s = this.game.s; return { at: Date.now(), place: this.placeName(), name: s.name, level: s.hero.level, day: Math.floor(s.days) + 1, pic: this.snap(), over: !!s.over, lines: this.lines.slice(-400), memory: this.memory.kept() }; }
   /** The picture as it stands, for the list of saved games. */
   private snap() { if (performance.now() - this.picAt > 1500 || !this.pic) { try { this.pic = this.view.toDataURL('image/png'); } catch { /* no picture then */ } this.picAt = performance.now(); } return this.pic; }
@@ -175,7 +175,7 @@ export class Page {
     const v = this.seen, s = this.game.s, hp = v.hero, low = hp.hp <= PLACES[s.place].lowAt(s), n = (x: number) => Math.max(0, Math.floor(x)).toLocaleString('en');
     patch($('#status'), [h('h1', {}, h('b', {}, s.name), h('span', {}, W.level(hp.level))), h('p', { cls: 'where' }, this.placeName()), h('div', { cls: `bar ${low ? 'low' : ''}`, role: 'img', 'aria-label': `${W.hitPoints} ${n(hp.hp)}` }, h('i', { style: `width:${Math.max(0, Math.min(100, (100 * hp.hp) / hp.maxHp))}%` })),
       h('div', { cls: 'purse' }, h('span', { cls: low ? 'low' : '' }, W.hitPoints, ' ', h('b', {}, n(hp.hp))), h('span', { cls: hp.food < 15 ? 'low' : '' }, W.food, ' ', h('b', {}, n(hp.food))), h('span', { cls: 'g' }, W.gold, ' ', h('b', {}, n(hp.gold))))]);
-    document.body.dataset.flying = String(v.flying); const f = $('#frame'); f.dataset.place = v.place; f.dataset.alarm = String(v.alarm); f.dataset.water = v.water; f.dataset.siren = String(v.siren);
+    document.body.dataset.flying = String(v.flying); this.room.noise.where({ place: v.place, fight: !!v.fight, alarm: v.alarm }); const f = $('#frame'); f.dataset.place = v.place; f.dataset.alarm = String(v.alarm); f.dataset.water = v.water; f.dataset.siren = String(v.siren);
   }
   /** Everything beside the picture, from what is so now. */
   draw() {

@@ -32,7 +32,7 @@ export function sheetOf(a: Arts, m: Memory, v: Seen, s: State, floor: number): S
 function land(a: Arts, m: Memory, v: Seen): Sheet {
   const n = v.place === 'museum' ? 0 : Math.min(v.land, 2), b = m.lands[n], s = new Screen(512, 512); s.fill(0); for (let y = 0; y < 128; y++) for (let x = 0; x < 128; x++) if (b.has(x + y * 128)) half(s, a.overworld, shown(n, x + 64, y + 64), x, y);
   const c = crop(s, (x, y) => b.has(x + y * 128), 128, 128, 4, [64, 44]); if (!c) return { title: W.lands[n], note: W.map.unseen, view: null };
-  const on = n < 2 ? PACK.townSquares.map(([x, y], i) => ({ x, y, i })).filter((t) => (t.i === 11) === (n === 1) && m.been.has(t.i)) : [], labels = on.map((t) => label(...c.at(t.x - 63, t.y - 64), PACK.towns[t.i])); if (!n) labels.push(label(...c.at(115, 42), W.museum)); if (v.place === 'overworld') labels.push(label(...c.at(v.you.x - 63, v.you.y - 63), '', 'you'));
+  const on = n < 2 ? PACK.townSquares.map(([x, y], i) => ({ x, y, i })).filter((t) => (t.i === 11) === (n === 1) && m.been.has(t.i)) : [], labels = on.map((t) => label(...c.at(t.x - 63, t.y - 64), PACK.towns[t.i])); if (!n && b.has(115 + 42 * 128)) labels.push(label(...c.at(115, 42), W.museum)); if (v.place === 'overworld') labels.push(label(...c.at(v.you.x - 63, v.you.y - 63), '', 'you'));
   return { title: W.lands[n], note: '', view: frame(canvas(c.o, 'map'), labels) };
 }
 function streets(a: Arts, m: Memory, v: Seen): Sheet {

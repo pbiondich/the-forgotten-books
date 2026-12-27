@@ -28,7 +28,7 @@ import { Show, type Tone } from './show.ts';
 import { counterCard, priceList, titleOf, TRADES } from './counter.ts';
 import { choiceName, coins, itemName } from './names.ts';
 import { Solid } from './solid/solid.ts';
-import { plain, tell } from './solid/quick.ts';
+import { plain, startles, tell } from './solid/quick.ts';
 import { thumb } from './thumb.ts';
 import { W } from './words.ts';
 
@@ -61,7 +61,7 @@ export class Page {
   }
 
   // ---- the solid world (page/solid/) -------------------------------------------------------------------------
-  private choose() { const on = prefs.look === 'solid'; if (on && !this.solid) { this.solid = Solid.make(this.arts, { seen: () => this.seen, state: () => this.game.s, motion: this.motion, free: () => this.free(), stride: (d) => this.stride(d), command: (c) => this.command(c), pace: () => [1, 0.86, 0.72, 0.6, 0.5][prefs.speed - 1] }); if (this.solid) this.view.before(this.solid.canvas); } else if (!on && this.solid) { this.solid.canvas.remove(); this.solid = null; } }
+  private choose() { const on = prefs.look === 'solid'; if (on && !this.solid) { this.solid = Solid.make(this.arts, { seen: () => this.seen, state: () => this.game.s, motion: this.motion, free: () => this.free(), stride: (d) => this.stride(d), command: (c) => this.command(c), staged: (k, now) => { const was = this.memory.staged.has(k); if (now) this.memory.staged.add(k); return was; }, pace: () => [1, 0.86, 0.72, 0.6, 0.5][prefs.speed - 1] }); if (this.solid) this.view.before(this.solid.canvas); } else if (!on && this.solid) { this.solid.canvas.remove(); this.solid = null; } }
   /** Whether what is seen just now is the solid world, and not the original's picture in its frame. */
   get inSolid() { return !!this.solid && !!this.seen && this.solid.shows(this.seen); }
   /** Whether the hero is walking there, for whoever waits for him to stand still. */
@@ -69,7 +69,7 @@ export class Page {
   /** One step of a walk in the solid world: a whole turn of the rules. When it was nothing but walking it is taken in at once and the walk goes on; anything else is shown as every turn is. */
   private stride(way: Dir): boolean {
     if (!this.free()) return false; const g = this.game; this.turn++; this.fresh = 0; try { if (!g.move(way)) return false; } catch (x) { console.error(x); g.take(); this.seen.all(g.s); return false; }
-    if (g.question || !plain(g.events)) { void this.run(() => true); return false; } tell(g.take(), g, this.seen, this.room.noise); this.memory.look(this.seen, g.s); this.idle = performance.now(); const said = this.feed.length; this.after(g); if (this.feed.length !== said) this.words(); this.status(); const now = performance.now(); if (now - this.keptAt > 900) { this.keptAt = now; this.save(); } return true;
+    if (g.question || !plain(g.events)) { const stop = !!g.question || startles(g.events); if (stop) this.solid!.halt(); void this.run(() => true).then(() => { if (stop) this.solid?.halt(); }); return false; } tell(g.take(), g, this.seen, this.room.noise); this.memory.look(this.seen, g.s); this.idle = performance.now(); const said = this.feed.length; this.after(g); if (this.feed.length !== said) this.words(); this.status(); const now = performance.now(); if (now - this.keptAt > 900) { this.keptAt = now; this.save(); } return true;
   }
 
   // ---- a game begins, or goes on ---------------------------------------------------------------------------

@@ -13,14 +13,14 @@ export class Bits {
 }
 /** One counter in a house: what is done there (`at` as src/town/counter.ts has it) and the name over it. */
 export interface Counter { at: string; name: string }
-export interface Kept { met: number[]; lands: string[]; towns: Record<string, string>; been: number[]; houses: Record<string, Record<string, Counter[]>>; dungeons: Record<string, string>; told?: string[] }
+export interface Kept { met: number[]; lands: string[]; towns: Record<string, string>; been: number[]; houses: Record<string, Record<string, Counter[]>>; dungeons: Record<string, string>; told?: string[]; /** Creatures whose first fight has been staged in full, in the new look. */ staged?: number[] }
 const SIDE = 128, TOWN = 80 * 40, DEEP = 8 * 256;
 export class Memory {
-  /** Which of the page's few hints have been given. */ told: Set<string>; met: Set<number>; lands: Bits[]; private streets = new Map<number, Bits>(); private deep = new Map<number, Bits>(); /** Towns the hero has been in. */ been: Set<number>; houses: Record<string, Record<string, Counter[]>>;
-  constructor(k?: Kept) { this.told = new Set(k?.told); this.met = new Set(k?.met); this.lands = [0, 1, 2].map((i) => new Bits(SIDE * SIDE, k?.lands?.[i])); for (const [i, t] of Object.entries(k?.towns ?? {})) this.streets.set(+i, new Bits(TOWN, t)); for (const [i, t] of Object.entries(k?.dungeons ?? {})) this.deep.set(+i, new Bits(DEEP, t)); this.been = new Set(k?.been); this.houses = structuredClone(k?.houses ?? {}); }
+  /** Which of the page's few hints have been given. */ told: Set<string>; met: Set<number>; staged: Set<number>; lands: Bits[]; private streets = new Map<number, Bits>(); private deep = new Map<number, Bits>(); /** Towns the hero has been in. */ been: Set<number>; houses: Record<string, Record<string, Counter[]>>;
+  constructor(k?: Kept) { this.told = new Set(k?.told); this.met = new Set(k?.met); this.staged = new Set(k?.staged); this.lands = [0, 1, 2].map((i) => new Bits(SIDE * SIDE, k?.lands?.[i])); for (const [i, t] of Object.entries(k?.towns ?? {})) this.streets.set(+i, new Bits(TOWN, t)); for (const [i, t] of Object.entries(k?.dungeons ?? {})) this.deep.set(+i, new Bits(DEEP, t)); this.been = new Set(k?.been); this.houses = structuredClone(k?.houses ?? {}); }
   town(id: number) { let b = this.streets.get(id); if (!b) this.streets.set(id, (b = new Bits(TOWN))); return b; }
   dungeon(id: number) { let b = this.deep.get(id); if (!b) this.deep.set(id, (b = new Bits(DEEP))); return b; }
-  kept(): Kept { const all = (m: Map<number, Bits>) => Object.fromEntries([...m].map(([i, b]) => [i, b.text()])); return { met: [...this.met], lands: this.lands.map((b) => b.text()), towns: all(this.streets), been: [...this.been], houses: this.houses, dungeons: all(this.deep), told: [...this.told] }; }
+  kept(): Kept { const all = (m: Map<number, Bits>) => Object.fromEntries([...m].map(([i, b]) => [i, b.text()])); return { met: [...this.met], lands: this.lands.map((b) => b.text()), towns: all(this.streets), been: [...this.been], houses: this.houses, dungeons: all(this.deep), told: [...this.told], staged: [...this.staged] }; }
   /** After a turn: what is in the picture has been seen. In a dungeon only somebody with the compass keeps a map (Paul, 26 December 2026). */
   look(v: Seen, s: State) {
     const { x, y } = v.you;

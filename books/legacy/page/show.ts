@@ -85,7 +85,7 @@ export class Show {
         }
         case 'walks': { if (seen.place === 'dungeon') { seen.apply(e, g); break; } const guards = this.guards(events, i - 1, seen, g); if (guards.size) { m.guards = guards; await this.run(STEP * slow * 0.8, (q) => { m.step = q; }); m.guards = new Map(); m.step = 1; } break; }
         case 'turned': seen.apply(e, g); m.since = 0; await this.wait(TURN * slow * 0.55); break;
-        case 'met': this.o.other(e); seen.apply(e, g); m.card = [0, 0]; m.fall = 0; await this.run(150 * slow, (q) => { m.fall = q; }); break;
+        case 'met': this.o.other(e); seen.apply(e, g); m.card = [0, 0]; m.fall = 0; await this.run((this.o.sweeps?.() ? 260 : 150) * slow, (q) => { m.fall = q; }); break;
         case 'struck': await this.near(slow); await (this.o.staged?.({ what: 'blow', hit: e.hit, with: e.with, spell: e.spell }) ?? this.blow(e.hit, e.at < 0 && e.spell)); break;
         case 'attacked': if (e.by === 'trap' || e.by === 'gas') { this.o.glow('hurt'); await this.wait(BLOW * slow); } else { if (e.by === 'beast') await this.near(slow); await (this.o.staged?.({ what: 'lunge', hit: e.total > 0 }) ?? this.lunge(e.total > 0)); } break;
         case 'slain': if (seen.place === 'overworld') { const last = g.s.road.meeting === null || events.slice(i).some((x) => x.e === 'parted'); await this.run((last ? 200 : 110) * slow, (q) => { m.fall = last ? 1 - q : Math.abs(1 - 2 * q); }); } else if (seen.place === 'dungeon') await this.run(240 * slow, (q) => { m.fall = 1 - q; }); else await this.wait(BLOW * slow); seen.apply(e, g); if (seen.place === 'dungeon') m.fall = 1; break;

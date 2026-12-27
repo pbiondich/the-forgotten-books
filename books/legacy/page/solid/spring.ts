@@ -1,0 +1,3 @@
+/** A number that can be thrown out and comes back: out in one time, home in another. */
+export interface Spring { v: number; put(v: number): void; kick(to: number, out: number, back: number): void; run(dt: number): void }
+export function spring(): Spring { let to = 0, out = 1, back = 1, t = 9, from = 0; const s: Spring = { v: 0, put(v) { s.v = v; t = 9; to = 0; }, kick(a, o, b) { from = s.v; to = a; out = o; back = b; t = 0; }, run(dt) { t += dt; if (t < out) { const q = t / out; s.v = from + (to - from) * q * q; } else if (t < out + back) { const q = (t - out) / back; s.v = to * (1 - q) * (1 - q); } else s.v = 0; } }; return s; }

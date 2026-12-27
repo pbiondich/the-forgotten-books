@@ -1,0 +1,26 @@
+// The museum as something to build: which squares are floor, which way each is vaulted, and what is on every piece of wall. Worked out from the same map the
+// rules walk by and from nothing else, so what is built and what can be walked are one thing (test/solid.test.ts). No drawing here.
+export const ACROSS = 24, DOWN = 32;
+const DOOR = 129, TORCH = 130, CASE = 224, SOLID = 128;
+/** North, east, south, west, as everywhere in the game. */
+export const WAYS = [[0, -1], [1, 0], [0, 1], [-1, 0]] as const;
+export type On = 'brick' | 'torch' | 'door' | 'case';
+export interface Side { /** The square it belongs to, and the way one looks at it from there. */ x: number; y: number; way: number; on: On; display: number }
+export interface Room { x: number; y: number; /** Which sides are open. */ open: boolean[]; /** How the vault runs: one way, or crossing. */ vault: 'x' | 'z' | 'cross' }
+export interface Plan { rooms: Room[]; sides: Side[] }
+export const tileOf = (map: ArrayLike<number>, x: number, y: number) => (x < 0 || x >= ACROSS ? SOLID : map[x + ((y + DOWN) % DOWN) * ACROSS] ?? SOLID);
+export const isOpen = (map: ArrayLike<number>, x: number, y: number) => tileOf(map, x, y) < SOLID;
+export function plan(map: ArrayLike<number>): Plan {
+  const rooms: Room[] = [], sides: Side[] = [];
+  for (let y = 0; y < DOWN; y++) for (let x = 0; x < ACROSS; x++) {
+    if (!isOpen(map, x, y)) continue; const open = WAYS.map(([a, b]) => isOpen(map, x + a, y + b)), ns = open[0] || open[2], ew = open[1] || open[3]; rooms.push({ x, y, open, vault: ns && ew ? 'cross' : ew ? 'x' : 'z' });
+    WAYS.forEach(([a, b], way) => { if (open[way]) return; const t = tileOf(map, x + a, y + b); sides.push({ x, y, way, on: t === DOOR ? 'door' : t === TORCH ? 'torch' : t >= CASE ? 'case' : 'brick', display: t >= CASE ? t - CASE : -1 }); });
+  }
+  return { rooms, sides };
+}
+/** The way from one square to another by steps, first the one you are on; null if there is none. */
+export function route(from: { x: number; y: number }, to: { x: number; y: number }, free: (x: number, y: number) => boolean, wide: number, high: number, most = 4000): { x: number; y: number }[] | null {
+  const key = (x: number, y: number) => x + y * wide, was = new Map<number, number>([[key(from.x, from.y), -1]]), q = [key(from.x, from.y)], goal = key(to.x, to.y);
+  for (let c: number | undefined; (c = q.shift()) !== undefined; ) { if (c === goal) { const out: { x: number; y: number }[] = []; for (let k = c; k !== -1; k = was.get(k)!) out.unshift({ x: k % wide, y: Math.floor(k / wide) }); return out; } if (was.size > most) return null; const x = c % wide, y = Math.floor(c / wide); for (const [a, b] of WAYS) { const X = x + a, Y = y + b; if (X < 0 || Y < 0 || X >= wide || Y >= high || was.has(key(X, Y)) || !(free(X, Y) || key(X, Y) === goal)) continue; was.set(key(X, Y), c); q.push(key(X, Y)); } }
+  return null;
+}

@@ -13,12 +13,16 @@ import type { Noise } from './noise.ts';
 import type { Seen } from './seen.ts';
 
 export type Tone = '' | 'dim' | 'good' | 'bad' | 'gold' | 'page';
+/** What a fight's own scene may play: its beginning, the hero's blow, the creature's. */
+export type Staged = { what: 'open' } | { what: 'blow'; hit: boolean; with: number; spell: boolean } | { what: 'lunge'; hit: boolean };
 export interface Stage {
   seen: Seen; motion: Motion; noise: Noise; slower(): number; calm(): boolean;
   /** Put a line where the words are. `spell` spells it out; it comes back once that is done. */ say(text: string, o: { tone: Tone; step: boolean; spell: boolean; /** The picture shows it too, so the journal does without it. */ told: boolean }): Promise<void>;
   /** Wait until the player has read this far. */ ask(): Promise<void>;
   /** Lines that a press is still to clear. */ full(): boolean;
   /** The creature before you, for the scene of a fight. */ fight(): Fight | null;
+  /** A look that stages a fight itself says so here, and how long it takes; null when it does not. */ staged?(s: Staged): Promise<void> | null;
+  /** Its camera goes to a fight and back by itself, so the picture need not go dark in between. */ sweeps?(): boolean;
   /** A ball of Flip-Flop falls the way it went. */ ball(way: number[]): Promise<void>;
   /** The numbers beside the picture. */ numbers(): void;
   /** The light at the picture's edge: hurt, healed, or the museum's. */ glow(kind: 'hurt' | 'good' | 'museum'): void;
@@ -81,10 +85,10 @@ export class Show {
         case 'walks': { if (seen.place === 'dungeon') { seen.apply(e, g); break; } const guards = this.guards(events, i - 1, seen, g); if (guards.size) { m.guards = guards; await this.run(STEP * slow * 0.8, (q) => { m.step = q; }); m.guards = new Map(); m.step = 1; } break; }
         case 'turned': seen.apply(e, g); m.since = 0; await this.wait(TURN * slow * 0.55); break;
         case 'met': this.o.other(e); seen.apply(e, g); m.card = [0, 0]; m.fall = 0; await this.run(150 * slow, (q) => { m.fall = q; }); break;
-        case 'struck': await this.near(slow); await this.blow(e.hit, e.at < 0 && e.spell); break;
-        case 'attacked': if (e.by === 'trap' || e.by === 'gas') { this.o.glow('hurt'); await this.wait(BLOW * slow); } else { if (e.by === 'beast') await this.near(slow); await this.lunge(e.total > 0); } break;
+        case 'struck': await this.near(slow); await (this.o.staged?.({ what: 'blow', hit: e.hit, with: e.with, spell: e.spell }) ?? this.blow(e.hit, e.at < 0 && e.spell)); break;
+        case 'attacked': if (e.by === 'trap' || e.by === 'gas') { this.o.glow('hurt'); await this.wait(BLOW * slow); } else { if (e.by === 'beast') await this.near(slow); await (this.o.staged?.({ what: 'lunge', hit: e.total > 0 }) ?? this.lunge(e.total > 0)); } break;
         case 'slain': if (seen.place === 'overworld') { const last = g.s.road.meeting === null || events.slice(i).some((x) => x.e === 'parted'); await this.run((last ? 200 : 110) * slow, (q) => { m.fall = last ? 1 - q : Math.abs(1 - 2 * q); }); } else if (seen.place === 'dungeon') await this.run(240 * slow, (q) => { m.fall = 1 - q; }); else await this.wait(BLOW * slow); seen.apply(e, g); if (seen.place === 'dungeon') m.fall = 1; break;
-        case 'parted': if (seen.fight) { await this.wait(STAGING.linger * slow); await this.o.dark(true, STAGING.close); seen.apply(e, g); m.fall = 1; m.card = [0, 0]; await this.o.dark(false, STAGING.close); break; } seen.apply(e, g); m.fall = 1; m.card = [0, 0]; break;
+        case 'parted': if (seen.fight) { await this.wait(STAGING.linger * slow); const sweeps = this.o.sweeps?.() ?? false; if (!sweeps) await this.o.dark(true, STAGING.close); seen.apply(e, g); m.fall = 1; m.card = [0, 0]; if (!sweeps) await this.o.dark(false, STAGING.close); break; } seen.apply(e, g); m.fall = 1; m.card = [0, 0]; break;
         case 'roof': seen.apply(e, g); await this.wait(ROOF * slow * 0.5); break;
         case 'fell': fallen = true; if (e.how === 'unconscious') await this.wait(250 * slow); seen.apply(e, g); await this.wait(150 * slow); await this.o.dark(true); seen.card = null; break;
         case 'woke': fallen = false; seen.all(g.s); this.o.numbers(); await this.wait(250 * slow); await this.o.dark(false); if (e.where === 'museum') this.o.glow('museum'); break;
@@ -109,7 +113,7 @@ export class Show {
     for (let i = from + 1; i < events.length; i++) { const e = events[i]; if (e.e === 'say' || e.e === 'sound') continue; if (e.e !== 'walks') break; const o = seen.guards[e.at]; if (!o) continue; const d: [number, number] = [e.x - o.x, e.y - o.y]; if (!d[0] && !d[1]) continue; seen.apply(e, g); out.set(e.at, d); } return out;
   }
   /** A fight begins: the picture goes for a moment and comes back close by. Only out of doors; below ground you are close enough. */
-  private async near(slow: number) { const { seen } = this.o; if (seen.fight || seen.place !== 'overworld' || !seen.card) return; const f = this.o.fight(); if (!f) return; await this.o.dark(true, STAGING.open * slow); seen.fight = f; await this.o.dark(false, STAGING.open * slow); }
+  private async near(slow: number) { const { seen } = this.o; if (seen.fight || seen.place !== 'overworld' || !seen.card) return; const f = this.o.fight(); if (!f) return; const sweeps = this.o.sweeps?.() ?? false; if (!sweeps) await this.o.dark(true, STAGING.open * slow); seen.fight = f; if (!sweeps) await this.o.dark(false, STAGING.open * slow); await this.o.staged?.({ what: 'open' }); }
   private async blow(hit: boolean, nobody: boolean) { const m = this.o.motion; if (nobody) return this.wait(BLOW * this.o.slower()); if (this.o.seen.fight) { m.hero = [14, -8]; await this.wait(50); m.hero = [0, 0]; } if (hit) { m.card = [4, 0]; await this.wait(60); m.card = [-2, 0]; await this.wait(50); m.card = [0, 0]; await this.wait(Math.max(0, BLOW * this.o.slower() - 110)); } else await this.wait(BLOW * this.o.slower()); }
   private async lunge(hit: boolean) { const m = this.o.motion, from = this.o.seen.card?.from ?? 3, [dx, dy] = this.o.seen.fight ? [-7, 5] : [[0, 5], [-5, 0], [0, -5], [5, 0]][from]; m.card = [dx, dy]; await this.wait(70); if (hit) this.o.glow('hurt'); m.card = [0, 0]; if (this.o.seen.fight && hit) { m.hero = [-5, 2]; await this.wait(60); m.hero = [0, 0]; } await this.wait(Math.max(0, BLOW * this.o.slower() - 70)); }
   /** Pegasus. Five legs, and between them he hangs in the air. Nothing can be done, and nothing is said until he sets you down [14E:3000-3450]. */

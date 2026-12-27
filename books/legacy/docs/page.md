@@ -30,6 +30,30 @@ How The Book of the Ancients is shown and played in a browser. The rules are in 
 
 What comes from the original beyond `data/` is taken out by `tools/page/views.py`, which runs the original's own code: the pieces of the corridors, the torches, the moving pictures and tiles, the boards of the two games.
 
+## The solid world
+
+The look a player meets: Paul's flat pixel figures standing in a solid, lit world. The original look is a setting (`prefs.look`), and it stands in for every place that is not built yet, hung in a frame. Built so far: the Galactic Museum, the open lands, Thornberry, Holy Point, and the fights in the open. `page/solid/`:
+
+| | |
+| --- | --- |
+| `solid.ts` | which place is drawn and how, presses on the picture, what is staged |
+| `stride.ts`, `quick.ts`, `way.ts` | walking; which turns are only a step; the way to where one pressed |
+| `museum-plan.ts`, `museum3d.ts`, `pictures.ts` | the museum's rooms and sides out of the map; the building; the pictures in the cases |
+| `outdoors.ts`, `lie.ts`, `land3d.ts`, `flora.ts`, `places3d.ts` | sun and camera; heights out of the original's dots; the ground, sea and rock; trees; what stands for a town or the museum |
+| `town-plan.ts`, `town-style.ts`, `town3d.ts` | what every square of a town is; the roofs, a line to a wing; the building |
+| `figures.ts`, `beasts.ts`, `fight3d.ts`, `spring.ts` | figures dot for dot; creatures; the fight |
+| `mason.ts`, `kit.ts`, `colours.ts`, `lens.ts` | bricks, tiles and boards worked out dot by dot; the colours; the last pass over the picture |
+
+**Walking.** The rules know squares and nothing else. In the museum a square is a room of the passage; above ground a square is half the hero's width, and he stands on two by two. The picture follows the rules at an even pace, and in the very frame in which one step ends the next is asked for, so that a held key walks on without a stop. Two directions held together are two steps of the rules, one after the other, seen as one slant. The hero is never where the rules have not put him: he is on his way there. `page.solid.stride.ways = 4` in the console takes the slants away, to compare. A turn that was nothing but a step (`plain` in `quick.ts`) is taken in at once; any other is played by `show.ts` as in the old look.
+
+**A press** on the picture walks there. On a case it walks up and gives Xamine, on a keeper Speak, on a shut house it goes to the door, and on the museum's door it gives Use if the armband is held. A drag in the museum looks about. That is only a picture: the hero faces where he did, and the look comes back when he moves.
+
+**Another town.** Add its number and roofs to `STYLES`. `town-plan.ts` reads the brick set (Thornberry, Cobbleton, Alanville, Grand Ledge, Mazelton, Laingsburg, Holy Point) and calls what it does not know `other`; the tests fail while a house has any of those. The stone set (Isle City, Big Rapids, Thompson Crossing, Merchant Square, Eagle Hollow) numbers its tiles differently and needs a reading of its own.
+
+**Invented:** all heights; where trees, stones and tufts stand within a wood or a meadow; the vaults, ribs and the reach of the torches in the museum; the names over the fights; the daylight, always the same; the walls and chimneys under the roofs; the staging of the fights. In the open the hero is drawn before a small building whose squares he shares, where the rules let the two overlap.
+
+**To look at it:** `node --experimental-strip-types tools/page/solid.ts <folder> town,fight,motion [w h ratio]`; the names are in the file. Without a graphics chip Chrome draws about five pictures a second, so what moves is seen in jumps.
+
 ## The family's, and this book's
 
 **The family's**: the bar, journal, satchel, menu, lettering and buttons; saving after every turn, with six slots; comforts (text size, reduced motion, thumb side); the hero's figure in the satchel, in the armour he wears.
@@ -42,7 +66,8 @@ A third book will want all of this. `press.ts`, `patch.ts`, `thumb.ts`, `badges.
 
 ## Stand-ins
 
-- **The fight's scene** is the land under you, three times as large, with the creature's card and your figure. The full staging of a first fight waits for its art; `Fight.first` says when it is one, and the save remembers who has been met.
+- **The fight's scene** in the original look is the land under you, three times as large, with the creature's card and your figure. The solid world stages the first fight with each kind in full; `Fight.first` says when it is one, and the save remembers who has been met.
+- **Creatures without a drawing** stand in the solid world as the original's own card, cut free of its patch (`solid/beasts.ts`; add a drawing's name to `DRAWN`). Boats and rafts are sold by the jailer's figure, used goods and armour by the armourer's, and the bank and the lender have the schoolmaster's (`KEEPERS` in `solid/town3d.ts`).
 - **Music**: `PIECES` in `sound.ts` is empty. It says which piece belongs where, for the pieces still to be written.
 
 ## Calls that were made
@@ -107,7 +132,22 @@ The second pass, after a critic from outside and Paul’s own first minutes:
 41. Blackjack’s hands are laid from the left, as the original lays them [16D:310-355], so no card moves when another comes.
 42. The ball lies in its bucket for most of a second before anybody speaks.
 
+The solid world:
+
+42. The new look is what a player gets, also one who has played already (Paul, 27 December 2026). The original's is in the settings.
+43. Movement glides from square to square, and slants are two steps. Nothing is in the picture that the rules have not settled.
+44. It is quicker than the old look: 11 squares a second in the open, 10 in a town, 3.6 in the museum, a quarter turn in about 0.16 seconds, all at game speed 1. Each slower speed takes a little longer.
+45. The museum is looked about in by dragging, and that never turns the hero.
+46. The camera goes down to a first fight and back by itself; the old look's moment of darkness is left out there. While it moves the figures grow with it, so for that moment their dots are no whole number of the screen's.
+47. Later fights with the same creature are short and seen from above.
+48. A fight that would stand in water or in a wood is drawn on the nearest firm ground.
+49. Armour without walking steps glides with a small rise and fall.
+50. A machine that cannot keep up gets a coarser picture, by steps, and a finer one again when it can.
+51. Guards under a shut roof are not shown.
+
 ## Weak, or not checked
+
+- The solid world has been seen only in Chrome without a graphics chip. How fast it runs on a phone is not known.
 
 - No person has listened to the sound yet. It was measured against another emulator of the chip: most effects agree well, the hums, the surf and the torch less so. The filter is an approximation.
 - Only Chrome was tried, on a computer, and at the sizes of phones. No real phone, no Safari or Firefox, no real controller.

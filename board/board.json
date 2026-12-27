@@ -1,6 +1,6 @@
 {
- "updated": "2026-12-26T22:19:00-05:00",
- "now": "The museum is in: all sixteen displays, the Caretaker and his ladder of levels, proved turn for turn against the original. With the open country that makes two of the seven places. Builders are on the towns, the dungeons, the second pass of the art packets and the second pass of the sleeve, each after an outside critique.",
+ "updated": "2026-12-26T22:31:00-05:00",
+ "now": "The sleeve is in and can be turned over and opened; the art packets and the list of what makes this book itself are in. Paul is trying the hero with an image model. Builders are on the towns, the dungeons, and the contests with the story and ending; the castle follows the towns.",
  "books": [
   {
    "id": "questron",
@@ -33,8 +33,16 @@
  ],
  "for_paul": [
   {
-   "what": "Art, when the packets are ready",
-   "note": "Second pass under way. You will get one list of questions in the order you meet them, and every packet will have been proved cuttable first."
+   "what": "The hero",
+   "note": "Two tries so far. The second, made as an edit of Landor’s hero, is close: head too small, too pale, two armbands. A tool can fix the proportions and the outline; the question left is whether the man himself is right."
+  },
+  {
+   "what": "The sleeve: five questions",
+   "note": "1. Name the makers at the foot of the back (“by John and Charles Dougherty”)? 2. The back says “Saves as you play”, which the game will do but does not yet. 3. Is it worn about right, a little more than Landor’s box? 4. The black band covers the lowest 8 per cent of your painting. 5. All the words on it are a draft for your copy edit (books/legacy/docs/sleeve.md)."
+  },
+  {
+   "what": "Art questions, when you get to them",
+   "note": "Ten, each with a recommendation, in books/legacy/sources/art/packets/README.md: the sun’s place, shop signs, the Caretaker’s look, the shopkeepers, fights on the map, the Blue Lion, coins and keys, what is seen inside a secret wall, the dungeon map, music."
   },
   {
    "what": "The gas trap in the castle",
@@ -140,14 +148,14 @@
     },
     {
      "t": "Games of chance and skill: Flip-Flop, the stadium, the casino",
-     "s": "todo",
-     "who": "Opus",
+     "s": "doing",
+     "who": "Opus (contests and story builder)",
      "note": "They play as the originals did, shown in a modern way."
     },
     {
      "t": "The story from first day to victory, and a bot that plays all of it",
-     "s": "todo",
-     "who": "Opus"
+     "s": "doing",
+     "who": "Opus (contests and story builder)"
     },
     {
      "t": "Check every rule against the recovered original",
@@ -188,15 +196,15 @@
     },
     {
      "t": "Write what makes this book itself: the distinctives the new look must keep",
-     "s": "doing",
+     "s": "done",
      "who": "Opus (art builder)",
-     "note": "First version done and criticised by a fresh reviewer; second pass under way. Adds the heart of the story: you carry the evil thing yourself."
+     "note": "Nineteen distinctives, each tied to the original and given a rule for the remake. Reviewed by a fresh critic and revised."
     },
     {
      "t": "A rich description of every art object, from the original's own picture",
-     "s": "doing",
+     "s": "done",
      "who": "Opus (art builder)",
-     "note": "All 328 described; a fresh reviewer checked about a hundred against the pictures and found some twenty slips, now being corrected. 18 packets, being recut so that each figure is an edit of an approved one."
+     "note": "All 328 described. 20 packets with sheets, words and a tool that cuts up what comes back. The hero packet is being reworked from Paul’s first returns: he is now made as an edit of Landor’s hero."
     },
     {
      "t": "Tarmalon out of doors",
@@ -241,9 +249,9 @@
    "tasks": [
     {
      "t": "The box of The Book of the Ancients: a record-style sleeve",
-     "s": "doing",
+     "s": "review",
      "who": "Opus (sleeve builder) and Paul",
-     "note": "It turns, opens, and the disk and booklet come out. A fresh reviewer ranked 20 faults (the gloss reads as fog, the wear is too even, it looks older than Landor’s box); second pass under way."
+     "note": "Built in two passes, the second after a fresh critic’s 20 points. It turns, opens, and the disk and a visitor’s guide come out. Waiting for Paul to look: https://claude.ai/artifact/GxoNdNMdSsW3Yvzt1scFfD"
     },
     {
      "t": "The shelf: the boxes in the room",
@@ -259,6 +267,10 @@
   }
  ],
  "calls": [
+  {
+   "when": "26 December, half past 10",
+   "call": "Merged the art work (after its critic’s review and a second pass) and the sleeve (the same). Looked at the sleeve’s frames myself: the gloss is now a streak of light and not a fog, the wear is uneven as real wear is, and it sits beside Landor’s box as one family. Made the sleeve a private page so Paul can turn it over himself."
+  },
   {
    "when": "26 December, about a quarter past 10",
    "call": "Merged the core’s short pass: the two mends Paul asked for in the open country (the hungry traveller’s food, the bandits after the fortress), a word test that had been comparing nothing and now does, and level hit points put right in the data. The bandit trap was real; it is closed by one condition that only winning the Compendium back in the fortress sets. The machine is full with four builders, so the contests and the castle start as each of those finishes."
@@ -307,6 +319,7 @@
   "Nobody knows yet what opens the fortress’s doors, if anything.",
   "No real machine or emulator was used to compare the rules; the original’s code was run by our own interpreter.",
   "15 new Legacy sound files have not been listened to by a person.",
-  "The pictures for the new book depend on art that does not exist yet."
+  "No image model had been tried when the art packets were written. Paul’s first hero returns came back too tall and too detailed, so figure packets will start from Landor’s finished figures and be brought to the family’s proportions by a tool.",
+  "The sleeve was rendered in software here; nobody has yet seen it move on a real graphics card or a phone. Its four pictures on the back are the original’s screens, standing in until the new game has its own."
  ]
 }

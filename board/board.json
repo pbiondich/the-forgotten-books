@@ -1,6 +1,6 @@
 {
- "updated": "2026-12-27T17:51:00-05:00",
- "now": "The music builder is on a small third round: Paul sent back a catalogue of single notes, one instrument per section, and the band is being built from it so he can hear the theme that way beside the two versions he has (free recorded notes; notes cut from his stems). It stops when those files are ready. The look: four target pictures still wait for his yes.",
+ "updated": "2026-12-27T18:04:00-05:00",
+ "now": "Nothing is running; the music and the look both wait for Paul. Music: he now has the theme three ways (free recorded notes; notes cut from his stems; notes from the catalogue he sent) and a lute clip four ways, the last being the lute his music model played. His choice per instrument decides what the band is built from. The look: four target pictures still wait for his yes.",
  "books": [
   {
    "id": "questron",
@@ -320,8 +320,8 @@
     {
      "t": "Music: Landor’s method, the sound of Paul’s orchestral recording",
      "s": "doing",
-     "who": "Opus (music builder)",
-     "note": "Round 2 made 27 December, on its own branch, not merged, not in the game. Free notes (CC0): harp, timpani, frame drum, recorder, flute, violins, cellos, horn; the lute is a classical guitar standing in, since no free lute was found. From his stems: drums, plucked low strings, flute, lute, solo violin work in part; recorder, string section, cellos and harp cannot be cut clean. By measurement neither is closer to his recording than round 1; whether it sounds more real is for his ears."
+     "who": "Paul to listen",
+     "note": "Three rounds made 27 December, on its own branch, not merged, not in the game. Round 3 found that the catalogue Paul sent is mostly the same free library recordings the band already uses; only its lute is new, played by his music model. That lute rings naturally but its low notes are thin, each note carries a ghost of the one before, and nothing lies below C3; a sheet with more room between notes would mend the last two. His ears decide per instrument."
     },
     {
      "t": "The fight scene: full staging for a first meeting, a short one after",
@@ -355,6 +355,10 @@
   }
  ],
  "calls": [
+  {
+   "when": "27 December, evening",
+   "call": "Round three handed back. Checked here: the branch is untouched, the twelve new files are in place, and a spot check confirms the builder’s main finding: the catalogue’s frame drum is one of the free library’s own recordings, sample for sample. So apart from the lute, the catalogue offers other picks from libraries we already have."
+  },
   {
    "when": "27 December, about six (Paul)",
    "call": "Paul sent a catalogue of 109 single notes made on his side from the chip-note sheet. Measured here: every note on the grid and in tune, each section a different sound; but assembled rather than played, with plucked notes cut off at half a second, one drum stroke per kind, and a second pitch inside the lowest lute notes. The builder is making a third version of the band from it for his ears."

@@ -30,7 +30,7 @@ export class Lie {
   at(f: Float32Array, x: number, z: number): number { const u = (x - FROM) * PER - 0.5, v = (z - FROM) * PER - 0.5, i = Math.floor(u), j = Math.floor(v), a = u - i, b = v - j, g = (p: number, q: number) => (p < 0 || q < 0 || p >= N || q >= N ? (f === this.water || f === this.open ? 1 : 0) : f[q * N + p]); return lerp(lerp(g(i, j), g(i + 1, j), a), lerp(g(i, j + 1), g(i + 1, j + 1), a), b); }
   /** What the last `height` found: how much rock there is, and how near a cleft in it. */ rocky = 0; cleft = 0;
   height(x: number, z: number): number {
-    const ragged = (noise(x * 2.3, z * 2.3, 11) - 0.5) * 0.16, w = this.at(this.water, x, z) + ragged * 0.6; this.rocky = 0; this.cleft = 0; if (w > 0.86) return -1.3;
+    const ragged = (noise(x * 2.3, z * 2.3, 11) - 0.5) * 0.16, w = this.at(this.water, x, z) + (noise(x * 1.25, z * 1.25, 14) - 0.5) * 0.2 + ragged * 0.9; this.rocky = 0; this.cleft = 0; if (w > 0.86) return -1.3;
     const shore = 1 - ease(0.54, 0.7, w); let h = lerp(-1.3, 0, shore); const swell = (noise(x / 5.5, z / 5.5, 12) - 0.5) * 0.34 + (noise(x / 2.2, z / 2.2, 13) - 0.5) * 0.1; h += swell * shore * (1 - ease(0.05, 0.4, w));
     const bog = this.at(this.bog, x, z); h -= bog * 0.1 * shore; const all = this.at(this.rock, x, z); if (all < 0.03) return h; const core = this.at(this.core, x, z) + ragged * 0.5, on = ease(0.28, 0.52, core), rim = ease(0.25, 0.7, all) * (1 - on);
     if (rim > 0.01) { const s = slab(x, z, 1.35, 21); h += rim * (0.1 + 0.34 * s.high) * (s.cleft < 0.12 ? 0.4 : 1); this.rocky = rim; this.cleft = s.cleft; }

@@ -1,6 +1,6 @@
 {
  "updated": "2026-12-27T06:32:00-05:00",
- "now": "The modern 2.5D look has had both its passes and is in your private copy: the museum in the first person, the open land, Thornberry and Holy Point, and fights, with your figures. No builder is running; the next steps wait for your play and your sprites. Everything else still shows the 1987 look in a frame.",
+ "now": "The modern 2.5D look has had both its passes and is in your private copy: the museum in the first person, the open land, Thornberry and Holy Point, and fights, with your figures. The world builder has gone on to five more towns (Cobbleton, Alanville, Grand Ledge, Mazelton, Laingsburg) and then the dungeons. Everything else still shows the 1987 look in a frame.",
  "books": [
   {
    "id": "questron",
@@ -231,6 +231,12 @@
      "s": "done",
      "who": "Opus (world builder)",
      "note": "Two passes merged 27 December (281 of 281). The critic’s 25 points and 6 bugs are worked through: black shadows, an inviting first view, no white cut-outs, a clean roof lift, a held key stops at a meeting. Only ever drawn in software here; speed on real hardware is unknown."
+    },
+    {
+     "t": "The solid world, next: five more towns, then the three dungeons",
+     "s": "doing",
+     "who": "Opus (world builder)",
+     "note": "Started 27 December at half past 6. The castle, the fortress, the five stone-built towns, the gaming tables and the ending come after."
     },
     {
      "t": "Study the references: the original's screens and Landor's world",

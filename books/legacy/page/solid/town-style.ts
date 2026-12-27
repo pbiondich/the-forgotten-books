@@ -21,14 +21,14 @@ export const STYLES: Record<number, Style> = {
   4: { walls: HEWN, brown: [0x8d6a52, 0x5d4538], roofs: [
     { wings: [{ x: 7, y: 5, w: 12, d: 14, shape: 'x', rise: 3.2, up: [0xa98e78, 0x86694f], down: [0x6e4c36, BARK], kind: M.tile }], chimneys: [] },
     { wings: [{ x: 28, y: 3, w: 12, d: 11, shape: 'z', rise: 3, up: [0x4a5cb8, 0x35448e], down: [NAVY, 0x101848], kind: M.boards }], chimneys: [] },
-    { wings: [{ x: 57, y: 14, w: 13, d: 14, shape: 'z', rise: 3, up: [RED, 0xb0301e], down: [OX, 0x43100c], kind: M.boards }, ...([[52, 10], [69, 10], [52, 26], [69, 26]] as const).map(([x, y]) => ({ x, y, w: 6, d: 6, shape: 'hip' as const, rise: 2.4, lift: 1.5, base: [0xb9b2a6, 0x8d867c] as const, up: [0xfbf8ee, 0xe4e0d6] as const, down: [0xa3a1a8, 0x83818a] as const, kind: M.slate }))], chimneys: [] },
+    { wings: [{ x: 57, y: 14, w: 13, d: 14, shape: 'z', rise: 3, up: [RED, 0x861f16], down: [OX, 0x4a120e], kind: M.slats }, ...([[52, 10], [69, 10], [52, 26], [69, 26]] as const).map(([x, y]) => ({ x, y, w: 6, d: 6, shape: 'hip' as const, rise: 2.4, lift: 1.5, base: [0xb9b2a6, 0x8d867c] as const, up: [0xfbf8ee, 0xe4e0d6] as const, down: [0xa3a1a8, 0x83818a] as const, kind: M.slate }))], chimneys: [] },
     { wings: [{ x: 26, y: 28, w: 18, d: 8, shape: 'hip', rise: 2.8, up: [ORCHID, 0x9e52b0], down: [HEATHER, PLUM], kind: M.tile }], chimneys: [] },
     { wings: [{ x: 2, y: 34, w: 10, d: 5, shape: 'flat', rise: 0.5, up: [0xd8794a, CYAN], down: [WHITE, ASH], kind: M.chequer }], chimneys: [] },
     { wings: [{ x: 11, y: 34, w: 8, d: 5, shape: 'flat', rise: 0.5, up: [0xd8794a, CYAN], down: [WHITE, ASH], kind: M.chequer }], chimneys: [] },
   ] },
   7: { walls: HEWN, red: [0x9a2018, 0x5e1712], brown: [0x9a7458, 0x5d4538], roofs: [
     { wings: [{ x: 5, y: 3, w: 24, d: 10, shape: 'x', rise: 3, up: [TAN, 0x9c7354], down: [TEAK, BARK], kind: M.tile }], chimneys: [] },
-    { wings: [{ x: 35, y: 6, w: 12, d: 9, shape: 'x', rise: 2.4, up: [HEATHER, PLUM], down: [ORCHID, PLUM], kind: M.boards }], chimneys: [] },
+    { wings: [{ x: 35, y: 6, w: 12, d: 9, shape: 'x', rise: 2.4, up: [HEATHER, 0x74398a], down: [ORCHID, 0x9e4cb2], kind: M.slats }], chimneys: [] },
     { wings: [{ x: 52, y: 4, w: 25, d: 10, shape: 'hip', rise: 2.9, up: [0xe08a48, 0xc8733a], down: [0xb0602c, 0x7a3e1c], kind: M.tile }, { x: 52, y: 24, w: 25, d: 10, shape: 'hip', rise: 2.9, up: [0xe08a48, 0xc8733a], down: [0xb0602c, 0x7a3e1c], kind: M.tile }, ...[7, 15, 23].map((y) => ({ x: 60, y, w: 9, d: 8, shape: 'hip' as const, rise: 2.4, lift: 1.9, base: [HEATHER, PLUM] as const, up: [ORCHID, 0x9e52b0] as const, down: [HEATHER, PLUM] as const, kind: M.tile }))], chimneys: [] },
     { wings: [{ x: 19, y: 23, w: 25, d: 13, shape: 'mansard', rise: 2, up: [ORANGE, RED], down: [OX, 0x43100c], kind: M.tile }], chimneys: [] },
     { wings: [{ x: 1, y: 30, w: 13, d: 8, shape: 'flat', rise: 0.45, up: [0xe2c64c, 0x4a4020], down: [0x8a7a3a, 0x3a2f18], kind: M.slats }], chimneys: [] },

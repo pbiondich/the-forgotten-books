@@ -32,7 +32,7 @@ What comes from the original beyond `data/` is taken out by `tools/page/views.py
 
 ## The solid world
 
-The look a player meets: Paul's flat pixel figures standing in a solid, lit world. The original look is a setting (`prefs.look`), and it stands in for every place that is not built yet, hung in a frame. Built so far: the Galactic Museum, the open lands and the sea, the seven towns of the brick set (Thornberry, Cobbleton, Alanville, Grand Ledge, Mazelton, Laingsburg, Holy Point), the three dungeons with their eight levels each, and the fights in all of these. Not yet: the castle, the fortress, the five towns of the stone set, the gaming tables, the ending. `page/solid/`:
+The look a player meets: Paul's flat pixel figures standing in a solid, lit world. The original look is a setting (`prefs.look`), and it stands in for every place that is not built yet, hung in a frame. Built so far: the Galactic Museum, the open lands and the sea, all twelve towns, the three dungeons with their eight levels each, and the fights in all of these. Not yet: the castle, the fortress, the gaming tables, the ending. `page/solid/`:
 
 | | |
 | --- | --- |
@@ -52,7 +52,7 @@ The look a player meets: Paul's flat pixel figures standing in a solid, lit worl
 
 **A press** on the picture walks there. Whoever stands there is asked for first, then counters, then the ground. A ring shows where he will go; a cross says that there is no way that is nearly as short as it looks. On a case it walks up and gives Xamine, on a keeper Speak, on a shut house it goes to the door, and on the museum's door it gives Use if the armband is held. A drag in the museum looks about. That is only a picture: the hero faces where he did, and the look comes back when he moves.
 
-**Another town.** Add its number and roofs to `STYLES`. `town-plan.ts` reads the brick set (Thornberry, Cobbleton, Alanville, Grand Ledge, Mazelton, Laingsburg, Holy Point) and calls what it does not know `other`; the tests fail while a house has any of those. The stone set (Isle City, Big Rapids, Thompson Crossing, Merchant Square, Eagle Hollow) numbers its tiles differently and needs a reading of its own.
+**The two sets of tiles.** Seven towns are drawn with the brick set and five (`STONE` in `town-plan.ts`: Isle City, Big Rapids, Thompson Crossing, Merchant Square, Eagle Hollow) with the stone set, which numbers everything otherwise. `outdoors`, `indoors` and `soil` read the one, `outdoorsStone`, `indoorsStone` and `soilStone` the other; the tests fail if any tile that stands somewhere comes out as `other`. The roofs of all twelve are in `STYLES`, a line to a wing, with `flat`, `mansard` and a painted tower (`lift`, `base`) for the stone towns. `lake` makes the water go on beyond the map.
 
 **The dungeons** are the museum's building in other stone: `Dungeon3D` extends `Museum3D`, `levelPlan` in `museum-plan.ts` reads a level's 256 squares, and `deep.ts` has the material and the light. The only light is the hero's, a healing box's and a little day in a hole above. It is whole to one square, half to the eye at two, a quarter at three, and goes round no corner: a side passage is black until he stands at its mouth. Grey comes in loose dots after three squares and closes at five. The creatures are the original's own five drawings by distance, in the same light as the walls; when Paul's come they go in the same place. A trap that is hidden is never given away, and the tests hold every level to that. `ROUND_THE_EDGE` in `museum-plan.ts` is the one switch for the passage of call 7: `'wall'` as now, a wall one can walk through, or `'way'`, an open passage.
 
@@ -197,16 +197,26 @@ After the second critic. What is marked *invented* has nothing behind it in the 
 88. While he is under a roof the walls to his south sink to a hand's height, the neighbour's roof lies down to its eaves, and the frames of side doors go with their own roof.
 89. *Invented, a stand-in.* Small flat goods by trade lie on counters and shelves, until Paul's things are drawn. No signs and no icons over doors.
 90. The paving is the grey brick with dark red joints of 1987, and the fenced meadows of Laingsburg are green and mown. Mazelton's lawns are a tone darker, so that its white walls read from above.
-91. *Invented.* The seven towns built so far have roofs in their own colours on the land, and one thing each: a white tower, a white block, a fence. In 1987 all towns were one picture. The hero stands before a town and not on it.
+91. *Invented.* The towns have roofs in their own colours on the land, and one thing each: a white tower, a white block, a fence. In 1987 all towns were one picture. The hero stands before a town and not on it.
 92. With climbing gear he stands on the mountain and not in it.
 93. On a phone the commands begin with Fight, Open, Climb and Xamine below ground.
+
+The five stone-built towns:
+
+94. Water in a town lies in the ground and is not lower than the street; a quay shows a hand of stone and piles above it. Isle City's lake goes on to the edge of the picture.
+95. The dark undergrowth of Big Rapids can be walked through, as the map has it, so it is drawn low. The thickets of Thompson Crossing cannot, and are bushes.
+96. The patch in a wall behind an outside chimney is a hearth with embers. *Invented*: the embers.
+97. The roof over the bridge of Big Rapids, and both halls with the gatehouse of Thompson Crossing, lift as one piece. The road under the gatehouse stays a road.
+98. *Invented.* The broken heights of the old walls in Merchant Square.
+99. When the Guardians speak at Eagle Hollow, three of them come in round the counter, by Paul's one figure, and the healer's board goes away. They go when the hero walks on. *Invented*: that there are three, and where they stand; the original has only words.
+100. *Invented.* The five towns have marks of their own on the land too: Isle City's yellow and white roofs with a footbridge, the red hall with four white towers over a river, the purple gatehouse between orange roofs, the white hall in its red wall, a basin with a red and a purple roof.
 
 ## Weak, or not checked
 
 - The solid world has been seen only in Chrome without a graphics chip. How fast it runs on a phone is not known.
 - The dungeons' levels were all built and compared with the map by the tests; about twenty places in them were looked at, not every passage.
 - The twelve creatures below were looked at from one, two and four squares away. Only Knuckles was fought to the end in the picture.
-- Jail was seen in Cobbleton, Alanville, Mazelton, Holy Point and Thornberry, not in Grand Ledge or Laingsburg.
+- Jail was seen in Cobbleton, Alanville, Mazelton, Holy Point, Thornberry and Thompson Crossing. The other towns have none.
 
 - No person has listened to the sound yet. It was measured against another emulator of the chip: most effects agree well, the hums, the surf and the torch less so. The filter is an approximation.
 - Only Chrome was tried, on a computer, and at the sizes of phones. No real phone, no Safari or Firefox, no real controller.

@@ -33,7 +33,7 @@ import { Gait, Stride, type Rules } from './stride.ts';
 export interface Host { seen(): Seen; state(): State; motion: Motion; free(): boolean; /** One step by the rules, told at once if it is only walking. */ stride(way: Dir): boolean; command(c: Command): void; /** Whether the first fight with such a creature has been staged; `now` says that it is being staged. */ staged(kind: number, now?: boolean): boolean; pace(): number }
 /** From the finest to the coarsest. A machine that cannot keep up goes down these by itself (`ease`). */
 const LEVELS = [{ scale: 1, samples: 4, shadow: 2048 }, { scale: 0.8, samples: 4, shadow: 2048 }, { scale: 0.62, samples: 2, shadow: 1024 }, { scale: 0.46, samples: 0, shadow: 1024 }] as const;
-const DEEP: Grade = { shade: 0.5, reach: 0.14, spill: 0.35, floor: 0.5, edge: 0.7, haze: [0, 0, 0], thick: [0, 0] };
+const DEEP: Grade = { shade: 0.5, reach: 0.14, spill: 0.35, floor: 0.5, edge: 1.05, haze: [0, 0, 0], thick: [0, 0] };
 const MUSEUM: Grade = { shade: 0.45, reach: 0.12, spill: 0.55, floor: 0.42, edge: 0.95, haze: [0, 0, 0], thick: [0, 0] };
 
 export class Solid {

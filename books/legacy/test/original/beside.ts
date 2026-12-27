@@ -128,7 +128,7 @@ export abstract class Beside implements Machine {
     for (const [k, get] of FIELDS) same(k, b.num(k), get(s)); for (const [i, get] of STORY) same(`ST%(${i})`, b.item('ST%', i), get(s));
     s.arms.forEach((a, i) => { same(`PW%(${i})`, b.item('PW%', i), a.kind); if (a.kind) same(`PQ%(${i})`, b.item('PQ%', i), a.quality); }); s.items.forEach((v, i) => same(`PI%(${i})`, b.item('PI%', i), v)); s.chests.forEach((v, i) => same(`CC%(${i})`, b.item('CC%', i), v)); s.story.exhibits.forEach((v, i) => same(`EX%(${i})`, b.item('EX%', i), v));
     this.s.story.coins.forEach((c, i) => same(`coin ${i}`, c, s.story.coins[i])); if (JSON.stringify(this.s.road.rafts) !== JSON.stringify(s.road.rafts)) out.push(`rafts: ${JSON.stringify(this.s.road.rafts)} there, ${JSON.stringify(s.road.rafts)} here`);
-    if (this.stood && this.stood !== this.tape.stand) out.push(`dice: ${this.stood} there, ${this.tape.stand} here`);
+    if (this.tape.real && this.stood !== this.tape.stand) out.push(`dice: ${this.stood} there, ${this.tape.stand} here`);
     if (!moved) this.own(b, s, same, (what) => out.push(what));
     const theirs = squeeze(b.out).replace(this.ignore.there, ''), ours = squeeze(events.filter((e) => e.e === 'say').map((e) => e.text).join(' ')).replace(this.ignore.here, ''); if (theirs !== ours) out.push(`words:\n    there ${theirs}\n    here  ${ours}`);
     const noise = events.flatMap((e) => (e.e === 'sound' ? [e.level === undefined ? String(e.id) : `${e.id}@${e.level}`] : [])); if (noise.join() !== this.sounds.join()) out.push(`sounds: ${this.sounds.join()} there, ${noise.join()} here`);

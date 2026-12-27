@@ -1,0 +1,767 @@
+[
+  {
+    "id": "hero_studded_hide",
+    "name": "The hero in Studded Hide",
+    "original": "hero",
+    "master": "master_reference",
+    "identity": "The same man as in the reference: about 25, plain, open, weathered face, lean and not muscular. The mouth: one short flat line, not a smile.",
+    "head_hair": "Bare-headed. Sandy hair pulled back and tied in a short tail at the nape of the neck, exactly as in the reference.",
+    "torso": "The white tunic of the reference, unchanged, belted with cord. Over it only a few pieces of dark brown hide: a sleeveless jerkin open in front, so that a broad stripe of white shows from neck to belt and all of the white skirt below, with a few single bright brass studs along its edges, and a short cap of the same hide on each shoulder. White stays the largest and brightest area.",
+    "legs_feet": "Tan rawhide leggings and feet wrapped in hide, exactly as in the reference.",
+    "pose": {
+      "side": "Arms hang naturally at his sides.",
+      "front_and_back": "Both fists rest on his hips, with elbows out and a clear gap of pure magenta (#FF00FF) between each arm and the torso."
+    },
+    "asymmetry": [
+      {
+        "item": "One broad, plain gold band",
+        "anatomical_side": "right",
+        "location": "wrist",
+        "opposite_side_note": "nothing on the left wrist"
+      }
+    ],
+    "exclusions": [
+      "no weapon",
+      "no shield",
+      "no cloak",
+      "no helmet",
+      "no metal",
+      "no bracers",
+      "no boots"
+    ],
+    "post_process": {
+      "clean_white_garment": true,
+      "outline_target_luma": 30
+    },
+    "note": "First of five looks that must read as a climb. Decided by Paul: the approved man with a few hide pieces added. He wears this from the start; the plain tunic (the master itself, id hero) is no armour at all."
+  },
+  {
+    "id": "hero_ring_mail",
+    "name": "The hero in Ring Mail",
+    "original": "hero",
+    "master": "master_reference",
+    "identity": "The same man as in the reference: about 25, plain, open, weathered face, lean and not muscular. The mouth: one short flat line, not a smile.",
+    "head_hair": "Bare-headed. Sandy hair pulled back and tied in a short tail at the nape of the neck, exactly as in the reference.",
+    "torso": "The white tunic of the reference, belted with cord, worn over a shirt of plain grey iron rings that shows only as sleeves to the elbow and as a narrow grey hem below the white skirt. White stays the largest and brightest area.",
+    "legs_feet": "Tan rawhide leggings, plain brown leather guards on the shins, feet wrapped in hide.",
+    "pose": {
+      "side": "Arms hang naturally at his sides.",
+      "front_and_back": "Both fists rest on his hips, with elbows out and a clear gap of pure magenta (#FF00FF) between each arm and the torso."
+    },
+    "asymmetry": [
+      {
+        "item": "One broad, plain gold band",
+        "anatomical_side": "right",
+        "location": "wrist",
+        "opposite_side_note": "nothing on the left wrist"
+      }
+    ],
+    "exclusions": [
+      "no weapon",
+      "no shield",
+      "no cloak",
+      "no helmet",
+      "no plates",
+      "no studs"
+    ],
+    "post_process": {
+      "clean_white_garment": true,
+      "outline_target_luma": 30
+    },
+    "note": "Second look: his first metal, a little grey, thin and plain."
+  },
+  {
+    "id": "hero_double_mail",
+    "name": "The hero in Double Mail",
+    "original": "hero",
+    "master": "master_reference",
+    "identity": "The same man as in the reference: about 25, plain, open, weathered face, lean and not muscular. The mouth: one short flat line, not a smile.",
+    "head_hair": "A close hood of bright grey mail over the hair, following the shape of the head so that the head keeps its size. The face is open. No hair shows.",
+    "torso": "A clean bright white surcoat to mid-thigh with a dark leather belt, over a coat of bright grey mail with long sleeves to the wrist. A round steel cap on each shoulder. White stays the largest and brightest area.",
+    "legs_feet": "Bright grey mail leggings, steel guards on the shins, dark leather shoes.",
+    "pose": {
+      "side": "Arms hang naturally at his sides.",
+      "front_and_back": "Both fists rest on his hips, with elbows out and a clear gap of pure magenta (#FF00FF) between each arm and the torso."
+    },
+    "asymmetry": [
+      {
+        "item": "One broad, plain gold band",
+        "anatomical_side": "right",
+        "location": "wrist",
+        "opposite_side_note": "nothing on the left wrist"
+      }
+    ],
+    "exclusions": [
+      "no weapon",
+      "no shield",
+      "no cloak",
+      "no plates on the chest",
+      "no plume"
+    ],
+    "post_process": {
+      "clean_white_garment": true,
+      "outline_target_luma": 30
+    },
+    "note": "Third look: twice as much grey, and something on his head. The gold band is worn over the mail."
+  },
+  {
+    "id": "hero_plated_mail",
+    "name": "The hero in Plated Mail",
+    "original": "hero",
+    "master": "master_reference",
+    "identity": "The same man as in the reference: about 25, plain, open, weathered face, lean and not muscular. The mouth: one short flat line, not a smile.",
+    "head_hair": "An open, polished steel helmet close to the head, with a cheek plate on either side. The face is open. The head keeps its size.",
+    "torso": "A clean bright white surcoat to mid-thigh with a narrow gold hem, over polished steel. Large shoulder plates that make him visibly broader, plates on the upper arms, steel gauntlets that end below the gold band. White stays the largest and brightest area.",
+    "legs_feet": "Legs and feet all in polished steel plate.",
+    "pose": {
+      "side": "Arms hang naturally at his sides.",
+      "front_and_back": "Both fists rest on his hips, with elbows out and a clear gap of pure magenta (#FF00FF) between each arm and the torso."
+    },
+    "asymmetry": [
+      {
+        "item": "One broad, plain gold band",
+        "anatomical_side": "right",
+        "location": "wrist",
+        "opposite_side_note": "nothing on the left wrist"
+      }
+    ],
+    "exclusions": [
+      "no weapon",
+      "no shield",
+      "no cloak",
+      "no plume",
+      "no visor",
+      "no sign on the surcoat"
+    ],
+    "post_process": {
+      "clean_white_garment": true,
+      "outline_target_luma": 30
+    },
+    "note": "Fourth look: heavy, polished, broad."
+  },
+  {
+    "id": "hero_mythan_plate",
+    "name": "The hero in Mythan Plate",
+    "original": "hero",
+    "master": "master_reference",
+    "identity": "The same man as in the reference: about 25, plain, open, weathered face, lean and not muscular. The mouth: one short flat line, not a smile.",
+    "head_hair": "An open helmet of pale silver-white metal with ice-blue shadows, thin gold edges and a low crest that sweeps back. The face is open. The head keeps its size.",
+    "torso": "A long white surcoat to the knee with a gold hem, the whitest thing in the picture, over plates of a pale silver-white metal with ice-blue shadows and thin gold edges, smooth as glass and without rivets. The largest shoulder plates of all five looks, plates on arms and hands that leave the gold band free.",
+    "legs_feet": "Legs and feet in the same pale silver-white metal with ice-blue shadows and thin gold edges.",
+    "pose": {
+      "side": "Arms hang naturally at his sides.",
+      "front_and_back": "Both fists rest on his hips, with elbows out and a clear gap of pure magenta (#FF00FF) between each arm and the torso."
+    },
+    "asymmetry": [
+      {
+        "item": "One broad, plain gold band",
+        "anatomical_side": "right",
+        "location": "wrist",
+        "opposite_side_note": "nothing on the left wrist"
+      }
+    ],
+    "exclusions": [
+      "no weapon",
+      "no shield",
+      "no cloak",
+      "no rivets",
+      "no wings",
+      "no gems"
+    ],
+    "post_process": {
+      "clean_white_garment": true,
+      "outline_target_luma": 30
+    },
+    "note": "Fifth look: the best there is, and not of this world."
+  },
+  {
+    "id": "guard",
+    "name": "Guard, and the hero in stolen guard armour",
+    "original": "guard",
+    "original_also": [
+      "hero-guard-armour"
+    ],
+    "master": "master_reference",
+    "identity": "A bored garrison soldier with the build and height of the man in the reference. The mouth: one short flat line, not a smile. From far away he must read as one brass-yellow shape with a dark face.",
+    "head_hair": "An open brass-yellow helmet like an upturned bowl with a bar over the nose, close to the head so that he is no taller. The face lies in its shade. No hair shows.",
+    "torso": "Brass-yellow armour: a rounded breastplate, broad square shoulder plates, a quilted yellow skirt to mid-thigh. Dark brown gloves that cover the wrists. Yellow is his only large colour.",
+    "legs_feet": "Dark brown leggings and dark brown boots.",
+    "pose": {
+      "side": "Arms hang naturally at his sides.",
+      "front_and_back": "Both fists rest on his hips, with elbows out and a clear gap of pure magenta (#FF00FF) between each arm and the torso."
+    },
+    "asymmetry": [
+      {
+        "item": "A short sword in its sheath, hanging from the belt",
+        "anatomical_side": "left",
+        "location": "hip",
+        "opposite_side_note": "nothing on the right hip"
+      }
+    ],
+    "exclusions": [
+      "no white",
+      "no gold band",
+      "no weapon in the hands",
+      "no spear",
+      "no shield",
+      "no cloak",
+      "no plume"
+    ],
+    "post_process": {
+      "clean_white_garment": false,
+      "outline_target_luma": 30
+    },
+    "note": "One sheet for two uses. In the original the disguised hero and a guard are the same picture, dot for dot, and that is the point of the disguise."
+  },
+  {
+    "id": "keeper_food",
+    "name": "Food seller",
+    "original": "merchant",
+    "master": "master_reference",
+    "identity": "A solid, round-faced shopkeeper of about 50 with a warm sunburnt face.",
+    "head_hair": "Bare-headed. Short grey hair, gone from the front.",
+    "torso": "A clean bright white shirt with rolled sleeves under a long clean white apron to below the knee. White, grey and skin are the only large colours.",
+    "legs_feet": "Plain grey trousers and dark brown shoes.",
+    "pose": {
+      "side": "The near hand is raised to chest height with the palm open, in the middle of a bargain. The far arm is at the side.",
+      "front_and_back": "His right hand (viewer's LEFT in the front view, viewer's RIGHT in the back view) is raised to chest height with the palm open, in the middle of a bargain. The other arm is at the side."
+    },
+    "asymmetry": [
+      {
+        "item": "A plain wooden ladle",
+        "anatomical_side": "left",
+        "location": "hand",
+        "opposite_side_note": "the right hand is empty and raised"
+      }
+    ],
+    "exclusions": [
+      "no gold band",
+      "no cord belt",
+      "no cap",
+      "no weapon in the hands",
+      "no other bright colour",
+      "no counter"
+    ],
+    "post_process": {
+      "clean_white_garment": true,
+      "outline_target_luma": 30
+    }
+  },
+  {
+    "id": "keeper_weapons",
+    "name": "Weapon seller",
+    "original": "merchant",
+    "master": "master_reference",
+    "identity": "A broad shopkeeper of about 45 with heavy forearms and a square jaw.",
+    "head_hair": "Bare-headed. Cropped iron-grey hair and a short grey beard.",
+    "torso": "A clean bright white shirt with rolled sleeves under a long clean white apron to below the knee. White, grey and skin are the only large colours.",
+    "legs_feet": "Plain grey trousers and dark brown shoes.",
+    "pose": {
+      "side": "The near hand is raised to chest height with the palm open, in the middle of a bargain. The far arm is at the side.",
+      "front_and_back": "His right hand (viewer's LEFT in the front view, viewer's RIGHT in the back view) is raised to chest height with the palm open, in the middle of a bargain. The other arm is at the side."
+    },
+    "asymmetry": [
+      {
+        "item": "A short hammer stuck in the apron string",
+        "anatomical_side": "left",
+        "location": "hip",
+        "opposite_side_note": "nothing on the right hip"
+      }
+    ],
+    "exclusions": [
+      "no gold band",
+      "no cord belt",
+      "no cap",
+      "no weapon in the hands",
+      "no other bright colour",
+      "no counter"
+    ],
+    "post_process": {
+      "clean_white_garment": true,
+      "outline_target_luma": 30
+    }
+  },
+  {
+    "id": "keeper_magic",
+    "name": "Magic seller",
+    "original": "merchant",
+    "master": "master_reference",
+    "identity": "A thin, sharp-nosed shopkeeper of about 60 with raised eyebrows.",
+    "head_hair": "Bare-headed. Long grey hair combed straight back.",
+    "torso": "A clean bright white shirt with rolled sleeves under a long clean white apron to below the knee. White, grey and skin are the only large colours.",
+    "legs_feet": "Plain grey trousers and dark brown shoes.",
+    "pose": {
+      "side": "The near hand is raised to chest height with the palm open, in the middle of a bargain. The far arm is at the side.",
+      "front_and_back": "His right hand (viewer's LEFT in the front view, viewer's RIGHT in the back view) is raised to chest height with the palm open, in the middle of a bargain. The other arm is at the side."
+    },
+    "asymmetry": [
+      {
+        "item": "A small glass phial with one bright spark in it",
+        "anatomical_side": "left",
+        "location": "hand",
+        "opposite_side_note": "the right hand is empty and raised"
+      }
+    ],
+    "exclusions": [
+      "no gold band",
+      "no cord belt",
+      "no cap",
+      "no weapon in the hands",
+      "no other bright colour",
+      "no counter"
+    ],
+    "post_process": {
+      "clean_white_garment": true,
+      "outline_target_luma": 30
+    }
+  },
+  {
+    "id": "keeper_healer",
+    "name": "Healer",
+    "original": "merchant",
+    "master": "master_reference",
+    "identity": "A calm woman of about 50 with a kind, tired face.",
+    "head_hair": "Bare-headed. Grey hair in a plain knot at the back.",
+    "torso": "A clean bright white shirt with rolled sleeves under a long clean white apron to below the knee. White, grey and skin are the only large colours.",
+    "legs_feet": "Plain grey trousers and dark brown shoes.",
+    "pose": {
+      "side": "The near hand is raised to chest height with the palm open, in the middle of a bargain. The far arm is at the side.",
+      "front_and_back": "Her right hand (viewer's LEFT in the front view, viewer's RIGHT in the back view) is raised to chest height with the palm open, in the middle of a bargain. The other arm is at the side."
+    },
+    "asymmetry": [
+      {
+        "item": "A folded ice-blue cloth laid over the forearm",
+        "anatomical_side": "left",
+        "location": "forearm",
+        "opposite_side_note": "nothing on the right forearm"
+      }
+    ],
+    "exclusions": [
+      "no gold band",
+      "no cord belt",
+      "no cap",
+      "no weapon in the hands",
+      "no other bright colour",
+      "no counter"
+    ],
+    "post_process": {
+      "clean_white_garment": true,
+      "outline_target_luma": 30
+    }
+  },
+  {
+    "id": "keeper_fortune_teller",
+    "name": "Fortune teller",
+    "original": "merchant",
+    "master": "master_reference",
+    "identity": "A small old woman with a lined face and half-closed eyes.",
+    "head_hair": "Bare-headed. Loose grey-white hair to the shoulders.",
+    "torso": "A clean bright white shirt with rolled sleeves under a long clean white apron to below the knee. White, grey and skin are the only large colours.",
+    "legs_feet": "Plain grey trousers and dark brown shoes.",
+    "pose": {
+      "side": "The near hand is raised to chest height with the palm open, in the middle of a bargain. The far arm is at the side.",
+      "front_and_back": "Her right hand (viewer's LEFT in the front view, viewer's RIGHT in the back view) is raised to chest height with the palm open, in the middle of a bargain. The other arm is at the side."
+    },
+    "asymmetry": [
+      {
+        "item": "A milky glass ball the size of an apple, held against the chest",
+        "anatomical_side": "left",
+        "location": "hand",
+        "opposite_side_note": "the right hand is empty and raised"
+      }
+    ],
+    "exclusions": [
+      "no gold band",
+      "no cord belt",
+      "no cap",
+      "no weapon in the hands",
+      "no other bright colour",
+      "no counter"
+    ],
+    "post_process": {
+      "clean_white_garment": true,
+      "outline_target_luma": 30
+    }
+  },
+  {
+    "id": "keeper_schoolmaster",
+    "name": "Schoolmaster",
+    "original": "merchant",
+    "master": "master_reference",
+    "identity": "A lean, very upright man of about 55 with a stern face.",
+    "head_hair": "Bare-headed. Short grey hair, parted at the side, and a narrow grey moustache.",
+    "torso": "A clean bright white shirt with rolled sleeves under a long clean white apron to below the knee. White, grey and skin are the only large colours.",
+    "legs_feet": "Plain grey trousers and dark brown shoes.",
+    "pose": {
+      "side": "The near hand is raised to chest height with the palm open, in the middle of a bargain. The far arm is at the side.",
+      "front_and_back": "His right hand (viewer's LEFT in the front view, viewer's RIGHT in the back view) is raised to chest height with the palm open, in the middle of a bargain. The other arm is at the side."
+    },
+    "asymmetry": [
+      {
+        "item": "A thin wooden pointer",
+        "anatomical_side": "left",
+        "location": "hand",
+        "opposite_side_note": "the right hand is empty and raised"
+      }
+    ],
+    "exclusions": [
+      "no gold band",
+      "no cord belt",
+      "no cap",
+      "no weapon in the hands",
+      "no other bright colour",
+      "no counter"
+    ],
+    "post_process": {
+      "clean_white_garment": true,
+      "outline_target_luma": 30
+    }
+  },
+  {
+    "id": "keeper_card_dealer",
+    "name": "Card dealer",
+    "original": "merchant",
+    "master": "master_reference",
+    "identity": "A smooth-faced man of about 40 with a knowing look. The mouth: one short flat line.",
+    "head_hair": "Bare-headed. Sleek dark grey hair combed back.",
+    "torso": "A clean bright white shirt with rolled sleeves under a long clean white apron to below the knee. White, grey and skin are the only large colours.",
+    "legs_feet": "Plain grey trousers and dark brown shoes.",
+    "pose": {
+      "side": "The near hand is raised to chest height with the palm open, in the middle of a bargain. The far arm is at the side.",
+      "front_and_back": "His right hand (viewer's LEFT in the front view, viewer's RIGHT in the back view) is raised to chest height with the palm open, in the middle of a bargain. The other arm is at the side."
+    },
+    "asymmetry": [
+      {
+        "item": "A small fan of blank white cards",
+        "anatomical_side": "left",
+        "location": "hand",
+        "opposite_side_note": "the right hand is empty and raised"
+      }
+    ],
+    "exclusions": [
+      "no gold band",
+      "no cord belt",
+      "no cap",
+      "no weapon in the hands",
+      "no other bright colour",
+      "no counter",
+      "no signs on the cards"
+    ],
+    "post_process": {
+      "clean_white_garment": true,
+      "outline_target_luma": 30
+    }
+  },
+  {
+    "id": "keeper_jailer",
+    "name": "Jailer",
+    "original": "merchant",
+    "master": "master_reference",
+    "identity": "A heavy, good-humoured man of about 50 with a thick neck.",
+    "head_hair": "Bare-headed. Bald, with a grey fringe and grey side-whiskers.",
+    "torso": "A clean bright white shirt with rolled sleeves under a long clean white apron to below the knee. White, grey and skin are the only large colours.",
+    "legs_feet": "Plain grey trousers and dark brown shoes.",
+    "pose": {
+      "side": "The near hand is raised to chest height with the palm open, in the middle of a bargain. The far arm is at the side.",
+      "front_and_back": "His right hand (viewer's LEFT in the front view, viewer's RIGHT in the back view) is raised to chest height with the palm open, in the middle of a bargain. The other arm is at the side."
+    },
+    "asymmetry": [
+      {
+        "item": "A large iron ring with three keys, hanging from the apron string",
+        "anatomical_side": "left",
+        "location": "hip",
+        "opposite_side_note": "nothing on the right hip"
+      }
+    ],
+    "exclusions": [
+      "no gold band",
+      "no cord belt",
+      "no cap",
+      "no weapon in the hands",
+      "no other bright colour",
+      "no counter"
+    ],
+    "post_process": {
+      "clean_white_garment": true,
+      "outline_target_luma": 30
+    }
+  },
+  {
+    "id": "casandra",
+    "name": "Casandra the temptress",
+    "original": "casandra-figure",
+    "master": "landor_reference",
+    "identity": "A pale, slender young woman of about 25, amused, chin lifted.",
+    "head_hair": "Bare-headed. A heavy wave of blue-black hair falling to the shoulders.",
+    "torso": "A floor-length gown of deep lapis blue with long sleeves, narrow at the neck.",
+    "legs_feet": "The gown spreads into a wide bell-shaped hem that reaches the ground. No feet show.",
+    "pose": {
+      "side": "The arms hang close to the gown.",
+      "front_and_back": "The hands are folded lightly in front of the waist. In the back view only the elbows show."
+    },
+    "asymmetry": [],
+    "exclusions": [
+      "no cap",
+      "no bandana",
+      "no crown",
+      "no jewels",
+      "no boots",
+      "no belt",
+      "no studs",
+      "no weapon"
+    ],
+    "post_process": {
+      "clean_white_garment": false,
+      "outline_target_luma": 30
+    },
+    "note": "Seen in the original only from one side, behind her counter."
+  },
+  {
+    "id": "sick_nobleman",
+    "name": "The sick nobleman",
+    "original": "sick-nobleman",
+    "original_also": [
+      "sick-nobleman-room"
+    ],
+    "master": "landor_reference",
+    "identity": "A very old man, once formidable, bent forward with fever; flushed face, frightened quick eyes.",
+    "head_hair": "Bare-headed. Long white hair and a long white beard.",
+    "torso": "A long black gown worn shiny, its dark red lining showing at the cuffs.",
+    "legs_feet": "The gown reaches the ground, its dark red lining showing along the hem. Dark red slippers just show.",
+    "pose": {
+      "side": "One arm is stretched out in front of him with the palm turned up, the other is pressed to his side.",
+      "front_and_back": "One arm is held out from the body with the palm turned up, the other is pressed to the waist."
+    },
+    "asymmetry": [
+      {
+        "item": "The outstretched hand, palm up",
+        "anatomical_side": "left",
+        "location": "arm",
+        "opposite_side_note": "the right arm is pressed to the waist"
+      }
+    ],
+    "exclusions": [
+      "no cap",
+      "no bandana",
+      "no crown",
+      "no staff",
+      "no belt buckle",
+      "no boots",
+      "no studs"
+    ],
+    "post_process": {
+      "clean_white_garment": false,
+      "outline_target_luma": 30
+    },
+    "note": "The game never names him. Our port map calls him the baron, so the Baron is this entry and has none of his own."
+  },
+  {
+    "id": "wizard_of_potions",
+    "name": "The Wizard of Potions",
+    "original": "potion-wizard",
+    "original_also": [
+      "potion-wizard-room"
+    ],
+    "master": "landor_reference",
+    "identity": "A round, brisk, self-satisfied old man with a ruddy face.",
+    "head_hair": "Bare-headed. White hair standing straight back from the forehead, as if he had just leaned over something that went off. No beard.",
+    "torso": "A vast black robe with wide sleeves, scorched brown here and there.",
+    "legs_feet": "The robe sweeps out at the hem like a bell and reaches the ground. No feet show.",
+    "pose": {
+      "side": "One arm is held straight out in front of him, offering a small bottle.",
+      "front_and_back": "One arm is held out from the body, offering a small bottle. The other hangs."
+    },
+    "asymmetry": [
+      {
+        "item": "A small stoppered glass bottle glowing orange-red",
+        "anatomical_side": "right",
+        "location": "hand",
+        "opposite_side_note": "the left hand is empty"
+      }
+    ],
+    "exclusions": [
+      "no hat",
+      "no bandana",
+      "no stars on the robe",
+      "no staff",
+      "no belt",
+      "no boots"
+    ],
+    "post_process": {
+      "clean_white_garment": false,
+      "outline_target_luma": 30
+    }
+  },
+  {
+    "id": "warlord",
+    "name": "The Warlord",
+    "original": "warlord",
+    "original_also": [
+      "ending-5-warlord-with-scroll"
+    ],
+    "master": "landor_reference",
+    "identity": "A tall man of whom nothing can be seen, stock still.",
+    "head_hair": "A deep black hood over a closed helmet with one narrow slit, and in the slit a dull orange glow. No face and no hair show.",
+    "torso": "Armour enamelled an acid, poisonous light green over a black robe: collar, broad shoulder plates and a long light green tabard down the front and the back. A small round orange jewel with a blue heart at the throat. Light green is his main colour.",
+    "legs_feet": "The black robe reaches the ground below the tabard. Black boots just show.",
+    "pose": {
+      "side": "The arms hang a little away from the body.",
+      "front_and_back": "The elbows stand out from the body with a clear gap of pure magenta (#FF00FF) between each arm and the torso. One hand is open."
+    },
+    "asymmetry": [],
+    "exclusions": [
+      "no bandana",
+      "no hair",
+      "no weapon",
+      "no shield",
+      "no horns",
+      "no plume",
+      "no yellow"
+    ],
+    "post_process": {
+      "clean_white_garment": false,
+      "outline_target_luma": 30
+    },
+    "note": "His light green is used on nobody else. The hood may make him up to 94 cells tall."
+  },
+  {
+    "id": "caretaker",
+    "name": "The caretaker of the museum",
+    "original": "exhibit-14-information",
+    "master": "landor_reference",
+    "identity": "A stooped, kind old custodian who is not quite human: a broad face brown as a walnut, brow and jaw a little too heavy, a flat nose, eyes set far back with a gold point in each, big blunt teeth. A person and not a monster.",
+    "head_hair": "A deep blue hood, pushed back far enough to show the face. A short white beard.",
+    "torso": "A deep blue hooded mantle to the knee over plain charcoal work clothes.",
+    "legs_feet": "Charcoal trousers and heavy, worn, dark brown shoes.",
+    "pose": {
+      "side": "The near arm is bent, holding a candle in front of him; the far arm hangs.",
+      "front_and_back": "One hand holds a candle at chest height. The other arm hangs."
+    },
+    "asymmetry": [
+      {
+        "item": "A stump of green candle with a small yellow flame",
+        "anatomical_side": "right",
+        "location": "hand",
+        "opposite_side_note": "the left hand is empty"
+      }
+    ],
+    "exclusions": [
+      "no bandana",
+      "no long hair",
+      "no staff",
+      "no horns",
+      "no fangs",
+      "no claws",
+      "no pointed ears",
+      "no studs"
+    ],
+    "post_process": {
+      "clean_white_garment": false,
+      "outline_target_luma": 30
+    },
+    "note": "Paul, 26 December 2026: not quite human, and the game never says what he is. The original shows him only behind glass; a standing figure is ours."
+  },
+  {
+    "id": "guardian_of_the_scroll",
+    "name": "A Guardian of the Scroll",
+    "original": "exhibit-11-the-guardian",
+    "original_also": [
+      "merchant"
+    ],
+    "master": "landor_reference",
+    "identity": "A big, handsome, solemn man of about 50.",
+    "head_hair": "Bare-headed. A mane and a full beard of corn-gold hair.",
+    "torso": "A long robe of deep lapis blue wool with wide sleeves, a gold cord looped across the chest, a woven belt of red and orange.",
+    "legs_feet": "The robe reaches the ankles. Plain dark shoes.",
+    "pose": {
+      "side": "Arms hang naturally at his sides.",
+      "front_and_back": "Arms hang a little away from the body, hands open."
+    },
+    "asymmetry": [],
+    "exclusions": [
+      "no bandana",
+      "no hat",
+      "no staff",
+      "no armour",
+      "no studs",
+      "no weapon"
+    ],
+    "post_process": {
+      "clean_white_garment": false,
+      "outline_target_luma": 30
+    },
+    "note": "In the original the Guardians meet at the healer of Eagle Hollow and have no figure but the merchant's. This look is the wizard of exhibit 11, which is our reading."
+  },
+  {
+    "id": "trainee_shield",
+    "name": "The hero in training, with the shield",
+    "original": "stadium-figure-armor",
+    "master": "master_reference",
+    "identity": "The same man as in the reference: about 25, plain, open, weathered face, lean and not muscular. The mouth: one short flat line, not a smile.",
+    "head_hair": "A clean white headcloth tied over the hair. No hair shows but the short sandy tail at the nape.",
+    "torso": "Bare chest, lean and not muscular. A piece of cord as a belt. A large round shield of light blue steel.",
+    "legs_feet": "Tan rawhide leggings and feet wrapped in hide, exactly as in the reference.",
+    "pose": {
+      "side": "Both arms hold the shield up before him, so that it stands at the right of the figure and is seen from its edge.",
+      "front_and_back": "Both arms hold the shield up before him. In the front view it covers him from chin to knee, his eyes above it. In the back view it shows as a blue crescent on both sides of him."
+    },
+    "asymmetry": [
+      {
+        "item": "One broad, plain gold band",
+        "anatomical_side": "right",
+        "location": "wrist",
+        "opposite_side_note": "nothing on the left wrist"
+      }
+    ],
+    "exclusions": [
+      "no tunic",
+      "no armour",
+      "no cloak",
+      "no sign on the shield"
+    ],
+    "post_process": {
+      "clean_white_garment": true,
+      "outline_target_luma": 30
+    },
+    "note": "For the training stadium. Facing left is the side view mirrored, as in the original."
+  },
+  {
+    "id": "trainee_bow",
+    "name": "The hero in training, with the bow",
+    "original": "stadium-figure-weapon",
+    "master": "master_reference",
+    "identity": "The same man as in the reference: about 25, plain, open, weathered face, lean and not muscular. The mouth: one short flat line, not a smile.",
+    "head_hair": "A clean white headcloth tied over the hair. No hair shows but the short sandy tail at the nape.",
+    "torso": "Bare chest, lean and not muscular. A piece of cord as a belt.",
+    "legs_feet": "Tan rawhide leggings and feet wrapped in hide, exactly as in the reference.",
+    "pose": {
+      "side": "He aims to the right with the bow fully drawn.",
+      "front_and_back": "In the front view he aims straight at the viewer with the bow fully drawn, his face to be seen beside it. In the back view he aims away from the viewer."
+    },
+    "asymmetry": [
+      {
+        "item": "One broad, plain gold band",
+        "anatomical_side": "right",
+        "location": "wrist",
+        "opposite_side_note": "nothing on the left wrist"
+      },
+      {
+        "item": "A bow of light blue wood with a white string",
+        "anatomical_side": "left",
+        "location": "hand",
+        "opposite_side_note": "the right hand draws the string"
+      }
+    ],
+    "exclusions": [
+      "no tunic",
+      "no armour",
+      "no cloak",
+      "no quiver"
+    ],
+    "post_process": {
+      "clean_white_garment": true,
+      "outline_target_luma": 30
+    },
+    "note": "For the training stadium. Facing left is the side view mirrored, as in the original."
+  }
+]

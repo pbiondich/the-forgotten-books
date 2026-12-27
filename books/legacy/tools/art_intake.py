@@ -3,7 +3,7 @@
     python3 books/legacy/tools/art_intake.py                          looks at everything in sources/art/returns/
     python3 books/legacy/tools/art_intake.py 05-creatures-road.png -o /tmp/cut    also writes every cell as a PNG
     python3 books/legacy/tools/art_intake.py any.png --grid 4x3       a sheet that is in no packet
-    python3 books/legacy/tools/art_intake.py --adopt                  takes the good returns into the game: web/art/figures.png and .json
+    python3 books/legacy/tools/art_intake.py --adopt                  takes sprites/out_1x and the good returns into the game: web/art/figures.png and .json
     python3 books/legacy/tools/art_intake.py --prove [--small]        cuts stand-ins for every packet, before anything is asked for
 
 The name of the file says which packet it is; packets/layouts.json says how that packet is laid out. A second version
@@ -36,6 +36,7 @@ from PIL import Image, ImageChops, ImageFilter, ImageOps
 BOOK = Path(__file__).resolve().parent.parent
 PACKETS = BOOK / "sources" / "art" / "packets"
 RETURNS = BOOK / "sources" / "art" / "returns"
+SPRITES = BOOK.parent.parent / "sprites"                                # Paul's pipeline: everyone who stands in three views
 
 NEAR = 70          # a dot this close to the ground, in its worst channel, is ground
 TINT = 90          # a dot this much more magenta (or green) than anything else is ground too
@@ -43,6 +44,7 @@ SURE = 34          # this close, it is ground beyond doubt
 LOST = 4.0         # per cent of a figure that may go to the key before it is reported
 
 CELL = 96          # a square of web/art/figures.png
+FLOOR = 133        # the row below the feet on a sheet of sprites/out_1x: (799 + 1 - 2) / 6
 
 yes = lambda least: lambda v: 255 if v >= least else 0
 
@@ -267,8 +269,17 @@ def look(path: Path, out: Path | None, grid: str | None) -> int:
 # ---- into the game --------------------------------------------------------------------------------------------------
 
 def adopted() -> tuple[Image.Image, dict]:
-    """Every figure of every good return in exact blocks, one to a square of 96 dots, feet on the last row."""
+    """The three views of everybody in sprites/out_1x, then every figure of every good return; one to a square, feet on the last row."""
     known, pieces = layouts(), {}
+    for path in sorted((SPRITES / "out_1x").glob("*.png")):
+        result = cut(Image.open(path), 3, 1, ["side", "front", "back"], (255, 0, 255), exact=True)
+        source = "sprites/out_1x/" + path.name
+        floor = {at[1] + result.pieces[n].height for n, at in result.at.items()}
+        if result.said or floor != {FLOOR} or Image.open(path).size != (256, 170):
+            print(f"{path.name}: left out: " + ("; ".join(result.said) or f"not on the master's anchors, feet end at {sorted(floor)} and not {FLOOR}"))
+            continue
+        for n, view in enumerate(("side", "front", "back")):
+            pieces[f"{path.stem.replace('_', '-')}-{view}-standing"] = (result.pieces[n], source)
     for path in sorted(f for f in RETURNS.iterdir() if f.suffix == ".png"):
         found = layout_of(path, known)
         if not found or found[1]["kind"] != "figures":
@@ -284,15 +295,16 @@ def adopted() -> tuple[Image.Image, dict]:
             continue
         for n, piece in result.pieces.items():
             cell = layout["cells"][n]
-            if max(piece.size) > CELL:
-                print(f"{path.name}: {cell} is {piece.width} x {piece.height} dots and does not fit a square of {CELL}, left out")
-                continue
             pieces[cell] = (piece, path.name)
             if cell in layout.get("mirrored", {}):
                 pieces[layout["mirrored"][cell]] = (ImageOps.mirror(piece), path.name)
+    for cell, (piece, source) in list(pieces.items()):
+        if max(piece.size) > CELL:
+            print(f"{source}: {cell} is {piece.width} x {piece.height} dots and does not fit a square of {CELL}, left out")
+            del pieces[cell]
     columns = 16
     sheet = Image.new("RGBA", (CELL * min(columns, max(1, len(pieces))), CELL * max(1, -(-len(pieces) // columns))))
-    index = {"what": "The finished figures of The Book of the Ancients. Written by tools/art_intake.py --adopt from sources/art/returns/; never edit by hand.",
+    index = {"what": "The finished figures of The Book of the Ancients. Written by tools/art_intake.py --adopt from sprites/out_1x and sources/art/returns; never edit by hand.",
              "picture": "figures.png", "cell": CELL, "columns": columns, "place": "middle of the square, feet on its last row", "figures": {}}
     for n, (cell, (piece, source)) in enumerate(pieces.items()):
         x, y = n % columns * CELL, n // columns * CELL
@@ -351,12 +363,9 @@ def uploads(name: str) -> str:
     """Which sheet stands in for a return: the original's pictures in its places, or for an edit the picture it is an edit of."""
     packet = next(p.name for p in sorted(PACKETS.iterdir()) if p.is_dir() and p.name[:2] == name[:2])
     folder = PACKETS / packet
-    for steps in ("2-steps-side", "3-steps-front-back"):               # whoever walks is laid out as the hero is
-        if name.endswith(steps[2:]):
-            return str(PACKETS / "01-hero" / f"start-{steps}.png")
     keys = [name[3:], name[3:4]]                                       # start-3-people for 04-3-people, start-1 for 05-1-creatures
-    tried = [folder / f"{kind}-{k}.png" for kind in ("originals", "upload", "start") for k in keys] + [folder / "start-keepers.png", folder / "upload.png"]
-    return str(next((f for f in tried if f.exists()), RETURNS / "01-1-standing.png"))      # an edit of the hero himself
+    tried = [folder / f"{kind}-{k}.png" for kind in ("originals", "upload", "start") for k in keys] + [folder / "upload.png"]
+    return str(next(f for f in tried if f.exists()))
 
 
 def prove(small: bool) -> int:

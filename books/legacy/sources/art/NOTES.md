@@ -18,8 +18,8 @@ What is still his to decide is in one list, in `packets/README.md`.
 2. **Two lights**, fire and the cold light of the Ancients. The original has the torches and the cases. That the second light also explains the pale blue counter, the healing box, the moving floors and the white landing block is our reading; it ties things together that only share a colour. A builder may drop any one of these without harm.
 3. **One dominant colour a figure.** The original’s one-colour figures become dress: white, yellow, light green. Creatures keep theirs.
 4. **One sheet for the guard and for the hero in disguise**, because they are the same picture in the original.
-5. **One pose for each outdoor creature.** The original has one. The question is with Paul.
-6. **No signs on houses.** The original has none. The question is with Paul.
+5. **One pose for each outdoor creature.** The original has one. Fights now have a scene of their own (`docs/decisions.md`); whether that wants a second pose is open.
+6. **No signs on houses.** The original has none; decided by Paul.
 7. **Creatures with a light patch behind them** (Wind Stalker, Carrion Mangler, Venom Floater) are sent to the image model without it, like the others. The Neural Cloud is the exception: we take the yellow patch for the cloud itself.
 8. **The enlarged sheets come twice**, with words and without. Image models copy words into their pictures. The title’s lettering is covered with its own sky for the same reason.
 9. **The upload sheets change three things in the original’s pictures, and nothing else.** The floor or card round an object is taken away from the edge inwards. Small enclosed holes in the dungeon creatures (pupils, mouths), where the dark corridor showed, are filled with near-black, or a model would paint them magenta; the large gaps under the Nerve Streaker’s arch and between the Tendro Snapper’s shoots stay open. The dark hollow of the Blistopod’s hood stays, although it is open at one side. Nothing in `data/` is touched.
@@ -30,13 +30,16 @@ What is still his to decide is in one list, in `packets/README.md`.
 14. **The hero** is a white tunic, sandy tied hair and an armband on the right wrist, where it shows when he walks to the right. The text gives rawhide, bare hands and the armband; the figure gives white and the stance; the hair is from the sleeve.
 15. **Edition of words.** Quotations keep the game’s spelling (magnificient, millenia) and are set in mixed case only so that they can be read. They are not a copy edit.
 
-16. **Every figure is an edit of a finished one.** The first packets sent a style picture, the original’s figure as a template and a description; the model followed the template’s shoulders and drew tall painted men, twice (`returns/first-try/`). An edit of Landor’s hero, enlarged in exact blocks, came back with his pixels, outline and proportions at once. So the hero’s steps, the guard, the five armours, the stadium’s man and Pegasus’s rider start from the approved hero, and all others from the nearest finished figure of Landor’s (table below). The original’s picture goes along second, for silhouette and colour only. Only one step is asked for front and back, since the original’s second is the first mirrored, and so is facing left in the stadium.
+16. **Every figure is an edit of a finished one.** The first packets sent a style picture, the original’s figure as a template and a description; the model followed the template’s shoulders and drew tall painted men, twice (`returns/first-try/`). An edit of Landor’s hero, enlarged in exact blocks, came back with his pixels, outline and proportions at once. Whoever stands in three views is made by Paul’s sprite pipeline (`sprites/`), as an edit of the approved hero or of Landor’s; the words for them are in `sprites/manifests/characters.json`. The hero’s steps and Pegasus’s rider start from the approved hero, and creatures, raft and horse from the nearest finished figure of Landor’s (table below). The original’s picture goes along second, for silhouette and colour only. Only one step is asked for front and back, since the original’s second is the first mirrored, and so is facing left in the stadium.
 17. **Pixels.** Starting sheets are exact blocks of 4, 5 or 6 dots, so that a return can be taken into the game dot for dot. Creatures of the dungeon are 96 dots like all others now, not 140; larger than life they will show larger pixels, as Landor’s do.
 18. **White belongs to the hero and to the keepers**, as in the original.
 19. **Purple things stand on green** (packet 18). On magenta, half of the Giant Slug and more of the purple arrow went to the key.
 20. **The paint is never duller than the machine’s colours.** The lower row of the strip was; it has been strengthened, and a test compares the two.
 
-21. **The plain tunic is the hero without armour**, and Studded Hide is his first look. The rules start him in Studded Hide (`AN` 5, `AT` 9 in `data/start.json`) and know a man without any (`AN` 99): after some deaths, when the Giant Slug eats it, when it is taken from him and when it is sold. Put to Paul as question 1.
+21. **The plain tunic is the hero without armour**, and Studded Hide is his first look: decided by Paul.
+22. **Who starts from which anchor.** The master (white tunic, bare head, fists on hips) for the hero’s looks, the guard, the keepers and the man in the stadium; Landor’s sheet for the dark, hooded and long-haired: Casandra, the sick nobleman, the wizard of potions, the Warlord, the caretaker, a Guardian. The guard could have come from Landor’s armoured side; he does not, because he must be the hero in other clothes.
+23. **Who is not in the manifest.** No townsfolk: the original has nobody in its streets but guards (`docs/distinctives.md`, 3). No Baron of his own: the man our port map calls the baron is the sick nobleman, whom the game never names. The disguise and the guard are one entry. Banker, lender, travel and buy-back sellers use the keepers there are.
+24. **The caretaker and the Guardian** have no standing figure in the original. The first is drawn from exhibit 14, the second from exhibit 11, which is a reading.
 
 ## Which finished figure each of ours starts from
 
@@ -44,11 +47,6 @@ Landor’s sheets are in `books/landor/web/art/`; the number is the square, coun
 
 | Ours | Starts from | Sheet and square |
 | --- | --- | --- |
-| the eight keepers | the shopkeeper in the apron | `new96.png`, 13 |
-| Casandra | A Vision, the dancer in yellow | `cast96.png`, 52 |
-| the sick nobleman | the ghost with the stick | `cast96.png`, 91 |
-| the wizard of potions | Mesron with his arms spread | `cast96.png`, 1 |
-| the Warlord | the fortress guard | `cast96.png`, 7 |
 | Pixie | the goblin with the bone | `cast96.png`, 68 |
 | Strider | the hooded man in blue | `new96.png`, 18 |
 | Farmer | the shopkeeper in the apron | `new96.png`, 13 |
@@ -140,7 +138,7 @@ These two facts belong in `routines.json`.
 
 ## Weak
 
-- **Apart from the hero, no image model was tried with these sheets.** Only the hero is proved. Most likely to go wrong: the leg in front (01, 2), five armours that do not climb, creatures that stay too much what they were (the Slime Weird from a snake, the Slime Wart with legs, the Rock Beetle without its antler), and all that is still redrawn from the original, the Night Stalker above all (models add teeth).
+- **Apart from the hero, no image model was tried with these sheets.** Only the hero is proved. Most likely to go wrong: the leg in front (01, 2), five armours that do not climb, long gowns from a master in leather and breeches (Casandra above all), creatures that stay too much what they were (the Slime Weird from a snake, the Slime Wart with legs, the Rock Beetle without its antler), and all that is still redrawn from the original, the Night Stalker above all (models add teeth).
 - The style of this book is told in words and references. Until pictures A to D of packet 00 are back, nobody has seen it.
 - The intake tool was proved on stand-ins, on Landor’s returns and on the approved hero. It adopts only exact blocks; a JPG or a smoothed return has to be asked for again. What comes back for a green ground is a guess.
 - The paint colours in the strip are our proposal, chosen by eye. So are the numbers for fill light and pace in `docs/distinctives.md`; the original’s own pace was not measured.

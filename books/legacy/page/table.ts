@@ -14,6 +14,6 @@ const middle = (s: Screen, y: number, t: string, c: number) => letters(s, Math.m
 export function tableView(s: Screen, a: Arts, t: Table, name: string) {
   if (t.game === 'blackjack') {
     s.fill(CLOTH); const row = (cards: (number | null)[], y: number) => { const x = (s.w - cards.length * (CARD + 4)) >> 1; cards.forEach((c, i) => s.put(x + i * (CARD + 4), y, a.cards, undefined, { x: (c === null ? HIDDEN : c - 1) * CARD, y: 0, w: CARD, h: CARD })); };
-    middle(s, 0, ' DEALER ', WHITE); row(t.dealer, 14); middle(s, 64, ` ${name.toUpperCase()} `, WHITE); row(t.hero, 78); if (t.hero.length) middle(s, 120, ` ${total(t.hero)} `, 7);
+    middle(s, 4, ' DEALER ', WHITE); row(t.dealer, 16); middle(s, 64, ` ${name.toUpperCase()} `, WHITE); row(t.hero, 78); if (t.hero.length) middle(s, 120, ` ${total(t.hero)} `, 7);
   } else if (t.game === 'stones') { s.fill(0); const row = (l: (number | null)[], y: number) => l.forEach((n, i) => s.put(((s.w - l.length * STONE.w) >> 1) + i * STONE.w, y, a.dice, undefined, { x: (n ?? 0) * STONE.w, y: 0, w: STONE.w, h: STONE.h })); row(t.dealer, 8); row(t.hero, 92); if (t.bid) middle(s, 60, `${t.bid.count} X ${t.bid.value}`, 7); }
 }

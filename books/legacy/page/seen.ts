@@ -63,7 +63,7 @@ export class Seen {
       case 'arrives': if (this.place === 'dungeon') { const b = s.dungeon?.beasts[e.at]; this.beasts[e.at] = { x: e.x, y: e.y, kind: b?.kind ?? 0 }; } else this.guards[e.at] = { x: e.x, y: e.y, face: 2 }; break;
       case 'slain': case 'vanished': if (this.fight && this.fight.count > 1) this.fight.count--; if (this.place === 'dungeon') this.beasts[e.at] = null; else if (this.place !== 'overworld' && this.guards[e.at]) this.guards[e.at].x = this.guards[e.at].y = 255; break;
       case 'alarm': this.alarm = e.on; break;
-      case 'roof': case 'altered': { const at = this.place === 'museum' ? s.museum.changed : this.place === 'dungeon' ? s.dungeon?.changed : this.place === 'town' ? s.town?.changed : s.castle?.changed, tiles = this.place === 'museum' || this.place === 'dungeon' ? this.corridor : this.ground?.tiles; if (tiles && at) for (const c of e.cells) tiles[c] = at[c] ?? this.base(c); break; }
+      case 'roof': case 'altered': { const at = this.place === 'museum' ? s.museum.changed : this.place === 'dungeon' ? s.dungeon?.changed : this.place === 'town' ? s.town?.changed : s.castle?.changed, tiles = this.place === 'museum' || this.place === 'dungeon' ? this.corridor : this.ground?.tiles; const told = (e as { tiles?: number[] }).tiles; /* the castle says what each becomes, because some change again in the same turn */ if (tiles && at) e.cells.forEach((c, i) => { tiles[c] = told?.[i] ?? at[c] ?? this.base(c); }); break; }
       case 'light': this.dim = e.dim; break;
       case 'plaque': this.plaque = e.display; this.open = null; break;
       case 'case': if (e.open) { this.plaque = e.display; this.open = { display: e.display, second: e.second }; } else this.plaque = this.open = null; break;

@@ -208,7 +208,7 @@ export class Page {
     switch (q.ask) {
       case 'yes': return [h('div', { cls: 'asks' }, head, button(W.yes, () => this.answer(true), { k: 'yes', key: 'Y', cls: q.usual ? 'main' : '' }), button(W.no, () => this.answer(false), { k: 'no', key: 'N', cls: q.usual ? '' : 'main' }))];
       case 'way': return [h('div', { cls: 'asks ways' }, head, ...(['north', 'west', 'east', 'south'] as const).map((k) => button(icon({ north: 'up', west: 'left', east: 'right', south: 'down' }[k]) as unknown as Node, () => this.answer(['north', 'east', 'south', 'west'].indexOf(k)), { k, cls: `way ${k}`, label: W[k], note: W[k] })))];
-      case 'pick': return [h('div', { cls: 'asks picks' }, head, ...listed(q).map((c) => { const b = button(c.label, () => this.answer(c.id), { k: 'pick' + c.id, key: c.key, note: [c.count !== undefined && c.count !== 1 ? `×${c.count}` : '', c.price !== undefined ? c.price.toLocaleString('en') : ''].filter(Boolean).join(' ') || undefined, cls: c.id === q.usual ? 'main' : '' }); return b; }))];
+      case 'pick': return [h('div', { cls: `asks picks ${q.choices.length > 3 && q.choices.every((c) => c.label.length < 4) ? 'short' : ''}`.trim() }, head, ...listed(q).map((c) => { const b = button(c.label, () => this.answer(c.id), { k: 'pick' + c.id, key: c.key, note: [c.count !== undefined && c.count !== 1 ? `×${c.count}` : '', c.price !== undefined ? c.price.toLocaleString('en') : ''].filter(Boolean).join(' ') || undefined, cls: c.id === q.usual ? 'main' : '' }); return b; }))];
       case 'amount': return [this.amount(q, head)];
       case 'contest': return [contest(q, this.game, (a) => this.answer(a))];
     }

@@ -13,7 +13,7 @@ const SLANT = 0.76;
 /** Seen from above: in towns and out of doors. */
 export class Stride {
   x = 0; y = 0; /** How far he has walked, for his legs. */ gone = 0; moving = false; face: Dir = 2; road: Road = []; /** 4, to compare: then no slant. */ ways: 4 | 8 = 8;
-  private held: Dir[] = []; private pulse: Dir | null = null; private pushed = ''; private first = true;
+  private held: Dir[] = []; private pulse: Dir | null = null; private pushed = ''; private first = true; private warm = 0;
   /** Put him somewhere without walking. */
   put(x: number, y: number) { this.x = x; this.y = y; this.moving = false; this.pushed = ''; }
   /** Go by a road, and then do something. */ private done: (() => void) | null = null; go(road: Road, done: (() => void) | null) { this.held = []; this.pulse = null; this.road = road; this.done = done; if (!road.length && done) { this.done = null; done(); } }
@@ -25,7 +25,7 @@ export class Stride {
   private wish(): Dir[] { if (this.road.length) return [this.road[0]]; const l = this.held.length ? this.held : this.pulse !== null ? [this.pulse] : [], last = l.at(-1); if (last === undefined) return []; const other = this.ways === 8 ? [...l].reverse().find((d) => (d & 1) !== (last & 1)) : undefined; return other === undefined ? [last] : [last, other]; }
   /** A moment goes by. `pace` is squares a second. */
   run(dt: number, pace: number, r: Rules) {
-    let left = dt; const was = [this.x, this.y]; this.moving = false; if (this.first) { this.first = false; const p = r.at(); this.put(p.x, p.y); }
+    /* from a standstill he takes a moment to come up to his pace, so that a short tap is one step */ this.warm = this.moving ? this.warm + dt : 0; pace *= 0.62 + 0.38 * Math.min(1, this.warm / 0.16); let left = dt; const was = [this.x, this.y]; this.moving = false; if (this.first) { this.first = false; const p = r.at(); this.put(p.x, p.y); }
     for (let n = 0; n < 12; n++) {
       const to = { ...r.at() }, dx = to.x - this.x, dy = to.y - this.y, far = Math.max(Math.abs(dx), Math.abs(dy)); if (far > 2.6) { this.put(to.x, to.y); return; }
       if (far > 1e-6) { const each = pace * (Math.abs(dx) > 1e-6 && Math.abs(dy) > 1e-6 ? SLANT : 1), need = far / each; this.moving = true; if (need > left) { this.x += clampTo(dx, each * left); this.y += clampTo(dy, each * left); this.walked(was); return; } this.x = to.x; this.y = to.y; left -= need; }

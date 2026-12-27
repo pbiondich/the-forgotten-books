@@ -313,6 +313,35 @@ def journeys():
 
 # ---------------------------------------------------------------- gaming and training
 
+def stadium_paths(stadium, base):
+    """Where bolts and arrows start and how far they go in a step, in 256ths of a dot of the screen, by the way they come from or fly to: up, right, down, left."""
+    def place(low, high=None):
+        return [stadium[low - base + k] * 256 + (stadium[high - base + k] * 65536 if high else 0) for k in range(4)]
+
+    def move(fraction, whole):
+        return [stadium[fraction - base + k] + 256 * (stadium[whole - base + k] - 256 * (stadium[whole - base + k] > 127)) for k in range(4)]
+    way = [stadium[0x7DF6 - base + k] for k in range(4)]                     # the arrows' steps stand in another order
+    arrow_x, arrow_y = move(0x7DAC, 0x7DB0), move(0x7DB8, 0x7DBC)
+    return {"boltX": place(0x7D74, 0x7D78), "boltY": place(0x7D80), "boltStepX": move(0x7D84, 0x7D88), "boltStepY": move(0x7D90, 0x7D94),
+            "arrowX": place(0x7D9C, 0x7DA0), "arrowY": place(0x7DA8), "arrowStepX": [arrow_x[w] for w in way], "arrowStepY": [arrow_y[w] for w in way],
+            "boltShapes": [[stadium[0x7DC0 - base + k], stadium[0x7DC4 - base + k]] for k in range(4)], "arrowShape": [stadium[0x7DC8 - base + k] for k in range(4)]}
+
+
+def stadium_shapes():
+    """The 22 moving pictures of the stadium, 24 by 21 dots, a byte to eight dots. File 176 has them packed ($7CF9): 128 and a number is one zero less than that, 129 the end."""
+    data, out = original("176"), bytearray()
+    i = 0x6033 - load_address("176")
+    while data[i] != 0x81:
+        if data[i] == 0x80:
+            out += bytes(data[i + 1] - 1)
+            i += 2
+        else:
+            out.append(data[i])
+            i += 1
+    assert len(out) == 22 * 64, len(out)
+    return [bytes(out[k * 64:k * 64 + 63]).hex() for k in range(22)]
+
+
 def gaming():
     odds = [int(v) for v in data_items("177", 9080, 10040)]
     assert len(odds) == 25
@@ -326,7 +355,7 @@ def gaming():
         "blackjack": {
             "at": "16D", "cards": "a fresh INT(RND*13+1), above 10 counts 10; there is no deck, and no suits. The ace is 11, or 1 when 11 would be too much", "bet": "up to your gold, at most 500; 0 ends", "table": {"you": "HIT or STAY", "dealer": "one card open; draws to 17 after you stay"},
             "order": "the dealer's first card lies face down, his second open; two aces are never dealt to him at once. Then your two",
-            "wins": {"natural": "21 with two cards: twice the bet, even when the dealer has it too", "five cards": "five cards not over 21: the bet", "more than the dealer": "the bet", "dealer over 21": "the bet", "equal": "nothing changes", "over 21": "you lose the bet"},
+            "wins": {"natural": "21 with two cards: twice the bet, even when the dealer has it too", "five cards": "five cards under 21: the bet. With exactly 21 the dealer still plays (16D:365 comes before 366)", "more than the dealer": "the bet", "dealer over 21": "the bet", "equal": "nothing changes", "over 21": "you lose the bet"},
             "dealerBlackjack": "21 with two cards: you lose at once, before you can draw, unless you have a natural",
             "leaning": [{"what": "half of the dealer's naturals are undone: his hidden card is drawn again", "at": "16D:320-340"}, {"what": "a dealer's card that would make 17 to 21 and beat you is drawn again with chance .3, unless it is an ace", "at": "16D:951"},
                         {"what": "the dealer's fifth card is a ten when he has less than 17", "at": "16D:950"}, {"what": "a card that puts you over 21 without an ace is drawn again with chance .35", "at": "16D:983-987"}],
@@ -352,7 +381,7 @@ def gaming():
             "at": "172, file 173", "costs": 50, "kinds": {"armour": "turn to face the bolt and it is stopped: raises ENDURANCE, ST%(20)", "weapons": "shoot the bolts: raises DEXTERITY, ST%(21), in Alanville and Laingsburg"},
             "waves": {"level": "SB from 1 to 7, three waves each", "bolts": "20, 30, 25 for waves 1, 2, 3; from level 3 on 25, 35, 40", "startLevel": "INT((r less the gifts)/3), at least 1, with r = the rating you have and gifts 1 above 0, 1 more above 4, 1 more above 8", "hits": "five end it", "at": "172:500-630"},
             "rating": {"formula": "S9 = 3*(SB-1) + SC - 1; rating = S9, +1 above 0, +1 more above 3, +1 more above 6", "effect": "the difference to your old rating is added to EN or AG, also when it is negative", "at": "172:2000-2340"},
-            "engine": {"levels": waves, "fields": {"chance": "of 256, that a waiting bolt starts at a step", "mostMisses": "after so many misses it starts anyway", "pause": "steps before the next, plus 0 to 31", "fireHeld": "looks at the button before it counts", "betweenArrows": "looks between two arrows", "divider": "screen beats for one step of the bolts", "rasterStep": "added to a counter of 262 lines each beat: the larger, the more beats", "arrowDivider": "beats a step of the arrows", "pictureDivider": "beats a picture of the bolts"},
+            "engine": {"levels": waves, "paths": stadium_paths(stadium, base), "shapes": stadium_shapes(), "fields": {"chance": "of 256, that a waiting bolt starts at a step", "mostMisses": "after so many misses it starts anyway", "pause": "steps before the next, plus 0 to 31", "fireHeld": "looks at the button before it counts", "betweenArrows": "looks between two arrows", "divider": "screen beats for one step of the bolts", "rasterStep": "added to a counter of 262 lines each beat: the larger, the more beats", "arrowDivider": "beats a step of the arrows", "pictureDivider": "beats a picture of the bolts"},
                        "rules": "a bolt comes from one of four sides, never twice from the same, and is on you after 70 steps; six at most at once; two arrows at most, each flies 34 beats; an arrow and a bolt destroy each other only on the same line. Level 0 is practice: 10 bolts, ten hits",
                        "source": "file 173 $7E92, $7EE2; interface-ledger/legacy_5000-7FFF.json, SYS 28755"}}})
     return waves

@@ -22,7 +22,7 @@ Museum:
 13. **Looking at the inventory changes nothing.** In the original it also turned the light up in the dark part and closed an open case, because it drew the view anew (13A:2100, 30500). Inventory is the page's here (3).
 14. **The Caretaker's own count at the end.** Spoken to with S when the medal is due, the original writes a left-over number into EX%(14) as it loads the ending. Here the count stays as it is. Nothing reads it afterwards.
 15. **After Stones of Wisdom** the original loads the museum anew, so the inner doors shut again if they were not open for good, the knife's case opens again, and the hero stands turned as he was. The same here, in one turn: `stones` is played inside the turn that paid the coin, then the museum begins again (`entered` is told).
-16. **While the ending is not built**, the hero comes back into the museum after the medal. The line goes when `ending` sets `over`.
+16. **While the ending was not built** the hero came back into the museum after the medal. It is built, and nobody comes back.
 17. **Titles and questions.** "WOULD YOU LIKE TO GO TO" and "DO YOU WANT TO" are put together from pieces in the original; here each question is a whole line, for the copy edit. Hyphens that only broke a line are gone ("PASS-WORD"); "north-east" keeps its own.
 
 Dungeons:
@@ -44,6 +44,18 @@ Towns:
 29. **A letter’s name.** The original renames the mail in your pack after the town it is for (“Thornberry Mail”, 154:4398). Here the pack says Mail and `dealings.mailTo` says where; the page can put it together.
 30. **Less than no gold.** A shop can be made to end up with a negative offer (see below), and somebody who takes it owes gold. The fortune teller’s price is then reckoned as for no gold; the original stops with an error on the root of a negative number.
 31. **A game saved in a town before the towns were built** has no visit in it. LEAVE leaves; anything else begins the visit.
+
+Contests and story:
+
+32. **A bid that nobody can top.** When the dealer at Stones has bid all the dice there are and in sixes, or more than there are, the original still offers you a bid, asks for one of no numbers, writes its list over its own program [SYS 49200, $AF03] and is lost for good. Here only the challenge is offered then. It happens about once in two thousand rounds. [177:230]
+33. **The Baron and the fallen fortress.** Spoken to again, he marks you again and sets story number 18 back to 1 [12E:300]. Kept while the Compendium is still to be won. But once the fortress is rubble (4) it stays 4: otherwise the bandits could take the Compendium from a hero who has brought it home that far, which Paul has closed, and from level 6 on Pegasus will not fly a second time.
+34. **How long Flip-Flop waits** is reckoned, not read: the original counts BASIC loops (seven passes at the easiest level and five at the hardest, with 28 to 21 looks at the keys in each). Taken as 14.5 sixtieths for the empty loop and 1.8 for a look, which makes 7.6 seconds at the first level and 4.4 at the last, and 108 sixtieths for the quick turning before each ball. A tenth more or less would not surprise. The bumpers and the ball go by the machine's own clock and are exact.
+35. **One throw for a seed** is made where the original's machine code used a source of its own: one for a visit to Flip-Flop, one for a wave in the stadium. The random numbers inside are even ones in the original's ranges, by Paul's decision.
+36. **The button in the stadium is up as a wave begins.** The original looks at it once more before the first beat, so somebody who holds it down already shoots up to three beats earlier, some hundredths of a second.
+37. **What touches what in the stadium** is reckoned from the original's own figures, dot by dot, in the lines that the screen drew since the last beat, because it left that to the video chip. The chip's lines are taken to begin where the interrupt was asked for; the real machine is a few lines later.
+38. **The bumpers' haste.** They turn quickly (8) while the house pays or gloats, for as long as the original's waits come to; in practice they turned at 50 while you were asked whether to go on, which is left to the page (`before`).
+39. **Instructions, briefing and practice** are asked for at each visit, as in the original. A page may answer for a player who knows the game.
+40. **The credits** are said once. The original goes round with them for ever.
 
 ## Settled by Paul: slips that are not kept
 
@@ -117,6 +129,23 @@ Towns:
 - Someone overwhelmed in the house of a mint he has just robbed leaves its roof off. It goes on over him when he next goes in, and off as he comes out. He can always get out again. [154:903, 8820]
 - “Purchase how many Healing Herbss?”: an S is put behind every name. Kept for the copy edit. [154:6155]
 
+Contests and story:
+
+- An ace that the dealer may not have, because his hidden card is one too, still counts as a card, so the ten that he always gets as his fifth comes one card early. [16D:315, 950]
+- Five cards win only under 21. With exactly 21 the dealer plays on and may tie, since that line comes first. [16D:365, 366]
+- At exactly 2,000 gold won you may go on playing, and yet leaving then counts as breaking the bank. [16D:693, 2000]
+- The house at Flip-Flop looks at what you won in this visit before it grows harder, and forgets it when it does: `ahead` begins again at 1. [16F:2000]
+- When the Stones dealer bluffs with another value he bids as many as the last of his dice shows, whatever that is; and when he bluffs with more dice, it is always sixes, because a loop had left a 7. [177:7815, 7820]
+- He takes a tenth off a bid by the number of dice he cannot see and not by its value, because the same variable was used for both. [177:7655]
+- His lists stand one behind the other, and a few sums read over the end of one into the next. Kept, by keeping the lists as they stood. [177:7910]
+- There is no word for ten: ten dice of a value would be called " fives". [177:8023]
+- A better mark at a school raises endurance or dexterity by the difference, and a worse one takes as much away again. So whoever has trained well should not come back tired. [172:2220]
+- The first bolt of a visit to the stadium never comes from above. [$72F9]
+- Only whoever listens to the briefing is offered practice. [172:200, 9300]
+- The wizard makes the lesser of agility and endurance 36, also when it was more. [12E:250]
+- The Baron marks you again whenever you ask, and the Guardians then begin again with their coin. See call 33. [12E:300]
+- Somebody with five guard jewels would be congratulated and never told of the fortress. Nobody can have five: the chests of the third dungeon stop at four. [174:220]
+
 ## Wrong in the research files
 
 Found by running the original's own lines. Nobody has changed the files.
@@ -144,6 +173,12 @@ Found while porting the towns:
 
 - `maps/meanings.json` says of tile 219 that the three cells after it are cleared. It is the cell itself and the two after it: SYS 49269 gives the place of the tile it finds, not of the next one. The port map said the same and is put right.
 
+Found while porting the contests:
+
+- `data/tables/gaming.json` said that five cards "not over 21" win at Blackjack; it is under 21 (16D:365 comes before 366). Corrected in `tools/make_tables.py`, which now also writes where the stadium's bolts and arrows start and go, and their shapes.
+- `minigame-machine-code-analysis.json` has the stadium's entry points wrong (7000 and 7015 are no such things) and says that its random numbers pick a target; the ledger has it right. What the ledger leaves out: a bolt that is stopped or shot keeps its place for twelve steps more, until its burst is over; it goes on moving while it bursts; and one arrow can take two bolts in one beat.
+- `test/words.test.ts` could not find words that stand in DATA without quotation marks. It does now.
+
 ## Uncertain
 
 - ST%(32) is set to -99 at a death and in a new hero, and never read. EX%(16) exists and is never used.
@@ -165,4 +200,8 @@ Towns:
 
 ## For Paul, some day
 
-Nothing at the moment. Call 5 is decided, in [decisions.md](decisions.md).
+Call 5, call 24, the bank's interest and Alanville's raft are decided, in [decisions.md](decisions.md). Told to Paul on 26 December 2026, with nothing asked of him:
+
+- **Flip-Flop pays whoever can read it.** A player who follows the line and waits for one to an outer bucket wins about seven balls in ten at the easy level and makes one and a half times his bet on each, until the house grows harder and in the end closes at 800 gold and more (`test/contest-player.ts` plays so). That is the original's own rule, and its instructions say so ("as much skill as chance"). Ported as it is.
+- **The Stones dealer is strong.** A careful player who only reckons wins about one match in four against him, and loses intelligence with each he loses. As the original.
+- Stones that cannot be topped (call 32) and the Baron (call 33) are the two places where the original was not followed.

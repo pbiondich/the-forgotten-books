@@ -17,7 +17,7 @@ export function routeIn(from: TownVisit, wanted: Wanted | null, avoid = true): D
 
 const C = COUNTER, at = (s: State, tile: number) => under(groundOf(s.town!), s.town!.x, s.town!.y) === tile;
 /** An errand: the counter, whether there is reason to go, and whether to speak or to rob there. */
-interface Errand { tile: number; why: (s: State) => boolean }
+export interface Errand { tile: number; why: (s: State) => boolean; times?: number /* how often in one visit; once if it is not said */ }
 const ERRANDS: Errand[] = [
   { tile: C.lender, why: (s) => (s.dealings.loan > 0 ? s.hero.gold > 60 : s.hero.gold < 40 && s.hero.food < 60) }, { tile: C.healer, why: (s) => s.hero.gold > 80 && (s.hero.hp < s.hero.maxHp * 0.7 || s.story.exhibits[4] > 0) },
   { tile: C.buyback, why: (s) => s.arms.filter((a, i) => a.kind && s.weapon.slot !== i && s.armor.slot !== i).length > 1 }, { tile: C.food, why: (s) => s.dealings.mailTo === s.town!.id || (s.hero.gold > 10 && s.hero.food < 160) || (s.dealings.mailTo === null && s.hero.gold > 1) },
@@ -26,19 +26,21 @@ const ERRANDS: Errand[] = [
 ];
 /** Whether a merchant can be struck from here, and which way. */
 const merchantBeside = (v: TownVisit, x: number, y: number): Dir | null => { const is = (a: number, b: number) => { const c = tileOf(v, a, b); return c >= 0xb2 && c < 0xc0; }; return is(x, y - 1) || is(x + 1, y - 1) ? 0 : is(x + 2, y) || is(x + 2, y + 1) ? 1 : is(x, y + 2) || is(x + 1, y + 2) ? 2 : x > 0 && (is(x - 1, y) || is(x - 1, y + 1)) ? 3 : null; };
-/** What the bot does in one town, from coming to going. The contests are left to whoever ports them. */
+/** What the bot does in one town, from coming to going. It does not gamble or train; the one that follows the story does (campaign.ts). */
 export class Townsman {
-  tally = { counters: 0, robbed: 0, killed: 0, jailed: 0, fled: 0 }; g: Game; private done = new Set<number>(); private path: Dir[] = []; private goal = -1; private rogue: boolean; private tried = 0;
+  tally = { counters: 0, robbed: 0, killed: 0, jailed: 0, fled: 0 }; g: Game; protected done = new Set<number>(); private times = new Map<Errand, number>(); private errand: Errand | null = null; errands = ERRANDS; private path: Dir[] = []; private goal = -1; private rogue: boolean; private tried = 0;
   /** `rogue`: kills the merchant at the first counter, and robs what it can on the way out. */
   constructor(g: Game, rogue: boolean) { this.g = g; this.rogue = rogue; }
+  /** Whether he stands at that counter. */
+  protected stands(tile: number) { return at(this.g.s, tile); }
   /** One call. False if it did not know what to do. */
   tick(): boolean {
     const g = this.g, s = g.s, v = s.town!; if (++this.tried > 1500) return g.do('leave');
     if (at(s, C.jailer) && v.cell) { this.path = []; this.goal = -1; this.tally.jailed++; return g.do('speak'); }
     if (s.hero.hp < s.hero.maxHp / 2 && s.items[ITEM.herbs]) return s.held === ITEM.herbs ? g.do('use') : g.do('hold', ITEM.herbs);
     if (v.alarm || this.rogue) return this.crime();
-    if (this.goal >= 0 && at(s, this.goal)) { this.done.add(this.goal); this.goal = -1; this.path = []; this.tally.counters++; return g.do('speak'); }
-    if (this.goal < 0) { const e = ERRANDS.find((e) => !this.done.has(e.tile) && e.why(s) && TOWNS[v.id].houses.some((h) => h.inside.includes(e.tile))); if (!e) return g.do('leave'); this.goal = e.tile; this.path = []; }
+    if (this.goal >= 0 && at(s, this.goal)) { const e = this.errand!, n = (this.times.get(e) ?? 0) + 1; this.times.set(e, n); this.goal = -1; this.path = []; this.tally.counters++; return g.do('speak'); }
+    if (this.goal < 0) { const e = this.errands.find((e) => !this.done.has(e.tile) && (this.times.get(e) ?? 0) < (e.times ?? 1) && e.why(s) && TOWNS[v.id].houses.some((h) => h.inside.includes(e.tile))); if (!e) return g.do('leave'); this.errand = e; this.goal = e.tile; this.path = []; }
     return this.walk((t) => t === this.goal, () => { this.done.add(this.goal); this.goal = -1; });
   }
   /** Along the path, found anew when somebody stands in it. */

@@ -93,6 +93,10 @@ def detect_pitch(img: Image.Image) -> tuple[float, float, float, float]:
     return px_p, phase_x, py_p, phase_y
 
 
+# What a creature of each size class may measure, in cells: least and most width, least and most height.
+SIZE_CLASSES = {"upright": (45, 96, 72, 96), "large": (70, 96, 72, 96), "wide": (70, 96, 50, 88)}
+
+
 def extract_clean_grid(img: Image.Image, key: str = "magenta") -> tuple[list[list[tuple[int, int, int]]], dict]:
     w, h = img.size
     px = img.load()
@@ -216,6 +220,7 @@ def render_aligned(
     align: str = "feet",
     standing: Path | None = None,
     views: int = 3,
+    size_class: str | None = None,
 ) -> tuple[Image.Image, Image.Image, dict]:
     """align "feet": foot centers on the master's. "head": head centers on those of the standing sheet (or the master).
     views 1: one creature, the middle of its whole width on ONE_VIEW_CX, since its feet may stand anywhere under it.
@@ -285,6 +290,12 @@ def render_aligned(
         f"{f['cells_w']} x {f['cells_h']} cells. The longer side should be 60 to 96: re-roll, do not resize"
         for f in fig_reports if views == 1 and align != "centre" and not 60 <= max(f["cells_w"], f["cells_h"]) <= 96
     ]
+    if size_class:
+        w0, w1, h0, h1 = SIZE_CLASSES[size_class]
+        flags += [
+            f"{f['cells_w']} x {f['cells_h']} cells. A creature of the class {size_class} is {w0} to {w1} wide and {h0} to {h1} tall"
+            for f in fig_reports if not (w0 <= f["cells_w"] <= w1 and h0 <= f["cells_h"] <= h1)
+        ]
     if standing_h:
         flags += [
             f"view {f['view']}: {f['cells_h']} cells tall, {h} when standing. A step stays within 3"
@@ -319,6 +330,7 @@ def main() -> None:
     parser.add_argument("--align", choices=["feet", "head", "centre"], default="feet", help="head: for steps, where a foot is off the ground. centre: for things without a floor, with --views 1")
     parser.add_argument("--standing", type=Path, help="With --align head: the finished 6x standing sheet the step was made from")
     parser.add_argument("--views", type=int, choices=[1, 3], default=3, help="1: one creature or thing alone on the sheet")
+    parser.add_argument("--size-class", choices=list(SIZE_CLASSES), help="With --views 1: flags a creature that is too large or small for its class")
     parser.add_argument("--key", choices=["magenta", "green"], default="magenta", help="Background of the input. The output is always on magenta")
     parser.add_argument("--normalize-outlines", action="store_true", default=True)
     args = parser.parse_args()
@@ -327,7 +339,7 @@ def main() -> None:
     grid, meta = extract_clean_grid(img, args.key)
     if args.normalize_outlines:
         normalize_outlines(grid, target_luma=30.0)
-    out_6x, out_1x, report = render_aligned(grid, args.align, args.standing, args.views)
+    out_6x, out_1x, report = render_aligned(grid, args.align, args.standing, args.views, args.size_class)
 
     args.out_6x.parent.mkdir(parents=True, exist_ok=True)
     args.out_1x.parent.mkdir(parents=True, exist_ok=True)

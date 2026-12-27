@@ -28,6 +28,8 @@ def flags_for(kind: str, entry: dict, done_dir: Path, cid: str) -> list[str]:
     made_from = entry.get("master") or entry.get("manner")
     source = done_dir / f"{entry['edit_of']}.png" if entry.get("edit_of") else Path("master") / f"{made_from}.png"
     flags = ["--views", "1", "--key", entry.get("chroma_key", "magenta"), "--master", str(source)]
+    if entry.get("size_class"):
+        flags += ["--size-class", entry["size_class"]]
     return flags + (["--align", "centre"] if entry.get("anchor") == "centre" else [])
 
 

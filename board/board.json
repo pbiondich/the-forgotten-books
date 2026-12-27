@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-26T22:00:00-05:00",
+ "updated": "2026-12-26T22:01:00-05:00",
  "now": "The museum is in: all sixteen displays, the Caretaker and his ladder of levels, proved turn for turn against the original. With the open country that makes two of the seven places. Builders are on the towns, the dungeons, the second pass of the art packets and the second pass of the sleeve, each after an outside critique.",
  "books": [
   {
@@ -32,10 +32,6 @@
   }
  ],
  "for_paul": [
-  {
-   "what": "A game can be lost for good after the fortress: close the gap?",
-   "note": "Bandits take the Compendium from anyone of level 3 to 6. A hero who skipped the Caretaker’s call for level 7 can be robbed on the way back to Pegasus, when the fortress is already rubble, and then cannot finish. Found by reading the original, not yet seen in play. The fix would be: nobody is robbed once the Guardians have sent you to the fortress."
-  },
   {
    "what": "Art, when the packets are ready",
    "note": "Second pass under way. You will get one list of questions in the order you meet them, and every packet will have been proved cuttable first."
@@ -269,7 +265,7 @@
   },
   {
    "when": "26 December, about 10 in the evening",
-   "call": "Paul decided: the hero is a man; the Compendium is a roll of hide that opens into bound leaves; two slips of the original are mended (the hungry traveller’s food offer, the fortune never told) and the rest kept; the armband bug stays left out; rafts stay when you enter the museum; time passes by itself. All in books/legacy/docs/decisions.md."
+   "call": "Paul decided: the hero is a man; the Compendium is a roll of hide that opens into bound leaves; two slips of the original are mended (the hungry traveller’s food offer, the fortune never told) and the rest kept; the armband bug stays left out; rafts stay when you enter the museum; time passes by itself; the bandit trap after the fortress is closed. All in books/legacy/docs/decisions.md."
   },
   {
    "when": "26 December, about 9 in the evening",

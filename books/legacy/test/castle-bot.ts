@@ -25,15 +25,19 @@ export class Castellan {
   private use(item: number): boolean { return this.g.s.held === item ? this.g.do('use') : this.g.do('hold', item); }
   /** One call. False if it did not know what to do. */
   tick(): boolean {
-    const g = this.g, s = g.s, v = s.castle!, h = s.hero; this.tally.turns++; this.been.add(v.floor); if ((h.hp < h.maxHp * 0.45 || v.held === 1) && s.items[ITEM.herbs]) return this.use(ITEM.herbs); if (v.held === 1) { this.done = 'held fast, and no herb'; return false; }
+    const g = this.g, s = g.s, v = s.castle!, h = s.hero; this.tally.turns++; this.been.add(v.floor); if (this.path.length && this.meant !== `${v.floor} ${v.x} ${v.y}`) this.path = []; if ((h.hp < h.maxHp * 0.45 || v.held === 1) && s.items[ITEM.herbs]) return this.use(ITEM.herbs); if (v.held === 1) { this.done = 'held fast, and no herb'; return false; }
     if (v.alarm && v.guise === 'none' && !v.warlord && v.close) { const way = this.facing(() => true); if (way !== null && this.tries++ % 4) return this.strike(way); } return s.place === 'castle' ? this.castle() : this.fortress();
   }
   /** Which way somebody can be struck from here, if he is the right one. */
   private facing(who: (i: number) => boolean, x = this.g.s.castle!.x, y = this.g.s.castle!.y): Dir | null { const s = this.g.s, v = s.castle!; return WAYS.find((w) => { const m = trace(groundOf(s), v.guards, v.acting, x, y, w, 1); return m.what === 'guard' && who(m.at); }) ?? null; }
   private strike(way: Dir): boolean { const s = this.g.s; this.path = []; let best = -1; s.arms.slice(0, 5).forEach((a, i) => { if (a.kind && a.kind !== 6 && a.kind !== 8 && a.kind > (best < 0 ? 0 : s.arms[best].kind)) best = i; }); if (best >= 0 && s.weapon.kind !== s.arms[best].kind) return this.g.do('weapon', best); return this.g.do('fight', way); }
-  /** A step along the path. Whoever stands in it is struck. */
-  private step(): boolean { const g = this.g, v = g.s.castle!, way = this.path.shift()!, { x, y, floor } = v; const on = g.move(way); if (g.s.castle && v.x === x && v.y === y && v.floor === floor) { this.path = []; const w = this.facing(() => true); if (w === way) return this.strike(way); } return on; }
-  private go(there: There, treads: readonly number[] = []): boolean { const p = wayIn(this.g.s, there, treads) ?? wayIn(this.g.s, there, treads, true); if (!p?.length) return false; this.path = p; return true; }
+  /** A step along the path. Whoever stands in it is struck, and if something carried him elsewhere he looks for a new way. */
+  private step(): boolean {
+    const s = this.g.s, v = s.castle!, way = this.path.shift()!, t = tryStep(groundOf(s), v.guards, v.acting, v.x, v.y, way); if (t.tread === TREAD.guard && this.facing(() => true) !== null) return this.strike(this.facing(() => true)!); if (t.tread === TREAD.wall || t.tread === TREAD.guard) { this.path = []; return this.g.pass(); }
+    this.meant = `${v.floor} ${t.x} ${t.y}`; return this.g.move(way);
+  }
+  private meant = '';
+  private go(there: There, treads: readonly number[] = []): boolean { const p = wayIn(this.g.s, there, treads) ?? wayIn(this.g.s, there, treads, true); if (!p?.length) return false; this.path = p; this.meant = `${this.g.s.castle!.floor} ${this.g.s.castle!.x} ${this.g.s.castle!.y}`; return true; }
 
   /** What there is to do on a square of the castle. */
   private job(x: number, y: number): (() => boolean) | null {

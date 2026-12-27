@@ -1,5 +1,5 @@
 // Plays games without a screen and says how they went: `npm run play` for five, `npm run play -- 20 1987` for twenty from that seed on.
-import { Game } from '../src/game.ts'; import { PACK } from '../src/pack.ts'; import { townAt } from '../src/land.ts'; import { Bot, townsOnFoot, wellFitted } from './bot.ts';
+import { Game } from '../src/game.ts'; import { PACK } from '../src/pack.ts'; import { townAt } from '../src/land.ts'; import { Bot, townsOnFoot, wellFitted, wellFittedInside } from './bot.ts';
 const [count = 5, seed = 1] = process.argv.slice(2).map(Number), towns = townsOnFoot(); console.log(`${towns.length} towns on foot: ${towns.map((t) => PACK.towns[townAt(t.x, t.y)!]).join(', ')}`);
 for (let i = 0; i < count; i++) {
   const g = Game.begin('Bot', seed + i), b = new Bot(g, [...towns, { x: 178, y: 106 }]); b.rogue = 5; while (b.tally.turns < 100000 && b.tick()); const h = g.s.hero, t = b.tally, c = b.crimes;
@@ -9,4 +9,9 @@ for (let i = 0; i < count; i++) {
 for (const id of [1, 2, 3] as const) for (let i = 0; i < count; i++) {
   const g = wellFitted(id, seed + i), b = new Bot(g, []); while (g.s.place === 'dungeon' && b.tally.turns < 6000 && b.tick()); const t = b.tally, h = g.s.hero;
   console.log(`dungeon ${id}, seed ${seed + i}: ${t.deaths ? 'died there' : g.s.place === 'dungeon' ? b.done || 'gave up' : `came out with ${t.prizes} of its treasures`}; ${t.turns} turns, ${t.slain} slain, ${t.opened} chests and boxes, strength ${h.strength}, ${Math.floor(h.hp)} hit points`);
+}
+// The castle and the fortress the same way: all 42 chests, and the scroll won back.
+for (const place of ['castle', 'fortress'] as const) for (let i = 0; i < count; i++) {
+  const g = wellFittedInside(place, seed + i), b = new Bot(g, []); while (g.s.place === place && b.tally.turns < 8000 && b.tick()); const t = b.tally, h = g.s.hero;
+  console.log(`${place}, seed ${seed + i}: ${t.deaths ? 'died there' : g.s.place === place ? b.done || 'gave up' : place === 'castle' ? `came out with ${g.s.chests.filter((c) => c < 0).length} chests emptied` : g.s.story.guardians > 3 ? 'came out with the Compendium' : 'came out without it'}; ${t.turns} turns, ${t.slain} slain, ${Math.floor(h.gold)} gold, ${Math.floor(h.hp)} hit points`);
 }

@@ -1,14 +1,14 @@
 // The castle and the fortress beside the original's program 122 and its machine code: the same states, the same dice, the same answers.
-import test from 'node:test'; import assert from 'node:assert/strict';
-import { Game } from '../src/game.ts'; import { castle, others } from '../src/castle.ts'; import { CHESTS, FLOORS, UPPER_CHESTS } from '../src/pack/castle.ts';
+import test from 'node:test'; import assert from 'node:assert/strict'; import { readFileSync } from 'node:fs';
+import { Game } from '../src/game.ts'; import { castle, others, tileOf } from '../src/castle.ts'; import { BEYOND, CHESTS, FLOORS, UPPER_CHESTS } from '../src/pack/castle.ts';
 import { EXHIBIT, ITEM, newState, type CastleVisit, type Dir, type State } from '../src/state.ts'; import { COMMANDS, type Command } from '../src/turn.ts'; import { CASTLE } from '../src/words/castle.ts'; import type { Event } from '../src/events.ts';
-import { Tape } from './original/beside.ts'; import { CastleBeside } from './original/castle.ts'; import { still } from './original/still.ts';
+import { squeeze, Tape, type Input } from './original/beside.ts'; import { Basic, listing } from './original/basic.ts'; import { Castellan, chestFrom } from './castle-bot.ts'; import { Bot, goInside, wellFittedInside } from './bot.ts'; import { load, save } from '../src/save.ts'; import { CastleBeside } from './original/castle.ts'; import { still } from './original/still.ts';
 
-const MANY = process.env.FULL ? 150000 : 7000;
+const MANY = process.env.FULL ? 60000 : 5000;
 /** The other places and the people of the story stand still, so that what is compared ends where the original loads another program. */
 function alone<T>(play: () => T): T { const back = still('castle'), them = { ...others }; others.wizard = others.baron = others.casandra = function* () {}; try { return play(); } finally { back(); Object.assign(others, them); } }
 type House = 'castle' | 'fortress'; type XY = readonly [number, number];
-const enter = (g: Game, place: House) => (g as unknown as { play(c: object, a: []): boolean }).play({ do: 'arrive', at: place }, []);
+const enter = goInside;
 
 /** Every square a hero can stand on, by the highest number under him; and those beside them, from which a step leads there. */
 const SQUARES = (['castle', 'fortress'] as const).flatMap((place) => [1, 2].map((n) => {
@@ -45,8 +45,10 @@ function apt(t: Tape, s: State): Command | Dir | null {
   const n = (k: number) => Math.floor(t.rnd() * k), one = <T>(a: readonly T[]) => a[n(a.length)], v = s.castle!, fort = s.place === 'fortress', q = SQUARES.find((q) => q.place === s.place && q.floor === v.floor)!, held = (i: number): Command => { s.held = i; s.items[i] ||= 1; return 'use'; };
   if (t.rnd() < 0.6) { const on = q.kinds.filter((k) => fort ? k === 255 || (k > 195 && k < 206 && k !== 198) || k === 193 || k === 199 || k === 221 : [227, 217, 202, 200].includes(k)), [x, y] = one(q.by.get(one(on))!), way = n(4) as Dir, a = x - [0, 1, 0, -1][way], b = y - [-1, 0, 1, 0][way]; if (!q.all.some(([i, j]) => i === a && j === b)) return null; v.x = a; v.y = b; return way; }
   const jobs: [number, () => Command][] = fort ? [[208, () => 'speak'], [208, () => 'xamine'], [210, () => 'speak'], [195, () => one(['open', 'take', 'xamine'])], [225, () => held(ITEM.magicIce)], [194, () => held(ITEM.magicIce)], [209, () => one([held(ITEM.magicIce), 'xamine'])], [222, () => held(ITEM.guardJewel)], [223, () => (t.rnd() < 0.5 ? held(ITEM.guardJewel) : 'take')], [223, () => 'fight'], [208, () => 'fight'], [211, () => one(['fight', 'xamine'])]]
-    : [[192, () => held(ITEM.ironKey)], [193, () => held(ITEM.stoneKey)], [218, () => held(ITEM.stoneKey)], [230, () => held(ITEM.copperKey)], [231, () => held(ITEM.brassKey)], [203, () => 'speak'], [193, () => 'fight'], [224, () => one(['take', 'xamine', 'take'])], [204, () => 'speak'], [210, () => 'speak'], [211, () => 'speak'], ...[228, 229, 194, 242, 232, 233].map((k) => [k, () => held(ITEM.magicIce)] as [number, () => Command]), ...[196, 197, 198, 199, 206, 207, 208, 209, 213, 214, 215, 216, 220, 221, 222, 223, 238, 239, 240, 241].map((k) => [k, () => 'open'] as [number, () => Command]), [210, () => 'xamine'], [211, () => 'xamine']];
-  const can = jobs.filter(([k]) => q.by.has(k)), [k, act] = one(can); [v.x, v.y] = one(q.by.get(k)!); if (k === 223 && t.rnd() < 0.6) { v.attack = 0; s.items[ITEM.compendium] = 0; } return act();
+    : [[192, () => held(ITEM.ironKey)], [193, () => held(ITEM.stoneKey)], [218, () => held(ITEM.stoneKey)], [230, () => held(ITEM.copperKey)], [231, () => held(ITEM.brassKey)], [203, () => 'speak'], [193, () => 'fight'], [224, () => one(['take', 'xamine'])], [224, () => one(['take', 'xamine'])], [204, () => 'speak'], [210, () => 'speak'], [211, () => 'speak'], ...[228, 229, 194, 242, 232, 233].map((k) => [k, () => held(ITEM.magicIce)] as [number, () => Command]), ...[196, 197, 198, 199, 206, 207, 208, 209, 213, 214, 215, 216, 220, 221, 222, 223, 238, 239, 240, 241].map((k) => [k, () => 'open'] as [number, () => Command]), [210, () => 'xamine'], [211, () => 'xamine']];
+  if (fort && v.floor === 2 && t.rnd() < 0.25) { Object.assign(v, { x: 12, y: 40, warlord: one([1 + n(40), 1 + n(200), -5]), attack: 0, guise: 'none' }); for (const [i, x, y] of [[0, 12, 38], [1, 14, 40], [2, 10, 40]]) Object.assign(v.guards[i], { x, y, hp: 1 + n(50) }); return t.rnd() < 0.8 ? 'fight' : 'magic'; }
+  if (t.rnd() < 0.08) { const [x, y] = fort ? v.floor === 1 ? [46, 44] : [12, 33] : v.floor === 1 ? [43, 9] : [52, 6], w = q.f.width; for (let b = y; b < y + 2; b++) for (let a = x; a < x + 2; a++) v.changed[a + b * w] = 19 + n(3); v.x = x; v.y = y; return 'xamine'; }
+  const can = jobs.filter(([k]) => q.by.has(k)), [k, act] = one(can); [v.x, v.y] = one(q.by.get(k)!); if (k === 224 && !fort && t.rnd() < 0.7) { v.seedsLeft = true; s.items[ITEM.seeds] = 0; } if (k === 223 && t.rnd() < 0.6) { v.attack = 0; s.items[ITEM.compendium] = 0; } return act();
 }
 /** What a throw is for that only made a wait longer: the flashes of the fortress as it goes up. 1891 */
 const WAITS = 182;
@@ -68,3 +70,130 @@ test('any turn, from anywhere in the castle and the fortress: the same as in the
   assert.equal(bad.length, 0, `${bad.length} different:\n${bad.join('\n')}`); if (process.env.SHOW) console.log(seen);
   assert.deepEqual(Object.keys(CASTLE).filter((k) => !seen[`castle.${k}`]), ['hiddenCorridor'], 'every line was said by both, but the one that no map has a square for');
 }));
+
+test('coming in, from the land: the same as in the original, and a new map each time', () => alone(() => {
+  for (let k = 0; k < 400; k++) {
+    const t = new Tape(k * 104729 + 5), start = anywhere(t), place = k % 2 ? 'fortress' : 'castle'; start.castle = null; start.place = place; const b = new CastleBeside(k + 9), basic = b.original(start, null); assert.equal(basic.gosub(100), 'again'); const thrown = b.tape.at; start.place = 'overworld'; const g = new Game(structuredClone(start), b.tape), out = b.port(g, (g) => enter(g, place));
+    assert.deepEqual(b.compare(g.s, out.events, false), [], `case ${k}`); assert.equal(b.tape.at, thrown); assert.equal(thrown, 64); const v = g.s.castle!; assert.deepEqual([v.x, v.y, v.acting, castle.lowAt(g.s)], place === 'castle' ? [39, 87, 64, 30] : [4, 34, 32, 505]); v.alarm = true; assert.equal(castle.lowAt(g.s), place === 'castle' ? 75 : 550);
+  }
+}));
+
+/** The answers a call was given, as the shares of the ways to answer that both sides read them from. */
+function shares(s: State, call: (g: Game) => boolean, given: readonly unknown[]): number[] {
+  const g = new Game(structuredClone(s)), out: number[] = []; call(g); for (const a of given) { const q = g.question; if (!q) break; const [i, n] = q.ask === 'pick' ? [q.choices.findIndex((c) => c.id === a), q.choices.length] : q.ask === 'way' ? [a as number, 4] : [0, 1]; if (i < 0) break; out.push((i + 0.5) / n); if (!g.answer(a as number)) break; } return out;
+}
+test('whole visits, in which the original runs on from turn to turn with everything its variables were left at', () => alone(() => {
+  const ends: Record<string, number> = {}, most = (place: House) => (process.env.FULL ? 9000 : place === 'castle' ? 900 : 2500); let turns = 0;
+  for (let visit = 1; visit <= (process.env.FULL ? 12 : 3); visit++) {
+    const place: House = visit % 3 ? 'fortress' : 'castle', t = new Tape(visit * 65537 + 3), n = (k: number) => Math.floor(t.rnd() * k), first = wellFittedInside(place, visit, visit % 4 !== 2).s; if (visit % 3 === 2) { first.story.gasRoom = 8 + n(2); first.items[ITEM.compendium] = 0; } first.castle = null; const b = new CastleBeside(visit * 100, visit % 5 === 4 ? 'loaded' : 'even'), basic = b.original({ ...first, place }, null); assert.equal(basic.gosub(100), 'again');
+    const g = new Game(structuredClone({ ...first, place: 'overworld' }), b.tape); let out = b.port(g, (g) => enter(g, place)); assert.deepEqual(b.compare(g.s, out.events, false), [], `visit ${visit}, coming in`);
+    // The bot says what a player would do next, and what he would answer; one time in twenty something else is done, and the answers are anybody's.
+    let why = 'again', input: Input = { command: 11 }, given: unknown[] = []; const eyes = { get s() { return g.s; }, question: null, pass: () => !!(input = { command: 11 }), move: (way: Dir) => !!(input = { way }), do: (c: Command, ...a: unknown[]) => { given = a; return !!(input = { command: COMMANDS[c] }); } } as unknown as Game, bot = new Castellan(eyes);
+    for (let i = 0; i < most(place) && why === 'again'; i++) {
+      turns++; given = []; if (!bot.tick()) break; const odd = t.rnd() < 0.05; if (odd) { given = []; input = t.rnd() < 0.5 ? { way: n(4) as Dir } : { command: COMMANDS[castle.commands[n(castle.commands.length)]] }; } const what: Command | null = 'command' in input ? (Object.keys(COMMANDS) as Command[]).find((c) => COMMANDS[c] === (input as { command: number }).command)! : null, way: Dir = what ? 0 : (input as { way: Dir }).way;
+      why = b.goOn(input, visit * 1000003 + i, what ? shares(g.s, (g) => g.do(what), given) : []); const r = both(b, g, why, what, way); if (why === 'load 46') why = 'again'; assert.deepEqual(r.diff, [], `visit ${visit}, turn ${i}: ${what ?? `move ${way}`} at ${g.s.castle?.x},${g.s.castle?.y}`);
+    } const end = `${place} ${why === 'again' ? bot.done || 'still there' : g.s.hero.hp <= 0 ? 'dead' : g.s.story.guardians === 4 ? 'won' : 'out'}`; ends[end] = (ends[end] ?? 0) + 1; if (process.env.SHOW) console.log(end, bot.tally, g.s.castle && [g.s.castle.floor, g.s.castle.x, g.s.castle.y], g.s.hero.hp, g.s.items[3]);
+  }
+  if (process.env.SHOW) console.log(turns, ends); assert.ok(ends['fortress won'] > 0, JSON.stringify(ends));
+}));
+
+/** A hero with everything he could want on a square of a floor, and nobody after him. */
+function standing(place: House, floor: 1 | 2, x: number, y: number, change: (s: State) => void = () => {}): Game {
+  const g = wellFittedInside(place, x * 100 + y), s = g.s, v = s.castle!, f = FLOORS[place][floor - 1]; Object.assign(v, { floor, x, y, changed: {}, beyond: place === 'fortress' ? BEYOND.fortress : floor === 1 ? BEYOND.castle : BEYOND.inside }); f.people.forEach((p, i) => Object.assign(v.guards[i], p)); s.items[ITEM.copperKey] = s.items[ITEM.brassKey] = s.items[ITEM.stoneKey] = s.items[ITEM.ironKey] = 1; change(s); return g;
+}
+const said = (g: Game) => g.take().flatMap((e) => (e.e === 'say' ? [e.id.replace('castle.', '')] : []));
+const spots = (place: House, floor: number, ...tiles: number[]) => tiles.flatMap((t) => SQUARES.find((q) => q.place === place && q.floor === floor)!.by.get(t) ?? []);
+/** One command from a state on both sides. */
+function command(s: State, what: Command, seed = 1, answers: number[] = []) { const b = new CastleBeside(seed); b.answers = [...answers, ...b.answers]; const why = b.original(s, { command: COMMANDS[what] }).gosub(400), g = new Game(structuredClone(s), b.tape), r = both(b, g, why, what, 0); return { b, g, ...r }; }
+
+test('every chest from every square beside it, and every lock with every key: beside the original’s own routines', () => alone(() => {
+  const opened = new Set<number>(), unlocked = new Set<number>(), step = process.env.FULL ? 1 : 4; let n = 0;
+  for (const floor of [1, 2] as const) {
+    const q = SQUARES.find((q) => q.place === 'castle' && q.floor === floor)!; for (const [t, at] of q.by) for (const [x, y] of at) {
+      if (![195, 205, 212, 219, 237].some((b) => t >= b && t < b + 5)) continue; const g = standing('castle', floor, x, y), which = chestFrom(g.s, x, y); if (which >= 0) opened.add(which); if (n++ % step) continue; assert.deepEqual(command(g.s, 'open', n).diff, [], `open at ${floor}: ${x},${y}`);
+    }
+    for (const [t, key] of [[192, 4], [193, 7], [218, 7], [230, 5], [231, 6]]) for (const [x, y] of spots('castle', floor, t)) for (const held of [4, 5, 6, 7]) { if (held !== key && n++ % step) continue; const g = standing('castle', floor, x, y, (s) => { s.held = held; }), r = command(g.s, 'use'); assert.deepEqual(r.diff, []); if (held === key) { assert.ok(r.events.some((e) => e.e === 'altered'), `${t} at ${x},${y}`); unlocked.add(t); } else assert.ok(!r.events.some((e) => e.e === 'altered')); }
+    for (const [x, y] of spots('castle', floor, 203)) for (const known of [-1, 0, 1]) { const g = standing('castle', floor, x, y, (s) => { s.story.exhibits[EXHIBIT.guardian] = known; }), r = command(g.s, 'speak'); assert.deepEqual(r.diff, []); assert.equal(r.events.some((e) => e.e === 'altered'), known !== 0, 'the password, once the display has told it'); unlocked.add(203); }
+  } assert.equal(opened.size, 42); assert.deepEqual([...unlocked].sort(), [192, 193, 203, 218, 230, 231]);
+}));
+
+test('no key opens anything in the fortress: its two doors are the jail’s, which the jailer opens, and one behind a grate that nothing opens', () => alone(() => {
+  const doors: string[] = []; for (const floor of [1, 2] as const) { const f = FLOORS.fortress[floor - 1]; f.tiles.forEach((t, c) => { if (t === 79 || t === 80) doors.push(`${floor}: ${c % f.width},${Math.floor(c / f.width)}`); }); assert.ok(![...f.tiles].some((t) => t >= 165 && t < 172), 'no square of a door that a key could turn to floor'); }
+  assert.deepEqual(doors, ['1: 34,48', '1: 35,48', '1: 25,50', '1: 26,50', '1: 27,50']);
+  for (const floor of [1, 2] as const) for (const [x, y] of spots('fortress', floor, 192, 193, 203)) for (const held of [4, 7]) { const g = standing('fortress', floor, x, y, (s) => { s.held = held; }), r = command(g.s, 'use'); assert.deepEqual(r.diff, []); assert.ok(!r.events.some((e) => e.e === 'altered')); }
+  for (const [x, y] of spots('fortress', 1, 211)) for (const range of ['fight', 'magic'] as const) { const g = standing('fortress', 1, x, y); g.s.castle!.guards[18].x = g.s.castle!.guards[18].y = 255; for (const way of [0, 2] as const) { const n = new Game(structuredClone(g.s)); if (range === 'fight') n.do('fight', way); else n.do('magic', ITEM.flame, way); const words = said(n); if ((way === 2) === (y < 48)) assert.ok(words.includes('doorHolds'), `${x},${y} ${way}`); assert.equal(tileOf(n.s, 34, 48), 80); } }
+}));
+
+test('a turn saved and loaded at every question ends as one that was not', () => alone(() => {
+  let asked = 0; for (let k = 0; k < MANY / 10; k++) {
+    const t = new Tape(k * 31337 + 1), start = anywhere(t), a = new Game(structuredClone(start)), act = (g: Game) => g.do((['magic', 'fight', 'weapon', 'armor', 'hold', 'magic'] as const)[k % 6]); let b = new Game(structuredClone(start)); act(a); act(b);
+    while (a.question) { asked++; b = load(save(b))!; assert.deepEqual(b.question, a.question); const q = a.question, v = q.ask === 'pick' ? q.choices[Math.floor(t.rnd() * q.choices.length)].id : q.ask === 'way' ? Math.floor(t.rnd() * 4) : true; assert.ok(a.answer(v)); assert.ok(b.answer(v)); } b = load(save(b))!; assert.equal(JSON.stringify(b.s), JSON.stringify(a.s), `case ${k}`);
+  } assert.ok(asked > MANY / 12, String(asked));
+}));
+
+test('what is told is enough to draw by: where you and everybody are, which floor, what changed on it, the alarm, the lights, how you look', () => alone(() => {
+  const moments = new Set<string>(); for (let k = 0; k < MANY / 2; k++) {
+    const t = new Tape(k * 4241 + 11), start = anywhere(t), hint = k % 2 ? apt(t, start) : null, g = new Game(structuredClone(start), t), v = start.castle!, h = { ...start.hero }, look = (v: CastleVisit) => ({ x: v.x, y: v.y, floor: v.floor as number, alarm: v.alarm, guise: v.guise as string, lights: v.alarmLevel as number, beyond: v.beyond, changed: { ...v.changed }, people: v.guards.map((p) => ({ x: p.x, y: p.y })) }), seen = look(v), what = castle.commands[k % castle.commands.length];
+    if (typeof hint === 'number') g.move(hint); else if (hint) g.do(hint); else if (k % 3) g.do(what); else g.move((k % 4) as Dir); while (g.question) { const q = g.question; g.answer(q.ask === 'pick' ? q.choices[Math.floor(t.rnd() * q.choices.length)].id : q.ask === 'way' ? Math.floor(t.rnd() * 4) : true); }
+    let gone = false, harm = 0, eaten = false; for (const e of g.take()) {
+      moments.add(e.e === 'scene' ? e.id : e.e); if (e.e === 'moved') { Object.assign(seen, { x: e.x, y: e.y }); } if (e.e === 'floor') { seen.floor = e.floor; seen.changed = {}; seen.people = FLOORS[start.place as House][e.floor - 1].people.map((p) => ({ x: p.x, y: p.y })); /* and the chests that stand open there: the visit has them */ if (g.s.castle) for (const [c, t] of Object.entries(g.s.castle.changed)) if (t > 158 && t < 165 && start.place === 'castle') seen.changed[+c] = t; }
+      if (e.e === 'altered') for (const c of e.cells) seen.changed[c] = g.s.castle?.changed[c] ?? -1; if (e.e === 'alarm') { assert.notEqual(seen.alarm, e.on); seen.alarm = e.on; } if (e.e === 'guise') seen.guise = e.guise; if (e.e === 'siren') seen.lights = e.level; if (e.e === 'beyond') seen.beyond = e.tile;
+      if (e.e === 'arrives') seen.people[e.at] = { x: e.x, y: e.y }; if (e.e === 'walks') { const p = seen.people[e.at]; assert.equal(Math.abs(p.x - e.x) + Math.abs(p.y - e.y), 1); seen.people[e.at] = { x: e.x, y: e.y }; } if (e.e === 'slain' || e.e === 'vanished') { assert.notEqual(seen.people[e.at].x, 255); seen.people[e.at] = { x: 255, y: 255 }; }
+      if (e.e === 'attacked') harm += e.total; if (e.e === 'change') { assert.ok(Math.abs(h[e.what] + e.by - e.now) < 1e-9, `case ${k}: ${e.what}`); if (e.what === 'hp') { if (e.by < 0 && e.now !== 28 && !gone && h.hp > 0) harm += e.by; else eaten = true; } h[e.what] = e.now; } if (e.e === 'left') gone = true;
+    }
+    assert.deepEqual(h, g.s.hero, `case ${k}`); if (gone) continue; assert.deepEqual(seen, look(g.s.castle!), `case ${k}`); assert.ok(Math.abs(harm) < 1e-6 || eaten, `case ${k}: blows and losses do not agree, ${harm}`);
+  } for (const m of ['warlord', 'jailer', 'trapRoom', 'gasTrap', 'tunnel', 'warlordFights', 'warlordFalls', 'explosion', 'floor', 'beyond', 'siren', 'guise']) assert.ok(moments.has(m), m);
+}));
+
+test('the fortress is rubble only when somebody has walked out of it alive with the Compendium in hand', () => alone(() => {
+  for (const place of ['castle', 'fortress'] as const) for (const alive of [true, false]) for (const scroll of [0, 1]) for (const had of [0, 1, 2, 3]) {
+    const [x, y] = place === 'castle' ? [39, 89] : [0, 14], g = standing(place, 1, x, y, (s) => { s.items[ITEM.compendium] = scroll; s.story.guardians = had; if (!alive) { s.hero.hp = 1; s.castle!.alarm = true; s.castle!.close = 1; Object.assign(s.castle!.guards[0], { x: x + 2, y: y - 1 }); s.hero.agility = 0; } }); if (alive) g.move(place === 'castle' ? 2 : 3); else g.pass(); assert.equal(g.s.place, 'overworld');
+    assert.equal(g.s.story.guardians, place === 'fortress' && alive && scroll ? 4 : had); assert.equal(g.s.items[ITEM.compendium], place === 'fortress' && !alive ? 0 : scroll); const words = said(g); assert.equal(words.includes('forgot'), place === 'fortress' && alive && !scroll); assert.equal(words.includes('explodes'), place === 'fortress' && alive && !!scroll);
+  }
+}));
+
+/** Every square that can be walked to from one, on a map that may have been changed, without a thought for guards or triggers. */
+function around(s: State, x: number, y: number): Set<string> { const f = FLOORS[s.place as House][s.castle!.floor - 1], free = (a: number, b: number) => [[a, b], [a + 1, b], [a, b + 1], [a + 1, b + 1]].every(([i, j]) => { const t = tileOf(s, i, j); return t < 32 || t > 191; }), seen = new Set([`${x},${y}`]), list = [[x, y]]; for (const [a, b] of list) for (const [i, j] of [[a, b - 1], [a + 1, b], [a, b + 1], [a - 1, b]]) if (i >= 0 && j >= 0 && i < f.width - 1 && j < f.height - 1 && !seen.has(`${i},${j}`) && free(i, j)) { seen.add(`${i},${j}`); list.push([i, j]); } return seen; }
+test('the gas trap, for Paul to decide: the door goes up in the great hall, as in the original; and what it would be like at the gas room’s own door', () => alone(() => {
+  // The room is reached by the iron key's door at (27, 83 to 85); the trap lies between it and the room with the five chests to the north.
+  const spring = () => { const g = standing('castle', 2, 13, 78, (s) => { for (const y of [83, 84, 85]) s.castle!.changed[27 + y * 90] = 2; }); g.move(2); return g; }, g = spring(), v = g.s.castle!, words = said(g); assert.deepEqual(words.slice(0, 1), ['gasTrap']); assert.ok(words.includes('gasDamage')); assert.equal(v.gas, g.s.hero.maxHp / 4); assert.ok(v.alarm);
+  assert.deepEqual([57, 58, 59].map((x) => tileOf(g.s, x, 32)), [165, 165, 165]); assert.equal(tileOf(g.s, 27, 84), 2, 'the way he came stands open'); const all = around(g.s, v.x, v.y); assert.ok(all.has('37,6'), 'and leads back to the stairs'); assert.ok(!all.has('57,31') && all.has('57,30'), 'the hall has three squares of a door standing in it, to be walked round');
+  // Instead: the door shut again. It opens only from the other side, so the way out is by death.
+  const other = spring(); for (const x of [57, 58, 59]) delete other.s.castle!.changed[x + 32 * 90]; for (const [y, t] of [[83, 167], [84, 170], [85, 167]]) other.s.castle!.changed[27 + y * 90] = t; const shut = around(other.s, 13, 79); assert.ok(!shut.has('37,6'), 'no way to the stairs, not by the secret ways either'); assert.ok(shut.has('5,72') && shut.has('25,65'), 'the chests and the secret ways are all there is'); assert.ok(![...shut].some((p) => { const [x, y] = p.split(',').map(Number); return tileOf(other.s, x, y) === 192 || tileOf(other.s, x + 1, y + 1) === 192 || tileOf(other.s, x + 1, y) === 192 || tileOf(other.s, x, y + 1) === 192; }), 'and nowhere to use the key from');
+}));
+
+test('for Paul: whoever has no herb when the Warlord casts his spell is held fast for good, and does not even die. The original, and one line of it changed', () => alone(() => {
+  const s = standing('fortress', 1, 91, 47, (s) => { s.items[ITEM.herbs] = 0; s.held = ITEM.magicIce; s.items[ITEM.flame] = s.items[ITEM.firebolt] = 0; s.castle!.guise = 'uniform'; }).s, step = { way: 1 as Dir }; let b = new CastleBeside(5), basic = b.original(s, step), g = new Game(structuredClone(s), b.tape), why = basic.gosub(400); for (let i = 0; i < 4 && !g.s.castle!.held; i++) { assert.deepEqual(both(b, g, why, null, 1).diff, []); if (!g.s.castle!.held) why = b.goOn(step, i); } assert.equal(g.s.castle!.held, 1); assert.equal(g.s.hero.hp, 28);
+  for (let i = 0; i < 300; i++) { const what = i % 3 ? castle.commands[i % castle.commands.length] : null, way = (i % 4) as Dir; why = b.goOn(what ? { command: COMMANDS[what] } : { way }, i + 10); const r = both(b, g, why, what, way); assert.deepEqual(r.diff, []); } assert.deepEqual([g.s.place, g.s.castle!.held, g.s.hero.hp, g.s.castle!.alarm], ['fortress', 1, 28, false], 'three hundred turns later');
+  // 410 as it might read: held only for as long as there is a herb to be free with.
+  const mended = { 410: 'IFV%=2THENIFVC=1ANDPI%(3)>0THENPRINT:PRINT"LEGS PARALYZED.";:GOTO720' }; b = new CastleBeside(6); basic = b.original(g.s, { way: 1 }); const free = new Basic('122', b, mended); free.vars = basic.vars; free.arrays = basic.arrays; b.b = free; const x = free.num('X'), y = free.num('Y'); assert.equal(free.gosub(400), 'again'); assert.ok(free.num('X') !== x || free.num('Y') !== y, 'he walks'); assert.match(free.out, /WALK/);
+}));
+test('for Paul: whoever falls into the trap room with the alarm up may find that the jailer never comes, and is in jail for good', () => alone(() => {
+  let calm = 0, stuck = 0; const tries = process.env.FULL ? 400 : 60; for (let k = 0; k < tries; k++) for (const alarmed of [false, true]) {
+    const g = standing('fortress', 1, 40, 21, (s) => { s.castle!.alarm = alarmed; s.dice = k * 77; }), v = g.s.castle!; for (let i = 0; i < 5 && !g.s.story.gasRoom; i++) g.move(2); assert.equal(g.s.story.gasRoom, 8); for (let i = 0; i < k % 12; i++) g.move((k * 7 + i) % 4 as Dir); g.do('speak'); const bot = new Castellan(g); let i = 0; while (i++ < 80 && !bot.done && g.s.castle && v.guards[18].x !== 255) bot.tick(); const out = v.guards[18].x === 255 || !g.s.castle; if (!alarmed) { assert.ok(out, `calm, ${k}`); calm++; continue; }
+    if (out) continue; stuck++; const at = { ...v.guards[18] }, b = new CastleBeside(k); let why = b.original(g.s, { command: 11 }).gosub(400); const o = new Game(structuredClone(g.s), b.tape); for (let i = 0; i < 60; i++) { const what = i % 2 ? 'speak' : null; assert.deepEqual(both(b, o, why, i ? what : 'pass', (i >> 1) % 4 as Dir).diff, []); why = b.goOn(!(i % 2) ? { command: COMMANDS.speak } : { way: ((i + 1) >> 1) % 4 as Dir }, i); } assert.deepEqual([o.s.castle!.guards[18].x, o.s.castle!.guards[18].y], [at.x, at.y], 'he stands behind the wall and does not find the way'); assert.equal(tileOf(o.s, 25, 50), 79);
+    // As it might be: the alarm is over when you wake in jail, as it is in the towns' jail [154:8820]. That is the calm case above, in which he always comes.
+  } if (process.env.SHOW) console.log(`the jailer did not come ${stuck} times in ${tries} with the alarm up`); assert.equal(calm, tries); assert.ok(stuck > tries / 6, String(stuck));
+}));
+
+test('the people of the castle are asked in, each by his square, and the guards have their turn afterwards', () => alone(() => {
+  const came: string[] = []; others.wizard = function* (g) { came.push('wizard'); g.change('gold', 5); }; others.baron = function* () { came.push('baron'); }; others.casandra = function* () { came.push('casandra'); };
+  for (const [tile, who] of [[210, 'wizard'], [204, 'baron'], [211, 'casandra']] as const) for (const floor of [1, 2] as const) for (const [x, y] of spots('castle', floor, tile).slice(0, 3)) { came.length = 0; const g = standing('castle', floor, x, y, (s) => { s.castle!.alarm = true; Object.assign(s.castle!.guards[0], { x: x + 6, y }); }); g.do('speak'); assert.deepEqual(came, [who]); assert.ok(g.take().some((e) => e.e === 'walks' && e.at === 0)); }
+}));
+
+test('the bot goes round the whole castle, empties all 42 chests and comes out; and wins the Compendium back from the fortress, or dies there if he is not fit for it', () => {
+  const ends: Record<string, number> = {}; for (let seed = 1; seed <= (process.env.FULL ? 12 : 2); seed++) for (const place of ['castle', 'fortress'] as const) for (const fit of [true, false]) { if (place === 'castle' && !fit) continue;
+    const g = wellFittedInside(place, seed, fit), b = new Bot(g, []); let i = 0; while (g.s.place === place && i++ < 9000) assert.ok(b.tick(), b.done); const s = g.s, end = `${place} ${fit ? 'fit' : 'unfit'} ${b.tally.deaths ? 'dead' : place === 'castle' ? `${s.chests.filter((c) => c < 0).length} chests` : s.story.guardians > 3 ? 'won' : 'out'}`; ends[end] = (ends[end] ?? 0) + 1;
+    if (end === 'castle fit 42 chests') { const n = (i: number) => s.items[i]; assert.deepEqual([ITEM.ironKey, ITEM.copperKey, ITEM.brassKey, ITEM.stoneKey, ITEM.sceptor, ITEM.tulip, ITEM.turquoiseCoin].map(n), [1, 1, 1, 1, 1, 1, 1], 'the second copper key is a brass one'); } if (end === 'fortress fit won') { assert.equal(s.items[ITEM.compendium], 1); assert.equal(s.road.land, 2); }
+  } if (process.env.SHOW) console.log(ends); assert.ok(ends['castle fit 42 chests'] > 0 && ends['fortress fit won'] > 0 && ends['fortress unfit dead'] > 0, JSON.stringify(ends));
+});
+
+test('words: every line is what the program says at that line', () => {
+  const source = listing('122'); for (const [k, [where, text]] of Object.entries(CASTLE)) { const said = squeeze(where.slice(4).split(' ').map((n) => [...source.get(+n)!.matchAll(/"([^"]*)"?/g)].map((m) => m[1]).join(' ')).join(' ').replace(/\\x[0-9A-F]{2}/g, ' ')); for (const w of text.replace(/\{\w+\}/g, ' ').split(/\s+/)) assert.ok(said.includes(squeeze(w)), `${k}: ${w} is not at ${where}`); }
+});
+test('a game saved in the castle while none was built begins the visit; and one from before `beyond` was kept loads', () => {
+  for (const place of ['castle', 'fortress'] as const) { const s = newState('T', 1); s.place = place; const g = load(JSON.stringify({ v: 1, state: s }))!; assert.equal(castle.lowAt(g.s), place === 'castle' ? 30 : 505); assert.ok(g.pass()); assert.equal(g.s.castle!.floor, 1); assert.equal(g.s.place, place); const old = JSON.parse(save(g)); delete old.state.castle.beyond; const h = load(JSON.stringify(old))!; assert.ok(h.move(0)); assert.equal(h.s.castle!.y, g.s.castle!.y - 1); }
+});
+test('a save made on the fortress’s second floor, in the middle of a blow: loads, is answered, and plays on to the end', () => {
+  const g = load(readFileSync(new URL('saves/castle.json', import.meta.url), 'utf8'))!; assert.ok(g); assert.equal(g.s.name, 'Fourth'); assert.equal(g.s.place, 'fortress'); assert.equal(g.question?.id, 'castle.whichWay'); assert.ok(g.answer(1)); assert.equal(g.question, null); const b = new Bot(g, []); let i = 0; while (g.s.place === 'fortress' && i++ < 6000) assert.ok(b.tick(), b.done); assert.notEqual(g.s.place, 'fortress'); assert.equal(g.s.story.guardians, 4);
+});

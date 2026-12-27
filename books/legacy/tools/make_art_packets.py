@@ -262,12 +262,11 @@ def paintings(prefix: str, names: list[str], things: list[Thing], scale: int = 6
 
 # ---- figures are made by changing finished ones ---------------------------------------------------------------------
 
-HERO = BOOK / "sources" / "art" / "returns" / "01-1-standing.png"        # approved by Paul, 26 December 2026
+HERO = BOOK.parent.parent / "sprites" / "master" / "master_reference.png"  # approved by Paul, 26 December 2026
 WEB = BOOK.parent / "landor" / "web" / "art"
 
 # Which finished figure of Landor's each of ours is changed from: the sheet, and the number of the square on it.
 FROM = {
-    "keeper": ("new96", 13), "casandra": ("cast96", 52), "sick-nobleman": ("cast96", 91), "potion-wizard": ("cast96", 1), "warlord": ("cast96", 7),
     "creature-00-pixie": ("cast96", 68), "creature-01-strider": ("new96", 18), "creature-02-farmer": ("new96", 13), "creature-03-eaton-warrior": ("new96", 26),
     "creature-04-bandit": ("new96", 24), "creature-05-shadow-wisp": ("new96", 65), "creature-06-huggyn": ("cast96", 37), "creature-07-sprayfish": ("new96", 28),
     "creature-08-wave-skimmer": ("new96", 76), "creature-09-sea-swallow": ("new96", 63), "creature-10-giant-mantray": ("cast96", 58), "creature-11-wind-stalker": ("new96", 98),
@@ -319,14 +318,6 @@ def changed(name: str, key: str, idents: list[str], things: list[Thing], columns
     return {f"start-{key}": start([finished(i) for i in idents], columns, block, ground), f"originals-{key}": grid(things, columns, *FULL, ground=ground)["upload"]}
 
 
-def walk(prefix: str, who: str) -> None:
-    """Standing, then the steps. Mirroring gives the other step of front and back, as in the original."""
-    returned(f"{prefix}-1-standing", [f"{who}-side-standing", f"{who}-front-standing", f"{who}-back-standing"], 3)
-    returned(f"{prefix}-2-steps-side", [f"{who}-side-near-leg", f"{who}-side-passing", f"{who}-side-far-leg"], 3)
-    returned(f"{prefix}-3-steps-front-back", [f"{who}-front-step", f"{who}-back-step"], 2,
-             also={f"{who}-front-step": f"{who}-front-step-2", f"{who}-back-step": f"{who}-back-step-2"})
-
-
 def steps_to_read(who: str) -> Image.Image:
     """All the shapes the original has, for the person who judges the returns."""
     names = ["standing", "step 1", "step 2", "step 3"]
@@ -335,27 +326,16 @@ def steps_to_read(who: str) -> Image.Image:
 
 
 def hero():
-    walk("01", "hero")
+    """Whoever stands in three views is made by sprites/ at the top of the repository. The steps are not in it yet."""
+    returned("01-2-steps-side", ["hero-side-near-leg", "hero-side-passing", "hero-side-far-leg"], 3)
+    returned("01-3-steps-front-back", ["hero-front-step", "hero-back-step"], 2, also={"hero-front-step": "hero-front-step-2", "hero-back-step": "hero-back-step-2"})
     side, front, back = hero_views()
     return {"sheet": steps_to_read("hero"), "start-2-steps-side": start([side] * 3, 3, 6), "start-3-steps-front-back": start([front, back], 2, 6)}
 
 
-def guard():
-    walk("03", "guard")
-    return {"sheet": steps_to_read("guard")}
-
-
-KEEPERS = ["food seller", "weapon seller", "magic seller", "healer", "fortune teller", "schoolmaster", "card dealer", "jailer"]
-
-
 def people():
-    story = [Thing("Casandra", "casandra-figure", ground=12), Thing("sick nobleman", "sick-nobleman", ground=12),
-             Thing("wizard of potions", "potion-wizard", ground=12), Thing("the Warlord", "warlord", 0)]
-    out = {"sheet": grid([Thing("the keeper", "merchant", ground=0)] + story, 5, 1920, 420)["sheet"]}
-    for n in (1, 2):
-        returned(f"04-{n}-keepers", ["keeper-" + k.replace(" ", "-") for k in KEEPERS[4 * n - 4:4 * n]], 4)
-    out["start-keepers"] = start([finished("keeper")] * 4, 4, 6)
-    return out | changed("04-3-people", "3-people", ["casandra", "sick-nobleman", "potion-wizard", "warlord"], story)
+    return {"sheet": grid([Thing("the keeper", "merchant", ground=0), Thing("Casandra", "casandra-figure", ground=12), Thing("sick nobleman", "sick-nobleman", ground=12),
+                           Thing("wizard of potions", "potion-wizard", ground=12), Thing("the Warlord", "warlord", 0)], 5, 1920, 420)["sheet"]}
 
 
 def creatures(prefix: str, *idents: str):
@@ -390,19 +370,6 @@ def raft_and_pegasus():
             "start-2-pegasus": start([finished("pegasus")] * 3 + [hero_views()[0]], 2, 5), "originals-2-pegasus": grid(horse, 2, *FULL)["upload"]}
 
 
-ARMOURS = ["studded-hide", "ring-mail", "double-mail", "plated-mail", "mythan-plate"]
-
-
-def armour():
-    """One look for each armour (Paul, 26 December 2026), each an edit of the approved hero; then his steps, dressed in it."""
-    for n, name in enumerate(ARMOURS):
-        returned(f"20-{n + 1}-{name}", [f"hero-{name}-{view}-standing" for view in ("side", "front", "back")], 3)
-        returned(f"20-{n + 1}-{name}-steps-side", [f"hero-{name}-side-{step}" for step in ("near-leg", "passing", "far-leg")], 3)
-        returned(f"20-{n + 1}-{name}-steps-front-back", [f"hero-{name}-front-step", f"hero-{name}-back-step"], 2,
-                 also={f"hero-{name}-{view}-step": f"hero-{name}-{view}-step-2" for view in ("front", "back")})
-    return {"sheet": start(hero_views(), 3, 6)}
-
-
 def curiosities():
     idents = ["stuffed-head-dark", "stuffed-head-yellow", "stuffed-head-pale", "stuffed-head-green", "stuffed-head-horned", "wall-thing-pale", "strange-plant", "compendium"]
     names = ["stuffed head, dark", "stuffed head, yellow", "stuffed head, pale", "stuffed head, green", "stuffed head, white", "the great pale head", "strange plant", "Compendium on its stand"]
@@ -422,8 +389,6 @@ def games():
 def stadium():
     """Facing left is facing right mirrored, in the original as well."""
     ways = (("facing right", 1), ("facing us", 2), ("from behind", 0))
-    returned("16-1-shield", ["trainee-shield-side", "trainee-shield-front", "trainee-shield-back"], 3)
-    returned("16-2-bow", ["trainee-bow-side", "trainee-bow-front", "trainee-bow-back"], 3)
     returned("16-3-firebolts", ["firebolt-side-1", "firebolt-side-2", "firebolt-front-1", "firebolt-front-2"], 2)
     shield = [Thing(f"shield, {w}", "stadium-figure-armor", f, ground=0, trim=True) for w, f in ways]
     bow = [Thing(f"bow, {w}", "stadium-figure-weapon", f, ground=0, trim=True) for w, f in ways]
@@ -532,7 +497,7 @@ SHEETS = {
         Thing("Welcome", "exhibit-15-welcome", 0), Thing("Information: the caretaker", "exhibit-14-information", 0),
         Thing("Weaponry: the stone knife", "exhibit-01-weaponry"), Thing("Weaponry: the Staff of Sacrifice", "exhibit-01-weaponry-second"),
         Thing("Thornberry", "exhibit-02-thornberry", 0), Thing("A fountain", "exhibit-03-a-fountain", 0)]),
-    "03-guard": guard,
+    "03-guard": lambda: {"sheet": steps_to_read("guard")},
     "04-people": people,
     "05-creatures-road": lambda: creatures(
         "05", "creature-00-pixie", "creature-01-strider", "creature-02-farmer", "creature-03-eaton-warrior",
@@ -565,7 +530,6 @@ SHEETS = {
         Thing("Ending: the peasant", "ending-3-the-peasant"), Thing("Ending: the Warlord", "ending-5-warlord-with-scroll")], scale=3),
     "18-purple-things": purple,
     "19-compendium": compendium,
-    "20-armour": armour,
 }
 
 

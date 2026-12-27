@@ -1,10 +1,8 @@
 # 01 The hero
 
-**He is approved** (26 December 2026): `returns/01-1-standing.png`, an edit of Landor’s own hero, whose story is told in `returns/README.md`. What is left are his steps. The starting pictures show him standing wherever a step is wanted. Ask for a PNG: a JPG smears the pixels. `sheet.png` shows all the shapes the original has. If a result is nearly right, do not start again: send it back with one correction at a time.
+**He is approved** (26 December 2026) and is the master of the sprite pipeline: `sprites/master/master_reference.png` at the top of the repository. How he was got is told in `returns/README.md`. His five armours are in `sprites/manifests/characters.json`.
 
-## 1. Standing
-
-Done and approved. It is `returns/01-1-standing.png`; do not make it again.
+What the pipeline does not have yet are his steps; `sprites/PROPOSAL.md` says how it could. Until you accept that, or change it, here is the way by hand. The starting pictures show him standing wherever a step is wanted. Ask for a PNG: a JPG smears the pixels. `sheet.png` shows all the shapes the original has. If a result is nearly right, do not start again: send it back with one correction at a time.
 
 ## 2. Walking, from the side
 

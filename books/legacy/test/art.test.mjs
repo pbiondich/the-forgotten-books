@@ -27,7 +27,7 @@ test("the list of descriptions names every picture, and its anchors exist", () =
 });
 
 test("every packet has its sheets and its words, and the words name every sheet", () => {
-  assert.equal(packets.length, 21);
+  assert.equal(packets.length, 20);
   const layouts = JSON.parse(read("packets", "layouts.json"));
   const asked = [];
   for (const name of packets) {
@@ -36,11 +36,11 @@ test("every packet has its sheets and its words, and the words name every sheet"
     const words = read("packets", name, "prompts.md");
     for (const single of files.filter((f) => /^(upload|style|start|originals)/.test(f) && f !== "style-figures.png")) assert.ok(words.includes(`\`${single}\``), `${name}: ${single}`);
     const returns = [...words.matchAll(/Save as `returns\/([^`]+)`/g)].map((m) => m[1]);
+    if (/pipeline: (entry )?`/.test(words) && !returns.length) continue;     // 03 and 04 only point to sprites/
     assert.ok(returns.length > 0 && returns.every((r) => r.startsWith(name.slice(0, 2)) && r.endsWith(".png")), name);
     assert.equal((words.match(/^```/gm) ?? []).length, 2 * returns.length, name);
     asked.push(...returns.map((r) => r.slice(0, -4)));
   }
-  asked.push("01-1-standing");                                          // approved already, so nobody is asked for it
   assert.deepEqual(asked.sort(), Object.keys(layouts).sort(), "every return has a layout for the intake tool, and no layout is left over");
 });
 
@@ -61,12 +61,12 @@ test("the packets say the same thing the same way", () => {
     const drawn = /^You are drawing/.test(words);
     if (drawn) assert.ok(/^(10|11|14|15|16|18)-/.test(p), `${p} should start from a finished figure`);
     if (/^Edit this picture/.test(words)) assert.match(words, /Keep exactly: the size and place of every figure; the size of the square pixels;[\s\S]*do not smooth the pixels\./, p);
-    if (/hero|armour|stadium/.test(p) && !drawn) assert.match(words, /the mouth: one short flat line, not a smile/, p);
+    if (/hero/.test(p) && !drawn) assert.match(words, /the mouth: one short flat line, not a smile/, p);
     assert.doesNotMatch(words, /left wrist|leather scroll|pairs of columns/, p);
     if (/Wizards’ Compendium,|open Compendium/.test(words)) assert.match(words, /third image|bound into it/, p);
   }
   // one list of questions for Paul, and only one
-  assert.match(read("packets", "README.md"), /## What is yours to decide\n[\s\S]*\n10\. /);
+  assert.match(read("packets", "README.md"), /## What is yours to decide\n[\s\S]*\n1\. /);
   assert.doesNotMatch(readFileSync(join(book, "docs", "distinctives.md"), "utf8").split("## For Paul")[1], /^\d+\. /m);
 });
 
@@ -81,7 +81,27 @@ test("the sheets are what the script makes, and its paint is not duller than the
   assert.equal(run.status, 0, run.stdout + run.stderr);
 });
 
-test("the figures in the game are the returns, dot for dot", { skip: !pillow && "Pillow is not installed" }, () => {
+test("the cast in the sprite pipeline is complete, and each can be traced to the original's picture", () => {
+  const sprites = join(book, "..", "..", "sprites");
+  const cast = JSON.parse(readFileSync(join(sprites, "manifests", "characters.json"), "utf8"));
+  const known = new Set(pieces.map((a) => a.id));
+  assert.equal(new Set(cast.map((c) => c.id)).size, cast.length);
+  for (const c of cast) {
+    for (const field of ["id", "name", "identity", "head_hair", "torso", "legs_feet"]) assert.ok(c[field]?.length > 2, `${c.id}: ${field}`);
+    assert.ok(c.pose.side && c.pose.front_and_back && c.exclusions.length && c.post_process, c.id);
+    for (const a of c.asymmetry) assert.ok(/^(left|right)$/.test(a.anatomical_side) && a.item && a.location && a.opposite_side_note, c.id);
+    for (const id of [c.original, ...(c.original_also ?? [])]) assert.ok(known.has(id), `${c.id}: ${id}`);
+    assert.ok(existsSync(join(sprites, "master", `${c.master}.png`)), `${c.id}: ${c.master}`);
+    if (/^(hero|trainee)_/.test(c.id)) assert.match(c.identity, /The mouth: one short flat line, not a smile/, c.id);
+  }
+  for (const look of ["studded_hide", "ring_mail", "double_mail", "plated_mail", "mythan_plate"]) assert.ok(cast.some((c) => c.id === `hero_${look}`), look);
+  // the hero is the master itself, before and after the pipeline
+  const run = spawnSync("python3", ["-c", "import sys; from PIL import Image; a, b, c = (Image.open(p).convert('RGB') for p in sys.argv[1:]); assert a.tobytes() == b.tobytes() == c.tobytes()",
+    join(sprites, "master", "master_reference.png"), join(sprites, "out_6x", "hero.png"), join(art, "returns", "01-1-standing.png")], { encoding: "utf8" });
+  if (pillow) assert.equal(run.status, 0, run.stderr);
+});
+
+test("the figures in the game are sprites/out_1x and the returns, dot for dot", { skip: !pillow && "Pillow is not installed" }, () => {
   const run = spawnSync("python3", ["-B", join(book, "tools", "art_intake.py"), "--adopt", "--check"], { encoding: "utf8" });
   assert.equal(run.status, 0, run.stdout + run.stderr);
   const index = JSON.parse(readFileSync(join(book, "web", "art", "figures.json"), "utf8"));
@@ -90,6 +110,7 @@ test("the figures in the game are the returns, dot for dot", { skip: !pillow && 
 
 test("every sheet named in a packet's words is there", () => {
   for (const name of packets) for (const [, file] of read("packets", name, "prompts.md").matchAll(/`((?:\.\.\/)?[\w/-]+\.png)`/g)) {
-    if (!file.startsWith("returns/")) assert.ok(existsSync(join(art, "packets", name, file)), `${name}: ${file}`);
+    const at = file.startsWith("sprites/") ? join(book, "..", "..", file) : join(art, "packets", name, file);
+    if (!file.startsWith("returns/")) assert.ok(existsSync(at), `${name}: ${file}`);
   }
 });

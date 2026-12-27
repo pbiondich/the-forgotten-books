@@ -1,5 +1,5 @@
 {
- "what": "The finished figures of The Book of the Ancients. Written by tools/art_intake.py --adopt from sources/art/returns/; never edit by hand.",
+ "what": "The finished figures of The Book of the Ancients. Written by tools/art_intake.py --adopt from sprites/out_1x and sources/art/returns; never edit by hand.",
  "picture": "figures.png",
  "cell": 96,
  "columns": 16,
@@ -9,19 +9,19 @@
    "square": 0,
    "width": 32,
    "height": 82,
-   "from": "01-1-standing.png"
+   "from": "sprites/out_1x/hero.png"
   },
   "hero-front-standing": {
    "square": 1,
    "width": 47,
    "height": 85,
-   "from": "01-1-standing.png"
+   "from": "sprites/out_1x/hero.png"
   },
   "hero-back-standing": {
    "square": 2,
    "width": 46,
    "height": 84,
-   "from": "01-1-standing.png"
+   "from": "sprites/out_1x/hero.png"
   }
  }
 }

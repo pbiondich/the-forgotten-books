@@ -1,0 +1,1403 @@
+{
+ "what": "events: every line of the programs that asks for a sound. sounds: each sound, by a name of our own, with the SID file and song number that plays the original.",
+ "sid": {
+  "play": "init with song number - 1, then once every 1/60 second",
+  "leadIn": "every effect starts with 30 empty ticks (half a second) to cut off",
+  "chip": "MOS 6581, NTSC",
+  "ticks": "length at 60 a second",
+  "ends": "false: still sounding when the recording was stopped after 30 seconds; the game stops it with another sound",
+  "holds": "true: the last change leaves a voice on, so it goes on until another sound (a hum, or a tone with a slow end)",
+  "tables": "the effect table(s) in memory for which this is the sound; a sound with two entries differs between places"
+ },
+ "music": [
+  {
+   "name": "theme-with-introduction",
+   "call": "SYS50950,11",
+   "what": "the title and the start of the ending",
+   "sid": [{"file": "legacy_music.sid", "subtune": 1, "ticks": 9010, "ends": true, "tables": ["107"]}]
+  },
+  {
+   "name": "theme",
+   "call": "SYS50950,12",
+   "what": "the ending, from the first knock on",
+   "sid": [{"file": "legacy_music.sid", "subtune": 2, "ticks": 8650, "ends": true, "tables": ["107"]}]
+  }
+ ],
+ "sounds": [
+  {
+   "name": "silence",
+   "call": "SYSQ1,1",
+   "what": "turns the sound off",
+   "sid": [
+    {
+     "file": "legacy_sfx_1.sid",
+     "subtune": 1,
+     "ticks": 1,
+     "ends": true,
+     "tables": ["107", "114", "11B", "11B-114", "11B-114-107"],
+     "holds": false
+    }
+   ]
+  },
+  {
+   "name": "hush",
+   "call": "SYSQ1,2",
+   "what": "ends what is sounding; heard as a short tick at most",
+   "sid": [
+    {
+     "file": "legacy_sfx_1.sid",
+     "subtune": 2,
+     "ticks": 1,
+     "ends": true,
+     "tables": ["114", "11B", "11B-114"],
+     "holds": false
+    }
+   ]
+  },
+  {
+   "name": "into-the-dungeon",
+   "call": "SYSQ1,6",
+   "what": "arriving in a dungeon",
+   "sid": [{"file": "legacy_sfx_1.sid", "subtune": 3, "ticks": 83, "ends": true, "tables": ["11B"], "holds": false}]
+  },
+  {
+   "name": "alarm",
+   "call": "SYSQ1,10",
+   "what": "the town or castle is after you; goes on until something else sounds",
+   "sid": [
+    {
+     "file": "legacy_sfx_1.sid",
+     "subtune": 4,
+     "ticks": 1800,
+     "ends": false,
+     "tables": ["114", "11B", "11B-114"],
+     "holds": true
+    }
+   ]
+  },
+  {
+   "name": "hit",
+   "call": "SYSQ1,11",
+   "what": "your blow lands",
+   "sid": [
+    {
+     "file": "legacy_sfx_1.sid",
+     "subtune": 5,
+     "ticks": 35,
+     "ends": true,
+     "tables": ["114", "11B", "11B-114"],
+     "holds": false
+    }
+   ]
+  },
+  {
+   "name": "hurt",
+   "call": "SYSQ1,12",
+   "what": "a blow lands on you",
+   "sid": [
+    {
+     "file": "legacy_sfx_1.sid",
+     "subtune": 6,
+     "ticks": 23,
+     "ends": true,
+     "tables": ["114", "11B", "11B-114"],
+     "holds": false
+    }
+   ]
+  },
+  {
+   "name": "miss",
+   "call": "SYSQ1,13",
+   "what": "your blow misses",
+   "sid": [
+    {
+     "file": "legacy_sfx_1.sid",
+     "subtune": 7,
+     "ticks": 19,
+     "ends": true,
+     "tables": ["114", "11B", "11B-114"],
+     "holds": false
+    }
+   ]
+  },
+  {
+   "name": "they-miss",
+   "call": "SYSQ1,14",
+   "what": "their blow misses",
+   "sid": [
+    {
+     "file": "legacy_sfx_1.sid",
+     "subtune": 8,
+     "ticks": 26,
+     "ends": true,
+     "tables": ["114", "11B", "11B-114"],
+     "holds": false
+    }
+   ]
+  },
+  {
+   "name": "kill",
+   "call": "SYSQ1,15",
+   "what": "an enemy dies",
+   "sid": [
+    {
+     "file": "legacy_sfx_1.sid",
+     "subtune": 9,
+     "ticks": 47,
+     "ends": true,
+     "tables": ["114", "11B", "11B-114"],
+     "holds": false
+    }
+   ]
+  },
+  {
+   "name": "force-field",
+   "call": "SYSQ1,16",
+   "what": "a display case throws you back",
+   "sid": [
+    {
+     "file": "legacy_sfx_1.sid",
+     "subtune": 10,
+     "ticks": 40,
+     "ends": true,
+     "tables": ["114", "11B-114"],
+     "holds": true
+    }
+   ]
+  },
+  {
+   "name": "warlord-step",
+   "call": "SYSQ1,17",
+   "what": "one step of the Warlord",
+   "sid": [
+    {
+     "file": "legacy_sfx_1.sid",
+     "subtune": 11,
+     "ticks": 10,
+     "ends": true,
+     "tables": ["11B", "11B-114"],
+     "holds": false
+    }
+   ]
+  },
+  {
+   "name": "drain",
+   "call": "SYSQ1,18",
+   "what": "Mr Potato drains endurance",
+   "sid": [{"file": "legacy_sfx_1.sid", "subtune": 12, "ticks": 43, "ends": true, "tables": ["11B"], "holds": false}]
+  },
+  {
+   "name": "museum-step",
+   "call": "SYSQ1,19",
+   "what": "a step or a turn in the museum",
+   "sid": [
+    {
+     "file": "legacy_sfx_1.sid",
+     "subtune": 13,
+     "ticks": 6,
+     "ends": true,
+     "tables": ["114", "11B", "11B-114"],
+     "holds": false
+    }
+   ]
+  },
+  {
+   "name": "stone-door",
+   "call": "SYSQ1,20",
+   "what": "a heavy door or wall falls shut or opens",
+   "sid": [
+    {"file": "legacy_sfx_1.sid", "subtune": 14, "ticks": 107, "ends": true, "tables": ["11B"], "holds": false}
+   ]
+  },
+  {
+   "name": "offer",
+   "call": "SYSQ1,21",
+   "what": "someone has something for you; also a tie at Blackjack",
+   "sid": [
+    {
+     "file": "legacy_sfx_1.sid",
+     "subtune": 15,
+     "ticks": 19,
+     "ends": true,
+     "tables": ["114", "11B-114"],
+     "holds": false
+    }
+   ]
+  },
+  {
+   "name": "lid",
+   "call": "SYSQ1,23",
+   "what": "a chest or box opens",
+   "sid": [
+    {
+     "file": "legacy_sfx_1.sid",
+     "subtune": 16,
+     "ticks": 50,
+     "ends": true,
+     "tables": ["11B", "11B-114"],
+     "holds": false
+    }
+   ]
+  },
+  {
+   "name": "creature",
+   "call": "SYSQ1,24",
+   "what": "a creature shows itself",
+   "sid": [
+    {
+     "file": "legacy_sfx_1.sid",
+     "subtune": 17,
+     "ticks": 111,
+     "ends": true,
+     "tables": ["107", "114", "11B", "11B-114", "11B-114-107"],
+     "holds": false
+    }
+   ]
+  },
+  {
+   "name": "coins",
+   "call": "SYSQ1,25",
+   "what": "gold changes hands",
+   "sid": [
+    {
+     "file": "legacy_sfx_1.sid",
+     "subtune": 18,
+     "ticks": 123,
+     "ends": true,
+     "tables": ["114", "11B", "11B-114"],
+     "holds": false
+    }
+   ]
+  },
+  {
+   "name": "no-deal",
+   "call": "SYSQ1,26",
+   "what": "refused, or not enough gold",
+   "sid": [
+    {
+     "file": "legacy_sfx_1.sid",
+     "subtune": 19,
+     "ticks": 29,
+     "ends": true,
+     "tables": ["114", "11B-114"],
+     "holds": false
+    }
+   ]
+  },
+  {
+   "name": "wrong",
+   "call": "SYSQ1,27",
+   "what": "a key or a step that does nothing",
+   "sid": [
+    {
+     "file": "legacy_sfx_1.sid",
+     "subtune": 20,
+     "ticks": 21,
+     "ends": true,
+     "tables": ["107", "114", "11B", "11B-114", "11B-114-107"],
+     "holds": false
+    }
+   ]
+  },
+  {
+   "name": "good",
+   "call": "SYSQ1,28",
+   "what": "something good: healed, won, a level gained",
+   "sid": [
+    {
+     "file": "legacy_sfx_1.sid",
+     "subtune": 21,
+     "ticks": 123,
+     "ends": true,
+     "tables": ["114", "11B", "11B-114"],
+     "holds": false
+    }
+   ]
+  },
+  {
+   "name": "bad",
+   "call": "SYSQ1,29",
+   "what": "something bad: lost, a debt",
+   "sid": [
+    {
+     "file": "legacy_sfx_1.sid",
+     "subtune": 22,
+     "ticks": 56,
+     "ends": true,
+     "tables": ["114", "11B-114"],
+     "holds": false
+    }
+   ]
+  },
+  {
+   "name": "blocked",
+   "call": "SYSQ1,30",
+   "what": "a way or a door holds",
+   "sid": [
+    {
+     "file": "legacy_sfx_1.sid",
+     "subtune": 23,
+     "ticks": 20,
+     "ends": true,
+     "tables": ["114", "11B", "11B-114"],
+     "holds": false
+    }
+   ]
+  },
+  {
+   "name": "flame",
+   "call": "SYSQ1,31",
+   "what": "magic flame flies",
+   "sid": [{"file": "legacy_sfx_3.sid", "subtune": 1, "ticks": 44, "ends": true, "tables": ["11B"], "holds": false}]
+  },
+  {
+   "name": "bolt",
+   "call": "SYSQ1,32",
+   "what": "firebolt flies",
+   "sid": [{"file": "legacy_sfx_3.sid", "subtune": 2, "ticks": 44, "ends": true, "tables": ["11B"], "holds": false}]
+  },
+  {
+   "name": "flame-fizzles",
+   "call": "SYSQ1,33",
+   "what": "magic flame fails",
+   "sid": [{"file": "legacy_sfx_3.sid", "subtune": 3, "ticks": 74, "ends": true, "tables": ["11B"], "holds": false}]
+  },
+  {
+   "name": "bolt-fizzles",
+   "call": "SYSQ1,34",
+   "what": "firebolt fails",
+   "sid": [{"file": "legacy_sfx_3.sid", "subtune": 4, "ticks": 74, "ends": true, "tables": ["11B"], "holds": false}]
+  },
+  {
+   "name": "doom",
+   "call": "SYSQ1,35",
+   "what": "jail, a trap, death",
+   "sid": [
+    {
+     "file": "legacy_sfx_1.sid",
+     "subtune": 24,
+     "ticks": 246,
+     "ends": true,
+     "tables": ["114", "11B", "11B-114"],
+     "holds": false
+    }
+   ]
+  },
+  {
+   "name": "triumph",
+   "call": "SYSQ1,36",
+   "what": "a great find",
+   "sid": [
+    {
+     "file": "legacy_sfx_1.sid",
+     "subtune": 25,
+     "ticks": 219,
+     "ends": true,
+     "tables": ["107", "114", "11B", "11B-114", "11B-114-107"],
+     "holds": false
+    }
+   ]
+  },
+  {
+   "name": "fortress-explodes",
+   "call": "SYSQ1,37",
+   "what": "the fortress blows up behind you",
+   "sid": [{"file": "legacy_sfx_1.sid", "subtune": 26, "ticks": 273, "ends": true, "tables": ["11B"], "holds": true}]
+  },
+  {
+   "name": "dungeon-step",
+   "call": "SYSQ1,38",
+   "what": "a step in the dungeon",
+   "sid": [
+    {"file": "legacy_sfx_1.sid", "subtune": 27, "ticks": 4, "ends": true, "tables": ["11B"], "holds": false},
+    {"file": "legacy_sfx_1.sid", "subtune": 28, "ticks": 4, "ends": true, "tables": ["11B-114"], "holds": false}
+   ]
+  },
+  {
+   "name": "wonder",
+   "call": "SYSQ1,39",
+   "what": "a gift, a cure, magic at work",
+   "sid": [
+    {
+     "file": "legacy_sfx_1.sid",
+     "subtune": 29,
+     "ticks": 219,
+     "ends": true,
+     "tables": ["114", "11B-114"],
+     "holds": false
+    },
+    {"file": "legacy_sfx_1.sid", "subtune": 30, "ticks": 219, "ends": true, "tables": ["11B"], "holds": false}
+   ]
+  },
+  {
+   "name": "nothing",
+   "call": "SYSQ1,255",
+   "what": "the original program writes nothing to the sound chip for 255; what the call is for is not known",
+   "sid": null
+  },
+  {
+   "name": "swell-1",
+   "call": "SYSQ2,1,3",
+   "what": "noise that swells and falls and goes on: surf outdoors (1 to 3), the alarm of the fortress (5 and up)",
+   "sid": [{"file": "legacy_sfx_1.sid", "subtune": 50, "ticks": 1, "ends": true, "tables": ["11B"], "holds": true}]
+  },
+  {
+   "name": "swell-2",
+   "call": "SYSQ2,2,3",
+   "what": "noise that swells and falls and goes on: surf outdoors (1 to 3), the alarm of the fortress (5 and up)",
+   "sid": [
+    {"file": "legacy_sfx_1.sid", "subtune": 52, "ticks": 1711, "ends": false, "tables": ["114"], "holds": true}
+   ]
+  },
+  {
+   "name": "swell-3",
+   "call": "SYSQ2,3,3",
+   "what": "noise that swells and falls and goes on: surf outdoors (1 to 3), the alarm of the fortress (5 and up)",
+   "sid": [
+    {"file": "legacy_sfx_1.sid", "subtune": 54, "ticks": 1799, "ends": false, "tables": ["114"], "holds": false}
+   ]
+  },
+  {
+   "name": "swell-5",
+   "call": "SYSQ2,5,3",
+   "what": "noise that swells and falls and goes on: surf outdoors (1 to 3), the alarm of the fortress (5 and up)",
+   "sid": [
+    {"file": "legacy_sfx_1.sid", "subtune": 55, "ticks": 1701, "ends": false, "tables": ["11B"], "holds": true}
+   ]
+  },
+  {
+   "name": "swell-23",
+   "call": "SYSQ2,23,3",
+   "what": "noise that swells and falls and goes on: surf outdoors (1 to 3), the alarm of the fortress (5 and up)",
+   "sid": [
+    {"file": "legacy_sfx_1.sid", "subtune": 53, "ticks": 1781, "ends": false, "tables": ["11B"], "holds": true}
+   ]
+  },
+  {
+   "name": "swell-60",
+   "call": "SYSQ2,60,3",
+   "what": "noise that swells and falls and goes on: surf outdoors (1 to 3), the alarm of the fortress (5 and up)",
+   "sid": [
+    {"file": "legacy_sfx_3.sid", "subtune": 23, "ticks": 1793, "ends": false, "tables": ["11B"], "holds": true}
+   ]
+  },
+  {
+   "name": "swell-80",
+   "call": "SYSQ2,80,3",
+   "what": "noise that swells and falls and goes on: surf outdoors (1 to 3), the alarm of the fortress (5 and up)",
+   "sid": [
+    {"file": "legacy_sfx_3.sid", "subtune": 24, "ticks": 1797, "ends": false, "tables": ["11B"], "holds": true}
+   ]
+  },
+  {
+   "name": "swell-100",
+   "call": "SYSQ2,100,3",
+   "what": "noise that swells and falls and goes on: surf outdoors (1 to 3), the alarm of the fortress (5 and up)",
+   "sid": [
+    {"file": "legacy_sfx_3.sid", "subtune": 11, "ticks": 1797, "ends": false, "tables": ["11B"], "holds": true}
+   ]
+  },
+  {
+   "name": "swell-125",
+   "call": "SYSQ2,125,3",
+   "what": "noise that swells and falls and goes on: surf outdoors (1 to 3), the alarm of the fortress (5 and up)",
+   "sid": [
+    {"file": "legacy_sfx_3.sid", "subtune": 12, "ticks": 1797, "ends": false, "tables": ["11B"], "holds": true}
+   ]
+  },
+  {
+   "name": "torch-0",
+   "call": "SYSQ2,0,5",
+   "what": "a torch; the first number is the cell code AND 7, 3 beside the torch",
+   "sid": [
+    {"file": "legacy_sfx_1.sid", "subtune": 56, "ticks": 1800, "ends": false, "tables": ["114"], "holds": true}
+   ]
+  },
+  {
+   "name": "torch-1",
+   "call": "SYSQ2,1,5",
+   "what": "a torch; the first number is the cell code AND 7, 3 beside the torch",
+   "sid": [
+    {"file": "legacy_sfx_1.sid", "subtune": 57, "ticks": 1800, "ends": false, "tables": ["114"], "holds": true}
+   ]
+  },
+  {
+   "name": "torch-2",
+   "call": "SYSQ2,2,5",
+   "what": "a torch; the first number is the cell code AND 7, 3 beside the torch",
+   "sid": [
+    {"file": "legacy_sfx_1.sid", "subtune": 58, "ticks": 1800, "ends": false, "tables": ["114"], "holds": true}
+   ]
+  },
+  {
+   "name": "torch-3",
+   "call": "SYSQ2,3,5",
+   "what": "a torch; the first number is the cell code AND 7, 3 beside the torch",
+   "sid": [
+    {"file": "legacy_sfx_1.sid", "subtune": 59, "ticks": 1800, "ends": false, "tables": ["114"], "holds": true}
+   ]
+  },
+  {
+   "name": "torch-4",
+   "call": "SYSQ2,4,5",
+   "what": "a torch; the first number is the cell code AND 7, 3 beside the torch",
+   "sid": [
+    {"file": "legacy_sfx_1.sid", "subtune": 60, "ticks": 1800, "ends": false, "tables": ["114"], "holds": true}
+   ]
+  },
+  {
+   "name": "display-hum-0",
+   "call": "SYSQ2,0,9",
+   "what": "the force field of a display case; the first number is 0 far off to 3 at the case",
+   "sid": [{"file": "legacy_sfx_3.sid", "subtune": 8, "ticks": 2, "ends": true, "tables": ["11B"], "holds": true}]
+  },
+  {
+   "name": "display-hum-1",
+   "call": "SYSQ2,1,9",
+   "what": "the force field of a display case; the first number is 0 far off to 3 at the case",
+   "sid": [{"file": "legacy_sfx_3.sid", "subtune": 10, "ticks": 2, "ends": true, "tables": ["11B"], "holds": true}]
+  },
+  {
+   "name": "display-hum-2",
+   "call": "SYSQ2,2,9",
+   "what": "the force field of a display case; the first number is 0 far off to 3 at the case",
+   "sid": [{"file": "legacy_sfx_3.sid", "subtune": 15, "ticks": 2, "ends": true, "tables": ["11B"], "holds": true}]
+  },
+  {
+   "name": "display-hum-3",
+   "call": "SYSQ2,3,9",
+   "what": "the force field of a display case; the first number is 0 far off to 3 at the case",
+   "sid": [{"file": "legacy_sfx_3.sid", "subtune": 18, "ticks": 2, "ends": true, "tables": ["11B"], "holds": true}]
+  },
+  {
+   "name": "flame-0",
+   "call": "SYSQ2,0,31",
+   "what": "magic flame flies; a larger first number is a longer flight",
+   "sid": [{"file": "legacy_sfx_3.sid", "subtune": 5, "ticks": 44, "ends": true, "tables": ["11B"], "holds": false}]
+  },
+  {
+   "name": "flame-1",
+   "call": "SYSQ2,1,31",
+   "what": "magic flame flies; a larger first number is a longer flight",
+   "sid": [{"file": "legacy_sfx_1.sid", "subtune": 51, "ticks": 64, "ends": true, "tables": ["11B"], "holds": false}]
+  },
+  {
+   "name": "flame-2",
+   "call": "SYSQ2,2,31",
+   "what": "magic flame flies; a larger first number is a longer flight",
+   "sid": [{"file": "legacy_sfx_3.sid", "subtune": 13, "ticks": 84, "ends": true, "tables": ["11B"], "holds": false}]
+  },
+  {
+   "name": "flame-3",
+   "call": "SYSQ2,3,31",
+   "what": "magic flame flies; a larger first number is a longer flight",
+   "sid": [
+    {"file": "legacy_sfx_3.sid", "subtune": 16, "ticks": 104, "ends": true, "tables": ["11B"], "holds": false}
+   ]
+  },
+  {
+   "name": "flame-4",
+   "call": "SYSQ2,4,31",
+   "what": "magic flame flies; a larger first number is a longer flight",
+   "sid": [
+    {"file": "legacy_sfx_3.sid", "subtune": 19, "ticks": 144, "ends": true, "tables": ["11B"], "holds": false}
+   ]
+  },
+  {
+   "name": "flame-6",
+   "call": "SYSQ2,6,31",
+   "what": "magic flame flies; a larger first number is a longer flight",
+   "sid": [
+    {"file": "legacy_sfx_3.sid", "subtune": 21, "ticks": 224, "ends": true, "tables": ["114"], "holds": false}
+   ]
+  },
+  {
+   "name": "bolt-0",
+   "call": "SYSQ2,0,32",
+   "what": "firebolt flies; a larger first number is a longer flight",
+   "sid": [{"file": "legacy_sfx_1.sid", "subtune": 49, "ticks": 44, "ends": true, "tables": ["11B"], "holds": false}]
+  },
+  {
+   "name": "bolt-1",
+   "call": "SYSQ2,1,32",
+   "what": "firebolt flies; a larger first number is a longer flight",
+   "sid": [{"file": "legacy_sfx_3.sid", "subtune": 9, "ticks": 64, "ends": true, "tables": ["11B"], "holds": false}]
+  },
+  {
+   "name": "bolt-2",
+   "call": "SYSQ2,2,32",
+   "what": "firebolt flies; a larger first number is a longer flight",
+   "sid": [{"file": "legacy_sfx_3.sid", "subtune": 14, "ticks": 84, "ends": true, "tables": ["11B"], "holds": false}]
+  },
+  {
+   "name": "bolt-3",
+   "call": "SYSQ2,3,32",
+   "what": "firebolt flies; a larger first number is a longer flight",
+   "sid": [
+    {"file": "legacy_sfx_3.sid", "subtune": 17, "ticks": 104, "ends": true, "tables": ["11B"], "holds": false}
+   ]
+  },
+  {
+   "name": "bolt-4",
+   "call": "SYSQ2,4,32",
+   "what": "firebolt flies; a larger first number is a longer flight",
+   "sid": [
+    {"file": "legacy_sfx_3.sid", "subtune": 20, "ticks": 144, "ends": true, "tables": ["11B"], "holds": false}
+   ]
+  },
+  {
+   "name": "bolt-6",
+   "call": "SYSQ2,6,32",
+   "what": "firebolt flies; a larger first number is a longer flight",
+   "sid": [
+    {"file": "legacy_sfx_3.sid", "subtune": 22, "ticks": 224, "ends": true, "tables": ["114"], "holds": false}
+   ]
+  },
+  {
+   "name": "flame-fizzles-0",
+   "call": "SYSQ2,0,33",
+   "what": "magic flame fails",
+   "sid": [{"file": "legacy_sfx_3.sid", "subtune": 6, "ticks": 74, "ends": true, "tables": ["11B"], "holds": false}]
+  },
+  {
+   "name": "bolt-fizzles-0",
+   "call": "SYSQ2,0,34",
+   "what": "firebolt fails",
+   "sid": [{"file": "legacy_sfx_3.sid", "subtune": 7, "ticks": 74, "ends": true, "tables": ["11B"], "holds": false}]
+  },
+  {
+   "name": "alert-letter-low",
+   "call": "SYSQ3,243,8,4,1",
+   "what": "a plain tone: frequency and shape are the four numbers",
+   "sid": [{"file": "legacy_sfx_3.sid", "subtune": 26, "ticks": 2, "ends": true, "tables": ["11B"], "holds": false}]
+  },
+  {
+   "name": "alert-letter",
+   "call": "SYSQ3,243,20,4,1",
+   "what": "a plain tone: frequency and shape are the four numbers",
+   "sid": [{"file": "legacy_sfx_3.sid", "subtune": 25, "ticks": 2, "ends": true, "tables": ["11B"], "holds": false}]
+  },
+  {
+   "name": "menu-move",
+   "call": "SYSQ3,240,10,1,3",
+   "what": "a plain tone: frequency and shape are the four numbers",
+   "sid": [{"file": "legacy_sfx_1.sid", "subtune": 37, "ticks": 4, "ends": true, "tables": ["107"], "holds": false}]
+  },
+  {
+   "name": "door-shuts",
+   "call": "SYSQ3,48,12,1,3",
+   "what": "a plain tone: frequency and shape are the four numbers",
+   "sid": [{"file": "legacy_sfx_3.sid", "subtune": 28, "ticks": 4, "ends": true, "tables": ["11B"], "holds": false}]
+  },
+  {
+   "name": "demo-card",
+   "call": "SYSQ3,35,15,1,3",
+   "what": "a plain tone: frequency and shape are the four numbers",
+   "sid": [{"file": "legacy_sfx_3.sid", "subtune": 27, "ticks": 4, "ends": true, "tables": ["11B"], "holds": false}]
+  },
+  {
+   "name": "door-opens",
+   "call": "SYSQ3,48,18,1,3",
+   "what": "a plain tone: frequency and shape are the four numbers",
+   "sid": [{"file": "legacy_sfx_3.sid", "subtune": 29, "ticks": 4, "ends": true, "tables": ["11B"], "holds": false}]
+  },
+  {
+   "name": "menu-chosen",
+   "call": "SYSQ3,240,20,1,3",
+   "what": "a plain tone: frequency and shape are the four numbers",
+   "sid": [{"file": "legacy_sfx_1.sid", "subtune": 38, "ticks": 4, "ends": true, "tables": ["107"], "holds": false}]
+  },
+  {
+   "name": "demo-figure",
+   "call": "SYSQ3,240,3,2,3",
+   "what": "a plain tone: frequency and shape are the four numbers",
+   "sid": [{"file": "legacy_sfx_1.sid", "subtune": 40, "ticks": 4, "ends": true, "tables": ["11B"], "holds": false}]
+  },
+  {
+   "name": "letter-typed",
+   "call": "SYSQ3,240,15,2,3",
+   "what": "a plain tone: frequency and shape are the four numbers",
+   "sid": [{"file": "legacy_sfx_1.sid", "subtune": 39, "ticks": 4, "ends": true, "tables": ["107"], "holds": false}]
+  },
+  {
+   "name": "card",
+   "call": "SYSQ3,99,15,1,4",
+   "what": "a plain tone: frequency and shape are the four numbers",
+   "sid": [{"file": "legacy_sfx_1.sid", "subtune": 48, "ticks": 5, "ends": true, "tables": ["114"], "holds": false}]
+  },
+  {
+   "name": "ending-knock",
+   "call": "SYSQ3,201,25,2,5",
+   "what": "a plain tone: frequency and shape are the four numbers",
+   "sid": [
+    {"file": "legacy_sfx_1.sid", "subtune": 33, "ticks": 6, "ends": true, "tables": ["114-107"], "holds": false}
+   ]
+  },
+  {
+   "name": "ending-knock-high",
+   "call": "SYSQ3,202,25,2,5",
+   "what": "a plain tone: frequency and shape are the four numbers",
+   "sid": [
+    {"file": "legacy_sfx_1.sid", "subtune": 34, "ticks": 6, "ends": true, "tables": ["114-107"], "holds": false}
+   ]
+  },
+  {
+   "name": "look",
+   "call": "SYSQ3,240,10,1,7",
+   "what": "a plain tone: frequency and shape are the four numbers",
+   "sid": [{"file": "legacy_sfx_1.sid", "subtune": 36, "ticks": 8, "ends": true, "tables": ["11B"], "holds": false}]
+  },
+  {
+   "name": "look-found",
+   "call": "SYSQ3,240,30,1,7",
+   "what": "a plain tone: frequency and shape are the four numbers",
+   "sid": [{"file": "legacy_sfx_1.sid", "subtune": 41, "ticks": 8, "ends": true, "tables": ["11B"], "holds": false}]
+  },
+  {
+   "name": "key-turns",
+   "call": "SYSQ3,249,5,2,7",
+   "what": "a plain tone: frequency and shape are the four numbers",
+   "sid": [{"file": "legacy_sfx_1.sid", "subtune": 43, "ticks": 8, "ends": true, "tables": ["11B"], "holds": false}]
+  },
+  {
+   "name": "erase-asked",
+   "call": "SYSQ3,240,30,2,8",
+   "what": "a plain tone: frequency and shape are the four numbers",
+   "sid": [{"file": "legacy_sfx_1.sid", "subtune": 42, "ticks": 9, "ends": true, "tables": ["107"], "holds": false}]
+  },
+  {
+   "name": "swept-along",
+   "call": "SYSQ3,141,2,2,10",
+   "what": "a plain tone: frequency and shape are the four numbers",
+   "sid": [{"file": "legacy_sfx_1.sid", "subtune": 31, "ticks": 11, "ends": true, "tables": ["11B"], "holds": false}]
+  },
+  {
+   "name": "demo-key",
+   "call": "SYSQ3,240,1,3,13",
+   "what": "a plain tone: frequency and shape are the four numbers",
+   "sid": [{"file": "legacy_sfx_1.sid", "subtune": 35, "ticks": 14, "ends": true, "tables": ["11B"], "holds": false}]
+  },
+  {
+   "name": "press-to-go-on",
+   "call": "SYSQ3,250,25,17,20",
+   "what": "a plain tone: frequency and shape are the four numbers",
+   "sid": [{"file": "legacy_sfx_1.sid", "subtune": 44, "ticks": 21, "ends": true, "tables": ["114"], "holds": false}]
+  },
+  {
+   "name": "gas-hiss",
+   "call": "SYSQ3,47,170,1,200",
+   "what": "a plain tone: frequency and shape are the four numbers",
+   "sid": [{"file": "legacy_sfx_1.sid", "subtune": 47, "ticks": 1, "ends": true, "tables": ["11B"], "holds": true}]
+  },
+  {
+   "name": "gas-asleep",
+   "call": "SYSQ3,47,10,1,255",
+   "what": "a plain tone: frequency and shape are the four numbers",
+   "sid": [{"file": "legacy_sfx_1.sid", "subtune": 46, "ticks": 1, "ends": true, "tables": ["11B"], "holds": true}]
+  },
+  {
+   "name": "sonic-magic",
+   "call": "SYSQ3,17,255,1,255",
+   "what": "a plain tone: frequency and shape are the four numbers",
+   "sid": [{"file": "legacy_sfx_1.sid", "subtune": 32, "ticks": 1, "ends": true, "tables": ["11B"], "holds": true}]
+  },
+  {
+   "name": "guard-jewel",
+   "call": "SYSQ3,255,220,2,255",
+   "what": "a plain tone: frequency and shape are the four numbers",
+   "sid": [{"file": "legacy_sfx_1.sid", "subtune": 45, "ticks": 1, "ends": true, "tables": ["11B"], "holds": true}]
+  }
+ ],
+ "events": [
+  {"at": "117:90", "where": "demo", "event": "the demo starts", "sound": "silence"},
+  {"at": "117:1052", "where": "demo", "event": "end of a scene", "sound": "hush"},
+  {"at": "117:1060", "where": "demo", "event": "a raft on the water", "sound": "swell-1"},
+  {"at": "117:1072", "where": "demo", "event": "a dungeon creature appears", "sound": "warlord-step"},
+  {
+   "at": "117:1080",
+   "where": "demo",
+   "event": "a fight",
+   "sound": ["alarm", "hit", "hurt", "miss", "they-miss", "kill", "force-field", "coins", "flame", "bolt"],
+   "call": "SYSQ1,S%",
+   "chosen": "the number after 90 or 95 in the demo's DATA; the 124 in line 2100 is no effect the table has"
+  },
+  {"at": "117:1082", "where": "demo", "event": "a chest opens", "sound": "lid"},
+  {"at": "117:1092", "where": "demo", "event": "a museum display opens", "sound": "hush"},
+  {"at": "117:1220", "where": "demo", "event": "into or out of a house", "sound": "hush"},
+  {
+   "at": "117:1220",
+   "where": "demo",
+   "event": "into or out of a house",
+   "sound": ["door-opens", "door-shuts"],
+   "call": "SYSQ3,48,12+6*V2,1,3",
+   "chosen": "18 going in, 12 going out"
+  },
+  {"at": "117:1273", "where": "demo", "event": "a dungeon step", "sound": "dungeon-step"},
+  {"at": "117:1281", "where": "demo", "event": "a museum step where nothing sounds", "sound": "hush"},
+  {
+   "at": "117:1282",
+   "where": "demo",
+   "event": "a torch",
+   "sound": ["torch-0", "torch-1", "torch-2", "torch-3"],
+   "call": "SYSQ2,TCAND3,5",
+   "chosen": "cell code 1..4"
+  },
+  {
+   "at": "117:1283",
+   "where": "demo",
+   "event": "a display case",
+   "sound": ["display-hum-0", "display-hum-1", "display-hum-2", "display-hum-3"],
+   "call": "SYSQ2,TC/16-1,9",
+   "chosen": "cell code 16..79"
+  },
+  {"at": "117:1285", "where": "demo", "event": "a museum step", "sound": "museum-step"},
+  {"at": "117:1310", "where": "demo", "event": "a key turns", "sound": "demo-key"},
+  {"at": "117:1311", "where": "demo", "event": "a castle chest opens", "sound": "lid"},
+  {"at": "117:1710", "where": "demo", "event": "the demo ends", "sound": "silence"},
+  {"at": "117:3210", "where": "demo", "event": "the figure turns about", "sound": "demo-figure"},
+  {"at": "117:4012", "where": "demo", "event": "DEXTERITY +5", "sound": "triumph"},
+  {"at": "117:4200", "where": "demo", "event": "an outdoor creature appears", "sound": "creature"},
+  {"at": "117:4300", "where": "demo", "event": "an outdoor creature dies", "sound": "kill"},
+  {"at": "117:5140", "where": "demo", "event": "the cards are dealt", "sound": "coins"},
+  {
+   "at": "117:5900",
+   "where": "demo",
+   "event": "a card",
+   "sound": "demo-card",
+   "call": "SYSQ3,35,15+N/5,1,3",
+   "chosen": "35,15..21,1,3 while the demo deals cards; only the lowest is kept here"
+  },
+  {"at": "117:8020", "where": "demo", "event": "arriving in a dungeon", "sound": "into-the-dungeon"},
+  {"at": "174:240", "where": "guardians", "event": "CONGRATULATIONS", "sound": "triumph"},
+  {"at": "174:300", "where": "guardians", "event": "WELCOME TO OUR SECRET SOCIETY", "sound": "triumph"},
+  {"at": "174:500", "where": "guardians", "event": "WE HAVE LOCATED THE COMPENDIUM", "sound": "triumph"},
+  {"at": "122:40", "where": "castle", "event": "a key find, a password, an item from a chest", "sound": "wonder"},
+  {
+   "at": "122:460",
+   "where": "castle",
+   "event": "the fortress alarm, one number higher every 42 steps",
+   "sound": ["swell-100", "swell-125"],
+   "call": "SYSQ2,S0%/126,3",
+   "chosen": "asked again whenever S0%/126 is whole; S0% climbs by 3 a step to 15800, so the number climbs by 1 every 42 steps up to 125. Two of them are kept here"
+  },
+  {"at": "122:1600", "where": "castle", "event": "MOVE NOWHERE", "sound": "blocked"},
+  {"at": "122:1603", "where": "castle", "event": "the private door opens (place 17)", "sound": "stone-door"},
+  {
+   "at": "122:1609",
+   "where": "castle",
+   "event": "the fortress alarm, at its two places: border yellow (18, tile 200), then red (19, tile 201)",
+   "sound": ["swell-60", "swell-80"],
+   "call": "SYSQ2,S0%/125,3",
+   "chosen": "60 at place 18, 80 at place 19 (BASIC cuts the fraction)"
+  },
+  {"at": "122:1700", "where": "castle", "event": "GAS TRAP", "sound": "doom"},
+  {"at": "122:1800", "where": "castle", "event": "going outside", "sound": "hush"},
+  {"at": "122:1860", "where": "castle", "event": "leaving: silence", "sound": "silence"},
+  {"at": "122:1880", "where": "castle", "event": "THE FORTRESS EXPLODES BEHIND YOU", "sound": "fortress-explodes"},
+  {
+   "at": "122:1900",
+   "where": "castle",
+   "event": "a hidden passage shows (place 5) or a trap (place 6)",
+   "sound": ["doom", "wonder"],
+   "call": "SYSQ1,35-4*(S0=5)",
+   "chosen": "39 at place 5 (tile 217), 35 at place 6 (202)"
+  },
+  {"at": "122:1905", "where": "castle", "event": "after it", "sound": "hush"},
+  {"at": "122:1940", "where": "castle", "event": "DOORS SLAM SHUT", "sound": "stone-door"},
+  {"at": "122:1950", "where": "castle", "event": "GAS FILLS THE ROOM", "sound": "gas-hiss"},
+  {"at": "122:1955", "where": "castle", "event": "YOU FALL ASLEEP", "sound": "gas-asleep"},
+  {
+   "at": "122:2030",
+   "where": "castle",
+   "event": "each step of the ride through the tunnel, and the push of place 11",
+   "sound": "hush"
+  },
+  {
+   "at": "122:2030",
+   "where": "castle",
+   "event": "each step of the ride through the tunnel, and the push of place 11",
+   "sound": "swept-along"
+  },
+  {"at": "122:2210", "where": "castle", "event": "THE GUARDS EYE YOU WARILY", "sound": "doom"},
+  {
+   "at": "122:2340",
+   "where": "castle",
+   "event": "arriving on fortress level 2: the wall shuts behind you",
+   "sound": "stone-door"
+  },
+  {"at": "122:2415", "where": "castle", "event": "YOUR ARROW DROPS", "sound": "miss"},
+  {
+   "at": "122:2467",
+   "where": "castle",
+   "event": "magic hits nothing",
+   "sound": ["flame-fizzles-0", "bolt-fizzles-0"],
+   "call": "SYSQ2,0,CH+24",
+   "chosen": "CH is 9 or 10"
+  },
+  {"at": "122:2480", "where": "castle", "event": "the door holds", "sound": "blocked"},
+  {
+   "at": "122:2505",
+   "where": "castle",
+   "event": "magic fizzles",
+   "sound": ["flame-fizzles", "bolt-fizzles"],
+   "call": "SYSQ1,24+CH",
+   "chosen": "CH is 9 (magic flame) or 10 (firebolt)"
+  },
+  {"at": "122:2520", "where": "castle", "event": "you miss", "sound": "miss"},
+  {
+   "at": "122:2550",
+   "where": "castle",
+   "event": "you hit",
+   "sound": "hit",
+   "call": "SYSQ1,S",
+   "chosen": "S is set to 11 just before"
+  },
+  {
+   "at": "122:2555",
+   "where": "castle",
+   "event": "magic flies and hits",
+   "sound": ["flame-0", "flame-1", "flame-2", "flame-3", "bolt-0", "bolt-1", "bolt-2", "bolt-3"],
+   "call": "SYSQ2,S2/3,S",
+   "chosen": "S2 is the distance to the target, S is 31 or 32"
+  },
+  {
+   "at": "122:2580",
+   "where": "castle",
+   "event": "magic killed someone: hush, and the alarm on when V0=1",
+   "sound": "hush"
+  },
+  {
+   "at": "122:2580",
+   "where": "castle",
+   "event": "magic killed someone: hush, and the alarm on when V0=1",
+   "sound": "alarm"
+  },
+  {"at": "122:2585", "where": "castle", "event": "a guard dies", "sound": "kill"},
+  {"at": "122:2910", "where": "castle", "event": "WARLORD KILLED: five times good, then triumph", "sound": "good"},
+  {"at": "122:2910", "where": "castle", "event": "WARLORD KILLED: five times good, then triumph", "sound": "triumph"},
+  {
+   "at": "122:2980",
+   "where": "castle",
+   "event": "SELF-DESTRUCTION IN 5 MINUTES: the alarm starts again",
+   "sound": "swell-23"
+  },
+  {
+   "at": "122:2990",
+   "where": "castle",
+   "event": "SECURITY ALERT, a sound for each letter",
+   "sound": ["alert-letter", "alert-letter-low"],
+   "call": "SYSQ3,243,J,4,1",
+   "chosen": "20 for SECURITY ALERT, 8 for the rest"
+  },
+  {"at": "122:3020", "where": "castle", "event": "a guard misses", "sound": "they-miss"},
+  {"at": "122:3210", "where": "castle", "event": "you are hurt", "sound": "hurt"},
+  {"at": "122:4510", "where": "castle", "event": "you kill the jailer", "sound": "kill"},
+  {"at": "122:4540", "where": "castle", "event": "the rod unlocks the cell", "sound": "triumph"},
+  {"at": "122:4560", "where": "castle", "event": "his bow", "sound": "triumph"},
+  {"at": "122:5020", "where": "castle", "event": "SONIC MAGIC", "sound": "sonic-magic"},
+  {"at": "122:5060", "where": "castle", "event": "the Warlord walks in", "sound": "warlord-step"},
+  {"at": "122:5210", "where": "castle", "event": "the Warlord walks out", "sound": "warlord-step"},
+  {
+   "at": "122:5220",
+   "where": "castle",
+   "event": "the Warlord is gone, you are free to act again; the alarm, low",
+   "sound": "swell-5"
+  },
+  {"at": "122:5510", "where": "castle", "event": "the Compendium's attack begins", "sound": "hush"},
+  {"at": "122:5550", "where": "castle", "event": "the Compendium strikes", "sound": "bolt-0"},
+  {"at": "122:5701", "where": "castle", "event": "the Warlord strikes", "sound": "flame-1"},
+  {"at": "122:7210", "where": "castle", "event": "you grab the Compendium", "sound": "hush"},
+  {"at": "122:7250", "where": "castle", "event": "the wall opens and the Warlord comes", "sound": "stone-door"},
+  {"at": "122:11065", "where": "castle", "event": "a chest opens", "sound": "lid"},
+  {"at": "122:11105", "where": "castle", "event": "gold in a chest", "sound": "coins"},
+  {"at": "122:11320", "where": "castle", "event": "the armour box opens", "sound": "lid"},
+  {"at": "122:20120", "where": "castle", "event": "a key unlocks a door", "sound": "key-turns"},
+  {"at": "122:20410", "where": "castle", "event": "healing herbs", "sound": "good"},
+  {"at": "122:20520", "where": "castle", "event": "a guard jewel stops the Compendium", "sound": "guard-jewel"},
+  {"at": "154:21", "where": "town", "event": "a healer's hint after his work (GOTO 21)", "sound": "creature"},
+  {"at": "154:100", "where": "town", "event": "arriving", "sound": "silence"},
+  {
+   "at": "154:905",
+   "where": "town",
+   "event": "into or out of a house",
+   "sound": ["door-opens", "door-shuts"],
+   "call": "SYSQ3,48,12+6*V2,1,3",
+   "chosen": "18 going in, 12 going out"
+  },
+  {"at": "154:950", "where": "town", "event": "the alarm goes up", "sound": "silence"},
+  {"at": "154:950", "where": "town", "event": "the alarm goes up", "sound": "alarm"},
+  {"at": "154:1720", "where": "town", "event": "MOVE NOWHERE", "sound": "wrong"},
+  {"at": "154:1790", "where": "town", "event": "leaving", "sound": "hush"},
+  {"at": "154:2050", "where": "town", "event": "the jail bars hold", "sound": "blocked"},
+  {
+   "at": "154:2060",
+   "where": "town",
+   "event": "magic hits nothing",
+   "sound": ["flame-6", "bolt-6"],
+   "call": "SYSQ2,6,22+CH",
+   "chosen": "CH is 9 or 10"
+  },
+  {"at": "154:2150", "where": "town", "event": "a merchant is killed", "sound": "kill"},
+  {
+   "at": "154:2505",
+   "where": "town",
+   "event": "magic fizzles",
+   "sound": ["flame-fizzles", "bolt-fizzles"],
+   "call": "SYSQ1,24+CH",
+   "chosen": "CH is 9 (magic flame) or 10 (firebolt)"
+  },
+  {"at": "154:2510", "where": "town", "event": "you miss", "sound": "miss"},
+  {"at": "154:2550", "where": "town", "event": "the first blow raises the alarm", "sound": "alarm"},
+  {
+   "at": "154:2570",
+   "where": "town",
+   "event": "you hit; magic flies",
+   "sound": ["flame-0", "flame-1", "flame-2", "flame-3", "bolt-0", "bolt-1", "bolt-2", "bolt-3"],
+   "call": "SYSQ2,S2/3,S",
+   "chosen": "S2 is the distance to the target; with a weapon S is 11 and the call is Q2,x,11"
+  },
+  {"at": "154:2580", "where": "town", "event": "a guard dies", "sound": "kill"},
+  {"at": "154:3020", "where": "town", "event": "a guard misses", "sound": "they-miss"},
+  {"at": "154:3040", "where": "town", "event": "a guard hits", "sound": "hurt"},
+  {"at": "154:4302", "where": "town", "event": "a letter delivered", "sound": "good"},
+  {
+   "at": "154:4380",
+   "where": "town",
+   "event": "food bought",
+   "sound": ["coins", "no-deal"],
+   "call": "SYSQ1,25-(S0<1)",
+   "chosen": "26 when you take 0 days"
+  },
+  {"at": "154:5060", "where": "town", "event": "the bank", "sound": "coins"},
+  {"at": "154:5356", "where": "town", "event": "READY FOR HERBS", "sound": "triumph"},
+  {"at": "154:5400", "where": "town", "event": "cured", "sound": "wonder"},
+  {"at": "154:6130", "where": "town", "event": "short of gold", "sound": "no-deal"},
+  {"at": "154:6312", "where": "town", "event": "nothing purchased", "sound": "no-deal"},
+  {"at": "154:6401", "where": "town", "event": "purchased", "sound": "coins"},
+  {"at": "154:6480", "where": "town", "event": "too many", "sound": "no-deal"},
+  {"at": "154:7600", "where": "town", "event": "IT'S A DEAL", "sound": "coins"},
+  {"at": "154:7840", "where": "town", "event": "no transaction", "sound": "no-deal"},
+  {"at": "154:8095", "where": "town", "event": "loan repaid", "sound": "coins"},
+  {"at": "154:8110", "where": "town", "event": "part of the loan repaid", "sound": "coins"},
+  {"at": "154:8130", "where": "town", "event": "enough of the loan repaid", "sound": "coins"},
+  {"at": "154:8140", "where": "town", "event": "BETTER PAY UP", "sound": "bad"},
+  {"at": "154:8260", "where": "town", "event": "YOU'LL OWE", "sound": "bad"},
+  {"at": "154:8800", "where": "town", "event": "guards overwhelm you", "sound": "hush"},
+  {"at": "154:8800", "where": "town", "event": "guards overwhelm you", "sound": "hurt"},
+  {"at": "154:8850", "where": "town", "event": "you wake in jail", "sound": "doom"},
+  {"at": "154:9020", "where": "town", "event": "someone offers a museum coin", "sound": "offer"},
+  {"at": "154:9050", "where": "town", "event": "you buy it", "sound": "coins"},
+  {"at": "154:12210", "where": "town", "event": "the mint", "sound": "triumph"},
+  {"at": "154:20020", "where": "town", "event": "healing herbs", "sound": "good"},
+  {"at": "154:25120", "where": "town", "event": "the lender's message as you arrive", "sound": "bad"},
+  {"at": "14E:409", "where": "overworld", "event": "you died", "sound": "hush"},
+  {"at": "14E:409", "where": "overworld", "event": "you died", "sound": "doom"},
+  {"at": "14E:413", "where": "overworld", "event": "after it", "sound": "hush"},
+  {"at": "14E:431", "where": "overworld", "event": "the museum brings you back to life", "sound": "triumph"},
+  {"at": "14E:1003", "where": "overworld", "event": "you cannot get away", "sound": "blocked"},
+  {"at": "14E:1072", "where": "overworld", "event": "water, mountains or storm stop you", "sound": "blocked"},
+  {"at": "14E:1077", "where": "overworld", "event": "onto the raft: calm water", "sound": "swell-2"},
+  {"at": "14E:1080", "where": "overworld", "event": "out of the storm: calm water", "sound": "swell-2"},
+  {"at": "14E:1081", "where": "overworld", "event": "into the storm: rough water", "sound": "swell-3"},
+  {"at": "14E:1200", "where": "overworld", "event": "a place to enter", "sound": "offer"},
+  {"at": "14E:1220", "where": "overworld", "event": "going in", "sound": "hush"},
+  {"at": "14E:1312", "where": "overworld", "event": "an unknown creature approaches", "sound": "creature"},
+  {"at": "14E:1329", "where": "overworld", "event": "it is here", "sound": "creature"},
+  {
+   "at": "14E:1365",
+   "where": "overworld",
+   "event": "the creatures attack: hurt, or all miss",
+   "sound": ["hurt", "they-miss"],
+   "call": "SYSQ1,S%",
+   "chosen": "12 when at least one of them hits"
+  },
+  {"at": "14E:1912", "where": "overworld", "event": "off the raft", "sound": "hush"},
+  {"at": "14E:3010", "where": "overworld", "event": "Pegasus lands", "sound": "hush"},
+  {"at": "14E:3299", "where": "overworld", "event": "Pegasus lands", "sound": "hush"},
+  {"at": "14E:3400", "where": "overworld", "event": "Pegasus over rough water", "sound": "swell-3"},
+  {"at": "14E:3401", "where": "overworld", "event": "Pegasus over calm water", "sound": "swell-2"},
+  {"at": "14E:4500", "where": "overworld", "event": "a trader's bargain", "sound": "coins"},
+  {"at": "14E:4501", "where": "overworld", "event": "no bargain", "sound": "no-deal"},
+  {"at": "14E:5006", "where": "overworld", "event": "healing herbs", "sound": "good"},
+  {
+   "at": "14E:7110",
+   "where": "overworld",
+   "event": "magic fizzles",
+   "sound": ["flame-fizzles", "bolt-fizzles"],
+   "call": "SYSQ1,S+9",
+   "chosen": "S is 24 or 25"
+  },
+  {"at": "14E:7110", "where": "overworld", "event": "magic fizzles", "sound": "nothing"},
+  {
+   "at": "14E:7120",
+   "where": "overworld",
+   "event": "magic flies",
+   "sound": ["flame-1", "bolt-1"],
+   "call": "SYSQ2,1,S+7",
+   "chosen": "S is 24 or 25"
+  },
+  {"at": "14E:7120", "where": "overworld", "event": "magic flies", "sound": "nothing"},
+  {"at": "14E:7210", "where": "overworld", "event": "SEEK SPELL", "sound": "hush"},
+  {"at": "14E:7210", "where": "overworld", "event": "SEEK SPELL", "sound": "wonder"},
+  {"at": "14E:8030", "where": "overworld", "event": "you miss", "sound": "miss"},
+  {"at": "14E:8041", "where": "overworld", "event": "you hit", "sound": "hit"},
+  {"at": "14E:8060", "where": "overworld", "event": "a creature dies", "sound": "kill"},
+  {"at": "14E:8401", "where": "overworld", "event": "a coin on a dead creature", "sound": "triumph"},
+  {"at": "14E:12000", "where": "overworld", "event": "AMBUSHED BY BANDITS", "sound": "creature"},
+  {"at": "14E:12010", "where": "overworld", "event": "seven blows", "sound": "hurt"},
+  {"at": "14E:12030", "where": "overworld", "event": "in the dark", "sound": "doom"},
+  {"at": "14E:30455", "where": "overworld", "event": "arriving on a raft", "sound": "swell-2"},
+  {"at": "177:8030", "where": "stones", "event": "you lost a round", "sound": "bad"},
+  {"at": "177:8035", "where": "stones", "event": "you won a round", "sound": "good"},
+  {
+   "at": "177:8052",
+   "where": "stones",
+   "event": "the match is over",
+   "sound": ["doom", "triumph"],
+   "call": "SYSQ1,35-(I>0)",
+   "chosen": "36 when intelligence rises"
+  },
+  {"at": "177:9065", "where": "stones", "event": "the game begins", "sound": "wonder"},
+  {
+   "at": "104:190",
+   "where": "front",
+   "event": "the menu comes back after a game that did not begin (PEEK(679)=97 and PEEK(680)=132): silence, then the creature sound",
+   "sound": "silence"
+  },
+  {
+   "at": "104:190",
+   "where": "front",
+   "event": "the menu comes back after a game that did not begin (PEEK(679)=97 and PEEK(680)=132): silence, then the creature sound",
+   "sound": "creature"
+  },
+  {"at": "104:230", "where": "front", "event": "menu line chosen, first menu", "sound": "menu-chosen"},
+  {"at": "104:250", "where": "front", "event": "menu line chosen, second menu", "sound": "menu-chosen"},
+  {
+   "at": "104:530",
+   "where": "front",
+   "event": "the title picture: the theme, asked for again when it ends",
+   "sound": "theme-with-introduction"
+  },
+  {"at": "104:2060", "where": "front", "event": "a key that is no menu line", "sound": "wrong"},
+  {
+   "at": "104:2120",
+   "where": "front",
+   "event": "the menu mark moves, or a line is chosen",
+   "sound": ["menu-move", "menu-chosen"],
+   "call": "SYSQ3,240,10-10*(S0<0),1,3",
+   "chosen": "the higher one when a line is chosen"
+  },
+  {"at": "104:2200", "where": "front", "event": "the first key in the menu stops the theme", "sound": "silence"},
+  {"at": "104:3990", "where": "front", "event": "going on to the next page", "sound": "menu-chosen"},
+  {"at": "104:6150", "where": "front", "event": "name: more than 14 letters", "sound": "wrong"},
+  {"at": "104:6160", "where": "front", "event": "name: a key that is no letter", "sound": "wrong"},
+  {"at": "104:6210", "where": "front", "event": "name: each letter", "sound": "letter-typed"},
+  {"at": "104:6410", "where": "front", "event": "the adventure begins", "sound": "triumph"},
+  {"at": "104:6610", "where": "front", "event": "name: already taken", "sound": "wrong"},
+  {"at": "104:6980", "where": "front", "event": "disk trouble", "sound": "wrong"},
+  {"at": "104:8060", "where": "front", "event": "erasing a character: are you sure", "sound": "erase-asked"},
+  {"at": "104:9100", "where": "front", "event": "disk trouble", "sound": "wrong"},
+  {"at": "16F:2350", "where": "flip-flop", "event": "you lose", "sound": "bad"},
+  {
+   "at": "16F:3020",
+   "where": "flip-flop",
+   "event": "you win",
+   "sound": ["good", "wonder"],
+   "call": "SYSQ1,28-11*(S5>4)",
+   "chosen": "39 for buckets 5 and 6"
+  },
+  {"at": "16F:3205", "where": "flip-flop", "event": "after a practice try", "sound": "silence"},
+  {"at": "116:4610", "where": "opening", "event": "PRESS KEY/BUTTON TO CONTINUE appears", "sound": "press-to-go-on"},
+  {"at": "13A:1030", "where": "museum", "event": "a turn", "sound": "museum-step"},
+  {
+   "at": "13A:1110",
+   "where": "museum",
+   "event": "a step, or a wall",
+   "sound": ["museum-step", "blocked"],
+   "call": "SYSQ1,SF",
+   "chosen": "19 a step, 30 a wall"
+  },
+  {
+   "at": "13A:1200",
+   "where": "museum",
+   "event": "the hum of a display case nearby",
+   "sound": ["display-hum-0", "display-hum-1", "display-hum-2", "display-hum-3"],
+   "call": "SYSQ2,TC/16-1,9",
+   "chosen": "cell code 16..68"
+  },
+  {
+   "at": "13A:1201",
+   "where": "museum",
+   "event": "a torch nearby",
+   "sound": ["torch-1", "torch-2", "torch-3", "torch-4"],
+   "call": "SYSQ2,TCAND7,5",
+   "chosen": "cell code 1..4"
+  },
+  {"at": "13A:1202", "where": "museum", "event": "neither", "sound": "hush"},
+  {"at": "13A:4442", "where": "museum", "event": "exhibit 4: the fruit", "sound": "good"},
+  {"at": "13A:4454", "where": "museum", "event": "the Galactic Medal of Honor", "sound": "triumph"},
+  {"at": "13A:4460", "where": "museum", "event": "the Compendium comes home", "sound": "wonder"},
+  {"at": "13A:4495", "where": "museum", "event": "the tulip comes home", "sound": "wonder"},
+  {"at": "13A:4502", "where": "museum", "event": "gold from an exhibit", "sound": "wonder"},
+  {"at": "13A:4720", "where": "museum", "event": "an exhibit's picture opens", "sound": "hush"},
+  {"at": "13A:5006", "where": "museum", "event": "healing herbs", "sound": "good"},
+  {"at": "13A:5110", "where": "museum", "event": "the museum door does not budge", "sound": "hit"},
+  {"at": "13A:5220", "where": "museum", "event": "the force field stops you", "sound": "force-field"},
+  {"at": "13A:8002", "where": "museum", "event": "leaving through an exhibit or a door", "sound": "hush"},
+  {"at": "13A:9002", "where": "museum", "event": "a new level", "sound": "wonder"},
+  {"at": "13A:30083", "where": "museum", "event": "THE CARETAKER WANTS TO SEE YOU", "sound": "good"},
+  {"at": "118:400", "where": "dungeon", "event": "befuddled: you cannot act", "sound": "wrong"},
+  {
+   "at": "118:1110",
+   "where": "dungeon",
+   "event": "a step or a turn; blocked",
+   "sound": ["dungeon-step", "blocked"],
+   "call": "SYSQ1,38+8*(TN>15)",
+   "chosen": "30 when a wall or creature is in the way"
+  },
+  {"at": "118:1140", "where": "dungeon", "event": "a hidden trap springs", "sound": "hurt"},
+  {"at": "118:3120", "where": "dungeon", "event": "out of a finished dungeon: STRENGTH rises", "sound": "triumph"},
+  {"at": "118:3120", "where": "dungeon", "event": "out of a finished dungeon: STRENGTH rises", "sound": "hush"},
+  {"at": "118:4000", "where": "dungeon", "event": "LOOK (XAMINE)", "sound": "look"},
+  {"at": "118:4010", "where": "dungeon", "event": "LOOK finds hidden things", "sound": "look-found"},
+  {"at": "118:4510", "where": "dungeon", "event": "chest or box opens", "sound": "lid"},
+  {"at": "118:4524", "where": "dungeon", "event": "the chest is booby trapped", "sound": "hurt"},
+  {
+   "at": "118:4583",
+   "where": "dungeon",
+   "event": "a coin in a chest",
+   "sound": ["good", "wonder"],
+   "call": "SYSQ1,S",
+   "chosen": "28 for a coin, 39 for the sapphire coin of the Pirate's Lair"
+  },
+  {"at": "118:4598", "where": "dungeon", "event": "the jewelled crown, or a guard jewel", "sound": "wonder"},
+  {"at": "118:4605", "where": "dungeon", "event": "a compass", "sound": "wonder"},
+  {"at": "118:4620", "where": "dungeon", "event": "a box heals", "sound": "good"},
+  {"at": "118:5006", "where": "dungeon", "event": "healing herbs", "sound": "good"},
+  {"at": "118:6040", "where": "dungeon", "event": "a creature misses you", "sound": "they-miss"},
+  {"at": "118:6055", "where": "dungeon", "event": "a creature hits you", "sound": "hurt"},
+  {"at": "118:6231", "where": "dungeon", "event": "ENDURANCE DRAIN", "sound": "drain"},
+  {"at": "118:7025", "where": "dungeon", "event": "you miss", "sound": "miss"},
+  {"at": "118:7030", "where": "dungeon", "event": "you hit", "sound": "hit"},
+  {"at": "118:7080", "where": "dungeon", "event": "a creature dies", "sound": "kill"},
+  {
+   "at": "118:8040",
+   "where": "dungeon",
+   "event": "magic flame or firebolt flies",
+   "sound": ["flame-0", "flame-1", "flame-2", "flame-3", "flame-4", "bolt-0", "bolt-1", "bolt-2", "bolt-3", "bolt-4"],
+   "call": "SYSQ2,VB-1,32+(MT=24)",
+   "chosen": "VB is the distance 1..5"
+  },
+  {
+   "at": "118:8050",
+   "where": "dungeon",
+   "event": "it fizzles",
+   "sound": ["flame-fizzles-0", "bolt-fizzles-0"],
+   "call": "SYSQ2,VB-1,34+(MT=24)",
+   "chosen": "the first number does not change these"
+  },
+  {"at": "118:8155", "where": "dungeon", "event": "befuddle spell backfires", "sound": "hurt"},
+  {"at": "118:8210", "where": "dungeon", "event": "psycho strength", "sound": "good"},
+  {"at": "118:8250", "where": "dungeon", "event": "kill flash", "sound": "doom"},
+  {"at": "118:30006", "where": "dungeon", "event": "arriving", "sound": "into-the-dungeon"},
+  {"at": "16D:590", "where": "blackjack", "event": "the dealer wins", "sound": "bad"},
+  {"at": "16D:595", "where": "blackjack", "event": "five cards", "sound": "good"},
+  {"at": "16D:600", "where": "blackjack", "event": "a tie", "sound": "offer"},
+  {"at": "16D:610", "where": "blackjack", "event": "the dealer busts", "sound": "good"},
+  {"at": "16D:620", "where": "blackjack", "event": "you are over 21", "sound": "bad"},
+  {"at": "16D:630", "where": "blackjack", "event": "natural Blackjack", "sound": "triumph"},
+  {"at": "16D:640", "where": "blackjack", "event": "you win", "sound": "good"},
+  {"at": "16D:814", "where": "blackjack", "event": "the dealer has Blackjack", "sound": "bad"},
+  {"at": "16D:1000", "where": "blackjack", "event": "a card", "sound": "card"},
+  {"at": "172:170", "where": "training", "event": "the school's name", "sound": "wonder"},
+  {"at": "172:2100", "where": "training", "event": "no change", "sound": "blocked"},
+  {"at": "172:2200", "where": "training", "event": "decrease", "sound": "bad"},
+  {"at": "172:2300", "where": "training", "event": "increase", "sound": "triumph"},
+  {"at": "172:2340", "where": "training", "event": "after it", "sound": "hush"},
+  {"at": "172:2960", "where": "training", "event": "leaving", "sound": "silence"},
+  {
+   "at": "172:5000",
+   "where": "training",
+   "event": "a new wave begins: silence, then the drone below",
+   "sound": "silence"
+  },
+  {"at": "172:5210", "where": "training", "event": "a wave is done: silence, then two low notes", "sound": "silence"},
+  {"at": "172:9000", "where": "training", "event": "the briefing", "sound": "silence"},
+  {
+   "at": "131:120",
+   "where": "ending",
+   "event": "AGAINST ALL ODDS: the theme with its introduction",
+   "sound": "theme-with-introduction"
+  },
+  {
+   "at": "131:205",
+   "where": "ending",
+   "event": "the knocks at the fourth picture",
+   "sound": [
+    "ending-knock-high",
+    "ending-knock-high",
+    "ending-knock-high",
+    "ending-knock",
+    "ending-knock",
+    "ending-knock",
+    "ending-knock-high",
+    "ending-knock-high"
+   ],
+   "call": "SYSQ3,201-(S3>250),25,2,5",
+   "chosen": "in this order; waits 935,935,407,108,108,108,435,435 between"
+  },
+  {"at": "131:206", "where": "ending", "event": "the theme again, without the introduction", "sound": "theme"},
+  {"at": "12E:150", "where": "castle-people", "event": "the potion wizard and Casandra appear", "sound": "wonder"},
+  {"at": "12E:170", "where": "castle-people", "event": "Casandra's gift", "sound": "wonder"},
+  {"at": "12E:420", "where": "castle-people", "event": "GOLD +5,000 or CHARM +15", "sound": "triumph"},
+  {"at": "153:430", "where": "save", "event": "the game is saved", "sound": "good"}
+ ],
+ "madeByTheProgram": [
+  {
+   "at": "16F:2200-2260",
+   "book": "flip-flop",
+   "event": "while you may still choose a bucket: one tick a pass, higher from the fourth pass and higher again from the seventh, when the border turns red",
+   "how": "POKEs to voice 2: frequency high byte 10, 12, 16; waveform $21 on, 0 off"
+  },
+  {
+   "at": "16F:400, 16F:410, 16F:3200",
+   "book": "flip-flop",
+   "event": "the volume comes up while the ball falls and goes down again",
+   "how": "POKE 54296 (volume), 4 to 15 and back"
+  },
+  {
+   "at": "171:SYS20492",
+   "book": "flip-flop",
+   "event": "the ball hits a bumper; SYS20492,1 turns it off and SYS20492,0 on",
+   "how": "machine code: frequency high byte 2*(random 8..15), pulse wave (minigame-machine-code-analysis.json)",
+   "status": "read from the code, not recorded"
+  },
+  {
+   "at": "172:5020-5040",
+   "book": "training",
+   "event": "ten falling sweeps before each wave",
+   "how": "voice 1, saw wave, frequency high byte from 45+2*level down to 9"
+  },
+  {
+   "at": "172:5210-5230",
+   "book": "training",
+   "event": "two low notes after each wave",
+   "how": "voice 1 high byte 6, voice 2 high byte 9, then 8"
+  },
+  {
+   "at": "173",
+   "book": "training",
+   "event": "hits, blocks and arrows in the stadium",
+   "how": "machine code",
+   "status": "open: not traced or named by the research"
+  },
+  {
+   "at": "13A, 14E, 154, 122 (SYS49296)",
+   "book": "all",
+   "event": "none: the talking pace of important speeches (SYS49296,n) is silent as far as the listing shows",
+   "how": "sets a delay per letter",
+   "status": "inferred"
+  }
+ ],
+ "source": "research/extraction/media/sid, media/audio-traces; legacy_sfx_3.sid is made here from the original sound program"
+}

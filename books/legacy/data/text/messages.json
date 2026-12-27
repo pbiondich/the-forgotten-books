@@ -1,0 +1,939 @@
+{
+ "what": "The two stores of long text. SYS49188,record starts one; the program then reads it a character at a time.",
+ "marks": {
+  "<cyan> <white> ...": "colour from here on",
+  "<pause n>": "wait n*(2*game speed+2) turns of an empty loop (13A:4913)",
+  "ends": "wait = PRESS TO CONT, run on = straight on"
+ },
+ "source": "file EFF; the disk's records in original-disk/legacy/messages_134-136_decoded.bin are the same but for record 20",
+ "recordsWithoutText": [],
+ "messages": [
+  {
+   "key": "fortune:0",
+   "record": 0,
+   "saidAt": "154:8530",
+   "who": "the fortune teller",
+   "when": "ST%(8)=1",
+   "text": "BUYBACK SHOPS PAY NICELY ONCE\nYOU LEARN TO NEGOTIATE."
+  },
+  {
+   "key": "fortune:1",
+   "record": 1,
+   "saidAt": "154:8530",
+   "who": "the fortune teller",
+   "when": "ST%(8)=2",
+   "text": "I SEE YOU PLAYING FLIP-FLOP\nAND WINNING A FORTUNE!"
+  },
+  {
+   "key": "fortune:2",
+   "record": 2,
+   "saidAt": "154:8530",
+   "who": "the fortune teller",
+   "when": "ST%(8)=3",
+   "text": "THE LENDER WILL GIVE\nYOU MONEY AT GOOD RATES."
+  },
+  {
+   "key": "fortune:3",
+   "record": 3,
+   "saidAt": "154:8530",
+   "who": "the fortune teller",
+   "when": "ST%(8)=4",
+   "text": "HEALERS CAN HELP YOU\nAFTER YOU FIND THE JUTON BUSH."
+  },
+  {
+   "key": "fortune:4",
+   "record": 4,
+   "saidAt": "154:8530",
+   "who": "the fortune teller",
+   "when": "ST%(8)=5",
+   "text": "CARRY GOLD - MERCHANTS MIGHT\nSELL YOU MUSEUM COINS."
+  },
+  {
+   "key": "fortune:5",
+   "record": 5,
+   "saidAt": "154:8530",
+   "who": "the fortune teller",
+   "when": "ST%(8)=6",
+   "text": "CARRY CLIMBING GEAR.\nIT WILL PROVE HANDY."
+  },
+  {
+   "key": "fortune:6",
+   "record": 6,
+   "saidAt": "154:8530",
+   "who": "the fortune teller",
+   "when": "ST%(8)=7",
+   "text": "THE PATH TO GREATNESS LIES\nTHROUGH THE MUSEUM."
+  },
+  {
+   "key": "fortune:7",
+   "record": 7,
+   "saidAt": "154:8530",
+   "who": "the fortune teller",
+   "when": "ST%(8)=8",
+   "text": "THE WARLORD'S AGENTS\nARE EVERYWHERE.  WATCH OUT!"
+  },
+  {
+   "key": "fortune:8",
+   "record": 8,
+   "saidAt": "154:8530",
+   "who": "the fortune teller",
+   "when": "ST%(8)=9",
+   "text": "LEARN TO LIE - SO YOU'LL\nMASTER THE STONES OF WISDOM."
+  },
+  {
+   "key": "fortune:9",
+   "record": 9,
+   "saidAt": "154:8530",
+   "who": "the fortune teller",
+   "when": "ST%(8)=10",
+   "text": "THE PIRATE'S CAVE IS\nWEST OF EAGLE HOLLOW."
+  },
+  {
+   "key": "fortune:10",
+   "record": 10,
+   "saidAt": "154:8530",
+   "who": "the fortune teller",
+   "when": "ST%(8)=11",
+   "text": "ONLY THE 4 JEWELS CAN\nTHWART THE EVIL COMPENDIUM."
+  },
+  {
+   "key": "fortune:11",
+   "record": 11,
+   "saidAt": "154:8530",
+   "who": "the fortune teller",
+   "when": "ST%(8)=12",
+   "text": "YOU NEED HERBS TO\nSUCCEED IN DUNGEONS."
+  },
+  {
+   "key": "fortune:12",
+   "record": 12,
+   "saidAt": "154:8530",
+   "who": "the fortune teller",
+   "when": "ST%(8)=13",
+   "text": "IT WORKS BEST TO CLUB THE\nSLASH NETTLE TO DEATH."
+  },
+  {
+   "key": "fortune:13",
+   "record": 13,
+   "saidAt": "154:8530",
+   "who": "the fortune teller",
+   "when": "ST%(8)=14",
+   "text": "KEEP MONEY IN THE\nBANK IN CASE OF DEATH."
+  },
+  {
+   "key": "fortune:14",
+   "record": 14,
+   "saidAt": "154:8530",
+   "who": "the fortune teller",
+   "when": "ST%(8)=15",
+   "text": "CASTLE DOORS REQUIRE\nFOUR DIFFERENT KEYS."
+  },
+  {
+   "key": "fortune:15",
+   "record": 15,
+   "saidAt": "154:8530",
+   "who": "the fortune teller",
+   "when": "ST%(8)=16",
+   "text": "BEHIND THE CASTLE GARDENS\nLIES A SPECIAL FLOWER."
+  },
+  {
+   "key": "fortune:16",
+   "record": 16,
+   "saidAt": "154:8530",
+   "who": "the fortune teller",
+   "when": "ST%(8)=17",
+   "text": "IN THE RIGHT PLACES, MAGIC\nSEEDS MAKE YOU INVISIBLE."
+  },
+  {
+   "key": "fortune:17",
+   "record": 17,
+   "saidAt": "154:8530",
+   "who": "the fortune teller",
+   "when": "ST%(8)=18",
+   "text": "HIDDEN PASSAGEWAYS LINE THE CASTLE!\nLOOK CAREFULLY!!!"
+  },
+  {
+   "key": "fortune:18",
+   "record": 18,
+   "saidAt": "154:8530",
+   "who": "the fortune teller",
+   "when": "ST%(8)=19",
+   "text": "MANY GUARDS PROTECT THE MINTS.\nIT'S WORTH THE FIGHT."
+  },
+  {
+   "key": "fortune:19",
+   "record": 19,
+   "saidAt": "154:8530",
+   "who": "the fortune teller",
+   "when": "ST%(8)=20",
+   "text": "AN EVIL WARLORD'S MAN\nWAS HERE ASKING ABOUT YOU."
+  },
+  {
+   "key": "fortune:20",
+   "record": 20,
+   "saidAt": "154:8530",
+   "who": "the fortune teller",
+   "when": "ST%(8)=21",
+   "text": "YOU MUST USE EACH MUSEUM\nDISPLAY TO ITS FULLEST.",
+   "decision": "fortune_text",
+   "cartridgeText": "THE WINGED HORSE CAN\nFLY ACROSS THE SEA."
+  },
+  {
+   "key": "fortune:21",
+   "record": 21,
+   "saidAt": "154:8530",
+   "who": "the fortune teller",
+   "when": "ST%(8)=22",
+   "text": "HEALERS ARE MORE THAN THEY SEEM.\nBIDE YOUR TIME."
+  },
+  {
+   "key": "fortune:22",
+   "record": 22,
+   "saidAt": "154:8530",
+   "who": "the fortune teller",
+   "when": "ST%(8)=23",
+   "text": "THE MASTON LEAPER FEARS\nONLY A BLADED STAFF."
+  },
+  {
+   "key": "fortune:23",
+   "record": 23,
+   "saidAt": "154:8530",
+   "who": "the fortune teller",
+   "when": "ST%(8)=24",
+   "text": "YOU MUST MASTER THE SPIRAL ROOM."
+  },
+  {
+   "key": "fortune:24",
+   "record": 24,
+   "saidAt": "154:8530",
+   "who": "the fortune teller",
+   "when": "ST%(8)=25",
+   "text": "USE THE BLADED STAFF TO\nNEUTRALIZE THE NEURAL CLOUD."
+  },
+  {
+   "key": "fortune:25",
+   "record": 25,
+   "saidAt": "154:8530",
+   "who": "the fortune teller",
+   "when": "ST%(8)=26",
+   "text": "GO BACK TO SCHOOL.\nYOU CAN LEARN MORE."
+  },
+  {
+   "key": "fortune:26",
+   "record": 26,
+   "saidAt": "154:8530",
+   "who": "the fortune teller",
+   "when": "ST%(8)=27",
+   "text": "SPEAK TO THE TEMPTRESS\nIN THE CASTLE."
+  },
+  {
+   "key": "fortune:27",
+   "record": 27,
+   "saidAt": "154:8530",
+   "who": "the fortune teller",
+   "when": "ST%(8)=28",
+   "text": "THE CASTLE WIZARDS KNOW MANY ANSWERS."
+  },
+  {
+   "key": "fortune:28",
+   "record": 28,
+   "saidAt": "154:8530",
+   "who": "the fortune teller",
+   "when": "ST%(8)=29",
+   "text": "THERE'S A PATH AROUND\nTHE CASTLE GAS TRAP."
+  },
+  {
+   "key": "fortune:29",
+   "record": 29,
+   "saidAt": "154:8530",
+   "who": "the fortune teller",
+   "when": "ST%(8)=30",
+   "text": "YOU CAN'T CLIMB UP THE\nKNIGHT'S DUNGEON.  STAY AWAY!"
+  },
+  {
+   "key": "fortune:30",
+   "record": 30,
+   "saidAt": "154:8530",
+   "who": "the fortune teller",
+   "when": "ST%(8)=31",
+   "text": "YOU CAN FLAIL THE\nSEA SWALLOW TO DEATH."
+  },
+  {
+   "key": "fortune:31",
+   "record": 31,
+   "saidAt": "154:8530",
+   "who": "the fortune teller",
+   "when": "ST%(8)=32",
+   "text": "WATCH OUT.  THE AGENTS\nMAY BE AFTER YOU."
+  },
+  {
+   "key": "fortune:32",
+   "record": 32,
+   "saidAt": "154:8530",
+   "who": "the fortune teller",
+   "when": "ST%(8)=33",
+   "text": "ONE DAY YOU WILL TRAVEL\nHIGH ABOVE THE SEA."
+  },
+  {
+   "key": "fortune:33",
+   "record": 33,
+   "saidAt": "154:8530",
+   "who": "the fortune teller",
+   "when": "ST%(8)=34",
+   "text": "TALK TO THE GUARDIANS OF THE SCROLL."
+  },
+  {
+   "key": "fortune:34",
+   "record": 34,
+   "saidAt": "154:8530",
+   "who": "the fortune teller",
+   "when": "ST%(8)=35",
+   "text": "LEARN THE PASSWORD TO THE\nCASTLE WIZARD'S QUARTERS."
+  },
+  {
+   "key": "fortune:35",
+   "record": 35,
+   "saidAt": "154:8530",
+   "who": "the fortune teller",
+   "when": "ST%(8)=36",
+   "text": "YOU CAN TRUST THE WINGED HORSE."
+  },
+  {
+   "key": "fortune:36",
+   "record": 36,
+   "saidAt": "154:8530",
+   "who": "the fortune teller",
+   "when": "never: ST%(8) turns from 36 back to 1 (154:8570)",
+   "text": "YOU MAY FIND THE EVIL FORTRESS.\nDON'T GET TRAPPED."
+  },
+  {
+   "key": "message:37",
+   "record": 37,
+   "saidAt": "13A:4350",
+   "who": "the museum's display",
+   "when": "exhibit 1, first visit",
+   "pages": [
+    "EONS AGO, NOMADIC WARRIORS ROAMED THE\nPLANET TARMALON.  THEY HUNTED AND\nFOUGHT WITH STONE KNIVES, MUCH LIKE\nTHE ONE YOU SEE IN THIS EXHIBIT.",
+    "THIS KNIFE IS PRIMITIVE - BUT\nEFFECTIVE.  AS A MUSEUM PATRON, YOU\nMAY TAKE IT FOR AS LONG AS YOU LIKE.\nTHE KNIFE IS NOW IN YOUR INVENTORY."
+   ],
+   "marked": [
+    "EONS AGO,<pause 30> NOMADIC WARRIORS ROAMED THE\nPLANET TARMALON.  <pause 100>THEY HUNTED AND\nFOUGHT WITH STONE KNIVES, <pause 50>MUCH LIKE\nTHE ONE YOU SEE IN THIS EXHIBIT.",
+    "THIS KNIFE IS PRIMITIVE - <pause 50>BUT\nEFFECTIVE.  <pause 100>AS A MUSEUM PATRON, <cyan><cyan><pause 40>YOU\nMAY TAKE IT FOR AS LONG AS YOU LIKE.\n<pause 100>THE KNIFE IS NOW IN YOUR INVENTORY."
+   ],
+   "ends": "wait"
+  },
+  {
+   "key": "message:38",
+   "record": 38,
+   "saidAt": "13A:4350",
+   "who": "the museum's display",
+   "when": "exhibit 1, second visit",
+   "pages": [
+    "AS TARMALON CULTURE ADVANCED, WEAPONS\nDEVELOPED A CEREMONIAL IMPORTANCE.\nIN THIS EXHIBIT YOU SEE THE FAMED\nSTAFF OF SACRIFICE.  IT WAS USED TO\nCORONATE KINGS.",
+    "ALTHOUGH INTENDED FOR CEREMONY, THE\nSTAFF IS ACTUALLY BLADED FOR COMBAT.\nAS A MUSEUM PATRON, YOU MAY USE THIS\nWEAPON FOR AS LONG AS YOU LIKE.  IT\nIS NOW IN YOUR POSSESSION."
+   ],
+   "marked": [
+    "AS TARMALON CULTURE ADVANCED, <pause 50>WEAPONS\nDEVELOPED A CEREMONIAL IMPORTANCE.  \n<pause 100>IN THIS EXHIBIT YOU SEE THE FAMED\n<white>STAFF OF SACRIFICE.<cyan>  <pause 100>IT WAS USED TO\nCORONATE KINGS.",
+    "<cyan><cyan><cyan><cyan>ALTHOUGH INTENDED FOR CEREMONY,<pause 50> THE\nSTAFF IS ACTUALLY BLADED FOR COMBAT.<pause 100>\nAS A MUSEUM PATRON, <pause 40>YOU MAY USE THIS\nWEAPON FOR AS LONG AS YOU LIKE.  <pause 100>IT\nIS NOW IN YOUR POSSESSION."
+   ],
+   "ends": "wait"
+  },
+  {
+   "key": "message:39",
+   "record": 39,
+   "saidAt": "13A:4400",
+   "who": "the museum's display",
+   "when": "exhibit 2",
+   "pages": [
+    "THIS EXHIBIT SHOWS A TYPICAL TARMALON\nTOWN CALLED THORNBERRY.  THE TOWN WAS\nESTABLISHED OVER 100 LIFESPANS AGO BY\nA GROUP OF WEALTHY MERCHANTS.",
+    "THORNBERRY HAS CHANGED LITTLE SINCE\nITS FOUNDING.  THE RICH AND THE POOR\nSTILL LIVE ON OPPOSITE SIDES OF TOWN\nSEPARATED BY A MASSIVE STONE WALL.",
+    "DESPITE ITS INEQUITY, THORNBERRY IS\nA BUSTLING COMMUNITY, CONTAINING\nSHOPS, CRAFTSMEN, BANKS, AND PLACES\nOF AMUSEMENT."
+   ],
+   "marked": [
+    "THIS EXHIBIT SHOWS A TYPICAL TARMALON\nTOWN CALLED THORNBERRY.  <pause 100>THE TOWN WAS\nESTABLISHED OVER 100 LIFESPANS AGO BY\nA GROUP OF WEALTHY MERCHANTS.",
+    "THORNBERRY HAS CHANGED LITTLE SINCE\nITS FOUNDING.  <pause 100>THE RICH AND THE POOR\nSTILL LIVE ON OPPOSITE SIDES OF TOWN\n<pause 70>SEPARATED BY A MASSIVE STONE WALL.",
+    "DESPITE ITS INEQUITY, <pause 50>THORNBERRY IS\nA BUSTLING COMMUNITY,<pause 50> CONTAINING\nSHOPS, CRAFTSMEN, BANKS, AND PLACES\nOF AMUSEMENT."
+   ],
+   "ends": "wait"
+  },
+  {
+   "key": "message:40",
+   "record": 40,
+   "saidAt": "13A:4402",
+   "who": "the museum's display",
+   "when": "exhibit 2, after agreeing to go to THORNBERRY",
+   "pages": ["HERE'S SOME GOLD TO SPEND ON\nYOUR TRIP."],
+   "marked": ["HERE'S SOME <yellow>GOLD<cyan> TO SPEND ON\nYOUR TRIP."],
+   "ends": "run on"
+  },
+  {
+   "key": "message:41",
+   "record": 41,
+   "saidAt": "13A:4420",
+   "who": "the museum's display",
+   "when": "exhibit 5",
+   "pages": [
+    "TARMALON'S DEEP OCEAN WATERS ARE SO\nTURBULENT THAT FEW TRADING SHIPS EVER\nVENTURE FAR FROM SHORE.  YET, LONG\nAGO, THE OCEANS WERE CALM AND OCEAN\nTRAVEL FLOURISHED.",
+    "AS TIME WENT BY, PIRATES CAME TO RULE\nTHE SEAS.  THEY PREYED ON HELPLESS\nVESSELS, TAKING GOLD, WEAPONS, ARMOR\nAND SUPPLIES.",
+    "THEIR TREASURES WERE STORED IN DEEP\nCAVES ON REMOTE ISLANDS.  THIS BOOTY\nWAS GUARDED BY PAID SOLDIERS AND BY\nANIMALS BRED FOR THEIR FEROCITY.",
+    "WHEN THE OCEANS BECAME ROUGHER, MANY\nOF THE CAVES COULD NO LONGER BE\nREACHED.  IN THIS EXHIBIT, YOU SEE\nTHE ENTRANCE TO ONE SUCH CAVE.  THE\nWEALTH STORED WITHIN IS ENORMOUS."
+   ],
+   "marked": [
+    "TARMALON'S DEEP OCEAN WATERS ARE SO\nTURBULENT THAT FEW TRADING SHIPS EVER\nVENTURE FAR FROM SHORE.  <pause 100>YET, <pause 30>LONG\nAGO, <pause 30>THE OCEANS WERE CALM AND OCEAN\nTRAVEL FLOURISHED.",
+    "AS TIME WENT BY, <pause 50>PIRATES CAME TO RULE\nTHE SEAS.  <pause 100>THEY PREYED ON HELPLESS\nVESSELS, <pause 50>TAKING GOLD, WEAPONS, ARMOR\nAND SUPPLIES.",
+    "THEIR TREASURES WERE STORED IN DEEP\nCAVES ON REMOTE ISLANDS.  <pause 100>THIS BOOTY\nWAS GUARDED BY PAID SOLDIERS AND BY\nANIMALS BRED FOR THEIR FEROCITY.",
+    "WHEN THE OCEANS BECAME ROUGHER, <pause 50>MANY\nOF THE CAVES COULD NO LONGER BE\nREACHED.  <pause 100>IN THIS EXHIBIT, <pause 40>YOU SEE\nTHE ENTRANCE TO ONE SUCH CAVE.  <pause 100>THE\nWEALTH STORED WITHIN IS ENORMOUS."
+   ],
+   "ends": "wait"
+  },
+  {
+   "key": "message:42",
+   "record": 42,
+   "saidAt": "13A:4422",
+   "who": "the museum's display",
+   "when": "exhibit 5, after agreeing to go to THE PIRATE'S LAIR",
+   "pages": [
+    "THE PIRATE'S LAIR IS LOCATED IN A\nCHAIN OF ISLANDS CALLED THE \"THREE\nSISTERS.\"  YOU WILL BE TRANSPORTED\nTO THE LARGEST ISLAND.  FROM THERE,\nYOU'RE ON YOUR OWN.",
+    "THE PIRATE'S LAIR HAS MANY LEVELS.\nAT THE VERY BOTTOM, IT IS SAID, LIES\nA PRICELESS SAPPHIRE!"
+   ],
+   "marked": [
+    "<white>THE PIRATE'S LAIR IS LOCATED IN A\nCHAIN OF ISLANDS CALLED THE \"THREE\nSISTERS.\"  <pause 100>YOU WILL BE TRANSPORTED\nTO THE LARGEST ISLAND.  <pause 100>FROM THERE,\n<pause 40>YOU'RE ON YOUR OWN.",
+    "THE PIRATE'S LAIR HAS MANY LEVELS.\n<pause 100>AT THE VERY BOTTOM, <pause 30>IT IS SAID, <pause 30>LIES\nA PRICELESS SAPPHIRE!<cyan><left><left><left><left><left><left><left><left><left>SAPPHIRE"
+   ],
+   "ends": "wait"
+  },
+  {
+   "key": "message:43",
+   "record": 43,
+   "saidAt": "13A:4440",
+   "who": "the museum's display",
+   "when": "exhibit 4",
+   "pages": [
+    "PLANET NATIVES BELIEVE IN THE CURATIVE\nPOWER OF A VARIETY OF \"HEALING HERBS.\"\nHOWEVER, THE EFFECTIVENESS OF THESE\nPLANTS HAS NEVER BEEN VERIFIED BY\nMUSEUM PERSONNEL.",
+    "THIS DISPLAY CONTAINS A JUTON BUSH.\nACCORDING TO LORE, ITS FRUIT INCREASES\nTHE POWER OF OTHER NATIVE HERBS.",
+    "WHILE THIS CLAIM IS DOUBTFUL, THE\nFRUIT IS REALLY QUITE TASTY.  YOU MAY\nSAMPLE ONE."
+   ],
+   "marked": [
+    "PLANET NATIVES BELIEVE IN THE CURATIVE\nPOWER OF A VARIETY OF \"HEALING HERBS.\"\n<pause 100>HOWEVER, <pause 20>THE EFFECTIVENESS OF THESE\nPLANTS HAS NEVER BEEN VERIFIED BY\nMUSEUM PERSONNEL.",
+    "THIS DISPLAY CONTAINS A <green>JUTON BUSH<cyan>.\n<pause 100>ACCORDING TO LORE, <pause 30>ITS FRUIT INCREASES\nTHE POWER OF OTHER NATIVE HERBS.",
+    "WHILE THIS CLAIM IS DOUBTFUL, <pause 40>THE\nFRUIT IS REALLY QUITE TASTY.  <pause 100>YOU MAY\nSAMPLE ONE."
+   ],
+   "ends": "wait"
+  },
+  {
+   "key": "message:44",
+   "record": 44,
+   "saidAt": "13A:4482",
+   "who": "the museum's display",
+   "when": "exhibit 3, while you do not carry the tulip",
+   "pages": [
+    "HERE YOU SEE A REPLICA OF THE FAMOUS\nENCHANTED FLOWER FOUNTAIN.  LEGEND\nSAYS THAT ITS WATERS ONCE FLOWED IN\nSPLENDOR.",
+    "ONE DAY A TULIP WAS TAKEN FROM THE\nFOUNTAIN GARDENS AND THE FOUNTAIN\nWATERS STOPPED.  THE STORIES SAY THAT\nONLY WHEN THAT FLOWER IS RETURNED\nWILL THE FOUNTAIN FLOW AGAIN.",
+    "MYTH OR FACT?  JUDGE FOR YOURSELF.\nIN EITHER CASE, THE MUSEUM HAS AGREED\nTO HELP SEARCH FOR THE TULIP."
+   ],
+   "marked": [
+    "HERE YOU SEE A REPLICA OF THE FAMOUS\n<purple>ENCHANTED FLOWER FOUNTAIN<cyan>.<pause 100>  LEGEND\nSAYS THAT ITS WATERS ONCE FLOWED IN\nSPLENDOR.",
+    "ONE DAY A TULIP WAS TAKEN FROM THE\nFOUNTAIN GARDENS AND THE FOUNTAIN\nWATERS STOPPED.  <pause 100>THE STORIES SAY THAT\nONLY WHEN THAT FLOWER IS RETURNED\nWILL THE FOUNTAIN FLOW AGAIN.",
+    "<white>MYTH OR FACT?<cyan><pause 60>  JUDGE FOR YOURSELF.\n<pause 80>IN EITHER CASE,<pause 50> THE MUSEUM HAS AGREED\nTO HELP SEARCH FOR THE TULIP."
+   ],
+   "ends": "wait"
+  },
+  {
+   "key": "message:45",
+   "record": 45,
+   "saidAt": "13A:4492",
+   "who": "the museum's display",
+   "when": "exhibit 3, after agreeing to search",
+   "pages": [
+    "BRING THE TULIP BACK HERE FOR A NICE\nREWARD.  MEANWHILE, HERE'S SOME NATIVE\nGOLD TO AID YOU IN YOUR SEARCH."
+   ],
+   "marked": [
+    "BRING THE TULIP BACK HERE FOR A NICE\nREWARD.  <pause 100>MEANWHILE, <pause 50>HERE'S SOME NATIVE\n<yellow>GOLD<cyan> TO AID YOU IN YOUR SEARCH."
+   ],
+   "ends": "run on"
+  },
+  {
+   "key": "message:46",
+   "record": 46,
+   "saidAt": "13A:4495",
+   "who": "the museum's display",
+   "when": "exhibit 3, when you bring the tulip",
+   "pages": ["THANK YOU FOR RETURNING THE TULIP!\nAS A REWARD, CHARM:  +10"],
+   "marked": ["<white>THANK YOU FOR RETURNING THE TULIP!\n<pause 100>AS A REWARD, <pause 100><yellow>CHARM:  +10"],
+   "ends": "run on"
+  },
+  {
+   "key": "message:47",
+   "record": 47,
+   "saidAt": "13A:4500",
+   "who": "the museum's display",
+   "when": "exhibit 6",
+   "pages": [
+    "DIFFERENT PLANETS HAVE DIFFERENT\nTREASURES.  ON TARMALON, AS ON\nMANY PLANETS, THE SCARCITY OF GOLD\nMAKES IT EXCEEDINGLY VALUABLE.",
+    "HERE YOU SEE THE MUSEUM CURRENCY ROOM.\nIT CONTAINS A SMALL (BUT NOTEWORTHY)\nPORTION OF THE PLANET'S WEALTH.  YOU\nARE WELCOME TO A SAMPLE."
+   ],
+   "marked": [
+    "DIFFERENT PLANETS HAVE DIFFERENT\nTREASURES.  <pause 100>ON TARMALON, <pause 50>AS ON\nMANY PLANETS, <pause 50>THE SCARCITY OF <yellow>GOLD<cyan>\nMAKES IT EXCEEDINGLY VALUABLE.",
+    "HERE YOU SEE THE MUSEUM CURRENCY ROOM.<pause 100>\nIT CONTAINS A SMALL<pause 30> (BUT NOTEWORTHY)\n<pause 30>PORTION OF THE PLANET'S WEALTH.  <pause 100>YOU\nARE WELCOME TO A SAMPLE."
+   ],
+   "ends": "wait"
+  },
+  {
+   "key": "message:48",
+   "record": 48,
+   "saidAt": "13A:4520",
+   "who": "the museum's display",
+   "when": "exhibit 7",
+   "pages": [
+    "STONES OF WISDOM IS PROBABLY THE MOST\nPOPULAR BAR-ROOM GAME ON TARMALON.\nIT IS NOT ONLY FUN, BUT SAID TO HELP\nDEVELOP A PLAYER'S INTELLIGENCE."
+   ],
+   "marked": [
+    "<white>STONES OF WISDOM<cyan> IS PROBABLY THE MOST\nPOPULAR BAR-ROOM GAME ON TARMALON.<pause 100>\nIT IS NOT ONLY FUN,<pause 50> BUT SAID TO HELP\nDEVELOP A PLAYER'S INTELLIGENCE."
+   ],
+   "ends": "wait"
+  },
+  {
+   "key": "message:49",
+   "record": 49,
+   "saidAt": "13A:4540",
+   "who": "the museum's display",
+   "when": "exhibit 8",
+   "pages": [
+    "THIS GIANT TAPESTRY IS ACTUALLY A MAP\nOF THE PLANET TARMALON.  IT'S THE ONLY\nREMAINING WORLD MAP MADE BY TARMALON\nNATIVES.",
+    "THIS MUSEUM IS LOCATED IN THE NORTH-\nEAST PORTION OF THE MAIN CONTINENT.\nBARON KELFOR'S CASTLE IS ON AN ISLAND\nIN THE MAJOR INLAND LAKE.",
+    "NEAR THE BOTTOM LEFT OF THE TAPESTRY,\nYOU CAN SEE THE CHAIN OF ISLANDS\nCALLED THE \"THREE SISTERS.\"  A LARGE\nPIRATE'S LAIR IS SAID TO BE ON ONE\nOF THESE ISLANDS."
+   ],
+   "marked": [
+    "THIS GIANT TAPESTRY IS ACTUALLY A MAP\nOF THE PLANET TARMALON.  <pause 100>IT'S THE ONLY\nREMAINING WORLD MAP MADE BY TARMALON\nNATIVES.",
+    "THIS MUSEUM IS LOCATED IN THE NORTH-\nEAST PORTION OF THE MAIN CONTINENT.\n<pause 120>BARON KELFOR'S CASTLE IS ON AN ISLAND\nIN THE MAJOR INLAND LAKE.",
+    "NEAR THE BOTTOM LEFT OF THE TAPESTRY,\n<pause 40>YOU CAN SEE THE CHAIN OF ISLANDS\nCALLED THE \"THREE SISTERS.\"  <pause 100>A LARGE\nPIRATE'S LAIR IS SAID TO BE ON ONE\nOF THESE ISLANDS."
+   ],
+   "ends": "wait"
+  },
+  {
+   "key": "message:50",
+   "record": 50,
+   "saidAt": "13A:4560",
+   "who": "the museum's display",
+   "when": "exhibit 9",
+   "pages": [
+    "THE UNDERGROUND CATACOMBS OF ARMAK\nARE INFAMOUS FOR THEIR TWISTING\nPASSAGEWAYS AND DEADLY MONSTERS.\nTO VENTURE THERE, IT IS SAID, IS\nALMOST CERTAIN DEATH.",
+    "YET, FOR MANY YEARS, THE RULERS OF\nTARMALON HAVE CAST THEIR BEST KNIGHTS\nINTO THESE DUNGEON DEPTHS.  ONLY A\nFEW EVER MAKE IT BACK TO THE SURFACE.",
+    "THOSE WHO SURVIVE BECOME TOUGHER,\nFIERCER, AND WISER.  THEY EMERGE\nVIRTUALLY UNBEATABLE IN BATTLE.",
+    "YOU NOW FACE THE SAME TEST, FOR IN A\nMOMENT, YOU'LL FIND YOURSELF AT THE\nVERY BOTTOM OF ARMAK.  THE WAY OUT\nLIES FAR ABOVE.  THE RISK IS GREAT -\nTHE PAYOFF GREATER!!"
+   ],
+   "marked": [
+    "THE UNDERGROUND CATACOMBS OF ARMAK\nARE INFAMOUS FOR THEIR TWISTING\nPASSAGEWAYS AND DEADLY MONSTERS.\n<pause 110>TO VENTURE THERE, <pause 40>IT IS SAID, <pause 50>IS\nALMOST CERTAIN DEATH.",
+    "YET, <pause 20>FOR MANY YEARS, <pause 40>THE RULERS OF\nTARMALON HAVE CAST THEIR <white>BEST<cyan> KNIGHTS\nINTO THESE DUNGEON DEPTHS.  <pause 100>ONLY A\nFEW EVER MAKE IT BACK TO THE SURFACE.",
+    "THOSE WHO SURVIVE BECOME <green>TOUGHER<cyan>,<pause 50>\n<yellow>FIERCER<cyan>, <pause 50>AND <purple>WISER<cyan>.  <pause 100>THEY EMERGE\nVIRTUALLY UNBEATABLE IN BATTLE.",
+    "YOU NOW FACE THE SAME TEST, <pause 50>FOR IN A\nMOMENT, <pause 30>YOU'LL FIND YOURSELF AT THE\nVERY <yellow>BOTTOM<cyan> OF ARMAK.  <pause 100>THE WAY OUT\nLIES FAR ABOVE.  <pause 100><white>THE RISK IS GREAT -\n<pause 60>THE PAYOFF GREATER!!"
+   ],
+   "ends": "wait"
+  },
+  {
+   "key": "message:51",
+   "record": 51,
+   "saidAt": "13A:4580",
+   "who": "the museum's display",
+   "when": "exhibit 10",
+   "pages": [
+    "AS YOU WELL KNOW, SOME EXHIBITS IN\nTHIS MUSEUM CAN BE DEADLY.  BUT YOU\nHAVEN'T EVEN SEEN THE MOST DANGEROUS\nDISPLAYS.",
+    "MANY YEARS AGO, THE INNERMOST SECTION\nOF THIS MUSEUM WAS BLOCKED OFF.  SOME\nEXHIBITS FOUND THERE WERE JUST TOO\nDANGEROUS.  MUSEUM INSURANCE RATES\nWERE SKYROCKETING!",
+    "SINCE YOU HAVE SUCCEEDED WHERE MANY\nOTHERS HAVE FAILED, THIS PART OF\nTHE MUSEUM WILL BE OPEN TO YOU FROM\nNOW ON.  PERHAPS YOU HAVE A CHANCE.\nPROBABLY, YOU DON'T."
+   ],
+   "marked": [
+    "AS YOU WELL KNOW, <pause 50>SOME EXHIBITS IN\nTHIS MUSEUM CAN BE DEADLY.  <pause 100>BUT YOU\nHAVEN'T EVEN SEEN THE MOST DANGEROUS\nDISPLAYS.",
+    "MANY YEARS AGO, <pause 50>THE INNERMOST SECTION\nOF THIS MUSEUM WAS BLOCKED OFF.  <pause 100>SOME\nEXHIBITS FOUND THERE WERE JUST TOO\nDANGEROUS.  <pause 100>MUSEUM INSURANCE RATES\nWERE SKYROCKETING!",
+    "SINCE YOU HAVE SUCCEEDED WHERE MANY\nOTHERS HAVE FAILED, <pause 60>THIS PART OF\nTHE MUSEUM WILL BE OPEN TO YOU FROM\nNOW ON.  <pause 100>PERHAPS YOU HAVE A CHANCE.  \n<pause 100>PROBABLY, <pause 50>YOU DON'T."
+   ],
+   "ends": "wait"
+  },
+  {
+   "key": "message:52",
+   "record": 52,
+   "saidAt": "13A:4600",
+   "who": "the museum's display",
+   "when": "exhibit 11",
+   "pages": [
+    "LEGENDS SAY THAT 13 GREAT WIZARDS\nONCE RULED TARMALON, BUT THAT LITTLE\nOF THEIR POWER REMAINS.  THOSE WHO\nESCAPED DEATH AND TREACHERY ULTIMATELY\nSUCCUMBED TO THE RAVAGES OF TIME.",
+    "THE WAX FIGURE BEFORE YOU IS THE\nWIZARD OF AROVYN.  HIS POWER LARGELY\nGONE, HE IS SAID TO BE IMPRISONED DEEP\nWITHIN KELFOR CASTLE.  ONLY THE PASS-\nWORD \"GUARDIANS\" WILL OPEN HIS DOOR."
+   ],
+   "marked": [
+    "LEGENDS SAY THAT 13 GREAT WIZARDS\nONCE RULED TARMALON, <pause 60>BUT THAT LITTLE\nOF THEIR POWER REMAINS.  <pause 100>THOSE WHO\nESCAPED DEATH AND TREACHERY ULTIMATELY\nSUCCUMBED TO THE RAVAGES OF TIME.",
+    "THE WAX FIGURE BEFORE YOU IS THE\nWIZARD OF AROVYN.  <pause 100>HIS POWER LARGELY\nGONE, <pause 50>HE IS SAID TO BE IMPRISONED DEEP\nWITHIN KELFOR CASTLE.  <pause 100>ONLY THE PASS-\nWORD <yellow>\"GUARDIANS\"<cyan> WILL OPEN HIS DOOR."
+   ],
+   "ends": "wait"
+  },
+  {
+   "key": "message:53",
+   "record": 53,
+   "saidAt": "13A:4620",
+   "who": "the museum's display",
+   "when": "exhibit 12",
+   "pages": [
+    "THIS EXHIBIT SHOWS THE GATEWAY TO\nTARMALON'S MOST DANGEROUS DUNGEON.  IT\nIS LARGELY THIS EXHIBIT WHICH CAUSED\nTHE INNER SECTION OF THE MUSEUM TO BE\nCLOSED OFF TO CASUAL EXPLORERS.",
+    "THE MUSEUM HAS NOT CHARTED THIS\nDUNGEON, AND HAS LITTLE KNOWLEDGE OF\nITS CONTENTS.  WE KNOW PRIMARILY\nTHAT NOBODY HAS YET EMERGED ALIVE."
+   ],
+   "marked": [
+    "THIS EXHIBIT SHOWS THE GATEWAY TO\nTARMALON'S MOST DANGEROUS DUNGEON.<pause 100>  IT\nIS LARGELY THIS EXHIBIT WHICH CAUSED\nTHE INNER SECTION OF THE MUSEUM TO BE\nCLOSED OFF TO CASUAL EXPLORERS.",
+    "THE MUSEUM HAS NOT CHARTED THIS\nDUNGEON, <pause 50>AND HAS LITTLE KNOWLEDGE OF\nITS CONTENTS.  <pause 100>WE KNOW PRIMARILY\nTHAT NOBODY HAS YET EMERGED ALIVE."
+   ],
+   "ends": "wait"
+  },
+  {
+   "key": "message:54",
+   "record": 54,
+   "saidAt": "13A:4641",
+   "who": "the museum's display",
+   "when": "exhibit 13",
+   "pages": [
+    "THIS MAGNIFICENT BEAST WAS FOUND\nFROZEN TO A HIGH CLIFF NEAR THE\nMUSEUM.",
+    "LOCALS SAY THAT PEGASUS STOOD ALERT\nFOR OVER A LIFESPAN - POISED AS IF\nREADY TO FLY.  FINALLY, THE MAGICAL\nANIMAL SUCCUMBED TO THE BITTER COLD."
+   ],
+   "marked": [
+    "THIS MAGNIFICENT BEAST WAS FOUND\nFROZEN TO A HIGH CLIFF NEAR THE\nMUSEUM.",
+    "LOCALS SAY THAT <white>PEGASUS<cyan> STOOD ALERT\nFOR OVER A LIFESPAN - <pause 100>POISED AS IF\nREADY TO FLY.  <pause 100>FINALLY, <pause 50>THE MAGICAL\nANIMAL SUCCUMBED TO THE BITTER COLD."
+   ],
+   "ends": "wait"
+  },
+  {
+   "key": "message:55",
+   "record": 55,
+   "saidAt": "13A:4641",
+   "who": "the museum's display",
+   "when": "exhibit 13, after ten flashes of the screen",
+   "pages": [
+    "SUDDENLY, THE ICE COVERING PEGASUS\nCRACKS APART!  THE WINGED HORSE LOOKS\nAT YOU WITH PROBING EYES, AND THEN\nLOWERS ONE WING, AS IF ASKING YOU TO\nCLIMB ON."
+   ],
+   "marked": [
+    "<white>SUDDENLY, <pause 20>THE ICE COVERING PEGASUS\nCRACKS APART!  <pause 120>THE WINGED HORSE LOOKS\nAT YOU WITH PROBING EYES, <pause 80>AND THEN\nLOWERS ONE WING, <pause 50>AS IF ASKING YOU TO\nCLIMB ON."
+   ],
+   "ends": "wait"
+  },
+  {
+   "key": "message:56",
+   "record": 56,
+   "saidAt": "13A:4665",
+   "who": "the museum's display",
+   "when": "exhibit 15",
+   "pages": [
+    "WELCOME, NOBLE TRAVELER, TO THIS\nGALACTIC MUSEUM ON THE PLANET OF\nTARMALON.  THE MUSEUM PROVIDES VIEWS\nAND GATEWAYS TO MANY FASCINATING\nASPECTS OF PLANETARY LIFE.",
+    "USE STANDARD COINS TO VIEW EXHIBITS.\nPLEASE DO NOT GIVE AWAY COINS, OR\nFEED THE TARMALON NATIVES.  HAVE A\nNICE DAY!"
+   ],
+   "marked": [
+    "WELCOME, <pause 20>NOBLE TRAVELER, <pause 20>TO THIS\nGALACTIC MUSEUM ON THE PLANET OF\nTARMALON.  <pause 100>THE MUSEUM PROVIDES <white>VIEWS<cyan>\nAND <yellow>GATEWAYS<cyan> TO MANY FASCINATING\nASPECTS OF PLANETARY LIFE.",
+    "USE STANDARD COINS TO VIEW EXHIBITS.\n<pause 100>PLEASE DO NOT GIVE AWAY COINS, <pause 50>OR\nFEED THE TARMALON NATIVES.  <pause 100>HAVE A\nNICE DAY!"
+   ],
+   "ends": "wait"
+  },
+  {
+   "key": "message:57",
+   "record": 57,
+   "saidAt": "13A:1120",
+   "who": "the dead agent's voice in the bracelet",
+   "when": "stepping on the cell 126 at (12,13)",
+   "pages": [
+    "YOUR GOLD BRACELET GLOWS.  A STRANGE\nVOICE SOUNDS INSIDE YOUR HEAD...\nDO NOT BE ALARMED.  YOU ARE JUST\nHEARING MY THOUGHTS, AS RECORDED BY\nTHE BRACELET.",
+    "SINCE YOU ARE NOW WEARING MY BRACELET,\nI MUST BE DEAD.  I THEREFORE CHARGE\nYOU TO CONTINUE MY MISSION:  TO\nNEUTRALIZE THE EVIL SCROLL OF SPELLS\nBEFORE IT DESTROYS EVERYTHING!",
+    "YOU SEE, THE LEATHER SCROLL YOU NOW\nCARRY IS THE IMMENSELY EVIL WIZARDS'\nCOMPENDIUM.  SINCE IT CANNOT BE\nDESTROYED OUTRIGHT, YOU MUST LEARN\nHOW TO RENDER ITS MAGIC HARMLESS.",
+    "BEWARE!  THERE ARE THOSE WHO WOULD\nTHINK NOTHING OF KILLING YOU IN ORDER\nTO POSSESS THE MAGIC COMPENDIUM.",
+    "THERE IS LITTLE MORE TO TELL.  BY\nNOW, YOU MUST BE INSIDE THE GALACTIC\nMUSEUM, YOUR ENTRANCE GAINED BY THE\nBRACELET AND MY OBSIDIAN CODE-DISK.",
+    "THIS MUSEUM WAS BUILT BY A RACE OF\nANCIENT BEINGS, WHO CONSTRUCTED MANY\nSUCH MUSEUMS ON MANY DIFFERENT\nPLANETS.  THESE \"ANCIENTS\" DESIGNED\nEACH MUSEUM FOR THEIR OWN AMUSEMENT.",
+    "IF YOU'RE CLEVER, YOU'LL FIND MANY\nANSWERS HERE.  YET, SINCE YOU'RE NOT\nONE OF THE ANCIENTS, YOU'LL HAVE TO\nSCROUNGE AROUND THE COUNTRYSIDE FOR\nCOINS TO VIEW EXHIBITS.",
+    "         REMEMBER YOUR QUEST.\n              GOOD LUCK."
+   ],
+   "marked": [
+    "YOUR GOLD BRACELET GLOWS.  <pause 100>A STRANGE\nVOICE SOUNDS INSIDE YOUR HEAD...\n<pause 130><white>DO NOT BE ALARMED.  <pause 80>YOU ARE JUST\nHEARING MY THOUGHTS, <pause 40>AS RECORDED BY\nTHE BRACELET.",
+    "SINCE YOU ARE NOW WEARING MY BRACELET,\n<pause 40>I MUST BE DEAD.  <pause 100>I THEREFORE CHARGE\nYOU TO CONTINUE MY MISSION:  <pause 70>TO\nNEUTRALIZE THE EVIL SCROLL OF SPELLS\nBEFORE IT DESTROYS EVERYTHING!",
+    "YOU SEE, <pause 30>THE LEATHER SCROLL YOU NOW\nCARRY IS THE IMMENSELY EVIL <yellow>WIZARDS'\nCOMPENDIUM<white>.  <pause 130>SINCE IT CANNOT BE\nDESTROYED OUTRIGHT, <pause 50>YOU MUST LEARN\nHOW TO RENDER ITS MAGIC HARMLESS.",
+    "BEWARE!  <pause 70>THERE ARE THOSE WHO WOULD\nTHINK NOTHING OF KILLING YOU IN ORDER\nTO POSSESS THE MAGIC COMPENDIUM.",
+    "THERE IS LITTLE MORE TO TELL.  <pause 100>BY\nNOW, <pause 30>YOU MUST BE INSIDE THE GALACTIC\nMUSEUM, <pause 70>YOUR ENTRANCE GAINED BY THE\nBRACELET AND MY OBSIDIAN CODE-DISK.",
+    "THIS MUSEUM WAS BUILT BY A RACE OF\nANCIENT BEINGS, <pause 50>WHO CONSTRUCTED MANY\nSUCH MUSEUMS ON MANY DIFFERENT\nPLANETS.  <pause 100>THESE \"ANCIENTS\" DESIGNED\nEACH MUSEUM FOR THEIR OWN AMUSEMENT.",
+    "IF YOU'RE CLEVER, <pause 40>YOU'LL FIND MANY\nANSWERS HERE.  <pause 100>YET, <pause 25>SINCE YOU'RE NOT\nONE OF THE ANCIENTS, <pause 35>YOU'LL HAVE TO\nSCROUNGE AROUND THE COUNTRYSIDE FOR\nCOINS TO VIEW EXHIBITS.",
+    "<down><yellow>         REMEMBER YOUR QUEST.\n\n<pause 130>              GOOD LUCK."
+   ],
+   "ends": "wait"
+  },
+  {
+   "key": "message:58",
+   "record": 58,
+   "saidAt": "13A:4450",
+   "who": "the caretaker",
+   "when": "the first time you ask at exhibit 14 (until ST%(11) has 8192)",
+   "pages": [
+    "\"WELCOME TO OUR MUSEUM!  I AM THE\nMUSEUM CARETAKER.  ALTHOUGH MY\nINFLUENCE OUTSIDE THIS MUSEUM IS\nLIMITED, I'LL PROVIDE YOU WITH HELP\nAND INFORMATION WHENEVER I CAN.\"",
+    "\"RIGHT NOW, YOU SHOULD EXPLORE THE\nWORLD AROUND YOU.  FEEL FREE TO USE\nTHE MUSEUM EXHIBITS OR, IF YOU'D\nRATHER, USE THE DOORS TO GO DIRECTLY\nOUTSIDE.\""
+   ],
+   "marked": [
+    "<white>\"WELCOME TO OUR MUSEUM!  <pause 100>I AM THE\nMUSEUM CARETAKER.  <pause 80>ALTHOUGH MY\nINFLUENCE OUTSIDE THIS MUSEUM IS\nLIMITED, <pause 60>I'LL PROVIDE YOU WITH HELP\nAND INFORMATION WHENEVER I CAN.\"",
+    "\"RIGHT NOW, <pause 40>YOU SHOULD EXPLORE THE\nWORLD AROUND YOU.  <pause 100>FEEL FREE TO USE\nTHE MUSEUM EXHIBITS OR, <pause 50>IF YOU'D\nRATHER, <pause 30>USE THE DOORS TO GO DIRECTLY\nOUTSIDE.\""
+   ],
+   "ends": "wait"
+  },
+  {
+   "key": "message:59",
+   "record": 59,
+   "saidAt": "13A:4266",
+   "who": "the caretaker",
+   "when": "V7=59: LV 3 or more, no magic ice, offer not yet accepted; then DO YOU ACCEPT (13A:4467)",
+   "pages": [
+    "\"PERHAPS YOU ARE NOW STRONG ENOUGH TO\nHELP ME.  LONG AGO,  TWO PRICELESS\nSPECIMENS WERE STOLEN FROM THE MUSEUM:\nTHE JEWELLED CROWN AND SCEPTOR OF\nMANCELLA.\"",
+    "\"ALTHOUGH MUSEUM POLICY WILL NOT LET\nME RECOVER THEM, PERHAPS YOU WOULD\nLIKE TO TRY.  I DON'T KNOW WHERE THE\nCROWN AND SCEPTOR ARE, BUT I HAVE A\nKEY WHICH SHOULD HELP YOU.\"",
+    "\"NATURALLY, THERE'S A REWARD.\""
+   ],
+   "marked": [
+    "<white>\"PERHAPS YOU ARE NOW STRONG ENOUGH TO\nHELP ME.  <pause 100>LONG AGO, <pause 40> TWO PRICELESS\nSPECIMENS WERE STOLEN FROM THE MUSEUM:\n<pause 100>THE JEWELLED <cyan>CROWN <white>AND <cyan>SCEPTOR<white> OF\nMANCELLA.\"",
+    "\"ALTHOUGH MUSEUM POLICY WILL NOT LET\n<yellow>ME<white> RECOVER THEM, <pause 80>PERHAPS <yellow>YOU<white> WOULD\nLIKE TO TRY.  <pause 100>I DON'T KNOW WHERE THE\nCROWN AND SCEPTOR ARE, <pause 60>BUT I HAVE A\nKEY WHICH SHOULD HELP YOU.\"",
+    "\"NATURALLY, <pause 30>THERE'S A REWARD.\""
+   ],
+   "ends": "wait"
+  },
+  {
+   "key": "message:60",
+   "record": 60,
+   "saidAt": "13A:4268",
+   "who": "the caretaker",
+   "when": "V7=60: you have the sceptor but not the crown",
+   "pages": [
+    "\"CONGRATULATIONS ON FINDING THE\nSCEPTOR!  WHILE YOU WERE AWAY, I\nDISCOVERED ONE MORE THING ABOUT THE\nCROWN.  IT IS STORED FAR AWAY FROM\nTHE CASTLE, DEEP UNDERGROUND.\""
+   ],
+   "marked": [
+    "<white>\"CONGRATULATIONS ON FINDING THE\nSCEPTOR!  <pause 100>WHILE YOU WERE AWAY, <pause 50>I\nDISCOVERED ONE MORE THING ABOUT THE\nCROWN.  <pause 100>IT IS STORED FAR AWAY FROM\nTHE CASTLE, <pause 50>DEEP UNDERGROUND.\""
+   ],
+   "ends": "wait"
+  },
+  {
+   "key": "message:61",
+   "record": 61,
+   "saidAt": "13A:4268, 13A:4469",
+   "who": "the caretaker",
+   "when": "V7=61: you have the crown but not the sceptor",
+   "pages": [
+    "\"I'M GLAD YOU'VE FOUND THE CROWN!\nI'VE DISCOVERED ONE MORE THING ABOUT\nTHE SCEPTOR.  IT IS HIDDEN SOMEWHERE\nON THIS CONTINENT.\""
+   ],
+   "marked": [
+    "<white>\"I'M GLAD YOU'VE FOUND THE CROWN!\n<pause 100>I'VE DISCOVERED ONE MORE THING ABOUT\nTHE SCEPTOR.  <pause 100>IT IS HIDDEN SOMEWHERE\nON THIS CONTINENT.\""
+   ],
+   "ends": "wait"
+  },
+  {
+   "key": "message:62",
+   "record": 62,
+   "saidAt": "13A:4251",
+   "who": "the caretaker",
+   "when": "V7=62: you have both; he gives the magic ice (13A:4465)",
+   "pages": [
+    "\"THE SCEPTOR AND CROWN!  THIS IS TRULY\nA GREAT DAY FOR THE TARMALON MUSEUM.\nI WANT YOU TO HAVE THIS MAGIC ICE.  IT\nMAY HELP YOU SOMEDAY.  IT WORKS BEST\nINSIDE.\""
+   ],
+   "marked": [
+    "<white>\"THE SCEPTOR AND CROWN!  <pause 100>THIS IS TRULY\nA GREAT DAY FOR THE TARMALON MUSEUM.\n<pause 100>I WANT YOU TO HAVE THIS <cyan>MAGIC ICE<white>.  <pause 100>IT\nMAY HELP YOU SOMEDAY.  <pause 100>IT WORKS BEST\nINSIDE.\""
+   ],
+   "ends": "wait"
+  },
+  {
+   "key": "message:63",
+   "record": 63,
+   "saidAt": "13A:4256",
+   "who": "the caretaker",
+   "when": "V7=63 at LV 4; sets ST%(35) for town 4",
+   "pages": [
+    "\"I HAVE DISTURBING NEWS.  A MERCHANT\nIN BIG RAPIDS HAS BEEN KILLED BY\nMARAUDERS FROM ACROSS THE SEA.\""
+   ],
+   "marked": [
+    "<white>\"I HAVE DISTURBING NEWS.  <pause 100>A MERCHANT\nIN BIG RAPIDS HAS BEEN KILLED BY\nMARAUDERS FROM ACROSS THE SEA.\""
+   ],
+   "ends": "wait"
+  },
+  {
+   "key": "message:64",
+   "record": 64,
+   "saidAt": "13A:4256",
+   "who": "the caretaker",
+   "when": "V7=64 at LV 5; sets ST%(35) for town 9",
+   "pages": ["\"LAINGSBURG IS UNDER ATTACK.  RUMOR\nHAS IT THAT THE WIZARDS' COMPENDIUM\nIS BEHIND IT ALL.\""],
+   "marked": [
+    "<white>\"LAINGSBURG IS UNDER ATTACK.  <pause 100>RUMOR\nHAS IT THAT THE WIZARDS' COMPENDIUM\nIS BEHIND IT ALL.\""
+   ],
+   "ends": "wait"
+  },
+  {
+   "key": "message:65",
+   "record": 65,
+   "saidAt": "13A:4256",
+   "who": "the caretaker",
+   "when": "V7=65 at LV 7 without the Compendium; sets ST%(35) for town 10",
+   "pages": [
+    "\"THE HEALER IN HOLY POINT IS NOW\nMISSING.  I FEAR THAT THE ENTIRE\nPLANET IS IN GREAT DANGER.   IF YOU\nDON'T RECOVER THE COMPENDIUM SOON,\nALL WILL BE LOST.\""
+   ],
+   "marked": [
+    "<white>\"THE HEALER IN HOLY POINT IS NOW\nMISSING.  <pause 100>I FEAR THAT THE ENTIRE\nPLANET IS IN GREAT DANGER.   <pause 100>IF YOU\nDON'T RECOVER THE COMPENDIUM SOON,\n<pause 60>ALL WILL BE LOST.\""
+   ],
+   "ends": "wait"
+  },
+  {
+   "key": "message:66",
+   "record": 66,
+   "saidAt": "13A:4270",
+   "who": "the caretaker",
+   "when": "V7=66+ST%(4), first: 1500 turns after ST%(22)",
+   "pages": [
+    "\"I'VE HEARD THAT YOUR MAGIC SCROLL\nWAS STOLEN.  MY SOURCES SAY THAT IT\nWAS SOLD A FEW DAYS LATER ON THE\nBLACK MARKET.\""
+   ],
+   "marked": [
+    "<white>\"I'VE HEARD THAT YOUR MAGIC SCROLL\nWAS STOLEN.  <pause 100>MY SOURCES SAY THAT IT\nWAS SOLD A FEW DAYS LATER ON THE\nBLACK MARKET.\""
+   ],
+   "ends": "wait"
+  },
+  {
+   "key": "message:67",
+   "record": 67,
+   "saidAt": "13A:4270",
+   "who": "the caretaker",
+   "when": "V7=67, second",
+   "pages": [
+    "\"YOUR STOLEN SCROLL MUST BE IMPORTANT!\nI HEAR THAT IT HAS BEEN SOLD TO A\nPOWERFUL AND CRUEL WARLORD.  YOU WILL\nNEED TO GAIN STRENGTH AND WISDOM\nBEFORE YOU CAN RECOVER THE SCROLL.\""
+   ],
+   "marked": [
+    "<white>\"YOUR STOLEN SCROLL MUST BE IMPORTANT!\n<pause 100>I HEAR THAT IT HAS BEEN SOLD TO A\nPOWERFUL AND CRUEL WARLORD.  <pause 100>YOU WILL\nNEED TO GAIN STRENGTH AND WISDOM\nBEFORE YOU CAN RECOVER THE SCROLL.\""
+   ],
+   "ends": "wait"
+  },
+  {
+   "key": "message:68",
+   "record": 68,
+   "saidAt": "13A:4270",
+   "who": "the caretaker",
+   "when": "V7=68, third",
+   "pages": [
+    "\"THE EVIL WARLORD IS APPARENTLY USING\nTHE WIZARDS' COMPENDIUM TO CREATE\nPOWERFUL SPELLS OF DESTRUCTION.\"",
+    "\"THE WARLORD LIVES IN A FORTRESS FAR\nACROSS THE SEA.  IT IS SAID TO BE VERY\nDIFFICULT TO REACH.\""
+   ],
+   "marked": [
+    "<white>\"THE EVIL WARLORD IS APPARENTLY USING\nTHE WIZARDS' COMPENDIUM TO CREATE\nPOWERFUL SPELLS OF DESTRUCTION.\"",
+    "\"THE WARLORD LIVES IN A FORTRESS FAR\nACROSS THE SEA.  <pause 100>IT IS SAID TO BE VERY\nDIFFICULT TO REACH.\""
+   ],
+   "ends": "wait"
+  },
+  {
+   "key": "message:69",
+   "record": 69,
+   "saidAt": "13A:4456",
+   "who": "the caretaker",
+   "when": "nothing else to say, LV 7 or less",
+   "pages": [
+    "\"YOU MUST DO MORE BEFORE I CAN HELP\nYOU AGAIN.  YOU MAY USE THE MUSEUM\nEXHIBITS OR EXPLORE THE LANDS\nOUTSIDE.\""
+   ],
+   "marked": [
+    "<white>\"YOU MUST DO MORE BEFORE I CAN HELP\nYOU AGAIN.  <pause 100>YOU MAY USE THE MUSEUM\nEXHIBITS OR EXPLORE THE LANDS\nOUTSIDE.\""
+   ],
+   "ends": "wait"
+  },
+  {
+   "key": "message:70",
+   "record": 70,
+   "saidAt": "13A:4469",
+   "who": "the caretaker",
+   "when": "when you accept his offer",
+   "pages": [
+    "\"THANK YOU AND GOOD LUCK.  HERE IS\nTHE KEY.  IF YOU FIND THE SCEPTOR AND\nCROWN, PLEASE BRING THEM BACK TO THIS\nEXHIBIT.\""
+   ],
+   "marked": [
+    "<white>\"THANK YOU AND GOOD LUCK.  <pause 100>HERE IS\nTHE KEY.  <pause 100>IF YOU FIND THE SCEPTOR AND\nCROWN, <pause 40>PLEASE BRING THEM BACK TO THIS\nEXHIBIT.\""
+   ],
+   "ends": "wait"
+  },
+  {
+   "key": "message:71",
+   "record": 71,
+   "saidAt": "13A:4454",
+   "who": "the caretaker",
+   "when": "EX%(0)=2: the ending begins",
+   "pages": [
+    "\"YOU HAVE SHOWN BRAVERY AGAINST ALL\nODDS.  YOU HAVE REVEALED SELFLESS\nDEDICATION IN THE FACE OF ADVERSITY.\nBY MY POWER AS CARETAKER, I AWARD THEE\nTHE GALACTIC MEDAL OF HONOR!!!\""
+   ],
+   "marked": [
+    "<white>\"YOU HAVE SHOWN BRAVERY AGAINST ALL\nODDS.  <pause 100>YOU HAVE REVEALED SELFLESS\nDEDICATION IN THE FACE OF ADVERSITY.\n<pause 100>BY MY POWER AS CARETAKER, <pause 60>I AWARD THEE\nTHE <cyan>GALACTIC MEDAL OF HONOR<white>!!!\""
+   ],
+   "ends": "wait"
+  },
+  {
+   "key": "message:72",
+   "record": 72,
+   "saidAt": "13A:4455",
+   "who": "the caretaker",
+   "when": "just before the ending",
+   "pages": [
+    "\"THIS MEDALLION, THE MUSEUM'S HIGHEST\nHONOR, HAS BEEN AWARDED TO ONLY A\nHANDFUL OF EXPLORERS ACROSS THE\nGALAXY.  WEAR IT WITH PRIDE!!",
+    "\"AND NOW, ALLOW ME TO PRESENT OUR\nNEWEST DISPLAY...\""
+   ],
+   "marked": [
+    "<white>\"THIS MEDALLION, <pause 30>THE MUSEUM'S HIGHEST\nHONOR, <pause 30>HAS BEEN AWARDED TO ONLY A\nHANDFUL OF EXPLORERS ACROSS THE\nGALAXY.  <pause 100>WEAR IT WITH PRIDE!!",
+    "\"AND NOW, <pause 40>ALLOW ME TO PRESENT OUR\nNEWEST DISPLAY...\""
+   ],
+   "ends": "run on"
+  },
+  {
+   "key": "message:73",
+   "record": 73,
+   "saidAt": "13A:4330",
+   "who": "the museum's display",
+   "when": "exhibit 0",
+   "pages": [
+    "THIS WIZARDS' COMPENDIUM WAS CRAFTED\nBY TARMALON WIZARDS MILLENIA AGO.  IT\nHAS JUST RETURNED TO EXHIBIT, AFTER\nMYSTERIOUSLY DISAPPEARING SEVERAL\nYEARS AGO.",
+    "DURING ITS ABSENCE, THIS SCROLL WAS\nUSED TO CAST EVIL AND POWERFUL\nSPELLS.  THE SCROLL WAS RECOVERED, AND\nIS NOW CONFINED TO THIS EXHIBIT BY\nFOUR SPECIAL GUARD JEWELS.",
+    "UNTIL NOW, THIS MUSEUM HAS CONSIDERED\nALL MAGIC A HOAX.  BUT THE LEATHER\nSCROLL'S ABILITIES ARE STUNNING,\nPROVING THE POWER OF TARMALON MAGIC."
+   ],
+   "marked": [
+    "THIS <white>WIZARDS' COMPENDIUM<cyan> WAS CRAFTED\nBY TARMALON WIZARDS MILLENIA AGO.  <pause 100>IT\nHAS JUST RETURNED TO EXHIBIT, <pause 50>AFTER\nMYSTERIOUSLY DISAPPEARING SEVERAL\nYEARS AGO.",
+    "DURING ITS ABSENCE, <pause 40>THIS SCROLL WAS\nUSED TO CAST EVIL AND POWERFUL\nSPELLS.  <pause 100>THE SCROLL WAS RECOVERED, <pause 50>AND\nIS NOW CONFINED TO THIS EXHIBIT BY\nFOUR SPECIAL GUARD JEWELS.",
+    "UNTIL NOW, <pause 40>THIS MUSEUM HAS CONSIDERED\nALL MAGIC A HOAX.  <pause 100>BUT THE LEATHER\nSCROLL'S ABILITIES ARE STUNNING,\n<pause 60>PROVING THE <green>POWER<cyan> OF TARMALON MAGIC."
+   ],
+   "ends": "wait"
+  },
+  {
+   "key": "message:74",
+   "record": 74,
+   "saidAt": "13A:4460",
+   "who": "the caretaker",
+   "when": "you bring the Compendium back: V7=8",
+   "pages": [
+    "       THE WIZARDS' COMPENDIUM!\n          TARMALON IS SAVED!",
+    "\"NEVER AGAIN WILL MY PEOPLE IGNORE\nTHE POWER OF THIS EVIL DEVICE.  WITH\nTHE HELP OF THE FOUR MAGIC JEWELS,\nIT WILL BE GUARDED NIGHT AND DAY.\"",
+    "\"YOU HAVE SUCCEEDED AGAINST ALL ODDS.\nHOW ONE PERSON CAME TO POSSESS SUCH\nSTRENGTH, COURAGE, AND WISDOM, I\nSHALL NEVER KNOW.  TARMALON IS\nFOREVER IN YOUR DEBT.\""
+   ],
+   "marked": [
+    "<white>\n       THE WIZARDS' COMPENDIUM!  \n\n<pause 100>          TARMALON IS SAVED!",
+    "\"NEVER AGAIN WILL MY PEOPLE IGNORE\nTHE POWER OF THIS EVIL DEVICE.  <pause 100>WITH\nTHE HELP OF THE FOUR MAGIC JEWELS,\n<pause 50>IT WILL BE GUARDED NIGHT AND DAY.\"",
+    "\"YOU HAVE SUCCEEDED AGAINST ALL ODDS.\n<pause 100>HOW ONE PERSON CAME TO POSSESS SUCH\nSTRENGTH, <pause 40>COURAGE, <pause 40>AND WISDOM,<pause 50> I\nSHALL NEVER KNOW.  <pause 100>TARMALON IS\nFOREVER IN YOUR DEBT.\""
+   ],
+   "ends": "wait"
+  },
+  {
+   "key": "message:75",
+   "record": 75,
+   "saidAt": "13A:4460, 13A:4456",
+   "who": "the caretaker",
+   "when": "after LV becomes 10, and as his ordinary answer from then on",
+   "pages": ["\"PLEASE LOOK AT THE ANCIENT ARTIFACT\nEXHIBIT AND THEN RETURN HERE!\""],
+   "marked": ["<white>\n\"PLEASE LOOK AT THE ANCIENT ARTIFACT\nEXHIBIT AND <yellow>THEN RETURN HERE!<white>\""],
+   "ends": "wait"
+  },
+  {
+   "key": "message:76",
+   "record": 76,
+   "saidAt": null,
+   "who": null,
+   "when": "no line of the program asks for it",
+   "pages": [
+    " AND DAY.\"",
+    "\"YOU HAVE SUCCEEDED AGAINST ALL ODDS.\nHOW ONE PERSON CAME TO POSSESS SUCH\nSTRENGTH, COURAGE, AND WISDOM,"
+   ],
+   "marked": [
+    " AND DAY.\"",
+    "\"YOU HAVE SUCCEEDED AGAINST ALL ODDS.\n<pause 100>HOW ONE PERSON CAME TO POSSESS SUCH\nSTRENGTH, <pause 40>COURAGE, <pause 40>AND WISDOM,<pause 50> "
+   ],
+   "ends": null,
+   "note": "the disk release has no identical record"
+  }
+ ]
+}

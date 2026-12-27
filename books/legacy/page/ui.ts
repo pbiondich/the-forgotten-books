@@ -116,7 +116,7 @@ export class Page {
     await this.shown(e);
   }
   private async shown(e: Event[]) {
-    const g = this.game; this.busy = true; this.draw(); await this.show.play(e, g); if (g !== this.game || !this.playing) return; this.memory.look(this.seen, g.s); this.contest.sync(this.seen.table); this.busy = this.speaks = false; if (!g.question) this.after(g); this.idle = performance.now(); if (g.question) this.put(g.question); else this.shop = null; this.draw(); this.words(); this.save();
+    const g = this.game; this.busy = true; this.draw(); await this.show.play(e, g); if (g !== this.game || !this.playing) return; this.memory.look(this.seen, g.s); this.contest.sync(this.seen.table); this.busy = this.speaks = this.uproar = false; if (!g.question) this.after(g); this.idle = performance.now(); if (g.question) this.put(g.question); else this.shop = null; this.draw(); this.words(); this.save();
     const n = this.next; this.next = null; if (n && !g.question) n(); else if (this.held >= 0) { const left = (this.seen.above ? 140 : 210) - (performance.now() - this.heldAt); if (left > 0) setTimeout(() => { if (this.held >= 0) this.walk(this.held as Dir); }, left); else this.walk(this.held as Dir); } // a step is quicker than a tap of the finger, and one tap is one step
   }
   move(way: Dir) { this.act(() => this.game.move(way)); }
@@ -247,9 +247,10 @@ export class Page {
       .map((l, i, a) => h('p', { cls: `${l.tone} ${l.turn < now ? 'old' : ''} ${i === a.length - 1 ? 'latest' : ''}`.trim() }, l.t, l.n > 1 ? h('span', { cls: 'times' }, ` ×${l.n}`) : null))); f.scrollTop = f.scrollHeight;
     const d = this.did; patch($('#did'), d ? [d.t, d.n > 1 ? h('span', { cls: 'times' }, ` ×${d.n}`) : ''].map((x) => (typeof x === 'string' ? document.createTextNode(x) : x)) : []);
   }
+  /** The alarm has just gone up: what follows is seen in the street and not on a shop's board. */ private uproar = false;
   /** Words large on the black, or the name of a place as one comes down to it. */
   private words_(lines: readonly string[] | null, name = false) { document.querySelector('#black')?.remove(); if (!lines) return; const b = h('div', { id: 'black', cls: name ? 'name' : '' }, ...lines.map((t) => h('p', {}, t))); $('#frame').append(b); }
-  private other(e: Event) { if (e.e === 'counter') { this.dealtFrom = this.turn; this.shop = { at: e.at, name: e.name }; this.memory.served(this.seen, this.game.s, this.shop); this.dealing(); } if (e.e === 'met') this.group = e.count; if (e.e === 'slain') this.group--; if (e.e === 'alarm') $('#frame').dataset.alarm = String(e.on); }
+  private other(e: Event) { if (e.e === 'counter') { this.dealtFrom = this.turn; this.shop = { at: e.at, name: e.name }; this.memory.served(this.seen, this.game.s, this.shop); this.dealing(); } if (e.e === 'met') this.group = e.count; if (e.e === 'slain') this.group--; if (e.e === 'alarm') { $('#frame').dataset.alarm = String(e.on); if (e.on && this.inSolid) this.uproar = true; } if (e.e === 'counter' && this.uproar && this.inSolid) { this.shop = null; $('#counter').hidden = true; } }
 
   // ---- beside the picture -------------------------------------------------------------------------------------------
   placeName() { const v = this.seen; switch (v.place) { case 'overworld': return W.lands[Math.min(this.seen.land, 3)]; case 'town': return PACK.towns[v.which]; case 'museum': return W.museum; case 'dungeon': return `${W.dungeons[v.which]}, ${W.floor(v.floor)}`; case 'castle': return W.castle; case 'fortress': return W.fortress; } }

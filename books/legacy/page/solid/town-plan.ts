@@ -22,7 +22,7 @@ export function lifted(t: number) { const k = Math.max(0, Math.min(1, (t - 0.6) 
 /** What does not hide him sinks to: walls that stand between him and whoever looks, while he is under a roof. */
 export const CUT = 0.5;
 /** How far down a wall is at a spot, 0 to 1, when he stands at `hx, hz`: three squares to his south and four to each side. The shader has the same line (`SINK`, town3d.ts). */
-export const sunk = (x: number, z: number, hx: number, hz: number) => (Math.abs(x - hx) < 4.6 && z > hz - 0.1 && z < hz + 4.3 ? 1 : 0);
+export const sunk = (x: number, z: number, hx: number, hz: number) => (Math.abs(Math.floor(x) + 0.5 - hx) < 4.6 && Math.abs(Math.floor(z) + 0.5 - hz - 2.1) < 2.2 ? 1 : 0);
 export interface Keeper { /** The top left of his two by two squares. */ x: number; y: number; /** What is done at his counter: the number of the squares before it. */ trade: number; face: 0 | 1 | 2 | 3 }
 export interface Rooms { house: number; wall: number; squares: readonly number[]; what: Map<number, Thing>; tiles: Map<number, number>; keepers: Keeper[]; /** Every square the house covers when it is shut. */ cover: Set<number> }
 /** What is under each roof. */

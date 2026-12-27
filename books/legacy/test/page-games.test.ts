@@ -3,6 +3,7 @@ import './page/bare.ts';
 import assert from 'node:assert/strict'; import test from 'node:test';
 import { AT_ROW, FALL, boardAt } from '../src/contests/flipflop.ts'; import { Arena } from '../src/contests/stadium.ts';
 import { ARENA, arenaView, ballAt, BOARD, boardView, bucketAt, COLUMN, GAMES } from '../page/boards.ts'; import { Screen } from '../page/screen.ts'; import { Contest } from '../page/contest.ts'; import { SILENT } from '../page/noise.ts';
+import * as made from '../page/sound/made.ts'; import type { Pokes } from '../page/sound/made.ts'; import { Engine } from '../page/sound/engine.ts';
 import { BallMachine } from './original/contests.ts'; import { arts } from './page/arts.ts';
 
 test('the ball falls where the original’s ball falls', () => {
@@ -29,3 +30,7 @@ test('the page plays a ball and a wave by itself, and answers what the rules can
   const b = said[1] as { hits: number; last: number }; assert.ok(b.hits > 0 && b.hits <= 6, `${b.hits} hits for somebody who only stands there`);
 });
 test('the stadium has every picture its machine can ask for', () => { const s = new Screen(ARENA.w, ARENA.h), a = new Arena(3, { attackers: 20, limit: 40, speed: 4, hits: 0, weapon: 1, last: 0 }); let empty = 0; for (let i = 0; i < 1500 && !a.over; i++) { a.step((Math.floor(i / 50) & 3) as 0, true); for (const o of [...a.bolts, ...a.arrows]) if (o) { const f = GAMES.shape(o.shape); let on = 0; for (let y = 0; y < f.h; y++) for (let x = 0; x < f.w; x++) if (arts.games.dots[(f.y + y) * arts.games.w + f.x + x] < 16) on++; if (!on) empty++; } } arenaView(s, arts, { weapon: true, facing: a.facing, bolts: a.bolts, arrows: a.arrows, waiting: a.waiting, hits: a.hits, title: 'Level 1 – wave 1' }); assert.equal(empty, 0); });
+test('none of the sounds the two games make for themselves is silent, and none cracks', () => {
+  const all: [string, Pokes][] = [['click', made.click()], ['tick', made.tick(16)], ['ball', made.ball(AT_ROW, FALL)], ['sweeps', made.sweeps(3)], ['done', made.done()], ...(['launched', 'blocked', 'shot', 'hit'] as const).map((k): [string, Pokes] => [k, made.arena[k](89)])];
+  for (const [name, pokes] of all) { const e = new Engine(22050), out = new Float32Array(11025); e.poke(pokes); e.mix(out); const loud = out.reduce((a, v) => Math.max(a, Math.abs(v)), 0); assert.ok(loud > 0.03 && loud < 1, `${name}: ${loud.toFixed(2)}`); }
+});

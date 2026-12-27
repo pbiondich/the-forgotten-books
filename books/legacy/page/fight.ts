@@ -1,7 +1,7 @@
 // A fight in the open, in the original look: the picture draws near. The ground is the land you stand on, three times as large, and so are you and the creature's own
 // card. Paul decided on 26 December 2026 that fights have a scene of their own, where the original laid the card beside you on the map; the words, a sound
-// and a direction still come first (show.ts opens this only with the first blow). Which fights are staged in full is still open: `first` says that this kind has
-// never been fought before, and nothing uses it yet. A fuller staging replaces `fightView` and `STAGING`.
+// and a direction still come first (show.ts opens this only with the first blow). The full staging is for the first fight with each kind of creature
+// (27 December 2026) and is not made yet: `first` says that this is one, and nothing uses it so far. It goes beside `fightView` and `STAGING`.
 import type { Arts } from './art.ts';
 import { letters } from './corridor.ts';
 import type { Motion } from './look.ts';

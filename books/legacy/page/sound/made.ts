@@ -11,7 +11,7 @@ export const click = (): Pokes => [[0, VOLUME, 4], [0, V1 + 5, 0], [0, V1 + 6, 0
 /** A pass of time while you choose: higher from the fourth, highest in the last. [16F:2200-2230] */
 export const tick = (pitch: 10 | 12 | 16): Pokes => [[0, VOLUME, 4], [0, V2 + 5, 19], [0, V2 + 6, 247], [0, V2 + 1, pitch], [0, V2 + 4, 33], [14, V2 + 4, 0]];
 /** The ball: a whistle that sinks a little at every row, and a knock there. [171 $53A7-$5419, $550C] */
-export const ball = (rows: readonly number[], down: number): Pokes => [[0, V2 + 5, 0x25], [0, V2 + 6, 0xf8], [0, V2, 0x66], [0, V2 + 1, 0x66], [0, V2 + 4, 0x11], [0, V3 + 5, 0x35], [0, V3 + 6, 0], [0, V3 + 1, 6], ...rows.flatMap((t, i): Pokes => [[t, V2 + 1, 0x66 - 3 * (i + 1)], [t, V3 + 4, 0x80], [t, V3 + 4, 0x81]]), [down, V2 + 4, 0], [down, V3 + 4, 0]];
+export const ball = (rows: readonly number[], down: number): Pokes => [[0, VOLUME, 4], [0, V2 + 5, 0x25], [0, V2 + 6, 0xf8], [0, V2, 0x66], [0, V2 + 1, 0x66], [0, V2 + 4, 0x11], [0, V3 + 5, 0x35], [0, V3 + 6, 0], [0, V3 + 1, 6], ...rows.flatMap((t, i): Pokes => [[t, V2 + 1, 0x66 - 3 * (i + 1)], [t, V3 + 4, 0x80], [t, V3 + 4, 0x81]]), [down, V2 + 4, 0], [down, V3 + 4, 0]];
 
 // ---- the stadium. Its machine code changes a value at every beat; `beats` is how many there are in a second.
 const at = (i: number, beats: number) => (i * 60) / beats;

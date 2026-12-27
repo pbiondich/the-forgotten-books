@@ -87,7 +87,7 @@ export class Page {
   command(c: Command, ...answers: Answer[]) { this.act(() => { if (!this.game.commands.includes(c)) return false; this.last = c; this.name(c); return this.game.do(c, ...answers); }); }
   /** The original writes the command's name before anything comes of it; where the rules say it themselves, it is not said twice. */
   private name(c: Command) { const s = this.game.s.place; if (s === 'town' && /^(speak|rob|xamine|pass|fight)$/.test(c)) return; this.line(name(c), 'dim', true); }
-  answer(a: Answer) { const g = this.game, q = g.question; if (!q || this.busy) return; this.asked = 0; const l = this.feed.at(-1), said = saidOf(q, a); if (l?.asked && said) l.t += ` ${said}`; void this.run(() => g.answer(a)); }
+  answer(a: Answer) { const g = this.game, q = g.question; if (!q || this.busy) return; this.asked = 0; const l = this.feed.at(-1), said = saidOf(q, a); if (l?.asked && said) l.t += `${q.ask === 'amount' ? ':' : ''} ${said}`; void this.run(() => g.answer(a)); }
   private walk(d: Dir) { if (this.free()) this.move(d); }
   private hold(d: Dir | -1) { this.held = d; if (d < 0) this.heldKey = ''; else if (this.free()) this.walk(d as Dir); else if (this.playing && this.busy && !this.waiting && !this.typing && !this.room.menu.open) this.next = () => this.walk(d as Dir); }
   /** A press on the picture: one step that way, or a turn. */

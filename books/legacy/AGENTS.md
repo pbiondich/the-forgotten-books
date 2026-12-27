@@ -10,6 +10,7 @@ Node 22 or later, in this folder.
     npm run check     # types, of the game and of its tests
     npm test          # under a minute; the rules beside the original's own code, and the data
     npm run play      # five games by the bot, without a screen; `-- whole` for one from a new hero to the ending
+    npm run build     # the page, into web/; commit what it writes. A test says when it is stale
     FULL=1 npm test   # every square of every land and ten times the cases, some minutes; before a big change is handed in
 
 The game reads the original's tables and maps from `data/` (`data/README.md` says what is where; `npm run data` writes it again). Only the tests read `research/extraction/`, because they run the original's own code; `src/` never does. `npm test` also checks the data, and builds it once more to compare.

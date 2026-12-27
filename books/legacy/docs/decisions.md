@@ -28,11 +28,17 @@ Paul went through the list of slips a player could notice. The rule is: **keep t
 | Mended | A friendly traveller offers food with a chance of .45, but .25 when you have under 50 days of food: `.45+.2*(FO<50)`, where yes is -1 | .65 when you have under 50 days of food, .45 otherwise | 14E:4100 |
 | Mended | The fortune teller's counter turns back after 36, so the last fortune in the store (“You may find the evil fortress. Don't get trapped.”) is never told | All 37 are told in turn | 154:8570 |
 | Left out | After a spell in a town, asking for magic outdoors with no spells left could throw away the gold armband, and the museum's door then never opens again | Cannot happen | `docs/OPEN.md`, call 6 |
+| Closed | Bandits take the Compendium from anyone of level 3 to 6. A hero who skipped the Caretaker's call for level 7 can be robbed again after the fortress has fallen, and then cannot finish | Nobody is robbed of it once it has been won back from the fortress; the first ambush, which the story needs, is as it was. The exact condition is the core's, in `docs/OPEN.md` | 14E:1304 |
 | To decide when the castle is built | The gas trap writes its door cells into the great hall, not the gas room | Kept until it can be seen in play | 122:1730 |
 
 Kept on purpose, by Paul's word: mountains by the sea cost 2; the creature lists of grassland and mixed ground as the original has them; getting off a raft onto any neighbouring square; a weapon lost in a faint still counting; fighting on with less than one hit point; the strider at the castle's door; a stranger's weapon praised a step too high; the storm starting afresh when you choose arms at sea; the sixth raft; guards and people on a map who never appear.
 
 Misprints in the words (“Sceptor”, “Millenia”, “Whenver”, “Fowards”) wait for Paul's complete modern copy edit. Until then the original's spelling stays.
+
+## How it plays (26 December 2026)
+
+- **Rafts stay when you enter the museum**, as on the disk; the cartridge threw away those bought since the last save (`docs/OPEN.md`, call 1). Confirmed by Paul.
+- **Time passes by itself.** As in the original, a player who waits too long loses the turn. The rules offer `pass()`; the page calls it, pacing it by the original's game speed. With reduced motion or the game paused it does not.
 
 ## The look (26 December 2026)
 

@@ -8,11 +8,11 @@ Node 22 or later, in this folder.
 
     npm install
     npm run check     # types, of the game and of its tests
-    npm test          # about half a minute; the rules beside the original's own code
+    npm test          # under a minute; the rules beside the original's own code, and the data
     npm run play      # five games by the bot, without a screen
     FULL=1 npm test   # every square of every land and ten times the cases, some minutes; before a big change is handed in
 
-The tests read `research/extraction/` (the original's BASIC, its files and the ledger). The game must not: `src/pack-from-research.ts` does, for now, and is to be deleted when the data pack takes over.
+The game reads the original's tables and maps from `data/` (`data/README.md` says what is where; `npm run data` writes it again). Only the tests read `research/extraction/`, because they run the original's own code; `src/` never does. `npm test` also checks the data, and builds it once more to compare.
 
 ## Rules that are easy to break
 
@@ -20,7 +20,7 @@ The tests read `research/extraction/` (the original's BASIC, its files and the l
 - Paul's choices are in `research/extraction/legacy-rule-decisions.json`. Do not reopen them or stretch them.
 - Every chance comes from `g.dice`. Never `Math.random`, never a clock.
 - A turn keeps nothing outside the state, because a save made at a question plays the turn again.
-- No drawing, no browser and no Node in `src/`, apart from the one temporary file.
+- No drawing, no browser and no Node in `src/`. Data files are imported (`with { type: 'json' }`), not read, so that a page can be built from them.
 - Saved games keep working. Add fields with a default, never rename or drop one. `test/saves/first.json` is the first save ever made of this book: never change it, and put a new one beside it when the state has grown a good deal.
 - The words of the game are the original's until Paul has edited them. They are in `src/words/`, each with the line it comes from, and a test holds them to it. When he has edited one, add its name to `EDITED` in `test/words.test.ts`.
 - A module is ported when its turns have been compared with the original's own lines (`test/original/beside.ts`) and nothing differs. Any difference that is meant is written into the test and into `docs/OPEN.md`.

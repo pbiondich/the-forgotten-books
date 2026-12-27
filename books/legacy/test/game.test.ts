@@ -27,8 +27,8 @@ test('a save made while a question is open holds the state from before the turn,
 });
 
 test('older saves load: what they lack comes from a new game, what they have stays', () => {
-  const old = JSON.parse(readFileSync(new URL('saves/first.json', import.meta.url), 'utf8')); delete old.state.road.mealRisk; delete old.state.dealings.flipFlop; delete old.state.magic; delete old.state.story.passes; old.state.extra = 'kept';
-  const g = load(JSON.stringify(old))!, fresh = newState('', 0); assert.ok(g); assert.equal(g.s.road.mealRisk, 0); assert.deepEqual(g.s.dealings.flipFlop, fresh.dealings.flipFlop); assert.deepEqual(g.s.story.passes, fresh.story.passes); assert.equal((g.s as State & { extra?: string }).extra, 'kept'); assert.equal(g.s.hero.gold, old.state.hero.gold); assert.deepEqual(g.s.arms, old.state.arms);
+  const old = JSON.parse(readFileSync(new URL('saves/first.json', import.meta.url), 'utf8')); delete old.state.road.mealRisk; delete old.state.dealings.flipFlop; delete old.state.magic; delete old.state.story.healerGone; old.state.extra = 'kept';
+  const g = load(JSON.stringify(old))!, fresh = newState('', 0); assert.ok(g); assert.equal(g.s.road.mealRisk, 0); assert.deepEqual(g.s.dealings.flipFlop, fresh.dealings.flipFlop); assert.deepEqual(g.s.story.healerGone, fresh.story.healerGone); assert.equal((g.s as State & { extra?: string }).extra, 'kept'); assert.equal(g.s.hero.gold, old.state.hero.gold); assert.deepEqual(g.s.arms, old.state.arms);
   assert.equal(g.question?.id, 'overworld.useFlesh', 'and the question it was saved at is asked again'); assert.ok(g.answer(true)); assert.equal(g.question, null);
 });
 test('the first save ever made of this book still loads, and plays on', () => { const g = load(readFileSync(new URL('saves/first.json', import.meta.url), 'utf8'))!; assert.ok(g); assert.equal(g.s.name, 'First'); const b = new Bot(g, townsOnFoot()); let i = 0; while (i++ < 300 && b.tick()); assert.ok(i > 100); });

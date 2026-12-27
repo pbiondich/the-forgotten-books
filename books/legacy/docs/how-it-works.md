@@ -18,7 +18,7 @@ The original is Legacy of the Ancients (John and Charles Dougherty, Quest Softwa
 - `src/overworld.ts` is the open country: walking, rafts, storms, Pegasus, creatures and strangers, the ambush, and dying, which always ends there. It is the model for the other places.
 - `src/town.ts`, `castle.ts`, `dungeon.ts`, `museum.ts`, `story.ts` and `contests/` are to be ported. `src/places.ts` says which plays which place; `src/not-yet.ts` stands in.
 - `src/words.ts` and `src/words/` hold every line the game says, each with the place in the original it comes from.
-- `src/pack.ts` is what the rules need of the original's tables. For now `src/pack-from-research.ts` provides it.
+- `src/pack.ts` is what the rules need of the original's tables. `src/pack-from-data.ts` makes it from `data/`.
 
 ## Original
 
@@ -39,4 +39,5 @@ The original is Legacy of the Ancients (John and Charles Dougherty, Quest Softwa
 - `test/original/basic.ts` runs the original's BASIC and `test/original/cpu.ts` its machine code. `beside.ts` (with a class for each program: `road.ts`) plays one turn in the original's lines and one in the port, from the same state, on the same dice, with the same answers, and compares every variable, every word, every sound and the number of throws.
 - `test/overworld.test.ts` does that from thousands of made-up states, and for every way of arriving. `test/rules.test.ts` holds each formula against the very lines it came from; `test/land.test.ts` and `test/guards.test.ts` hold steps, storms, rafts, blows and guards against the machine code, on the original's own maps.
 - `test/bot.ts` plays by the same calls a person has. `test/game.test.ts` lets it walk to all eleven towns of Tarmalon through its deaths, sail to the castle, and play a game that is saved and loaded after every call.
+- `test/data-agrees.test.ts` holds a new hero against the data pack, which other hands made, and sees that `src/` reads nothing outside this book. `test/data.test.mjs` checks the data itself.
 - `test/port-map.test.ts` fails if a line of the original's BASIC or one of its machine calls has no place in the plan.

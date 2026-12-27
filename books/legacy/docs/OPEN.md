@@ -1,6 +1,6 @@
 # Doubts, slips and calls
 
-Everything that is uncertain about this book's rules, everything odd in the original that was kept, and every decision a builder made without being able to ask. Add to it; when something is settled, say so beside it and leave it.
+What concerns the maps, tables, words and pictures is in [data/OPEN.md](../data/OPEN.md). Everything that is uncertain about this book's rules, everything odd in the original that was kept, and every decision a builder made without being able to ask. Add to it; when something is settled, say so beside it and leave it.
 
 ## Calls that were made
 
@@ -40,6 +40,8 @@ Found by running the original's own lines. Nobody has changed the files.
 
 - `legacy-machine-code-analysis.json`: with Psycho Strength a blow counts 2.5 against 1.5, not 0.5 (yes is -1). A hidden hole hurts 1.6 times as much, not 0.4. Grass and mixed ground have their creatures the other way round. Display 10 (EX%(10)) is "The lost displays"; the tapestry is 8.
 - `interface-ledger.json` has no reading for the 37 calls of the resident code (49185 to 49336), although `RECOVERY_NEXT.md` calls the ledger complete. Most carry no rule. Six do, and were read here from the disassembly: 49194 (passes by itself), 49200 and 49257 (what can be answered), 49203 (what can be chosen), 49206 (the warning) and 49260, which also **sorts the packs**. Without that, "place 4 is empty" would not mean "there is room". The sorting was checked by running the code; the others were only read.
+- Story number 35 and town tile 219 are not a barrier that opens, as the ledger has it. When the Caretaker has told his bad news of Big Rapids, Laingsburg or Holy Point, the healer there is gone [13A:4473, 154:970]. The builder of the data found it from the pictures; the lines agree.
+- The builder of the data came to the same readings of Psycho Strength, the hidden hole and the creatures by ground without having seen this list.
 - `interface-ledger/legacy_low_2C00_misc.json` is right to the last case that was tried.
 
 ## Uncertain

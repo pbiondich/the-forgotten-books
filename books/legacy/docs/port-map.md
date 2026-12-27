@@ -2,7 +2,7 @@
 
 How the 1987 game becomes modules, so that several builders can each take one and their work fits. Every line of the original's BASIC and every machine call it makes is on this page once, with the name of what it becomes. `test/port-map.test.ts` reads the tables below and fails if a line or a call is missing or claimed twice, so keep them true when something moves.
 
-Program numbers are the original's file numbers ("14E"). `14E:1070` is line 1070 of program 14E, to be read in `research/extraction/legacy-basic-analysis.json`; `SYS 11264` is a machine call, described in `research/extraction/interface-ledger/legacy_*.json`. The overworld is done and is the model: read `src/overworld.ts` beside 14E before starting.
+Program numbers are the original's file numbers ("14E"). `14E:1070` is line 1070 of program 14E, to be read in `data/listings/14E-overworld.bas`; `SYS 11264` is a machine call, described in `data/routines.json`. The overworld is done and is the model: read `src/overworld.ts` beside 14E before starting.
 
 ## Who takes what
 
@@ -25,8 +25,32 @@ Towns and Castle share `src/guards.ts`, which is done and checked: make a `Groun
 
 - All the files above, but for those in `src/pack/`, which are yours to make, exist and are wired together (`places.ts`, `words.ts` and the calls between modules are finished). Until a module is ported it stands in for itself: you can go in, are told it is not built, and can leave. So every module can be played alone from the first day.
 - Work only in your own files. The four core files that you may add to are `state.ts` (a new field, with its start in `newState` or in your visit's own beginning), `events.ts` (a new kind of event), `rules.ts` (a formula that two modules use; look first, most are there) and `game.ts` (a helper that two modules use). Add; do not change what is there. If something there is wrong, say so in `docs/OPEN.md` and tell the orchestrator.
-- A table or map from the original goes in `src/pack/<module>.ts`, read from `data/` (branch `legacy/data`). `src/pack.ts` is only for what several modules read. Never read `research/` from `src/`; the one file that does is marked temporary.
+- A table or map from the original goes in `src/pack/<module>.ts`, imported from `data/` as `src/pack-from-data.ts` does it ("What each module reads", below). `src/pack.ts` is only for what several modules read. Never read `research/` from `src/`.
 - The port is not done until its turns have been played beside the original's own lines and nothing differs (see "How to prove it").
+
+## What each module reads
+
+All paths are under `data/`. Read `data/README.md` ("What a rule writer must know") and `data/OPEN.md` once before starting. Import a file only if the game needs it when it runs; the rest is for reading.
+
+| Module | Its maps and tables, for `src/pack/<module>.ts` | To read beside them |
+| --- | --- | --- |
+| Overworld (done) | through `src/pack.ts`: `maps/tarmalon.json`, `maps/three-sisters.json`, `maps/flight.json`, `maps/expansion.json`, `tables/creatures.json`, `tables/towns.json`, `text/names.json` | `listings/14E-overworld.bas`, `tables/terrain.json` |
+| Towns | `maps/towns/*.json` (map, houses, doors, people, stock, prices, entrance), `maps/meanings.json` (kind `town`) | `listings/154-town.bas`, `tables/towns.json`, `tables/services.json`, `tables/equipment.json`; the 36 fortunes in `text/messages.json` |
+| Castle and fortress | `maps/castle-1.json`, `maps/castle-2.json`, `maps/fortress-1.json`, `maps/fortress-2.json` (with guards, chests and `changes`), `maps/meanings.json` (kinds `castle` and `fortress`) | `listings/122-castle.bas`, `tables/chests.json` (the same numbers as `chests` in `newState`) |
+| Museum | `maps/museum.json`, `maps/meanings.json` | `listings/13A-museum.bas`, `tables/levels.json`, `tables/journeys.json`; what is said in `text/messages.json`, the displays' titles in `text/machine.json` |
+| Dungeons | `maps/dungeon-1.json` to `maps/dungeon-3.json`, `maps/meanings.json`, names in `tables/dungeon-creatures.json` | `listings/118-dungeon.bas`, `tables/journeys.json` |
+| Contests | `tables/gaming.json` | `listings/16D-blackjack.bas`, `16F-flip-flop.bas`, `177-stones.bas`, `172-training.bas`, `134-stones-help.bas` |
+| Story and ending | none | `listings/174-guardians.bas`, `12E-castle-people.bas`, `131-ending.bas`, `116-opening.bas` |
+| All of them | | `text/programs.json` (every line said, with its key), `routines.json`, `sounds.json`, `tables/formulas.json`, `tables/items.json`, `tables/commands.json`, `start.json` |
+
+Where a table and a listing disagree the listing is right, and formulas come from `src/rules.ts`, not from a table. In the listings the disk's lines that Paul chose are not put in; `text/`, `tables/` and `CHOSEN` in `test/original/basic.ts` have them.
+
+Four things that `data/OPEN.md` says and that are easy to trip over:
+
+- **The gas trap mends the wrong wall.** [122:1730] writes door cells into the great hall, not into the gas room. Kept (Castle).
+- **Fortune 36 is never told**, because the counter turns back before it [154:8570]. Kept (Towns).
+- **Beyond the fortress's edge** lies tile 75, the sea, not 133 as the ledger says (Castle).
+- **Flip-Flop's buckets** go by `tables/gaming.json`; the older analysis in `research/` has them wrong (Contests).
 
 ## How a turn is written
 
@@ -146,7 +170,7 @@ Every variable that outlives a turn, and the field it became. Shared ones first;
 | 32 | (none) | set to -99 on dying and never read. UNCERTAIN what it was for; perhaps left over |
 | 33 | `dealings.stonesNerve` | |
 | 34 | `place` | 0 overworld, 1 town, 2 castle or fortress, 3 museum, 4 dungeon, 9 title, 10 the Guardians, -1 waking |
-| 35 | `story.passes[town]` | a bit per town; only 4, 9 and 10 are ever set |
+| 35 | `story.healerGone[town]` | a bit per town; only 4, 9 and 10 are ever set, by the Caretaker's bad news [13A:4473] |
 | 36 | `dealings.bankDay` | |
 | 37 | `story.beenBelow` | |
 
@@ -281,7 +305,7 @@ Every variable that outlives a turn, and the field it became. Shared ones first;
 | 154 700-800 | `turn`, `command` | after a command the guards step and strike too |
 | 154 900-906 | `goThroughDoor` | |
 | 154 910-960 | left out | windows, figures, sets of pictures. 910 also rounds gold down: `roundGold`, wherever it is called |
-| 154 970-971 | `openQuarter` | towns the Caretaker has had opened |
+| 154 970-971 | `healerGone` | the healer has vanished: beside each of the two tiles 219 the next three become 0, and every 206 becomes 0 |
 | 154 980-1020 | left out | windows |
 | 154 1200-1230 | core `chooseArm`, `chooseHeld` | |
 | 154 1300-1520 | left out | pass does nothing; inventory and game speed are the page's |
@@ -631,7 +655,7 @@ Every address the BASIC uses, by its number. "Drawing" and "loading" carry no ru
 | POKE 34297 | castle `callJailer`, `killJailer` | |
 | PEEK 36480, PEEK 36481 | town `arrive`: where you come in | |
 | POKE 36512, POKE 36736 | castle `tread`: the way back closes | |
-| POKE 47360 | town `openQuarter` | |
+| POKE 47360 | town `healerGone` | |
 | POKE 49161, POKE 49162, POKE 49163 | `commands` of each place | |
 | SYS 49188 | the long texts | |
 | SYS 49194 | whoever plays. After 8 x 256 turns of the waiting loop at the first game speed the original passes by itself (command 11) | |

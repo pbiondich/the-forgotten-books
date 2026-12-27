@@ -33,7 +33,7 @@ export const STORY: [index: number, get: (s: State) => number][] = [
   [5, (s) => s.dealings.loan], [6, (s) => s.dealings.loanDue], [7, (s) => s.dealings.mailTo ?? -1], [8, (s) => s.dealings.fortune], [10, (s) => s.story.coinStage], [11, (s) => bits(s.story.learned.slice(1, 15))], [12, (s) => s.road.land], [13, (s) => s.road.raftsBought],
   [14, (s) => s.dealings.flipFlop.won], [15, (s) => s.dealings.flipFlop.lost], [16, (s) => s.dealings.flipFlop.level], [17, (s) => s.story.gasRoom], [18, (s) => s.story.guardians], [19, (s) => s.hero.maxHp], [20, (s) => s.dealings.enduranceTraining], [21, (s) => s.dealings.agilityTraining],
   [22, (s) => s.story.caretakerLast], [23, (s) => +s.story.potion], [24, (s) => +s.story.casandra], [26, (s) => pack(s.road.raftsAtHome[0])], [27, (s) => pack(s.road.raftsAtHome[1])], [28, (s) => pack(s.road.raftsAtHome[2])], [29, (s) => pack(s.road.raftsAtHome[3])],
-  [33, (s) => s.dealings.stonesNerve], [35, (s) => bits(s.story.passes)], [36, (s) => s.dealings.bankDay], [37, (s) => +s.story.beenBelow],
+  [33, (s) => s.dealings.stonesNerve], [35, (s) => bits(s.story.healerGone)], [36, (s) => s.dealings.bankDay], [37, (s) => +s.story.beenBelow],
 ];
 /** Letters and digits only, in capitals, so that layout, colour, case and punctuation do not count. */
 export const squeeze = (t: string) => { t = t.replace(/\\x(?!9D)[0-9A-F]{2}/g, ''); while (/[^\\]\\x9D/.test(t)) t = t.replace(/[^\\]\\x9D/, ''); return t.replace(/\\x9D/g, '').toUpperCase().replace(/[^A-Z0-9]/g, ''); }; // the original takes a letter back with "cursor left", \x9D

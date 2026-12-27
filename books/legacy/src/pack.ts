@@ -1,9 +1,8 @@
 // What the rules need of the original's tables and maps, and where they get it.
 //
-// The interface below is the contract. Rules read tables through `PACK` and from nowhere else, so that the data pack
-// (branch legacy/data, books/legacy/data/) can take over by changing one line here. A module that needs a table that is
-// not here yet adds it to the interface with a sentence on what it is, and to pack-from-research.ts for the time being.
-import { fromResearch } from './pack-from-research.ts'; // TEMPORARY: reads research/, works only under Node. See that file.
+// The interface below is the contract: rules read tables through `PACK` and from nowhere else. A table that only one module
+// needs goes in src/pack/<module>.ts, made from the data in the same way (`list`, `named` and `squares` are there to use).
+import { fromData } from './pack-from-data.ts';
 
 export interface Foe {
   name: string; // [MN$]
@@ -26,4 +25,4 @@ export interface Pack {
   arms: string[]; // bare hands, eight weapons, five armours [WA$]
   qualities: string[]; // shoddy to superb [QU$]
 }
-export const PACK: Pack = fromResearch();
+export const PACK: Pack = fromData();

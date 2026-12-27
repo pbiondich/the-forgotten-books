@@ -59,7 +59,7 @@ export interface Story {
   caretakerLast: number; // `turns` when the last was told; -3000 once the scroll is stolen [ST%(22)]
   beenBelow: boolean; // in any dungeon [ST%(37)]
   guardians: number; // Guardians of the Scroll: 0 unknown, 1 marked, 2 told of the jewels, 3 told of the fortress, 4 the fortress is rubble [ST%(18)]
-  passes: boolean[]; // towns whose closed quarter the Caretaker has had opened, by town [ST%(35), bit per town]
+  healerGone: boolean[]; // by town: the Caretaker has told that its healer (or a merchant there) is lost, and the healer's counter stands empty from then on; only ever 4, 9 and 10 [ST%(35), a bit per town; 13A:4473, 154:970]
   potion: boolean; // the wizard of potions has helped [ST%(23)]
   casandra: boolean; // Casandra has helped [ST%(24)]
   gasRoom: number; // which of the fortress's two trap rooms has caught you: 0, 8 or 9 [ST%(17)]
@@ -209,7 +209,7 @@ export function newState(name: string, seed: number): State {
     chests: [7, 400, 350, 350, 13, 500, 220, 950, 450, 150, 170, 200, 170, 250, 350, 200, 100, 130, 180, 140, 120, 140, 160, 180, 120, 150, 175, 1200, 10, 300, 420, 320, 350, 320, 2000, 1500, 1700, 5, 1300, 2000, 5, 21],
     story: {
       learned: Array(16).fill(false), exhibits: [-1, ...Array(15).fill(0)], coinStage: 0, coins: [0, 0, 0], accepted: false, toldOfCrown: false, toldOfSceptor: false, caretakerTales: 0, caretakerLast: 32000,
-      beenBelow: false, guardians: 0, passes: Array(12).fill(false), potion: false, casandra: false, gasRoom: 0,
+      beenBelow: false, guardians: 0, healerGone: Array(12).fill(false), potion: false, casandra: false, gasRoom: 0,
     },
     dealings: { loan: 0, loanDue: -1, bankDay: 0, mint: 1500, mailTo: null, fortune: 1, wantedIn: null, enduranceTraining: 0, agilityTraining: 0, flipFlop: { won: 99, lost: 99, level: 1 }, stonesNerve: 0 },
     road: {

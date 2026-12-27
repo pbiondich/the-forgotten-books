@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 import json
+import os
 import re
 from pathlib import Path
 
@@ -9,7 +10,7 @@ BOOK = Path(__file__).resolve().parents[2]
 ROOT = BOOK.parents[1]
 RESEARCH = ROOT / "research"
 EXTRACTION = RESEARCH / "extraction"
-DATA = BOOK / "data"
+DATA = Path(os.environ.get("LEGACY_DATA") or BOOK / "data")           # build.py --check writes to a folder of its own
 
 _inventory = {f["file_id"]: f for f in json.loads((EXTRACTION / "inventory.json").read_text())["files"] if f["game"] == "legacy"}
 

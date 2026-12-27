@@ -24,7 +24,7 @@
   "172": {"name": "training", "what": "armour and weapon training", "texts": 50},
   "16D": {"name": "blackjack", "what": "Blackjack", "texts": 35},
   "16F": {"name": "flip-flop", "what": "Flip-Flop", "texts": 59},
-  "177": {"name": "stones", "what": "Stones of Wisdom", "texts": 48},
+  "177": {"name": "stones", "what": "Stones of Wisdom", "texts": 47},
   "134": {"name": "stones-help", "what": "Stones of Wisdom: instructions", "texts": 58},
   "131": {"name": "ending", "what": "the ending and the credits", "texts": 63},
   "117": {"name": "demo", "what": "SCENES FROM LEGACY: plays itself", "texts": 34},
@@ -7675,14 +7675,6 @@
    "use": "play",
    "text": "IN THE INSTRUCTION BOOKLET.",
    "source": "PRINT\"IN THE INSTRUCTION BOOKLET.\""
-  },
-  {
-   "key": "177:24040",
-   "kind": "print",
-   "use": "play",
-   "text": "        @ABCDEFGHIJKLMNOPQRSTUVW",
-   "marked": "<spc 2><B8><B9><BA><BB><BC><BD><BE><BF><reverse>@ABCDEFGHIJKLMNOPQRSTUVW<reverse off>",
-   "source": "PRINTSPC(2)\"\\xB8\\xB9\\xBA\\xBB\\xBC\\xBD\\xBE\\xBF\\x12@ABCDEFGHIJKLMNOPQRSTUVW\\x92\""
   },
   {"key": "177:24100.1", "kind": "print", "use": "play", "text": "DEALER:", "source": "PRINT\"DEALER:\""},
   {"key": "177:24100.2", "kind": "print", "use": "play", "text": "{NA$}:", "source": "PRINTNA$\":\""},

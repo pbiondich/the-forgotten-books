@@ -83,6 +83,9 @@ def printed(body: str) -> tuple[Line, bool]:
     return line, open_end
 
 
+DRAWN = {("177", 24040)}                                             # letters printed in reverse as pieces of the table's picture
+
+
 def worth_saying(line: Line) -> bool:
     words = re.sub(r"\{[^}]*\}", "", line.plain())
     return bool(re.search(r"[A-Z]", words)) or bool(re.search(r"\{", line.plain()) and re.search(r"\S", words))
@@ -115,6 +118,8 @@ def data_items(body: str) -> list[tuple[str, bool]]:
 def lines_of(file_id: str, listing: dict[int, str]) -> list[dict]:
     out = []
     for number, source in listing.items():
+        if (file_id, number) in DRAWN:
+            continue
         found, condition, count = [], [], 0
         for statement in statements(source):
             test, rest = split_if(statement)

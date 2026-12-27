@@ -1,0 +1,83 @@
+{
+ "what": "The twelve creatures of the dungeons, in the order of the DATA at 118:32000. They have no numbers of their own: hit points and blows come from the dungeon and the level.",
+ "source": "118:32000-32001, 118:6500-6530, 118:6029",
+ "hitPoints": {
+  "formula": "INT((n + 15 + 15*RND) * 2.4 * V2)",
+  "at": "118:6530",
+  "n": "the creature's number",
+  "V2": "the dungeon, 1 to 3"
+ },
+ "blow": {
+  "formula": "INT((RND+.5) * V0%), V0% = INT(10*d/(VC+3)*(V5+6)); d is 1, 2, 4 in dungeon 1, 2, 3; VC is 1 bare, else armour type - 7 + quality/3.5",
+  "at": "118:2050-2053, 6050",
+  "hits": "when RND*70 > AG"
+ },
+ "creatures": [
+  {
+   "number": 0,
+   "name": "NERVE STREAKER",
+   "picture": "dungeon-creature-00-nerve-streaker",
+   "levels": [1, 4],
+   "special": null
+  },
+  {
+   "number": 1,
+   "name": "GNASHER TURTLE",
+   "picture": "dungeon-creature-01-gnasher-turtle",
+   "levels": [1, 4],
+   "special": null
+  },
+  {
+   "number": 2,
+   "name": "TENDRO SNAPPER",
+   "picture": "dungeon-creature-02-tendro-snapper",
+   "levels": [1, 4],
+   "special": "after each of its blows the colours of the figure change (118:6061, 6250)"
+  },
+  {
+   "number": 3,
+   "name": "NIGHT STALKER",
+   "picture": "dungeon-creature-03-night-stalker",
+   "levels": [1, 4],
+   "special": "its colour flickers when it comes (118:6240)"
+  },
+  {"number": 4, "name": "GRAPPLER", "picture": "dungeon-creature-04-grappler", "levels": [1, 4], "special": null},
+  {
+   "number": 5,
+   "name": "KNUCKLES",
+   "picture": "dungeon-creature-05-knuckles",
+   "levels": [1, 4],
+   "special": "3 in 100 attacks: breaks the weapon you hold, if you hold one and slot 1 is filled (118:6210)"
+  },
+  {
+   "number": 6,
+   "name": "DANGLER",
+   "picture": "dungeon-creature-06-dangler",
+   "levels": [5, 8],
+   "special": "6 in 100 attacks, while ST%(20) is 3 or more: takes 1 to 3 points of endurance, from EN and ST%(20), instead of hitting (118:6230)"
+  },
+  {"number": 7, "name": "MR POTATO", "picture": "dungeon-creature-07-mr-potato", "levels": [5, 8], "special": null},
+  {
+   "number": 8,
+   "name": "RAKER BRUTE",
+   "picture": "dungeon-creature-08-raker-brute",
+   "levels": [5, 8],
+   "special": null
+  },
+  {"number": 9, "name": "BLUE LION", "picture": "dungeon-creature-09-blue-lion", "levels": [5, 8], "special": null},
+  {
+   "number": 10,
+   "name": "GIANT SLUG",
+   "picture": "dungeon-creature-10-giant-slug",
+   "levels": [5, 8],
+   "special": "3 in 100 attacks: eats the armour you wear, if you wear some and slot 6 is filled (118:6220)"
+  },
+  {
+   "number": 11,
+   "name": "SLIME WART",
+   "picture": "dungeon-creature-11-slime-wart",
+   "levels": [5, 8],
+   "special": null
+  }
+ ]
+}

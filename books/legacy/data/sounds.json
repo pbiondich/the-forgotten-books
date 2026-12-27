@@ -183,7 +183,7 @@
   {
    "name": "drain",
    "call": "SYSQ1,18",
-   "what": "Mr Potato drains endurance",
+   "what": "the Dangler drains endurance",
    "sid": [{"file": "legacy_sfx_1.sid", "subtune": 12, "ticks": 43, "ends": true, "tables": ["11B"], "holds": false}]
   },
   {

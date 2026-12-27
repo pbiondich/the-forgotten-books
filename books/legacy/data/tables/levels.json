@@ -1,0 +1,94 @@
+{
+ "what": "Levels, and the ladder of deeds behind them.",
+ "levels": [
+  {"level": 1, "hitPoints": 200},
+  {"level": 2, "hitPoints": 300},
+  {"level": 3, "hitPoints": 500},
+  {"level": 4, "hitPoints": 800},
+  {"level": 5, "hitPoints": 1200},
+  {"level": 6, "hitPoints": 1800},
+  {"level": 7, "hitPoints": 2400},
+  {"level": 8, "hitPoints": 3100},
+  {"level": 9, "hitPoints": 3900},
+  {"level": 10, "hitPoints": 4800}
+ ],
+ "hitPointsAt": "13A:9003-9004: 200, and 100, 200, 300 ... more each level, and 100 on top from level 6. The new most is written at once; HP itself is not filled up",
+ "stage": "ST%(10). In the museum, when the stage's deed is done it goes up by one. The level you have earned is ST%(10)+1, or ST%(10) while exhibits 1 and 2 are not both read or exhibit 3 not visited (13A:4203-4206). When that is above LV the caretaker wants to see you, and gives it",
+ "lastLevel": "10, when the Compendium is brought home (13A:4460), with HP 3000 and at least 50000 gold given just before",
+ "stages": [
+  {
+   "stage": 0,
+   "done": "ST%(11) AND 3, or EX%(3)<>0",
+   "means": "exhibit 1 or 2 read, or 3 visited",
+   "coin": 17,
+   "coinWhile": "exhibits 1 and 2 not both read, or 3 not visited, or you carry the tulip",
+   "at": "13A:4210, 14E:1258"
+  },
+  {
+   "stage": 1,
+   "done": "ST%(11) AND 43 = 43, EX%(3)<>0, ST%(37)<>0",
+   "means": "exhibits 1, 2, 4, 6 used, 3 visited, a dungeon entered",
+   "coin": 18,
+   "coinWhile": "exhibits 4, 5, 6 (56) not all done",
+   "at": "13A:4212, 14E:1259"
+  },
+  {
+   "stage": 2,
+   "done": "ST%(11) AND 208 = 208",
+   "means": "exhibits 7 and 8 done, the Pirate's Lair finished (16)",
+   "coin": 19,
+   "coinWhile": "192 not complete, or SM<28 with a chance of .65",
+   "at": "13A:4214, 14E:1260"
+  },
+  {
+   "stage": 3,
+   "done": "ST%(11) AND 768 = 768, PI%(12)<>0",
+   "means": "Armak finished (256), exhibit 10 read (512), the magic ice in hand",
+   "coin": 20,
+   "coinWhile": "768 not complete",
+   "at": "13A:4216, 14E:1264"
+  },
+  {
+   "stage": 4,
+   "done": "ST%(18) >= 2",
+   "means": "the Guardians have been met",
+   "coin": 21,
+   "coinWhile": "never as a needed coin",
+   "at": "13A:4218, 14E:1268"
+  },
+  {
+   "stage": 5,
+   "done": "ST%(11) AND 2048",
+   "means": "the Four Jewel Dungeon finished",
+   "coin": 22,
+   "coinWhile": "always, unless 2048 is there",
+   "at": "13A:4220, 14E:1272"
+  },
+  {
+   "stage": 6,
+   "done": "PI%(15)<>0",
+   "means": "you have the Compendium again",
+   "coin": 23,
+   "coinWhile": "4096 (exhibit 13 used) not there",
+   "at": "13A:4222, 14E:1276"
+  },
+  {
+   "stage": 7,
+   "done": "never",
+   "means": "the end of the ladder",
+   "coin": 24,
+   "coinWhile": "never",
+   "at": "13A:4224, 14E:1268"
+  }
+ ],
+ "coins": {
+  "queue": "three places; the last one put in comes out first (SYS 5952 puts in, 5955 takes). Emptied and filled when you enter any place from outdoors (14E:1250-1257). First, from stage 0 up to your stage, each coin you carry none of and still need, by 'coinWhile'; the lowest comes out first. Then, if places are left, from your stage down, coins you carry or need no more, each with PI%*RND < .3 and RND < .4. Chests, creatures, travellers and merchants take from it",
+  "masks": "ST%(11): bit n-1 for exhibit n read or used; 16, 256 and 2048 (exhibits 5, 9 and 12) are set by finishing the dungeon behind them; 8192: the caretaker has been spoken to"
+ },
+ "clock": {
+  "TQ": "turns: 1 a step outdoors and in a dungeon, .5 in the museum, .03 in a town. Governs groups, shop stock, prices of finds",
+  "TM": "days: a step's cost/20 outdoors, .05 in a dungeon",
+  "heldBack": "entering a place outdoors keeps TQ within bounds for your level (14E:1210-1234): levels 1, 2 at most 5400; 3: 4200 to 10200; 4: 7800 to 11400, or 11400 to 13200 with a COPPER KEY; 5 at least 13200; none above",
+  "most": "both stop at 25000 (14E:30100)"
+ }
+}

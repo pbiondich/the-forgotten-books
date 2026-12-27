@@ -27,7 +27,7 @@ ONE = {
     1: ("silence", "turns the sound off"), 2: ("hush", "ends what is sounding; heard as a short tick at most"), 6: ("into-the-dungeon", "arriving in a dungeon"),
     10: ("alarm", "the town or castle is after you; goes on until something else sounds"), 11: ("hit", "your blow lands"), 12: ("hurt", "a blow lands on you"),
     13: ("miss", "your blow misses"), 14: ("they-miss", "their blow misses"), 15: ("kill", "an enemy dies"), 16: ("force-field", "a display case throws you back"),
-    17: ("warlord-step", "one step of the Warlord"), 18: ("drain", "Mr Potato drains endurance"), 19: ("museum-step", "a step or a turn in the museum"),
+    17: ("warlord-step", "one step of the Warlord"), 18: ("drain", "the Dangler drains endurance"), 19: ("museum-step", "a step or a turn in the museum"),
     20: ("stone-door", "a heavy door or wall falls shut or opens"), 21: ("offer", "someone has something for you; also a tie at Blackjack"), 23: ("lid", "a chest or box opens"),
     24: ("creature", "a creature shows itself"), 25: ("coins", "gold changes hands"), 26: ("no-deal", "refused, or not enough gold"), 27: ("wrong", "a key or a step that does nothing"),
     28: ("good", "something good: healed, won, a level gained"), 29: ("bad", "something bad: lost, a debt"), 30: ("blocked", "a way or a door holds"),

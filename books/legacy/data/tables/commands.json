@@ -1,0 +1,58 @@
+{
+ "what": "The commands: CM$(n), its key, and where it exists.",
+ "commands": [
+  {"number": 0, "name": "ARMOR", "key": "A", "in": ["overworld", "museum", "dungeon", "castle and fortress", "town"]},
+  {"number": 1, "name": "CLIMB", "key": "C", "in": ["dungeon"]},
+  {"number": 2, "name": "DISEMBARK", "key": "D", "in": ["overworld"]},
+  {"number": 3, "name": "END", "key": "E", "in": ["overworld", "dungeon"]},
+  {"number": 4, "name": "FIGHT", "key": "F", "in": ["overworld", "museum", "dungeon", "castle and fortress", "town"]},
+  {
+   "number": 5,
+   "name": "GAMESPEED",
+   "key": "G",
+   "in": ["overworld", "museum", "dungeon", "castle and fortress", "town"]
+  },
+  {"number": 6, "name": "HOLD", "key": "H", "in": ["overworld", "museum", "dungeon", "castle and fortress", "town"]},
+  {
+   "number": 7,
+   "name": "INVENTORY",
+   "key": "I",
+   "in": ["overworld", "museum", "dungeon", "castle and fortress", "town"]
+  },
+  {"number": 8, "name": "LEAVE", "key": "L", "in": ["town"]},
+  {"number": 9, "name": "MAGIC", "key": "M", "in": ["overworld", "dungeon", "castle and fortress", "town"]},
+  {"number": 10, "name": "OPEN", "key": "O", "in": ["dungeon", "castle and fortress"]},
+  {"number": 11, "name": "PASS", "key": "P", "in": ["overworld", "museum", "dungeon", "castle and fortress", "town"]},
+  {"number": 12, "name": "ROB", "key": "R", "in": ["museum", "town"]},
+  {"number": 13, "name": "SPEAK", "key": "S", "in": ["overworld", "museum", "castle and fortress", "town"]},
+  {"number": 14, "name": "TAKE", "key": "T", "in": ["museum", "castle and fortress"]},
+  {"number": 15, "name": "USE", "key": "U", "in": ["overworld", "museum", "dungeon", "castle and fortress", "town"]},
+  {"number": 16, "name": "*", "key": "V", "in": []},
+  {
+   "number": 17,
+   "name": "WEAPON",
+   "key": "W",
+   "in": ["overworld", "museum", "dungeon", "castle and fortress", "town"]
+  },
+  {
+   "number": 18,
+   "name": "XAMINE",
+   "key": "X",
+   "in": ["overworld", "museum", "dungeon", "castle and fortress", "town"]
+  }
+ ],
+ "note": "number 16 is the star in the original's list (key V): no place has it. END (save) exists only outdoors and in a dungeon, not in the museum, towns, castle or fortress",
+ "moves": {
+  "keys": {"@": "north or forward", ";": "east or turn right", "/": "south or back", ":": "west or turn left"},
+  "MC": "1 north, 2 east, 3 south, 4 west",
+  "joystick": "the stick moves; the button repeats the last command, held down it chooses another"
+ },
+ "masks": {
+  "overworld": [191, 85, 96],
+  "museum": [143, 31, 96],
+  "dungeon": [223, 113, 96],
+  "castle and fortress": [143, 119, 96],
+  "town": [143, 221, 96]
+ },
+ "source": "file 112 CM$; keys at file 101 $AB0D; masks poked at 14E:30000, 13A:30000, 118:30002, 122:230, 154:25050"
+}

@@ -1,0 +1,79 @@
+{
+ "what": "Weapons 0 to 8 and armour 9 to 13, one list as in WA$; five qualities.",
+ "qualities": [
+  {"number": 0, "name": "SHODDY"},
+  {"number": 1, "name": "FAIR"},
+  {"number": 2, "name": "GOOD"},
+  {"number": 3, "name": "GREAT"},
+  {"number": 4, "name": "SUPERB"}
+ ],
+ "price": {
+  "formula": "weapons INT((n^1.05 + q/2.8 + 2)^2.1*4 - 10); armour INT((n^1.02 + q/3.5 - 6)^3.2)",
+  "at": "154:4795",
+  "note": "the price row is by quality 0 to 4. No town changes these prices; only food, magic, rafts and healing are dearer or cheaper by town, and food not even that"
+ },
+ "slots": {
+  "PW%/PQ%": "eight places, kind and quality. 0 to 4 weapons, 5 to 7 armour (154:4580, 4680)",
+  "4": "a weapon bought or found on the road, in a dungeon chest or from exhibit 1",
+  "7": "armour bought on the road or found in a dungeon chest; the guard armour of the fortress",
+  "WN, WT": "slot and kind in hand; WN=99: bare hands",
+  "AN, AT": "slot and kind worn; AN=99: none",
+  "5 at the start": "STUDDED HIDE, SHODDY"
+ },
+ "strength": {
+  "outdoors": "weapon V7 = kind + quality/2.8, armour V6 = kind - 9 + quality/3.5, 0 without (14E:2050-2052)",
+  "dungeon": "weapon VD = kind + 1 + quality/2.8, armour VC = kind - 7 + quality/3.5, 1 without (118:2050-2052)",
+  "town and castle": "the kind alone counts: quality does nothing there (154:2500, 2555, 3030; 122:2502, 2550, 3200)"
+ },
+ "shoots": "BOW & ARROW and COMPOUND BOW reach nine cells in town and castle and any distance ahead in a dungeon; in the fortress the arrow drops (122:2415)",
+ "shopStock": {
+  "list": "maps/towns/*.json 'stock': which qualities of each kind the town ever has",
+  "thinned": "on every arrival each quality of kinds 2 to 8 and 10 to 13 is struck out with a chance of 65 in 256 (SYS 6223)",
+  "bestShown": {
+   "weapons": "S = min(44, 10 + TQ/600); up to kind INT(S/5), and of that kind up to quality S-5*INT(S/5)",
+   "armour": "S = min(24, 6 + TQ/1133); up to kind 9+INT(S/5), quality likewise"
+  },
+  "shown": "best first, at most nine (154:4700-4750)",
+  "source": "154:4570-4720, SYS 6217, 6220, 6223"
+ },
+ "sellBack": {
+  "best": "S8 = min(price, INT(price*KA^.7/11))",
+  "inTheShopItself": "INT(S8*.8), take it or leave it (154:4797, 6450)",
+  "atABuyBackShop": "bargaining from about 6/14 to 7/14 of S8 upwards; 154:7000-7650, see formulas.json"
+ },
+ "kinds": [
+  {"number": 0, "name": "BARE HANDS", "kind": "weapon", "price": null},
+  {
+   "number": 1,
+   "name": "KNIFE",
+   "kind": "weapon",
+   "price": [30, 40, 52, 66, 81],
+   "note": "never thinned out of a shop's list"
+  },
+  {"number": 2, "name": "LEADED CLUB", "kind": "weapon", "price": [66, 80, 97, 114, 133]},
+  {"number": 3, "name": "BLADED STAFF", "kind": "weapon", "price": [115, 134, 155, 177, 200]},
+  {"number": 4, "name": "FLAIL", "kind": "weapon", "price": [180, 203, 228, 254, 282]},
+  {"number": 5, "name": "WAR HAMMER", "kind": "weapon", "price": [259, 286, 316, 347, 379]},
+  {"number": 6, "name": "BOW & ARROW", "kind": "weapon", "price": [353, 386, 420, 455, 492], "shoots": true},
+  {"number": 7, "name": "BROADAXE", "kind": "weapon", "price": [463, 501, 540, 580, 622]},
+  {"number": 8, "name": "COMPOUND BOW", "kind": "weapon", "price": [590, 632, 676, 721, 768], "shoots": true},
+  {
+   "number": 9,
+   "name": "STUDDED HIDE",
+   "kind": "armour",
+   "price": [50, 65, 82, 103, 127],
+   "note": "worn at the start; never thinned out of a shop's list"
+  },
+  {"number": 10, "name": "RING MAIL", "kind": "armour", "price": [120, 147, 177, 211, 249]},
+  {"number": 11, "name": "DOUBLE MAIL", "kind": "armour", "price": [239, 281, 327, 379, 436]},
+  {"number": 12, "name": "PLATED MAIL", "kind": "armour", "price": [421, 482, 549, 622, 702]},
+  {
+   "number": 13,
+   "name": "MYTHAN PLATE",
+   "kind": "armour",
+   "price": [682, 766, 858, 956, 1063],
+   "note": "the best armour in the shops"
+  }
+ ],
+ "source": "file 112 WA$, QU$; 154:4795"
+}

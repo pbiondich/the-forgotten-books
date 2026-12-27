@@ -1,0 +1,51 @@
+{
+ "what": "How you get from one place to another, and what is set on the way.",
+ "from the museum": [
+  {"by": "USE GOLD ARMBAND at a door (cell 115)", "to": "outdoors at 178,106", "at": "13A:5050, 8001-8010, 30003"},
+  {"by": "exhibit 2", "to": "Thornberry, town 5; outdoors you are then at 82,120", "at": "13A:4400-4403"},
+  {"by": "exhibit 5", "to": "the Three Sisters at 164,98, ST%(12)=1", "at": "13A:4420-4424"},
+  {"by": "exhibit 7", "to": "Stones of Wisdom", "at": "13A:4520"},
+  {"by": "exhibit 9", "to": "dungeon 2, Armak, at its lowest level, 8, at 0,1", "at": "13A:4560, 118:30000"},
+  {"by": "exhibit 12", "to": "dungeon 3, the Four Jewel Dungeon, level 1", "at": "13A:4620"},
+  {
+   "by": "exhibit 13",
+   "to": "the flight on Pegasus, ST%(12)=3, then the far land at 175,76, ST%(12)=2; food at least 150",
+   "at": "13A:4640-4647, 14E:3000-3010"
+  },
+  {"by": "exhibit 14 when EX%(0)=2", "to": "the ending", "at": "13A:4453-4455"}
+ ],
+ "dungeons": [
+  {"number": 1, "leaves": "outdoors", "at": "118:3400"},
+  {"number": 2, "leaves": "the museum", "at": "118:3300"},
+  {"number": 3, "leaves": "the museum", "at": "118:3300"}
+ ],
+ "dungeonStrength": {
+  "at": "118:3110-3120",
+  "what": "leaving a finished dungeon raises ZT to 25, 40 or 50 (dungeon 1, 2, 3) if it was less",
+  "finished": "ST%(11) gets 16 (with the sapphire coin and the crown), 256 (always), 2048 (with four jewels)"
+ },
+ "after death": {
+  "at": "14E:409-431, 118:420-435, 122:1810, 154:3060",
+  "what": "in castle, town and dungeon you die outdoors all the same; the museum brings you back near a random place 74..176 by 74..176 of the main land on land (macro square 44 to 50), full hit points",
+  "place": "XP and YP even, not within 133..138 by 134..138, the castle's island"
+ },
+ "flight": {
+  "at": "14E:3000-3450",
+  "legs": [
+   {"x": [75, 97], "y": 72, "water": "calm"},
+   {"x": [98, 126], "y": 71, "water": "storm"},
+   {"x": [127, 152], "y": 60, "water": "storm"},
+   {"x": [98, 122], "y": 86, "water": "storm"},
+   {"x": [127, 172], "y": 76, "water": "calm"}
+  ],
+  "between": "after each leg but the last you hang on the spot for 15 to 39 beats, which cost food too",
+  "costs": ".1 day of food a cell or beat",
+  "back": "the same legs the other way, then the museum, when you board the raft on the far land: RETURN TO MUSEUM? (14E:1076-1078)",
+  "landing": {
+   "follow": "PEGASUS SETS YOU DOWN is printed on landing",
+   "decision": "pegasus_outbound_landing_message",
+   "cartridge": "nothing is printed",
+   "at": "14E:3010"
+  }
+ }
+}

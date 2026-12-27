@@ -93,18 +93,20 @@
    "cells": 18
   },
   {
-   "file": "108",
+   "file": "sheets/letters.png",
    "what": "file 108: the game's letters, screen code n at column n%16, row n//16: @ A..Z [ pound ] arrows, then space ! \" # $ % & ' ( ) * + , - . / 0..9 : ; < = > ?",
    "columns": 16,
    "cell": [8, 8],
-   "cells": 64
+   "cells": 64,
+   "original": "108"
   },
   {
-   "file": "105",
+   "file": "sheets/letters-front-end.png",
    "what": "file 105, loaded at $0C08: the letters of the opening menus in reverse, and the pieces of the words LEGACY OF THE ANCIENTS above them",
    "columns": 16,
    "cell": [8, 8],
-   "cells": 126
+   "cells": 126,
+   "original": "105"
   },
   {
    "file": "sheets/tiles-town-brick.png",

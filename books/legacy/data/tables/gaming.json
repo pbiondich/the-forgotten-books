@@ -1,0 +1,229 @@
+{
+ "what": "The games: Blackjack, Flip-Flop, Stones of Wisdom and the stadium of the training schools.",
+ "decision": "truly random numbers everywhere (Paul; casino_random_source in legacy-rule-decisions.json). Ranges stay as in the code",
+ "blackjack": {
+  "at": "16D",
+  "cards": "a fresh INT(RND*13+1), above 10 counts 10; there is no deck, and no suits. The ace is 11, or 1 when 11 would be too much",
+  "bet": "up to your gold, at most 500; 0 ends",
+  "table": {"you": "HIT or STAY", "dealer": "one card open; draws to 17 after you stay"},
+  "order": "the dealer's first card lies face down, his second open; two aces are never dealt to him at once. Then your two",
+  "wins": {
+   "natural": "21 with two cards: twice the bet, even when the dealer has it too",
+   "five cards": "five cards not over 21: the bet",
+   "more than the dealer": "the bet",
+   "dealer over 21": "the bet",
+   "equal": "nothing changes",
+   "over 21": "you lose the bet"
+  },
+  "dealerBlackjack": "21 with two cards: you lose at once, before you can draw, unless you have a natural",
+  "leaning": [
+   {"what": "half of the dealer's naturals are undone: his hidden card is drawn again", "at": "16D:320-340"},
+   {
+    "what": "a dealer's card that would make 17 to 21 and beat you is drawn again with chance .3, unless it is an ace",
+    "at": "16D:951"
+   },
+   {"what": "the dealer's fifth card is a ten when he has less than 17", "at": "16D:950"},
+   {"what": "a card that puts you over 21 without an ace is drawn again with chance .35", "at": "16D:983-987"}
+  ],
+  "closing": {
+   "broke the bank": "more than 2000 won in one sitting: THE HOUSE IS CLOSED, and the alarm is up when you come back (AF=1)",
+   "consolation": "with 10 gold or more at the start and none at the end you get 5"
+  }
+ },
+ "flipFlop": {
+  "at": "16F, file 171",
+  "board": "32 bumpers in rows of 1, 2, 3, 4, 5, 6, 5, 6, each points left (green) or right (purple), all right at the start of a visit; after every 'interval'+1 sixtieths of a second one of them, at random, turns over, also while you bet and while the ball falls",
+  "bet": "at most 500; also a colour, white or red",
+  "practice": "free: interval 70, 100 passes of time",
+  "pays": {
+   "buckets": [1, 1, 2, 2, 5, 5],
+   "colour": "half the winnings more, rounded down, when the colour fits as well"
+  },
+  "speed": {
+   "ST%(16)": "the house's level 1 to 8",
+   "up": "one level when ST%(14)/ST%(15) > 1.4 (winnings to losses, each /9), down when < .94; both start again at 99",
+   "levels": [
+    {"level": 1, "interval": 70, "firstPass": 1, "loop": 28},
+    {"level": 2, "interval": 52, "firstPass": 1, "loop": 27},
+    {"level": 3, "interval": 46, "firstPass": 2, "loop": 26},
+    {"level": 4, "interval": 40, "firstPass": 2, "loop": 25},
+    {"level": 5, "interval": 38, "firstPass": 2, "loop": 24},
+    {"level": 6, "interval": 36, "firstPass": 3, "loop": 23},
+    {"level": 7, "interval": 34, "firstPass": 3, "loop": 22},
+    {"level": 8, "interval": 31, "firstPass": 3, "loop": 21}
+   ],
+   "at": "16F:120-148"
+  },
+  "time": "passes firstPass to 7, each a tick and 'loop' looks at the keys; then bucket 6 is taken for you. From pass 7 the border is red (16F:2220-2260)",
+  "scramble": "before each ball the interval is 2 for a while, then back (16F:2180)",
+  "ball": {
+   "rule": [
+    "bumpers are numbered 0 to 31 row by row; a bumper is 1 when it points right, 0 left, read at the moment the ball is there",
+    "c = 0. Rows 1 to 6 begin at bumper 0, 1, 3, 6, 10, 15: y = bumper(begin + c), c = c + y",
+    "row 7: y = 1 when c = 0, y = 0 when c = 6 (the walls), else y = bumper(20 + c); k = c + y - 1",
+    "row 8: y = bumper(26 + k); place = 2*k + y",
+    "bucket = place 0 to 11 of 6,5,4,3,2,1,1,2,3,4,5,6; colour red when y = 1, white when 0"
+   ],
+   "times": "sixtieths of a second after the drop: rows at 16, 50, 84, 118, 152, 187, 221, 255; down at 286",
+   "odds": "with fair bumpers of 256: buckets 1 and 2 70 each, 3 and 4 42 each, 5 and 6 16 each; colours even",
+   "source": "interface-ledger/legacy_5000-7FFF.json, SYS 20495, checked there in all 256 cases; it corrects the bucket table of minigame-machine-code-analysis.json"
+  },
+  "closing": "winnings of 800 + 500 for every 500 days, at most 2500, in one sitting: THE HOUSE IS CLOSED, alarm up (16F:3210-3220)",
+  "resets": "after 400 gold ahead the level is worked out again (16F:2000)"
+ },
+ "stones": {
+  "at": "177",
+  "costs": {"first": "the AMETHYST COIN of exhibit 7", "again": "50 gold a match"},
+  "dice": "five each, INT(RND*6+1)",
+  "bid": "more dice, or as many of a higher value",
+  "loses": "the challenger loses a die when there are at least as many as bid, else the bidder; whoever loses his last die loses the match",
+  "intelligence": {
+   "won": "+1 below 60, and +1 more below 30, and +1 more below 15",
+   "lost": "-1 above 9, and -1 more above 39, and -1 more above 49",
+   "at": "177:8050"
+  },
+  "odds": {
+   "what": "chance in 100 that the dealer allows for k more dice of a value among u unknown ones: rows u = 1 to 5, columns k = 1 to 5; 100 when k <= 0, 0 when k > u",
+   "table": [[17, 0, 0, 0, 0], [33, 3, 0, 0, 0], [50, 8, 0, 0, 0], [67, 17, 2, 0, 0], [83, 28, 5, 0, 0]],
+   "at": "177:9080-10040, 8610-8630"
+  },
+  "dealer": {
+   "patience": "ST%(33), set to 50 at every start, kept within 40 to 67; he challenges when the odds are below it. *1.2 when you challenge him rightly and your own last bid had been untrue, *.95 when his own challenge fails",
+   "listing": "177:7501-7940, 8210-8230, 8410-8520: follow the listing itself; the research's prose is in minigame-machine-code-analysis.json"
+  },
+  "first": "you begin the first round; then whoever lost a die begins"
+ },
+ "training": {
+  "at": "172, file 173",
+  "costs": 50,
+  "kinds": {
+   "armour": "turn to face the bolt and it is stopped: raises ENDURANCE, ST%(20)",
+   "weapons": "shoot the bolts: raises DEXTERITY, ST%(21), in Alanville and Laingsburg"
+  },
+  "waves": {
+   "level": "SB from 1 to 7, three waves each",
+   "bolts": "20, 30, 25 for waves 1, 2, 3; from level 3 on 25, 35, 40",
+   "startLevel": "INT((r less the gifts)/3), at least 1, with r = the rating you have and gifts 1 above 0, 1 more above 4, 1 more above 8",
+   "hits": "five end it",
+   "at": "172:500-630"
+  },
+  "rating": {
+   "formula": "S9 = 3*(SB-1) + SC - 1; rating = S9, +1 above 0, +1 more above 3, +1 more above 6",
+   "effect": "the difference to your old rating is added to EN or AG, also when it is negative",
+   "at": "172:2000-2340"
+  },
+  "engine": {
+   "levels": [
+    {
+     "level": 0,
+     "chance": 39,
+     "mostMisses": 25,
+     "pause": 35,
+     "fireHeld": 1,
+     "betweenArrows": 41,
+     "arrowDivider": 1,
+     "pictureDivider": 1,
+     "rasterStep": 160,
+     "divider": 3
+    },
+    {
+     "level": 1,
+     "chance": 39,
+     "mostMisses": 30,
+     "pause": 35,
+     "fireHeld": 3,
+     "betweenArrows": 41,
+     "arrowDivider": 1,
+     "pictureDivider": 1,
+     "rasterStep": 176,
+     "divider": 2
+    },
+    {
+     "level": 2,
+     "chance": 80,
+     "mostMisses": 25,
+     "pause": 20,
+     "fireHeld": 3,
+     "betweenArrows": 41,
+     "arrowDivider": 1,
+     "pictureDivider": 1,
+     "rasterStep": 160,
+     "divider": 2
+    },
+    {
+     "level": 3,
+     "chance": 204,
+     "mostMisses": 30,
+     "pause": 13,
+     "fireHeld": 3,
+     "betweenArrows": 41,
+     "arrowDivider": 1,
+     "pictureDivider": 1,
+     "rasterStep": 160,
+     "divider": 2
+    },
+    {
+     "level": 4,
+     "chance": 65,
+     "mostMisses": 17,
+     "pause": 14,
+     "fireHeld": 3,
+     "betweenArrows": 22,
+     "arrowDivider": 1,
+     "pictureDivider": 1,
+     "rasterStep": 230,
+     "divider": 1
+    },
+    {
+     "level": 5,
+     "chance": 235,
+     "mostMisses": 27,
+     "pause": 12,
+     "fireHeld": 3,
+     "betweenArrows": 22,
+     "arrowDivider": 1,
+     "pictureDivider": 1,
+     "rasterStep": 230,
+     "divider": 1
+    },
+    {
+     "level": 6,
+     "chance": 217,
+     "mostMisses": 29,
+     "pause": 7,
+     "fireHeld": 3,
+     "betweenArrows": 22,
+     "arrowDivider": 1,
+     "pictureDivider": 1,
+     "rasterStep": 230,
+     "divider": 1
+    },
+    {
+     "level": 7,
+     "chance": 255,
+     "mostMisses": 23,
+     "pause": 5,
+     "fireHeld": 3,
+     "betweenArrows": 22,
+     "arrowDivider": 1,
+     "pictureDivider": 1,
+     "rasterStep": 176,
+     "divider": 1
+    }
+   ],
+   "fields": {
+    "chance": "of 256, that a waiting bolt starts at a step",
+    "mostMisses": "after so many misses it starts anyway",
+    "pause": "steps before the next, plus 0 to 31",
+    "fireHeld": "looks at the button before it counts",
+    "betweenArrows": "looks between two arrows",
+    "divider": "screen beats for one step of the bolts",
+    "rasterStep": "added to a counter of 262 lines each beat: the larger, the more beats",
+    "arrowDivider": "beats a step of the arrows",
+    "pictureDivider": "beats a picture of the bolts"
+   },
+   "rules": "a bolt comes from one of four sides, never twice from the same, and is on you after 70 steps; six at most at once; two arrows at most, each flies 34 beats; an arrow and a bolt destroy each other only on the same line. Level 0 is practice: 10 bolts, ten hits",
+   "source": "file 173 $7E92, $7EE2; interface-ledger/legacy_5000-7FFF.json, SYS 28755"
+  }
+ }
+}

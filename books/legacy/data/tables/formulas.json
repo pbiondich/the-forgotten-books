@@ -1,0 +1,243 @@
+{
+ "what": "The arithmetic of the rules, with BASIC's -1 for true worked in. It is a guide to the listings (data/listings), not a replacement: they decide.",
+ "words": {
+  "RND": "0 up to but not 1, new each time",
+  "INT": "rounds down, also where the original only stored into a whole-number variable",
+  "AG EN ZT KA SM": "dexterity, endurance, strength, charm, intelligence",
+  "WT AT": "kind of weapon in hand, armour worn",
+  "V6 V7": "tables/equipment.json, strength outdoors"
+ },
+ "outdoors": [
+  {
+   "name": "creatures come",
+   "at": "14E:1301-1302",
+   "basic": "IFRND(1)*(LV+8)>STHENRETURN",
+   "reads": "after a step that was taken, when RND*(LV+8) <= meet (tables/terrain.json)"
+  },
+  {
+   "name": "bandits' ambush",
+   "at": "14E:1304, 12000-12040",
+   "basic": "IFPI%(15)>0ANDTQ>500AND(RND(1)<.06ORLV>2)ANDLV<7",
+   "reads": "when creatures come, you have the Compendium, TQ > 500 and LV < 7: always at level 3 or more, else 6 in 100. Takes the Compendium and seven blows of RND*HP/10 (HP/10 counts as 20 above 200 HP); ST%(22)=-3000"
+  },
+  {
+   "name": "how many",
+   "at": "14E:1305-1306",
+   "basic": "S%=TQ/2500+1:IFS%>7THENS%=7: S=RND(1):V0%=S^(3.2*S+.83)*S%+1",
+   "reads": "most = min(7, INT(TQ/2500+1)); r = RND; number = INT(r^(3.2*r+.83)*most + 1)"
+  },
+  {
+   "name": "near or far",
+   "at": "14E:1306-1313, 1324-1325",
+   "basic": null,
+   "reads": "half are on you at once; else they come from a side: UNKNOWN CREATURE APPROACHING. A step away from them avoids them with .65, sideways (and, failing that, away) with .3"
+  },
+  {"name": "which", "at": "14E:1602-1610", "basic": null, "reads": "see tables/terrain.json and creatures.json"},
+  {
+   "name": "their hit points",
+   "at": "14E:1620",
+   "basic": "AH%(I)=(MWH%(V%)AND255)*(.35+RND(1)/4)*(2+ST%(12))",
+   "reads": "INT(hitPoints*(.35+RND/4)*(2+ST%(12))) each: ST%(12) is 0 on the main land, 1 on the islands, 2 on the far land"
+  },
+  {
+   "name": "their attack",
+   "at": "14E:1350-1366",
+   "basic": null,
+   "reads": "each hits with chance min(.75, nimbleness/(AG+10)/2); damage together = INT(.9999 + sum of attack*1.7*(RND+.4)/EN/(V6+2)*(2+ST%(12)))"
+  },
+  {
+   "name": "falling unconscious",
+   "at": "14E:1367-1380, 1500",
+   "basic": null,
+   "reads": "when HP <= V5 and not below 1. V5 is drawn anew after each time: 4 in 10 it is 18*(.7+RND), else -1000 (never). You wake with 60 to 110 HP; each with chance .5: half your food if over 50, all your gold, the weapon in your hand"
+  },
+  {
+   "name": "your blow hits",
+   "at": "14E:8010-8020",
+   "basic": "S=AG^.8/V9*(18+V7)/11:IFWT=V4THENS=1: IFRND(1)<STHEN8040",
+   "reads": "when RND < AG^.8/nimbleness*(18+V7)/11; always with the weapon it dreads",
+   "correction": "the research's analysis has this the wrong way round"
+  },
+  {
+   "name": "your blow",
+   "at": "14E:8040-8041",
+   "basic": null,
+   "reads": "INT(ZT*(V7/6+.5)/(1+2*RND)); against a creature that dreads some other weapon INT(RND*4+V7/1.3+1); with the weapon it dreads INT(ZT+RND*20)"
+  },
+  {
+   "name": "magic outdoors",
+   "at": "14E:7100-7120",
+   "basic": null,
+   "reads": "fizzles when RND*45 > SM+20; else INT((s-22.5)*15*(RND+1)), s = 24 flame, 25 firebolt"
+  },
+  {
+   "name": "getting away",
+   "at": "14E:1001-1004",
+   "basic": "IFRND(1)>V9*V0%^.3/AG/5ORRND(1)<.3ORAF=12ORV2>3",
+   "reads": "when RND > nimbleness*number^.3/AG/5, or RND < .3, or they are friends, or after four tries"
+  },
+  {
+   "name": "after the fight",
+   "at": "14E:8100-8400",
+   "basic": null,
+   "reads": "food is offered when the creature has some, 6 in 10 times, 4 in 10 when you have more than 200 days"
+  },
+  {
+   "name": "spoils",
+   "at": "14E:8130, 8200-8210",
+   "basic": null,
+   "reads": "food: sum over the creatures of (.7+.6*RND)*food; 1 in 100 a museum coin; without a weapon in slot 4, 4 in 100 a weapon (found, no gold); else INT((.7+.6*RND)*number*gold)"
+  },
+  {
+   "name": "bad meat",
+   "at": "14E:1055-1063, 8140",
+   "basic": null,
+   "reads": "for ten steps after eating, once TQ >= 500: each step with chance .005, or .03 for meat that makes ill, costs INT(HP/3/(1+RND))"
+  },
+  {
+   "name": "friends sell",
+   "at": "14E:4020-4320",
+   "basic": null,
+   "reads": "a friend offers one of: a coin (2 in 10 when the queue has one) for 50+RND*LV*20; a potion of 30 to 69 HP for hp/3*(2 to 3) (3 in 10, or 5 in 10 below 100 HP); food 25 to 54 days for days/2*(1.5 to 2.5) (.45, but .25 below 50 days: the original turns it the wrong way); else a weapon or armour (below)"
+  },
+  {
+   "name": "a friend's weapon or armour",
+   "at": "14E:4200-4250, 4700-4724",
+   "basic": null,
+   "reads": "weapon when slot 4 is free, armour when 7 is (4 in 10 armour when both). s = 10+TQ/600 or 11+TQ/1133; k = INT(min(s/5, 8 or 4)*(.4+RND/1.3)), 1 to INT of that; quality INT(RND*min(4, s-5*k)); price INT(formula with q/4 in place of q/2.8 and q/3.5 * (.6+.4*RND))"
+  },
+  {
+   "name": "resurrection",
+   "at": "14E:411-431",
+   "basic": null,
+   "reads": "see items.json lostAtDeath and journeys.json; a debt becomes the bank balance if that is less"
+  }
+ ],
+ "town": [
+  {
+   "name": "your blow hits a guard",
+   "at": "154:2500",
+   "basic": null,
+   "reads": "RND < (AG+16)*(99+8*WT)/7000/VD, VD = guardDefenceTimes99/99; magic RND < .15*SQR(SM)"
+  },
+  {
+   "name": "your blow",
+   "at": "154:2555",
+   "basic": null,
+   "reads": "b = INT(1+ZT*(WT/2+1)/4); INT(b/2+RND*b). Magic: b = (1.5 flame, 2.5 firebolt)*(22+22*RND); INT(b/distance+1)",
+   "source": "154:2840"
+  },
+  {
+   "name": "a guard's blow",
+   "at": "154:3020-3030",
+   "basic": null,
+   "reads": "misses when RND < AG/80; else INT(VB*(120+250*RND)/(A+3)^.8/EN^.8+3), VB = guardAttackTimes99/99, A = AT-8 with armour (1 to 5), 0 without",
+   "basic_note": "AT+8*(AT>0)"
+  },
+  {"name": "guards' hit points", "at": "154:25030", "basic": null, "reads": "guardHitPoints of the town, all alike"},
+  {
+   "name": "buy-back bargaining",
+   "at": "154:7200-7480",
+   "basic": null,
+   "reads": "S8 = min(price, INT(price*KA^.7/11)); his first offer S5 = INT(S8*6/14 + RND*S8/14), the most he will pay S8. Follow the listing for the steps between"
+  }
+ ],
+ "castle": [
+  {
+   "name": "your blow hits a guard",
+   "at": "122:2502",
+   "basic": null,
+   "reads": "RND < (AG+13)*(99+11*WT)/7500/V5, V5 = 1 in the castle, AG/26 in the fortress; magic RND < .17*SQR(SM)"
+  },
+  {
+   "name": "your blow",
+   "at": "122:2550",
+   "basic": null,
+   "reads": "b = INT(ZT*(WT/2+1)/7); INT(b+2*RND*b). Magic: (1.5 or 2.5)*(28+28*RND)/distance, a fifth of it in the fortress",
+   "source": "122:2840"
+  },
+  {
+   "name": "a guard's blow",
+   "at": "122:3020, 3200",
+   "basic": null,
+   "reads": "misses when RND < AG/99; else INT(V1^1.8*V6*(300+600*RND)/(A+2)/EN^.9+2); V1 = level 1 or 2, V6 = 1 castle, 3.5 fortress; A as in town"
+  },
+  {
+   "name": "guards' hit points",
+   "at": "122:380-381",
+   "basic": null,
+   "reads": "Q+RND: 30 on castle level 1, 50 on level 2 (V1=2 adds 20), 140 in the fortress level 1, 160 on level 2",
+   "note": "Q=30-110*(V%=2)-20*(V1=2)"
+  },
+  {
+   "name": "gas",
+   "at": "122:3800-3810",
+   "basic": null,
+   "reads": "each turn INT(V2+RND*50); V2 = ST%(19)/4 after the gas trap"
+  },
+  {
+   "name": "the Compendium attacks",
+   "at": "122:5500-5597, 20500-20540",
+   "basic": null,
+   "reads": "VD starts at 140; each turn INT(VD/2+RND*VD/2), and with 25 herbs or more INT(h/2+RND*h/2) of them, h = INT(herbs/9). A jewel at 222: VD*.95; at 223: ends it"
+  },
+  {
+   "name": "the Warlord attacks",
+   "at": "122:5700-5740",
+   "basic": null,
+   "reads": "each turn INT(80+99*RND); he has 420 hit points (122:7250)"
+  }
+ ],
+ "dungeon": [
+  {
+   "name": "a hidden trap",
+   "at": "118:1140-1181",
+   "basic": "S%=(RND(1)*50+10)*V2^1.6*(1-.6*(TC=10))",
+   "reads": "INT((10+50*RND)*V2^1.6), 1.6 times as much for a hole",
+   "note": "the comparison is -1, so the hole hurts more, not less"
+  },
+  {
+   "name": "a creature appears",
+   "at": "118:6500-6530",
+   "basic": null,
+   "reads": "each turn without one beside you, 5.5 in 100, while fewer than 2+2*V2 are about: a random open cell 1..14 by 1..14, kind INT(RND*6), 6 more below level 4"
+  },
+  {
+   "name": "its attack",
+   "at": "118:6030-6055",
+   "basic": null,
+   "reads": "hits when RND*70 > AG; see dungeon-creatures.json"
+  },
+  {
+   "name": "your blow",
+   "at": "118:7020-7036",
+   "basic": null,
+   "reads": "hits when RND*70 < AG+30; INT((RND+.5)/45*(ZT+30)*(VD+4)*1.5), 2.5 for 1.5 under PSYCHO STRENGTH",
+   "correction": "the research's analysis says psycho strength weakens; the comparison is -1, so 1.5-(VE>0) is 2.5"
+  },
+  {
+   "name": "magic",
+   "at": "118:8030-8050",
+   "basic": null,
+   "reads": "fizzles when RND*45 > SM+15, or 5 in 100; else INT((1/distance+.3)*45*(1+RND)), doubled for a firebolt"
+  },
+  {
+   "name": "befuddle",
+   "at": "118:8150-8160",
+   "basic": null,
+   "reads": "with 250 HP or more 7 in 100 backfire: you lose 5 to 9 turns. Else creatures stand still for V1/2+25 to 34 turns"
+  },
+  {
+   "name": "chest",
+   "at": "118:4515-4583",
+   "basic": null,
+   "reads": "from level 3 down 3 in 100 a trap: HP/4 (450 to 500 above 2000). Else 84 in 100 gold; else 3 in 10 a coin; else armour if slot 7 is free, a weapon if slot 4 is; else gold. Gold INT((V5+10*V2)*20*RND+60), until GD passes VF, set on arrival to GD+8000+9000*V2: then THE CHEST IS EMPTY"
+  },
+  {
+   "name": "box",
+   "at": "118:4600-4630",
+   "basic": null,
+   "reads": "from level 2 down without a compass 4 in 10 a compass; else INT((.5+RND)*LV*50+20) hit points"
+  }
+ ]
+}

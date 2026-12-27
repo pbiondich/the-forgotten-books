@@ -694,9 +694,9 @@ def stadium():
 def letters():
     game, front = original("108"), original("105")
     cells = [d.glyph(game[8 * n:8 * n + 8], 1, d.CLEAR) for n in range(64)]
-    sheet("letters", cells, 16, 8, 8, "file 108: the game's letters, screen code n at column n%16, row n//16: @ A..Z [ pound ] arrows, then space ! \" # $ % & ' ( ) * + , - . / 0..9 : ; < = > ?", file="108")
+    sheet("letters", cells, 16, 8, 8, "file 108: the game's letters, screen code n at column n%16, row n//16: @ A..Z [ pound ] arrows, then space ! \" # $ % & ' ( ) * + , - . / 0..9 : ; < = > ?", original="108")
     cells = [d.glyph(front[8 * n:8 * n + 8], 1, d.CLEAR) for n in range(len(front) // 8)]
-    sheet("letters-front-end", cells, 16, 8, 8, "file 105, loaded at $0C08: the letters of the opening menus in reverse, and the pieces of the words LEGACY OF THE ANCIENTS above them", file="105")
+    sheet("letters-front-end", cells, 16, 8, 8, "file 105, loaded at $0C08: the letters of the opening menus in reverse, and the pieces of the words LEGACY OF THE ANCIENTS above them", original="105")
     art("letters", "letters", "The game's letters", "the game", d.side_by_side([d.crop([sum((d.glyph(game[8 * (r * 16 + c):8 * (r * 16 + c) + 8], 1, 0)[y] for c in range(16)), []) for r in range(4) for y in range(8)], 0, 0, 128, 32)]),
         where="everywhere", pixels="fine", what="64 shapes; the original has capital letters only", sheet={"file": "sheets/letters.png", "x": 0, "y": 0, "width": 128, "height": 32}, scale=8)
 

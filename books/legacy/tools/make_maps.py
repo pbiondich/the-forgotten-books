@@ -120,7 +120,7 @@ def towns(town_names):
             stock[str(kind)] = {"byte": bits, "qualities": [q for q in range(5) if bits >> q & 1]}
         names = known["names"]
         value = {
-            "id": slug(name), "kind": "town", "number": number, "name": name, "file": file_id, "insideFile": inside_id,
+            "id": "towns/" + slug(name), "kind": "town", "number": number, "name": name, "file": file_id, "insideFile": inside_id,
             "tileSet": "town-stone" if number in CHARSET_111 else "town-brick", "meaning": "town", "width": 80, "height": 40,
             "entry": {"x": tail[0], "y": tail[1]}, "outsideTile": tail[66],
             "shops": {k: names[i] or None for i, k in enumerate(SHOPS)},

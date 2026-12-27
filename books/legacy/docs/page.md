@@ -74,7 +74,7 @@ The two games played by hand:
 17. In the stadium a press on a side turns you there, and shoots with the bow, for as long as it lasts. On a controller, A shoots once a press.
 18. The bet starts empty, so that nobody bets all he has by leaning on Enter.
 19. Leaving in the middle of a wave and coming back plays the wave again. The rules keep it so.
-20. BASIC's own waiting times are reckoned, as in `src/contests/flipflop.ts`. When the ball is where, the page takes from `AT_ROW` and `FALL` there; the audit of 27 December found them a quarter too slow, and when they are put right the picture and the whistle follow by themselves.
+20. BASIC's own waiting times are reckoned, as in `src/contests/flipflop.ts`. When the ball is where, the page takes from `SEEN_AT_ROW` and `SEEN_DOWN` in `src/pack/contests.ts`, for the picture and for the whistle.
 
 Sound:
 

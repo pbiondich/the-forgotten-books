@@ -1,7 +1,7 @@
 // The gaming houses, the Stones and the schools beside the original's programs 16D, 16F, 177 and 172, and their two machines beside its machine code.
 import test from 'node:test'; import assert from 'node:assert/strict'; import { readFileSync } from 'node:fs';
-import { blackjack } from '../src/contests/blackjack.ts'; import { AT_ROW, Board, boardOf, drop, flipflop, FALL, meetHouse, patience, SCRAMBLE } from '../src/contests/flipflop.ts'; import { Arena, beginsAt, boltsIn, markFor, stadium, type ArenaTerms } from '../src/contests/stadium.ts'; import { stones } from '../src/contests/stones.ts';
-import { StateDice } from '../src/dice.ts'; import { Game } from '../src/game.ts'; import { HOUSE, PAYS } from '../src/pack/contests.ts'; import { load, save } from '../src/save.ts'; import { newState, type Dir, type State } from '../src/state.ts'; import type { Event } from '../src/events.ts'; import type { Turn } from '../src/turn.ts'; import { CONTESTS } from '../src/words/contests.ts';
+import { blackjack } from '../src/contests/blackjack.ts'; import { Board, boardOf, drop, flipflop, meetHouse, patience, SCRAMBLE } from '../src/contests/flipflop.ts'; import { Arena, beginsAt, boltsIn, markFor, stadium, type ArenaTerms } from '../src/contests/stadium.ts'; import { stones } from '../src/contests/stones.ts';
+import { StateDice } from '../src/dice.ts'; import { Game } from '../src/game.ts'; import { AT_ROW, FALL, HOUSE, PAYS, SEEN_AT_ROW, SEEN_DOWN } from '../src/pack/contests.ts'; import gaming from '../data/tables/gaming.json' with { type: 'json' }; import { load, save } from '../src/save.ts'; import { newState, type Dir, type State } from '../src/state.ts'; import type { Event } from '../src/events.ts'; import type { Turn } from '../src/turn.ts'; import { CONTESTS } from '../src/words/contests.ts';
 import { BallMachine, ContestBeside, StadiumMachine, type Contest, type Hand } from './original/contests.ts'; import { atTheTable, seated, train, type Purse } from './contest-player.ts';
 
 const FULL = !!process.env.FULL, MANY = FULL ? 8 : 1;
@@ -54,8 +54,20 @@ test('Flip-Flop: the board, tick by tick, and the ball, beside the machine code'
   const m = new BallMachine(), r = rnd(4); for (let k = 0; k < 40 * MANY; k++) { const seed = k * 31 + 7, interval = pick(r, [2, 8, 31, 34, 40, 50, 70]), a = new Board(seed, interval, Math.floor(r() * 2 ** 32), m.m[0x96]); m.dice = new StateDice({ dice: seed }); m.bumpers = a.bumpers; m.interval(interval); for (let i = 0; i < 400; i++) { a.tick(); m.tick(); if (i === 200) { a.interval = 2; m.interval(2); } assert.deepEqual(m.bumpers, a.bumpers, `${k}, ${i}`); } assert.equal(m.m[0x96], a.since); }
   const all = new Set<string>(); for (let k = 0; k < 1500 * MANY; k++) { const a = new Board(1, 0, Math.floor(r() * 2 ** 32)); m.bumpers = a.bumpers; const ball = drop(a), there = m.drop(); assert.deepEqual({ bucket: ball.bucket, red: ball.red }, there); assert.deepEqual(m.bumpers, a.bumpers); all.add(ball.way.join('')); } assert.ok(all.size > 180, String(all.size));
 });
+test('Flip-Flop: when the ball meets each row, by the cycles of the original’s own code with all its waits', () => {
+  const m = new BallMachine(), t = gaming.flipFlop.ball.times, board = (bits: number[]) => { m.bumpers = Array.from({ length: 32 }, (_, i) => !!bits[i % bits.length]); return m.timed(); }, about = (c: { rows: number[]; down: number }) => ({ rows: c.rows, down: c.down });
+  assert.deepEqual(about(board([1, 0])), t.firstOfVisit.cycles, 'the first ball after the file is loaded'); const b = board([1, 0]); assert.deepEqual({ ...about(b), held: b.held[0] }, t.cycles, 'and any later one'); assert.equal(new Set(b.held).size, 1);
+  // From the cycles to the table: the machine's load is the one number that is estimated.
+  const long = (1 + t.load) / t.tick, still = b.held[0] * long - 1, ticks = (c: { rows: number[]; down: number }) => ({ rows: c.rows.map((n, i) => Math.floor(n * long - i * still)), down: Math.floor(c.down * long - 8 * still) });
+  assert.deepEqual({ rows: [...AT_ROW], down: FALL }, ticks(b)); assert.deepEqual(t.firstOfVisit.ticks, ticks(t.firstOfVisit.cycles)); b.rows.forEach((n, i) => assert.ok(Math.abs(n * long - SEEN_AT_ROW[i]) < 0.06)); assert.ok(Math.abs(b.down * long - SEEN_DOWN) < 0.06);
+  // Whichever way it goes, it is never as much as one sixtieth off (all 256 ways were run once; here a few).
+  for (const bits of [[0], [0, 1], [1, 1, 0], [0, 0, 1, 1, 1]]) { const c = board(bits); assert.equal(c.held[0], t.cycles.held); assert.equal(c.rows.length, 8); c.rows.forEach((n, i) => assert.ok(Math.abs(n - t.cycles.rows[i]) < t.tick, `${bits} row ${i}: ${n}`)); assert.ok(Math.abs(c.down - t.cycles.down) < t.tick); }
+});
+test('Flip-Flop: who reads the board without a mistake wins what the audit found in the original: 77 in 100 at the easiest speed, 59 at the hardest', () => {
+  for (const [level, wins] of [[1, 0.77], [8, 0.59]]) { const r = rnd(level * 77), { interval } = HOUSE[level - 1], many = 20000; let won = 0; for (let k = 0; k < many; k++) { const b = new Board(Math.floor(r() * 2 ** 32), interval, Math.floor(r() * 2 ** 32), Math.floor(r() * interval)), rest = new Board(0, 0, b.now.bumpers); if (drop(rest).bucket === drop(b).bucket) won++; } assert.ok(Math.abs(won / many - wins) < 0.015, `level ${level}: ${won / many}`); }
+});
 test('Flip-Flop: a board goes on from how it stood, and the odds of a fair one are the buckets’ 70, 42 and 16 in 256', () => {
-  const a = new Board(99, 40); a.run(1234); const t = a.now, b = new Board(t.seed, t.interval, t.bumpers, t.since); a.run(5000, 7); b.run(5000, 7); assert.deepEqual(a.now, b.now); assert.equal(AT_ROW.length, 8); assert.equal(FALL, 286);
+  const a = new Board(99, 40); a.run(1234); const t = a.now, b = new Board(t.seed, t.interval, t.bumpers, t.since); a.run(5000, 7); b.run(5000, 7); assert.deepEqual(a.now, b.now); assert.equal(AT_ROW.length, 8);
   const n = Array(7).fill(0), r = rnd(8); let red = 0; for (let i = 0; i < 40000; i++) { const d = drop(new Board(1, 0, Math.floor(r() * 2 ** 32))); n[d.bucket]++; red += +d.red; } [0, 70, 70, 42, 42, 16, 16].forEach((w, i) => assert.ok(Math.abs(n[i] / 40000 - w / 256) < 0.01, `${i}: ${n[i]}`)); assert.ok(Math.abs(red / 40000 - 0.5) < 0.01); assert.deepEqual(PAYS, [1, 1, 2, 2, 5, 5]);
   // What the player is told is enough to see what the rules will find: nobody loses by a board that differs from the one he sees.
   for (let k = 0; k < 50; k++) { const s = newState('T', k); s.hero.gold = 1000; const g = seated(s, flipflop); g.answer(false, false, 10, 1); const q = g.question as Contest, own = boardOf(q); own.run(300); own.run(SCRAMBLE, 2); own.run(90); const want = drop(own); g.take(); g.answer({ before: 300, ticks: 90, bucket: want.bucket }); const e = g.take().find((e) => e.e === 'ball') as Event & { e: 'ball' }; assert.deepEqual([e.bucket, e.red, e.way], [want.bucket, want.red, want.way]); assert.ok(g.s.hero.gold > 1000); }
@@ -71,6 +83,9 @@ test('Stones of Wisdom: whole visits, the same as in the original', () => {
 
 /** A session in which so many hits are taken in each wave. */
 const taken: Hand = (q, r) => { const t = q.terms, n = t.hits + Math.floor(r() * (r() < 0.2 ? 6 : 1.4)); return { answer: { hits: n > t.limit ? t.limit + 2 : n, last: Math.floor(r() * 4) } }; };
+test('Stones: whoever remembers what the dealer has named wins about half his matches', () => {
+  let won = 0, lost = 0; for (let k = 0; k < 250; k++) { const s = newState('T', k * 13 + 1); Object.assign(s.hero, { gold: 9999, intelligence: 30 }); const g = seated(s, stones), p: Purse = { bet: 1, came: 0, games: 4 }; while (g.question) { g.answer(atTheTable(g.question, g.s.table, 9999, p, () => 0.5)!); for (const e of g.take()) if (e.e === 'say') { if (e.id === 'contests.smarter') won++; if (e.id === 'contests.duller') lost++; } } } assert.ok(won / (won + lost) > 0.44 && won / (won + lost) < 0.57, `${won} of ${won + lost}`);
+});
 test('the training schools: whole visits, the same as in the original', () => {
   for (const school of ['armor', 'weapon'] as const) { const seen = visits('172', 400 * MANY, (g) => stadium(g, school), taken, () => [], () => ({ SF: school === 'weapon' ? 1 : 0 })); said(seen, '172', [...(school === 'armor' ? ['weaponTraining', 'brief7'] : ['armorTraining']), 'endurance', 'dexterity']); }
 });

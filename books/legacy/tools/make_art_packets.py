@@ -5,12 +5,11 @@
     python3 books/legacy/tools/make_art_packets.py --check    makes them in memory and compares, dot for dot
 
 Every packet gets
-    sheet.png     to read: each object with its number and name, creatures on their original dark cards
-    start*.png    finished figures of the family, in exact blocks on one flat colour, for the model to change into ours
-    originals*.png  the original's pictures of the same things in the same places, for silhouette and colour only
-    upload*.png   where nothing in the family is near, or for a painting: the original's picture to redraw
-Packet 00 also gets the three references that go along: style-figures, style-painting, style-place.
-packets/layouts.json says how every returned sheet is laid out, for art_intake.py.
+    sheet.png     to read: each picture with its number and name
+    upload*.png   to send to the image model: one picture at a time, without words
+Packet 00 also gets the two references that go along: style-painting and style-place.
+packets/layouts.json lists every name a picture may come back under, for art_intake.py.
+Everything drawn in pixels is made by sprites/ at the top of the repository; make_sprite_inputs.py serves it and borrows from here.
 
 Needs Python 3.10 or later and Pillow. The labels are set in the game's own letters, so no font is needed.
 The words that go with each sheet are in prompts.md beside it and are written by hand.
@@ -247,163 +246,10 @@ FULL = (1536, 1024)
 LAYOUTS: dict[str, dict] = {}
 
 
-def returned(name: str, cells: list, columns: int, ground=MAGENTA, dots: int = 96, also=None) -> None:
-    """How the sheet that comes back under this name is to be cut. None is a cell that is not wanted."""
-    LAYOUTS[name] = {"kind": "figures", "columns": columns, "rows": -(-len(cells) // columns), "ground": "#%02X%02X%02X" % ground, "dots": dots, "cells": cells}
-    if also:
-        LAYOUTS[name]["mirrored"] = also
-
-
 def paintings(prefix: str, names: list[str], things: list[Thing], scale: int = 6):
     for n, name in enumerate(names):
         LAYOUTS[f"{prefix}-{n + 1}-{name}"] = {"kind": "painting"}
     return panels(things, 2, scale)
-
-
-# ---- figures are made by changing finished ones ---------------------------------------------------------------------
-
-HERO = BOOK.parent.parent / "sprites" / "master" / "master_reference.png"  # approved by Paul, 26 December 2026
-WEB = BOOK.parent / "landor" / "web" / "art"
-
-# Which finished figure of Landor's each of ours is changed from: the sheet, and the number of the square on it.
-FROM = {
-    "creature-00-pixie": ("cast96", 68), "creature-01-strider": ("new96", 18), "creature-02-farmer": ("new96", 13), "creature-03-eaton-warrior": ("new96", 26),
-    "creature-04-bandit": ("new96", 24), "creature-05-shadow-wisp": ("new96", 65), "creature-06-huggyn": ("cast96", 37), "creature-07-sprayfish": ("new96", 28),
-    "creature-08-wave-skimmer": ("new96", 76), "creature-09-sea-swallow": ("new96", 63), "creature-10-giant-mantray": ("cast96", 58), "creature-11-wind-stalker": ("new96", 98),
-    "creature-12-scorpod": ("new96", 34), "creature-13-bone-dweller": ("new96", 17), "creature-14-practon-piercer": ("new96", 80), "creature-15-carrion-mangler": ("cast96", 26),
-    "creature-16-ventro-flailer": ("cast96", 25), "creature-17-stinging-rakish": ("new96", 70), "creature-18-blistopod": ("new96", 63), "creature-19-pit-striker": ("new96", 77),
-    "creature-20-slash-nettle": ("new96", 69), "creature-21-venom-floater": ("cast96", 24), "creature-22-pulp-crawler": ("new96", 59), "creature-23-thrust-creeper": ("new96", 67),
-    "creature-24-slime-weird": ("cast96", 73), "creature-25-scrabbler": ("cast96", 60), "creature-26-neural-cloud": ("new96", 74), "creature-27-churler": ("cast96", 40),
-    "creature-28-rock-beetle": ("new96", 66), "creature-29-mammoth-screecher": ("new96", 54), "creature-30-mime-ghoul": ("cast96", 61), "creature-31-maston-leaper": ("new96", 42),
-    "dungeon-creature-00-nerve-streaker": ("new96", 79), "dungeon-creature-01-gnasher-turtle": ("cast96", 20), "dungeon-creature-02-tendro-snapper": ("cast96", 22),
-    "dungeon-creature-04-grappler": ("cast96", 62), "dungeon-creature-05-knuckles": ("new96", 19), "dungeon-creature-07-mr-potato": ("new96", 50),
-    "dungeon-creature-08-raker-brute": ("cast96", 56), "dungeon-creature-09-blue-lion": ("new96", 58), "dungeon-creature-10-giant-slug": ("new96", 63),
-    "dungeon-creature-11-slime-wart": ("new96", 21), "raft": ("new96", 94), "pegasus": ("new96", 86),
-}
-
-
-def finished(ident: str) -> Image.Image:
-    """One of Landor's figures at its own size, 96 dots at most."""
-    name, n = FROM[ident]
-    sheet = Image.open(WEB / f"{name}.png").convert("RGBA")
-    figure = sheet.crop((96 * (n % 16), 96 * (n // 16), 96 * (n % 16) + 96, 96 * (n // 16) + 96))
-    return figure.crop(figure.getchannel("A").getbbox())
-
-
-def hero_views() -> list[Image.Image]:
-    """The approved hero from the side, from the front and from behind, at his own size."""
-    from art_intake import cut, in_blocks
-    return list(cut(in_blocks(Image.open(HERO)).image, 3, 1, exact=True).pieces.values())
-
-
-def start(figures: list[Image.Image], columns: int, block: int, ground=MAGENTA) -> Image.Image:
-    """A sheet to be edited: figures in their own dots, each dot one exact block, feet of a row on one line."""
-    width, height = FULL[0] // block, FULL[1] // block
-    rows = -(-len(figures) // columns)
-    page = Image.new("RGB", (width, height), ground)
-    cell_w, cell_h = width // columns, height // rows
-    for n, figure in enumerate(figures):
-        assert figure.width < cell_w and figure.height < cell_h, (n, figure.size, cell_w, cell_h)
-        tallest = max(f.height for f in figures[n // columns * columns:(n // columns + 1) * columns])
-        floor = n // columns * cell_h + (cell_h + tallest) // 2
-        page.paste(figure, (n % columns * cell_w + (cell_w - figure.width) // 2, floor - figure.height), figure)
-    sheet = Image.new("RGB", FULL, ground)
-    sheet.paste(enlarged(page, block), (0, 0))
-    return sheet
-
-
-def changed(name: str, key: str, idents: list[str], things: list[Thing], columns: int = 2, block: int = 5, ground=MAGENTA) -> dict:
-    """A sheet of family figures to be changed into ours, and the original's own pictures in the same places."""
-    returned(name, idents, columns, ground=ground)
-    return {f"start-{key}": start([finished(i) for i in idents], columns, block, ground), f"originals-{key}": grid(things, columns, *FULL, ground=ground)["upload"]}
-
-
-def steps_to_read(who: str) -> Image.Image:
-    """All the shapes the original has, for the person who judges the returns."""
-    names = ["standing", "step 1", "step 2", "step 3"]
-    return grid([Thing(f"side, {n}", who, f) for n, f in zip(names, (10, 6, 7, 8))] + [Thing(f"front and back, {n}", who, f) for n, f in zip(names, (0, 1, 0, 2))],
-                4, 1536, 768)["sheet"]
-
-
-def hero():
-    """Whoever stands in three views is made by sprites/ at the top of the repository. The steps are not in it yet."""
-    returned("01-2-steps-side", ["hero-side-near-leg", "hero-side-passing", "hero-side-far-leg"], 3)
-    returned("01-3-steps-front-back", ["hero-front-step", "hero-back-step"], 2, also={"hero-front-step": "hero-front-step-2", "hero-back-step": "hero-back-step-2"})
-    side, front, back = hero_views()
-    return {"sheet": steps_to_read("hero"), "start-2-steps-side": start([side] * 3, 3, 6), "start-3-steps-front-back": start([front, back], 2, 6)}
-
-
-def people():
-    return {"sheet": grid([Thing("the keeper", "merchant", ground=0), Thing("Casandra", "casandra-figure", ground=12), Thing("sick nobleman", "sick-nobleman", ground=12),
-                           Thing("wizard of potions", "potion-wizard", ground=12), Thing("the Warlord", "warlord", 0)], 5, 1920, 420)["sheet"]}
-
-
-def creatures(prefix: str, *idents: str):
-    things = [Thing(ART[i]["name"], i) for i in idents]
-    out = {"sheet": grid(things, 4, *FULL)["sheet"]}
-    for n in (0, 1):
-        out |= changed(f"{prefix}-{n + 1}-creatures", str(n + 1), list(idents[4 * n:4 * n + 4]), things[4 * n:4 * n + 4])
-    return out
-
-
-def in_dungeon(n: int) -> str:
-    return next(i for i in ART if i.startswith(f"dungeon-creature-{n:02}-"))
-
-
-def dungeon(prefix: str, numbers: list[int], four: list[int], alone: list[int], redrawn: int, word: str):
-    thing = lambda n: Thing(ART[in_dungeon(n)]["name"], in_dungeon(n), 0)
-    out = {"sheet": grid([thing(n) for n in numbers], 3, *FULL, fill=(0.8, 0.84))["sheet"]}
-    out |= changed(f"{prefix}-1-creatures", "1", [in_dungeon(n) for n in four], [thing(n) for n in four])
-    if alone:
-        out |= changed(f"{prefix}-2-knuckles", "2", [in_dungeon(n) for n in alone], [thing(n) for n in alone], 1, 6)
-    last = f"{3 if alone else 2}-{word}"
-    returned(f"{prefix}-{last}", [in_dungeon(redrawn)], 1)
-    return out | {f"upload-{last}": grid([thing(redrawn)], 1, *FULL, fill=(0.6, 0.8))["upload"]}
-
-
-def raft_and_pegasus():
-    raft = [Thing(f"raft, sail {n}", "raft-sailing", f) for n, f in (("slack", 3), ("filling", 4), ("full", 5))] + [Thing(f"raft waiting, flag {n + 1}", "raft-empty", n) for n in range(3)]
-    horse = [Thing(f"Pegasus, wings {n}", "pegasus-flying", f) for n, f in (("up", 3), ("level", 4), ("down", 5))]
-    returned("09-1-raft", [f"raft-sail-{n}" for n in ("slack", "filling", "full")] + [f"raft-waiting-{n}" for n in (1, 2, 3)], 3)
-    returned("09-2-pegasus", [f"pegasus-wings-{n}" for n in ("up", "level", "down")] + [None], 2)
-    return {"sheet": grid(raft + horse, 3, *FULL)["sheet"], "start-1-raft": start([finished("raft")] * 6, 3, 4), "originals-1-raft": grid(raft, 3, *FULL)["upload"],
-            "start-2-pegasus": start([finished("pegasus")] * 3 + [hero_views()[0]], 2, 5), "originals-2-pegasus": grid(horse, 2, *FULL)["upload"]}
-
-
-def curiosities():
-    idents = ["stuffed-head-dark", "stuffed-head-yellow", "stuffed-head-pale", "stuffed-head-green", "stuffed-head-horned", "wall-thing-pale", "strange-plant", "compendium"]
-    names = ["stuffed head, dark", "stuffed head, yellow", "stuffed head, pale", "stuffed head, green", "stuffed head, white", "the great pale head", "strange plant", "Compendium on its stand"]
-    returned("14-castle-curiosities", idents, 4)
-    return grid([Thing(n, i, ground=None if i == "strange-plant" else 12) for n, i in zip(names, idents)], 4, *FULL, fill=(0.7, 0.6), each=True)
-
-
-def games():
-    """The figures on cards, the spots on stones and the letters are set by the game, so no model is asked for them."""
-    returned("15-games", ["card-blank", "stone-blank", "ball", "bumper-left", "bucket-white", "bucket-red"], 3)
-    return grid([
-        Thing("card, blank", "card-hidden"), Thing("stone, blank", "die", 0, ground=0), Thing("ball", "flip-flop-ball"),
-        Thing("bumper left", "flip-flop-bumper", 1, ground=11, crop=(4, 0, 18, 8)),
-        Thing("bucket, white", "flip-flop-board", crop=(72, 131, 92, 144)), Thing("bucket, red", "flip-flop-board", crop=(92, 131, 112, 144))], 3, *FULL, fill=(0.6, 0.6), each=True)
-
-
-def stadium():
-    """Facing left is facing right mirrored, in the original as well."""
-    ways = (("facing right", 1), ("facing us", 2), ("from behind", 0))
-    returned("16-3-firebolts", ["firebolt-side-1", "firebolt-side-2", "firebolt-front-1", "firebolt-front-2"], 2)
-    shield = [Thing(f"shield, {w}", "stadium-figure-armor", f, ground=0, trim=True) for w, f in ways]
-    bow = [Thing(f"bow, {w}", "stadium-figure-weapon", f, ground=0, trim=True) for w, f in ways]
-    bolts = [Thing("firebolt to the right, 1", "stadium-moving-things", 14), Thing("firebolt to the right, 2", "stadium-moving-things", 16),
-             Thing("firebolt towards us, 1", "stadium-moving-things", 2), Thing("firebolt towards us, 2", "stadium-moving-things", 3)]
-    size = dict(fill=(0.6, 0.5))
-    return {"sheet": grid(shield + bow + bolts, 5, 1920, 768, **size)["sheet"], "upload-3-firebolts": grid(bolts, 2, *FULL, **size)["upload"]}
-
-
-def purple():
-    slug = "dungeon-creature-10-giant-slug"
-    things = [Thing("Giant Slug", slug, 0), Thing("bumper right", "flip-flop-bumper", 0, ground=11, crop=(4, 0, 18, 8))]
-    returned("18-2-arrow", ["bumper-right"], 1, ground=GREEN)
-    return {"sheet": grid(things, 2, *FULL, fill=(0.8, 0.8), each=True)["sheet"], "upload-2-arrow": grid(things[1:], 1, *FULL, fill=(0.4, 0.5), ground=GREEN)["upload"]
-            } | changed("18-1-slug", "1", [slug], things[:1], 1, 6, ground=GREEN)
 
 
 def compendium():
@@ -450,22 +296,8 @@ def under(image: Image.Image) -> Image.Image:
     return page
 
 
-def family_figures() -> Image.Image:
-    """Six of Landor's finished figures, cut out and set on the true magenta. His own sheets came back on other pinks."""
-    from art_intake import cut
-    page = Image.new("RGB", FULL, MAGENTA)
-    picked = []
-    for name, columns, cells in (("02-townsfolk", 3, (0, 1, 2)), ("31-creatures-realm-a", 4, (1, 2, 3))):
-        pieces = cut(Image.open(LANDOR / "returns" / f"{name}.png"), columns, 2).pieces
-        picked += [pieces[c] for c in cells]
-    for n, piece in enumerate(picked):
-        page.paste(piece, (512 * (n % 3) + (512 - piece.width) // 2, 512 * (n // 3) + 480 - piece.height), piece)
-    return page
-
-
 def style():
     out = {
-        "style-figures": family_figures(),
         "style-painting": under(Image.open(SLEEVE).convert("RGB").crop((0, 268, 1408, 1408))),
         "style-place": under(enlarged(Image.open(LANDOR / "sheets" / "00-style.png").convert("RGB").crop((30, 84, 814, 606)), 2)),
     }
@@ -476,7 +308,7 @@ def style():
         out[f"upload-{name}"] = flat(enlarged(image, scale))
         LAYOUTS[f"00-{name}"] = {"kind": "place"}
     small = lambda image: image.resize((round(image.width * 400 / image.height), 400), Image.Resampling.LANCZOS)
-    rows = [[("the family's figures", "style-figures"), ("this book's light", "style-painting"), ("the family's world", "style-place")],
+    rows = [[("this book's light", "style-painting"), ("the family's world", "style-place")],
             [("1987: the museum", "upload-museum"), ("1987: a town", "upload-town")], [("1987: the open land", "upload-land"), ("1987: the castle", "upload-castle")]]
     width = max(sum(small(out[key]).width + 24 for _, key in row) for row in rows) + 24
     page = Image.new("RGB", (width, 24 + 464 * len(rows)), PAPER)
@@ -492,28 +324,10 @@ def style():
 
 SHEETS = {
     "00-style": style,
-    "01-hero": hero,
     "02-exhibits-first-visit": lambda: paintings("02", ["welcome", "caretaker", "stone-knife", "staff", "thornberry", "fountain"], [
         Thing("Welcome", "exhibit-15-welcome", 0), Thing("Information: the caretaker", "exhibit-14-information", 0),
         Thing("Weaponry: the stone knife", "exhibit-01-weaponry"), Thing("Weaponry: the Staff of Sacrifice", "exhibit-01-weaponry-second"),
         Thing("Thornberry", "exhibit-02-thornberry", 0), Thing("A fountain", "exhibit-03-a-fountain", 0)]),
-    "03-guard": lambda: {"sheet": steps_to_read("guard")},
-    "04-people": people,
-    "05-creatures-road": lambda: creatures(
-        "05", "creature-00-pixie", "creature-01-strider", "creature-02-farmer", "creature-03-eaton-warrior",
-        "creature-04-bandit", "creature-05-shadow-wisp", "creature-06-huggyn", "creature-11-wind-stalker"),
-    "06-creatures-grass-and-forest": lambda: creatures(
-        "06", "creature-12-scorpod", "creature-13-bone-dweller", "creature-14-practon-piercer", "creature-15-carrion-mangler",
-        "creature-16-ventro-flailer", "creature-17-stinging-rakish", "creature-18-blistopod", "creature-19-pit-striker"),
-    "07-creatures-swamp-and-desert": lambda: creatures(
-        "07", "creature-20-slash-nettle", "creature-21-venom-floater", "creature-22-pulp-crawler", "creature-23-thrust-creeper",
-        "creature-24-slime-weird", "creature-25-scrabbler", "creature-26-neural-cloud", "creature-27-churler"),
-    "08-creatures-sea-and-mountains": lambda: creatures(
-        "08", "creature-07-sprayfish", "creature-08-wave-skimmer", "creature-09-sea-swallow", "creature-10-giant-mantray",
-        "creature-28-rock-beetle", "creature-29-mammoth-screecher", "creature-30-mime-ghoul", "creature-31-maston-leaper"),
-    "09-raft-and-pegasus": raft_and_pegasus,
-    "10-dungeon-upper": lambda: dungeon("10", [0, 1, 2, 3, 4, 5], [0, 1, 2, 4], [5], 3, "night-stalker"),
-    "11-dungeon-lower": lambda: dungeon("11", [6, 7, 8, 9, 10, 11], [7, 8, 9, 11], [], 6, "dangler"),
     "12-exhibits-with-coins": lambda: paintings("12", ["herb", "pirate-cave", "currency", "scales", "tapestry", "test"], [
         Thing("Herb of life", "exhibit-04-herb-of-life"), Thing("Pirate treasure", "exhibit-05-pirate-treasure"),
         Thing("Native currency", "exhibit-06-native-currency"), Thing("Stones of Wisdom", "exhibit-07-stones-of-wisdom"),
@@ -522,13 +336,9 @@ SHEETS = {
         Thing("Lost displays", "exhibit-10-lost-displays"), Thing("The guardian", "exhibit-11-the-guardian", 0),
         Thing("Four jewels", "exhibit-12-four-jewels"), Thing("Pegasus", "exhibit-13-pegasus"),
         Thing("Ancient artifact, empty", "exhibit-00-ancient-artifact"), Thing("Ancient artifact, at the end", "exhibit-00-ancient-artifact-second", 0)]),
-    "14-castle-curiosities": curiosities,
-    "15-games": games,
-    "16-stadium": stadium,
     "17-title-and-ending": lambda: paintings("17", ["title", "ending-book", "ending-burning", "ending-peasant", "ending-warlord"], [
         title_without_words(), Thing("Ending: the book", "ending-1-the-book"), Thing("Ending: burning town", "ending-2-burning-town"),
         Thing("Ending: the peasant", "ending-3-the-peasant"), Thing("Ending: the Warlord", "ending-5-warlord-with-scroll")], scale=3),
-    "18-purple-things": purple,
     "19-compendium": compendium,
 }
 

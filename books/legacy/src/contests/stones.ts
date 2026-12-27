@@ -62,7 +62,7 @@ class Sitting {
         for (let i = 1; i < 7; i++) if (m[HIS + i] + m[YOURS + i] > this.count) m[MIND + ++k] = i; // 7751: with the dice you seem to have
         if (m[YOURS + this.value] !== 0 && this.value !== this.opening) this.free = 1; if (!k) { this.likeliest(); return this.settled(); }
       }
-      const a = d.rnd(), b = d.rnd(), j = int((1 - a * b) * (k - 1) + 1), v = m[MIND + j]; // 7740: mostly the highest
+      const a = d.rnd(), b = d.rnd(), j = int((1 - a * b) * (k - 1) + 1), v = m[MIND + j]; // 7740: rather a high one than a low, but never the highest unless there is no other
       if (v > this.value && m[HIS + v] >= this.count) { this.value = v; this.count += int((((m[HIS + v] - this.count) * d.rnd() * q) / 3.7) * q / (this.bids + 1.7)); } // 7747
       else { this.value = v; const s = d.rnd() * (m[HIS + v] - this.count - 1) + 1; this.count = s + this.count + (((d.rnd() * n) / 3.5) * q) / (this.bids + 1.5); } // 7745
       return this.settled();

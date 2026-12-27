@@ -1,117 +1,153 @@
 {
- "what": "The finished figures of The Book of the Ancients. Written by tools/art_intake.py --adopt from sprites/out_1x and sources/art/returns; never edit by hand.",
+ "what": "Every finished figure of The Book of the Ancients. Written by tools/art_intake.py --adopt from sprites/out_1x; never edit by hand.",
  "picture": "figures.png",
  "cell": 96,
  "columns": 16,
- "place": "middle of the square, feet on its last row",
+ "place": "in the middle of its square; anchor floor: feet on the last row, anchor centre: in the middle of the height too",
  "figures": {
   "hero-side-standing": {
    "square": 0,
    "width": 32,
    "height": 82,
-   "from": "sprites/out_1x/hero.png"
+   "kind": "character",
+   "anchor": "floor",
+   "from": "hero.png"
   },
   "hero-front-standing": {
    "square": 1,
    "width": 47,
    "height": 85,
-   "from": "sprites/out_1x/hero.png"
+   "kind": "character",
+   "anchor": "floor",
+   "from": "hero.png"
   },
   "hero-back-standing": {
    "square": 2,
    "width": 46,
    "height": 84,
-   "from": "sprites/out_1x/hero.png"
+   "kind": "character",
+   "anchor": "floor",
+   "from": "hero.png"
   },
   "hero-double-mail-side-standing": {
    "square": 3,
    "width": 28,
    "height": 82,
-   "from": "sprites/out_1x/hero_double_mail.png"
+   "kind": "character",
+   "anchor": "floor",
+   "from": "hero_double_mail.png"
   },
   "hero-double-mail-front-standing": {
    "square": 4,
    "width": 47,
    "height": 85,
-   "from": "sprites/out_1x/hero_double_mail.png"
+   "kind": "character",
+   "anchor": "floor",
+   "from": "hero_double_mail.png"
   },
   "hero-double-mail-back-standing": {
    "square": 5,
    "width": 45,
    "height": 84,
-   "from": "sprites/out_1x/hero_double_mail.png"
+   "kind": "character",
+   "anchor": "floor",
+   "from": "hero_double_mail.png"
   },
   "hero-mythan-plate-side-standing": {
    "square": 6,
    "width": 29,
    "height": 84,
-   "from": "sprites/out_1x/hero_mythan_plate.png"
+   "kind": "character",
+   "anchor": "floor",
+   "from": "hero_mythan_plate.png"
   },
   "hero-mythan-plate-front-standing": {
    "square": 7,
    "width": 50,
    "height": 87,
-   "from": "sprites/out_1x/hero_mythan_plate.png"
+   "kind": "character",
+   "anchor": "floor",
+   "from": "hero_mythan_plate.png"
   },
   "hero-mythan-plate-back-standing": {
    "square": 8,
    "width": 48,
    "height": 86,
-   "from": "sprites/out_1x/hero_mythan_plate.png"
+   "kind": "character",
+   "anchor": "floor",
+   "from": "hero_mythan_plate.png"
   },
   "hero-plated-mail-side-standing": {
    "square": 9,
    "width": 29,
    "height": 82,
-   "from": "sprites/out_1x/hero_plated_mail.png"
+   "kind": "character",
+   "anchor": "floor",
+   "from": "hero_plated_mail.png"
   },
   "hero-plated-mail-front-standing": {
    "square": 10,
    "width": 48,
    "height": 85,
-   "from": "sprites/out_1x/hero_plated_mail.png"
+   "kind": "character",
+   "anchor": "floor",
+   "from": "hero_plated_mail.png"
   },
   "hero-plated-mail-back-standing": {
    "square": 11,
    "width": 48,
    "height": 84,
-   "from": "sprites/out_1x/hero_plated_mail.png"
+   "kind": "character",
+   "anchor": "floor",
+   "from": "hero_plated_mail.png"
   },
   "hero-ring-mail-side-standing": {
    "square": 12,
    "width": 32,
    "height": 82,
-   "from": "sprites/out_1x/hero_ring_mail.png"
+   "kind": "character",
+   "anchor": "floor",
+   "from": "hero_ring_mail.png"
   },
   "hero-ring-mail-front-standing": {
    "square": 13,
    "width": 47,
    "height": 85,
-   "from": "sprites/out_1x/hero_ring_mail.png"
+   "kind": "character",
+   "anchor": "floor",
+   "from": "hero_ring_mail.png"
   },
   "hero-ring-mail-back-standing": {
    "square": 14,
    "width": 46,
    "height": 84,
-   "from": "sprites/out_1x/hero_ring_mail.png"
+   "kind": "character",
+   "anchor": "floor",
+   "from": "hero_ring_mail.png"
   },
   "hero-studded-hide-side-standing": {
    "square": 15,
    "width": 32,
    "height": 82,
-   "from": "sprites/out_1x/hero_studded_hide.png"
+   "kind": "character",
+   "anchor": "floor",
+   "from": "hero_studded_hide.png"
   },
   "hero-studded-hide-front-standing": {
    "square": 16,
    "width": 47,
    "height": 85,
-   "from": "sprites/out_1x/hero_studded_hide.png"
+   "kind": "character",
+   "anchor": "floor",
+   "from": "hero_studded_hide.png"
   },
   "hero-studded-hide-back-standing": {
    "square": 17,
    "width": 46,
    "height": 84,
-   "from": "sprites/out_1x/hero_studded_hide.png"
+   "kind": "character",
+   "anchor": "floor",
+   "from": "hero_studded_hide.png"
   }
  }
 }

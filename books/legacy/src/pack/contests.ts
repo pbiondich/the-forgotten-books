@@ -5,6 +5,12 @@ import gaming from '../../data/tables/gaming.json' with { type: 'json' };
 export const HOUSE: readonly { interval: number; firstPass: number; loop: number }[] = gaming.flipFlop.speed.levels;
 /** What each bucket pays, 1 to 6: times the bet. [16F:117] */
 export const PAYS: readonly number[] = gaming.flipFlop.pays.buckets;
+const times = gaming.flipFlop.ball.times;
+/** When the ball meets each of the eight rows, and when it is down: how far the board's own count has come since it was let go. Counted on the original's code; how much longer the
+ *  machine takes over it is estimated, and is one number in tools/make_tables.py (MACHINE_LOAD), from which the tool makes this table. [SYS 20495] */
+export const AT_ROW: readonly number[] = times.ticks.rows, FALL: number = times.ticks.down;
+/** The same in sixtieths of a second as they go by, for showing it: a little more, because the board stands still while a bumper flashes. */
+export const SEEN_AT_ROW: readonly number[] = times.sixtieths.rows, SEEN_DOWN: number = times.sixtieths.down;
 /** Stones: the chance in 100 that among so many covered dice there are at least so many more of a value. Five to a row, in one run as the original has them. [177:9080, 10040] */
 export const ODDS: readonly number[] = gaming.stones.odds.table.flat();
 

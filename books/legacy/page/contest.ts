@@ -3,10 +3,9 @@
 //
 // Both stand still while the menu is open or the page is out of sight. The stadium begins when the player says so, and so does a ball that was waiting in a saved
 // game; everything else keeps the original's times.
-import { boardAt, SCRAMBLE, type Board } from '../src/contests/flipflop.ts';
-import { AT_ROW, FALL, LONGEST } from '../src/contests/flipflop.ts';
+import { boardAt, LONGEST, SCRAMBLE, type Board } from '../src/contests/flipflop.ts';
 import { arenaOf, type Arena } from '../src/contests/stadium.ts';
-import { PAYS } from '../src/pack/contests.ts';
+import { FALL, PAYS, SEEN_AT_ROW, SEEN_DOWN } from '../src/pack/contests.ts';
 import type { Dir, Table } from '../src/state.ts';
 import type { Answer, Question } from '../src/turn.ts';
 import type { ArenaNow, BoardNow } from './boards.ts';
@@ -53,7 +52,7 @@ export class Contest {
       case 'rest': if (b.interval && !calm && this.before < LONGEST) { turn(); this.before++; } break; // while he thinks about his bet
       case 'scramble': { const was = b.interval; b.interval = EASY; turn(); b.interval = was; if (++this.t >= SCRAMBLE) { this.phase = 'choose'; this.t = 0; this.pass(); this.o.draw(); } break; }
       case 'choose': turn(); if (++this.t >= this.q!.terms.limit) this.go(6); else this.pass(); break;
-      case 'fall': turn(); if (++this.t >= FALL) { this.phase = 'after'; this.t = 0; this.fallen?.(); this.fallen = null; } break;
+      case 'fall': { const was = this.t++, count = (t: number) => Math.floor((t * FALL) / SEEN_DOWN); if (count(this.t) > count(was)) turn(); /* the board counts a little more slowly than the time goes by */ if (this.t >= SEEN_DOWN) { this.phase = 'after'; this.t = 0; this.fallen?.(); this.fallen = null; } break; }
       case 'after': { if (!this.q || !b.interval || this.t++ > AFTER) break; const was = b.interval; b.interval = HASTE; turn(); b.interval = was; break; }
     }
   }
@@ -67,10 +66,10 @@ export class Contest {
   }
   private go(bucket: number) { if (this.phase !== 'choose') return; const ticks = this.t; this.phase = 'let go'; this.number = bucket; this.o.late(false); this.o.answer({ ticks, bucket, before: this.before }); }
   /** The ball falls as the rules have it. */
-  fall(way: number[]) { if (!this.board) return Promise.resolve(); this.phase = 'fall'; this.way = way; this.t = 0; this.over = 0; this.o.noise.poke(BALL(AT_ROW, FALL)); return new Promise<void>((ok) => { this.fallen = ok; }); }
+  fall(way: number[]) { if (!this.board) return Promise.resolve(); this.phase = 'fall'; this.way = way; this.t = 0; this.over = 0; this.o.noise.poke(BALL(SEEN_AT_ROW, SEEN_DOWN)); return new Promise<void>((ok) => { this.fallen = ok; }); }
   /** A press on the picture. */
   bucket(x: number, y: number) { const n = this.phase === 'choose' ? bucketAt(x, y) : null; if (n) this.go(n); }
-  boardNow(t: Table & { game: 'flipflop' }): BoardNow { const up = this.phase === 'fall' || this.phase === 'after'; return { bumpers: this.board?.bumpers ?? boardAt(t).bumpers, turned: this.turned, ball: up && this.way ? ballAt(this.way, this.phase === 'after' ? FALL : this.t) : ballAt([], 0), gold: this.o.gold(), bet: t.bet, number: this.number, red: t.bet ? t.red : null }; }
+  boardNow(t: Table & { game: 'flipflop' }): BoardNow { const up = this.phase === 'fall' || this.phase === 'after'; return { bumpers: this.board?.bumpers ?? boardAt(t).bumpers, turned: this.turned, ball: up && this.way ? ballAt(this.way, this.phase === 'after' ? SEEN_DOWN : this.t) : ballAt([], 0), gold: this.o.gold(), bet: t.bet, number: this.number, red: t.bet ? t.red : null }; }
 
   // ---- the stadium
   private begin() { if (this.phase !== 'ready' || !this.arena) return; const level = this.q!.terms.speed; this.begun = true; this.phase = 'title'; if (level) { this.o.noise.poke(sweeps(level)); this.t = sweepsLast(level) + 300; } else this.t = 500; this.o.draw(); }

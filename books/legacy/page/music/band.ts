@@ -1,0 +1,31 @@
+// Who sits where, and how each note starts and stops. Adapted from Landor's orchestra (books/landor/src/sound/orchestra.ts).
+// Nothing here touches a browser: `lay` says what is to be done for one note, in the terms of the browser's audio engine (a gain that is set, drawn to a value, or let fall towards one),
+// so that the page can hand it to that engine and tools/music/render.ts can work out the same sound without one.
+import type { Note } from './notes.ts';
+
+/** gain; pan, -1 left to 1 right; hall: how much goes to the echo; a: seconds to its full strength; r: seconds to die away; swell: how far a held note is still growing (1: not at all) */
+export interface Seat { gain: number; pan: number; hall: number; a: number; r: number; swell?: number; step?: number }
+export const SEATS: Record<string, Seat> = {
+  flute: { gain: 1.15, pan: -0.06, hall: 0.42, a: 0.06, r: 0.16 }, recorder: { gain: 1.15, pan: 0.12, hall: 0.36, a: 0.045, r: 0.12 },
+  fiddle: { gain: 1.2, pan: -0.14, hall: 0.4, a: 0.22, r: 0.24, swell: 1.25 }, violins: { gain: 1.2, pan: -0.08, hall: 0.42, a: 0.24, r: 0.3, swell: 1.2 }, cellos: { gain: 0.8, pan: 0.1, hall: 0.24, a: 0.12, r: 0.3, swell: 1.1 },
+  horn: { gain: 0.8, pan: 0.2, hall: 0.6, a: 0.09, r: 0.26, swell: 1.08 },
+  lute: { gain: 0.55, pan: 0.05, hall: 0.1, a: 0, r: 0.3 }, harp: { gain: 0.5, pan: -0.2, hall: 0.3, a: 0, r: 0.8 },
+  timpani: { gain: 0.9, pan: 0.05, hall: 0.16, a: 0, r: 0.6 }, frame: { gain: 1, pan: -0.04, hall: 0.12, a: 0, r: 0.5 }, finger: { gain: 1, pan: 0.1, hall: 0.2, a: 0, r: 0.2 },
+};
+export const DRUMS = new Set(['frame', 'finger']);
+/** Each instrument is made at every other note, and moved up or down by one. */
+export const made = (inst: string, m: number) => (DRUMS.has(inst) ? 60 : Math.round(m / 2) * 2);
+
+export type Move = { at: number; to: number; how: 'set' | 'line' } | { at: number; to: number; how: 'fall'; over: number };
+export interface Laid { inst: string; make: number; m: number; seat: Seat; from: number; stop: number; moves: Move[] }
+/** One note, in seconds. `held` is whether the instrument sounds as long as it is played (its clip has a loop). */
+export function lay(n: Note, count: number, zero = 0): Laid {
+  const seat = SEATS[n.i], from = zero + n.t * count, dur = n.d * count, top = seat.gain * n.v ** 1.45, moves: Move[] = []; let stop: number;
+  if (seat.a) {
+    const a = Math.min(seat.a * (1.25 - n.v * 0.4), dur * 0.7), off = Math.max(from + a, from + dur - 0.01), s = seat.swell ?? 1; moves.push({ at: from, to: 0, how: 'set' }, { at: from + a, to: top, how: 'line' });
+    if (n.g) moves.push({ at: off, to: top * n.g, how: 'line' });
+    else if (off - from > 0.7) moves.push({ at: from + (off - from) * 0.55 + a * 0.45, to: top * s, how: 'line' }, { at: off, to: top * (1 + (s - 1) * 0.3) * 0.94, how: 'line' }); // long notes breathe
+    moves.push({ at: off, to: 0, how: 'fall', over: seat.r / 3.2 }); stop = off + seat.r * 1.9;
+  } else { const off = from + Math.max(dur, 0.05); moves.push({ at: from, to: top, how: 'set' }, { at: off, to: 0, how: 'fall', over: seat.r / 2.5 }); stop = off + seat.r * 2.4; }
+  return { inst: n.i, make: made(n.i, n.m), m: n.m, seat, from, stop, moves };
+}

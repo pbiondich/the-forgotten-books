@@ -49,6 +49,8 @@ export class TownBeside extends Beside {
   worth = 0;
   /** Buy one, two or three of whatever there is. */
   modest = false;
+  /** Haggle down each time to about where the shop will meet you. The original comes first, so what is asked there is kept for the port. */
+  close = false; private asks = new Map<number, number>();
   /** Which town the original comes to, when it begins at its first line. */
   constructor(seed: number, arriveAt = 0) { super(seed); this.town = arriveAt; }
   protected begin(b: Basic, s: State) {
@@ -72,7 +74,8 @@ export class TownBeside extends Beside {
       case 49275: { for (let i = hex(0); i < hex(1); i++) if (m.m[i] === a.n(2)) m.m[i] = a.n(3); return; }
       case 49188: { const n = a.n(0); if (n === 255) { this.letter = this.record.charCodeAt(0); this.record = this.record.slice(1); } else this.record = TOWN[`fortune${n}` as 'fortune0'][1].toUpperCase() + '*\r'; return; } // its words are held to the original's store in town.test.ts
       case 49330: if (a.n(0) === 1) b.out += '«'; return; // a shop's page begins with your gold, which the port does not say
-      case 49257: put('S0', this.much(a.n(0) >= 32768 ? 32767 : Math.floor(a.n(0)) || 32767, this.asked++)); return;
+      case 49257: if (this.close) { const low = b.num('S5'), a = this.answers[this.asked], first = !this.asks.size; this.asks.set(this.asked, first ? Math.floor(low * 1.7) + 1 : Math.max(1, b.num('S6') - Math.max(1, Math.floor((b.num('S6') - low) * (0.38 + ((a * 90) % 1) * 0.14))))); }
+        put('S0', this.much(a.n(0) >= 32768 ? 32767 : Math.floor(a.n(0)) || 32767, this.asked++)); return;
       case 50944: this.sounds.push(`${a.n(1)}@${Math.floor(a.n(0))}`); return;
       case 50992: this.sounds.push(`tone ${[0, 1, 2, 3].map((i) => a.n(i)).join()}`); return;
       default: return super.sys(b, address, a);
@@ -82,7 +85,7 @@ export class TownBeside extends Beside {
   peek(_b: Basic, address: number): number { return address === 255 ? this.letter : address === 784 ? 8 /* the original looks whether it was tampered with (154:4020), and this is what it wants to see */ : this.m.m[address]; }
   poke(_b: Basic, address: number, value: number) { if (address >= STORE && address < 0xbf00) this.m.m[address] = value; }
   /** How much, for either side: often nothing, all, a little more than all, or something between. */
-  private much(most: number, k: number) { const a = this.answers[k]; if (this.modest) return 1 + Math.floor(a * 3); if (this.worth && a > 0.03) return Math.max(1, Math.floor(this.worth * (1.9 - 0.12 * k + 0.6 * a))); return a < 0.1 ? 0 : a < 0.2 ? most : a < 0.27 ? most + 1 + Math.floor(a * 100) : a < 0.5 ? 1 + Math.floor((a - 0.27) * 30) : a < 0.8 ? 10 + Math.floor((a - 0.5) * 3000) : Math.floor(((a - 0.8) / 0.2) * most); }
+  private much(most: number, k: number) { const a = this.answers[k]; if (this.asks.has(k)) return this.asks.get(k)!; if (this.modest) return 1 + Math.floor(a * 3); if (this.worth && a > 0.03) return Math.max(1, Math.floor(this.worth * (1.9 - 0.12 * k + 0.6 * a))); return a < 0.1 ? 0 : a < 0.2 ? most : a < 0.27 ? most + 1 + Math.floor(a * 100) : a < 0.5 ? 1 + Math.floor((a - 0.27) * 30) : a < 0.8 ? 10 + Math.floor((a - 0.5) * 3000) : Math.floor(((a - 0.8) / 0.2) * most); }
   protected override answerTo(q: Question, k: number): Answer { return q.ask === 'amount' ? this.much(q.most, k) : super.answerTo(q, k); }
 
   // ---- the port's side: a question's choices are words too ----

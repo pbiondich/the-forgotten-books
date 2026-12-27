@@ -4,7 +4,7 @@ import * as T from 'three';
 import type { Card } from './figures.ts';
 import { dotted } from './kit.ts';
 
-const STEEL = 0xd9dfe6, SHINE = 0xffffff, WOOD = 0x8a5630, GRIP = 0x5a3420, GOLD = 0xe2ae3a, IRON = 0x8b93a0, S = 40;
+const STEEL = 0xd9dfe6, SHINE = 0xffffff, WOOD = 0x8a5630, GRIP = 0x5a3420, GOLD = 0xe2ae3a, IRON = 0x8b93a0, S = 54;
 /** What is at `u` along it and `v` across it, in dots from the hand; null for nothing. */
 const SHAPES: Record<number, (u: number, v: number) => number | null> = {
   1: (u, v) => (u > -3 && u < 1 && Math.abs(v) < 1 ? GRIP : u >= 1 && u < 2.2 && Math.abs(v) < 2 ? GOLD : u >= 2 && u < 10 - Math.max(0, v) * 1.5 && Math.abs(v) < 1.2 ? (v < 0 ? SHINE : STEEL) : null),
@@ -19,7 +19,7 @@ const SHAPES: Record<number, (u: number, v: number) => number | null> = {
 const kept = new Map<string, Card>();
 /** A weapon with the hand in the middle of the picture, turned by eighths of a half circle: 0 lies ahead, 4 stands up, 6 leans back, -2 points down. */
 export function weapon(kind: number, turn: number): Card | null {
-  const f = SHAPES[kind]; if (!f) return null; const key = `${kind},${turn}`, had = kept.get(key); if (had) return had; const a = (turn * Math.PI) / 8, c = Math.cos(a), s = Math.sin(a), at = (x: number, y: number) => { const X = x - S / 2 + 0.5, Y = y - S / 2 + 0.5; return f(X * c + Y * s, X * s - Y * c); }, px = new Uint8Array(S * S * 4);
+  const f = SHAPES[kind]; if (!f) return null; const key = `${kind},${turn}`, had = kept.get(key); if (had) return had; const a = (turn * Math.PI) / 8, c = Math.cos(a), s = Math.sin(a), at = (x: number, y: number) => { const X = x - S / 2 + 0.5, Y = y - S / 2 + 0.5; return f((X * c + Y * s) / 1.4, (X * s - Y * c) / 1.25); }, px = new Uint8Array(S * S * 4);
   for (let y = 0; y < S; y++) for (let x = 0; x < S; x++) { const i = (y * S + x) * 4, q = at(x, y); if (q !== null) px.set([q >> 16, (q >> 8) & 255, q & 255, 255], i); else if ([[1, 0], [-1, 0], [0, 1], [0, -1]].some(([p, o]) => at(x + p, y + o) !== null)) px.set([24, 14, 20, 255], i); }
   const flip = new Uint8Array(px.length); for (let y = 0; y < S; y++) flip.set(px.subarray((S - 1 - y) * S * 4, (S - y) * S * 4), y * S * 4); const card: Card = { map: dotted(new T.DataTexture(flip, S, S, T.RGBAFormat)), w: S, h: S }; kept.set(key, card); return card;
 }

@@ -35,7 +35,7 @@ Accepted by Paul, 27 December 2026; built as follows. How to run it, and in whic
 
 ## One command for each kind
 
-`scripts/normalize_batch.py --kind characters`, `steps`, `creatures` or `things` finds every candidate in `raw/`, reads from the manifest which flags it needs, and writes `out_6x/`, `out_1x/` and `qa/`.
+`scripts/normalize_batch.py --kind characters`, `steps`, `creatures` or `things` finds every candidate in `raw/`, reads from the manifest which flags it needs, and writes `out_6x/`, `out_1x/` and `qa/`. Your `--pitch` works there too.
 
 ## What changed in the building
 
@@ -46,4 +46,4 @@ Accepted by Paul, 27 December 2026; built as follows. How to run it, and in whic
 - **The middle of a head comes from the character’s own standing sheet,** and from the master only when none is given. A helmet with a crest has its middle elsewhere.
 - **Coins, keys, crown and sceptre were added.** The original only names them. They start from Landor’s keys and treasures.
 - **The comparison picture shows the back view too,** and for creatures and things what they started from.
-- **Nothing here has been tried with the image model,** apart from the three-view characters.
+- **Nothing here has been tried with the image model,** apart from the hero’s standing sheets.

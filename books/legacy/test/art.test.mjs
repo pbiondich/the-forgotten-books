@@ -83,7 +83,10 @@ test("the cast in the sprite pipeline is complete, and each can be traced to the
     assert.ok(existsSync(join(sprites, "master", `${c.master}.png`)), `${c.id}: ${c.master}`);
     if (/^(hero|trainee)_/.test(c.id)) assert.match(c.identity, /The mouth: one short flat line, not a smile/, c.id);
   }
-  for (const look of ["studded_hide", "ring_mail", "double_mail", "plated_mail", "mythan_plate"]) assert.ok(cast.some((c) => c.id === `hero_${look}`), look);
+  for (const look of ["studded_hide", "ring_mail", "double_mail", "plated_mail", "mythan_plate"]) {
+    const entry = cast.find((c) => c.id === `hero_${look}`);
+    assert.ok(entry?.asymmetry.some((a) => /gold band/.test(a.item) && a.anatomical_side === "right" && a.location === "wrist"), `${look}: the gold band`);
+  }
   // the hero is the master itself, before and after the pipeline
   const run = spawnSync("python3", ["-c", "import sys; from PIL import Image; a, b, c = (Image.open(p).convert('RGB') for p in sys.argv[1:]); assert a.tobytes() == b.tobytes() == c.tobytes()",
     join(sprites, "master", "master_reference.png"), join(sprites, "out_6x", "hero.png"), join(art, "returns", "01-1-standing.png")], { encoding: "utf8" });

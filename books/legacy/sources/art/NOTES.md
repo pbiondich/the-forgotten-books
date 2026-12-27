@@ -7,7 +7,7 @@ What was decided and why, what was corrected, what we could not tell, and what i
 All on 26 December 2026, and recorded in `docs/decisions.md`.
 
 - **The hero is a man**, a young country man in white with tied hair and the gold armband. **His standing figure is approved** (`returns/01-1-standing.png`), with a short flat mouth.
-- **He looks different in each of his five armours**, to show progress. Studded Hide is approved as his pipeline drew it (27 December 2026): a dark jerkin with brass studs over the white tunic, brown from behind. White stays his colour in the sense that the tunic always shows, and the four heavier looks climb from that one.
+- **He looks different in each of his five armours**, to show progress, and the armour is what you see: each look plainly heavier than the last, and the white goes. Paul wrote and drew the first three himself, with his pipeline (27 December 2026): a dark jerkin with brass studs over the white tunic; a ring-mail shirt with a touch of white at collar and hem; full mail with a hood, steel caps and no white at all. Plated Mail and Mythan Plate are written after them: smooth shining plate down to the toes, then pale silver and ice blue with thin gold edges, a crest and rising shoulders.
 - **Steps, creatures and things are made by the sprite pipeline** (27 December 2026). What was built is in `sprites/PROPOSAL.md`.
 - **The Compendium is a roll of hide that opens into bound leaves**, one object everywhere, so that the game’s word “scroll” and its pictures of an open book are both true. The one description is under `compendium` in `descriptions/10-fortress.md`; packet 19 paints it closed and open, and packets 13 and 17 are given that picture. The small ones are `compendium_closed` and `compendium_open` in `things.json`.
 
@@ -33,7 +33,7 @@ What is still his to decide is in one list, in `packets/README.md`.
 
 16. **Every figure is an edit of a finished one.** The first packets sent a style picture, the original’s figure as a template and a description; the model followed the template’s shoulders and drew tall painted men, twice (`returns/first-try/`). An edit of Landor’s hero, enlarged in exact blocks, came back with his pixels, outline and proportions at once. Whoever stands in three views is made by Paul’s sprite pipeline (`sprites/`), as an edit of the approved hero or of Landor’s; the words for them are in `sprites/manifests/characters.json`. A step starts from the figure’s own standing sheet, a creature or thing from the nearest finished figure of Landor’s (table below). The original’s picture goes along second, for silhouette and colour only. Only one step is asked for front and back, since the original’s second is the first mirrored, and so is facing left in the stadium.
 17. **Pixels.** Every sheet of the pipeline is exact blocks of 6 dots, and the game takes the small one dot for dot. Creatures of the dungeon are 96 dots like all others now, not 140; larger than life they will show larger pixels, as Landor’s do.
-18. **White belongs to the hero and to the keepers**, as in the original.
+18. **White belongs to the plain hero and to the keepers**, as in the original. In armour he is known by the look he has earned.
 19. **Purple things stand on green**: the Giant Slug, the right-hand bumper, the amethyst coin. On magenta, half of the Giant Slug and more of the purple arrow went to the key.
 20. **The paint is never duller than the machine’s colours.** The lower row of the strip was; it has been strengthened, and a test compares the two.
 

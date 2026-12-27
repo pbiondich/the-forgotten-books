@@ -40,7 +40,7 @@ def luma(c: tuple[int, int, int]) -> float:
     return 0.299 * c[0] + 0.587 * c[1] + 0.114 * c[2]
 
 
-def detect_pitch(img: Image.Image) -> tuple[float, float, float, float]:
+def detect_pitch(img: Image.Image, fixed_pitch: float | None = None) -> tuple[float, float, float, float]:
     """Find dominant sprite-pixel period & phase (px, phase_x, py, phase_y)."""
     w, h = img.size
     px = img.load()
@@ -56,6 +56,13 @@ def detect_pitch(img: Image.Image) -> tuple[float, float, float, float]:
             ru, gu, bu = px[x, y - 1]
             ex[x - x0] += abs(r - rl) + abs(g - gl) + abs(b - bl)
             ey[y - y0] += abs(r - ru) + abs(g - gu) + abs(b - bu)
+
+    if fixed_pitch is not None:
+        def phase_at(profile: list[float], start: int, p: float) -> float:
+            re = sum(profile[k] * math.cos(2 * math.pi * (start + k) / p) for k in range(len(profile)))
+            im = sum(profile[k] * math.sin(2 * math.pi * (start + k) / p) for k in range(len(profile)))
+            return (math.atan2(im, re) / (2 * math.pi) * p) % p
+        return fixed_pitch, phase_at(ex, x0, fixed_pitch), fixed_pitch, phase_at(ey, y0, fixed_pitch)
 
     def best_period(profile: list[float], start: int, near: float | None = None) -> tuple[float, float]:
         best = (0.0, 6.0, 0.0)
@@ -97,10 +104,10 @@ def detect_pitch(img: Image.Image) -> tuple[float, float, float, float]:
 SIZE_CLASSES = {"upright": (45, 96, 72, 96), "large": (70, 96, 72, 96), "wide": (70, 96, 50, 88)}
 
 
-def extract_clean_grid(img: Image.Image, key: str = "magenta") -> tuple[list[list[tuple[int, int, int]]], dict]:
+def extract_clean_grid(img: Image.Image, fixed_pitch: float | None = None, key: str = "magenta") -> tuple[list[list[tuple[int, int, int]]], dict]:
     w, h = img.size
     px = img.load()
-    pitch_x, phase_x, pitch_y, phase_y = detect_pitch(img)
+    pitch_x, phase_x, pitch_y, phase_y = detect_pitch(img, fixed_pitch=fixed_pitch)
     gw = int(round(w / pitch_x))
     gh = int(round(h / pitch_y))
 
@@ -333,10 +340,11 @@ def main() -> None:
     parser.add_argument("--size-class", choices=list(SIZE_CLASSES), help="With --views 1: flags a creature that is too large or small for its class")
     parser.add_argument("--key", choices=["magenta", "green"], default="magenta", help="Background of the input. The output is always on magenta")
     parser.add_argument("--normalize-outlines", action="store_true", default=True)
+    parser.add_argument("--pitch", type=float, default=None, help="Override auto-detected sprite pitch (e.g. 4.875 for 1248x832 edits of the 256-cell master)")
     args = parser.parse_args()
 
     img = Image.open(args.input_image).convert("RGB")
-    grid, meta = extract_clean_grid(img, args.key)
+    grid, meta = extract_clean_grid(img, fixed_pitch=args.pitch, key=args.key)
     if args.normalize_outlines:
         normalize_outlines(grid, target_luma=30.0)
     out_6x, out_1x, report = render_aligned(grid, args.align, args.standing, args.views, args.size_class)

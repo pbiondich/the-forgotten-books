@@ -39,6 +39,7 @@ def main() -> None:
     parser.add_argument("--only", nargs="*", help="IDs; for steps also the IDs of characters")
     parser.add_argument("--pick", type=int, help="Which candidate becomes the finished sheet")
     parser.add_argument("--again", action="store_true", help="Replace finished sheets by candidate 1")
+    parser.add_argument("--pitch", type=float, help="Handed on to normalize_sprite.py, for a sheet whose cells it measures wrongly")
     parser.add_argument("--raw-dir", type=Path, default=Path("raw"))
     parser.add_argument("--done-dir", type=Path, default=Path("out_6x"))
     parser.add_argument("--small-dir", type=Path, default=Path("out_1x"))
@@ -62,7 +63,7 @@ def main() -> None:
             big, small = args.qa_dir / f"{raw.stem}.png", args.qa_dir / f"{raw.stem}_1x.png"
             run = subprocess.run(
                 [sys.executable, str(HERE / "normalize_sprite.py"), str(raw), "--out-6x", str(big), "--out-1x", str(small),
-                 "--qa-dir", str(args.qa_dir), *flags_for(args.kind, entry, args.done_dir, cid)],
+                 "--qa-dir", str(args.qa_dir), *(["--pitch", str(args.pitch)] if args.pitch else []), *flags_for(args.kind, entry, args.done_dir, cid)],
                 capture_output=True, text=True)
             if run.returncode:
                 print(f"[fail] {raw.name}: {run.stderr.strip().splitlines()[-1]}")

@@ -29,7 +29,8 @@ Some start from another finished one, and the command stops and says which is mi
 **What to look for**
 
 - **People:** the armband or sword on the right side in all three views, a head as large as the master’s, the flat mouth, white that is white.
-- **The five armours:** lay them side by side as small as a stamp. Each must be plainly richer than the one before: brown hide with brass, iron rings, bright steel with a hood, polished plate with gold edges, pale silver with gold and a crest. The white tunic shows in all five, at the sleeves, in front and at the skirt.
+- **If the figures come out ragged or doubled,** the normaliser has measured the cells wrongly, which a pattern of rings can cause. Add your `--pitch 4.875` (for a picture of 1248 x 832); `normalize_batch.py` takes it too.
+- **The five armours:** lay them side by side as small as a stamp. Three are done and climb well: brown hide, grey rings, full mail with a hood. Plated Mail must be told from the mail by smooth shining plates, broad round shoulders and steel down to the toes; Mythan Plate from that by its colour, pale ice blue and gold, by its crest and by its rising shoulders. The gold band stays on the right wrist, and the face is open and his.
 - **Steps:** lay `step_near` and `step_far` side by side. The same leg in front in both is the usual mistake. Only the side view is used from `step_pass` and `step_far`; the second step of the front and back view is the first one mirrored by the tool.
 - **Creatures:** seen as small as a thumbnail, the outline and the one colour of the original.
 - **Night Stalker and Dangler:** nothing in the family is near them. Ask for six (`--candidates 6`). Copy the good one from `out_6x/` to `master/night_stalker.png` or `master/dangler.png`, and in `creatures.json` give the entry that name as its `master` in place of `null`. From then on it is changed like all the others. The first good card, stone, bumper and stuffed head do the same for their kind.
@@ -39,7 +40,7 @@ Some start from another finished one, and the command stops and says which is mi
 | Stage | `--only` | Calls at two candidates |
 | --- | --- | --- |
 | 1. his steps | steps: `hero` | 6 |
-| 2. Studded Hide, the sheet you have approved | steps: `hero_studded_hide` | 6 |
+| 2. Studded Hide, whose sheet is done | steps: `hero_studded_hide` | 6 |
 | 3. the guard and his steps | characters: `guard`, then steps: `guard` | 2 + 6 |
 | 4. Isle City, the town nearest the museum | characters: `keeper_food keeper_weapons keeper_magic` | 6 |
 | 5. the road, creatures that come on any ground | creatures: `pixie strider farmer eaton_warrior bandit shadow_wisp huggyn` | 14 |
@@ -47,7 +48,7 @@ Some start from another finished one, and the command stops and says which is mi
 | 7. Thornberry, where exhibit 2 takes you | characters: `keeper_fortune_teller keeper_card_dealer keeper_jailer`; things: `card_blank ball bumper_left bumper_right bucket_white`, then `bucket_red` | 6 + 12 |
 | | **together** | **70** |
 
-After that the forest, swamp, desert, sea and mountains, the raft and Pegasus, the four heavier armours with their steps, the people of the castle, the dungeons, the games, and the curiosities last.
+After that the forest, swamp, desert, sea and mountains, the raft and Pegasus, `hero_plated_mail` and `hero_mythan_plate`, the steps of the four heavier armours (6 calls each), the people of the castle, the dungeons, the games, and the curiosities last.
 
 ## The packets
 

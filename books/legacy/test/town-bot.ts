@@ -48,7 +48,7 @@ export class Townsman {
   }
   private crime(): boolean {
     const g = this.g, s = g.s, v = s.town!, tile = under(groundOf(v), v.x, v.y), till = (Object.values(C) as number[]).includes(tile) && !this.done.has(1000 + tile), beside = ([0, 1, 2, 3] as Dir[]).find((w) => { const t = tryStep(groundOf(v), v.guards, v.acting, v.x, v.y, w); return t.tread === TREAD.guard; });
-    if (till && tile !== C.jailer) { this.done.add(1000 + tile); this.tally.robbed++; this.path = []; return g.do('rob'); }
+    if (till && tile !== C.jailer && (v.alarm || v.theft > 0 || (this.tally.killed && (tile === C.bank || tile === C.mint)))) { this.done.add(1000 + tile); this.tally.robbed++; this.path = []; return g.do('rob'); }
     if (!v.alarm && !v.theft && this.tally.killed < 3) { const way = merchantBeside(v, v.x, v.y); if (way !== null) { this.tally.killed++; this.path = []; return g.do('fight', way); } if (!this.done.has(999)) return this.walk((_t, x, y, v) => merchantBeside(v, x, y) !== null, () => { this.done.add(999); }); }
     if (v.alarm && beside !== undefined && this.tried % 3) return g.do('fight', beside); const loot = [C.bank, C.mint, C.food, C.weapons, C.armor].find((t) => !this.done.has(1000 + t) && TOWNS[v.id].houses.some((h) => h.inside.includes(t)));
     if (loot !== undefined && s.hero.hp > s.hero.maxHp / 3 && this.tried < 600) { if (this.goal !== loot) { this.goal = loot; this.path = []; } return this.walk((t) => t === loot, () => { this.done.add(1000 + loot); }); }

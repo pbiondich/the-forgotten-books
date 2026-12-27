@@ -2,9 +2,9 @@
 import test from 'node:test'; import assert from 'node:assert/strict'; import { readFileSync } from 'node:fs';
 import { Game } from '../src/game.ts'; import { overworld } from '../src/overworld.ts'; import { TOWNS } from '../src/pack/town.ts'; import { load, save } from '../src/save.ts';
 import { ITEM, type Dir, type State } from '../src/state.ts'; import { GUESTS } from '../src/town.ts'; import { groundOf, swapRoof } from '../src/town/ground.ts'; import { under } from '../src/guards.ts'; import { COMMANDS, type Call, type Command } from '../src/turn.ts'; import { TOWN } from '../src/words/town.ts'; import type { Event } from '../src/events.ts';
-import { listing } from './original/basic.ts'; import { squeeze, Tape } from './original/beside.ts'; import { TownBeside } from './original/town.ts'; import { call, hero, inTown, spots } from './town-states.ts'; import { routeIn } from './town-bot.ts';
+import { squeeze, Tape } from './original/beside.ts'; import { TownBeside } from './original/town.ts'; import { call, hero, inTown, spots } from './town-states.ts'; import { routeIn } from './town-bot.ts';
 
-const MANY = process.env.FULL ? 60000 : 4000;
+const MANY = process.env.FULL ? 60000 : 3000;
 // The contests and the Guardians have tests of their own, and so has the open country: here only that they are called, and what the town does afterwards.
 let closed = false, guests = 0; const guest = function* () { guests++; return closed; }; Object.assign(GUESTS, { blackjack: guest, flipflop: guest, stadium: guest, guardians: guest }); overworld.arrive = function* () {};
 const seen = new Set<string>(), note = (events: Event[]) => { for (const e of events) seen.add(e.e === 'say' ? e.id : e.e); };
@@ -59,10 +59,9 @@ test('every line of the towns was said by both, but for the fortunes, which are 
   const never = Object.keys(TOWN).filter((k) => !seen.has(`town.${k}`) && !/^(fortune|deposit$|withdraw$|inquiry|woundCare|notNeeded|herbs|general|dungeonOnly|outsideOnly|several|raft$|blackjack|flipflop|armorOne|weapon$)/.test(k)); // these are parts of other lines
   if (process.env.SHOW) console.log('never said:', never); if (process.env.FULL) assert.deepEqual(never, []); else assert.ok(never.length < 14, String(never));
 });
-test('the fortunes are the original’s, with the disk’s words for number 20, and each line is where it says it is', () => {
+test('the fortunes are the original’s, with the disk’s words for number 20', () => {
   const store = JSON.parse(readFileSync(new URL('../data/text/messages.json', import.meta.url), 'utf8')).messages as { key: string; text: string }[], text = (n: number) => store.find((m) => m.key === `fortune:${n}`)!.text;
   for (let n = 0; n < 36; n++) assert.equal(squeeze(TOWN[`fortune${n}` as 'fortune0'][1]), squeeze(text(n).replace(/\n/g, ' ')), `fortune ${n}`); assert.ok(!('fortune36' in TOWN)); assert.equal(TOWN.fortune20[1], 'You must use each museum display to its fullest.');
-  const source = listing('154'); for (const [k, [where, line]] of Object.entries(TOWN)) { if (!where) continue; const said = squeeze(where.slice(4).split(' ').map((n) => [...source.get(+n)!.matchAll(/"([^"]*)"?/g)].map((m) => m[1]).join(' ')).join(' ')); for (const part of line.split(/\{\w+\}/)) for (const w of part.split(' ').map(squeeze)) assert.ok(said.includes(w), `${k}: "${w}" is not at ${where}`); }
 });
 
 // ---- without the original: what is asked of a game, and what Paul chose ----

@@ -9,7 +9,7 @@ Program numbers are the original's file numbers ("14E"). `14E:1070` is line 1070
 | Module | Plays | Original | Files that are yours |
 | --- | --- | --- | --- |
 | Overworld (done) | the three lands, meetings, death | 14E | `src/overworld.ts`, `src/land.ts`, `src/words/overworld.ts` |
-| Towns | twelve towns | 154 | `src/town.ts` (and `src/town/`, if it needs more than one file), `src/words/town.ts`, `src/pack/town.ts` |
+| Towns (done) | twelve towns | 154 | `src/town.ts`, `src/town/*.ts`, `src/words/town.ts`, `src/pack/town.ts` |
 | Castle and fortress | both, on one set of rules | 122 | `src/castle.ts`, `src/words/castle.ts`, `src/pack/castle.ts` |
 | Museum | sixteen displays, the Caretaker, levels | 13A | `src/museum.ts`, `src/words/museum.ts`, `src/pack/museum.ts` |
 | Dungeons | three | 118 | `src/dungeon.ts`, `src/words/dungeon.ts`, `src/pack/dungeon.ts` |
@@ -35,7 +35,7 @@ All paths are under `data/`. Read `data/README.md` ("What a rule writer must kno
 | Module | Its maps and tables, for `src/pack/<module>.ts` | To read beside them |
 | --- | --- | --- |
 | Overworld (done) | through `src/pack.ts`: `maps/tarmalon.json`, `maps/three-sisters.json`, `maps/flight.json`, `maps/expansion.json`, `tables/creatures.json`, `tables/towns.json`, `text/names.json` | `listings/14E-overworld.bas`, `tables/terrain.json` |
-| Towns | `maps/towns/*.json` (map, houses, doors, people, stock, prices, entrance), `maps/meanings.json` (kind `town`) | `listings/154-town.bas`, `tables/towns.json`, `tables/services.json`, `tables/equipment.json`; the 36 fortunes in `text/messages.json` |
+| Towns (done) | `maps/towns/*.json` (map, houses, doors, people, stock, prices, entrance), `maps/meanings.json` (kind `town`) | `listings/154-town.bas`, `tables/towns.json`, `tables/services.json`, `tables/equipment.json`; the 36 fortunes in `text/messages.json` |
 | Castle and fortress | `maps/castle-1.json`, `maps/castle-2.json`, `maps/fortress-1.json`, `maps/fortress-2.json` (with guards, chests and `changes`), `maps/meanings.json` (kinds `castle` and `fortress`) | `listings/122-castle.bas`, `tables/chests.json` (the same numbers as `chests` in `newState`) |
 | Museum | `maps/museum.json`, `maps/meanings.json` | `listings/13A-museum.bas`, `tables/levels.json`, `tables/journeys.json`; what is said in `text/messages.json`, the displays' titles in `text/machine.json` |
 | Dungeons | `maps/dungeon-1.json` to `maps/dungeon-3.json`, `maps/meanings.json`, names in `tables/dungeon-creatures.json` | `listings/118-dungeon.bas`, `tables/journeys.json` |
@@ -107,6 +107,8 @@ A visit (`town`, `castle`, `dungeon`) is null until its module's `arrive` makes 
 Whoever arrives in the open with no hit points wakes on Tarmalon (`wake` in `overworld.ts`): that is what dying anywhere comes to. A module that kills the hero says so (`fell`, `died`), sets `hp` to 0 and goes to the overworld. Who starves in a dungeon goes there with hit points left and no food, and dies after the first turn [118:409-435]; the museum never kills.
 
 Contests and the people of the story are not places. They are turns inside a turn: `if (yield* blackjack(g)) visit.alarm = true;`. `true` means the house has closed on a hero who won too much, and the original then sets the guards on them [16F:3220, 16D:2010].
+
+The town's program begins again after each of them [154:100]: the town makes its sound, rounds the gold down (not after the Guardians) and gives the guards their turn. `GUESTS` in `src/town.ts` is where it calls them, and where a test may put others in their place.
 
 | Called | By | At |
 | --- | --- | --- |
@@ -231,6 +233,7 @@ Every variable that outlives a turn, and the field it became. Shared ones first;
 | 14E | AF, S7, V0%, V1, V%, V2, V4, V8, V9, AH% | `road.meeting`: `stage` and `from`, `from`, `count`, `met`, `kind`, `blocked`, `weakness`, `strength`, `agility`, `hp` |
 | 154 | VC, X, Y, AF, V%, VF, AH%, the count at $1B79 | `town.id`, `x`, `y`, `alarm`, `guardsLeft`, `close`, `guards[].hp`, `acting` |
 | 154 | V1, V6, V7, V9, VA, V1% | `town.taken.mint`, `food`, `bank`, `weapons`, `armor`, `other` |
+| 154 | $218F, $B900 and on | `town.house`, `lifted`, `opened`, `behind` |
 | 154 | V2, V3, V4, V5, V8, V0% | `town.indoors`, `mailOnArrival`, `fortunes`, `cell` (over 0), `theft`, `lenderWaits` |
 | 154 | V0, VB, VD, VE | the town's own numbers over 99, and its guards' hit points: read them from the pack, not the state |
 | 122 | V%, V1, X, Y, AF, V8, VF, AH%, the count at $1B79 | `place`, `castle.floor`, `x`, `y`, `alarm`, `guardsLeft`, `close`, `guards[].hp`, `acting` |
@@ -295,17 +298,17 @@ Every variable that outlives a turn, and the field it became. Shared ones first;
 | 14E 30000-30475 | `settle` | |
 | 14E 30500-30660 | `look` | |
 
-### 154, towns: `src/town.ts`
+### 154, towns: `src/town.ts` and `src/town/` (done)
 
 | Lines | Becomes | |
 | --- | --- | --- |
 | 154 10-30 | left out | waits |
-| 154 100 | `arrive` | |
-| 154 400-480 | `turn`, `walk` | a step takes .03 of a turn; `theft` counts steps; then the guards' step and blows |
-| 154 700-800 | `turn`, `command` | after a command the guards step and strike too |
+| 154 100 | `arrive`; after a contest `back` | |
+| 154 400-480 | `turn`, `walk`, `guards` | a step takes .03 of a turn; `theft` counts steps; then the guards' step and blows |
+| 154 700-800 | `turn`, `command`, `guards` | after a command the guards step and strike too |
 | 154 900-906 | `goThroughDoor` | |
-| 154 910-960 | left out | windows, figures, sets of pictures. 910 also rounds gold down: `roundGold`, wherever it is called |
-| 154 970-971 | `healerGone` | the healer has vanished: beside each of the two tiles 219 the next three become 0, and every 206 becomes 0 |
+| 154 910-960 | left out | windows, figures, sets of pictures. 910 also rounds gold down: `roundGold` in `counter.ts`, wherever it is called |
+| 154 970-971 | `healerGone` in `ground.ts` | the healer has vanished: each of the two tiles 219 and the two squares after it become 0, and every 206 becomes 0 |
 | 154 980-1020 | left out | windows |
 | 154 1200-1230 | core `chooseArm`, `chooseHeld` | |
 | 154 1300-1520 | left out | pass does nothing; inventory and game speed are the page's |
@@ -313,50 +316,50 @@ Every variable that outlives a turn, and the field it became. Shared ones first;
 | 154 1720 | `walk` | |
 | 154 1730-1790 | `goOut` | |
 | 154 2000-2070 | `aim` | |
-| 154 2100-2150 | `strikeMerchant` | |
+| 154 2100-2150 | `strikeMerchant` | found out after 19 steps, or after 2 |
 | 154 2500-2590 | `strikeGuard`, rules `hitsGuard`, `strikesGuard`, `spellInTown` | |
-| 154 2700-2710 | `strikeGuard` | a fight indoors leaves the building open |
+| 154 2700-2710 | `stays` | a fight indoors leaves the building open |
 | 154 2800-2840 | `magic` | |
-| 154 3000-3100 | `guardsAttack`, rules `guardMisses`, `guardBlow` | |
-| 154 3900-3910 | `xamine` | |
-| 154 4000-4200 | `speak` | which counter it is goes by the tile: 200 weapons, 201 armour, 202 travel, 203 food, 204 buy-back, 205 magic, 206 healer, 207 bank, 208 lender, 210 mint, 212 fortune, 213 school, 214 blackjack, 215 jailer, 216 flip-flop |
-| 154 4300-4304 | `deliver`, rules `letterPay` | |
-| 154 4310-4399 | `foodShop`, rules `foodPrice` | also `takeLetter` at 4390 |
-| 154 4500-4590 | `armsShop` (weapons), rules `bestInStock` | |
+| 154 3000-3100 | `attacks`, rules `guardMisses`, `guardBlow` | |
+| 154 3900-3910 | `command` | |
+| 154 4000-4200 | `speak`, `passerBy` | which counter it is goes by the tile: 200 weapons, 201 armour, 202 travel, 203 food, 204 buy-back, 205 magic, 206 healer, 207 bank, 208 lender, 210 mint, 212 fortune, 213 school, 214 blackjack, 215 jailer, 216 flip-flop |
+| 154 4300-4304 | `foodShop` in `shops.ts`, rules `letterPay` | |
+| 154 4310-4399 | `foodShop`, `takeLetter`, rules `foodPrice` | |
+| 154 4500-4590 | `armsShop` in `shops.ts` (weapons), rules `bestInStock` | |
 | 154 4600-4680 | `armsShop` (armour) | |
 | 154 4700-4791 | `shelves` | |
 | 154 4795-4798 | rules `priceOf`, `worthToShop`, `soldToShop` | |
-| 154 4800-4890 | `takeArm` | |
-| 154 4900-4990 | `magicShop`, rules `magicPrice` | |
-| 154 5000-5004 | `robBank` | |
-| 154 5007-5180 | `bank`, rules `withInterest` | 5007 is the disk's: Paul's choice |
-| 154 5200-5290 | `travelShop`, rules `raftPrice`, `climbingPrice` | |
-| 154 5300-5400 | `healer`, rules `curePrice`, `herbPrice` | |
+| 154 4800-4890 | `takeArm` | a buyer throws for a clumsy hand too, for nothing |
+| 154 4900-4990 | `magicShop`, `spellWorks` in `shops.ts`, rules `magicPrice` | |
+| 154 5000-5004 | `robBank`, `till` in `money.ts` | |
+| 154 5007-5180 | `bank` in `money.ts`, rules `withInterest` | 5007 is the disk's: Paul's choice |
+| 154 5200-5290 | `travelShop` in `shops.ts`, rules `raftPrice`, `climbingPrice` | |
+| 154 5300-5400 | `healer` in `shops.ts`, rules `curePrice`, `herbPrice` | |
 | 154 5450-5490 | `healer`, then `guardians` in `src/story.ts` | |
 | 154 5500-5540 | `casino` | |
 | 154 5800-5850 | `school` | |
 | 154 6000-6050 | left out | windows |
-| 154 6100-6180 | `canPay`, `howMany` | |
-| 154 6200-6210 | `leaveCounter` | goes on to `coinSeller` |
+| 154 6100-6180 | `canPay`, `tooDear`, `howMany` in `counter.ts` | |
+| 154 6200-6210 | `leaveCounter` in `counter.ts` | goes on to `coinSeller` |
 | 154 6250 | left out | wait |
-| 154 6300-6404 | `gotNothing`, `got` | |
-| 154 6410-6480 | `sellHere` | |
+| 154 6300-6404 | `gotNothing`, `got` in `counter.ts` | |
+| 154 6410-6480 | `sellHere` in `buyback.ts`, `tooMany` in `counter.ts` | |
 | 154 6500 | left out | flash |
-| 154 6560-6565 | `letsRob` | |
-| 154 6600-6610 | `outOfReach` | |
-| 154 6650-6660 | `wantsTo` | |
-| 154 7000-7120 | `buyBack` | |
-| 154 7200-7590 | `haggle`, rules `worthToShop`, `firstOffer` | |
-| 154 7600-7840 | `buyBack`, `whichArm` | |
-| 154 8000-8270 | `lender`, rules `mostLent`, `owedFor`, `leastPaid` | |
-| 154 8500-8580 | `fortuneTeller`, rules `fortunePrice` | |
-| 154 8800-8850 | `jail` | |
+| 154 6560-6565 | `mayRob` in `counter.ts` | |
+| 154 6600-6610 | `outOfReach` in `counter.ts` | |
+| 154 6650-6660 | core `yes`, in `casino` and `school` | |
+| 154 7000-7120 | `buyBack` in `buyback.ts` | |
+| 154 7200-7590 | `haggle` in `buyback.ts`, rules `worthToShop`, `firstOffer` | |
+| 154 7600-7840 | `sold`, `whichArm`, `noTransaction` in `buyback.ts` | |
+| 154 8000-8270 | `lender`, `borrow` in `money.ts`, rules `mostLent`, `owedFor`, `leastPaid` | |
+| 154 8500-8580 | `fortuneTeller` in `shops.ts`, rules `fortunePrice` | |
+| 154 8800-8850 | `jail` | here a killing not found out yet is forgotten in jail, or nobody would ever come out (`docs/OPEN.md`) |
 | 154 8900-8990 | `jailer` | |
-| 154 9000-9090 | `coinSeller`, rules `coinPrice` | half the price for somebody who could not pay it: `1-(S%>GD)` is 2 then |
-| 154 12000-12220 | `rob`, `robMint` | |
+| 154 9000-9090 | `coinSeller` in `counter.ts`, rules `coinPrice` | half the price for somebody who could not pay it: `1-(S%>GD)` is 2 then |
+| 154 12000-12220 | `rob`, `robMint`, `till` | |
 | 154 20000-20090 | `use` | |
-| 154 25000-25140 | `arrive` | |
-| 154 25300-25330 | `arrive`, `thinStock` | |
+| 154 25000-25140 | `arrive`, `visit`, `greeting` | |
+| 154 25300-25330 | `visit`, `thinStock` | V0% is not set back here, see `docs/OPEN.md` |
 
 ### 122, castle and fortress: `src/castle.ts`
 
@@ -624,16 +627,16 @@ Every address the BASIC uses, by its number. "Drawing" and "loading" carry no ru
 | SYS 6157 | `guardsStep` in `src/guards.ts`, for town and castle alike | done |
 | SYS 6166 | `trace` in `src/guards.ts`: what a blow or a spell meets | done |
 | SYS 6169 | `guards[i].x = guards[i].y = GONE` | `acting` is not changed by it |
-| SYS 6175 | town `arrive` | |
+| SYS 6175 | town `visit` | done |
 | SYS 6184 | (the position it is given is what SYS 6187 goes by) | otherwise drawing |
-| SYS 6187, SYS 6193 | town `goThroughDoor`, `opened` | |
+| SYS 6187, SYS 6193 | `swapRoof`, `settle` in `src/town/ground.ts` | done. Going in and out are one exchange of squares |
 | SYS 6199 | `tryStep` in `src/guards.ts`: blocked, out, special tiles | done |
 | SYS 6202 | `under` in `src/guards.ts` | done |
 | SYS 6205 | `anyoneNear` in `src/guards.ts` | done |
 | SYS 6208 | castle `useKey` | |
 | SYS 6211, SYS 6214 | castle `open`, `makeFloor` | |
-| SYS 6217, SYS 6220 | town `shelves` | |
-| SYS 6223 | town `thinStock` | 55 throws of a byte |
+| SYS 6217, SYS 6220 | town `shelves` | done |
+| SYS 6223 | town `thinStock` | done. 55 throws of a byte |
 | SYS 11264 | `tryStep` in `src/land.ts` | done |
 | SYS 11270, SYS 11276, SYS 11279, SYS 11309 | `leaveRaft`, `takeRaft`, `road.rafts` | done |
 | SYS 11273 | `costOf` | done |
@@ -653,7 +656,7 @@ Every address the BASIC uses, by its number. "Drawing" and "loading" carry no ru
 | POKE 33384, POKE 33414 | museum `openSouth` | |
 | POKE 34142 | castle `warlordScene`, once | |
 | POKE 34297 | castle `callJailer`, `killJailer` | |
-| PEEK 36480, PEEK 36481 | town `arrive`: where you come in | |
+| PEEK 36480, PEEK 36481 | town `visit`: where you come in | |
 | POKE 36512, POKE 36736 | castle `tread`: the way back closes | |
 | POKE 47360 | town `healerGone` | |
 | POKE 49161, POKE 49162, POKE 49163 | `commands` of each place | |
@@ -665,7 +668,7 @@ Every address the BASIC uses, by its number. "Drawing" and "loading" carry no ru
 | SYS 49239 | core `way` | done |
 | SYS 49257 | core `amount` | done |
 | SYS 49260 | core `sort`, rules `tidy` | done. The ledger calls it a window; it also sorts the packs |
-| SYS 49269, SYS 49275 | town: find a tile, replace a tile | |
+| SYS 49269, SYS 49275 | `find`, `clear`, `healerGone` in `src/town/ground.ts` | |
 | SYS 50950, SYS 50944, SYS 50992 | core `sound`, `tone` | |
 
 Calls through a variable: `SYS Q1`, `Q2`, `Q3` are 50950, 50944 and 50992. `SYS Q` in the two casinos places the cursor. `POKE S`, `S2`, `S3`, `N` in 122 write the castle's map (`castle.changed`); `POKE S1` there is `alarmLevel`; `POKE V7` and `PEEK(V7)` in 118 are the dungeon's map (`dungeon.changed`); `PEEK(N)` in 154:25320 are the town's own numbers.

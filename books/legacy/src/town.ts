@@ -98,8 +98,8 @@ function attacks(g: Game, near: number[]) {
 /** 700-710 */
 function* command(g: Game, what: Command): Turn {
   switch (what) {
-    case 'armor': case 'weapon': return yield* g.chooseArm(what); // 1200-1230
-    case 'hold': return yield* g.chooseHeld();
+    case 'armor': case 'weapon': g.sort(); return yield* g.chooseArm(what); // 1200-1230
+    case 'hold': g.sort(); return yield* g.chooseHeld();
     case 'fight': return yield* fight(g);
     case 'magic': return yield* magic(g);
     case 'speak': return yield* speak(g);

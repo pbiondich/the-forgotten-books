@@ -12,7 +12,7 @@ Program numbers are the original's file numbers ("14E"). `14E:1070` is line 1070
 | Towns (done) | twelve towns | 154 | `src/town.ts`, `src/town/*.ts`, `src/words/town.ts`, `src/pack/town.ts` |
 | Castle and fortress | both, on one set of rules | 122 | `src/castle.ts`, `src/words/castle.ts`, `src/pack/castle.ts` |
 | Museum (done) | sixteen displays, the Caretaker, levels | 13A | `src/museum.ts`, `src/words/museum.ts`, `src/pack/museum.ts` |
-| Dungeons | three | 118 | `src/dungeon.ts`, `src/words/dungeon.ts`, `src/pack/dungeon.ts` |
+| Dungeons (done) | three | 118 | `src/dungeon.ts`, `src/words/dungeon.ts`, `src/pack/dungeon.ts` |
 | Contests | Blackjack, Flip-Flop, Stones of Wisdom, the training schools | 16D, 16F, 177, 172 | `src/contests/*.ts`, `src/words/contests.ts`, `src/pack/contests.ts` |
 | Story and ending | the Guardians, the castle's three side rooms, the ending, the opening's words | 174, 12E, 131, 116 | `src/story.ts`, `src/words/story.ts` |
 | Core (done) | what all of them use | the rest, and walking and guards for Towns and Castle | `src/guards.ts`, `src/state.ts`, `dice.ts`, `rules.ts`, `events.ts`, `turn.ts`, `game.ts`, `save.ts`, `pack.ts`, `places.ts`, `words.ts` |
@@ -121,7 +121,7 @@ The town's program begins again after each of them [154:100]: the town makes its
 | `wizard(g)`, `baron(g)`, `casandra(g)` | castle | tiles 210, 204, 211 [122:4010] |
 | `ending(g)` | museum | [13A:4455] |
 
-**Scenes** (`{ e: 'scene', id }`), for a page that wants to stage them: `ambush`, `pegasus` (overworld, there and back); `warlord` [122:5000], `warlordFalls` [122:2900], `explosion` [122:1880], `trapRoom` [122:1920], `gasTrap` [122:1700], `jailer` [122:4400] (castle); `caretaker` [13A:4451], `level` [13A:9000], `medal` [13A:4454], `compendiumHome` [13A:4459] (museum); `jail` [154:8800] (town); `prize` [118:4582-4598] (dungeon); `ending` [131] (story). The facts and words follow them in the list as for anything else.
+**Scenes** (`{ e: 'scene', id }`), for a page that wants to stage them: `ambush`, `pegasus` (overworld, there and back); `warlord` [122:5000], `warlordFalls` [122:2900], `explosion` [122:1880], `trapRoom` [122:1920], `gasTrap` [122:1700], `jailer` [122:4400] (castle); `caretaker` [13A:4451], `level` [13A:9000], `medal` [13A:4454], `compendiumHome` [13A:4459] (museum); `jail` [154:8800] (town); `prize` [118:4590-4598] (dungeon: the coin, the crown or a jewel out of a chest at the bottom); `ending` [131] (story). The facts and words follow them in the list as for anything else.
 
 ## The variables
 
@@ -244,7 +244,7 @@ Every variable that outlives a turn, and the field it became. Shared ones first;
 | 122 | V5, V6, V7, VE | 1 or agility / 26; 1 or 3.5; unused; the map's width: work them out |
 | 118 | V2, V5, X, Y, V6, TC | `dungeon.id`, `level`, `x`, `y`, `facing`, `here` |
 | 118 | V0, V1, V1%, V3, VE, VF, AH% | `dungeon.close`, `confused`, `befuddled`, the number of `beasts`, `strong`, `richAt`, `beasts[].hp` |
-| 118 | VC, VD, V0% | reckoned on arriving, on choosing and on losing arms (118:2050): add them to the visit if a turn between makes a difference |
+| 118 | VC, VD, V0% | reckoned on arriving, on choosing and on losing arms, and at each level (118:2050): nothing between makes a difference, so `reckon` works them out |
 | 13A | X, Y, VD, TC, V2, V7 | `museum.x`, `y`, `facing`, `here`, `display`, `call` |
 | 13A | PEEK(2768), V3 | `museum.close`, `stale`: whether a case is open, and whether the next step draws the view again even against a wall |
 | 13A | the floor's colour [53283] | `museum.dim`: 11 is the dark, 8 the light |
@@ -419,7 +419,7 @@ Every variable that outlives a turn, and the field it became. Shared ones first;
 | 122 20500-20540 | `useJewel` | |
 | 122 25000-25990 | `arrive` | |
 
-### 118, dungeons: `src/dungeon.ts`
+### 118, dungeons: `src/dungeon.ts` (done)
 
 | Lines | Becomes | |
 | --- | --- | --- |
@@ -429,7 +429,7 @@ Every variable that outlives a turn, and the field it became. Shared ones first;
 | 118 500-501 | `command` | |
 | 118 900-926 | left out | waits |
 | 118 1000-1110 | `walk` | |
-| 118 1130-1181 | `trap`, rules `trapHurts` | |
+| 118 1130-1181 | `trap`, `hurt`, rules `trapHurts` | 1130 can never be said |
 | 118 1200-1250 | left out | the view |
 | 118 1300-1320 | `cell`, `ahead` | |
 | 118 2000-2040 | core `chooseArm`, `chooseHeld` | |

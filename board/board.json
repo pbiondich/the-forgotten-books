@@ -1,6 +1,6 @@
 {
- "updated": "2026-12-26T22:19:00-05:00",
- "now": "The museum is in: all sixteen displays, the Caretaker and his ladder of levels, proved turn for turn against the original. With the open country that makes two of the seven places. Builders are on the towns, the dungeons, the second pass of the art packets and the second pass of the sleeve, each after an outside critique.",
+ "updated": "2026-12-26T22:45:00-05:00",
+ "now": "Three of the seven places now play without a screen: the open country, the museum and the dungeons. Builders are on the towns, the castle and fortress, and the contests with the story and ending. The sleeve is getting more age and dust, a fix for the booklet clipping, and a disk made after the real 1987 one.",
  "books": [
   {
    "id": "questron",
@@ -33,8 +33,24 @@
  ],
  "for_paul": [
   {
-   "what": "Art, when the packets are ready",
-   "note": "Second pass under way. You will get one list of questions in the order you meet them, and every packet will have been proved cuttable first."
+   "what": "The crown: confirm a trap closed",
+   "note": "In the original, bringing the crown out of the Pirate’s Lair without the sapphire coin and then trading crown and sceptre for the Magic Ice means the crown can never be had again, and the game cannot be won. The dungeons builder closed this: the crown stays available until crown and coin have come out together. It is in as built; say if you want the original’s way."
+  },
+  {
+   "what": "Saving: as you play, or by hand as in 1987?",
+   "note": "The original saved only by a command, outdoors and in dungeons. The builders assumed a save after every turn, and the sleeve says “Saves as you play”."
+  },
+  {
+   "what": "Starving in a dungeon kills you twice",
+   "note": "The original says “You died!”, puts you in the open with no food, and you die again next turn. Kept. Should the page skip the first of the two?"
+  },
+  {
+   "what": "The hero",
+   "note": "Two tries so far. The second, made as an edit of Landor’s hero, is close: head too small, too pale, two armbands. A tool can fix the proportions and the outline; the question left is whether the man himself is right."
+  },
+  {
+   "what": "Art questions, when you get to them",
+   "note": "Ten, each with a recommendation, in books/legacy/sources/art/packets/README.md: the sun’s place, shop signs, the Caretaker’s look, the shopkeepers, fights on the map, the Blue Lion, coins and keys, what is seen inside a secret wall, the dungeon map, music."
   },
   {
    "what": "The gas trap in the castle",
@@ -130,24 +146,25 @@
     },
     {
      "t": "Castle and fortress: traps, keys, jail, the Warlord",
-     "s": "todo",
-     "who": "Opus"
+     "s": "doing",
+     "who": "Opus (castle builder)"
     },
     {
      "t": "Dungeons: levels, hidden things, monsters that follow",
-     "s": "doing",
-     "who": "Opus (dungeons builder)"
+     "s": "done",
+     "who": "Opus (dungeons builder)",
+     "note": "All 24 levels. 9,000 single turns and 9,000 turns in whole visits match the original in the quick run (200,000 of each in the full one), with the original’s own machine code moving the beasts. A fitted bot wins 11 runs in 12."
     },
     {
      "t": "Games of chance and skill: Flip-Flop, the stadium, the casino",
-     "s": "todo",
-     "who": "Opus",
+     "s": "doing",
+     "who": "Opus (contests and story builder)",
      "note": "They play as the originals did, shown in a modern way."
     },
     {
      "t": "The story from first day to victory, and a bot that plays all of it",
-     "s": "todo",
-     "who": "Opus"
+     "s": "doing",
+     "who": "Opus (contests and story builder)"
     },
     {
      "t": "Check every rule against the recovered original",
@@ -188,15 +205,15 @@
     },
     {
      "t": "Write what makes this book itself: the distinctives the new look must keep",
-     "s": "doing",
+     "s": "done",
      "who": "Opus (art builder)",
-     "note": "First version done and criticised by a fresh reviewer; second pass under way. Adds the heart of the story: you carry the evil thing yourself."
+     "note": "Nineteen distinctives, each tied to the original and given a rule for the remake. Reviewed by a fresh critic and revised."
     },
     {
      "t": "A rich description of every art object, from the original's own picture",
-     "s": "doing",
+     "s": "done",
      "who": "Opus (art builder)",
-     "note": "All 328 described; a fresh reviewer checked about a hundred against the pictures and found some twenty slips, now being corrected. 18 packets, being recut so that each figure is an edit of an approved one."
+     "note": "All 328 described. 20 packets with sheets, words and a tool that cuts up what comes back. The hero packet is being reworked from Paul’s first returns: he is now made as an edit of Landor’s hero."
     },
     {
      "t": "Tarmalon out of doors",
@@ -243,7 +260,7 @@
      "t": "The box of The Book of the Ancients: a record-style sleeve",
      "s": "doing",
      "who": "Opus (sleeve builder) and Paul",
-     "note": "It turns, opens, and the disk and booklet come out. A fresh reviewer ranked 20 faults (the gloss reads as fog, the wear is too even, it looks older than Landor’s box); second pass under way."
+     "note": "Paul has turned it over. In hand: a little more age and dust to match Landor’s box, the sleeve no longer cutting through the booklet when turned, and the disk and its grey paper sleeve remade after the real 1987 ones. The back’s four pictures are stand-ins until the new game has its own."
     },
     {
      "t": "The shelf: the boxes in the room",
@@ -259,6 +276,14 @@
   }
  ],
  "calls": [
+  {
+   "when": "26 December, a quarter to 11",
+   "call": "Merged the dungeons after resolving two small collisions in the notes and running the checks (149 tests). Started the castle and fortress. Paul’s answers on the sleeve are with its builder: no makers’ names for now, more age and dust, the band stays, the words are his to edit."
+  },
+  {
+   "when": "26 December, half past 10",
+   "call": "Merged the art work (after its critic’s review and a second pass) and the sleeve (the same). Looked at the sleeve’s frames myself: the gloss is now a streak of light and not a fog, the wear is uneven as real wear is, and it sits beside Landor’s box as one family. Made the sleeve a private page so Paul can turn it over himself."
+  },
   {
    "when": "26 December, about a quarter past 10",
    "call": "Merged the core’s short pass: the two mends Paul asked for in the open country (the hungry traveller’s food, the bandits after the fortress), a word test that had been comparing nothing and now does, and level hit points put right in the data. The bandit trap was real; it is closed by one condition that only winning the Compendium back in the fortress sets. The machine is full with four builders, so the contests and the castle start as each of those finishes."
@@ -307,6 +332,7 @@
   "Nobody knows yet what opens the fortress’s doors, if anything.",
   "No real machine or emulator was used to compare the rules; the original’s code was run by our own interpreter.",
   "15 new Legacy sound files have not been listened to by a person.",
-  "The pictures for the new book depend on art that does not exist yet."
+  "No image model had been tried when the art packets were written. Paul’s first hero returns came back too tall and too detailed, so figure packets will start from Landor’s finished figures and be brought to the family’s proportions by a tool.",
+  "The sleeve was rendered in software here; nobody has yet seen it move on a real graphics card or a phone. Its four pictures on the back are the original’s screens, standing in until the new game has its own."
  ]
 }

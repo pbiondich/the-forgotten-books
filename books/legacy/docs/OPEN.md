@@ -25,16 +25,25 @@ Museum:
 16. **While the ending is not built**, the hero comes back into the museum after the medal. The line goes when `ending` sets `over`.
 17. **Titles and questions.** "WOULD YOU LIKE TO GO TO" and "DO YOU WANT TO" are put together from pieces in the original; here each question is a whole line, for the copy edit. Hyphens that only broke a line are gone ("PASS-WORD"); "north-east" keeps its own.
 
+Dungeons:
+
+18. **The crown is not lost for good.** In the original the crown's chest is an ordinary one for anybody who has the Caretaker's Magic Ice [118:4592]. Somebody who comes out of the Pirate's Lair with the crown but without the sapphire coin has not done what display 5 is for [118:3250]; if he then gives crown and Sceptor for the ice, he can never have both again, display 5 is never done, the story stands still at its third stage [13A:4214], and the game cannot be won. Left out: until the two were once brought out together, the crown lies in its chest for him too. A second crown does nothing else: the Caretaker asks for it only together with the Sceptor. For Paul to confirm.
+19. **Coming in.** The gold after which chests are empty is what you have on coming in and 17,000, 26,000 or 35,000 more. Both programs that lead here clear what was left of it, so nothing is carried over from place to place.
+20. **"You avoid the ..."** [118:1130] is not in the words. It stands behind a test that can never be true: only a hidden thing gets there, and it is asked for one in plain sight.
+21. **Inventory, game speed and saving** cost a turn below as elsewhere in the original, so the beasts came nearer. Here they are the page's (3).
+22. **Starved below.** The original says "You died!", and then puts you in the open with hit points left and no food, where the next turn is your death a second time. Kept as it is, so `fell` is told twice, and `woke` only after the second. A page may pass over the first when `woke` does not follow.
+23. **A game saved in the stand-in** that was here before has no visit. It begins the dungeon anew; which one, the land and the display last read tell.
+
 Towns:
 
-18. **A killing is forgotten in jail.** Whoever kills a merchant and is not found out yet (V8 counts his steps), then robs the bank or the mint and is overwhelmed, sits in jail with the count still running. The jailer does not answer while it runs, and when it is up the alarm goes, and he does not answer because of that. No guard can reach into the cell, nothing can be struck through the bars, LEAVE is refused: in the original the game is over there and then, without saying so. Here the count stops with the jail. Besides the last fortune, which Paul has mended, it is the only rule of the towns that differs from the original; `test/town.test.ts` names both.
-19. **Remembered and in debt.** When the guards remember you, the original does not look whether the lender is waiting (154:25100 jumps over it) and leaves in that variable what the open country last kept there, the number of creatures of the last meeting. So after a stay in jail the shops might or might not serve you. Here they do.
-20. **The spell last chosen** is an item's number here (call 6 above). The town's menu still shows flame, bolt and nothing, had or not, and stands on the flame unless the bolt was last.
-21. **Lists.** A shop's list is the choices of its question, with prices. Where the original had a heading over a part of the list (“dungeon use only”) or a note beside an entry (“not needed”), it stands in brackets behind the name. “Gold: 123”, “Items” and “Prices” over the lists and “Press key to continue” are left to the page.
-22. **The fortunes** are in `src/words/town.ts` as `fortune0` to `fortune36`, which are `fortune:0` to `fortune:36` in `data/text/messages.json`. They come from no BASIC line, so their place is empty there, and a test holds them to that file.
-23. **A letter’s name.** The original renames the mail in your pack after the town it is for (“Thornberry Mail”, 154:4398). Here the pack says Mail and `dealings.mailTo` says where; the page can put it together.
-24. **Less than no gold.** A shop can be made to end up with a negative offer (see below), and somebody who takes it owes gold. The fortune teller’s price is then reckoned as for no gold; the original stops with an error on the root of a negative number.
-25. **A game saved in a town before the towns were built** has no visit in it. LEAVE leaves; anything else begins the visit.
+24. **A killing is forgotten in jail.** Whoever kills a merchant and is not found out yet (V8 counts his steps), then robs the bank or the mint and is overwhelmed, sits in jail with the count still running. The jailer does not answer while it runs, and when it is up the alarm goes, and he does not answer because of that. No guard can reach into the cell, nothing can be struck through the bars, LEAVE is refused: in the original the game is over there and then, without saying so. Here the count stops with the jail. Besides the last fortune, which Paul has mended, it is the only rule of the towns that differs from the original; `test/town.test.ts` names both.
+25. **Remembered and in debt.** When the guards remember you, the original does not look whether the lender is waiting (154:25100 jumps over it) and leaves in that variable what the open country last kept there, the number of creatures of the last meeting. So after a stay in jail the shops might or might not serve you. Here they do.
+26. **The spell last chosen** is an item's number here (call 6 above). The town's menu still shows flame, bolt and nothing, had or not, and stands on the flame unless the bolt was last.
+27. **Lists.** A shop's list is the choices of its question, with prices. Where the original had a heading over a part of the list (“dungeon use only”) or a note beside an entry (“not needed”), it stands in brackets behind the name. “Gold: 123”, “Items” and “Prices” over the lists and “Press key to continue” are left to the page.
+28. **The fortunes** are in `src/words/town.ts` as `fortune0` to `fortune36`, which are `fortune:0` to `fortune:36` in `data/text/messages.json`. They come from no BASIC line, so their place is empty there, and a test holds them to that file.
+29. **A letter’s name.** The original renames the mail in your pack after the town it is for (“Thornberry Mail”, 154:4398). Here the pack says Mail and `dealings.mailTo` says where; the page can put it together.
+30. **Less than no gold.** A shop can be made to end up with a negative offer (see below), and somebody who takes it owes gold. The fortune teller’s price is then reckoned as for no gold; the original stops with an error on the root of a negative number.
+31. **A game saved in a town before the towns were built** has no visit in it. LEAVE leaves; anything else begins the visit.
 
 ## Settled by Paul: slips that are not kept
 
@@ -78,6 +87,22 @@ Museum:
 - With the Compendium in hand from level 6 on, Pegasus is closed for good, also after it has gone home. [13A:30031]
 - `learned` for Pegasus (bit 4096) is asked for when coins are offered and set by nothing, so diamond coins stay on offer from the last stage but one on. [14E:1276]
 
+Dungeons:
+
+- Traps harm only while they are hidden. Seen, a vent, a slime splotch, a trip wire and even a hole in the floor are walked over without a word. [118:1070]
+- Xamine says you are "standing next to" whatever you stand on, and of several things it names the first and says nothing of the others. With a beast in sight it speaks only of the beast. [118:4050]
+- A beast one square beyond what you can otherwise see is found, by Xamine, by bows and by spells. [118:4230]
+- Knuckles breaks your weapon and the Giant Slug eats your armour only if the second place of the pack is filled, so nobody loses the last one. [118:6210, 6220]
+- The Dangler takes only endurance that was won in training, while there is 3 or more of it, and can take one's share down to 0. [118:6230]
+- The beasts' weapons and tricks work only from in front; from the side and behind they only strike. [118:6025]
+- Psycho Strength is counted in blows that hit, not in turns, and a second spell while it lasts is given back. The line that says it works is missing after its last blow. [118:7030, 7036, 8200]
+- A spell shot where nobody is, is spent. [118:8040]
+- With hit points over the most you can have, a box takes the difference away and says you find nothing. [118:4610]
+- A booby trapped chest has nothing else in it, and an empty one is gone too: whoever has too much gold loses the chest. [118:4570]
+- Beasts give nothing: no gold, no food. [118:7080]
+- A compass lies in no box on the first level. [118:4600]
+- The chest of the sapphire coin has it on every visit. [118:4591]
+
 Towns:
 
 - The bank adds the interest before anything else, but writes down the day it was reckoned to only when it tells the balance. Whoever then asks for nothing, or has nothing to deposit, is paid the same interest again the next time, as often as he likes. The disk has the same. [154:5008, 5030, 5070]
@@ -109,6 +134,12 @@ Found while porting the museum:
 - `test/overworld.test.ts` went on into whatever place the hero entered, which was harmless while all of them were empty. It now keeps the others still (`test/original/still.ts`).
 - A remark in `rules.ts` (`coinWanted`) calls the coin that is never sold the ruby coin. It is the turquoise one (stage 4, item 21); the ruby coin is on offer from stage 5 on. The rule itself is right.
 
+Found while porting the dungeons:
+
+- `data/maps/meanings.json`, `afterClimbing`, says that the square you come out on becomes 16 when you came by 13. It becomes 10, a hole in the floor: 118:3080 is `13+3*(TC=13)`, and yes is -1. The game does not read it. Not changed; it wants a word in `tools/make_meanings.py`.
+- `routines.json` is right about the beasts' machine code to the last case that was tried, and leaves out one thing: a beast that steps to x = 15 would be taken for an empty place. No map lets one do it.
+- Every hole and ladder in the three maps has its other end where it should be, so climbing never destroys anything.
+
 Found while porting the towns:
 
 - `maps/meanings.json` says of tile 219 that the three cells after it are cleared. It is the cell itself and the two after it: SYS 49269 gives the place of the tile it finds, not of the next one. The port map said the same and is put right.
@@ -125,6 +156,8 @@ Found while porting the towns:
 - Museum: the pauses and colours inside the long texts are left to the page (`marked` in `data/text/messages.json`).
 - Museum: that the texts in `data/text/messages.json` are cut and ended as in file EFF was taken from the data's builder; the comparison reads them from there.
 
+- Dungeons: how the hidden things are searched for by a page that shows more than the corridor ahead. The rules look only straight ahead, and tell only that.
+
 Towns:
 
 - Whether the store of the houses in the original also loses anything else when every 206 in it is made 0 (154:971). In the three towns where it happens it does not: compared byte for byte.
@@ -134,6 +167,6 @@ Towns:
 
 Call 5, and from the towns:
 
-- Call 18: whether it is right that jail ends a killing that was not found out yet. The original locks the hero in for ever.
+- Call 24: whether it is right that jail ends a killing that was not found out yet. The original locks the hero in for ever.
 - The bank’s interest for nothing. It is the only slip here that makes gold without end. Kept.
 - Whether the raft in Alanville should go only when a new one is bought. Kept.

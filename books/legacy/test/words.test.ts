@@ -7,7 +7,7 @@ const EDITED = new Set<string>([]);
 const all = Object.entries(WORDS).flatMap(([m, book]) => Object.entries(book as Record<string, Entry>).map(([k, e]) => [`${m}.${k}` as WordId, e] as const));
 
 /** What stands between quotes in those lines of a program, piece by piece. */
-const pieces = (program: string, lines: string[], id: string) => { const source = listing(program); return lines.map((n) => { const l = source.get(+n); assert.ok(l !== undefined, `${id}: ${program} has no line ${n}`); return l.startsWith('DATA') && !l.includes('"') ? l.slice(4).split(',') : [...l.matchAll(/"([^"]*)"?/g)].map((m) => m[1]); }).flat(); }; // some DATA is without quotes
+const pieces = (program: string, lines: string[], id: string) => { const source = listing(program); return lines.map((n) => { const l = source.get(+n); assert.ok(l !== undefined, `${id}: ${program} has no line ${n}`); const bare = /(?:^|:)DATA([^"]*)$/.exec(l); return [...[...l.matchAll(/"([^"]*)"?/g)].map((m) => m[1]), ...(bare ? bare[1].split(',') : [])]; }).flat(); }; // some DATA is without quotes
 /** The original puts some lines together out of pieces ("THE CREATURE", then "IS" or "S ARE", then " TOO"). So `said` may also be whole pieces, each used
  *  once and in any order; only the last may be cut short. Nothing looser than that: a changed, added or missing letter anywhere else is found. */
 function built(said: string, from: string[]): boolean { return !said || from.some((p, i) => p && (p.startsWith(said) || (said.startsWith(p) && built(said.slice(p.length), from.filter((_, k) => k !== i))))); }

@@ -51,7 +51,7 @@ def front(size, painting):
     c.crease([(7.55, 0), (8.05, .42), (8.42, .97), (8.75, 1.55)], .005, .06, .8, .014, firm=1.3); c.crease([(0, 1.05), (.42, .55), (.95, 0)], .006, .05, .55, .014); c.crease([(0, 5.12), (.34, 5.2), (.66, 5.16)], .002, .03, .55, .012, dull=.15)
     c.crease([(.62, .2), (.56, 3.1), (.66, 5.6), (.58, 8.6)], .0028, .12, 0, .02, dull=0) # the long soft bend beside the spine, from being opened: it has cracked nothing, and only the light finds it
     c.scratches(220, 1.5, .10); c.scratches(50, .8, .16, .2, .3, (4.4, 7.2, 1.7, .7)); c.scuff(6.3, 7.2, 2.2, .7, 8, .22); c.scuff(1.3, 6.2, 1.1, 1.8, 14, .18)
-    return c.finish((1, .988, .955), .07, (.87, .82, .72))
+    return c.finish((1, .988, .955), .07, (.87, .82, .72)).age(.075, 1, ((4.55, 4.35, 1.5, .7), (4.4, 1.05, 1.1, .5), (2.6, 1.15, 1.0, .5), (6.2, 1.15, 1.0, .5)), (((7.55, 0), (8.05, .42), (8.42, .97), (8.75, 1.55)), ((0, 1.05), (.42, .55), (.95, 0)), ((.62, .2), (.56, 3.1), (.66, 5.6), (.58, 8.6))))
 
 def back(size, _):
     k = size / 1024; c = Card(floats(shoot('back', 1024, 1024, k)), W, 64); c.tone(.20, .45); stuck(c, shoot('back', 1024, 1024, k, True), .10); c.press(c.box(W - DISK[0], DISK[1], 5.25, 5.25, -1.6, .13)[0], .010, .20, ((1.75, 7.6, .3, .25),))
@@ -60,26 +60,27 @@ def back(size, _):
     # a mug stood here, half over the edge, one of the nights the playing time warns about
     dx, dy = c.x - 8.02, c.y - 6.72; r = np.hypot(dx, dy * 1.012); turn = np.arctan2(dy, dx); lip = c.noise(.5); dry = np.clip(.5 + .75 * np.sin(turn + 2.6) + .35 * c.noise(.8), 0, 1.25); ring = np.exp(-((r - 1.40 - .012 * lip) / .021) ** 2) * dry + .12 * np.exp(-np.clip(1.40 - r, 0, 9) / .10) * (r < 1.40) * dry + .4 * np.exp(-((r - 1.345) / .012) ** 2) * dry * np.clip(.2 + .5 * c.noise(.6), 0, 1); stain = np.clip(ring, 0, 1.3)[..., None] * .46
     c.ink *= 1 - stain * np.array((.42, .62, .88), np.float32); c.gloss -= ring * .4
-    return c.finish((1, .985, .93), .04, (.965, .935, .86))
+    return c.finish((1, .985, .93), .04, (.965, .935, .86)).age(.075, 1, (), (((W, 1.0), (W - .40, .52), (W - .9, 0)), ((W - .62, .2), (W - .56, 3.1), (W - .66, 5.6), (W - .58, 8.6))))
 
 def edges(size, _):
     """The rims of the folds: a line along the crest, and the spine's lettering left mostly alone."""
     k = size / 1024; c = Card(floats(shoot('edges', 1024, 64, k)), W, 5); row = (c.y * c.dpi / k); u = np.where(row < 32, (row / 32) * 2 - 1, ((row - 32) % 16) / 8 - 1); spine = row < 32; foot = row >= 48; end = np.minimum(c.x, W - c.x)
-    c.rub += np.where(spine, .16, np.where(foot, .75, .42)) * np.exp(-(u / .5) ** 2) * np.clip(.55 + .6 * c.noise(.5) + .5 * c.noise(.08), 0, 1.8) + np.where(spine, .75, .6) * np.exp(-(1 - np.abs(u)) / .10) * np.clip(.6 + .5 * c.noise(.3), 0, 1.5) + 1.4 * np.exp(-end / .08); return c.finish((1, .985, .945), .10, (.84, .79, .69))
+    c.rub += np.where(spine, .16, np.where(foot, .75, .42)) * np.exp(-(u / .5) ** 2) * np.clip(.55 + .6 * c.noise(.5) + .5 * c.noise(.08), 0, 1.8) + np.where(spine, .75, .6) * np.exp(-(1 - np.abs(u)) / .10) * np.clip(.6 + .5 * c.noise(.3), 0, 1.5) + 1.4 * np.exp(-end / .08); return c.finish((1, .985, .945), .10, (.84, .79, .69)).age(.05, 1)
 
+def vinyl(name, seed):
+    """Black vinyl does not wear white: it has a grain, a few hairlines, a shine where fingers and drives have rubbed it, and the marks a drive leaves beside its window."""
+    c = Card(floats(shoot(name, 640, 640, 1.6)), 5.25, seed); dark = (c.ink.max(2) < .2)[..., None]; c.ink += dark * (.024 * c.noise(.007) + .008 * c.noise(.03))[..., None]; c.scratches(60, .9, .07); c.scratches(26, .5, .10, 1.571, .05, (2.62, 4.4, .22, .5)); c.ink *= 1 + dark * (.10 * np.clip(c.noise(.9), -1, 1.5))[..., None]; return c
 def disk(size, _):
-    """Black vinyl does not wear white: a few hairlines, a shine where fingers and drives have rubbed it, and the marks a drive leaves beside its window."""
-    c = Card(floats(shoot('disk', 640, 640, 1.6)), 5.25, 3); c.scratches(70, .9, .07); c.scratches(26, .5, .10, 1.571, .05, (2.62, 4.2, .22, .5)); c.ink *= (1 + .10 * np.clip(c.noise(.9), -1, 1.5))[..., None]; return c.finish((1, .985, .95), .05, (.62, .59, .55))
-
-def diskback(size, _):
-    c = Card(floats(shoot('diskback', 640, 640, .8)), 5.25, 4); c.scratches(60, .9, .08); c.ink *= (1 + .10 * np.clip(c.noise(.9), -1, 1.5))[..., None]; return c.finish((1, .985, .95), .05, (.62, .59, .55))
+    c = vinyl('disk', 3); on = c.ink.mean(2) > .4; c.ink *= (1 + (.016 * c.noise(.02) + .02 * c.noise(.6)) * on)[..., None]; return c.finish((1, .99, .96), .05, (.62, .59, .55)).age(.045, .6)
+def diskback(size, _): return vinyl('diskback', 4).finish((1, .99, .96), .05, (.62, .59, .55)).age(.045, .6)
 
 def envelope(size, _):
-    c = Card(floats(shoot('envelope', 660, 400, 1.4)), 5.4, 11); c.ink *= (1 + .018 * c.noise(.02) * .5 + .012 * c.noise(.4))[..., None]; c.tone(.10, .7); c.crease([(0, 1.9), (2.6, 1.8), (5.4, 1.96)], .01, .04, .12, .012); return c.finish((1, .99, .95), .05, (.93, .9, .82))
+    """Stout grey paper with long fibres lying every way, soft along its top from the disk going in and out."""
+    c = Card(floats(shoot('envelope', 660, 430, 1.6)), 5.4, 11); c.ink *= (1 + .035 * c.noise(.008) + .012 * c.noise(.012, .2) + .012 * c.noise(.2, .012) + .022 * c.noise(.5))[..., None]; c.tone(.07, .7); c.scratches(110, 1.0, .10, .6, 1.4); c.rub += .5 * np.exp(-c.y / .012) * np.clip(.5 + .6 * c.noise(.3), 0, 1.4) + .30 * np.exp(-c.edge() / .02) * np.clip(.4 + .6 * c.noise(.4), 0, 1.3); c.crease([(0, 2.1), (2.6, 2.0), (5.4, 2.16)], .01, .04, .14, .012); return c.finish((1, .995, .98), .06, (.80, .78, .71)).age(.05, .7)
 
 def booklet(size, _):
     c = Card(floats(shoot('booklet', 660, 1020, 1.5)), 5.5, 8); c.tone(.16); c.rub += .5 * np.exp(-c.x / .014) * np.clip(.4 + .6 * c.noise(.4), 0, 1.5); c.crease([(0, 4.1), (2.7, 4.13), (5.5, 4.08)], .012, .05, .30, .01); c.crease([(4.85, 8.5), (5.2, 8.1), (5.5, 7.8)], .01, .04, .45, .01); c.crease([(5.05, 0), (5.3, .28), (5.5, .55)], .01, .04, .35, .01)
-    fox = np.clip(c.noise(.05) * c.noise(.7) - 2.2, 0, 1.2) * .10; c.ink *= 1 - fox[..., None] * np.array((.3, .6, .9), np.float32); return c.finish((1, .98, .93), .06, (.93, .9, .82))
+    fox = np.clip(c.noise(.05) * c.noise(.7) - 2.2, 0, 1.2) * .10; c.ink *= 1 - fox[..., None] * np.array((.3, .6, .9), np.float32); return c.finish((1, .98, .93), .06, (.93, .9, .82)).age(.045, .5)
 
 if __name__ == '__main__':
     p = argparse.ArgumentParser(); p.add_argument('faces', nargs='*', help='front back edges disk diskback envelope booklet'); p.add_argument('--painting', default=ART / 'title/sleeve-front.jpg'); p.add_argument('--size', type=int, default=2048); p.add_argument('--proof'); q = p.parse_args(); OUT.mkdir(parents=True, exist_ok=True)

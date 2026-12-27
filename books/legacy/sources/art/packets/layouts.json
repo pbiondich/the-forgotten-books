@@ -23,7 +23,7 @@
    "hero-back-standing"
   ]
  },
- "01-2-near-leg": {
+ "01-2-steps-side": {
   "kind": "figures",
   "columns": 3,
   "rows": 1,
@@ -31,6 +31,17 @@
   "dots": 96,
   "cells": [
    "hero-side-near-leg",
+   "hero-side-passing",
+   "hero-side-far-leg"
+  ]
+ },
+ "01-3-steps-front-back": {
+  "kind": "figures",
+  "columns": 2,
+  "rows": 1,
+  "ground": "#FF00FF",
+  "dots": 96,
+  "cells": [
    "hero-front-step",
    "hero-back-step"
   ],
@@ -38,30 +49,6 @@
    "hero-front-step": "hero-front-step-2",
    "hero-back-step": "hero-back-step-2"
   }
- },
- "01-3-far-leg": {
-  "kind": "figures",
-  "columns": 3,
-  "rows": 1,
-  "ground": "#FF00FF",
-  "dots": 96,
-  "cells": [
-   "hero-side-far-leg",
-   null,
-   null
-  ]
- },
- "01-4-passing": {
-  "kind": "figures",
-  "columns": 3,
-  "rows": 1,
-  "ground": "#FF00FF",
-  "dots": 96,
-  "cells": [
-   "hero-side-passing",
-   null,
-   null
-  ]
  },
  "02-1-welcome": {
   "kind": "painting"
@@ -93,7 +80,7 @@
    "guard-back-standing"
   ]
  },
- "03-2-near-leg": {
+ "03-2-steps-side": {
   "kind": "figures",
   "columns": 3,
   "rows": 1,
@@ -101,6 +88,17 @@
   "dots": 96,
   "cells": [
    "guard-side-near-leg",
+   "guard-side-passing",
+   "guard-side-far-leg"
+  ]
+ },
+ "03-3-steps-front-back": {
+  "kind": "figures",
+  "columns": 2,
+  "rows": 1,
+  "ground": "#FF00FF",
+  "dots": 96,
+  "cells": [
    "guard-front-step",
    "guard-back-step"
   ],
@@ -109,51 +107,26 @@
    "guard-back-step": "guard-back-step-2"
   }
  },
- "03-3-far-leg": {
-  "kind": "figures",
-  "columns": 3,
-  "rows": 1,
-  "ground": "#FF00FF",
-  "dots": 96,
-  "cells": [
-   "guard-side-far-leg",
-   null,
-   null
-  ]
- },
- "03-4-passing": {
-  "kind": "figures",
-  "columns": 3,
-  "rows": 1,
-  "ground": "#FF00FF",
-  "dots": 96,
-  "cells": [
-   "guard-side-passing",
-   null,
-   null
-  ]
- },
- "04-1-keeper": {
-  "kind": "figures",
-  "columns": 1,
-  "rows": 1,
-  "ground": "#FF00FF",
-  "dots": 96,
-  "cells": [
-   "keeper"
-  ]
- },
- "04-2-keepers": {
+ "04-1-keepers": {
   "kind": "figures",
   "columns": 4,
-  "rows": 2,
+  "rows": 1,
   "ground": "#FF00FF",
   "dots": 96,
   "cells": [
    "keeper-food-seller",
    "keeper-weapon-seller",
    "keeper-magic-seller",
-   "keeper-healer",
+   "keeper-healer"
+  ]
+ },
+ "04-2-keepers": {
+  "kind": "figures",
+  "columns": 4,
+  "rows": 1,
+  "ground": "#FF00FF",
+  "dots": 96,
+  "cells": [
    "keeper-fortune-teller",
    "keeper-schoolmaster",
    "keeper-card-dealer",
@@ -173,9 +146,9 @@
    "warlord"
   ]
  },
- "05-creatures-road": {
+ "05-1-creatures": {
   "kind": "figures",
-  "columns": 4,
+  "columns": 2,
   "rows": 2,
   "ground": "#FF00FF",
   "dots": 96,
@@ -183,16 +156,25 @@
    "creature-00-pixie",
    "creature-01-strider",
    "creature-02-farmer",
-   "creature-03-eaton-warrior",
+   "creature-03-eaton-warrior"
+  ]
+ },
+ "05-2-creatures": {
+  "kind": "figures",
+  "columns": 2,
+  "rows": 2,
+  "ground": "#FF00FF",
+  "dots": 96,
+  "cells": [
    "creature-04-bandit",
    "creature-05-shadow-wisp",
    "creature-06-huggyn",
    "creature-11-wind-stalker"
   ]
  },
- "06-creatures-grass-and-forest": {
+ "06-1-creatures": {
   "kind": "figures",
-  "columns": 4,
+  "columns": 2,
   "rows": 2,
   "ground": "#FF00FF",
   "dots": 96,
@@ -200,16 +182,25 @@
    "creature-12-scorpod",
    "creature-13-bone-dweller",
    "creature-14-practon-piercer",
-   "creature-15-carrion-mangler",
+   "creature-15-carrion-mangler"
+  ]
+ },
+ "06-2-creatures": {
+  "kind": "figures",
+  "columns": 2,
+  "rows": 2,
+  "ground": "#FF00FF",
+  "dots": 96,
+  "cells": [
    "creature-16-ventro-flailer",
    "creature-17-stinging-rakish",
    "creature-18-blistopod",
    "creature-19-pit-striker"
   ]
  },
- "07-creatures-swamp-and-desert": {
+ "07-1-creatures": {
   "kind": "figures",
-  "columns": 4,
+  "columns": 2,
   "rows": 2,
   "ground": "#FF00FF",
   "dots": 96,
@@ -217,16 +208,25 @@
    "creature-20-slash-nettle",
    "creature-21-venom-floater",
    "creature-22-pulp-crawler",
-   "creature-23-thrust-creeper",
+   "creature-23-thrust-creeper"
+  ]
+ },
+ "07-2-creatures": {
+  "kind": "figures",
+  "columns": 2,
+  "rows": 2,
+  "ground": "#FF00FF",
+  "dots": 96,
+  "cells": [
    "creature-24-slime-weird",
    "creature-25-scrabbler",
    "creature-26-neural-cloud",
    "creature-27-churler"
   ]
  },
- "08-creatures-sea-and-mountains": {
+ "08-1-creatures": {
   "kind": "figures",
-  "columns": 4,
+  "columns": 2,
   "rows": 2,
   "ground": "#FF00FF",
   "dots": 96,
@@ -234,17 +234,26 @@
    "creature-07-sprayfish",
    "creature-08-wave-skimmer",
    "creature-09-sea-swallow",
-   "creature-10-giant-mantray",
+   "creature-10-giant-mantray"
+  ]
+ },
+ "08-2-creatures": {
+  "kind": "figures",
+  "columns": 2,
+  "rows": 2,
+  "ground": "#FF00FF",
+  "dots": 96,
+  "cells": [
    "creature-28-rock-beetle",
    "creature-29-mammoth-screecher",
    "creature-30-mime-ghoul",
    "creature-31-maston-leaper"
   ]
  },
- "09-raft-and-pegasus": {
+ "09-1-raft": {
   "kind": "figures",
   "columns": 3,
-  "rows": 3,
+  "rows": 2,
   "ground": "#FF00FF",
   "dots": 96,
   "cells": [
@@ -253,40 +262,76 @@
    "raft-sail-full",
    "raft-waiting-1",
    "raft-waiting-2",
-   "raft-waiting-3",
-   "pegasus-wings-up",
-   "pegasus-wings-level",
-   "pegasus-wings-down"
+   "raft-waiting-3"
   ]
  },
- "10-dungeon-upper": {
+ "09-2-pegasus": {
   "kind": "figures",
-  "columns": 3,
+  "columns": 2,
   "rows": 2,
   "ground": "#FF00FF",
-  "dots": 140,
+  "dots": 96,
+  "cells": [
+   "pegasus-wings-up",
+   "pegasus-wings-level",
+   "pegasus-wings-down",
+   null
+  ]
+ },
+ "10-1-creatures": {
+  "kind": "figures",
+  "columns": 2,
+  "rows": 2,
+  "ground": "#FF00FF",
+  "dots": 96,
   "cells": [
    "dungeon-creature-00-nerve-streaker",
    "dungeon-creature-01-gnasher-turtle",
    "dungeon-creature-02-tendro-snapper",
-   "dungeon-creature-03-night-stalker",
-   "dungeon-creature-04-grappler",
+   "dungeon-creature-04-grappler"
+  ]
+ },
+ "10-2-knuckles": {
+  "kind": "figures",
+  "columns": 1,
+  "rows": 1,
+  "ground": "#FF00FF",
+  "dots": 96,
+  "cells": [
    "dungeon-creature-05-knuckles"
   ]
  },
- "11-dungeon-lower": {
+ "10-3-night-stalker": {
   "kind": "figures",
-  "columns": 3,
+  "columns": 1,
+  "rows": 1,
+  "ground": "#FF00FF",
+  "dots": 96,
+  "cells": [
+   "dungeon-creature-03-night-stalker"
+  ]
+ },
+ "11-1-creatures": {
+  "kind": "figures",
+  "columns": 2,
   "rows": 2,
   "ground": "#FF00FF",
-  "dots": 140,
+  "dots": 96,
   "cells": [
-   "dungeon-creature-06-dangler",
    "dungeon-creature-07-mr-potato",
    "dungeon-creature-08-raker-brute",
    "dungeon-creature-09-blue-lion",
-   "dungeon-creature-11-slime-wart",
-   null
+   "dungeon-creature-11-slime-wart"
+  ]
+ },
+ "11-2-dangler": {
+  "kind": "figures",
+  "columns": 1,
+  "rows": 1,
+  "ground": "#FF00FF",
+  "dots": 96,
+  "cells": [
+   "dungeon-creature-06-dangler"
   ]
  },
  "12-1-herb": {
@@ -409,18 +454,222 @@
  "17-5-ending-warlord": {
   "kind": "painting"
  },
- "18-purple-things": {
+ "18-2-arrow": {
   "kind": "figures",
-  "columns": 2,
+  "columns": 1,
   "rows": 1,
   "ground": "#00FF00",
-  "dots": 140,
+  "dots": 96,
   "cells": [
-   "dungeon-creature-10-giant-slug",
    "bumper-right"
+  ]
+ },
+ "18-1-slug": {
+  "kind": "figures",
+  "columns": 1,
+  "rows": 1,
+  "ground": "#00FF00",
+  "dots": 96,
+  "cells": [
+   "dungeon-creature-10-giant-slug"
   ]
  },
  "19-compendium": {
   "kind": "reference"
+ },
+ "20-1-studded-hide": {
+  "kind": "figures",
+  "columns": 3,
+  "rows": 1,
+  "ground": "#FF00FF",
+  "dots": 96,
+  "cells": [
+   "hero-studded-hide-side-standing",
+   "hero-studded-hide-front-standing",
+   "hero-studded-hide-back-standing"
+  ]
+ },
+ "20-1-studded-hide-steps-side": {
+  "kind": "figures",
+  "columns": 3,
+  "rows": 1,
+  "ground": "#FF00FF",
+  "dots": 96,
+  "cells": [
+   "hero-studded-hide-side-near-leg",
+   "hero-studded-hide-side-passing",
+   "hero-studded-hide-side-far-leg"
+  ]
+ },
+ "20-1-studded-hide-steps-front-back": {
+  "kind": "figures",
+  "columns": 2,
+  "rows": 1,
+  "ground": "#FF00FF",
+  "dots": 96,
+  "cells": [
+   "hero-studded-hide-front-step",
+   "hero-studded-hide-back-step"
+  ],
+  "mirrored": {
+   "hero-studded-hide-front-step": "hero-studded-hide-front-step-2",
+   "hero-studded-hide-back-step": "hero-studded-hide-back-step-2"
+  }
+ },
+ "20-2-ring-mail": {
+  "kind": "figures",
+  "columns": 3,
+  "rows": 1,
+  "ground": "#FF00FF",
+  "dots": 96,
+  "cells": [
+   "hero-ring-mail-side-standing",
+   "hero-ring-mail-front-standing",
+   "hero-ring-mail-back-standing"
+  ]
+ },
+ "20-2-ring-mail-steps-side": {
+  "kind": "figures",
+  "columns": 3,
+  "rows": 1,
+  "ground": "#FF00FF",
+  "dots": 96,
+  "cells": [
+   "hero-ring-mail-side-near-leg",
+   "hero-ring-mail-side-passing",
+   "hero-ring-mail-side-far-leg"
+  ]
+ },
+ "20-2-ring-mail-steps-front-back": {
+  "kind": "figures",
+  "columns": 2,
+  "rows": 1,
+  "ground": "#FF00FF",
+  "dots": 96,
+  "cells": [
+   "hero-ring-mail-front-step",
+   "hero-ring-mail-back-step"
+  ],
+  "mirrored": {
+   "hero-ring-mail-front-step": "hero-ring-mail-front-step-2",
+   "hero-ring-mail-back-step": "hero-ring-mail-back-step-2"
+  }
+ },
+ "20-3-double-mail": {
+  "kind": "figures",
+  "columns": 3,
+  "rows": 1,
+  "ground": "#FF00FF",
+  "dots": 96,
+  "cells": [
+   "hero-double-mail-side-standing",
+   "hero-double-mail-front-standing",
+   "hero-double-mail-back-standing"
+  ]
+ },
+ "20-3-double-mail-steps-side": {
+  "kind": "figures",
+  "columns": 3,
+  "rows": 1,
+  "ground": "#FF00FF",
+  "dots": 96,
+  "cells": [
+   "hero-double-mail-side-near-leg",
+   "hero-double-mail-side-passing",
+   "hero-double-mail-side-far-leg"
+  ]
+ },
+ "20-3-double-mail-steps-front-back": {
+  "kind": "figures",
+  "columns": 2,
+  "rows": 1,
+  "ground": "#FF00FF",
+  "dots": 96,
+  "cells": [
+   "hero-double-mail-front-step",
+   "hero-double-mail-back-step"
+  ],
+  "mirrored": {
+   "hero-double-mail-front-step": "hero-double-mail-front-step-2",
+   "hero-double-mail-back-step": "hero-double-mail-back-step-2"
+  }
+ },
+ "20-4-plated-mail": {
+  "kind": "figures",
+  "columns": 3,
+  "rows": 1,
+  "ground": "#FF00FF",
+  "dots": 96,
+  "cells": [
+   "hero-plated-mail-side-standing",
+   "hero-plated-mail-front-standing",
+   "hero-plated-mail-back-standing"
+  ]
+ },
+ "20-4-plated-mail-steps-side": {
+  "kind": "figures",
+  "columns": 3,
+  "rows": 1,
+  "ground": "#FF00FF",
+  "dots": 96,
+  "cells": [
+   "hero-plated-mail-side-near-leg",
+   "hero-plated-mail-side-passing",
+   "hero-plated-mail-side-far-leg"
+  ]
+ },
+ "20-4-plated-mail-steps-front-back": {
+  "kind": "figures",
+  "columns": 2,
+  "rows": 1,
+  "ground": "#FF00FF",
+  "dots": 96,
+  "cells": [
+   "hero-plated-mail-front-step",
+   "hero-plated-mail-back-step"
+  ],
+  "mirrored": {
+   "hero-plated-mail-front-step": "hero-plated-mail-front-step-2",
+   "hero-plated-mail-back-step": "hero-plated-mail-back-step-2"
+  }
+ },
+ "20-5-mythan-plate": {
+  "kind": "figures",
+  "columns": 3,
+  "rows": 1,
+  "ground": "#FF00FF",
+  "dots": 96,
+  "cells": [
+   "hero-mythan-plate-side-standing",
+   "hero-mythan-plate-front-standing",
+   "hero-mythan-plate-back-standing"
+  ]
+ },
+ "20-5-mythan-plate-steps-side": {
+  "kind": "figures",
+  "columns": 3,
+  "rows": 1,
+  "ground": "#FF00FF",
+  "dots": 96,
+  "cells": [
+   "hero-mythan-plate-side-near-leg",
+   "hero-mythan-plate-side-passing",
+   "hero-mythan-plate-side-far-leg"
+  ]
+ },
+ "20-5-mythan-plate-steps-front-back": {
+  "kind": "figures",
+  "columns": 2,
+  "rows": 1,
+  "ground": "#FF00FF",
+  "dots": 96,
+  "cells": [
+   "hero-mythan-plate-front-step",
+   "hero-mythan-plate-back-step"
+  ],
+  "mirrored": {
+   "hero-mythan-plate-front-step": "hero-mythan-plate-front-step-2",
+   "hero-mythan-plate-back-step": "hero-mythan-plate-back-step-2"
+  }
  }
 }

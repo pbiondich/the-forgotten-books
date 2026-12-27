@@ -11,7 +11,7 @@ Program numbers are the original's file numbers ("14E"). `14E:1070` is line 1070
 | Overworld (done) | the three lands, meetings, death | 14E | `src/overworld.ts`, `src/land.ts`, `src/words/overworld.ts` |
 | Towns | twelve towns | 154 | `src/town.ts` (and `src/town/`, if it needs more than one file), `src/words/town.ts`, `src/pack/town.ts` |
 | Castle and fortress | both, on one set of rules | 122 | `src/castle.ts`, `src/words/castle.ts`, `src/pack/castle.ts` |
-| Museum | sixteen displays, the Caretaker, levels | 13A | `src/museum.ts`, `src/words/museum.ts`, `src/pack/museum.ts` |
+| Museum (done) | sixteen displays, the Caretaker, levels | 13A | `src/museum.ts`, `src/words/museum.ts`, `src/pack/museum.ts` |
 | Dungeons | three | 118 | `src/dungeon.ts`, `src/words/dungeon.ts`, `src/pack/dungeon.ts` |
 | Contests | Blackjack, Flip-Flop, Stones of Wisdom, the training schools | 16D, 16F, 177, 172 | `src/contests/*.ts`, `src/words/contests.ts`, `src/pack/contests.ts` |
 | Story and ending | the Guardians, the castle's three side rooms, the ending, the opening's words | 174, 12E, 131, 116 | `src/story.ts`, `src/words/story.ts` |
@@ -71,6 +71,8 @@ Four things that `data/OPEN.md` says and that are easy to trip over:
 - `basic.ts` runs any lines of any BASIC program with the variables you give it. `CHOSEN` there puts the disk's lines in where Paul chose them.
 - `cpu.ts` runs the original's machine code. Check your version of each routine (doors, the dungeon's beasts, the ball) against the routine itself first, on many random states: `test/land.test.ts` and `test/guards.test.ts` show how.
 - `beside.ts` then plays a whole turn of your program with your routines answering its `SYS` calls, and the same turn in the port, on the same dice and answers, and compares every variable, word, sound and number of throws. The shared variables and calls are there; your program gets a class on top of it in a file of its own, as `road.ts` is for the open country. `test/overworld.test.ts` makes the random states and shows how to write down a difference that is meant.
+
+The other places must stand still meanwhile, or what is compared goes on into them: `still('town')` in `test/original/still.ts`.
 
 For the overworld this found half a dozen slips that careful reading had missed (a left-over variable, a sound, who comes to a doorstep) and a mistake in the research files. Expect the same, and break a rule on purpose now and then to see that your test notices.
 
@@ -145,7 +147,7 @@ Every variable that outlives a turn, and the field it became. Shared ones first;
 | --- | --- | --- |
 | 0 | `dealings.mint` | gold in the mints; a robbery takes it all and leaves four fifths for the next |
 | 1 | `museum.x`, `y`, `facing` | packed x + 32y + 1024 facing |
-| 2 | (none) | never changes, 31058: displays that show their picture before a coin is paid (2, 5, 7, 9, 12, 13, 14, 15). Make it a constant in museum.ts |
+| 2 | (none) | never changes, 31058: displays that show their picture before a coin is paid (2, 5, 7, 9, 12, 13, 14, 15). `SHOWN` in `src/museum.ts`, which also has 0 |
 | 3 | `story.accepted`, `toldOfCrown`, `toldOfSceptor` | bits 1, 2, 4 |
 | 4 | `story.caretakerTales` | how many of the three tales of the stolen scroll he has told |
 | 5, 6 | `dealings.loan`, `loanDue` | |
@@ -241,7 +243,9 @@ Every variable that outlives a turn, and the field it became. Shared ones first;
 | 118 | V0, V1, V1%, V3, VE, VF, AH% | `dungeon.close`, `confused`, `befuddled`, the number of `beasts`, `strong`, `richAt`, `beasts[].hp` |
 | 118 | VC, VD, V0% | reckoned on arriving, on choosing and on losing arms (118:2050): add them to the visit if a turn between makes a difference |
 | 13A | X, Y, VD, TC, V2, V7 | `museum.x`, `y`, `facing`, `here`, `display`, `call` |
-| 13A | PEEK(2768), V3 | `museum.close`; V3 is only whether to draw again |
+| 13A | PEEK(2768), V3 | `museum.close`, `stale`: whether a case is open, and whether the next step draws the view again even against a wall |
+| 13A | the floor's colour [53283] | `museum.dim`: 11 is the dark, 8 the light |
+| 13A | V4 | the count of the display you are at: an argument. Left over, it matters only to the display's own count when the game is won |
 
 ## The programs, line by line
 
@@ -450,7 +454,7 @@ Every variable that outlives a turn, and the field it became. Shared ones first;
 | 118 30500-30507 | left out | windows |
 | 118 32000-32001 | names in `src/pack/dungeon.ts` | |
 
-### 13A, the museum: `src/museum.ts`
+### 13A, the museum: `src/museum.ts` (done)
 
 | Lines | Becomes | |
 | --- | --- | --- |
@@ -459,14 +463,14 @@ Every variable that outlives a turn, and the field it became. Shared ones first;
 | 13A 900-920 | left out | waits |
 | 13A 1000-1090 | `walk` | a step takes half a turn |
 | 13A 1110-1130 | `innerDoor` | |
-| 13A 1150-1210 | left out | the view |
+| 13A 1150-1210 | `look` | the view is the page's; but to look about closes an open case, and the torches nearby are heard |
 | 13A 1300-1310 | `cell`, `ahead` | |
 | 13A 2040 | core `chooseArm`, `chooseHeld` | |
 | 13A 2100-2201 | left out | the page's |
 | 13A 4000-4070 | `xamine` | |
-| 13A 4100-4166 | `readPlaque` | 4162 is the disk's: Paul's choice |
-| 13A 4170-4202 | `useDisplay` | |
-| 13A 4203-4230 | `advance` | the coin stage, and whether a level is due |
+| 13A 4100-4185 | `readPlaque` | 4162 is the disk's: Paul's choice |
+| 13A 4190-4200 | `useDisplay` | |
+| 13A 4202-4230 | `settle`, `advance`, `toBeDone` | the coin stage, and whether a level is due |
 | 13A 4250-4271 | `callFor` | what the Caretaker has to say |
 | 13A 4300-4315 | titles in `src/words/museum.ts` | |
 | 13A 4330 | `display[0]` | |
@@ -474,7 +478,7 @@ Every variable that outlives a turn, and the field it became. Shared ones first;
 | 13A 4400-4403 | `display[2]` | |
 | 13A 4420-4431 | `display[5]`, `sendRaftsHome` | |
 | 13A 4440-4442 | `display[4]` | |
-| 13A 4450-4475 | `caretaker` | |
+| 13A 4450-4475 | `display[14]`, `caretaker`, `say`, `offer`, `medal`, `compendiumHome` | |
 | 13A 4480-4495 | `display[3]` | |
 | 13A 4500-4504 | `display[6]`, `giveGold` | |
 | 13A 4520-4521 | `display[7]` | |
@@ -489,14 +493,13 @@ Every variable that outlives a turn, and the field it became. Shared ones first;
 | 13A 4800 | `learn` | |
 | 13A 4850-4852 | `readAgain` | |
 | 13A 4900-4921 | `tellText` | the long texts, one `say` a page |
-| 13A 4950-4960 | `ask` | |
+| 13A 4950-4960 | `g.yes`, with each question as a whole line in `src/words/museum.ts` | |
 | 13A 5000-5050 | `use` | |
-| 13A 5100-5110 | `fight` | |
-| 13A 5200-5230 | `rob`, `take` | |
+| 13A 5100-5230 | `grab` | fight, rob and take: the door stays, there is nothing, or the force field stops you |
 | 13A 5300-5310 | `speak` | |
-| 13A 8000-8016 | `goThrough` | |
-| 13A 9000-9004 | `raise`, rules `maxHpAt` | |
-| 13A 30000-30083 | `arrive` | |
+| 13A 8000-8016 | `leave`, `goThrough` | |
+| 13A 9000-9004 | `raise`, `toLevel`, rules `maxHpAt` | |
+| 13A 30000-30083 | `arrive`, `summon` | |
 | 13A 30500-30507 | left out | windows |
 | 13A 32000 | left out | the medal's picture |
 
@@ -678,7 +681,7 @@ Calls through a variable: `SYS Q1`, `Q2`, `Q3` are 50950, 50944 and 50992. `SYS 
 | Loading, saving, the demonstration: POKE 4289, POKE 7168, POKE 9216, PEEK 15360, POKE 15360, SYS 28672, POKE 29184, POKE 32769, PEEK 36864, POKE 36864, SYS 49185, SYS 49245, SYS 49248, SYS 49272, SYS 49278, SYS 49281, SYS 49284, SYS 49287 | |
 | Windows, waits, colours: SYS 49191, SYS 49197, SYS 49209, SYS 49212, SYS 49218, SYS 49221, SYS 49224, SYS 49230, SYS 49242, SYS 49263, SYS 49266, SYS 49290, SYS 49296, SYS 49330, SYS 49333, SYS 49336 | |
 
-The hardware's own cells (53248 and up) and BASIC's and the system's (below 1024) carry no rule but one: the border's colour in the lower fortress (122:1607), which is `castle.alarmLevel`.
+The hardware's own cells (53248 and up) and BASIC's and the system's (below 1024) carry no rule but two: the border's colour in the lower fortress (122:1607), which is `castle.alarmLevel`, and the floor's in the museum (13A:4045), which is `museum.dim`.
 
 ## Contests played by hand
 

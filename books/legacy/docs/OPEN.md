@@ -34,12 +34,24 @@ Dungeons:
 22. **Starved below.** The original says "You died!", and then puts you in the open with hit points left and no food, where the next turn is your death a second time. Kept as it is, so `fell` is told twice, and `woke` only after the second. A page may pass over the first when `woke` does not follow.
 23. **A game saved in the stand-in** that was here before has no visit. It begins the dungeon anew; which one, the land and the display last read tell.
 
+Towns:
+
+24. **A killing is forgotten in jail.** Whoever kills a merchant and is not found out yet (V8 counts his steps), then robs the bank or the mint and is overwhelmed, sits in jail with the count still running. The jailer does not answer while it runs, and when it is up the alarm goes, and he does not answer because of that. No guard can reach into the cell, nothing can be struck through the bars, LEAVE is refused: in the original the game is over there and then, without saying so. Here the count stops with the jail. Besides the last fortune, which Paul has mended, it is the only rule of the towns that differs from the original; `test/town.test.ts` names both.
+25. **Remembered and in debt.** When the guards remember you, the original does not look whether the lender is waiting (154:25100 jumps over it) and leaves in that variable what the open country last kept there, the number of creatures of the last meeting. So after a stay in jail the shops might or might not serve you. Here they do.
+26. **The spell last chosen** is an item's number here (call 6 above). The town's menu still shows flame, bolt and nothing, had or not, and stands on the flame unless the bolt was last.
+27. **Lists.** A shop's list is the choices of its question, with prices. Where the original had a heading over a part of the list (“dungeon use only”) or a note beside an entry (“not needed”), it stands in brackets behind the name. “Gold: 123”, “Items” and “Prices” over the lists and “Press key to continue” are left to the page.
+28. **The fortunes** are in `src/words/town.ts` as `fortune0` to `fortune36`, which are `fortune:0` to `fortune:36` in `data/text/messages.json`. They come from no BASIC line, so their place is empty there, and a test holds them to that file.
+29. **A letter’s name.** The original renames the mail in your pack after the town it is for (“Thornberry Mail”, 154:4398). Here the pack says Mail and `dealings.mailTo` says where; the page can put it together.
+30. **Less than no gold.** A shop can be made to end up with a negative offer (see below), and somebody who takes it owes gold. The fortune teller’s price is then reckoned as for no gold; the original stops with an error on the root of a negative number.
+31. **A game saved in a town before the towns were built** has no visit in it. LEAVE leaves; anything else begins the visit.
+
 ## Settled by Paul: slips that are not kept
 
-All of his decisions are in [decisions.md](decisions.md). These two concern the open country. The comparison runs the original with the line as he wants it (`MENDED` in `test/original/basic.ts`), and one more test holds that line to the original's wherever they should agree.
+All of his decisions are in [decisions.md](decisions.md). The first two concern the open country, the third the towns. The comparison runs the original with the line as he wants it (`MENDED` in `test/original/basic.ts`), and one more test holds that line to the original's wherever they should agree.
 
 - **Food from a friendly stranger.** The original has `.45+.2*(FO<50)`, and yes is -1, so somebody with under 50 days of food was offered it 25 times in 100 and everybody else 45. Now it is 65 and 45. [14E:4100] Mended by Paul, 26 December 2026.
 - **The bandits after the fortress.** They take the Compendium from anybody of level 3 to 6 at the next meeting in the open, and now and then from a lower one. Whoever put off the Caretaker's call for level 7 came out of the fortress at level 6 and could be robbed on the way back to Pegasus, or later on Tarmalon if he carried it out of the museum again. The fortress is rubble by then, so the game was lost for good. Now nobody is robbed while story number 18 (`story.guardians`) is 4. Only one line ever sets that: leaving the fortress alive with the Compendium in hand [122:1850], and it is the very test that says "Only rubble is left" [14E:1204]. The Compendium can only be won back inside the fortress, so whoever has it at 0 to 3 has never lost it yet, and for him the bandits are the original's to the last throw. The throw for the ambush is made as before, so nothing after it shifts. [14E:1304] Closed by Paul, 26 December 2026.
+- **The last fortune.** The original's count turns back after the thirty-sixth, so nobody ever heard the last of the 37. Now all are told in turn. [154:8570] Mended by Paul, 26 December 2026.
 
 Put right on the same day, from the list "Found while porting the museum" below: `data/tables/levels.json` (in `tools/make_tables.py`), `test/words.test.ts`, and the remark on the turquoise coin.
 
@@ -91,6 +103,20 @@ Dungeons:
 - A compass lies in no box on the first level. [118:4600]
 - The chest of the sapphire coin has it on every visit. [118:4591]
 
+Towns:
+
+- The bank adds the interest before anything else, but writes down the day it was reckoned to only when it tells the balance. Whoever then asks for nothing, or has nothing to deposit, is paid the same interest again the next time, as often as he likes. The disk has the same. [154:5008, 5030, 5070]
+- With more than three rafts bought, asking for one in Alanville takes away the raft you had longest, also if you then do not buy. [154:5201]
+- Of spells you may carry 100, of Kill Flash 20. But somebody with gold for only one of them is sold it without a question and past that number. [154:4960]
+- A robber whose hands are full loses his poorest weapon or armour for the new one. If it was the one in use, the new one is in use and goes on counting as the old, until he chooses again. [154:4791]
+- A counter goes on serving after its merchant is dead, once the alarm is over (which only jail brings about). [154:4100]
+- A merchant who will not let you rob him may offer you a museum coin in the same breath. [154:6565, 9000]
+- In haggling, somebody who asks much more than the last time is sent away only half the time. The other half the shop’s own offer falls, also below nothing, and may be taken. [154:7400-7470]
+- An overdue debtor without any gold gets 14 more days, every time. [154:8060]
+- The jailer has your name put down as wanted, and leaving the town with the alarm down strikes it off again. So the guards remember only those who leave with the alarm up. [154:8980, 1730]
+- Someone overwhelmed in the house of a mint he has just robbed leaves its roof off. It goes on over him when he next goes in, and off as he comes out. He can always get out again. [154:903, 8820]
+- “Purchase how many Healing Herbss?”: an S is put behind every name. Kept for the copy edit. [154:6155]
+
 ## Wrong in the research files
 
 Found by running the original's own lines. Nobody has changed the files.
@@ -114,6 +140,10 @@ Found while porting the dungeons:
 - `routines.json` is right about the beasts' machine code to the last case that was tried, and leaves out one thing: a beast that steps to x = 15 would be taken for an empty place. No map lets one do it.
 - Every hole and ladder in the three maps has its other end where it should be, so climbing never destroys anything.
 
+Found while porting the towns:
+
+- `maps/meanings.json` says of tile 219 that the three cells after it are cleared. It is the cell itself and the two after it: SYS 49269 gives the place of the tile it finds, not of the next one. The port map said the same and is put right.
+
 ## Uncertain
 
 - ST%(32) is set to -99 at a death and in a new hero, and never read. EX%(16) exists and is never used.
@@ -128,6 +158,15 @@ Found while porting the dungeons:
 
 - Dungeons: how the hidden things are searched for by a page that shows more than the corridor ahead. The rules look only straight ahead, and tell only that.
 
+Towns:
+
+- Whether the store of the houses in the original also loses anything else when every 206 in it is made 0 (154:971). In the three towns where it happens it does not: compared byte for byte.
+- The contests and the Guardians were not there yet. The tests put a guest in their place who does nothing, or says that the house has closed. What the town does before and after them was compared; what they do to the town’s own state (nothing, by the listing) must be looked at once more when they are in.
+
 ## For Paul, some day
 
-Nothing at the moment, but for call 5.
+Call 5, and from the towns:
+
+- Call 24: whether it is right that jail ends a killing that was not found out yet. The original locks the hero in for ever.
+- The bank’s interest for nothing. It is the only slip here that makes gold without end. Kept.
+- Whether the raft in Alanville should go only when a new one is bought. Kept.

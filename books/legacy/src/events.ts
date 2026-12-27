@@ -10,7 +10,7 @@ import type { Place } from './state.ts';
 import type { Said, WordId } from './words.ts';
 
 /** What can go up and down. */
-export type Measure = 'hp' | 'food' | 'gold' | 'maxHp' | 'level' | 'strength' | 'agility' | 'endurance' | 'charm' | 'intelligence';
+export type Measure = 'hp' | 'food' | 'gold' | 'bank' | 'maxHp' | 'level' | 'strength' | 'agility' | 'endurance' | 'charm' | 'intelligence';
 export type Event =
   | { e: 'say'; id: WordId; with?: Said; text: string; told?: true }
   /** One of the original's effects, by its number (research/extraction/media/, sfx). `level` is the number some of them are played with. */
@@ -46,4 +46,10 @@ export type Event =
   | { e: 'spoiled'; what: 'weapon' | 'armor'; kind: number } // a beast has broken what you held, or eaten what you wore
   | { e: 'cast'; spell: number; worked: boolean } // a spell without a target, by its item; false if it was wasted or turned on you
   | { e: 'scene'; id: string } // the page may stop and show something: 'ambush', 'pegasus', 'warlord'... The names are listed in docs/port-map.md
+  // towns
+  | { e: 'roof'; house: number; off: boolean; cells: number[] } // a house opens before you or closes behind you: the squares are the map's (`changed`), and `altered` is not told as well
+  | { e: 'alarm'; on: boolean } // the guards are after you, or no longer
+  | { e: 'aimed'; way: 0 | 1 | 2 | 3; with: number; spell: boolean; range: number; away: number; met: 'guard' | 'merchant' | 'wall' | 'nothing' } // a blow, an arrow or a spell sets out, and what it comes to, so many squares off. What it does follows
+  | { e: 'merchantSlain'; x: number; y: number } // the one who stood about there. `altered` follows with his squares
+  | { e: 'counter'; at: string; name: string } // somebody serves you, or stands helpless while you rob: `at` as in src/town/counter.ts, `name` over the door, or empty
   | { e: 'won' };

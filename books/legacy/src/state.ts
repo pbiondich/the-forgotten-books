@@ -72,7 +72,7 @@ export interface Dealings {
   bankDay: number; // the day interest was last reckoned from [ST%(36)]
   mint: number; // gold in the mints [ST%(0)]
   mailTo: number | null; // the town a letter is for [ST%(7), -1 is null]
-  fortune: number; // the next fortune to be told, 1 to 36 [ST%(8)]
+  fortune: number; // the next fortune to be told, 1 to 37 [ST%(8)]
   wantedIn: number | null; // the town whose guards will know you [ST%(31), below 0 is null]
   enduranceTraining: number; // best mark at blocking [ST%(20)]
   agilityTraining: number; // best mark at shooting [ST%(21)]
@@ -123,6 +123,9 @@ export interface TownVisit {
   indoors: boolean; // [V2]
   changed: Changes; // buildings opened, bars and barriers gone, merchants killed
   opened: number[]; // buildings that will not close again, by their place in the town's list [$FF in $B900]
+  lifted: number[]; // buildings whose roof is off now, for the moment or for good; `changed` has their insides
+  house: number | null; // the building whose roof came off or went on last [$218F]
+  behind: Changes; // what was altered inside a building, while its roof is on: place in the town's store to tile (town/ground.ts) [$B900 and on]
   stock: number[]; // which qualities of each kind are on the shelves, a bit each, thinned on arrival [$8EC2]
   cell: boolean; // the town has a jail, and you have not paid your way out of it on this visit [V5 not 0]
   theft: number; // steps since a merchant was killed in secret; found out after 19 [V8]

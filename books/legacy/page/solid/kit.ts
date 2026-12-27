@@ -3,6 +3,8 @@
 import * as T from 'three';
 
 export type V3 = readonly [number, number, number];
+/** On from one number to another by so much at the most, and then to stay there. */
+export const towards = (from: number, to: number, by: number) => (from < to ? Math.min(to, from + by) : Math.max(to, from - by));
 export const clamp = (v: number, a = 0, b = 1) => Math.max(a, Math.min(b, v)), lerp = (a: number, b: number, t: number) => a + (b - a) * t;
 export const ease = (a: number, b: number, v: number) => { const t = clamp((v - a) / (b - a)); return t * t * (3 - 2 * t); };
 /** A number from 0 to 1 that belongs to a spot and never changes. Looks only: the game's dice are in src/dice.ts. */

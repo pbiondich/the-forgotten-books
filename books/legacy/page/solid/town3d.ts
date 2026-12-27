@@ -3,7 +3,7 @@
 import * as T from 'three';
 import { HEIGHT, TOWNS, WIDTH } from '../../src/pack/town.ts';
 import type { Seen } from '../seen.ts';
-import { clamp, ease, hash, NOISE, paint, glsl, type V3 } from './kit.ts';
+import { clamp, ease, hash, NOISE, paint, glsl, towards, type V3 } from './kit.ts';
 import { heroIn, posed, type Name, type Standing } from './figures.ts';
 import { Flora, LEAVES, type Tree } from './flora.ts';
 import { M, Mason, masonry, mesh } from './mason.ts';
@@ -119,7 +119,7 @@ export class Town3D {
   update(v: Seen, o: { dt: number; calm: boolean; pace: number; jump: boolean }): Standing[] {
     const out: Standing[] = [], tiles = v.ground!.tiles, x = v.you.x + 1, z = v.you.y + 1, up = (this.smoke.material as T.ShaderMaterial).uniforms.up.value as number[]; (this.smoke.material as T.ShaderMaterial).uniforms.dots.value = this.rig.ppu * 0.8; this.smoke.visible = !o.calm; let lamp = 0;
     this.plan.forEach((r, i) => {
-      const l = this.lids[i], want = this.open(v, i) ? 1 : 0; l.up = o.calm || o.jump ? want : want > l.up ? Math.min(1, l.up + o.dt / 0.42) : Math.max(0, l.up - o.dt / 0.36); const k = ease(0, 1, l.up); l.group.position.set(0, k * 6.4, -k * 0.8); l.u.gone.value = ease(0.45, 1, l.up); l.group.visible = l.up < 0.999; up[i] = l.up; { const q = l.group.children[0] as T.Mesh; q.castShadow = l.up < 0.4; (q.material as T.Material).depthWrite = l.up < 0.25; }
+      const l = this.lids[i], want = this.open(v, i) ? 1 : 0; l.up = o.calm || o.jump ? want : towards(l.up, want, o.dt / (want ? 0.42 : 0.36)); const k = ease(0, 1, l.up); l.group.position.set(0, k * 6.4, -k * 0.8); l.u.gone.value = ease(0.45, 1, l.up); l.group.visible = l.up < 0.999; up[i] = l.up; { const q = l.group.children[0] as T.Mesh; q.castShadow = l.up < 0.4; (q.material as T.Material).depthWrite = l.up < 0.25; }
       if (l.up <= 0.02) return; for (const q of r.keepers) { const here = tiles[q.x + q.y * WIDTH] >= 178 && tiles[q.x + q.y * WIDTH] <= 182 || tiles[q.x + 1 + (q.y + 1) * WIDTH] >= 178 && tiles[q.x + 1 + (q.y + 1) * WIDTH] <= 182; if (!here) continue; const who = KEEPERS[q.trade] ?? 'keeper-food', view = q.face === 0 ? 'front' : q.face === 2 ? 'front' : 'side'; out.push({ name: `${who}-${view}-standing` as Name, flip: q.face === 3, x: q.x + 1, y: 0, z: q.y + 1.45, ghost: undefined }); if (lamp < 3 && l.up > 0.3 && Math.hypot(q.x + 1 - x, q.y + 1 - z) < 26) { const p = this.lamps[lamp++], [a, d] = [[0, -1], [1, 0], [0, 1], [-1, 0]][q.face]; p.position.set(q.x + 1 + a * 1.7, 3, q.y + 1 + d * 1.7); p.intensity = 13 * l.up; } }
     }); for (let i = lamp; i < 3; i++) this.lamps[i].intensity = 0;
     const cells = this.plan.flatMap((r) => [...r.what].filter(([c, k]) => k === 'bars' && tiles[c] >= 154 && tiles[c] <= 155).map(([c]) => c)), key = cells.join(); if (key !== this.barsWere) { this.barsWere = key; if (this.bars) { this.group.remove(this.bars); this.bars.geometry.dispose(); this.bars = null; } if (cells.length) { const b = new Mason(); b.colours(0x4a4650, 0x35313a); for (const c of cells) { const X = c % WIDTH, Z = Math.floor(c / WIDTH), along = cells.includes(c - 1) || cells.includes(c + 1); for (let i = 0; i < 3; i++) b.turn(along ? X + 0.17 + i * 0.33 : X + 0.5, 0, along ? Z + 0.5 : Z + 0.17 + i * 0.33, [[0.05, 0], [0.05, 2.1]], 5, M.metal, i, 1.1); if (along) b.box(X, 1.95, Z + 0.43, 1, 0.12, 0.14, M.metal, 1); else b.box(X + 0.43, 1.95, Z, 0.14, 0.12, 1, M.metal, 1); } this.bars = mesh(b, this.mat); this.group.add(this.bars); } }

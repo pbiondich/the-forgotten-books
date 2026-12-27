@@ -2,7 +2,7 @@
 // what is built is floor where the rules let one stand and stands where they do not; a press on the picture finds the square under it.
 import assert from 'node:assert/strict'; import test from 'node:test'; import * as T from 'three';
 import { Game } from '../src/game.ts'; import { save } from '../src/save.ts'; import { groundAt, shown, STEP, tryStep as landStep, WAYS } from '../src/land.ts'; import { TREAD, tryStep as townStep } from '../src/guards.ts'; import { MAP } from '../src/pack/museum.ts'; import { TOWNS, WIDTH, HEIGHT } from '../src/pack/town.ts'; import type { Dir, Place } from '../src/state.ts'; import { groundOf } from '../src/town/ground.ts';
-import { Seen } from '../page/seen.ts'; import { SILENT } from '../page/noise.ts'; import { plain, tell } from '../page/solid/quick.ts'; import { Gait, Stride, type Rules } from '../page/solid/stride.ts'; import { isOpen, plan, route } from '../page/solid/museum-plan.ts'; import { indoors, outdoors, rooms, soils, stands } from '../page/solid/town-plan.ts'; import { STYLES } from '../page/solid/town-style.ts'; import { way } from '../page/solid/way.ts';
+import { Seen } from '../page/seen.ts'; import { towards } from '../page/solid/kit.ts'; import { SILENT } from '../page/noise.ts'; import { plain, tell } from '../page/solid/quick.ts'; import { Gait, Stride, type Rules } from '../page/solid/stride.ts'; import { isOpen, plan, route } from '../page/solid/museum-plan.ts'; import { indoors, outdoors, rooms, soils, stands } from '../page/solid/town-plan.ts'; import { STYLES } from '../page/solid/town-style.ts'; import { way } from '../page/solid/way.ts';
 
 /** Chance for the test's own hands, the same every time. */
 const chance = (seed: number) => () => { seed = (Math.imul(seed, 1103515245) + 12345) & 0x7fffffff; return seed / 0x7fffffff; };
@@ -59,4 +59,7 @@ test('a press on the ground from above finds the spot that is under it', async (
 });
 test('a figure keeps whole dots at every size of screen', async () => {
   const { scale } = await import('../page/solid/outdoors.ts'); for (const [w, h] of [[1004, 657], [1600, 900], [780, 674], [1026, 780], [2200, 1300], [360, 300]]) { const { k, ppu } = scale(w, h); assert.ok(Number.isInteger(k) && k >= 1); const rows = h / ppu, cols = w / ppu; assert.ok(cols > 8 && cols < 45 && rows > 6 && rows < 30, `${w} x ${h}: ${cols.toFixed(1)} by ${rows.toFixed(1)}`); }
+});
+test('what has come to its end stays there: a lifted roof does not shiver', () => {
+  let up = 0; for (let i = 0; i < 40; i++) up = towards(up, 1, 0.04); assert.equal(up, 1); for (let i = 0; i < 9; i++) assert.equal((up = towards(up, 1, 0.3)), 1); for (let i = 0; i < 40; i++) up = towards(up, 0, 0.04); assert.equal(up, 0);
 });

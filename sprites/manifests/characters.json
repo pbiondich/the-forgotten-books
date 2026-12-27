@@ -42,8 +42,8 @@
     "master": "master_reference",
     "identity": "The same man as in the reference: about 25, plain, open, weathered face, lean and not muscular. The mouth: one short flat line, not a smile.",
     "head_hair": "Bare-headed. Sandy hair pulled back and tied in a short tail at the nape of the neck, exactly as in the reference.",
-    "torso": "The white tunic of the reference, belted with cord, worn over a shirt of plain grey iron rings that shows only as sleeves to the elbow and as a narrow grey hem below the white skirt. White stays the largest and brightest area.",
-    "legs_feet": "Tan rawhide leggings, plain brown leather guards on the shins, feet wrapped in hide.",
+    "torso": "A shirt of iron-grey rings over the white tunic, belted with a broad brown leather belt: it covers chest and back down to the hips and ends in a jagged edge of rings. The white tunic shows plainly: both sleeves white to the wrist, a white opening at the neck, and the white skirt below the mail. On each shoulder a cap of dark brown hide with three bright brass studs, kept from the armour before.",
+    "legs_feet": "Tan rawhide leggings, dark brown leather guards on the shins with one brass stud at each knee, feet wrapped in hide.",
     "pose": {
       "side": "Arms hang naturally at his sides.",
       "front_and_back": "Both fists rest on his hips, with elbows out and a clear gap of pure magenta (#FF00FF) between each arm and the torso."
@@ -62,13 +62,13 @@
       "no cloak",
       "no helmet",
       "no plates",
-      "no studs"
+      "no brown jerkin on the chest"
     ],
     "post_process": {
       "clean_white_garment": true,
       "outline_target_luma": 30
     },
-    "note": "Second look: his first metal, a little grey, thin and plain."
+    "note": "Second look, one step above Studded Hide as Paul approved it (a dark jerkin with brass studs over the white tunic): brown turns to iron on chest and back, the hide stays at shoulders and shins. At game size: a grey body, white arms, white skirt."
   },
   {
     "id": "hero_double_mail",
@@ -77,8 +77,8 @@
     "master": "master_reference",
     "identity": "The same man as in the reference: about 25, plain, open, weathered face, lean and not muscular. The mouth: one short flat line, not a smile.",
     "head_hair": "A close hood of bright grey mail over the hair, following the shape of the head so that the head keeps its size. The face is open. No hair shows.",
-    "torso": "A clean bright white surcoat to mid-thigh with a dark leather belt, over a coat of bright grey mail with long sleeves to the wrist. A round steel cap on each shoulder. White stays the largest and brightest area.",
-    "legs_feet": "Bright grey mail leggings, steel guards on the shins, dark leather shoes.",
+    "torso": "Two layers of bright steel-grey mail over the white tunic: a coat to mid-thigh, and over it a shorter mantle of heavier rings from neck to elbow with a jagged edge, so that the shoulders are clearly broader. A round steel cap on each shoulder. In front the coat is split from the belt down and the white skirt of the tunic shows wide in the gap and below the hem; the white sleeves show from elbow to wrist. A dark leather belt with a large brass buckle.",
+    "legs_feet": "Bright grey mail leggings, polished steel guards on the shins, dark leather shoes.",
     "pose": {
       "side": "Arms hang naturally at his sides.",
       "front_and_back": "Both fists rest on his hips, with elbows out and a clear gap of pure magenta (#FF00FF) between each arm and the torso."
@@ -96,13 +96,14 @@
       "no shield",
       "no cloak",
       "no plates on the chest",
-      "no plume"
+      "no plume",
+      "no hide"
     ],
     "post_process": {
       "clean_white_garment": true,
       "outline_target_luma": 30
     },
-    "note": "Third look: twice as much grey, and something on his head. The gold band is worn over the mail."
+    "note": "Third look: twice as much metal, brighter, broader at the shoulders, and for the first time something on his head. No brown but belt and shoes. The gold band is on the white sleeve."
   },
   {
     "id": "hero_plated_mail",
@@ -111,8 +112,8 @@
     "master": "master_reference",
     "identity": "The same man as in the reference: about 25, plain, open, weathered face, lean and not muscular. The mouth: one short flat line, not a smile.",
     "head_hair": "An open, polished steel helmet close to the head, with a cheek plate on either side. The face is open. The head keeps its size.",
-    "torso": "A clean bright white surcoat to mid-thigh with a narrow gold hem, over polished steel. Large shoulder plates that make him visibly broader, plates on the upper arms, steel gauntlets that end below the gold band. White stays the largest and brightest area.",
-    "legs_feet": "Legs and feet all in polished steel plate.",
+    "torso": "Polished steel plate over the white tunic: a smooth breastplate and backplate with one hard white highlight and a narrow gold edge, large round shoulder plates that make him visibly broader, steel gauntlets that end below the gold band. The white tunic shows plainly: full white sleeves between shoulder plate and gauntlet, and a clean white skirt to mid-thigh with a narrow gold hem, seen in front, at the side and behind.",
+    "legs_feet": "Legs and feet all in polished steel plate, with a round guard at each knee.",
     "pose": {
       "side": "Arms hang naturally at his sides.",
       "front_and_back": "Both fists rest on his hips, with elbows out and a clear gap of pure magenta (#FF00FF) between each arm and the torso."
@@ -131,13 +132,14 @@
       "no cloak",
       "no plume",
       "no visor",
-      "no sign on the surcoat"
+      "no sign on the breastplate",
+      "no mail rings on the chest"
     ],
     "post_process": {
       "clean_white_garment": true,
       "outline_target_luma": 30
     },
-    "note": "Fourth look: heavy, polished, broad."
+    "note": "Fourth look: smooth plates in place of rings, a helmet, the first gold edges. Heavy, polished, broad."
   },
   {
     "id": "hero_mythan_plate",
@@ -146,8 +148,8 @@
     "master": "master_reference",
     "identity": "The same man as in the reference: about 25, plain, open, weathered face, lean and not muscular. The mouth: one short flat line, not a smile.",
     "head_hair": "An open helmet of pale silver-white metal with ice-blue shadows, thin gold edges and a low crest that sweeps back. The face is open. The head keeps its size.",
-    "torso": "A long white surcoat to the knee with a gold hem, the whitest thing in the picture, over plates of a pale silver-white metal with ice-blue shadows and thin gold edges, smooth as glass and without rivets. The largest shoulder plates of all five looks, plates on arms and hands that leave the gold band free.",
-    "legs_feet": "Legs and feet in the same pale silver-white metal with ice-blue shadows and thin gold edges.",
+    "torso": "Plates of a pale silver-white metal with ice-blue shadows and broad gold edges over the white tunic, smooth as glass and without rivets: a breastplate and backplate, and the largest shoulder plates of all five looks, in two tiers that rise at the outer end. The white tunic shows plainly and is the whitest thing in the picture: full white sleeves at the upper arm, and a long white skirt to the knee with a broad gold hem, seen in front, at the side and behind. Plates on forearms and hands leave the gold band free.",
+    "legs_feet": "Legs and feet in the same pale silver-white metal with ice-blue shadows and gold edges.",
     "pose": {
       "side": "Arms hang naturally at his sides.",
       "front_and_back": "Both fists rest on his hips, with elbows out and a clear gap of pure magenta (#FF00FF) between each arm and the torso."
@@ -172,7 +174,7 @@
       "clean_white_garment": true,
       "outline_target_luma": 30
     },
-    "note": "Fifth look: the best there is, and not of this world."
+    "note": "Fifth look: the best there is, and not of this world. At game size: pale blue and gold where the fourth is grey, a crest, a longer skirt, the widest shoulders."
   },
   {
     "id": "guard",

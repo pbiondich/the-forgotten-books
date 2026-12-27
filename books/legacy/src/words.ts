@@ -4,13 +4,19 @@
 // original's, set in sentences instead of capitals, with curly quotes; nothing is reworded, because the copy edit is Paul's. Then the first part
 // still says what the original line was. test/words.test.ts holds every entry against the original, word for word, until Paul has edited it.
 // {name} is filled in by the rules. In the original, names of things and creatures come from its tables: so here (pack.ts).
+import { CASTLE } from './words/castle.ts';
 import { COMMON } from './words/common.ts';
+import { CONTESTS } from './words/contests.ts';
+import { DUNGEON } from './words/dungeon.ts';
+import { MUSEUM } from './words/museum.ts';
 import { OVERWORLD } from './words/overworld.ts';
+import { STORY } from './words/story.ts';
+import { TOWN } from './words/town.ts';
 
 export type Entry = readonly [where: string, text: string];
 export type Said = Record<string, string | number>;
 /** One line per module: 'overworld.sick' is `sick` in src/words/overworld.ts. */
-export const WORDS = { common: COMMON, overworld: OVERWORLD } as const;
+export const WORDS = { common: COMMON, overworld: OVERWORLD, town: TOWN, castle: CASTLE, dungeon: DUNGEON, museum: MUSEUM, contests: CONTESTS, story: STORY } as const;
 type Book = typeof WORDS;
 export type WordId = { [M in keyof Book & string]: `${M}.${keyof Book[M] & string}` }[keyof Book & string];
 

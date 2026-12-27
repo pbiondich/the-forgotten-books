@@ -123,7 +123,7 @@ export interface TownVisit {
   changed: Changes; // buildings opened, bars and barriers gone, merchants killed
   opened: number[]; // buildings that will not close again, by their place in the town's list [$FF in $B900]
   stock: number[]; // which qualities of each kind are on the shelves, a bit each, thinned on arrival [$8EC2]
-  cell: boolean; // the jail still has its bars [V5 not 0]
+  cell: boolean; // the town has a jail, and you have not paid your way out of it on this visit [V5 not 0]
   theft: number; // steps since a merchant was killed in secret; found out after 19 [V8]
   mailOnArrival: number | null; // [V3]
   fortunes: number; // told this visit; no more after 3 [V4]

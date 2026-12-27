@@ -1,12 +1,10 @@
-// Which module plays which place. A new module takes over from `notYet` here, one line each, and nothing else needs to change.
+// Which module plays which place. All of them are here already, so that nobody who ports one has to change this file.
+import { castle } from './castle.ts';
+import { dungeon } from './dungeon.ts';
 import type { PlaceModule } from './game.ts';
+import { museum } from './museum.ts';
 import { overworld } from './overworld.ts';
 import type { Place } from './state.ts';
+import { town } from './town.ts';
 
-/** Stands in for a place that is not ported: the hero can only leave, and comes out in the open where the original would put them. */
-const notYet: PlaceModule = {
-  commands: ['leave'], lowAt: () => 40,
-  *arrive(g, from) { if (from === g.s.place) return; g.say('common.notBuilt'); },
-  *turn(g, call) { if (call.do !== 'leave') return; if (g.s.place === 'museum') Object.assign(g.s.road, { x: 178, y: 106 }); /* 13A:30003 */ g.go('overworld'); },
-};
-export const PLACES: Record<Place, PlaceModule> = { overworld, town: notYet, castle: notYet, fortress: notYet, dungeon: notYet, museum: notYet };
+export const PLACES: Record<Place, PlaceModule> = { overworld, town, castle, fortress: castle /* one program plays both, as in the original; `g.s.place` says which */, dungeon, museum };

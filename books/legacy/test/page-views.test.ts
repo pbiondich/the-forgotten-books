@@ -1,6 +1,6 @@
 // The corridors of the page beside the original's own drawing code: every dot of what is seen from every square, each way. FULL=1 for all of them.
 import assert from 'node:assert/strict'; import test from 'node:test';
-import { displayView, dungeonView, flicker, museumView, sight } from '../page/corridor.ts'; import { Screen } from '../page/screen.ts';
+import { displayView, dungeonAt, dungeonView, flicker, museumView, sight } from '../page/corridor.ts'; import { Screen } from '../page/screen.ts';
 import { MAPS } from '../src/pack/dungeon.ts'; import { MAP } from '../src/pack/museum.ts'; import type { Dir } from '../src/state.ts';
 import { apart, develop, dungeonMachine, fresh, museumMachine } from './page/darkroom.ts'; import { readArt } from './page/png.ts';
 const FULL = !!process.env.FULL, here = (p: string) => new URL(p, import.meta.url), torches = readArt(here('../page/art/torches.png')), beasts = readArt(here('../data/pictures/sheets/dungeon-creatures.png')), s = new Screen(184, 136);
@@ -19,8 +19,8 @@ test('the dungeons, and all that lies about in them', () => {
   for (const id of [1, 2, 3]) {
     const m = dungeonMachine(id, false), map = MAPS[id - 1], wrong: string[] = []; let seen = 0;
     for (let c = 0; c < 2048; c++) if (map[c] < 16) for (let f = 0; f < 4; f++) {
-      if (!FULL && (c * 4 + f) % 61) continue; const x = c & 15, y = (c >> 4) & 15, l = c >> 8; m.sys(0x6c80, l + 1, x, y, f);
-      dungeonView(s, sight(x, y, f as Dir, (a, b) => { const t = map[l * 256 + (b & 15) * 16 + (a & 15)]; return t > 0 && t < 8 ? 0 : t; }), id === 2, null, beasts); const d = apart(develop(m), s); if (d) wrong.push(`level ${l + 1} ${x},${y} facing ${f}: ${d}`); seen++;
+      if (!FULL && (c * 4 + f) % 61 && !(id === 2 && c >> 4 === 14)) continue; /* the one row that comes round at the edge is always looked at */ const x = c & 15, y = (c >> 4) & 15, l = c >> 8; m.sys(0x6c80, l + 1, x, y, f);
+      dungeonView(s, sight(x, y, f as Dir, dungeonAt(map, l + 1)), id === 2, null, beasts); const d = apart(develop(m), s); if (d) wrong.push(`level ${l + 1} ${x},${y} facing ${f}: ${d}`); seen++;
     }
     assert.deepEqual(wrong.slice(0, 8), [], `dungeon ${id}: ${wrong.length} of ${seen}`);
   }

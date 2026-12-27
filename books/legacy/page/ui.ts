@@ -124,7 +124,7 @@ export class Page {
 
   // ---- the clock ------------------------------------------------------------------------------------------------
   private frame(now: number) {
-    this.pad.poll(now); if (!this.playing) return; const m = this.motion; m.calm = calmly(); if (!m.calm) { const t = (now * 60) / 1000; m.since += t - m.clock; m.clock = t; } this.paint();
+    this.pad.poll(now); if (!this.playing) return; const m = this.motion; m.calm = calmly(); if (!m.calm) { const t = (now * 60) / 1000; m.since += t - m.clock; m.clock = t; } if (!this.room.menu.open) this.paint();
     // Whoever waits too long loses the turn. Not while anything is open, being told, or out of sight, and not with less motion.
     if (!this.free() || document.hidden || m.calm) { this.idle = now; return; } if (now - this.idle > patience()) { this.idle = now; this.act(() => { this.name('pass'); return this.game.pass(); }, false); }
   }
@@ -144,7 +144,7 @@ export class Page {
   private fit() {
     if (!this.playing) return; const s = $('#stage'), v = this.view, r = devicePixelRatio || 1, f = $('#frame'), pad = f.offsetWidth - f.clientWidth, tall = innerWidth <= 820 && innerHeight >= innerWidth, short = innerHeight <= 520 && innerWidth > innerHeight; // the same two as in web/style.css
     // Where the picture's own size decides how large its place is, the place cannot be asked: upright it takes what words and commands leave, on its side the full height.
-    const w = ((tall ? innerWidth : short ? innerWidth * 0.58 : s.clientWidth) - pad) * r, t = ((tall ? innerHeight - 330 : short ? innerHeight : s.clientHeight) - pad) * r, n = Math.max(1, Math.floor(Math.min(w / (tall || short ? v.width : 200), t / v.height))); v.style.width = `${(v.width * n) / r}px`; v.style.height = `${(v.height * n) / r}px`;
+    const w = ((tall ? innerWidth : short ? innerWidth * 0.58 : s.clientWidth) - pad) * r, t = ((tall ? innerHeight - 348 : short ? innerHeight : s.clientHeight) - pad) * r, n = Math.max(1, Math.floor(Math.min(w / (tall || short ? v.width : 200), t / v.height))); v.style.width = `${(v.width * n) / r}px`; v.style.height = `${(v.height * n) / r}px`;
   }
 
   // ---- words ----------------------------------------------------------------------------------------------------
@@ -156,7 +156,7 @@ export class Page {
     const s: Said = { t, tone, step, n: 1, turn: this.turn, ...(step && { trail: [{ t, n: 1 }] }) }; this.feed.push(s); if (this.feed.length > 60) this.feed.splice(0, 20); return s;
   }
   private async say(text: string, o: { tone: Tone; step: boolean; spell: boolean; told: boolean }) {
-    const s = this.line(text, o.tone, o.step, o.told); if (!o.step) this.fresh += 1 + Math.floor(text.length / 90); this.words(); if (!o.spell || calmly() || prefs.speech === 'pages') return;
+    const s = this.line(text, o.tone, o.step, o.told); if (!o.step && !o.told) this.fresh += 1 + Math.floor(text.length / 90); this.words(); if (!o.spell || calmly() || prefs.speech === 'pages') return;
     const el = $('#feed').lastElementChild as HTMLElement; let done = false; this.typing = () => { done = true; }; el.setAttribute('aria-label', text); const full = text; let i = 0; const pace = 17 * slower();
     while (i < full.length && !done && this.playing) { i++; el.innerHTML = ''; el.append(full.slice(0, i), h('i', { cls: 'ahead' }, full.slice(i))); const c = full[i - 1]; await new Promise((r) => setTimeout(r, /[.!?…]/.test(c) && full[i] === ' ' ? pace * 14 : c === ',' ? pace * 6 : pace)); }
     el.textContent = full; this.typing = null; void s;
@@ -181,7 +181,7 @@ export class Page {
   draw() {
     if (!this.playing) return; const q = this.busy ? null : this.game.question, b = document.body.dataset; b.panel = this.waiting || (q && this.dealt) ? 'wait' : q ? 'ask' : 'free'; this.status();
     const p = $('#panel'), was = (document.activeElement as HTMLElement | null)?.dataset?.k;
-    if (q && !this.dealt) patch(p, this.questions(q)); else patch(p, [this.commands()]); const go = $('#go'); go.hidden = !this.waiting; if (this.waiting) patch(go, [button(W.goAhead, () => this.goOn(), { cls: 'main', k: 'goon', key: 'Enter' })]);
+    if (q && !this.dealt) patch(p, this.questions(q)); else patch(p, [this.commands()]); const go = $('#go'); go.hidden = !this.waiting; if (this.waiting) patch(go, [button(W.goAhead, () => this.goOn(), { cls: 'main', k: 'goon', key: 'Enter' })]); if (this.waiting) { const f = $('#feed'); f.scrollTop = f.scrollHeight; }
     patch($('#bar'), (['map', 'journal', 'satchel', 'menu'] as const).map((k) => { const x = button(icon(k) as unknown as Node, () => this.room.menu.show(k), { k: 'bar' + k, key: { map: 'V', journal: 'J', satchel: 'I', menu: 'Esc' }[k] }); x.querySelector('kbd')!.before(h('span', {}, k === 'map' ? W.mapName : W[k])); return x; }));
     this.dealing(); if (!q && was) document.querySelector<HTMLElement>(`#panel [data-k="${CSS.escape(was)}"]`)?.focus({ preventScroll: true });
   }

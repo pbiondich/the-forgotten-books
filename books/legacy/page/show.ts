@@ -25,6 +25,8 @@ export interface Stage {
   /** A letter of a speech, or a game's cards on the table: for what is drawn elsewhere. */ other(e: Event): void;
 }
 const STEP = 160, TURN = 220, BLOW = 175, ROOF = 400, HANG = 1400, CELL = 95;
+/** Who robs you stands there at once, in the north, and nothing says so [14E:12000]. No scene of a fight: there is none to be had. */
+const BANDIT = { kind: 4, from: 0 as const };
 /** Long texts, read out rather than told: they are spelled, and each page waits. */
 const SPEECH = /^(museum\.message|museum\.doneWell|museum\.byMyPower|story\.(ending|opening)|castle\.speech)/;
 /** Lines that only say what the picture shows as you walk; the journal does without them. */
@@ -54,7 +56,7 @@ export class Show {
       switch (e.e) {
         case 'say': {
           if (flight && e.id === 'overworld.pegasus') { seen.flying = false; } const spell = SPEECH.test(e.id), step = STEPS.has(e.id); if (spell && said) { await this.o.ask(); said = 0; }
-          else if (!spell && this.o.full()) { await this.o.ask(); } if (mine !== this.cut) return; await this.o.say(e.text, { tone: spell ? '' : toneOf(e.id), step, spell, told: !!e.told }); if (mine !== this.cut) return;
+          else if (!spell && !e.told && !step && this.o.full()) { await this.o.ask(); } if (mine !== this.cut) return; await this.o.say(e.text, { tone: spell ? '' : toneOf(e.id), step, spell, told: !!e.told }); if (mine !== this.cut) return;
           if (spell) { await this.o.ask(); said = 0; } else said++; break;
         }
         case 'sound': {
@@ -75,12 +77,12 @@ export class Show {
         case 'slain': if (seen.place === 'overworld') { const last = g.s.road.meeting === null || events.slice(i).some((x) => x.e === 'parted'); await this.run((last ? 320 : 180) * slow, (q) => { m.fall = last ? 1 - q : Math.abs(1 - 2 * q); }); } else await this.wait(BLOW * slow); seen.apply(e, g); break;
         case 'parted': if (seen.fight) { await this.wait(STAGING.linger * slow); await this.o.dark(true, STAGING.close); seen.apply(e, g); m.fall = 1; m.card = [0, 0]; await this.o.dark(false, STAGING.close); break; } seen.apply(e, g); m.fall = 1; m.card = [0, 0]; break;
         case 'roof': seen.apply(e, g); await this.wait(ROOF * slow * 0.5); break;
-        case 'fell': fallen = true; seen.apply(e, g); await this.wait(300); await this.o.dark(true); break;
+        case 'fell': fallen = true; if (e.how === 'unconscious') await this.wait(400 * slow); seen.apply(e, g); await this.wait(300); await this.o.dark(true); seen.card = null; break;
         case 'woke': fallen = false; seen.all(g.s); this.o.numbers(); await this.wait(500); await this.o.dark(false); if (e.where === 'museum') this.o.glow('museum'); break;
         case 'left': seen.apply(e, g); await this.o.dark(true); break;
         case 'entered': seen.apply(e, g); this.o.numbers(); noise.hush(); if (flight || fallen) break; if (!events.slice(i).some((x) => x.e === 'fell' || x.e === 'left')) await this.o.dark(false); break;
         case 'floor': await this.o.dark(true); seen.apply(e, g); await this.wait(180); await this.o.dark(false); break;
-        case 'scene': if (e.id === 'pegasus') await this.fly(events, g); this.o.other(e); break;
+        case 'scene': if (e.id === 'ambush') { seen.card = { ...BANDIT }; m.fall = 1; await this.wait(700 * slow); } if (e.id === 'pegasus') await this.fly(events, g); this.o.other(e); break;
         case 'packs': break;
         default: seen.apply(e, g); this.o.other(e); break;
       }

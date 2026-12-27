@@ -23,6 +23,7 @@ export interface Stage {
   /** The creature before you, for the scene of a fight. */ fight(): Fight | null;
   /** A look that stages a fight itself says so here, and how long it takes; null when it does not. */ staged?(s: Staged): Promise<void> | null;
   /** Its camera goes to a fight and back by itself, so the picture need not go dark in between. */ sweeps?(): boolean;
+  /** One goes into the picture of a display and comes out in what it shows, without a moment of darkness; null when the look has no way of its own for that. */ through?(display: number): Promise<void> | null;
   /** A ball of Flip-Flop falls the way it went. */ ball(way: number[]): Promise<void>;
   /** The numbers beside the picture. */ numbers(): void;
   /** The light at the picture's edge: hurt, healed, or the museum's. */ glow(kind: 'hurt' | 'good' | 'museum'): void;
@@ -92,7 +93,7 @@ export class Show {
         case 'roof': seen.apply(e, g); await this.wait(ROOF * slow * 0.5); break;
         case 'fell': fallen = true; if (e.how === 'unconscious') await this.wait(250 * slow); seen.apply(e, g); await this.wait(150 * slow); await this.o.dark(true); seen.card = null; break;
         case 'woke': fallen = false; seen.all(g.s); this.o.numbers(); await this.wait(250 * slow); await this.o.dark(false); if (e.where === 'museum') this.o.glow('museum'); break;
-        case 'left': if (seen.place === 'museum' && seen.open && !this.o.calm() && !ending) for (const n of [2, 3]) { m.gate = n; await this.wait(110 * slow); } seen.apply(e, g); await this.o.dark(true); m.gate = 1; break;
+        case 'left': if (seen.place === 'museum' && seen.open && !this.o.calm() && !ending) { m.gate = 2; const into = this.o.through?.(seen.open.display); if (into) { await into; seen.apply(e, g); m.gate = 1; break; } for (const n of [2, 3]) { m.gate = n; await this.wait(110 * slow); } } seen.apply(e, g); await this.o.dark(true); m.gate = 1; break;
         case 'entered': seen.apply(e, g); this.o.numbers(); noise.hush(); if (flight || fallen) break; if (!events.slice(i).some((x) => x.e === 'fell' || x.e === 'left')) await this.o.dark(false); break;
         case 'floor': await this.o.dark(true); seen.apply(e, g); await this.wait(80 * slow); await this.o.dark(false); break;
         case 'scene': if (e.id === 'ending') ending = true; if (e.id === 'tunnel') rides = true; if (SHOCKS.has(e.id)) for (let k = e.id === 'explosion' ? 3 : 1; k; k--) { this.o.glow('hurt'); await this.wait(280 * slow); } seen.apply(e, g); if (e.id === 'ambush') { seen.card = { ...BANDIT }; m.fall = 1; await this.wait(420 * slow); } if (e.id === 'pegasus') await this.fly(events, g); this.o.other(e); break;

@@ -11,7 +11,8 @@
     "play": "node --experimental-strip-types --disable-warning=ExperimentalWarning test/playthrough.ts",
     "art": "python3 tools/make_art_index.py && python3 tools/make_art_packets.py",
     "sleeve": "esbuild page/sleeve-demo.ts --bundle --minify --format=esm --charset=utf8 --outfile=web/sleeve.js",
-    "sleeve:faces": "python3 tools/sleeve/make.py"
+    "sleeve:faces": "python3 tools/sleeve/make.py",
+    "build": "node tools/page/build.mjs"
   },
   "engines": {
     "node": ">=22"

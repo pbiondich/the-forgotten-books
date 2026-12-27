@@ -1,0 +1,27 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>The Book of the Ancients</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#120706">
+<link rel="icon" href="art/icon.png">
+<link rel="preload" href="fonts/pirata-one-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="sleeve.css">
+<link rel="stylesheet" href="style.css">
+</head>
+<body data-playing="false">
+<main id="game">
+  <aside id="side"><div id="status"></div><div id="panel"></div></aside>
+  <section id="stage" aria-label="Game view"><div id="frame"><canvas id="view" width="184" height="136" tabindex="-1" role="img" aria-label="What you see. The arrow keys walk and turn."></canvas><div id="counter" hidden></div></div></section>
+  <section id="words" aria-label="What is said"><div id="feed" role="log" aria-live="polite"></div><div id="go" hidden></div></section>
+  <nav id="bar" aria-label="Journal, satchel and menu"></nav>
+</main>
+<div id="cover" class="title">
+  <div id="shelf"><img class="front" src="art/sleeve-front.webp" width="2048" height="2048" fetchpriority="high" draggable="false" alt="A worn, square cardboard sleeve, like a record’s. The Book of the Ancients: under a banner with the title, a great blue lion snarls from the top of a flight of steps in a torchlit vault. A warrior with a curved blade faces it, his back to us; horned things watch from the dark. A yellow price sticker says Discount Spells, Alanville, 31 gold."></div>
+  <div class="sheet"><p>Loading…</p></div>
+  <div id="extras"></div>
+</div>
+<script type="module" src="game.js"></script>
+</body>
+</html>

@@ -11,7 +11,7 @@ export function dungeonMachine(id: number, deep: boolean) {
 export function museumMachine() {
   const m = new Machine64(load('108', '109', '10C', '10D', '10F', '13B', '13C')), b = m.m; b.set([0, 11, 8], 0xd021); b[0xd015] = b[0xd01c] = 255; b[0xd025] = 11; b[0xd026] = 7; for (const i of [0, 2, 4, 6]) { b[0xd027 + i] = 1; b[0xd028 + i] = 14; }
   for (let i = 0; i < 8; i++) b[0x7f8 + i] = 208 + i; b.set([1, 1, 3, 0, 2], 0x756c); b[0xdc04] = 1; /* the chip's clock, from which it takes its chances */ const COLOUR: Record<number, number> = { 5: 1, 28: 2, 30: 5, 31: 6, 144: 0, 156: 4, 158: 7, 159: 3 };
-  const line = (c: typeof m) => { let at = 0x7f59; for (let n = c.x; n; n--) at = b.indexOf(0, at) + 1; const [row, col, tint] = b.subarray(at, at + 3); for (let i = 0, k; (k = b[at + 3 + i]); i++) { b[0x400 + row * 40 + col + i] = k & 63; b[0xd800 + row * 40 + col + i] = COLOUR[tint]; } }; m.hooks.set(0x7f23, line); return m;
+  const line = (c: { x: number }) => { let at = 0x7f59; for (let n = c.x; n; n--) at = b.indexOf(0, at) + 1; const [row, col, tint] = b.subarray(at, at + 3); for (let i = 0, k; (k = b[at + 3 + i]); i++) { b[0x400 + row * 40 + col + i] = k & 63; b[0xd800 + row * 40 + col + i] = COLOUR[tint]; } }; m.hooks.set(0x7f23, line); return m;
 }
 /** Making a machine is slow; one that has been used can be put back to how it was new. */
 export const fresh = (m: Machine64) => { const kept = m.m.slice(); return () => { m.m.set(kept); return m; }; };

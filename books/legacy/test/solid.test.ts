@@ -2,7 +2,7 @@
 // what is built is floor where the rules let one stand and stands where they do not; a press on the picture finds the square under it.
 import assert from 'node:assert/strict'; import test from 'node:test'; import * as T from 'three';
 import { Game } from '../src/game.ts'; import { save } from '../src/save.ts'; import { groundAt, shown, STEP, tryStep as landStep, WAYS } from '../src/land.ts'; import { TREAD, tryStep as townStep } from '../src/guards.ts'; import { MAP } from '../src/pack/museum.ts'; import { TOWNS, WIDTH, HEIGHT } from '../src/pack/town.ts'; import type { Dir, Place } from '../src/state.ts'; import { groundOf } from '../src/town/ground.ts';
-import { Seen } from '../page/seen.ts'; import { towards } from '../page/solid/kit.ts'; import { SILENT } from '../page/noise.ts'; import { plain, tell } from '../page/solid/quick.ts'; import { Gait, Stride, type Rules } from '../page/solid/stride.ts'; import { isOpen, plan, route } from '../page/solid/museum-plan.ts'; import { indoors, outdoors, rooms, soils, stands } from '../page/solid/town-plan.ts'; import { STYLES } from '../page/solid/town-style.ts'; import { way } from '../page/solid/way.ts';
+import { Seen } from '../page/seen.ts'; import { towards } from '../page/solid/kit.ts'; import { SILENT } from '../page/noise.ts'; import { plain, startles, tell } from '../page/solid/quick.ts'; import { Gait, Stride, type Rules } from '../page/solid/stride.ts'; import { isOpen, plan, route } from '../page/solid/museum-plan.ts'; import { lifted, indoors, outdoors, rooms, soils, stands } from '../page/solid/town-plan.ts'; import { STYLES } from '../page/solid/town-style.ts'; import { among, way } from '../page/solid/way.ts';
 
 /** Chance for the test's own hands, the same every time. */
 const chance = (seed: number) => () => { seed = (Math.imul(seed, 1103515245) + 12345) & 0x7fffffff; return seed / 0x7fffffff; };
@@ -62,4 +62,19 @@ test('a figure keeps whole dots at every size of screen', async () => {
 });
 test('what has come to its end stays there: a lifted roof does not shiver', () => {
   let up = 0; for (let i = 0; i < 40; i++) up = towards(up, 1, 0.04); assert.equal(up, 1); for (let i = 0; i < 9; i++) assert.equal((up = towards(up, 1, 0.3)), 1); for (let i = 0; i < 40; i++) up = towards(up, 0, 0.04); assert.equal(up, 0);
+});
+test('a held key stops at a meeting, and has to be pressed again', () => {
+  let met = 0; for (let seed = 1; seed < 40 && met < 6; seed++) {
+    const g = begin('overworld', (q) => { q.s.place = 'overworld'; q.s.road.x = 150; q.s.road.y = 92; }), s = new Stride(), r = chance(seed); g.s.road.x = 150; g.s.road.y = 92; let stopped = false, after = 0; const v = new Seen(g.s);
+    const rules: Rules = { free: () => !g.question, at: () => v.you, open: (d) => landStep(g.s.road, v.you.x + WAYS[d][0], v.you.y + WAYS[d][1], 'walk').step !== STEP.blocked, step: (d) => { if (stopped) after++; g.move(d); const e = g.take(); v.settle(g.s); if (plain(e)) return true; if (startles(e)) { stopped = true; s.release(); s.road = []; } return false; } };
+    for (let n = 0; n < 900 && !stopped; n++) { if (n % 40 === 0) s.press(Math.floor(r() * 4) as Dir); s.run(0.016, 11, rules); } if (!g.s.road.meeting) continue; met++; for (let n = 0; n < 120; n++) s.run(0.016, 11, rules); assert.equal(after, 0); assert.equal(s.wants, false);
+  } assert.ok(met >= 3, `${met} meetings`);
+  assert.equal(startles([{ e: 'say', id: 'overworld.tooMuchWater', with: {}, text: '' } as never]), false); assert.equal(startles([{ e: 'near', count: 1, from: 0 } as never]), true);
+});
+test('a press on somebody means him and not the floor behind him, and leads to his counter', () => {
+  const box = (x: number, near: number) => ({ x, y: 10, wide: 8, tall: 40, near }); assert.equal(among([box(20, 1), box(24, 2)], 22, 30), 1); assert.equal(among([box(20, 1)], 40, 30), -1); assert.equal(among([box(20, 1)], 20, 60), -1);
+  const g = begin('town'); g.s.town!.x = 15; g.s.town!.y = 15; g.move(0); g.take(); const v = new Seen(g.s), t = way(v, g.s, 6.5, 7.5); assert.ok(t); assert.equal(t.then, 'speak'); assert.ok(t.at.x >= 10, `before the counter, not behind it: ${t.at.x}`); const wall = way(v, g.s, 9.5, 13.5); assert.ok(!wall || wall.at.z < 14, 'a wall of the house one is in does not lead out of it');
+});
+test('the shadow of a roof goes with the roof, and the roof is whole for most of its way', () => {
+  let was = 0; for (let i = 0; i <= 100; i++) { const o = lifted(i / 100); assert.ok(o.gone >= was); was = o.gone; if (i <= 60) assert.equal(o.gone, 0); if (o.gone < 0.99) assert.ok(o.there); } assert.equal(was, 1);
 });

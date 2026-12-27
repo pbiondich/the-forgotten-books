@@ -5,6 +5,7 @@ import * as T from 'three';
 import list from '../../web/art/figures.json' with { type: 'json' };
 import type { Dir, State } from '../../src/state.ts';
 import { dotted } from './kit.ts';
+import { among } from './way.ts';
 
 export type Name = keyof typeof list.figures;
 const CELL = list.cell, COLUMNS = list.columns, F = list.figures as Record<string, { square: number; width: number; height: number; anchor: string }>;
@@ -32,7 +33,7 @@ export class Cast {
   private last: readonly Standing[] = [];
   /** Who stands at a spot of the picture, given as -1 to 1 each way: the nearest of those a press means something to. */
   hit(nx: number, ny: number, eye: T.Camera): Standing | null {
-    const { x: w, y: h } = this.res.value, X = ((nx + 1) / 2) * w, Y = ((ny + 1) / 2) * h; let best: Standing | null = null; this.last.forEach((p, i) => { if (!p.press) return; const u = this.all[i].u, at = (u.foot.value as T.Vector3).clone().project(eye), k = u.k.value as number, wide = (p.card?.w ?? F[p.name].width) * 0.5 + 3, tall = (p.card?.h ?? F[p.name].height) + 3, dx = (X - ((at.x + 1) / 2) * w) / k, dy = (Y - ((at.y + 1) / 2) * h) / k; if (Math.abs(dx) <= wide && dy >= -3 && dy <= tall && (!best || p.z > best.z)) best = p; }); return best;
+    const { x: w, y: h } = this.res.value, X = ((nx + 1) / 2) * w, Y = ((ny + 1) / 2) * h; const who = this.last.map((p, i) => ({ p, i })).filter((o) => o.p.press), n = among(who.map(({ p, i }) => { const u = this.all[i].u, at = (u.foot.value as T.Vector3).clone().project(eye), k = u.k.value as number; return { x: ((at.x + 1) / 2) * w, y: ((at.y + 1) / 2) * h, wide: ((p.card?.w ?? F[p.name].width) * 0.5 + 3) * k, tall: ((p.card?.h ?? F[p.name].height) + 3) * k, near: p.z }; }), X, Y); return n < 0 ? null : who[n].p;
   }
   private one(i: number): One {
     let o = this.all[i]; if (o) return o; const u = { sheet: { value: this.sheet }, foot: { value: new T.Vector3() }, cell: { value: new T.Vector4() }, res: this.res, dots: { value: new T.Vector2(CELL, CELL) }, off: { value: new T.Vector2() }, k: { value: 1 }, flip: { value: 0 }, upright: { value: 1 }, back: { value: 0 }, tint: { value: new T.Vector3(1, 1, 1) }, hour: this.hour, wash: { value: 0 }, left: { value: 1 }, ghost: { value: 0 }, glow: { value: 0 } }, g = { ...u, ghost: { value: 0 } };

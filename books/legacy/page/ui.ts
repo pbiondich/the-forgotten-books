@@ -193,14 +193,14 @@ export class Page {
   // ---- questions ------------------------------------------------------------------------------------------------------
   private put(q: Question) { const t = q.text; if (this.feed.at(-1)?.t !== t) { this.line(t, 'gold', false); } this.words(); this.draw(); const box = this.counterOpen() ? $('#counter') : $('#panel'); (box.querySelector<HTMLElement>('input') ?? box.querySelector<HTMLElement>('.main') ?? box.querySelector<HTMLElement>('button'))?.focus({ preventScroll: true }); }
   private questions(q: Question): HTMLElement[] {
-    const head = h('h2', {}, q.text), first = this.seen.above;
+    const list = q.id === 'common.chooseAbove' || q.id === 'common.selectAbove', head = h('h2', {}, list ? name(this.last) : q.text); // the original's list stood above its question; here it has the name of the command for a heading
     switch (q.ask) {
       case 'yes': return [h('div', { cls: 'asks' }, head, button(W.yes, () => this.answer(true), { k: 'yes', key: 'Y', cls: q.usual ? 'main' : '' }), button(W.no, () => this.answer(false), { k: 'no', key: 'N', cls: q.usual ? '' : 'main' }))];
       case 'way': return [h('div', { cls: 'asks ways' }, head, ...(['north', 'west', 'east', 'south'] as const).map((k) => button(icon({ north: 'up', west: 'left', east: 'right', south: 'down' }[k]) as unknown as Node, () => this.answer(['north', 'east', 'south', 'west'].indexOf(k)), { k, cls: `way ${k}`, label: W[k], note: W[k] })))];
       case 'pick': if (this.counterOpen()) return [h('div', { cls: 'asks' }, head)]; return [h('div', { cls: 'asks picks' }, head, ...listed(q).map((c) => { const b = button(c.label, () => this.answer(c.id), { k: 'pick' + c.id, key: c.key, note: [c.count !== undefined ? `×${c.count}` : '', c.price !== undefined ? c.price.toLocaleString('en') : ''].filter(Boolean).join(' ') || undefined, cls: c.id === q.usual ? 'main' : '' }); return b; }))];
       case 'amount': return [this.amount(q, head)];
       case 'contest': return [contest(q, this.game, (a) => this.answer(a))];
-    } void first;
+    }
   }
   private amount(q: Extract<Question, { ask: 'amount' }>, head: HTMLElement) {
     const box = h('input', { type: 'number', inputmode: 'numeric', min: 0, max: 65535, value: q.most, 'aria-label': W.howMany, 'data-k': 'amount' }) as HTMLInputElement, send = () => { const n = Math.floor(+box.value); if (Number.isFinite(n) && n >= 0 && n <= 65535) this.answer(n); }, by = (d: number) => { box.value = String(Math.max(0, Math.min(65535, Math.floor(+box.value || 0) + d))); };

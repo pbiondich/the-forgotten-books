@@ -1,6 +1,6 @@
 // Takes pictures of a page in a real Chrome, for judging the sleeve. Nothing to install: it speaks to Chrome over its debugging port.
 //   node tools/sleeve/look.mjs <folder to serve> <plan.json> <folder for the pictures>
-// The plan: [{ "url": "/sleeve.html", "w": 1280, "h": 800, "dpr": 1, "mobile": false, "calm": false, "steps": [{ "wait": 500 } | { "js": "..." } | { "shot": "name" }] }]
+// The plan: [{ "url": "/sleeve.html", "w": 1280, "h": 800, "dpr": 1, "mobile": false, "calm": false, "steps": [{ "wait": 500 } | { "js": "..." } | { "drag": [x, y, x2, y2] } | { "tap": [x, y] } | { "shot": "name" }] }]
 // CHROME names another browser. One browser is used at a time.
 import { spawn } from 'node:child_process'; import { createServer } from 'node:http'; import { mkdtemp, readFile, rm, writeFile, mkdir } from 'node:fs/promises'; import { tmpdir } from 'node:os'; import { extname, join, resolve } from 'node:path';
 const TYPES = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.png': 'image/png', '.jpg': 'image/jpeg', '.webp': 'image/webp', '.svg': 'image/svg+xml', '.woff2': 'font/woff2', '.json': 'application/json' };
@@ -24,6 +24,7 @@ if (process.argv[1] && resolve(process.argv[1]) === new URL(import.meta.url).pat
   const [root, plan, out] = process.argv.slice(2), s = await serve(root), c = await chrome(); await mkdir(out, { recursive: true });
   try { for (const p of JSON.parse(await readFile(plan, 'utf8'))) {
     await c.size(p.w ?? 1280, p.h ?? 800, p.dpr ?? 1, !!p.mobile); await c.send('Emulation.setEmulatedMedia', { features: [{ name: 'prefers-reduced-motion', value: p.calm ? 'reduce' : 'no-preference' }] }); await c.go(`http://127.0.0.1:${s.port}${p.url}`);
-    for (const q of p.steps) { if (q.wait) await new Promise((r) => setTimeout(r, q.wait)); if (q.js) { const v = await c.js(q.js); if (v !== undefined && v !== null) console.log(JSON.stringify(v)); } if (q.shot) { await writeFile(join(out, q.shot + '.png'), await c.shot(q.clip)); console.log(q.shot); } }
+    for (const q of p.steps) { if (q.wait) await new Promise((r) => setTimeout(r, q.wait)); if (q.js) { const v = await c.js(q.js); if (v !== undefined && v !== null) console.log(JSON.stringify(v)); } if (q.drag || q.tap) { const [x, y, X = x, Y = y] = q.drag ?? q.tap, m = (type, a, b) => p.mobile ? c.send('Input.dispatchTouchEvent', { type: { mousePressed: 'touchStart', mouseMoved: 'touchMove', mouseReleased: 'touchEnd' }[type], touchPoints: type === 'mouseReleased' ? [] : [{ x: a, y: b }] }) : c.send('Input.dispatchMouseEvent', { type, x: a, y: b, button: 'left', buttons: 1, clickCount: 1 }); await m('mousePressed', x, y); for (let k = 1; q.drag && k <= 12; k++) { await m('mouseMoved', x + ((X - x) * k) / 12, y + ((Y - y) * k) / 12); await new Promise((r) => setTimeout(r, 25)); } if (q.held) await writeFile(join(out, q.held + '.png'), await c.shot()); await m('mouseReleased', X, Y); }
+    if (q.shot) { await writeFile(join(out, q.shot + '.png'), await c.shot(q.clip)); console.log(q.shot); } }
   } } finally { if (c.heard.length) console.log([...new Set(c.heard)].join('\n')); await c.close(); s.close(); }
 }

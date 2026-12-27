@@ -42,10 +42,10 @@ def stuck(card, form):
 def front(size, painting):
     k = size / 1024; big = Image.open(painting).convert('RGB').resize((size, size), Image.LANCZOS); base = Image.new('RGB', (size, size)); base.paste(big, (0, -round(5 * k))) # five dots up, so that the band takes a little less of the foot of it
     print_ = shoot('front', 1024, 1024, k); base.paste(print_, (0, 0), print_); c = Card(floats(base), W, 1987); on = stuck(c, shoot('front', 1024, 1024, k, True))
-    c.press(c.box(4.62, 4.30, 5.25, 5.25, 1.6, .13)[0], .010, .12, .36, .030, inside=.07)                      # the disk, which lies a little crooked
+    c.press(c.box(4.62, 4.30, 5.25, 5.25, 1.6, .13)[0], .010, .12, .31, .030, inside=.07)                      # the disk, which lies a little crooked
     hub = np.hypot(c.x - 4.62, c.y - 4.30); c.press(np.abs(hub - .72) - .02, .0035, .05, .34, .03, inside=0)     # its hub ring
-    c.press(c.box(4.60, 4.42, 5.5, 8.2, -.5, .04)[0], .0045, .06, .16, .022, inside=.0)                        # the booklet
-    c.edges(1.0, 1.0, (1.25, .85, 1.0, 1.1)); c.crease([(7.55, 0), (8.05, .42), (8.42, .97), (8.75, 1.55)], .009, .045, .9, .014); c.crease([(0, 7.93), (.36, 8.28), (.62, 8.75)], .009, .04, .9, .010)
+    c.press(c.box(4.60, 4.42, 5.5, 8.2, -.5, .04)[0], .0045, .06, .07, .022, inside=.0)                        # the booklet
+    c.edges(1.0, 1.0, (1.25, .85, 1.0, 1.1)); c.crease([(7.55, 0), (8.05, .42), (8.42, .97), (8.75, 1.55)], .009, .045, 1.0, .014, firm=1.3); c.crease([(0, 7.93), (.36, 8.28), (.62, 8.75)], .009, .04, .9, .010)
     for y, l, t in ((1.72, .55, -.16), (2.5, .30, .10), (4.62, .72, .2), (5.02, .34, -.05), (6.7, .5, -.14)): c.crease([(0, y), (l * .5, y + t * .3), (l, y + t)], .0018, .022, .7, .012, dull=.15) # what holding it open does to a spine
     c.scratches(300, 1.5, .16); c.scratches(80, .8, .26, .2, .3, (4.4, 7.2, 1.7, .7)); c.scuff(6.9, 7.3, 2.6, .8, 8, .34); c.scuff(1.3, 5.4, 1.1, 2.4, 14, .25); c.scuff(5.0, 1.1, 3.4, .5, -3, .22)
     sun = np.exp(-(c.y / .42) ** 3)[..., None]; g = c.ink.mean(2, keepdims=True); c.ink = c.ink * (1 - .16 * sun) + (g * .7 + .13) * .16 * sun                                                       # the strip that stood proud on the shelf

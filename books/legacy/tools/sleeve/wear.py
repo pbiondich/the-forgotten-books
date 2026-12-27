@@ -63,9 +63,9 @@ class Card:
         up = 1 - smooth(d, -wide * .4, wide); self.high += high * up; patchy = np.clip(.42 + .55 * self.noise(1.3) + .3 * self.noise(.35), 0, 1.7) * weight
         self.rub += rub * patchy * np.exp(-((d + line * .5) / line) ** 2) + rub * .34 * patchy * np.exp(-(np.abs(d + line) / (line * 3.4))); self.rub += inside * patchy * (d < 0) * np.clip(.4 + .5 * self.noise(.8), 0, 1); self.gloss -= .35 * patchy * np.exp(-(np.abs(d) / (line * 4.5)))
 
-    def crease(self, pts, deep=.02, wide=.05, crack=1.0, shake=.012, dull=.4):
+    def crease(self, pts, deep=.02, wide=.05, crack=1.0, shake=.012, dull=.4, firm=1.0):
         """A fold that was pressed flat again: a dent with a cracked line of bare card along it."""
-        d, side, t = self.path(pts, shake); ends = smooth(t, 0, .06) * (1 - smooth(t, .86, 1)); broken = np.clip(.62 + .75 * self.noise(.22), 0, 1.5) * ends
+        d, side, t = self.path(pts, shake); ends = smooth(t, 0, .06) * (1 - smooth(t, .86, 1)); broken = np.clip(.62 * firm + .75 / firm * self.noise(.22), .55 * (firm > 1), 1.5) * ends
         self.high -= deep * np.exp(-(d / wide) ** 1.4) * ends; self.rub += crack * broken * (1.5 * np.exp(-(d / .0085) ** 2) + .33 * np.exp(-d / .04)); self.gloss -= dull * ends * np.exp(-d / .035)
 
     def scratches(self, n, long=1.6, deep=.18, lean=1.1, spread=.5, zone=None):

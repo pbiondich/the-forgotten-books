@@ -216,7 +216,9 @@
       "no spear",
       "no shield",
       "no cloak",
-      "no plume"
+      "no plume",
+      "no grey steel",
+      "no mail"
     ],
     "post_process": {
       "clean_white_garment": false,

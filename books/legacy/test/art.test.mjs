@@ -192,7 +192,9 @@ test("the figures in the game are sprites/out_1x, dot for dot", { skip: !pillow 
   const run = spawnSync("python3", ["-B", join(book, "tools", "art_intake.py"), "--adopt", "--check"], { encoding: "utf8" });
   assert.equal(run.status, 0, run.stdout + run.stderr);
   const index = JSON.parse(readFileSync(join(book, "web", "art", "figures.json"), "utf8"));
-  for (const view of ["side", "front", "back"]) assert.ok(index.figures[`hero-${view}-standing`], view);
+  for (const look of ["hero", "hero-studded-hide", "hero-ring-mail", "hero-double-mail", "hero-plated-mail", "hero-mythan-plate"]) {
+    for (const view of ["side", "front", "back"]) assert.ok(index.figures[`${look}-${view}-standing`], `${look}, ${view}`);
+  }
 });
 
 test("every sheet named in a packet's words is there", () => {

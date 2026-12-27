@@ -35,7 +35,7 @@ Accepted by Paul, 27 December 2026; built as follows. How to run it, and in whic
 
 ## One command for each kind
 
-`scripts/normalize_batch.py --kind characters`, `steps`, `creatures` or `things` finds every candidate in `raw/`, reads from the manifest which flags it needs, and writes `out_6x/`, `out_1x/` and `qa/`. Your `--pitch` works there too.
+`scripts/normalize_batch.py --kind characters`, `steps`, `creatures` or `things` finds every candidate in `raw/`, reads from the manifest which flags it needs, and writes `out_6x/`, `out_1x/` and `qa/`. It gives each sheet the pitch you found, its width / 256 (4.875 for 1248 x 832), because rings and polished plate mislead the measuring.
 
 ## What changed in the building
 

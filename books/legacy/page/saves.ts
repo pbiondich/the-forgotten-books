@@ -3,6 +3,7 @@
 // Not taken over from Landor: the copy kept with the account or the home server. That comes with the move to shared/.
 import type { Game } from '../src/game.ts';
 import { load, save, type Saved } from '../src/save.ts';
+import type { Kept } from './memory.ts';
 import { W } from './words.ts';
 import book from '../book.json' with { type: 'json' };
 
@@ -10,7 +11,7 @@ export const KEY = book.save_key;
 export type Key = 'auto' | 'before' | `slot${number}`;
 export const SLOTS: Key[] = ['slot1', 'slot2', 'slot3', 'slot4', 'slot5', 'slot6'];
 export interface Line { t: string; day: number; n?: number }
-export interface Card { at: number; place: string; name: string; level: number; day: number; pic?: string; over?: boolean; lines: Line[] }
+export interface Card { at: number; place: string; name: string; level: number; day: number; pic?: string; over?: boolean; lines: Line[]; memory?: Kept }
 const at = (k: Key) => (k === 'auto' ? KEY : `${KEY}-${k}`), note = (k: Key) => `${at(k)}-card`;
 /** When the browser refuses to keep anything, games are kept here for as long as the page is open. */
 const memory = new Map<string, string>(); let refused = false;

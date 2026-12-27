@@ -2,6 +2,7 @@
 // what a look draws from. When everything has been shown the two agree (`agrees`; test/page-seen.test.ts plays whole games and asks after every turn).
 //
 // It reads events, the state and the maps, and never the inside of a module, so a place that is ported later is shown without a change here.
+import type { Fight } from './fight.ts';
 import type { Event } from '../src/events.ts';
 import type { Game } from '../src/game.ts';
 import { seaZone } from '../src/land.ts';
@@ -26,14 +27,14 @@ const lay = (tiles: Uint8Array, changed: Changes) => { const t = tiles.slice(); 
 
 export class Seen {
   place: Place = 'museum'; land = 0; hero: Hero; level = 0; you: Figure = { x: 0, y: 0, face: 2 };
-  /** Outdoors. */ aboard = false; flying = false; rafts: (Spot | null)[] = []; water: Water = 'calm'; card: Card | null = null;
+  /** Outdoors. */ aboard = false; flying = false; rafts: (Spot | null)[] = []; water: Water = 'calm'; card: Card | null = null; /** The picture has drawn near for a fight. */ fight: Fight | null = null;
   /** In a town, the castle or the fortress. */ which = 0; ground: Ground | null = null; guards: Figure[] = []; alarm = false; siren = 0; guise: 'none' | 'invisible' | 'uniform' = 'none';
   /** In the first person: the map of the museum, or of the level of the dungeon. */ corridor: Uint8Array = MUSEUM; floor = 1; beasts: ({ x: number; y: number; kind: number } | null)[] = []; dim = false;
   /** The display whose plaque is before you, and what is behind the glass once it opens. */ plaque: number | null = null; open: { display: number; second: boolean } | null = null;
   constructor(s: State) { this.hero = { ...s.hero }; this.all(s); }
   /** Everything as the state has it now. */
   all(s: State) {
-    this.hero = { ...s.hero }; this.place = s.place; this.land = s.road.land; const [v, m, d, c] = [s.town, s.museum, s.dungeon, s.castle], face = this.you.face; this.card = null; this.plaque = null; this.open = null; this.guards = []; this.alarm = false; this.beasts = []; this.ground = null; this.dim = false;
+    this.hero = { ...s.hero }; this.place = s.place; this.land = s.road.land; const [v, m, d, c] = [s.town, s.museum, s.dungeon, s.castle], face = this.you.face; this.card = null; this.fight = null; this.plaque = null; this.open = null; this.guards = []; this.alarm = false; this.beasts = []; this.ground = null; this.dim = false;
     switch (s.place) {
       case 'overworld': { const r = s.road; this.you = { x: r.x, y: r.y, face }; this.aboard = r.aboard; this.rafts = r.rafts.map((p) => p && { ...p }); this.look(s); const q = r.meeting; if (q && q.stage !== 'coming') this.card = { kind: q.kind, from: q.from }; break; }
       case 'town': if (v) { this.which = v.id; this.you = { x: v.x, y: v.y, face }; const t = TOWNS[v.id]; this.ground = { kind: 'town', width: 80, height: 40, tiles: lay(t.tiles, v.changed), outside: t.outside }; this.guards = v.guards.map((o, i) => (i < v.acting ? { x: o.x, y: o.y, face: 2 as Dir } : { x: 255, y: 255, face: 2 as Dir })); this.alarm = v.alarm; } break;
@@ -43,23 +44,23 @@ export class Seen {
     }
   }
   /** The end of a turn: whatever was missed is put right, but the plaque before you stays. Only the page knows that one is up; the state knows what is behind the glass. */
-  settle(s: State) { const { x, y, face } = this.you, up = this.place === 'museum' ? this.plaque : null; this.all(s); if (up !== null && s.place === 'museum' && this.you.x === x && this.you.y === y && this.you.face === face) this.plaque = up; }
+  settle(s: State) { const { x, y, face } = this.you, up = this.place === 'museum' ? this.plaque : null, f = this.fight; this.all(s); if (this.card && f && s.road.meeting) this.fight = { ...f, count: s.road.meeting.count }; if (up !== null && s.place === 'museum' && this.you.x === x && this.you.y === y && this.you.face === face) this.plaque = up; }
   /** One thing that happened. */
   apply(e: Event, g: Game) {
     const s = g.s, y = this.you;
     switch (e.e) {
       case 'change': this.hero[e.what] = e.now; break;
-      case 'entered': this.place = e.place; if (e.place === s.place) { this.all(s); this.start(e.place, s); } else this.ground = null; break;
+      case 'entered': this.place = e.place; this.fight = null; if (e.place === s.place) { this.all(s); this.start(e.place, s); } else this.ground = null; break;
       case 'moved': {
         if (e.how === 'step' && (e.x !== y.x || e.y !== y.y) && this.above) y.face = wayTo(y, e); y.x = e.x; y.y = e.y; this.plaque = this.open = null; if (this.place !== 'overworld') break;
         this.land = s.road.land; this.rafts = s.road.rafts.map((p) => p && { ...p }); if (e.how === 'aboard') this.aboard = true; if (e.how === 'ashore' || e.how === 'put' || e.how === 'flight') this.aboard = false; this.look(s); break;
       }
       case 'turned': y.face = e.facing as Dir; this.plaque = this.open = null; break;
       case 'met': this.card = { kind: e.kind, from: e.from as Dir | null }; break;
-      case 'parted': this.card = null; break;
+      case 'parted': this.card = this.fight = null; break;
       case 'walks': { const o = this.place === 'dungeon' ? null : this.guards[e.at], b = this.beasts[e.at]; if (o) { o.face = wayTo(o, e); o.x = e.x; o.y = e.y; } if (this.place === 'dungeon' && b) { b.x = e.x; b.y = e.y; } break; }
       case 'arrives': if (this.place === 'dungeon') { const b = s.dungeon?.beasts[e.at]; this.beasts[e.at] = { x: e.x, y: e.y, kind: b?.kind ?? 0 }; } else this.guards[e.at] = { x: e.x, y: e.y, face: 2 }; break;
-      case 'slain': case 'vanished': if (this.place === 'dungeon') this.beasts[e.at] = null; else if (this.place !== 'overworld' && this.guards[e.at]) this.guards[e.at].x = this.guards[e.at].y = 255; break;
+      case 'slain': case 'vanished': if (this.fight && this.fight.count > 1) this.fight.count--; if (this.place === 'dungeon') this.beasts[e.at] = null; else if (this.place !== 'overworld' && this.guards[e.at]) this.guards[e.at].x = this.guards[e.at].y = 255; break;
       case 'alarm': this.alarm = e.on; break;
       case 'roof': case 'altered': { const at = this.place === 'museum' ? s.museum.changed : this.place === 'dungeon' ? s.dungeon?.changed : this.place === 'town' ? s.town?.changed : s.castle?.changed, tiles = this.place === 'museum' || this.place === 'dungeon' ? this.corridor : this.ground?.tiles; if (tiles && at) for (const c of e.cells) tiles[c] = at[c] ?? this.base(c); break; }
       case 'light': this.dim = e.dim; break;

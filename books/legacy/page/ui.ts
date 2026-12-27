@@ -13,17 +13,19 @@ import type { Arts } from './art.ts';
 import { ask as contest } from './contest.ts';
 import { button, h } from './dom.ts';
 import { listed } from './lists.ts';
+import type { Fight } from './fight.ts';
 import { Flat } from './flat.ts';
 import { STILL, type Look, type Motion } from './look.ts';
 import type { Noise } from './noise.ts';
 import { Pad } from './pad.ts';
+import { Memory } from './memory.ts';
 import { patch } from './patch.ts';
 import { calmly, icon, onPrefs, patience, prefs, setHands, slower } from './prefs.ts';
 import { keep, type Card, type Key, type Line } from './saves.ts';
 import type { Screen } from './screen.ts';
 import { Seen } from './seen.ts';
 import { Show, type Tone } from './show.ts';
-import { counterCard, TRADES } from './counter.ts';
+import { counterCard, priceList, titleOf, TRADES } from './counter.ts';
 import { thumb } from './thumb.ts';
 import { W } from './words.ts';
 
@@ -34,36 +36,37 @@ const name = (c: string) => c[0].toUpperCase() + c.slice(1);
 const WALK: Record<string, Dir> = { ArrowUp: 0, ArrowRight: 1, ArrowDown: 2, ArrowLeft: 3, '@': 0, ';': 1, '/': 2, ':': 3, '8': 0, '6': 1, '2': 2, '4': 3 };
 interface Said { t: string; tone: Tone; step: boolean; n: number; turn: number; /** Steps taken one after another share a line. */ trail?: { t: string; n: number }[] }
 /** What the menu and the title need of the page. */
-export interface Room { menu: { open: boolean; show(p: 'journal' | 'satchel' | 'menu' | 'saves' | 'settings'): void; hide(): void; back1(): void; turn(by: number): void; el: HTMLElement }; noise: Noise }
+export interface Room { menu: { open: boolean; show(p: 'map' | 'journal' | 'satchel' | 'menu' | 'saves' | 'settings'): void; hide(): void; back1(): void; turn(by: number): void; el: HTMLElement }; noise: Noise }
 
 export class Page {
-  game!: Game; seen!: Seen; lines: Line[] = []; playing = false; busy = false; last: Command = 'pass';
+  memory = new Memory(); game!: Game; seen!: Seen; lines: Line[] = []; playing = false; busy = false; last: Command = 'pass';
   private look: Look; private motion: Motion = { ...STILL, guards: new Map() }; private show: Show; private room: Room; private feed: Said[] = []; private turn = 0; private fresh = 0;
-  private view = $<HTMLCanvasElement>('#view'); private g = this.view.getContext('2d')!; private image: ImageData | null = null; private blank = 1; private blanking = 0; private next: (() => void) | null = null; private held: Dir | -1 = -1; private heldKey = ''; private typing: (() => void) | null = null; private waiting: (() => void) | null = null; private asked = 0; private idle = 0; private shop: { at: string; name: string } | null = null; private pad: Pad; private pic = ''; private picAt = 0;
+  private view = $<HTMLCanvasElement>('#view'); private g = this.view.getContext('2d')!; private image: ImageData | null = null; private blank = 1; private blanking = 0; private next: (() => void) | null = null; private held: Dir | -1 = -1; private heldKey = ''; private typing: (() => void) | null = null; private waiting: (() => void) | null = null; private asked = 0; private idle = 0; private shop: { at: string; name: string } | null = null; private pad: Pad; private group = 1; private dealtFrom = 0; private pic = ''; private picAt = 0;
+  readonly arts: Arts;
   constructor(arts: Arts, room: Room) {
-    this.room = room; this.look = new Flat(arts); const self = this;
-    this.show = new Show({ get seen() { return self.seen; }, motion: this.motion, noise: room.noise, slower, calm: calmly, say: (t, o) => this.say(t, o), ask: () => this.ask(), full: () => this.fresh >= this.room_(), numbers: () => this.status(), glow: (k) => this.glow(k), dark: (on) => this.dark(on), other: (e) => this.other(e) });
+    this.arts = arts; this.room = room; this.look = new Flat(arts); const self = this;
+    this.show = new Show({ get seen() { return self.seen; }, motion: this.motion, noise: room.noise, slower, calm: calmly, say: (t, o) => this.say(t, o), ask: () => this.ask(), full: () => this.fresh >= this.room_(), numbers: () => this.status(), glow: (k) => this.glow(k), dark: (on, ms) => this.dark(on, ms), fight: () => this.fight(), other: (e) => this.other(e) });
     const frame = (now: number) => { this.frame(now); requestAnimationFrame(frame); }; requestAnimationFrame(frame);
     new ResizeObserver(() => this.fit()).observe($('#stage')); addEventListener('resize', () => this.fit());
     addEventListener('keydown', (e) => this.key(e)); addEventListener('keyup', (e) => { if (e.key === this.heldKey) this.hold(-1); }); addEventListener('blur', () => this.hold(-1)); document.addEventListener('visibilitychange', () => { this.idle = performance.now(); if (document.hidden) this.hold(-1); });
     thumb($('#stage'), { may: () => this.playing && !this.game.question && !this.waiting && prefs.stick, hold: (d) => this.hold(d as Dir | -1), tap: (e) => this.tap(e) });
     $('#words').addEventListener('click', () => { if (this.waiting || this.typing) this.goOn(); });
-    this.pad = new Pad({ scope: () => (this.room.menu.open ? this.room.menu.el : !this.playing ? $('#cover') : this.waiting ? $('#go') : this.game.question ? (this.counterOpen() ? $('#counter') : $('#panel')) : null), hold: (d) => this.hold(d as Dir | -1), act: (w) => this.button(w), steer: () => false, tick() {}, found: () => this.draw(), used: () => setHands('pad') });
+    this.pad = new Pad({ scope: () => (this.room.menu.open ? this.room.menu.el : !this.playing ? $('#cover') : this.waiting ? $('#go') : this.game.question ? this.box() : null), hold: (d) => this.hold(d as Dir | -1), act: (w) => this.button(w), steer: () => false, tick() {}, found: () => this.draw(), used: () => setHands('pad') });
     onPrefs(() => { this.fit(); if (this.playing) this.draw(); });
   }
 
   // ---- a game begins, or goes on ---------------------------------------------------------------------------
   /** Take up a game. What it has just told (a new one has been told nothing yet) is shown. */
   async begin(g: Game, card: Card | null) {
-    this.show.stop(); this.typing = this.waiting = this.next = null; this.game = g; this.seen = new Seen(g.s); if (g.question && g.s.place === 'museum' && g.s.museum.stale) this.seen.plaque = g.s.museum.display; this.lines = card?.lines ?? []; this.feed = []; this.fresh = 0; this.shop = null; this.playing = true; this.busy = true; this.last = 'pass'; Object.assign(this.motion, STILL, { guards: new Map(), calm: calmly() }); for (const l of this.lines.slice(-4)) this.feed.push({ t: l.t, tone: 'dim', step: false, n: l.n ?? 1, turn: 0 });
-    document.body.dataset.playing = 'true'; this.blank = 1; this.fit(); this.draw(); this.words(); const e = g.take(); await this.dark(false); if (g !== this.game) return; if (e.length) await this.shown(e); this.busy = false; if (g.question) this.put(g.question); this.idle = performance.now(); this.draw(); this.save();
+    this.show.stop(); this.typing = this.waiting = this.next = null; this.game = g; this.seen = new Seen(g.s); if (g.question && g.s.place === 'museum' && g.s.museum.stale) this.seen.plaque = g.s.museum.display; this.memory = new Memory(card?.memory); this.lines = card?.lines ?? []; this.feed = []; this.fresh = 0; this.shop = null; this.group = g.s.road.meeting?.count ?? 1; this.playing = true; this.busy = true; this.last = 'pass'; Object.assign(this.motion, STILL, { guards: new Map(), calm: calmly() }); for (const l of this.lines.slice(-4)) this.feed.push({ t: l.t, tone: 'dim', step: false, n: l.n ?? 1, turn: 0 });
+    document.body.dataset.playing = 'true'; this.blank = 1; this.fit(); this.draw(); this.words(); this.memory.look(this.seen, g.s); const e = g.take(); await this.dark(false); if (g !== this.game) return; if (e.length) await this.shown(e); this.busy = false; if (g.question) this.put(g.question); this.idle = performance.now(); this.draw(); this.save();
   }
   leave() { this.show.stop(); this.playing = false; this.hold(-1); document.body.dataset.playing = 'false'; this.typing = this.waiting = null; }
-  card(): Card { const s = this.game.s; return { at: Date.now(), place: this.placeName(), name: s.name, level: s.hero.level, day: Math.floor(s.days) + 1, pic: this.snap(), over: !!s.over, lines: this.lines.slice(-400) }; }
+  card(): Card { const s = this.game.s; return { at: Date.now(), place: this.placeName(), name: s.name, level: s.hero.level, day: Math.floor(s.days) + 1, pic: this.snap(), over: !!s.over, lines: this.lines.slice(-400), memory: this.memory.kept() }; }
   /** The picture as it stands, for the list of saved games. */
   private snap() { if (performance.now() - this.picAt > 1500 || !this.pic) { try { this.pic = this.view.toDataURL('image/png'); } catch { /* no picture then */ } this.picAt = performance.now(); } return this.pic; }
-  /** After every turn, if that is how the player wants it. The game is whole at any moment, also in the middle of a question. */
-  private save() { if (prefs.save === 'turn' && this.playing) keep('auto', this.game, this.card()); }
+  /** After every turn (Paul, 26 December 2026). The game is whole at any moment, also in the middle of a question. */
+  private save() { if (this.playing) keep('auto', this.game, this.card()); }
   keepIn(k: Key) { return keep(k, this.game, this.card()); }
 
   // ---- what the player does ----------------------------------------------------------------------------------
@@ -71,11 +74,11 @@ export class Page {
   /** Do something in the game, or keep it for the moment this turn has been shown. One thing is kept, the latest. */
   private act(f: () => boolean, keeps = true) { if (!this.playing || this.room.menu.open) return; if (this.busy) { if (keeps && !this.waiting && !this.typing) this.next = () => this.act(f, false); return; } if (this.game.question || this.game.s.over) return; void this.run(f); }
   private async run(f: () => boolean) {
-    const g = this.game; this.busy = true; this.turn++; this.fresh = 0; let e: Event[] = []; try { if (!f()) { this.busy = false; return; } e = g.take(); } catch (x) { console.error(x); g.take(); this.line(W.fault, 'bad', false); this.seen.all(g.s); }
+    const g = this.game; this.busy = true; this.turn++; this.fresh = 0; let e: Event[] = []; try { if (!f()) { this.busy = false; return; } e = g.take(); if (starved(e)) { g.pass(); let dropped = 0; e.push(...g.take().filter((x) => !(x.e === 'fell' || (x.e === 'say' && x.id === 'overworld.died')) || dropped++ > 1)); } } catch (x) { console.error(x); g.take(); this.line(W.fault, 'bad', false); this.seen.all(g.s); }
     await this.shown(e);
   }
   private async shown(e: Event[]) {
-    const g = this.game; this.busy = true; this.draw(); await this.show.play(e, g); if (g !== this.game || !this.playing) return; this.busy = false; this.idle = performance.now(); if (g.question) this.put(g.question); else this.shop = null; this.draw(); this.words(); this.save();
+    const g = this.game; this.busy = true; this.draw(); await this.show.play(e, g); if (g !== this.game || !this.playing) return; this.memory.look(this.seen, g.s); this.busy = false; this.idle = performance.now(); if (g.question) this.put(g.question); else this.shop = null; this.draw(); this.words(); this.save();
     const n = this.next; this.next = null; if (n && !g.question) n(); else if (this.held >= 0) this.walk(this.held as Dir);
   }
   move(way: Dir) { this.act(() => this.game.move(way)); }
@@ -99,18 +102,18 @@ export class Page {
     const q = this.game.question; if (q) return this.keyFor(q, e, typing); const on = (document.activeElement as HTMLElement | null)?.closest('#panel button, #bar button, #cross button');
     if (k in WALK && !(k >= '0' && k <= '9' && e.location !== 3)) { e.preventDefault(); if (e.repeat) return; this.heldKey = k; this.hold(WALK[k]); return; }
     if (k === 'Enter' && on) return; if (k === ' ' || k === 'Enter') { e.preventDefault(); if (!e.repeat) this.command(this.last); return; } if (e.repeat || k.length !== 1) return; const c = k.toLowerCase();
-    if (c === 'g') return this.speed(); if (c === 'i') return this.room.menu.show('satchel'); if (c === 'j') return this.room.menu.show('journal'); if (c === 'e' && this.saves()) return this.room.menu.show('saves');
+    if (c === 'g') return this.speed(); if (c === 'i') return this.room.menu.show('satchel'); if (c === 'v') return this.room.menu.show('map'); if (c === 'j') return this.room.menu.show('journal'); if (c === 'e' && this.saves()) return this.room.menu.show('saves');
     const cmd = this.game.commands.find((o) => o[0] === c); if (cmd) { e.preventDefault(); this.command(cmd); } else if (this.busy) { const o = ORDER.find((x) => x[0] === c); if (o) this.next = () => this.command(o); }
   }
   private keyFor(q: Question, e: KeyboardEvent, typing: boolean) {
-    const k = e.key, box = this.counterOpen() ? $('#counter') : $('#panel'); if (this.busy) return; if (q.ask === 'way' && k in WALK) { e.preventDefault(); if (!e.repeat) this.answer(WALK[k]); return; } if (/^Arrow/.test(k) && !(typing && WALK[k] % 2)) { e.preventDefault(); this.pad.nudge(box, WALK[k]); return; } if (e.repeat) return;
+    const k = e.key, box = this.box(); if (this.busy) return; if (q.ask === 'way' && k in WALK) { e.preventDefault(); if (!e.repeat) this.answer(WALK[k]); return; } if (/^Arrow/.test(k) && !(typing && WALK[k] % 2)) { e.preventDefault(); this.pad.nudge(box, WALK[k]); return; } if (e.repeat) return;
     if (q.ask === 'yes' && /^[yn]$/i.test(k)) { e.preventDefault(); this.answer(k.toLowerCase() === 'y'); } else if (q.ask === 'pick' && /^[0-9]$/.test(k)) { const all = listed(q), n = +k ? all.filter((c) => !c.none)[+k - 1] : all.find((c) => c.none); if (n) { e.preventDefault(); this.answer(n.id); } }
     else if (k === 'Enter' && !box.contains(document.activeElement)) { e.preventDefault(); box.querySelector<HTMLElement>('.main')?.click(); }
   }
   /** The controller's buttons. */
   private button(w: string) {
     const m = this.room.menu; if (m.open) { if (w === 'back') m.back1(); if (w === 'prev') m.turn(-1); if (w === 'next') m.turn(1); if (w === 'menu') m.hide(); return; } if (!this.playing) return;
-    if (this.waiting || this.typing) { if (w === 'main' || w === 'back') this.goOn(); return; } if (w === 'main') this.command(this.last); if (w === 'back' && this.game.question?.ask === 'yes') this.answer(false); if (w === 'more') $('#panel').querySelector<HTMLElement>('button')?.focus(); if (w === 'map') m.show('journal'); if (w === 'prev') m.show('satchel'); if (w === 'next' || w === 'menu') m.show('menu');
+    if (this.waiting || this.typing) { if (w === 'main' || w === 'back') this.goOn(); return; } if (w === 'main') this.command(this.last); if (w === 'back' && this.game.question?.ask === 'yes') this.answer(false); if (w === 'more') $('#panel').querySelector<HTMLElement>('button')?.focus(); if (w === 'map') m.show('map'); if (w === 'prev') m.show('satchel'); if (w === 'next' || w === 'menu') m.show('menu');
   }
   /** The menu has opened: nobody walks on under it. */
   hold_() { this.hold(-1); this.next = null; }
@@ -130,10 +133,12 @@ export class Page {
     const out = new Uint32Array(this.image.data.buffer); if (this.blank >= 1) out.fill(0xff000000); else { (p as Screen).paint(out); if (this.blank > 0) shade(out, p.w, this.blank); } this.g.putImageData(this.image, 0, 0);
   }
   /** Black comes over the picture and goes again in the machine's own way, by whole dots. */
-  private dark(on: boolean): Promise<void> {
-    const to = on ? 1 : 0, from = this.blank, mine = ++this.blanking; if (from === to) return Promise.resolve(); if (calmly()) { this.blank = to; return Promise.resolve(); } const t0 = performance.now(), ms = 220;
+  private dark(on: boolean, ms = 220): Promise<void> {
+    const to = on ? 1 : 0, from = this.blank, mine = ++this.blanking; if (from === to) return Promise.resolve(); if (calmly()) { this.blank = to; return Promise.resolve(); } const t0 = performance.now();
     return new Promise((ok) => { const go = () => { if (mine !== this.blanking) return ok(); const q = Math.min(1, (performance.now() - t0) / ms); this.blank = from + (to - from) * q; if (q < 1) requestAnimationFrame(go); else ok(); }; go(); });
   }
+  /** Who is fought: told to the scene, and remembered, so that a first battle can be told from a later one. */
+  private fight(): Fight | null { const c = this.seen.card; if (!c) return null; const first = !this.memory.met.has(c.kind); this.memory.met.add(c.kind); return { kind: c.kind, count: this.group, name: PACK.foes[c.kind].name, first }; }
   private glow(k: string) { const f = $('#frame'); f.dataset.glow = ''; void f.offsetWidth; f.dataset.glow = k; }
   /** The picture as large as whole dots allow. */
   private fit() {
@@ -143,13 +148,13 @@ export class Page {
   // ---- words ----------------------------------------------------------------------------------------------------
   /** How many lines the window holds before a press must clear it. */
   private room_() { return document.body.clientWidth <= 820 ? 4 : 5; }
-  private line(t: string, tone: Tone, step: boolean): Said {
+  private line(t: string, tone: Tone, step: boolean, told = false): Said {
     const was = this.feed.at(-1); if (was?.trail && step) { const l = was.trail.at(-1)!; if (l.t === t) l.n++; else was.trail.push({ t, n: 1 }); if (was.trail.length > 6) was.trail.shift(); was.turn = this.turn; this.words(); return was; }
-    if (!step) { const l = this.lines.at(-1), day = Math.floor(this.game.s.days) + 1; if (l && l.t === t && l.day === day) l.n = (l.n ?? 1) + 1; else this.lines.push({ t, day }); if (this.lines.length > 600) this.lines.splice(0, 200); }
+    if (!step && !told) { const l = this.lines.at(-1), day = Math.floor(this.game.s.days) + 1; if (l && l.t === t && l.day === day) l.n = (l.n ?? 1) + 1; else this.lines.push({ t, day }); if (this.lines.length > 600) this.lines.splice(0, 200); }
     const s: Said = { t, tone, step, n: 1, turn: this.turn, ...(step && { trail: [{ t, n: 1 }] }) }; this.feed.push(s); if (this.feed.length > 60) this.feed.splice(0, 20); return s;
   }
-  private async say(text: string, o: { tone: Tone; step: boolean; spell: boolean }) {
-    const s = this.line(text, o.tone, o.step); if (!o.step) this.fresh += 1 + Math.floor(text.length / 90); this.words(); if (!o.spell || calmly() || prefs.speech === 'pages') return;
+  private async say(text: string, o: { tone: Tone; step: boolean; spell: boolean; told: boolean }) {
+    const s = this.line(text, o.tone, o.step, o.told); if (!o.step) this.fresh += 1 + Math.floor(text.length / 90); this.words(); if (!o.spell || calmly() || prefs.speech === 'pages') return;
     const el = $('#feed').lastElementChild as HTMLElement; let done = false; this.typing = () => { done = true; }; el.setAttribute('aria-label', text); const full = text; let i = 0; const pace = 17 * slower();
     while (i < full.length && !done && this.playing) { i++; el.innerHTML = ''; el.append(full.slice(0, i), h('i', { cls: 'ahead' }, full.slice(i))); const c = full[i - 1]; await new Promise((r) => setTimeout(r, /[.!?…]/.test(c) && full[i] === ' ' ? pace * 14 : c === ',' ? pace * 6 : pace)); }
     el.textContent = full; this.typing = null; void s;
@@ -160,7 +165,7 @@ export class Page {
   private words() {
     const now = this.turn, f = $('#feed'); patch(f, this.feed.slice(-24).map((l, i, a) => h('p', { cls: `${l.tone} ${l.turn < now ? 'old' : ''} ${i === a.length - 1 ? 'latest' : ''}`.trim() }, ...(l.trail ?? [l]).flatMap((x, j, all) => [x.t, x.n > 1 ? h('span', { cls: 'times' }, ` ×${x.n}`) : null, j < all.length - 1 ? ', ' : null])))); f.scrollTop = f.scrollHeight;
   }
-  private other(e: Event) { if (e.e === 'counter') { this.shop = { at: e.at, name: e.name }; this.dealing(); } if (e.e === 'alarm') $('#frame').dataset.alarm = String(e.on); }
+  private other(e: Event) { if (e.e === 'counter') { this.dealtFrom = this.turn; this.shop = { at: e.at, name: e.name }; this.memory.served(this.seen, this.game.s, this.shop); this.dealing(); } if (e.e === 'met') this.group = e.count; if (e.e === 'slain') this.group--; if (e.e === 'alarm') $('#frame').dataset.alarm = String(e.on); }
 
   // ---- beside the picture -------------------------------------------------------------------------------------------
   placeName() { const v = this.seen; switch (v.place) { case 'overworld': return W.lands[Math.min(this.seen.land, 3)]; case 'town': return PACK.towns[v.which]; case 'museum': return W.museum; case 'dungeon': return `${W.dungeons[v.which]}, ${W.floor(v.floor)}`; case 'castle': return W.castle; case 'fortress': return W.fortress; } }
@@ -172,16 +177,20 @@ export class Page {
   }
   /** Everything beside the picture, from what is so now. */
   draw() {
-    if (!this.playing) return; const q = this.busy ? null : this.game.question, b = document.body.dataset; b.panel = this.waiting ? 'wait' : q ? 'ask' : 'free'; this.status();
+    if (!this.playing) return; const q = this.busy ? null : this.game.question, b = document.body.dataset; b.panel = this.waiting || (q && this.dealt) ? 'wait' : q ? 'ask' : 'free'; this.status();
     const p = $('#panel'), was = (document.activeElement as HTMLElement | null)?.dataset?.k;
-    if (q) patch(p, this.questions(q)); else patch(p, [this.commands()]); const go = $('#go'); go.hidden = !this.waiting; if (this.waiting) patch(go, [button(W.goAhead, () => this.goOn(), { cls: 'main', k: 'goon', key: 'Enter' })]);
-    patch($('#bar'), (['journal', 'satchel', 'menu'] as const).map((k) => { const x = button(icon(k) as unknown as Node, () => this.room.menu.show(k), { k: 'bar' + k, key: { journal: 'J', satchel: 'I', menu: 'Esc' }[k] }); x.querySelector('kbd')!.before(h('span', {}, W[k])); return x; }));
+    if (q && !this.dealt) patch(p, this.questions(q)); else patch(p, [this.commands()]); const go = $('#go'); go.hidden = !this.waiting; if (this.waiting) patch(go, [button(W.goAhead, () => this.goOn(), { cls: 'main', k: 'goon', key: 'Enter' })]);
+    patch($('#bar'), (['map', 'journal', 'satchel', 'menu'] as const).map((k) => { const x = button(icon(k) as unknown as Node, () => this.room.menu.show(k), { k: 'bar' + k, key: { map: 'V', journal: 'J', satchel: 'I', menu: 'Esc' }[k] }); x.querySelector('kbd')!.before(h('span', {}, k === 'map' ? W.mapName : W[k])); return x; }));
     this.dealing(); if (!q && was) document.querySelector<HTMLElement>(`#panel [data-k="${CSS.escape(was)}"]`)?.focus({ preventScroll: true });
   }
-  /** The question is a price list, which hangs in the shop itself. */
-  private counterOpen() { const q = this.game.question; return !this.busy && !!q && !!this.shop && this.shop.at in TRADES && q.ask === 'pick' && q.choices.some((c) => c.price !== undefined); }
-  /** Dealing in one of eight houses fills the picture with that house, from the moment its keeper serves you until the turn is over. */
-  private dealing() { const c = $('#counter'), on = !!this.shop && this.shop.at in TRADES; c.hidden = !on; if (on) patch(c, [counterCard(this.shop!, this.busy ? null : this.game.question, this.seen.hero.gold, this.counterOpen() ? (a) => this.answer(a) : null)]); }
+  /** Dealing in one of eight houses fills the picture with that house, from the moment its keeper serves you until the turn is over: what he says, and what he asks. */
+  private get dealt() { return !!this.shop && this.shop.at in TRADES; }
+  private dealing() {
+    const c = $('#counter'), q = this.busy ? null : this.game.question; c.hidden = !this.dealt; if (!this.dealt) return; const priced = q?.ask === 'pick' && q.choices.some((x) => x.price !== undefined), said = this.feed.filter((l) => l.turn >= this.dealtFrom && !l.step && l.t !== titleOf(this.shop!) && l.t !== q?.text).slice(-4);
+    patch(c, [counterCard(this.shop!, this.seen.hero.gold, priced ? priceList(q as Extract<Question, { ask: 'pick' }>, (a) => this.answer(a)) : h('div', { cls: 'talk' }, ...said.map((l) => h('p', {}, l.t)), ...(q ? this.questions(q) : [])))]);
+  }
+  /** Where the open question stands. */
+  private box() { return this.dealt ? $('#counter') : $('#panel'); }
   private commands() {
     const s = this.game.s, can = PLACES[s.place].commands, arm = (w: 'weapon' | 'armor') => { const o = s[w]; return o.kind ? PACK.arms[o.kind] : w === 'weapon' ? W.bareHands : W.noArmour; }, note: Partial<Record<Command, string>> = { armor: arm('armor'), weapon: arm('weapon'), hold: s.held ? PACK.items[s.held] : W.nothing.toLowerCase(), use: '' };
     const one = (label: string, on: () => void, k: string, o: { note?: string; last?: boolean; page?: boolean } = {}) => { const b = h('button', { type: 'button', cls: `cmd ${o.last ? 'last' : ''} ${o.page ? 'page' : ''}`.trim(), on, 'data-k': k, title: o.last ? W.repeats : undefined, 'aria-keyshortcuts': label[0] }, h('span', {}, h('b', {}, label[0]), label.slice(1)), o.note ? h('small', {}, o.note) : null); return b; };
@@ -191,13 +200,13 @@ export class Page {
   }
 
   // ---- questions ------------------------------------------------------------------------------------------------------
-  private put(q: Question) { const t = q.text; if (this.feed.at(-1)?.t !== t) { this.line(t, 'gold', false); } this.words(); this.draw(); const box = this.counterOpen() ? $('#counter') : $('#panel'); (box.querySelector<HTMLElement>('input') ?? box.querySelector<HTMLElement>('.main') ?? box.querySelector<HTMLElement>('button'))?.focus({ preventScroll: true }); }
+  private put(q: Question) { const t = q.text; if (this.feed.at(-1)?.t !== t) { this.line(t, 'gold', false, true); } this.words(); this.draw(); const box = this.box(); (box.querySelector<HTMLElement>('input') ?? box.querySelector<HTMLElement>('.main') ?? box.querySelector<HTMLElement>('button'))?.focus({ preventScroll: true }); }
   private questions(q: Question): HTMLElement[] {
     const list = q.id === 'common.chooseAbove' || q.id === 'common.selectAbove', head = h('h2', {}, list ? name(this.last) : q.text); // the original's list stood above its question; here it has the name of the command for a heading
     switch (q.ask) {
       case 'yes': return [h('div', { cls: 'asks' }, head, button(W.yes, () => this.answer(true), { k: 'yes', key: 'Y', cls: q.usual ? 'main' : '' }), button(W.no, () => this.answer(false), { k: 'no', key: 'N', cls: q.usual ? '' : 'main' }))];
       case 'way': return [h('div', { cls: 'asks ways' }, head, ...(['north', 'west', 'east', 'south'] as const).map((k) => button(icon({ north: 'up', west: 'left', east: 'right', south: 'down' }[k]) as unknown as Node, () => this.answer(['north', 'east', 'south', 'west'].indexOf(k)), { k, cls: `way ${k}`, label: W[k], note: W[k] })))];
-      case 'pick': if (this.counterOpen()) return [h('div', { cls: 'asks' }, head)]; return [h('div', { cls: 'asks picks' }, head, ...listed(q).map((c) => { const b = button(c.label, () => this.answer(c.id), { k: 'pick' + c.id, key: c.key, note: [c.count !== undefined ? `×${c.count}` : '', c.price !== undefined ? c.price.toLocaleString('en') : ''].filter(Boolean).join(' ') || undefined, cls: c.id === q.usual ? 'main' : '' }); return b; }))];
+      case 'pick': return [h('div', { cls: 'asks picks' }, head, ...listed(q).map((c) => { const b = button(c.label, () => this.answer(c.id), { k: 'pick' + c.id, key: c.key, note: [c.count !== undefined ? `×${c.count}` : '', c.price !== undefined ? c.price.toLocaleString('en') : ''].filter(Boolean).join(' ') || undefined, cls: c.id === q.usual ? 'main' : '' }); return b; }))];
       case 'amount': return [this.amount(q, head)];
       case 'contest': return [contest(q, this.game, (a) => this.answer(a))];
     }
@@ -208,6 +217,8 @@ export class Page {
     return h('div', { cls: 'asks amount' }, head, h('div', { cls: 'count' }, button('−', () => by(-1), { k: 'less', label: W.less }), box, button('+', () => by(1), { k: 'more', label: W.more })), h('div', { cls: 'row' }, button(W.all(q.most), () => { box.value = String(q.most); }, { k: 'all' }), button(W.none, () => { box.value = '0'; send(); }, { k: 'none' })), button(W.done, send, { k: 'done', cls: 'main', key: 'Enter' }));
   }
 }
+/** Who starves in a dungeon dies there, and again in the open after the next turn: `woke` comes only then. The rules keep both deaths and the page shows one (Paul, 26 December 2026), so it lets that turn go by at once. */
+const starved = (e: Event[]) => { let at = -1; e.forEach((x, i) => { if (x.e === 'fell' && x.how === 'died') at = i; }); return at >= 0 && !e.slice(at).some((x) => x.e === 'woke'); };
 /** Take dots away in the order of a small table, so that a picture goes in grains and not in greys. */
 const GRAIN = [0, 8, 2, 10, 12, 4, 14, 6, 3, 11, 1, 9, 15, 7, 13, 5];
 function shade(out: Uint32Array, w: number, q: number) { const n = q * 16; for (let i = 0; i < out.length; i++) if (GRAIN[((i % w) >> 1) % 4 + 4 * ((Math.floor(i / w) >> 1) % 4)] < n) out[i] = 0xff000000; }

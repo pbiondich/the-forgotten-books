@@ -7,6 +7,7 @@ import type { Event } from '../src/events.ts';
 import type { Game } from '../src/game.ts';
 import type { WordId } from '../src/words.ts';
 import journeys from '../data/tables/journeys.json' with { type: 'json' };
+import { STAGING, type Fight } from './fight.ts';
 import type { Motion } from './look.ts';
 import type { Noise } from './noise.ts';
 import type { Seen } from './seen.ts';
@@ -14,19 +15,20 @@ import type { Seen } from './seen.ts';
 export type Tone = '' | 'dim' | 'good' | 'bad' | 'gold';
 export interface Stage {
   seen: Seen; motion: Motion; noise: Noise; slower(): number; calm(): boolean;
-  /** Put a line where the words are. `spell` spells it out; it comes back once that is done. */ say(text: string, o: { tone: Tone; step: boolean; spell: boolean }): Promise<void>;
+  /** Put a line where the words are. `spell` spells it out; it comes back once that is done. */ say(text: string, o: { tone: Tone; step: boolean; spell: boolean; /** The picture shows it too, so the journal does without it. */ told: boolean }): Promise<void>;
   /** Wait until the player has read this far. */ ask(): Promise<void>;
   /** Lines that a press is still to clear. */ full(): boolean;
+  /** The creature before you, for the scene of a fight. */ fight(): Fight | null;
   /** The numbers beside the picture. */ numbers(): void;
   /** The light at the picture's edge: hurt, healed, or the museum's. */ glow(kind: 'hurt' | 'good' | 'museum'): void;
-  /** Take the picture away, or give it back. */ dark(on: boolean): Promise<void>;
+  /** Take the picture away, or give it back. */ dark(on: boolean, ms?: number): Promise<void>;
   /** A letter of a speech, or a game's cards on the table: for what is drawn elsewhere. */ other(e: Event): void;
 }
 const STEP = 160, TURN = 220, BLOW = 175, ROOF = 400, HANG = 1400, CELL = 95;
 /** Long texts, read out rather than told: they are spelled, and each page waits. */
 const SPEECH = /^(museum\.message|museum\.doneWell|museum\.byMyPower|story\.(ending|opening)|castle\.speech)/;
 /** Lines that only say what the picture shows as you walk; the journal does without them. */
-const STEPS = new Set<string>(['overworld.move', 'museum.walk', 'museum.turn', 'museum.bump', 'dungeon.move', 'dungeon.moveTo', 'dungeon.turn', 'dungeon.turnTo', 'town.walk', 'town.nowhere', 'castle.walk', 'castle.nowhere', 'town.pass', 'castle.pass']);
+const STEPS = new Set<string>(['overworld.move', 'museum.walk', 'museum.turn', 'museum.bump', 'dungeon.move', 'dungeon.moveTo', 'dungeon.turn', 'dungeon.turnTo', 'town.walk', 'town.nowhere', 'castle.walk', 'castle.nowhere', 'town.pass', 'castle.pass', 'town.speak', 'town.rob', 'town.xamine', 'town.way']);
 const TONES: [Tone, RegExp][] = [
   ['bad', /\.(sick|died|hitBy|hitPointsLost|blow|ambush|fallThrough|ambushed|youLose|starv|discovered|rememberYou|overwhelmed|inJail|veryRough|raftSinks|stormAhead|unconscious|weaponBroken|armorEaten|enduranceDrain|backfires)/],
   ['gold', /\.(gold|findGold|hereIsGold|bagsOfGold|itCost|tookGold)/], ['good', /\.(resurrected|dies|guardKilled|find|bought|useWell|levelNow|hitPointsGained|stormBehind|dangerPast|strength|tingling|leaveDone)/],
@@ -52,7 +54,7 @@ export class Show {
       switch (e.e) {
         case 'say': {
           if (flight && e.id === 'overworld.pegasus') { seen.flying = false; } const spell = SPEECH.test(e.id), step = STEPS.has(e.id); if (spell && said) { await this.o.ask(); said = 0; }
-          else if (!spell && this.o.full()) { await this.o.ask(); } if (mine !== this.cut) return; await this.o.say(e.text, { tone: spell ? '' : toneOf(e.id), step, spell }); if (mine !== this.cut) return;
+          else if (!spell && this.o.full()) { await this.o.ask(); } if (mine !== this.cut) return; await this.o.say(e.text, { tone: spell ? '' : toneOf(e.id), step, spell, told: !!e.told }); if (mine !== this.cut) return;
           if (spell) { await this.o.ask(); said = 0; } else said++; break;
         }
         case 'sound': {
@@ -67,11 +69,11 @@ export class Show {
         }
         case 'walks': { if (seen.place === 'dungeon') { seen.apply(e, g); break; } const guards = this.guards(events, i - 1, seen, g); if (guards.size) { m.guards = guards; await this.run(STEP * slow * 0.8, (q) => { m.step = q; }); m.guards = new Map(); m.step = 1; } break; }
         case 'turned': seen.apply(e, g); m.since = 0; await this.wait(TURN * slow * 0.55); break;
-        case 'met': seen.apply(e, g); m.card = [0, 0]; m.fall = 0; await this.run(260 * slow, (q) => { m.fall = q; }); break;
-        case 'struck': await this.blow(e.hit, e.at < 0 && e.spell); break;
-        case 'attacked': if (e.by === 'trap' || e.by === 'gas') { this.o.glow('hurt'); await this.wait(BLOW * slow); } else await this.lunge(e.total > 0); break;
-        case 'slain': if (seen.place === 'overworld') { const last = g.s.road.meeting === null || events.slice(i).some((x) => x.e === 'parted'); if (last) await this.run(320 * slow, (q) => { m.fall = 1 - q; }); } else await this.wait(BLOW * slow); seen.apply(e, g); break;
-        case 'parted': seen.apply(e, g); m.fall = 1; m.card = [0, 0]; break;
+        case 'met': this.o.other(e); seen.apply(e, g); m.card = [0, 0]; m.fall = 0; await this.run(260 * slow, (q) => { m.fall = q; }); break;
+        case 'struck': await this.near(slow); await this.blow(e.hit, e.at < 0 && e.spell); break;
+        case 'attacked': if (e.by === 'trap' || e.by === 'gas') { this.o.glow('hurt'); await this.wait(BLOW * slow); } else { if (e.by === 'beast') await this.near(slow); await this.lunge(e.total > 0); } break;
+        case 'slain': if (seen.place === 'overworld') { const last = g.s.road.meeting === null || events.slice(i).some((x) => x.e === 'parted'); await this.run((last ? 320 : 180) * slow, (q) => { m.fall = last ? 1 - q : Math.abs(1 - 2 * q); }); } else await this.wait(BLOW * slow); seen.apply(e, g); break;
+        case 'parted': if (seen.fight) { await this.wait(STAGING.linger * slow); await this.o.dark(true, STAGING.close); seen.apply(e, g); m.fall = 1; m.card = [0, 0]; await this.o.dark(false, STAGING.close); break; } seen.apply(e, g); m.fall = 1; m.card = [0, 0]; break;
         case 'roof': seen.apply(e, g); await this.wait(ROOF * slow * 0.5); break;
         case 'fell': fallen = true; seen.apply(e, g); await this.wait(300); await this.o.dark(true); break;
         case 'woke': fallen = false; seen.all(g.s); this.o.numbers(); await this.wait(500); await this.o.dark(false); if (e.where === 'museum') this.o.glow('museum'); break;
@@ -90,8 +92,10 @@ export class Show {
     const out = new Map<number, [number, number]>(); if (seen.place === 'overworld') return out;
     for (let i = from + 1; i < events.length; i++) { const e = events[i]; if (e.e === 'say' || e.e === 'sound') continue; if (e.e !== 'walks') break; const o = seen.guards[e.at]; if (!o) continue; const d: [number, number] = [e.x - o.x, e.y - o.y]; if (!d[0] && !d[1]) continue; seen.apply(e, g); out.set(e.at, d); } return out;
   }
-  private async blow(hit: boolean, nobody: boolean) { const m = this.o.motion; if (nobody) return this.wait(BLOW * this.o.slower()); if (hit) { m.card = [4, 0]; await this.wait(60); m.card = [-2, 0]; await this.wait(50); m.card = [0, 0]; await this.wait(Math.max(0, BLOW * this.o.slower() - 110)); } else await this.wait(BLOW * this.o.slower()); }
-  private async lunge(hit: boolean) { const m = this.o.motion, from = this.o.seen.card?.from ?? 3, [dx, dy] = [[0, 5], [-5, 0], [0, -5], [5, 0]][from]; m.card = [dx, dy]; await this.wait(70); if (hit) this.o.glow('hurt'); m.card = [0, 0]; await this.wait(Math.max(0, BLOW * this.o.slower() - 70)); }
+  /** A fight begins: the picture goes for a moment and comes back close by. Only out of doors; below ground you are close enough. */
+  private async near(slow: number) { const { seen } = this.o; if (seen.fight || seen.place !== 'overworld' || !seen.card) return; const f = this.o.fight(); if (!f) return; await this.o.dark(true, STAGING.open * slow); seen.fight = f; await this.o.dark(false, STAGING.open * slow); }
+  private async blow(hit: boolean, nobody: boolean) { const m = this.o.motion; if (nobody) return this.wait(BLOW * this.o.slower()); if (this.o.seen.fight) { m.hero = [14, -8]; await this.wait(50); m.hero = [0, 0]; } if (hit) { m.card = [4, 0]; await this.wait(60); m.card = [-2, 0]; await this.wait(50); m.card = [0, 0]; await this.wait(Math.max(0, BLOW * this.o.slower() - 110)); } else await this.wait(BLOW * this.o.slower()); }
+  private async lunge(hit: boolean) { const m = this.o.motion, from = this.o.seen.card?.from ?? 3, [dx, dy] = this.o.seen.fight ? [-7, 5] : [[0, 5], [-5, 0], [0, -5], [5, 0]][from]; m.card = [dx, dy]; await this.wait(70); if (hit) this.o.glow('hurt'); m.card = [0, 0]; if (this.o.seen.fight && hit) { m.hero = [-5, 2]; await this.wait(60); m.hero = [0, 0]; } await this.wait(Math.max(0, BLOW * this.o.slower() - 70)); }
   /** Pegasus. Five legs, and between them he hangs in the air. Nothing can be done, and nothing is said until he sets you down [14E:3000-3450]. */
   private async fly(events: Event[], g: Game) {
     const { seen, motion: m, noise } = this.o, mine = this.cut, back = !events.some((e) => e.e === 'say' && e.id === 'overworld.pegasus'), legs = journeys.flight.legs, order = back ? [...legs].reverse() : legs, start = seen.land; seen.land = 2; seen.card = null; seen.flying = true; seen.aboard = true;

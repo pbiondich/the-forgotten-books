@@ -8,6 +8,7 @@ import { shown } from '../src/land.ts';
 import meanings from '../data/maps/meanings.json' with { type: 'json' };
 import type { Arts } from './art.ts';
 import { displayView, dungeonView, flicker, H, museumView, sight, W, WINDOW, type Lurker } from './corridor.ts';
+import { fightView } from './fight.ts';
 import type { Look, Motion } from './look.ts';
 import { Screen, WHITE, YELLOW, type Art } from './screen.ts';
 import type { Figure, Seen } from './seen.ts';
@@ -15,7 +16,7 @@ import type { Figure, Seen } from './seen.ts';
 const CELL = 8, HIGH = 17, LEFT = 11, ABOVE = 7, FIGURE = { w: 16, h: 14, down: 1 }; // a figure begins one dot down in its squares
 const FIRST_SEA = 37, LAST_SEA = 52, STRICKEN = 255;
 /** The towns that are built of stone; the others are of brick [154:960]. */
-const STONE = new Set([0, 4, 7, 8, 11]);
+export const STONE = new Set([0, 4, 7, 8, 11]);
 const DRAW = { town: meanings.kinds.town.draw as number[], castle: meanings.kinds.castle.draw as number[], fortress: meanings.kinds.fortress.draw as number[] };
 /** The hero's and guards' figures, by the way they look [data/pictures/index.json, hero]. */
 const STEPS = [[0, 1, 0, 2], [6, 7, 8, 7], [0, 1, 0, 2], [3, 4, 5, 4]], STANDS = [0, 10, 0, 9], SAIL = [[14, 15, 16, 15], [14, 15, 16, 15], [11, 12, 13, 12], [11, 12, 13, 12]], RAFT = [17, 18, 19];
@@ -25,7 +26,7 @@ const CARD_AT = [[80, 34], [96, 52], [80, 69], [64, 52]], CARD = { w: 26, h: 23 
 const GUISE = { none: WHITE, invisible: 11, uniform: YELLOW };
 
 export class Flat implements Look {
-  private a: Arts; private wide = new Screen(25 * CELL, HIGH * CELL); private narrow = new Screen(W, H); private sea = new Sea();
+  private a: Arts; private wide = new Screen(25 * CELL, HIGH * CELL); private narrow = new Screen(W, H); private near = new Screen(W, H); private sea = new Sea();
   constructor(a: Arts) { this.a = a; }
   draw(v: Seen, m: Motion) { switch (v.place) { case 'overworld': return this.land(v, m); case 'museum': return this.museum(v, m); case 'dungeon': return this.dungeon(v); default: return this.town(v, m); } }
   under(v: Seen, x: number, y: number) { return v.above ? { x: v.you.x - LEFT + Math.floor(x / CELL), y: v.you.y - ABOVE + Math.floor(y / CELL) } : null; }
@@ -41,6 +42,7 @@ export class Flat implements Look {
   private land(v: Seen, m: Motion) {
     const s = this.narrow, map = Math.min(v.land, 2), y = v.you; if (!m.calm) this.sea.run(m.clock, v, map); const [sx, sy] = this.tiles(s, this.a.overworld, v, m, (x, y) => this.sea.on(map, x, y));
     for (const r of v.rafts) if (r) this.figure(s, this.a.figures, RAFT[Math.floor(m.clock / (3 * PACE[v.water].every)) % 3], (r.x - y.x + LEFT) * CELL + sx, (r.y - y.y + ABOVE) * CELL + sy, WHITE);
+    if (v.fight) { fightView(this.near, this.a, v.fight, s, v.aboard ? SAIL[y.face][0] : STANDS[1], m); return this.near; }
     const boat = v.flying ? this.a.pegasus : this.a.figures; if (v.aboard || v.flying) this.figure(s, boat, SAIL[y.face][Math.floor(m.clock / 8) & 3], LEFT * CELL, ABOVE * CELL, WHITE); else this.figure(s, this.a.figures, this.walks(y, m, !!(m.dx || m.dy)), LEFT * CELL, ABOVE * CELL, WHITE);
     if (v.card) { const [x, up] = CARD_AT[v.card.from ?? 3], k = v.card.kind, h = Math.max(0, Math.round(CARD.h * m.fall)); s.put(x + m.card[0], up + m.card[1] + CARD.h - h, this.a.creatures, undefined, { x: (k % 8) * CARD.w, y: Math.floor(k / 8) * CARD.h, w: CARD.w, h }); }
     return s;

@@ -1,9 +1,8 @@
-// The player's own preferences, kept apart from the saved game. After Landor's src/comforts.ts, with this book's own: the original's game speed, and how the
-// game is saved. The two switches Paul has not decided on stand here: `save` and the speed a new player begins with.
+// The player's own preferences, kept apart from the saved game. After Landor's src/comforts.ts, with this book's own: the original's game speed.
 import { badge } from './badges.ts';
-export interface Prefs { speed: 1 | 2 | 3 | 4 | 5; /** NOT DECIDED (docs/page.md): whether the game saves itself after every turn or only by hand, as in 1987. */ save: 'turn' | 'hand'; text: 'normal' | 'large' | 'largest'; still: boolean; hand: 'right' | 'left'; stick: boolean; buzz: boolean; speech: 'letters' | 'pages'; sound: boolean; effects: number; music: number }
+export interface Prefs { speed: 1 | 2 | 3 | 4 | 5; text: 'normal' | 'large' | 'largest'; still: boolean; hand: 'right' | 'left'; stick: boolean; buzz: boolean; speech: 'letters' | 'pages'; sound: boolean; effects: number; music: number }
 const STORE = 'forgotten-legacy-prefs';
-export const prefs: Prefs = { speed: 2, save: 'turn', text: 'normal', still: false, hand: 'right', stick: true, buzz: true, speech: 'letters', sound: true, effects: 0.8, music: 0.8 };
+export const prefs: Prefs = { speed: 2, text: 'normal', still: false, hand: 'right', stick: true, buzz: true, speech: 'letters', sound: true, effects: 0.8, music: 0.8 };
 try { Object.assign(prefs, JSON.parse(localStorage.getItem(STORE) ?? '{}')); } catch { /* storage may be refused */ }
 const query = matchMedia('(prefers-reduced-motion: reduce)');
 /** Less motion, by the device's own wish or by the player's. */

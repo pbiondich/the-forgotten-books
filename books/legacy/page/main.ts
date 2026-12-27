@@ -1,9 +1,11 @@
 // Where the page begins: the title, which is the sleeve; a new game or an old one; the opening's words; and the game itself (ui.ts).
 import './press.ts';
 import { Game } from '../src/game.ts';
+import { load as loadGame, save as saveGame } from '../src/save.ts';
 import { STORY } from '../src/words/story.ts';
 import type { Entry } from '../src/words.ts';
 import { loadArts } from './art.ts';
+import { sheetOf } from './atlas.ts';
 import { button, h } from './dom.ts';
 import { Menu } from './menu.ts';
 import { patch } from './patch.ts';
@@ -20,6 +22,7 @@ cover.prepend(sleeve.air); let page: Page, at: 'title' | 'name' | 'opening' | 'g
 
 const menu = new Menu({
   playing: () => page.playing, game: () => page.game, lines: () => page.lines, place: () => page.placeName(), free: () => !page.busy && !page.game.question && !page.game.s.over, change: (what, id) => { menu.hide(); page.command(what, id); },
+  map: (f) => sheetOf(page.arts, page.memory, page.seen, page.game.s, f ?? page.seen.floor), floor: () => page.seen.floor, memory: () => page.memory,
   keep: (k) => page.keepIn(k), load: (k) => load(k), title: () => { page.leave(); open(); }, turned: (o) => { $('#game').inert = o; if (o) page?.hold_(); else if (page?.playing) page.draw(); }, volume: () => sound.volume(), pad: () => page?.padName ?? '',
 });
 
@@ -50,10 +53,10 @@ async function spell(t: string) {
   if (!calmly() && prefs.speech === 'letters') for (let i = 1; i <= t.length && !hurry; i++) { p.replaceChildren(t.slice(0, i), h('i', { cls: 'ahead' }, t.slice(i))); await new Promise((r) => setTimeout(r, (/[.!?…]/.test(t[i - 1]) ? 320 : t[i - 1] === ',' ? 130 : 24) * Math.min(1.5, slower()))); }
   p.textContent = t; next.style.visibility = ''; next.focus({ preventScroll: true }); await new Promise<void>((ok) => { const from = performance.now(); on = () => { if (performance.now() - from > 200) ok(); }; }); removeEventListener('keydown', key); cover.onclick = null;
 }
-function load(k: Key) { const v = take(k); if (!v) return; const was = page.playing; if (was && k !== 'auto') setAside(); sound.music(null); at = 'game'; const go = () => { cover.hidden = true; if (k !== 'auto' && prefs.save === 'turn') keep('auto', v.game, v.card); void page.begin(v.game, v.card); }; if (cover.hidden) go(); else sleeve.leave(go); }
+function load(k: Key) { const v = take(k); if (!v) return; const was = page.playing; if (was && k !== 'auto') setAside(); sound.music(null); at = 'game'; const go = () => { cover.hidden = true; if (k !== 'auto') keep('auto', v.game, v.card); void page.begin(v.game, v.card); }; if (cover.hidden) go(); else sleeve.leave(go); }
 
 // ---- begin ----
 async function start() {
-  dress(); try { page = new Page(await loadArts(), { menu, noise: sound }); } catch (e) { console.error(e); sheet.replaceChildren(h('p', {}, W.broken)); return; } Object.assign(window, { page, menu, sleeve, sound }); open(); // the last for whoever tests the page
+  dress(); try { page = new Page(await loadArts(), { menu, noise: sound }); } catch (e) { console.error(e); sheet.replaceChildren(h('p', {}, W.broken)); return; } Object.assign(window, { page, menu, sleeve, sound, text: () => saveGame(page.game), take: async (t: string) => { await new Promise<void>((ok) => sleeve.leave(ok)); cover.hidden = true; at = 'game'; return page.begin(loadGame(t)!, null); } }); open(); // the last for whoever tests the page
 }
 void start();

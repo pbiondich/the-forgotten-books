@@ -7,7 +7,7 @@
 // the other floor begins afresh each time, guards and locked doors and all, but for the chests, which stay empty for good.
 // The original's V% (1 the castle, 2 the fortress) is `g.s.place`. Neither time nor food passes in here.
 import type { Game, PlaceModule } from './game.ts';
-import { restart, rndZero } from './dice.ts';
+import { restart, rndZero, StateDice } from './dice.ts';
 import { anyoneNear, GONE, guardsStep, howMany, trace, TREAD, tryStep, under, type Ground } from './guards.ts';
 import { BEYOND, CHESTS, FLOORS, SPELL_NAMES, UPPER_CHESTS } from './pack/castle.ts';
 import { PACK } from './pack.ts';
@@ -251,7 +251,13 @@ function warlordScene(g: Game) {
  *  nobody to rouse them, or because none of them would find the way to him. He keeps the 28 hit points. In every other case it holds him as it always did. */
 export function lostForGood(s: State): boolean {
   const v = s.castle!, it = s.items; if (it[ITEM.herbs] > 0 || (v.alarm && v.close > 0)) return false; const bow = R.isBow(s.weapon.kind), reach = [...(bow ? [] : [1]), ...(it[ITEM.flame] + it[ITEM.firebolt] > 0 ? [bow ? 19 : 10] : [])];
-  const after = (v.alarm && v.guise === 'none') || reach.some((range) => ([0, 1, 2, 3] as const).some((way) => trace(groundOf(s), v.guards, v.acting, v.x, v.y, way, range).what === 'guard')); return !after || !v.guards.some((p, i) => i < v.acting && p.x !== GONE && comes(s, p));
+  const after = (v.alarm && v.guise === 'none') || reach.some((range) => ([0, 1, 2, 3] as const).some((way) => trace(groundOf(s), v.guards, v.acting, v.x, v.y, way, range).what === 'guard')); return !after || !v.guards.some((p, i) => i < v.acting && p.x !== GONE && comes(s, p)) || !arrives(s);
+}
+/** Whether any of them really gets there. A way that is open to each alone can be barred by the others, for no two may stand on one place: so the guards are let go, on copies and with dice that are not the game's,
+ *  several times over, and it is seen whether one ever comes near. */
+function arrives(s: State): boolean {
+  const v = s.castle!, ground = groundOf(s), d = new StateDice({ dice: 1 });
+  for (let run = 0; run < 12; run++) { const people = v.guards.map((p) => ({ ...p })); for (let i = 0; i < 100; i++) if (guardsStep(d, ground, people, v.acting, v, true) > 0) return true; } return false;
 }
 /** Whether a guard, going as guards go (SYS 6157: a step nearer, by the longer way first, by the other if that is barred, and to either side if he is straight before you), comes near enough to strike. */
 function comes(s: State, from: Spot): boolean {

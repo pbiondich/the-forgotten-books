@@ -37,7 +37,7 @@ export class CastleBeside extends Beside {
   private forgotten(): boolean {
     const b = this.b, m = this.machine, n = (k: string) => b.num(k), x = n('X'), y = n('Y'), bow = [6, 8].includes(n('WT')), was = m.m.slice(AT.x, AT.y + 64), tape = this.tape; if (b.item('PI%', 3) > 0 || (n('AF') && n('VF') > 0)) return false;
     const ranges = [bow ? 0 : 1, b.item('PI%', 24) + b.item('PI%', 25) > 0 ? (bow ? 19 : 10) : 0].filter(Boolean), roused = (n('AF') && n('V3') === 1) || ranges.some((r) => [0, 1, 2, 3].some((way) => m.sys(6166, x, y, way, r)[0] < 64)); if (!roused) return true;
-    let comes = false; for (let k = 0; k < 6 && !comes; k++) { this.tape = new Tape(k * 7717 + 3, tape.real); m.m.set(was, AT.x); for (let i = 0; i < 70 && !comes; i++) { m.sys(6157, x, y, 1, 1); comes = m.v[15] > 0; } } m.m.set(was, AT.x); this.tape = tape; return !comes;
+    let comes = false; for (let k = 0; k < 14 && !comes; k++) { this.tape = new Tape(Math.imul(k + 1, 0x9e3779b1) >>> 0); /* even ones, from starts far apart, for neighbouring ones begin alike: whether he can come at all is asked, and now and then it is one chance in two at the first step */ m.m.set(was, AT.x); for (let i = 0; i < 70 && !comes; i++) { m.sys(6157, x, y, 1, 1); comes = m.v[15] > 0; } } m.m.set(was, AT.x); this.tape = tape; return !comes;
   }
   /** The side rooms, program 12E, which 122 loads and which loads it again: with BASIC's variables as they stand, and on into the castle's turn. */
   room(): string {

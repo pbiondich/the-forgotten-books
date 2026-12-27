@@ -66,7 +66,7 @@ export class Seen {
       case 'alarm': this.alarm = e.on; break;
       case 'roof': case 'altered': { const at = this.place === 'museum' ? s.museum.changed : this.place === 'dungeon' ? s.dungeon?.changed : this.place === 'town' ? s.town?.changed : s.castle?.changed, tiles = this.place === 'museum' || this.place === 'dungeon' ? this.corridor : this.ground?.tiles; const told = (e as { tiles?: number[] }).tiles; /* the castle says what each becomes, because some change again in the same turn */ if (tiles && at) e.cells.forEach((c, i) => { tiles[c] = told?.[i] ?? at[c] ?? this.base(c); }); break; }
       case 'light': this.dim = e.dim; break;
-      case 'plaque': this.plaque = e.display; this.open = null; break;
+      case 'plaque': this.plaque = e.display; if (this.open?.display !== e.display) this.open = null; break; // read once more while the case stands open: nothing says so again, and it stays open
       case 'case': if (e.open) { this.plaque = e.display; this.open = { display: e.display, second: e.second }; } else this.plaque = this.open = null; break;
       case 'floor': this.floor = e.floor; if (this.ground && s.castle && (this.place === 'castle' || this.place === 'fortress')) this.all(s); break;
       default: this.more(e as { e: string } & Record<string, any>, s.table); break;

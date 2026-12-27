@@ -45,6 +45,9 @@ export interface Lurker { kind: number; away: number }
 export const BEASTS_AT = views.dungeon.beasts, BEAST_CELL = { across: 5 };
 const WALL = 255, SEEN = 8, CHEST = 14;
 /** `v` has the map's numbers, and what is hidden must have been taken out of it by whoever calls. The second dungeon is brown. */
+/** What the original looks at when it draws a dungeon: it goes on by one or by sixteen from byte to byte and never comes round at the edge of the map [file 119, $6E72]. Walking does come
+ *  round [118:1300]. It shows in one place, the row 14 of the second dungeon's first level, where you can walk through what looks like the end of the passage. A slip, and kept. */
+export const dungeonAt = (map: ArrayLike<number>, floor: number) => (x: number, y: number) => { const t = map[(floor - 1) * 256 + y * 16 + x] ?? WALL; return t > 0 && t < 8 ? 0 : t; }; // what is hidden is not drawn
 export function dungeonView(s: Screen, v: Sight, second: boolean, lurker: Lurker | null, beasts: Art, push: readonly [number, number] = [0, 0], left = 1) {
   const ground: Ground = [0, 11, second ? 9 : 6]; walls(s, DUNGEON, ground, v, (t) => t === WALL);
   for (let far = 0; far < FAR; far++) {

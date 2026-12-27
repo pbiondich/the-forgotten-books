@@ -26,6 +26,8 @@ import type { Screen } from './screen.ts';
 import { Seen } from './seen.ts';
 import { Show, type Tone } from './show.ts';
 import { counterCard, priceList, titleOf, TRADES } from './counter.ts';
+import { Solid } from './solid/solid.ts';
+import { plain, tell } from './solid/quick.ts';
 import { thumb } from './thumb.ts';
 import { W } from './words.ts';
 
@@ -43,18 +45,28 @@ export class Page {
   private look: Look; private motion: Motion = { ...STILL, guards: new Map() }; private show: Show; private room: Room; private feed: Said[] = []; private turn = 0; private fresh = 0;
   private view = $<HTMLCanvasElement>('#view'); private g = this.view.getContext('2d')!; private image: ImageData | null = null; private blank = 1; private blanking = 0; private next: (() => void) | null = null; private held: Dir | -1 = -1; private heldKey = ''; private typing: (() => void) | null = null; private waiting: (() => void) | null = null; private asked = 0; private idle = 0; private shop: { at: string; name: string } | null = null; private pad: Pad; private group = 1; private dealtFrom = 0; private offered: { can: readonly Command[]; note: Partial<Record<Command, string>> } | null = null; private pic = ''; private picAt = 0;
   readonly contest: Contest; private beat = 0; private wonAt = 0; private keys: Dir[] = [];
-  readonly arts: Arts;
+  readonly arts: Arts; /** The solid world, when it is the look that was chosen and this machine can draw it. */ solid: Solid | null = null; private kept = 0;
   constructor(arts: Arts, room: Room) {
-    this.arts = arts; this.room = room; this.look = new Flat(arts); const self = this;
+    this.arts = arts; this.room = room; this.look = new Flat(arts); const self = this; this.choose();
     this.contest = new Contest({ noise: room.noise, answer: (a) => this.answer(a), draw: () => this.draw(), late: (on) => { $('#frame').dataset.late = String(on); }, hurt: () => this.glow('hurt'), gold: () => this.seen.hero.gold });
-    this.show = new Show({ get seen() { return self.seen; }, motion: this.motion, noise: room.noise, slower, calm: calmly, say: (t, o) => this.say(t, o), ask: () => this.ask(), full: () => this.fresh >= this.room_(), numbers: () => this.status(), ball: (way) => this.contest.fall(way), glow: (k) => this.glow(k), dark: (on, ms) => this.dark(on, ms), fight: () => this.fight(), other: (e) => this.other(e) });
+    this.show = new Show({ get seen() { return self.seen; }, motion: this.motion, noise: room.noise, slower: () => slower() * (this.inSolid ? 0.67 : 1), calm: calmly, say: (t, o) => this.say(t, o), ask: () => this.ask(), full: () => this.fresh >= this.room_(), numbers: () => this.status(), ball: (way) => this.contest.fall(way), glow: (k) => this.glow(k), dark: (on, ms) => this.dark(on, ms), fight: () => this.fight(), other: (e) => this.other(e) });
     const frame = (now: number) => { this.frame(now); requestAnimationFrame(frame); }; requestAnimationFrame(frame);
     new ResizeObserver(() => this.fit()).observe($('#stage')); addEventListener('resize', () => this.fit());
-    addEventListener('keydown', (e) => this.key(e)); addEventListener('keyup', (e) => { if (e.key === this.heldKey) this.hold(-1); this.unplay(e); }); addEventListener('blur', () => { this.hold(-1); this.keys = []; this.contest.hands(null, false); }); document.addEventListener('visibilitychange', () => { this.idle = performance.now(); if (document.hidden) this.hold(-1); });
-    thumb($('#stage'), { may: () => this.playing && !this.game.question && !this.waiting && prefs.stick, hold: (d) => this.hold(d as Dir | -1), tap: (e) => this.tap(e) });
+    addEventListener('keydown', (e) => this.key(e)); addEventListener('keyup', (e) => { if (e.key in WALK) this.solid?.release(WALK[e.key]); if (e.key === this.heldKey && !this.inSolid) this.hold(-1); this.unplay(e); }); addEventListener('blur', () => { this.hold(-1); this.keys = []; this.contest.hands(null, false); }); document.addEventListener('visibilitychange', () => { this.idle = performance.now(); if (document.hidden) this.hold(-1); });
+    thumb($('#stage'), { may: () => this.playing && !this.inSolid && !this.game.question && !this.waiting && prefs.stick, hold: (d) => this.hold(d as Dir | -1), tap: (e) => this.tap(e) });
     $('#words').addEventListener('click', () => { if (this.waiting || this.typing) this.goOn(); });
     this.pad = new Pad({ scope: () => (this.room.menu.open ? this.room.menu.el : this.contest.live ? null : !this.playing ? $('#cover') : this.waiting ? $('#go') : this.game.question ? this.box() : null), hold: (d) => (this.contest.live ? this.contest.turn(d as Dir | -1) : this.hold(d as Dir | -1)), act: (w) => this.button(w), steer: () => false, tick() {}, found: () => this.draw(), used: () => setHands('pad') });
-    onPrefs(() => { this.fit(); if (this.playing) this.draw(); });
+    onPrefs(() => { this.choose(); this.fit(); if (this.playing) this.draw(); });
+  }
+
+  // ---- the solid world (page/solid/) -------------------------------------------------------------------------
+  private choose() { const on = prefs.look === 'solid'; if (on && !this.solid) { this.solid = Solid.make(this.arts, { seen: () => this.seen, state: () => this.game.s, motion: this.motion, free: () => this.free(), stride: (d) => this.stride(d), command: (c) => this.command(c), pace: () => 1.5 / slower() }); if (this.solid) this.view.before(this.solid.canvas); } else if (!on && this.solid) { this.solid.canvas.remove(); this.solid = null; } }
+  /** Whether what is seen just now is the solid world, and not the original's picture in its frame. */
+  get inSolid() { return !!this.solid && !!this.seen && this.solid.shows(this.seen); }
+  /** One step of a walk in the solid world: a whole turn of the rules. When it was nothing but walking it is taken in at once and the walk goes on; anything else is shown as every turn is. */
+  private stride(way: Dir): boolean {
+    if (!this.free()) return false; const g = this.game; this.turn++; this.fresh = 0; try { if (!g.move(way)) return false; } catch (x) { console.error(x); g.take(); this.seen.all(g.s); return false; }
+    if (g.question || !plain(g.events)) { void this.run(() => true); return false; } tell(g.take(), g, this.seen, this.room.noise); this.memory.look(this.seen, g.s); this.idle = performance.now(); this.status(); const now = performance.now(); if (now - this.kept > 900) { this.kept = now; this.save(); } return true;
   }
 
   // ---- a game begins, or goes on ---------------------------------------------------------------------------
@@ -66,7 +78,7 @@ export class Page {
   leave() { this.show.stop(); this.contest.stop(); this.room.noise.music(null); this.room.noise.where(null); this.playing = false; this.hold(-1); document.body.dataset.playing = 'false'; this.typing = this.waiting = null; }
   card(): Card { const s = this.game.s; return { at: Date.now(), place: this.placeName(), name: s.name, level: s.hero.level, day: Math.floor(s.days) + 1, pic: this.snap(), over: !!s.over, lines: this.lines.slice(-400), memory: this.memory.kept() }; }
   /** The picture as it stands, for the list of saved games. */
-  private snap() { if (this.blank > 0) return this.pic; if (performance.now() - this.picAt > 1500 || !this.pic) { try { this.pic = this.view.toDataURL('image/png'); } catch { /* no picture then */ } this.picAt = performance.now(); } return this.pic; }
+  private snap() { if (this.inSolid) return this.solid!.snap(); if (this.blank > 0) return this.pic; if (performance.now() - this.picAt > 1500 || !this.pic) { try { this.pic = this.view.toDataURL('image/png'); } catch { /* no picture then */ } this.picAt = performance.now(); } return this.pic; }
   /** After every turn (Paul, 26 December 2026). The game is whole at any moment, also in the middle of a question. */
   private save() { if (this.playing) keep('auto', this.game, this.card()); }
   keepIn(k: Key) { return keep(k, this.game, this.card()); }
@@ -89,10 +101,10 @@ export class Page {
   private name(c: Command) { const s = this.game.s.place; if (s === 'town' && /^(speak|rob|xamine|pass|fight)$/.test(c)) return; this.line(name(c), 'dim', true); }
   answer(a: Answer) { const g = this.game, q = g.question; if (!q || this.busy) return; this.asked = 0; const l = this.feed.at(-1), said = saidOf(q, a); if (l?.asked && said) l.t += `${q.ask === 'amount' ? ':' : ''} ${said}`; void this.run(() => g.answer(a)); }
   private walk(d: Dir) { if (this.free()) this.move(d); }
-  private hold(d: Dir | -1) { this.held = d; if (d < 0) this.heldKey = ''; else if (this.free()) this.walk(d as Dir); else if (this.playing && this.busy && !this.waiting && !this.typing && !this.room.menu.open) this.next = () => this.walk(d as Dir); }
+  private hold(d: Dir | -1) { if (this.inSolid && d >= 0) { this.solid!.press(d as Dir); return; } if (d < 0) this.solid?.release(); this.held = d; if (d < 0) this.heldKey = ''; else if (this.free()) this.walk(d as Dir); else if (this.playing && this.busy && !this.waiting && !this.typing && !this.room.menu.open) this.next = () => this.walk(d as Dir); }
   /** A press on the picture: one step that way, or a turn. */
   private tap(e: PointerEvent) {
-    if (!this.playing) return; if (this.waiting || this.typing) return this.goOn(); if (this.game.question?.ask === 'contest') return this.point(e); const r = this.view.getBoundingClientRect(), x = (e.clientX - r.left) / r.width, y = (e.clientY - r.top) / r.height; if (x < 0 || y < 0 || x > 1 || y > 1) return; let d: Dir;
+    if (!this.playing) return; if (this.waiting || this.typing) return this.goOn(); if (this.game.question?.ask === 'contest') return this.point(e); if (this.inSolid) { if (this.free()) this.solid!.pointer(e); return; } const r = this.view.getBoundingClientRect(), x = (e.clientX - r.left) / r.width, y = (e.clientY - r.top) / r.height; if (x < 0 || y < 0 || x > 1 || y > 1) return; let d: Dir;
     if (this.seen.above) { const hx = 12 / (this.view.width / 8), hy = 8 / 17, dx = (x - hx) * this.view.width, dy = (y - hy) * this.view.height; if (Math.hypot(dx, dy) < 8) return; d = Math.abs(dx) > Math.abs(dy) ? (dx > 0 ? 1 : 3) : dy > 0 ? 2 : 0; } else d = x < 0.25 ? 3 : x > 0.75 ? 1 : y > 0.82 ? 2 : 0;
     if (e.pointerType === 'mouse') { this.hold(d); addEventListener('pointerup', () => this.hold(-1), { once: true }); } else this.move(d);
   }
@@ -143,6 +155,7 @@ export class Page {
     if (!this.free() || document.hidden || m.calm) { this.idle = now; return; } if (now - this.idle > patience()) { this.idle = now; this.act(() => { this.name('pass'); return this.game.pass(); }, false); }
   }
   private paint() {
+    const solid = this.inSolid, f = $('#frame'); if (f.dataset.look !== (solid ? 'solid' : 'old')) { f.dataset.look = $('#stage').dataset.look = solid ? 'solid' : 'old'; this.fit(); } if (solid) return this.solid!.draw(this.beat, this.blank);
     const s = this.seen, t = s.table; if (this.game.s.over !== 'won' || this.busy) this.wonAt = this.beat; else if (!this.motion.calm) s.ending = 1 + ((4 + Math.floor((this.beat - this.wonAt) / 7000)) % 5); s.board = t?.game === 'flipflop' ? this.contest.boardNow(t) : null; if (s.board && this.game.question?.id === 'contests.whatColor') s.board.red = null; s.arena = t?.game === 'stadium' ? this.contest.arenaNow(t) : null; const p = this.look.draw(s, this.motion), v = this.view; if (v.width !== p.w || v.height !== p.h || !this.image) { v.width = p.w; v.height = p.h; this.image = this.g.createImageData(p.w, p.h); this.fit(); }
     const out = new Uint32Array(this.image.data.buffer); if (this.blank >= 1) out.fill(0xff000000); else { (p as Screen).paint(out); if (this.blank > 0) shade(out, p.w, this.blank); } this.g.putImageData(this.image, 0, 0);
   }
@@ -156,7 +169,7 @@ export class Page {
   private glow(k: string) { const f = $('#frame'); f.dataset.glow = ''; void f.offsetWidth; f.dataset.glow = k; }
   /** The picture as large as whole dots allow. */
   private fit() {
-    if (!this.playing) return; const s = $('#stage'), v = this.view, r = devicePixelRatio || 1, f = $('#frame'), pad = f.offsetWidth - f.clientWidth, tall = innerWidth <= 820 && innerHeight >= innerWidth, short = innerHeight <= 520 && innerWidth > innerHeight; // the same two as in web/style.css
+    if (!this.playing) return; if (this.inSolid) { const s = $('#stage'); this.solid!.size(s.clientWidth, s.clientHeight, devicePixelRatio || 1); return; } const s = $('#stage'), v = this.view, r = devicePixelRatio || 1, f = $('#frame'), pad = f.offsetWidth - f.clientWidth, tall = innerWidth <= 820 && innerHeight >= innerWidth, short = innerHeight <= 520 && innerWidth > innerHeight; // the same two as in web/style.css
     // Where the picture's own size decides how large its place is, the place cannot be asked: upright it takes what words and commands leave, on its side the full height.
     const w = ((tall ? innerWidth : short ? innerWidth * 0.6 : s.clientWidth) - pad) * r, t = ((tall ? innerHeight - 348 : short ? innerHeight : s.clientHeight) - pad) * r, n = Math.max(1, Math.floor(Math.min(w / (tall || short ? v.width : Math.max(200, v.width)), t / v.height))); v.style.width = `${(v.width * n) / r}px`; v.style.height = `${(v.height * n) / r}px`;
   }

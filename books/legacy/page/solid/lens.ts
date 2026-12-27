@@ -1,0 +1,26 @@
+// The last pass over every picture of the solid world: soft shade where things meet, the spill of bright light, a breath of haze, and the colours of the print.
+// After Landor's src/lens3d.ts, without its weather and its blur: this book is sharp from edge to edge, with bold areas of one colour (docs/distinctives.md).
+import * as T from 'three';
+import { NOISE, PRINT } from './kit.ts';
+
+const LENS_V = 'varying vec2 uv0; void main() { uv0 = uv; gl_Position = vec4(position.xy, 0., 1.); }';
+const LENS_F = `varying vec2 uv0; uniform sampler2D pic, deep; uniform vec2 size; uniform float near, far, shade, reach, spill, floor_, edge, blank, veil; uniform vec3 haze, wash; uniform vec2 thick; ${NOISE}
+float zAt(vec2 p) { float d = texture2D(deep, p).r; return near * far / (far - d * (far - near)); }
+/** A spot whose neighbours on both sides stand nearer than a flat sheet would is in a hollow. */
+float hollow(vec2 p, float z) { float own = 1. / z, sum = 0., turn = hash2(gl_FragCoord.xy) * 1.5708, wide = reach * size.y / z; for (int i = 0; i < 6; i++) { float a = turn + float(i) * .5236, r = min(wide, size.y * .2) * (.22 + .26 * float(i % 3)); vec2 o = vec2(cos(a), sin(a)) * r / size; float u = 1. / zAt(p + o), v = 1. / zAt(p - o), c = ((u + v) * .5 - own) * z; sum += smoothstep(.001, .016, c) * smoothstep(.12, .04, max(u, v) * z - 1.); } return 1. - sum / 6. * shade; }
+vec3 bright(vec2 p, float lod, float wide) { vec3 b = vec3(0); for (int i = 0; i < 4; i++) b += textureLod(pic, p + (vec2(i & 1, i >> 1) - .5) * wide / size, lod).rgb; b *= .25; float l = max(b.r, max(b.g, b.b)); return b * smoothstep(floor_, floor_ * 2.6, l); }
+void main() {
+  vec3 col = texture2D(pic, uv0).rgb; float z = zAt(uv0); if (shade > 0. && z < far * .95) col *= hollow(uv0, z); if (thick.y > 0.) col = mix(col, haze, clamp((z - thick.x) / thick.y, 0., .8));
+  col += (bright(uv0, 2., 5.) * .3 + bright(uv0, 4., 20.) * .42 + bright(uv0, 6., 72.) * .4) * spill; vec2 v = uv0 - .5; col *= 1. - dot(v, v) * edge; col = mix(col, wash, veil);
+  float dot_ = hash2(floor(gl_FragCoord.xy / 3.)); col *= 1. - smoothstep(dot_ * .55, dot_ * .55 + .45, blank); // darkness comes in grains, as it does over the old picture
+  ${PRINT} }`;
+/** How a place wants its print. */
+export interface Grade { shade: number; reach: number; spill: number; floor: number; edge: number; haze: readonly [number, number, number]; thick: readonly [number, number] }
+export class Lens {
+  readonly target = new T.WebGLRenderTarget(4, 4, { type: T.HalfFloatType, samples: 4, depthTexture: new T.DepthTexture(4, 4, T.UnsignedIntType), generateMipmaps: true, minFilter: T.LinearMipmapLinearFilter, magFilter: T.LinearFilter });
+  private u: Record<string, T.IUniform> = { pic: { value: this.target.texture }, deep: { value: this.target.depthTexture }, size: { value: new T.Vector2() }, near: { value: 1 }, far: { value: 90 }, shade: { value: 0 }, reach: { value: 1 }, spill: { value: 0.4 }, floor_: { value: 0.45 }, edge: { value: 0.6 }, blank: { value: 0 }, veil: { value: 0 }, haze: { value: new T.Vector3() }, wash: { value: new T.Vector3() }, thick: { value: new T.Vector2() } };
+  private sheet = new T.Scene(); private flat = new T.OrthographicCamera(-1, 1, 1, -1, 0, 1);
+  constructor() { const m = new T.Mesh(new T.PlaneGeometry(2, 2), new T.ShaderMaterial({ uniforms: this.u, vertexShader: LENS_V, fragmentShader: LENS_F, depthTest: false, depthWrite: false })); m.frustumCulled = false; this.sheet.add(m); }
+  size(w: number, h: number) { if (this.target.width !== w || this.target.height !== h) { this.target.setSize(w, h); (this.u.size.value as T.Vector2).set(w, h); } }
+  print(gl: T.WebGLRenderer, eye: T.PerspectiveCamera, g: Grade, blank: number, veil: number, wash: readonly [number, number, number]) { const u = this.u; u.near.value = eye.near; u.far.value = eye.far; u.shade.value = g.shade; u.reach.value = g.reach; u.spill.value = g.spill; u.floor_.value = g.floor; u.edge.value = g.edge; u.blank.value = blank; u.veil.value = veil; u.haze.value.set(...g.haze); u.wash.value.set(...wash); u.thick.value.set(...g.thick); gl.setRenderTarget(null); gl.render(this.sheet, this.flat); }
+}

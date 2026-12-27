@@ -1,8 +1,8 @@
 // The player's own preferences, kept apart from the saved game. After Landor's src/comforts.ts, with this book's own: the original's game speed.
 import { badge } from './badges.ts';
-export interface Prefs { speed: 1 | 2 | 3 | 4 | 5; text: 'normal' | 'large' | 'largest'; still: boolean; hand: 'right' | 'left'; stick: boolean; buzz: boolean; speech: 'letters' | 'pages'; sound: boolean; effects: number; music: number }
+export interface Prefs { speed: 1 | 2 | 3 | 4 | 5; text: 'normal' | 'large' | 'largest'; still: boolean; hand: 'right' | 'left'; stick: boolean; buzz: boolean; speech: 'letters' | 'pages'; sound: boolean; effects: number; music: number; /** The solid world, or the original's own picture. */ look: 'solid' | 'original' }
 const STORE = 'forgotten-legacy-prefs';
-export const prefs: Prefs = { speed: 2, text: 'normal', still: false, hand: 'right', stick: true, buzz: true, speech: 'letters', sound: true, effects: 0.8, music: 0.8 };
+export const prefs: Prefs = { speed: 2, text: 'normal', still: false, hand: 'right', stick: true, buzz: true, speech: 'letters', sound: true, effects: 0.8, music: 0.8, look: 'solid' };
 try { Object.assign(prefs, JSON.parse(localStorage.getItem(STORE) ?? '{}')); } catch { /* storage may be refused */ }
 const query = matchMedia('(prefers-reduced-motion: reduce)');
 /** Less motion, by the device's own wish or by the player's. */

@@ -1,6 +1,6 @@
 {
- "updated": "2026-12-27T14:22:00-05:00",
- "now": "Nothing is running; the music and the look both wait for Paul. Music, round two: the theme now plays from 99 real recorded notes, all free of rights (2 MB), with a second version using notes cut from his own stems where that was possible; fifteen listening files are with him. A third route is in his hands: a sheet of single notes to run through the music model that made his recording, so each instrument can be had alone. The look: four target pictures still wait for his yes.",
+ "updated": "2026-12-27T17:51:00-05:00",
+ "now": "The music builder is on a small third round: Paul sent back a catalogue of single notes, one instrument per section, and the band is being built from it so he can hear the theme that way beside the two versions he has (free recorded notes; notes cut from his stems). It stops when those files are ready. The look: four target pictures still wait for his yes.",
  "books": [
   {
    "id": "questron",
@@ -320,7 +320,7 @@
     {
      "t": "Music: Landor’s method, the sound of Paul’s orchestral recording",
      "s": "doing",
-     "who": "Paul to listen",
+     "who": "Opus (music builder)",
      "note": "Round 2 made 27 December, on its own branch, not merged, not in the game. Free notes (CC0): harp, timpani, frame drum, recorder, flute, violins, cellos, horn; the lute is a classical guitar standing in, since no free lute was found. From his stems: drums, plucked low strings, flute, lute, solo violin work in part; recorder, string section, cellos and harp cannot be cut clean. By measurement neither is closer to his recording than round 1; whether it sounds more real is for his ears."
     },
     {
@@ -355,6 +355,10 @@
   }
  ],
  "calls": [
+  {
+   "when": "27 December, about six (Paul)",
+   "call": "Paul sent a catalogue of 109 single notes made on his side from the chip-note sheet. Measured here: every note on the grid and in tune, each section a different sound; but assembled rather than played, with plucked notes cut off at half a second, one drum stroke per kind, and a second pitch inside the lowest lute notes. The builder is making a third version of the band from it for his ears."
+  },
   {
    "when": "27 December, about two (Paul)",
    "call": "Paul asked whether his stems could be the instruments’ base, and said the recording was made by Google’s Lyria through OpenRouter with a local model separating the stems. A stem-cut version was added to round two for comparison, kept out of the repository. He also has one compact sheet of 109 single chip notes, in eleven sections, to run through Lyria so each instrument plays alone."

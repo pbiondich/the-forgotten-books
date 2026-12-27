@@ -3,7 +3,7 @@
 // Steps, guards, blows, doors and chests are the original's own code (file 10F, called at $1700 and on), run here on its own maps in its own memory; BASIC reads
 // and writes the same map. So nothing of guards.ts, nor of the port's keys and chests, stands in for the original.
 import { FLOORS, SPELL_NAMES } from '../../src/pack/castle.ts'; import { byte } from '../../src/dice.ts'; import { ITEM, type State } from '../../src/state.ts'; import type { Event } from '../../src/events.ts';
-import type { Args, Basic } from './basic.ts'; import { Beside, Tape, type Field, type Input } from './beside.ts'; import { file, Machine64 } from './cpu.ts'; import { COMMAND_NAMES } from './museum.ts'; import { Edged, Loaded } from './dungeon.ts';
+import { Basic, type Args } from './basic.ts'; import { Beside, Tape, type Field, type Input } from './beside.ts'; import { file, Machine64 } from './cpu.ts'; import { COMMAND_NAMES } from './museum.ts'; import { Edged, Loaded } from './dungeon.ts';
 
 const v = (s: State) => s.castle!, yes = (b: boolean) => +b, fort = (s: State) => s.place === 'fortress';
 const INSIDE: Field[] = [
@@ -33,6 +33,10 @@ export class CastleBeside extends Beside {
   machine = guardsMachine(); private border = 11; private beyond = 0; private next: Input | null = null; tones: string[] = [];
   /** The next call in the same running program, with everything its variables were left at, and new dice and answers; `answers` are the first of them, if somebody knows what he wants. */
   goOn(input: Input, seed: number, answers: number[] = []) { const t = new Tape(seed ^ 0x2f6b1d3); Object.assign(this.tape, { seed, list: [], at: 0 }); this.answers = [...answers, ...Array.from({ length: 200 }, () => t.rnd())]; this.asked = 0; this.sounds = []; this.tones = []; this.b.out = ''; this.next = input; return this.b.gosub(400); }
+  /** The side rooms, program 12E, which 122 loads and which loads it again: with BASIC's variables as they stand, and on into the castle's turn. */
+  room(): string {
+    const castle = this.b, room = new Basic('12E', this); room.vars = castle.vars; room.arrays = castle.arrays; room.out = castle.out; this.b = room; const why = room.gosub(100); castle.out = room.out; this.b = castle; if (why !== 'load 34') throw new Error(`the room ended with ${why}`); return castle.gosub(100);
+  }
   protected begin(b: Basic, s: State) {
     COMMAND_NAMES.forEach((n, i) => b.put('CM$', i, n)); b.set('DL', 1); this.tones = []; SPELL_NAMES.forEach((n, i) => b.put('CH$', 9 + i, n.toUpperCase())); b.put('CH$', 11, 'NOTHING'); b.set('V%', fort(s) ? 2 : 1); this.border = 11; this.beyond = 0; if (!s.castle) return;
     b.put('ST%', 34, 2); for (const [k, get] of INSIDE) b.set(k, get(s)); b.set('MT', yes(s.magic === ITEM.firebolt)); b.set('VE', fort(s) ? 112 : 90); b.set('V5', fort(s) ? s.hero.agility / 26 : 1); b.set('V6', fort(s) ? 3.5 : 1); b.put('B$', 1, 'COMPENDIUM');
@@ -47,6 +51,7 @@ export class CastleBeside extends Beside {
       case 6157: { m.sys(address, a.n(0), a.n(1), Math.abs(a.n(2)), Math.abs(a.n(3))); if (m.v[15] !== undefined) b.set('VF', m.v[15]); return; }
       case 6199: { m.sys(address, a.n(0), a.n(1), a.n(2)); put('S0'); if (m.named.X !== undefined) b.set('X', m.named.X); if (m.named.Y !== undefined) b.set('Y', m.named.Y); return; }
       case 6154: case 6166: case 6169: case 6202: case 6205: case 6208: case 6211: case 6214: m.sys(address, ...Array.from({ length: a.count }, (_, i) => a.n(i))); put('S0', 'S1', 'S2'); return;
+      case 49200: if (b.arrays.get('CH$')?.get('0') === 'GOLD') { b.set('CH', this.reply(2)); return; } return super.sys(b, address, a); // Casandra's two gifts
       case 6190: this.beyond = a.n(1); return;
       case 49185: { const f = FILES[a.n(0)]; if (f && a.count > 1) m.m.set(file(f), parseInt(a.text(1).replace('$', '').padEnd(4, '0') /* it takes B900 for a name, and names have two letters */, 16)); return; }
       case 49278: if (a.text(0) !== '174A') throw new Error('copies something else'); m.m.copyWithin(AT.people, AT.stash, AT.stash + 0xc0); return;

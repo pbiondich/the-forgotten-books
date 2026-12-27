@@ -18,15 +18,34 @@ export function wayIn(s: State, there: There, treads: readonly number[] = [], pa
   return null;
 }
 
+/** What somebody comes to the castle for: chests by their numbers, and people by their squares. He takes what else he needs to get there, and goes when he has it. */
+export interface Errands { chests: number[]; people: number[] }
+const UPPER = 28, KEY_CHESTS = [[0, ITEM.stoneKey], [37, ITEM.copperKey], [40, ITEM.brassKey], [37, ITEM.brassKey], [40, ITEM.copperKey]] as const, FLOOR_OF: Record<number, number> = { 211: 1, 204: 2, 210: 2 };
+
 export class Castellan {
   g: Game; done = ''; tally = { turns: 0, chests: 0, locks: 0, frozen: 0, floors: 0, jailed: 0 }; private path: Dir[] = []; private spoken = new Set<number>(); private been = new Set<number>(); private tries = 0;
   /** `quick`: leaves the castle without going round it; from the fortress there is no quick way. */
-  quick: boolean; constructor(g: Game, quick = false) { this.g = g; this.quick = quick; }
+  quick: boolean; private plan: Errands | null; private fleeing = false; private trips = 0;
+  constructor(g: Game, quick = false, plan: Errands | null = null) { this.g = g; this.quick = quick; this.plan = plan; }
   private use(item: number): boolean { return this.g.s.held === item ? this.g.do('use') : this.g.do('hold', item); }
   /** One call. False if it did not know what to do. */
   tick(): boolean {
     const g = this.g, s = g.s, v = s.castle!, h = s.hero; this.tally.turns++; this.been.add(v.floor); if (this.path.length && this.meant !== `${v.floor} ${v.x} ${v.y}`) this.path = []; if ((h.hp < h.maxHp * 0.45 || v.held === 1) && s.items[ITEM.herbs]) return this.use(ITEM.herbs); if (v.held === 1) { this.done = 'held fast, and no herb'; return false; }
-    if (v.alarm && v.guise === 'none' && !v.warlord && v.close) { const way = this.facing(() => true); if (way !== null && this.tries++ % 4) return this.strike(way); } return s.place === 'castle' ? this.castle() : this.fortress();
+    if (v.alarm && v.guise === 'none' && !v.warlord && v.close) { const way = this.facing(() => true); if (way !== null && !s.items[ITEM.compendium] && this.tries++ % 4) return this.strike(way); } /* with the scroll in hand he only runs, and strikes who stands in the way */ if (s.place === 'castle' && v.alarm && v.guise === 'none' && s.items[ITEM.seeds] && this.plan) return this.use(ITEM.seeds); return s.place !== 'castle' ? this.fortress() : this.plan ? this.errands(this.plan) : this.castle();
+  }
+  /** The nearest thing he came for; if none can be got at, what may open the way to it; the other floor, if something is there; and out. Out at once when it goes badly. */
+  private errands(plan: Errands): boolean {
+    const g = this.g, s = g.s, v = s.castle!, h = s.hero, it = s.items, t = under(groundOf(s), v.x, v.y); if (h.hp < h.maxHp * 0.3 && !it[ITEM.herbs]) this.fleeing = true;
+    const chests = plan.chests.filter((c) => s.chests[c] > 0), people = plan.people.filter((p) => !this.spoken.has(p)), floors = new Set([...chests.map((c) => (c > UPPER ? 2 : 1)), ...people.map((p) => FLOOR_OF[p])]); if (floors.has(2)) for (const [c, key] of KEY_CHESTS) if (!it[key] && s.chests[c] > 0) chests.push(c);
+    const here = (x: number, y: number) => chests.includes(chestFrom(s, x, y)) || people.includes(under(groundOf(s), x, y)), opens = (x: number, y: number) => { const t = under(groundOf(s), x, y); return !!(KEYS[t] || WATER[t] || t === 203) && !!this.job(x, y); };
+    if (!this.fleeing && this.trips < 5) {
+      if (here(v.x, v.y)) { this.path = []; if (people.includes(t)) { this.spoken.add(t); return g.do('speak'); } this.tally.chests++; return g.do('open'); }
+      if (this.path.length) return this.step(); if (floors.size) {
+        if (this.go(here)) return this.step(); if (opens(v.x, v.y)) return this.job(v.x, v.y)!(); if (this.go(opens)) return this.step(); if (v.floor === 2 && chests.includes(40) && tileOf(s, 8, 10) > 31 && this.go(() => false, [ONWARD])) return this.step();
+        if (floors.has(3 - v.floor) && this.go(() => false, [STAIRS])) { this.trips++; return this.step(); }
+      }
+    } else if (this.path.length) return this.step();
+    if (this.go(() => false, [v.floor === 1 ? TREAD.out : STAIRS])) return this.step(); const ice = this.job(v.x, v.y); if (ice) return ice(); if (this.go(opens)) return this.step(); this.done = `no way out of the castle from ${v.floor}: ${v.x},${v.y}`; return false;
   }
   /** Which way somebody can be struck from here, if he is the right one. */
   private facing(who: (i: number) => boolean, x = this.g.s.castle!.x, y = this.g.s.castle!.y): Dir | null { const s = this.g.s, v = s.castle!; return WAYS.find((w) => { const m = trace(groundOf(s), v.guards, v.acting, x, y, w, 1); return m.what === 'guard' && who(m.at); }) ?? null; }
@@ -55,7 +74,7 @@ export class Castellan {
     if (v.floor === 1) {
       if (t === 208 && tileOf(s, 25, 50) === 79) { this.tally.jailed++; return g.do('speak'); } if (t === 210 || (v.x > 24 && v.x < 30 && v.y > 44 && v.y < 50 && tileOf(s, 25, 50) === 79)) { const way = this.facing((i) => i === 18); if (way !== null) return this.strike(way); if (can((x, y) => this.facing((i) => i === 18, x, y) !== null)) return true; this.done = 'shut in, and nobody to strike'; return false; }
       if (!v.frozen && it[ITEM.magicIce] && t === 209) return this.use(ITEM.magicIce); if (t === 195 && !v.box) return g.do('open'); if (t === 195 && v.box === 1) return g.do('take');
-      if (can(() => false, WARLORD, DOWN)) return true; if (!v.box && can(on(195))) return true; if (!v.frozen && it[ITEM.magicIce] && can(on(209))) return true; if (can(() => false, ...TRAPS) || can(() => false, TUNNEL)) return true; if (can(() => false, SHOVE)) return true; this.done = `no way on in the fortress from ${v.x},${v.y}`; return false;
+      if (!v.box && can(on(195))) return true; if (can(() => false, WARLORD, DOWN)) return true; if (!v.frozen && it[ITEM.magicIce] && can(on(209))) return true; if (can(() => false, ...TRAPS) || can(() => false, TUNNEL)) return true; if (can(() => false, SHOVE)) return true; this.done = `no way on in the fortress from ${v.x},${v.y}`; return false;
     }
     if (v.warlord > 0) { const way = this.facing((i) => i === 0); if (way !== null) return this.strike(way); if (can((x, y) => this.facing((i) => i === 0, x, y) !== null)) return true; }
     if (it[ITEM.compendium]) { if (can(() => false, TREAD.out)) return true; this.done = `no way out with it from ${v.x},${v.y}`; return false; }

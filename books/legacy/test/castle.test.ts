@@ -4,6 +4,7 @@ import { Game } from '../src/game.ts'; import { castle, others, tileOf } from '.
 import { EXHIBIT, ITEM, newState, type CastleVisit, type Dir, type State } from '../src/state.ts'; import { COMMANDS, type Command } from '../src/turn.ts'; import { CASTLE } from '../src/words/castle.ts'; import type { Event } from '../src/events.ts';
 import { squeeze, Tape, type Input } from './original/beside.ts'; import { Basic, listing } from './original/basic.ts'; import { Castellan, chestFrom, ONWARD, wayIn } from './castle-bot.ts'; import { Bot, goInside, wellFittedInside } from './bot.ts'; import { load, save } from '../src/save.ts'; import { CastleBeside } from './original/castle.ts'; import { still } from './original/still.ts';
 
+const REAL = { ...others }; // the story's own
 const MANY = process.env.FULL ? 60000 : 5000;
 /** The other places and the people of the story stand still, so that what is compared ends where the original loads another program. */
 function alone<T>(play: () => T): T { const back = still('castle'), them = { ...others }; others.wizard = others.baron = others.casandra = function* () {}; try { return play(); } finally { back(); Object.assign(others, them); } }
@@ -52,9 +53,11 @@ function apt(t: Tape, s: State): Command | Dir | null {
 }
 /** What a throw is for that only made a wait longer: the flashes of the fortress as it goes up. 1891 */
 const WAITS = 182;
+/** Whether the castle's side rooms are played, or stand still. */
+let rooms = false;
 /** One call on both sides, and every difference. */
 function both(b: CastleBeside, g: Game, why: string, what: Command | null, way: Dir): { diff: string[]; events: Event[]; left: boolean } {
-  const story = why === 'load 46'; if (story) why = b.b.gosub(100); let thrown = b.tape.at; const asked = b.asked, out = b.port(g, (g) => (what ? g.do(what) : g.move(way))), left = why === 'load 78', diff = b.compare(g.s, out.events, left || !g.s.castle); if (out.events.some((e) => e.e === 'scene' && e.id === 'explosion')) thrown -= WAITS;
+  if (why === 'load 46') why = rooms ? b.room() : b.b.gosub(100); let thrown = b.tape.at; const asked = b.asked, out = b.port(g, (g) => (what ? g.do(what) : g.move(way))), left = why === 'load 78', diff = b.compare(g.s, out.events, left || !g.s.castle); if (out.events.some((e) => e.e === 'scene' && e.id === 'explosion')) thrown -= WAITS;
   if (left ? g.s.place !== 'overworld' || g.s.castle : why !== 'again' || !g.s.castle) diff.push(`place: ${why} there, ${g.s.place} here`); if (b.tape.at !== thrown) diff.push(`throws: ${thrown} there, ${b.tape.at} here`); if (out.asked !== asked) diff.push(`questions: ${asked} there, ${out.asked} here`); return { diff, events: out.events, left };
 }
 
@@ -187,6 +190,18 @@ test('the Warlord: any blow on anybody is his, one that takes all he has leaves 
     for (const [warlord, hp] of [[blow.amount, 900], [blow.amount - 1, 900], [blow.amount - 1, 1], [-5, 1]]) { if (!warlord) continue; const r = command(make(warlord, hp), spell ? 'magic' : 'fight', k, answers), v = r.g.s.castle; assert.deepEqual(r.diff, [], `${k}: ${warlord}, ${hp}`); if (!v) continue; if (warlord === blow.amount) { spared++; assert.equal(v.warlord, 1); } else if (hp > 1) { late++; assert.equal(v.warlord, -1); } else { assert.equal(v.warlord, 0); assert.ok(r.events.some((e) => e.e === 'scene' && e.id === 'warlordFalls')); if (spell) { bells++; assert.ok(r.events.some((e) => e.e === 'sound' && e.id === 10)); } } }
   } assert.ok(spared > 20 && late > 20 && bells > 8, `${spared}, ${late}, ${bells}`);
 }));
+test('the real side rooms: the Wizard, the Baron and Casandra as in program 12E, and then the guards’ turn, with everything as it was in the castle', () => alone(() => {
+  Object.assign(others, REAL); rooms = true; const seen: Record<string, number> = {}; try {
+    for (let k = 0; k < MANY / 4; k++) {
+      const t = new Tape(k * 6007 + 9), start = anywhere(t), n = (m: number) => Math.floor(t.rnd() * m), h = start.hero, y = start.story, [tile, floor] = ([[210, 2], [204, 2], [211, 1]] as const)[k % 3], q = SQUARES.find((q) => q.place === 'castle' && q.floor === floor)!, at = q.by.get(tile)!, [x, yy] = at[n(at.length)], v = start.castle!;
+      Object.assign(v, { floor, x, y: yy, changed: {}, warlord: 0, attack: 0, held: 0, siren: 0, alarmLevel: 0, guise: v.guise === 'uniform' ? 'invisible' : v.guise, beyond: floor === 1 ? BEYOND.castle : BEYOND.inside, acting: 64 }); start.place = 'castle'; q.f.people.forEach((p, i) => Object.assign(v.guards[i], n(12) ? p : { x: x + 2, y: yy }));
+      Object.assign(h, { gold: [n(2500), 2499.5, 2500, 2500 + n(9000)][n(4)], strength: 20 + n(12) }); y.potion = n(4) === 0; y.casandra = n(4) === 0; y.guardians = n(5); y.learned[EXHIBIT.fountain] = n(2) > 0;
+      const b = new CastleBeside(k + 5), why = b.original(start, { command: COMMANDS.speak }).gosub(400); assert.equal(why, 'load 46'); const g = new Game(structuredClone(start), b.tape), r = both(b, g, why, 'speak', 0); let diff = r.diff; if (tile === 204 && start.story.guardians === 4 && h.strength > 25) { assert.ok(diff.includes('ST%(18): 1 there, 4 here')); diff = diff.filter((d) => !d.startsWith('ST%(18)')); } // meant: docs/OPEN.md, call 33
+      assert.deepEqual(diff, [], `case ${k}, ${tile}`); for (const e of r.events) { const id = e.e === 'say' || e.e === 'scene' ? e.id : e.e; seen[id] = (seen[id] ?? 0) + 1; }
+    }
+  } finally { rooms = false; } for (const id of ['wizard', 'baron', 'casandra', 'story.checkAttributes', 'story.maybeLater', 'story.noGold', 'story.noMore', 'story.markOnArm', 'story.notStrongEnough', 'story.beGone', 'story.gold5000', 'story.charm15', 'story.passageways', 'walks', 'attacked', 'left']) assert.ok(seen[id] > 0, id);
+}));
+
 test('the people of the castle are asked in, each by his square, and the guards have their turn afterwards', () => alone(() => {
   const came: string[] = []; others.wizard = function* (g) { came.push('wizard'); g.change('gold', 5); }; others.baron = function* () { came.push('baron'); }; others.casandra = function* () { came.push('casandra'); };
   for (const [tile, who] of [[210, 'wizard'], [204, 'baron'], [211, 'casandra']] as const) for (const floor of [1, 2] as const) for (const [x, y] of spots('castle', floor, tile).slice(0, 3)) { came.length = 0; const g = standing('castle', floor, x, y, (s) => { s.castle!.alarm = true; Object.assign(s.castle!.guards[0], { x: x + 2, y }); }); g.do('speak'); assert.deepEqual(came, [who]); assert.ok(g.take().some((e) => e.e === 'attacked' && e.blows[0]?.at === 0)); }

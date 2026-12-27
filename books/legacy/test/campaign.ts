@@ -1,8 +1,7 @@
 // A whole game, from a new hero to the ending. The bot of bot.ts walks the open country, the museum and the dungeons by the real rules, and town-bot.ts the streets; here they learn
-// what to do next in the story, what to buy for it, and how to live by the tables. Only the castle and the fortress are stood in for (stand-ins.ts): when they are ported, `castle` below
-// goes and the bot learns to walk there.
+// what to do next in the story, what to buy for it, and how to live by the tables; and castle-bot.ts goes to the castle and the fortress for it. Nothing is stood in for.
 import type { Game } from '../src/game.ts'; import { EXHIBIT, ITEM, type Dir, type Spot, type State } from '../src/state.ts'; import type { Event } from '../src/events.ts'; import type { Answer, Question } from '../src/turn.ts'; import { COUNTER as C } from '../src/town/counter.ts'; import { PACK } from '../src/pack.ts';
-import { Bot, coinOf, LAIR, route, townsOnFoot } from './bot.ts'; import { Townsman, type Errand } from './town-bot.ts'; import type { Purse } from './contest-player.ts';
+import { Bot, coinOf, LAIR, route, townsOnFoot } from './bot.ts'; import { Townsman, type Errand } from './town-bot.ts'; import { Castellan, type Errands } from './castle-bot.ts'; import type { Purse } from './contest-player.ts';
 
 const doorOf = (town: number): Spot => ({ x: PACK.townSquares[town][0], y: PACK.townSquares[town][1] });
 const MUSEUM: Spot = { x: 178, y: 106 }, CASTLE: Spot = { x: 136, y: 136 }, FORTRESS: Spot = { x: 166, y: 76 }, PEGASUS: Spot = { x: 175, y: 76 }, GATE: Spot = { x: 166, y: 98 }, HOLLOW = doorOf(11), ALANVILLE = 2;
@@ -42,13 +41,13 @@ class Shopper extends Townsman {
 }
 
 export class Campaign extends Bot {
-  record: Played = { contests: {}, story: [], castles: [], calls: {}, atTables: 0 }; private tour: Spot[] = townsOnFoot(); private asked_ = new Set<number>(); private sat = 0; private lastTalk = 0; private left_ = ''; private aside = 0; private fell = 0;
+  record: Played = { contests: {}, story: [], castles: [], calls: {}, atTables: 0 }; private tour: Spot[] = townsOnFoot(); private sat = 0; private lastTalk = 0; private left_ = ''; private aside = 0; private fell = 0;
   constructor(g: Game) { super(g, []); }
   override tick(): boolean { const s = this.g.s, p = s.place; if (this.townsman) this.townsman.g = this.g; if (s.table) this.record.atTables++; this.record.calls[p] = (this.record.calls[p] ?? 0) + 1; return super.tick(); }
   protected override note(e: Event) {
     super.note(e); if (['entered', 'fell', 'packs'].includes(e.e) || (e.e === 'moved' && e.how !== 'step')) this.set_ = null; if (e.e === 'fell' && e.how === 'died') this.fell++;
     if (e.e === 'game' && e.on) this.record.contests[e.game] = (this.record.contests[e.game] ?? 0) + 1; if (e.e === 'scene' && ['guardians', 'wizard', 'baron', 'casandra', 'ending'].includes(e.id)) this.record.story.push(e.id);
-    if (e.e !== 'entered') return; this.asked_.clear(); if (e.place === 'castle' || e.place === 'fortress') this.record.castles.push(e.place);
+    if (e.e !== 'entered') return; if (e.place === 'castle' || e.place === 'fortress') this.record.castles.push(e.place);
     if (e.place === 'town') { this.townsman = new Shopper(this.g, this); const d = doorOf(e.which), i = this.tour.findIndex((t) => t.x === d.x && t.y === d.y); if (i >= 0) this.tour.push(...this.tour.splice(i, 1)); }
   }
   protected override answer(q: Question): Answer {
@@ -81,7 +80,7 @@ export class Campaign extends Bot {
   private next(): Spot {
     const s = this.g.s, y = s.story, r = s.road, it = s.items, gear = it[ITEM.climbingGear] > 0; if (r.land === 1) return y.guardians === 1 ? HOLLOW : y.learned[EXHIBIT.pirates] || this.tally.dungeons.at(-1) === 1 && this.back1 ? GATE : route(r, LAIR, gear) ? LAIR : s.hero.gold < 300 ? GATE : HOLLOW;
     if (r.land === 2) return it[ITEM.compendium] ? PEGASUS : FORTRESS; if (this.homeward) return MUSEUM;
-    const castle = (!it[ITEM.tulip] && y.exhibits[EXHIBIT.fountain] > 0 && !y.learned[EXHIBIT.fountain]) || (y.accepted && !it[ITEM.sceptor] && !it[ITEM.magicIce]) || (s.hero.strength > 25 && y.guardians === 0);
+    const castle = this.forCastle().chests.length + this.forCastle().people.length > 0;
     if (castle && s.hero.food > 40) { if (route(r, CASTLE, gear)) return CASTLE; if (s.hero.gold > 400) return doorOf(ALANVILLE); } return this.tour[0];
   }
   /** He has been down the Lair on this journey, and has not come back with its treasure: home first. */
@@ -97,10 +96,16 @@ export class Campaign extends Bot {
   // ---- what to do there ----
   protected override play() {
     const g = this.g, s = g.s; if (s.over || s.place === 'museum') { this.lastTalk = Math.max(this.lastTalk, s.turns); this.left_ = s.items.join(); return super.play(); }
-    if (s.place === 'fortress') return void g.do('take'); if (s.place === 'castle') return this.castle(); if (s.place === 'dungeon') { this.back1 = true; if (this.dress()) return; } if (s.place === 'town' && !s.town!.alarm && this.dress()) return; super.play();
+    if (this.castellan) this.castellan.g = g; if (s.place === 'dungeon') { this.back1 = true; if (this.dress()) return; } if (s.place === 'town' && !s.town!.alarm && this.dress()) return; super.play();
   }
-  private once(id: number) { if (this.asked_.has(id)) return false; this.asked_.add(id); return true; }
-  private castle() {
-    const g = this.g, s = g.s, y = s.story; if (this.once(0)) { g.do('speak', 0); return; } if (s.hero.strength > 25 && y.guardians === 0 && this.once(204)) { g.do('speak', 204); return; } if (!y.casandra && this.once(211)) { g.do('speak', 211); return; } if (!y.potion && s.hero.gold > 2500 && this.once(210)) { g.do('speak', 210); return; } g.do('leave');
+  /** What he goes to the castle for now: the tulip for the fountain, the Sceptor for the Caretaker, the turquoise coin once he has the ice to get at it, and the Baron once he has the password. While he is
+   *  there and strong enough, the gold on the ground floor and the two who help for the asking. */
+  private forCastle(): Errands {
+    const s = this.g.s, y = s.story, it = s.items, out: Errands = { chests: [], people: [] }, want = (c: number, when: boolean) => { if (when && s.chests[c] > 0) out.chests.push(c); };
+    want(28, !it[ITEM.tulip] && y.exhibits[EXHIBIT.fountain] > 0 && !y.learned[EXHIBIT.fountain]); want(4, y.accepted && it[ITEM.ironKey] > 0 && !it[ITEM.sceptor] && !it[ITEM.magicIce]); want(41, it[ITEM.magicIce] > 0 && !it[ITEM.turquoiseCoin] && y.exhibits[EXHIBIT.guardian] === 0);
+    if (s.hero.strength > 25 && y.guardians === 0 && it[ITEM.magicIce] && y.exhibits[EXHIBIT.guardian]) out.people.push(204); return out;
+  }
+  protected override castellanFor(): Castellan {
+    const s = this.g.s, y = s.story, plan = this.forCastle(), strong = s.hero.hp > 600 && s.items[ITEM.herbs] > 3; if (strong) { for (let c = 1; c < 28; c++) if (s.chests[c] > 99) plan.chests.push(c); if (!y.casandra) plan.people.push(211); if (!y.potion && s.hero.gold > 2500 && s.items[ITEM.magicIce]) plan.people.push(210); } return new Castellan(this.g, false, plan);
   }
 }

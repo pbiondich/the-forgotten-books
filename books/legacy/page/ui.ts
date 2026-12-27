@@ -142,14 +142,14 @@ export class Page {
   private glow(k: string) { const f = $('#frame'); f.dataset.glow = ''; void f.offsetWidth; f.dataset.glow = k; }
   /** The picture as large as whole dots allow. */
   private fit() {
-    if (!this.playing) return; const s = $('#stage'), v = this.view, r = devicePixelRatio || 1, f = $('#frame'), pad = f.offsetWidth - f.clientWidth, small = innerWidth <= 820;
-    // A tall window gives the picture what the words and commands leave: its row is as high as the picture, so it cannot be asked.
-    const w = (s.clientWidth - pad) * r, t = ((small && innerHeight > innerWidth ? innerHeight - 330 : s.clientHeight) - pad) * r, n = Math.max(1, Math.floor(Math.min(w / (small ? v.width : 200), t / v.height))); v.style.width = `${(v.width * n) / r}px`; v.style.height = `${(v.height * n) / r}px`;
+    if (!this.playing) return; const s = $('#stage'), v = this.view, r = devicePixelRatio || 1, f = $('#frame'), pad = f.offsetWidth - f.clientWidth, tall = innerWidth <= 820 && innerHeight >= innerWidth, short = innerHeight <= 520 && innerWidth > innerHeight; // the same two as in web/style.css
+    // Where the picture's own size decides how large its place is, the place cannot be asked: upright it takes what words and commands leave, on its side the full height.
+    const w = ((tall ? innerWidth : short ? innerWidth * 0.58 : s.clientWidth) - pad) * r, t = ((tall ? innerHeight - 330 : short ? innerHeight : s.clientHeight) - pad) * r, n = Math.max(1, Math.floor(Math.min(w / (tall || short ? v.width : 200), t / v.height))); v.style.width = `${(v.width * n) / r}px`; v.style.height = `${(v.height * n) / r}px`;
   }
 
   // ---- words ----------------------------------------------------------------------------------------------------
   /** How many lines the window holds before a press must clear it. */
-  private room_() { return document.body.clientWidth <= 820 ? 4 : 5; }
+  private room_() { return Math.max(3, Math.floor(($('#feed').clientHeight - 20) / 25)); }
   private line(t: string, tone: Tone, step: boolean, told = false): Said {
     const was = this.feed.at(-1); if (was?.trail && step) { const l = was.trail.at(-1)!; if (l.t === t) l.n++; else was.trail.push({ t, n: 1 }); if (was.trail.length > 6) was.trail.shift(); was.turn = this.turn; this.words(); return was; }
     if (!step && !told) { const l = this.lines.at(-1), day = Math.floor(this.game.s.days) + 1; if (l && l.t === t && l.day === day) l.n = (l.n ?? 1) + 1; else this.lines.push({ t, day }); if (this.lines.length > 600) this.lines.splice(0, 200); }

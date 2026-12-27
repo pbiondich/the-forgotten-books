@@ -1,6 +1,6 @@
 {
- "updated": "2026-12-26T23:36:00-05:00",
- "now": "Paul went through every open question. The contests and the story with its ending are ported: one game now plays from a new hero to the last page, with stand-ins only where the castle and fortress will be. Builders are on the castle, the first playable page, two mends in the towns, and lining the art up with Paul’s own sprite pipeline.",
+ "updated": "2026-12-27T00:13:00-05:00",
+ "now": "A whole game now plays from a new hero to the ending without a screen, with stand-ins only for the castle and fortress. Paul’s sprite pipeline is set up in the repository with the approved hero as its master. At work: the castle and fortress, the first playable page, the Commodore’s own number generators, and an independent audit of Flip-Flop and Stones of Wisdom against the original files.",
  "books": [
   {
    "id": "questron",
@@ -33,16 +33,12 @@
  ],
  "for_paul": [
   {
-   "what": "Fights: which get the full scene?",
-   "note": "You said: a first battle staged in full, as Landor does, then later fights shorter, the creature painted large on the ground you stand on. Proposed rule: the first meeting with each kind of creature gets the full scene; later meetings with that kind get the short one; the Warlord and the dungeons’ guardians always get the full one."
+   "what": "Your sprite pipeline is in the repository: sprites/",
+   "note": "Take sprites/master/master_reference.png as your master (it has the flat mouth). characters.json holds 22 characters in your schema, with one added field: which master each is edited from. Three small changes were made to your scripts, each in its own commit with the reason. sprites/PROPOSAL.md proposes how walking steps, one-view creatures and things could join the pipeline, for you to accept or change. Nothing but the hero has been drawn yet."
   },
   {
-   "what": "Your sprite pipeline",
-   "note": "The art builder is setting up sprites/ in the repository as your handover lays it out: the approved hero (flat mouth) as the master, a manifest for the whole three-view cast in your schema, your two scripts checked on a round trip, and our intake reading your 1x sheets. Use the approved hero from the repository as your master: yours predates the mouth fix."
-  },
-  {
-   "what": "Two games of chance play as the original, and you should know how",
-   "note": "Flip-Flop pays anyone who can read the board: a bot wins 7 balls in 10. The Stones of Wisdom dealer is strong: a careful player wins about one match in four and loses intelligence with each defeat. Nothing was nudged."
+   "what": "Flip-Flop and Stones of Wisdom: audit under way",
+   "note": "You doubted that two games could lean so far one way. An independent check against the raw original files is running; results when it reports."
   },
   {
    "what": "The gas trap in the castle",
@@ -153,20 +149,21 @@
     },
     {
      "t": "Games of chance and skill: Flip-Flop, the stadium, the casino",
-     "s": "review",
+     "s": "done",
      "who": "Opus (contests and story builder)",
-     "note": "Blackjack, Flip-Flop, Stones of Wisdom and the stadium, each proved beside the original (the stadium beat by beat against its machine code). Being joined to the real towns and dungeons before it is merged."
+     "note": "Blackjack, Flip-Flop, Stones of Wisdom and the stadium, each proved beside the original (the stadium beat by beat against its machine code). An independent audit of Flip-Flop and Stones against the raw original files is running, at Paul’s asking."
     },
     {
      "t": "The story from first day to victory, and a bot that plays all of it",
-     "s": "review",
+     "s": "done",
      "who": "Opus (contests and story builder)",
-     "note": "The Guardians, the castle’s three rooms and the ending are ported; a bot plays a whole game to the last page. Stand-ins remain for the castle and fortress."
+     "note": "The Guardians, the castle’s three rooms and the ending. A bot plays a whole game from a new hero to the last page in the real towns and dungeons, in about 35,000 calls; only the castle and fortress are stood in for."
     },
     {
      "t": "Check every rule against the recovered original",
-     "s": "todo",
-     "who": "Fable"
+     "s": "doing",
+     "who": "Fable and an independent auditor",
+     "note": "Every module was compared with the original run beside it. Now: an audit of the two games Paul doubted, from the original files alone; and the Commodore’s own number generators put back outside the gaming houses."
     }
    ]
   },
@@ -285,6 +282,10 @@
   }
  ],
  "calls": [
+  {
+   "when": "27 December, a quarter past midnight",
+   "call": "Merged the contests and the story, and the sprite pipeline. Paul settled the fights (full scene at the first fight with each kind of creature) and asked for the two games of chance to be checked against the original first; a fresh auditor is doing that from the raw files, without the builder’s work. Started the change to the Commodore’s own number generators."
+  },
   {
    "when": "26 December, half past 11 at night",
    "call": "Paul reviewed the open questions. Closed for good: the crown trap and the jail trap. Mended: the bank’s endless interest and Alanville’s raft. Kept: the lost coin and the lost knife. The game saves as you play; a starved hero is shown dying once. Fights get a scene of their own; dungeons get a map once the compass is found; no shop signs; music widely, in new pieces in the manner of the original theme. Outside the gaming houses the Commodore’s own number generators come back. Studded Hide is the approved hero with hide pieces added. All in books/legacy/docs/decisions.md."

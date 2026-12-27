@@ -1,6 +1,6 @@
 {
- "updated": "2026-12-26T22:31:00-05:00",
- "now": "The sleeve is in and can be turned over and opened; the art packets and the list of what makes this book itself are in. Paul is trying the hero with an image model. Builders are on the towns, the dungeons, and the contests with the story and ending; the castle follows the towns.",
+ "updated": "2026-12-26T23:00:00-05:00",
+ "now": "Four of the seven places now play without a screen: the open country, the museum, the dungeons and the twelve towns. Builders are on the castle and fortress, and on the contests with the story and ending. The hero has a look that fits the family. The sleeve has its dust, its fix, and a disk after the real 1987 one.",
  "books": [
   {
    "id": "questron",
@@ -33,12 +33,28 @@
  ],
  "for_paul": [
   {
-   "what": "The hero",
-   "note": "Two tries so far. The second, made as an edit of Landor’s hero, is close: head too small, too pale, two armbands. A tool can fix the proportions and the outline; the question left is whether the man himself is right."
+   "what": "The hero: approve the third try?",
+   "note": "Made as an edit of Landor’s hero: true pixel art, the family’s proportions, one gold band, wrapped feet. The tunic is cream where it should be white, and he is a little pale beside Landor’s figures; a tool can put both right. And: should his look change with his armour, as Landor’s hero does?"
   },
   {
-   "what": "The sleeve: five questions",
-   "note": "1. Name the makers at the foot of the back (“by John and Charles Dougherty”)? 2. The back says “Saves as you play”, which the game will do but does not yet. 3. Is it worn about right, a little more than Landor’s box? 4. The black band covers the lowest 8 per cent of your painting. 5. All the words on it are a draft for your copy edit (books/legacy/docs/sleeve.md)."
+   "what": "Jail: confirm a trap closed",
+   "note": "In the original, a hero jailed after a killing that has not yet been found out is locked in for ever: the jailer never answers and no guard can reach him. The towns builder made jail forget such a killing. It is in as built; say if you want the original’s way."
+  },
+  {
+   "what": "Two town slips that make or cost something",
+   "note": "Kept for now by your rule. 1. The bank pays the same interest again to anyone who then asks for nothing: gold without end. 2. Asking for a raft in Alanville with more than three bought takes your oldest away even if you then decline."
+  },
+  {
+   "what": "The crown: confirm a trap closed",
+   "note": "In the original, bringing the crown out of the Pirate’s Lair without the sapphire coin and then trading crown and sceptre for the Magic Ice means the crown can never be had again, and the game cannot be won. The dungeons builder closed this: the crown stays available until crown and coin have come out together. It is in as built; say if you want the original’s way."
+  },
+  {
+   "what": "Saving: as you play, or by hand as in 1987?",
+   "note": "The original saved only by a command, outdoors and in dungeons. The builders assumed a save after every turn, and the sleeve says “Saves as you play”."
+  },
+  {
+   "what": "Starving in a dungeon kills you twice",
+   "note": "The original says “You died!”, puts you in the open with no food, and you die again next turn. Kept. Should the page skip the first of the two?"
   },
   {
    "what": "Art questions, when you get to them",
@@ -126,9 +142,9 @@
     },
     {
      "t": "Towns: shops, bank, healers, guards, theft, fights",
-     "s": "doing",
+     "s": "done",
      "who": "Opus (towns builder)",
-     "note": "The largest module: shops, bank, healers, fortunes, jail, theft, the alarm."
+     "note": "All of the original’s town program: shops, bank, healers, fortunes, jail, theft, the alarm. Compared with the original running its own machine code for walking, guards, houses and shelves; map and guards agree byte for byte. A bot trades, haggles, robs, flees and goes to jail."
     },
     {
      "t": "The Galactic Museum: coins, exhibits, the Caretaker",
@@ -138,13 +154,14 @@
     },
     {
      "t": "Castle and fortress: traps, keys, jail, the Warlord",
-     "s": "todo",
-     "who": "Opus"
+     "s": "doing",
+     "who": "Opus (castle builder)"
     },
     {
      "t": "Dungeons: levels, hidden things, monsters that follow",
-     "s": "doing",
-     "who": "Opus (dungeons builder)"
+     "s": "done",
+     "who": "Opus (dungeons builder)",
+     "note": "All 24 levels. 9,000 single turns and 9,000 turns in whole visits match the original in the quick run (200,000 of each in the full one), with the original’s own machine code moving the beasts. A fitted bot wins 11 runs in 12."
     },
     {
      "t": "Games of chance and skill: Flip-Flop, the stadium, the casino",
@@ -251,7 +268,7 @@
      "t": "The box of The Book of the Ancients: a record-style sleeve",
      "s": "review",
      "who": "Opus (sleeve builder) and Paul",
-     "note": "Built in two passes, the second after a fresh critic’s 20 points. It turns, opens, and the disk and a visitor’s guide come out. Waiting for Paul to look: https://claude.ai/artifact/GxoNdNMdSsW3Yvzt1scFfD"
+     "note": "Third pass in: more age and dust to sit beside Landor’s box, the booklet and disk laid clear of the turning sleeve, and the disk and its grey paper sleeve after the real 1987 ones. Waiting for Paul to look again: https://claude.ai/artifact/GxoNdNMdSsW3Yvzt1scFfD"
     },
     {
      "t": "The shelf: the boxes in the room",
@@ -267,6 +284,14 @@
   }
  ],
  "calls": [
+  {
+   "when": "26 December, 11 at night",
+   "call": "Merged the towns and the sleeve’s third pass, ran the checks on the whole (172 tests) and let the bot play its games to the end. Looked at the sleeve’s new frames: the disk is the real one’s cousin now, and the booklet and disk lie clear of the sleeve when it turns."
+  },
+  {
+   "when": "26 December, a quarter to 11",
+   "call": "Merged the dungeons after resolving two small collisions in the notes and running the checks (149 tests). Started the castle and fortress. Paul’s answers on the sleeve are with its builder: no makers’ names for now, more age and dust, the band stays, the words are his to edit."
+  },
   {
    "when": "26 December, half past 10",
    "call": "Merged the art work (after its critic’s review and a second pass) and the sleeve (the same). Looked at the sleeve’s frames myself: the gloss is now a streak of light and not a fog, the wear is uneven as real wear is, and it sits beside Landor’s box as one family. Made the sleeve a private page so Paul can turn it over himself."
@@ -313,7 +338,7 @@
   }
  ],
  "weak": [
-  "Only the open country runs so far; towns and the museum are being ported, and castle, dungeons, contests and the ending are stand-ins you can enter and leave.",
+  "Castle, fortress, contests and the ending are still stand-ins. No played-through game has yet gone from a new hero into a dungeon or a town’s contest and out again with everything real.",
   "Sums carry more digits than a Commodore did, so a result a hair from a whole number could differ by one. The tests share this and would not show it.",
   "37 calls of the original’s resident machine code had no reading in the research. Six carry a rule; one was run, five were only read.",
   "Nobody knows yet what opens the fortress’s doors, if anything.",

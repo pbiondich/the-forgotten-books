@@ -84,6 +84,27 @@ class Card:
         """A patch where the sleeve has slid against its neighbours."""
         d, u, v = self.box(cx, cy, w, h, turn, min(w, h) * .45); in_ = 1 - smooth(d, -min(w, h) * .45, .12); streak = np.clip(.42 + .30 * self.noise(.025) + .22 * self.noise(.10) + .34 * self.noise(.55), 0, 1.4); self.rub += much * in_ * streak * .55; self.gloss -= .55 * in_ * np.clip(.5 + .4 * self.noise(.3), 0, 1)
 
+    def age(self, film=.075, specks=1.0, keep=(), cracks=()):
+        """The same years on the same shelf as Landor's box: call it after finish(), because dust lies on top of everything.
+        A thin grey film takes the edge off the blacks and the brightest colours. It is thicker at the foot and the rims and along `cracks` (lines, as for crease), and thinner in `keep`
+        (across, down, how far, how much), where the eye goes. On it lie specks, a few hairs of lint and fine scratches. It only ever lightens, so bare card stays lighter than the paper it is on."""
+        l, r, t, b = self.sides(); near = np.minimum(np.minimum(l, r), t); lie = .72 + .22 * self.noise(1.5) + .12 * self.noise(.35) + .9 * np.exp(-b / .55) + .35 * np.exp(-b / 1.8) + .55 * np.exp(-near / .28)
+        for pts in cracks: d, _, _ = self.path(pts); lie += .9 * np.exp(-d / .07) + .3 * np.exp(-d / .25)
+        for x, y, far, much in keep: lie *= 1 - much * np.exp(-(np.hypot(self.x - x, self.y - y) / far) ** 4)
+        lie = np.clip(lie, .12, 2.6); a = film * lie * (1 + .20 * self.noise(.005) + .10 * self.noise(.03) + .10 * self.noise(.12)); a = np.clip(a, 0, .4)
+        # specks: a square inch has a few dozen, most of them hardly there, more where the film is thick
+        k = self.dpi / 234; dots = np.zeros_like(self.high); n = int(38 * specks * self.wide * self.tall); xs, ys = self.rng.integers(0, self.w, n), self.rng.integers(0, self.h, n); v = .10 + .62 * self.rng.random(n) ** 3.2; ok = self.rng.random(n) < np.clip(lie[ys, xs] / 1.5, 0, 1); dots[ys[ok], xs[ok]] = v[ok]
+        big = np.where(dots > .30, dots, 0); dots = np.maximum(nd.gaussian_filter(dots, .55 * k) * (2 * np.pi * (.55 * k) ** 2 + 1) * .62, nd.gaussian_filter(big, .95 * k) * (2 * np.pi * (.95 * k) ** 2) * .8)
+        from PIL import Image, ImageDraw
+        im = Image.new('F', (self.w * 2, self.h * 2)); g = ImageDraw.Draw(im); R = self.dpi * 2
+        for i in range(int(1.7 * specks * self.wide * self.tall)): # two of three are scratches, which run up and down as on Landor's; the rest is lint, short and curled
+            x, y = self.rng.random(2) * (self.wide, self.tall); lint = i % 3 == 0; q = self.rng.random() * 6.28 if lint else 1.57 + self.rng.standard_normal() * .38; long = .05 + .10 * self.rng.random() if lint else .12 + 1.5 * self.rng.random() ** 3; bend = self.rng.standard_normal() * (1.6 if lint else .16); p = [(x * R, y * R)]
+            for u in np.linspace(0, 1, 10)[1:]: x += np.cos(q + bend * u) * long / 9; y += np.sin(q + bend * u) * long / 9; p.append((x * R, y * R))
+            g.line(p, fill=float((.30 if lint else .17) * (.35 + self.rng.random())), width=max(1, round(1.6 * k)))
+        hair = np.asarray(im.resize((self.w, self.h), Image.BOX)) * np.clip(lie, .2, 1.2); mark = np.clip(dots + hair, 0, .85)
+        dust = np.array((.70, .66, .585), np.float32); ink = self.ink * (1 - .35 * a[..., None]); ink = np.maximum(ink, ink + a[..., None] * dust * (1 - ink)); ink = ink + mark[..., None] * np.maximum(np.array((.80, .76, .67), np.float32) - ink, 0); self.ink = np.clip(ink, 0, 1)
+        self.gloss = np.clip(self.gloss * (1 - 1.5 * a) - .5 * mark, 0, 1); return self
+
     def finish(self, ageing=(1.0, .972, .90), dirt=.08, bare=(.86, .81, .70)):
         """Turns the rubbing into what one sees: first the ink thins and the card shows through it, then the high fibres are bare, then all of it, and only at the very rim is the bare card dirty."""
         rub = np.clip(self.rub, 0, 2.2) * (1 - .82 * self.fresh); g = self.grain; bare_ = smooth(rub, g * .85 + .26, g * .85 + .62); thin = smooth(rub * (1.25 - .5 * g), .05, .95)

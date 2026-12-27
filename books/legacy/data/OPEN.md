@@ -18,7 +18,7 @@ The data keeps all of them as they are.
 
 6. **Fewer meals for the hungry.** A friendly traveller offers food with a chance of .45, but .25 when you have less than 50 days. The line (`14E:4100`) most likely meant .65.
 7. **The gas trap mends the wrong wall.** `122:1730` writes door cells at (57..59,32) of castle level 2, in the great hall. The gas room is at x 11..23, y 79..89. Kept in `maps/castle-2.json`, `changes`.
-8. **A fortune nobody hears.** Fortune 36, YOU MAY FIND THE EVIL FORTRESS. DON'T GET TRAPPED, is in the store, but the counter turns back before it (`154:8570`).
+8. **A fortune nobody hears.** Fortune 36, YOU MAY FIND THE EVIL FORTRESS. DON'T GET TRAPPED, is in the store, but the counter turns back before it (`154:8570`). Mended by Paul on 26 December 2026: it is told, as the last of 37 ([decisions](../docs/decisions.md)).
 9. **Travel words.** XAMINE says AVERAGE, EASY or SLOW, and the numbers behind do not always agree (`tables/terrain.json`).
 10. **Mountains by the sea** cost 2 where others cost 15. Nobody knows whether that was meant.
 11. **People who never wake.** Thornberry lists 28 and uses 25, Laingsburg 10 and 9, the first fortress level 39 and 32: a gap in the list ends it. Kept as in the file, with `activePeople`.

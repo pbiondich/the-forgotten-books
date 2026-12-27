@@ -7,8 +7,8 @@ To see it: `npm install`, `npm run sleeve`, then serve `web/` with any static se
 ## Whose it is
 
 - **Paul's:** the painting with its banner lettering (`sources/art/title/sleeve-front.jpg`), which the tool only reads and never changes; the publisher, Healthy Appreciation, and its mark; the manner of the box, which is Landor's.
-- **From the original:** every name, number and place on it (see “Where the words come from”), the four pictures on the back, the museum on the booklet and the lion on the disk.
-- **Invented:** the sleeve itself, its wear, the stickers, the words of the back, the booklet, the disk's label and its paper, the light.
+- **From the original:** every name, number and place on it (see “Where the words come from”), the four pictures on the back, the museum on the booklet and the lion on the back of the disk.
+- **Invented:** the sleeve itself, its wear, the stickers, the words of the back, the booklet, the words on the disk, the light. The disk and its paper follow the look of the disk of 1987 (see “The disk”).
 
 ## What is where
 
@@ -21,7 +21,7 @@ To see it: `npm install`, `npm run sleeve`, then serve `web/` with any static se
 | `tools/sleeve/faces.html` | everything printed or stuck on, laid out at 1024 dots for 8.75 inches |
 | `tools/sleeve/make.py` | prints the faces and says what happened to each of them |
 | `tools/sleeve/wear.py` | how card wears |
-| `tools/sleeve/banner.py` | lifts the title banner off the painting, for the back and the disk |
+| `tools/sleeve/banner.py` | lifts the title banner off the painting, for the back |
 | `tools/sleeve/stand_ins.py` | makes the four pictures on the back from the original's |
 | `tools/sleeve/look.mjs` | takes pictures of the page in Chrome, turns and taps it |
 | `sources/art/sleeve/` | the fonts (all under the SIL Open Font License), the banner, the stand-ins; `renders/` has pictures for Paul |
@@ -30,7 +30,7 @@ To see it: `npm install`, `npm run sleeve`, then serve `web/` with any static se
 
     npm run sleeve:faces                                   # all of it, about a minute
     npm run sleeve:faces -- back                           # one or more by name: front back edges disk diskback envelope booklet
-    npm run sleeve:faces -- --painting FILE                # another copy of the painting: square, any size. Print all, because the banner is on the disk too
+    npm run sleeve:faces -- --painting FILE                # another copy of the painting: square, any size. Print all, because the banner is on the back too
     npm run sleeve:faces -- front --size 4096              # printed finer than 2048 dots
     python3 tools/sleeve/stand_ins.py                      # only if the stand-ins are to be made again
 
@@ -42,9 +42,16 @@ The painting is shown whole but for the foot of it: the publisher's band covers 
 
 - **The object.** 8.75 inches square and an eighth of an inch thick, which is what a museum's record of a real sleeve of this kind gives. Two sheets are glued at head and foot and folded at the spine, with a disk between them. The open side is on the right, and there one sees both cut edges, the dark between them and the booklet. The front's top right corner has lifted a little and stays so.
 - **The wear has causes.** The spine has rubbed in one thin line. The middle of the open side is worn by thumbs, the foot by shelves, the head hardly at all. One corner has had the worst of it. The disk has pushed through as a broad, shallow swell, dull along its crest and bare at two corners. The hinge has one long soft bend that only the light finds.
+- **The dust** (`age` in `wear.py`) comes last, over everything, and is matched to Landor's box side by side at one scale (Paul, 26 December 2026: “needs a little more age/dust, consistent with landor box”). A thin film takes the edge off the blacks and the brightest colours, thicker along the foot, the rims, the creases and the hinge, and thinner over the beast's face and the title. On it lie specks, a little lint and fine scratches. It dulls the streak of light where it lies. It only lightens, so bare card never comes out darker than the paper. `film` is how much.
 - **The light** is Landor's: a narrow warm streak with a bright heart and a thin one beside it, worked out from where each spot would mirror to. Dents bend it and scuffs break it. The ink stays dark everywhere else, because Paul found faded ink dusty.
 - **The price sticker's corner** is a real piece of paper that has rolled over and throws a shadow.
-- **What moves.** A tap or “Turn over” turns it; a drag turns it by hand. “Look closer”, or the wheel, brings it to the eye, and a drag then moves it about; on a phone the back opens at its first column. “Slide out the disk” brings out the disk in its paper and then the booklet; a tap picks either up. With less motion asked for, nothing drifts and everything changes at once. Without WebGL the flat sleeve stays and still turns over.
+- **What moves.** A tap or “Turn over” turns it; a drag turns it by hand. “Look closer”, or the wheel, brings it to the eye, and a drag then moves it about; on a phone the back opens at its first column. “Slide out the disk” brings out the disk in its paper and then the booklet; a tap picks either up, and a drag then turns it in the hand, so the back of the disk can be read. The two are laid down outside the circle the sleeve sweeps when it turns, so it can be turned over while they lie there. A turn asked for while something is still moving waits for it, and the sleeve shows its front before anything goes in or out. With less motion asked for, nothing drifts and everything changes at once. Without WebGL the flat sleeve stays and still turns over.
+
+## The disk
+
+It is made after photographs of the disk of 1987 that Paul pointed to: a flat, pale green label nearly as wide as the disk, the title in plain capitals, the publisher's mark below it, small print in the corners, a grey ring round the hub with a small hole at each side, and a grey paper sleeve with a white mark inside a fine double rule. A third of the disk stands out of its paper. The layout and the colours are followed; the mark, the name and the words are ours. The jokes and the lion are on its back, where they do not disturb the label.
+
+Under the title the original says “by John and Chuck Dougherty”. Ours leaves that line out, because Paul does not want the makers named for now; its place is kept free.
 
 ## For the game's page
 
@@ -81,7 +88,8 @@ System requirements: A web browser. Colour monitor recommended. Saves as you pla
 Foot: © 2026 Healthy Appreciation. Product no. HA-1987. Based on Legacy of the Ancients (1987).
 
 On the front: For your web browser. 5¼″ disk. Colour monitor. One player. / Discount Spells, Alanville, ~~63~~ 31 gold / Honest Abe’s, Cobbleton, Bought back.
-On the disk: OBSIDIAN CODE-DISK, HA-1987. LOAD "ANCIENTS",8,1. Keep away from magnets, magicians and moisture.
+On the disk's label: THE BOOK OF THE ANCIENTS / This side: SIDE 1, Reverse side: SIDE 2 / HA-1987 / For your web browser. Colour monitor. One player. To load: LOAD "ANCIENTS",8,1 / © 2026 Healthy Appreciation
+On the back of the disk: OBSIDIAN CODE-DISK. Keep away from magnets, magicians and moisture.
 On the booklet: A visitor’s guide. The Galactic Museum. Tarmalon. Use standard coins to view exhibits. Please do not give away coins, or feed the Tarmalon natives. Have a nice day!
 
 ### Where the words come from
@@ -109,12 +117,12 @@ The four pictures on the back are the original's, softened like photographs of a
 ## For Paul
 
 1. **The words above.** All are a draft.
-2. **“Saves as you play”** is a promise about a game that is not finished. Recommended: keep it, since the collection's saves work that way, and take it off if this book turns out otherwise.
-3. **The makers' names.** The original's credits say “by John & Charles Dougherty” (131:311). Recommended: add a line to the foot of both backs, “Based on Legacy of the Ancients (1987) by John and Charles Dougherty”, because this is a gift to their children. It is not there now, because Landor's box does not have it and the line is yours.
-4. **How worn?** It is worn a little more than Landor's box, on purpose: sleeves had no sides to protect them. Recommended: leave it. `edges(...)` in `make.py` is the place to change it.
-5. **The band over the foot of the painting.** It covers skulls and small treasure. Recommended: keep it, because it is what makes the boxes one family. If you ever paint a version with a little more room below, it will cover nothing.
-6. **Landor's bar code** ends in 5. By the rule for such codes, 0 01988 00200 ends in 0. This sleeve's ends rightly in 1. Landor was not touched. Recommended: put it right the next time that box is printed.
-7. **A larger painting.** The front is printed at 2048 dots from 1408, so it is a little soft held close. A larger copy can go straight in.
+2. **“Saves as you play”** is still open. The original saved by a command, outdoors and in dungeons only. The line stays until Paul decides.
+3. **The leaf on the disk's paper.** The mark there is a new, all-white version, as the original's was all white. Should the leaf keep its green? Recommended: white.
+4. **Landor's bar code** ends in 5. By the rule for such codes, 0 01988 00200 ends in 0. This sleeve's ends rightly in 1. Landor was not touched. Recommended: put it right the next time that box is printed.
+5. **A larger painting.** The front is printed at 2048 dots from 1408, so it is a little soft held close. A larger copy can go straight in.
+
+Decided by Paul on 26 December 2026: the makers are not named for now, on the box or the disk; the band over the foot of the painting stays (“perfect”); more age and dust, to match Landor's box (done).
 
 ## What a critic said, and what was not followed
 

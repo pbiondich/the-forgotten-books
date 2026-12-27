@@ -1,5 +1,5 @@
 {
-  "updated": "2026-12-26T20:40:00-05:00",
+  "updated": "2026-12-26T20:50:00-05:00",
   "now": "Two builders are at work on The Book of the Ancients: one writes the book's data from the recovered original, the other lays the core of the rules and the plan for porting the rest.",
   "books": [
     {
@@ -34,7 +34,7 @@
   "for_paul": [
     {
       "what": "Art, when the packets are ready",
-      "note": "You offered to help with art. Each packet will hold a base sheet made from the original's own pictures, a style sheet, and the words to give an image model, the way Landor's sheets were made. The first ones follow the data builder's work, since it lays out the original pictures."
+      "note": "Each packet: a base sheet made from the original's own pictures, the style sheet, a rich description of every art object, and the words for the image model. Modern 2.5D, as homage. The first packets follow the data builder, which is laying out every original picture as its own object."
     }
   ],
   "phases": [
@@ -126,7 +126,8 @@
         {
           "t": "Games of chance and skill: Flip-Flop, the stadium, the casino",
           "s": "todo",
-          "who": "Opus"
+          "who": "Opus",
+          "note": "They play as the originals did, shown in a modern way."
         },
         {
           "t": "The story from first day to victory, and a bot that plays all of it",
@@ -169,6 +170,17 @@
           "t": "Study the references: the original's screens and Landor's world",
           "s": "todo",
           "who": "Opus"
+        },
+        {
+          "t": "Write what makes this book itself: the distinctives the new look must keep",
+          "s": "todo",
+          "who": "Opus"
+        },
+        {
+          "t": "A rich description of every art object, from the original's own picture",
+          "s": "todo",
+          "who": "Opus",
+          "note": "For Paul's art: what it is, how the original drew it, what must survive, what the new picture may add."
         },
         {
           "t": "Tarmalon out of doors",
@@ -241,6 +253,10 @@
     {
       "when": "26 Dec",
       "call": "Two builders at a time to start with, because the core has to exist before the scenes can be built side by side. After it is checked and merged, the scenes fan out."
+    },
+    {
+      "when": "26 Dec",
+      "call": "From Paul: one family, four faces. Each book keeps what made its original look and play like itself. A list of those distinctives is written from the original's screens before the look is built, and the look is judged against it."
     }
   ],
   "weak": [

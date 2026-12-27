@@ -82,6 +82,18 @@ Landor's title is a game box of 1988 that the player can turn over and open (`sr
 
 The shelf can then be what it sounds like: the four boxes standing in that room. Pick one up, turn it over, open it. Landor's box, room and machine are the first things to move to `shared/` when the shelf is built.
 
+## Art
+
+New art is an homage to the original's, done as modern 2.5D: the original's own subject, pose, colours and character, drawn afresh. Paul makes it, with image models, from packets the builders prepare, as Landor's sheets were made (`books/landor/sources/`).
+
+- The book's data pack lays out every original picture as its own art object: what it is in the game, its size and colours, and an enlarged crop.
+- For each art object a builder writes a **rich description** grounded in what the original shows: what the thing is and does in the game, how the original drew it (silhouette, pose, colours, the two or three marks that make it recognisable), what must survive into the new picture, and what the new picture may add. Nothing in a description is invented without saying so.
+- A packet is a base sheet made from the original pictures, the book's style sheet, the descriptions, and the words to give an image model. Packets wait for Paul under "Waiting on Paul" on the board; what he sends back goes into the book the way Landor's returns do.
+
+## What makes each book itself
+
+The collection is one family, not one game in four costumes. Each book has a `docs/distinctives.md`, written from the original's screens before its look is built: how it shows a town (one screen, or scrolling), how it shows the wilderness, what its unusual places are and how the original staged them, how its games of chance and skill were laid out and played, what its screen always had on it. The new look keeps each of those in a modern form, and a reviewer checks the finished look against the list.
+
 ## Research
 
 `research/` is the recovery of Legacy and Blacksilver: `extraction/`, `tools/` and the two `RECOVERY_*.md` files, moved there as one piece on 26 December 2026. Paths written inside those files (`extraction/...`, `tools/...`) are relative to `research/`, and the tools are run from there. A book never reads `research/` when it runs: tools write what a book needs into its `data/`, and those written files are committed. The original media (cartridge and disk images, the reference copy of another remake under `research/.reference/`) are not in the repository.

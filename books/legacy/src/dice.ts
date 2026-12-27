@@ -4,7 +4,6 @@
 // THE RULE FOR EVERY MODULE: throw the dice in the order and number the BASIC does. BASIC works out every part of a
 // line, so `IF A AND RND(1)<.5` throws even when A is false. Kept that way, a ported rule can be run beside the
 // original's own lines on the same dice (test/original/beside.ts), and any slip shows.
-import type { State } from './state.ts';
 
 export interface Dice {
   /** From 0 up to but not including 1, as the original's RND. */
@@ -28,4 +27,5 @@ export class ListDice implements Dice {
   list: number[]; at = 0; constructor(...list: number[]) { this.list = list; }
   rnd() { if (this.at >= this.list.length) throw new Error(`a throw too many (${this.at} given)`); return this.list[this.at++]; }
 }
-export const seedFor = (s: State, purpose: number) => (Math.imul(s.dice ^ purpose, 0x9e3779b1) ^ purpose) >>> 0;
+/** A start for the dice of a contest that is played by hand (docs/port-map.md, "Contests played by hand"). It costs one throw. */
+export const newSeed = (d: Dice) => Math.floor(d.rnd() * 4294967296);

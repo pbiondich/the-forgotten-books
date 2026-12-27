@@ -116,7 +116,8 @@ export interface TownVisit {
   id: number; // 0 to 11 [VC]
   x: number; y: number;
   alarm: boolean; // the guards are after you [AF]
-  guards: { x: number; y: number; hp: number }[]; // x 255: gone. The place in the list is the original's creature number [$178A, $17CA, AH%]
+  guards: { x: number; y: number; hp: number }[]; // all in the town's list; 255, 255 is gone. The place in the list is the original's creature number [$178A, $17CA, AH%]
+  acting: number; // how many from the head of the list take part, reckoned on arriving (guards.ts) [$1B79]
   guardsLeft: number; // [V%]
   close: number; // how many can reach you [VF]
   indoors: boolean; // [V2]
@@ -136,7 +137,7 @@ export interface CastleVisit {
   floor: 1 | 2; // [V1]
   x: number; y: number;
   alarm: boolean; // [AF]
-  guards: { x: number; y: number; hp: number }[]; guardsLeft: number; close: number; // [$178A, $17CA, AH%], [V8], [VF]
+  guards: { x: number; y: number; hp: number }[]; acting: number; guardsLeft: number; close: number; // as in a town [$178A, $17CA, AH%], [$1B79], [V8], [VF]
   changed: Changes; // the floor you are on; a new floor starts fresh
   guise: 'none' | 'invisible' | 'uniform'; // [V3: 1, 11, 7]
   seedsLeft: boolean; // on the strange plant [V4]

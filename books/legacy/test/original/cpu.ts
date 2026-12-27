@@ -14,6 +14,10 @@ export class Cpu {
   m = new Uint8Array(65536); a = 0; x = 0; y = 0; sp = 0xfd; p = 0x24; pc = 0;
   /** Routines answered in TypeScript, by address. Each one returns to its caller by itself. */
   hooks = new Map<number, (c: Cpu) => void>();
+  /** For a hook that gives back a byte in A, with the flags a load would set. */
+  gives(v: number) { this.a = this.nz(v & 255); }
+  /** For a hook whose arguments stand behind the call: go on after them. */
+  skip(bytes: number) { const at = 0x100 + ((this.sp + 1) & 255), to = (this.m[at] | (this.m[at + 1] << 8)) + bytes; this.m[at] = to & 255; this.m[at + 1] = to >> 8; }
   private push(v: number) { this.m[0x100 + this.sp] = v; this.sp = (this.sp - 1) & 255; }
   private pull() { this.sp = (this.sp + 1) & 255; return this.m[0x100 + this.sp]; }
   private nz(v: number) { this.p = (this.p & 0x7d) | (v & 0x80) | (v ? 0 : 2); return v; }
@@ -64,12 +68,13 @@ export function file(id: string): Uint8Array { const n = readdirSync(FILES).find
 
 export class Machine64 extends Cpu {
   /** What the last call wrote into BASIC's variables. */
-  s: Record<number, number> = {}; v: Record<number, number> = {}; private args: number[] = [];
+  s: Record<number, number> = {}; v: Record<number, number> = {}; named: Record<string, number> = {}; private args: number[] = []; private name = '';
   constructor(load: [id: string, at: number][]) {
     super(); for (const [id, at] of load) this.m.set(file(id), at);
     for (let a = 0xc000; a < 0xc800; a++) if (!load.some(([id, at]) => a >= at && a < at + file(id).length)) this.hooks.set(a, () => {}); // the resident code is not there: sound, banks and the like do nothing
     const fetch = (c: Cpu) => { const n = this.args.shift() ?? 0; c.x = n & 255; c.a = c.x; c.y = (n >> 8) & 255; };
     this.hooks.set(0xc0af, fetch); this.hooks.set(0xc066, (c) => { this.s[c.x] = c.y; }); this.hooks.set(0xc063, (c) => { this.v[c.x] = c.y; });
+    this.hooks.set(0xc00c, (c) => { const at = 0x100 + ((c.sp + 1) & 255), p = c.m[at] | (c.m[at + 1] << 8); this.name = String.fromCharCode(...[c.m[p + 2], c.m[p + 3]].filter(Boolean)); c.skip(3); }); this.hooks.set(0xc015, (c) => { this.named[this.name] = (c.a << 8) | c.m[0x123]; });
   }
-  sys(address: number, ...args: number[]) { this.s = {}; this.v = {}; this.args = args; this.call(address); return this.s; }
+  sys(address: number, ...args: number[]) { this.s = {}; this.v = {}; this.named = {}; this.args = args; this.call(address); return this.s; }
 }

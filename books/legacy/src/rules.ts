@@ -144,7 +144,7 @@ export function coinsOnOffer(d: Dice, story: Story, items: number[], intelligenc
   for (let i = story.coinStage; i >= 0; i--) { if (had[i]) continue; const a = items[ITEM.jadeCoin + i] * d.rnd() < 0.3, b = d.rnd() < 0.4; if (a && b) add(i); }
   while (offer.length < 3) offer.push(0); return offer as [number, number, number];
 }
-/** What a stranger asks for a coin. 14E:4300; a town's merchant asks endlessly more from one who cannot pay (154:9010). */
+/** What a stranger asks for a coin. 14E:4300. In a town it is the same, but half of it from somebody who has not got that much (154:9010). */
 export const coinPrice = (d: Dice, level: number) => int(50 + d.rnd() * level * 20);
 
 /** Potions and food from people on the road. 14E:4025-4040, 4100-4110. The second test is the wrong way round in the original: somebody

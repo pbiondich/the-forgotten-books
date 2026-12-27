@@ -6,13 +6,13 @@
   {"level": 3, "hitPoints": 500},
   {"level": 4, "hitPoints": 800},
   {"level": 5, "hitPoints": 1200},
-  {"level": 6, "hitPoints": 1800},
-  {"level": 7, "hitPoints": 2400},
-  {"level": 8, "hitPoints": 3100},
-  {"level": 9, "hitPoints": 3900},
-  {"level": 10, "hitPoints": 4800}
+  {"level": 6, "hitPoints": 1600},
+  {"level": 7, "hitPoints": 2200},
+  {"level": 8, "hitPoints": 2900},
+  {"level": 9, "hitPoints": 3700},
+  {"level": 10, "hitPoints": 4600}
  ],
- "hitPointsAt": "13A:9003-9004: 200, and 100, 200, 300 ... more each level, and 100 on top from level 6. The new most is written at once; HP itself is not filled up",
+ "hitPointsAt": "13A:9003-9004: 200, and 100, 200, 300 ... more each level, and 100 less in all from level 6 (S+100*(LV>5), and true is -1). The new most is written at once; HP itself is not filled up",
  "stage": "ST%(10). In the museum, when the stage's deed is done it goes up by one. The level you have earned is ST%(10)+1, or ST%(10) while exhibits 1 and 2 are not both read or exhibit 3 not visited (13A:4203-4206). When that is above LV the caretaker wants to see you, and gives it",
  "lastLevel": "10, when the Compendium is brought home (13A:4460), with HP 3000 and at least 50000 gold given just before",
  "stages": [

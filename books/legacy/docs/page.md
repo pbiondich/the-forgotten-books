@@ -58,13 +58,13 @@ Look and arrangement:
 7. The satchel calls the Compendium "Leather scroll" until the hero has been told what it is.
 8. The ambush stays on the map with the Bandit's card. Fights below stay in the corridor; you are close enough there.
 9. The fight's scene opens with the first blow, not with the creature, so that it does not give away who is a friend.
-10. The castle and the fortress have no map: Paul gave one to lands, towns and dungeons and has not been asked about these. In the tunnel the ground runs under you for its 199 squares, about seven seconds.
+10. The castle and the fortress have no map: Paul gave one to lands, towns and dungeons and has not been asked about these. In the tunnel the ground runs under you for its 199 squares, about four and a half seconds.
 11. What people say at the turns of the story is spelled out, like the museum's long texts, but a page waits only when the window is full.
 12. The ending's title under the pictures is that of the display you stand at. When all is said the five pictures go round, as in the original; the credits do not.
 
 Time:
 
-13. Game speed is 2 of 5 by default; the original's own is 4, which is slow today. A step takes 160 thousandths of a second at speed 1. You lose a turn after 2.7 seconds times the speed, measured from the original's loop (SYS 49194), never while something is told, asked or open, out of sight, or with reduced motion.
+13. Game speed is 1 of 5 by default, the fastest (Paul: “Game speed I played was too slow”); each slower one adds half as much again, and settings stored before are moved to it once. A step takes 105 thousandths of a second at speed 1. You lose a turn after 2.7 seconds times the speed, measured from the original's loop (SYS 49194), but at speed 1 after 5.4 as at speed 2, so that the brisk setting does not hurry a reader; never while something is told, asked or open, out of sight, or with reduced motion. One tap is one step: a key has to be held for 0.14 seconds, or 0.21 in a corridor, before it goes on.
 14. A dungeon's second death by starvation is passed over, so that one is shown.
 15. The knocks before the ending's fourth picture wait as the original's loops did, reckoned.
 
@@ -101,7 +101,7 @@ The second pass, after a critic from outside and Paul’s own first minutes:
 35. A purchase starts at one; every other amount starts empty. “The most” knows how much can be carried, which the shop says only after you have asked. Those three limits stand in `ui.ts` (`most`) as they do in `src/town/shops.ts`.
 36. All that is seen in play has one frame, as wide as a town; the narrower pictures stand in it on black. The two boards have a wider one. On a phone the picture has the width there is.
 37. On a phone Flip-Flop shows its board alone, and the bet and the colour are told below it.
-38. A case opens in 0.7 seconds, its flecks settling into the picture. Going through a display the picture comes nearer in two whole steps. A beast below is pushed when it is hit and goes by grains.
+38. A case opens in 0.4 seconds, its flecks settling into the picture. Going through a display the picture comes nearer in two whole steps. A beast below is pushed when it is hit and goes by grains.
 39. The fight’s picture has no name on it, because the words have it; both figures throw a flat black shadow.
 40. Blackjack’s hands are laid from the left, as the original lays them [16D:310-355], so no card moves when another comes.
 41. The ball lies in its bucket for most of a second before anybody speaks.

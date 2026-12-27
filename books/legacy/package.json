@@ -5,7 +5,8 @@
   "scripts": {
     "data": "python3 tools/build.py",
     "test": "node --test",
-    "test:rebuild": "python3 tools/build.py --check"
+    "test:rebuild": "python3 tools/build.py --check",
+    "art": "python3 tools/make_art_index.py && python3 tools/make_art_packets.py"
   },
   "engines": { "node": ">=22" }
 }

@@ -19,12 +19,12 @@ Rules:
 - Leave a wide magenta gap around every object. Nothing touches a neighbour or the edge.
 - No magenta or hot pink inside the figures.
 - Keep each object’s outline, pose, direction and main colour, so that someone who knew the original recognises it at once. Add what the original had no room for: face, hands, cloth, skin, weight.
-- True pixel art: crisp square pixels, about 96 of them from head to foot, a limited palette, no blur, no soft gradients.
+- True pixel art: crisp square pixels, about 140 of them from top to bottom, a limited palette, no blur, no soft gradients.
 - Draw straight on, at eye level, never from above.
 - Even, soft light from the upper left. The game adds its own strong light and shadow.
 - One landscape image in the proportions of the second image, as large as you can make it.
 
-The creatures, by cell. They are met face to face in a dark stone corridor and fill it from wall to wall, so make each as large as its cell allows with a clear magenta gap round it. Draw them with more detail than the figures in the style sheet, about 140 pixels tall. They stand still and look at us. Several colours each: keep those of the second image.
+The creatures, by cell. They are met face to face in a dark stone corridor and fill it from wall to wall, so make each as large as its cell allows with a clear magenta gap round it. They carry more detail than the figures in the style sheet, for they are seen from close by. They stand still and look at us. Several colours each: keep those of the second image.
 Row 1:
 1. Dangler: a long soft green lizard hanging head down from above, a black stripe winding down its spine, many thin twiggy legs with black claws groping at both sides; nearest to us, at the bottom, a broad flat head with two pale eyes, a wide black smile and a little red tongue at one corner. Its upper end is cut off by the top of the figure; nothing touches the floor.
 2. The tuber: a potato grown monstrous, a lumpy earth-brown body on three or four thick crooked roots, one round pale grey eye and a wide crack of a mouth with small square grey teeth at the left, a second round orange-tan tuber swelling on its back, pink along the edges; from its rump a long pale sprout rises and ends in five blunt shoots like an open hand. Painted in dead earnest. No clothes and no human face.

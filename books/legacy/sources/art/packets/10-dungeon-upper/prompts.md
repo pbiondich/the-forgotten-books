@@ -19,12 +19,12 @@ Rules:
 - Leave a wide magenta gap around every object. Nothing touches a neighbour or the edge.
 - No magenta or hot pink inside the figures.
 - Keep each object’s outline, pose, direction and main colour, so that someone who knew the original recognises it at once. Add what the original had no room for: face, hands, cloth, skin, weight.
-- True pixel art: crisp square pixels, about 96 of them from head to foot, a limited palette, no blur, no soft gradients.
+- True pixel art: crisp square pixels, about 140 of them from top to bottom, a limited palette, no blur, no soft gradients.
 - Draw straight on, at eye level, never from above.
 - Even, soft light from the upper left. The game adds its own strong light and shadow.
 - One landscape image in the proportions of the second image, as large as you can make it.
 
-The creatures, by cell. They are met face to face in a dark stone corridor and fill it from wall to wall, so make each as large as its cell allows with a clear magenta gap round it. Draw them with more detail than the figures in the style sheet, about 140 pixels tall. They stand still and look at us. Several colours each: keep those of the second image.
+The creatures, by cell. They are met face to face in a dark stone corridor and fill it from wall to wall, so make each as large as its cell allows with a clear magenta gap round it. They carry more detail than the figures in the style sheet, for they are seen from close by. They stand still and look at us. Several colours each: keep those of the second image.
 Row 1:
 1. Nerve Streaker: a raw, hairless, eel-like thing floating at chest height, bent into a loop, burn-pink skin with a net of brown veins and a brown back; a comb of long pale yellow nerve-ends along the outer curve at the left; a small blunt brown head with two green eyes hanging low at the left.
 2. Gnasher Turtle: a tortoise as wide as the corridor, shell of weathered light grey stone plates with green moss in the seams, a crown of white upward-curving horns with the tallest in the middle; low in front a flat, furious grey-green face with a long, slanting dark red gash of a mouth; squat clawed feet.

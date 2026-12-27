@@ -20,7 +20,7 @@ Rules:
 - No magenta or hot pink inside the figures.
 - Keep each object’s outline, pose, direction and main colour, so that someone who knew the original recognises it at once. Add what the original had no room for: face, hands, cloth, skin, weight.
 - True pixel art: crisp square pixels, about 96 of them from head to foot, a limited palette, no blur, no soft gradients.
-- Draw straight on, at eye level, never from above.
+- Draw straight on, at eye level. Only 2 and 3 may be seen a little from above, since they lie in the water.
 - Even, soft light from the upper left. The game adds its own strong light and shadow.
 - One landscape image in the proportions of the second image, as large as you can make it.
 

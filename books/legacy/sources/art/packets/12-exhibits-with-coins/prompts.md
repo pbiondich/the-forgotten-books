@@ -14,7 +14,7 @@ The first image is a style sheet; take from it only the painting of the blue bea
 The second image is the original picture from 1987, enlarged. Paint the same picture. Keep its viewpoint, its large shapes and where they stand, and its main colours, so that someone who knew it recognises it at once. Give it the depth, material and light it had no room for.
 
 Rules:
-- Landscape, 1536 x 1024 or larger. We cut it to 15:8, so keep everything important away from the top and bottom tenth.
+- Landscape, 1536 x 1024 or larger. The original is a little wider than that: do not stretch it, but continue the picture somewhat above and below. We cut those strips off again, so nothing important may lie in the top or bottom tenth.
 - No frame, border, glass, lettering, signature or logo. No people or creatures except those named below.
 - A real painting, not pixel art and not a photograph.
 
@@ -33,7 +33,7 @@ The first image is a style sheet; take from it only the painting of the blue bea
 The second image is the original picture from 1987, enlarged. Paint the same picture. Keep its viewpoint, its large shapes and where they stand, and its main colours, so that someone who knew it recognises it at once. Give it the depth, material and light it had no room for.
 
 Rules:
-- Landscape, 1536 x 1024 or larger. We cut it to 15:8, so keep everything important away from the top and bottom tenth.
+- Landscape, 1536 x 1024 or larger. The original is a little wider than that: do not stretch it, but continue the picture somewhat above and below. We cut those strips off again, so nothing important may lie in the top or bottom tenth.
 - No frame, border, glass, lettering, signature or logo. No people or creatures except those named below.
 - A real painting, not pixel art and not a photograph.
 
@@ -52,7 +52,7 @@ The first image is a style sheet; take from it only the painting of the blue bea
 The second image is the original picture from 1987, enlarged. Paint the same picture. Keep its viewpoint, its large shapes and where they stand, and its main colours, so that someone who knew it recognises it at once. Give it the depth, material and light it had no room for.
 
 Rules:
-- Landscape, 1536 x 1024 or larger. We cut it to 15:8, so keep everything important away from the top and bottom tenth.
+- Landscape, 1536 x 1024 or larger. The original is a little wider than that: do not stretch it, but continue the picture somewhat above and below. We cut those strips off again, so nothing important may lie in the top or bottom tenth.
 - No frame, border, glass, lettering, signature or logo. No people or creatures except those named below.
 - A real painting, not pixel art and not a photograph.
 
@@ -71,7 +71,7 @@ The first image is a style sheet; take from it only the painting of the blue bea
 The second image is the original picture from 1987, enlarged. Paint the same picture. Keep its viewpoint, its large shapes and where they stand, and its main colours, so that someone who knew it recognises it at once. Give it the depth, material and light it had no room for.
 
 Rules:
-- Landscape, 1536 x 1024 or larger. We cut it to 15:8, so keep everything important away from the top and bottom tenth.
+- Landscape, 1536 x 1024 or larger. The original is a little wider than that: do not stretch it, but continue the picture somewhat above and below. We cut those strips off again, so nothing important may lie in the top or bottom tenth.
 - No frame, border, glass, lettering, signature or logo. No people or creatures except those named below.
 - A real painting, not pixel art and not a photograph.
 
@@ -90,7 +90,7 @@ The first image is a style sheet; take from it only the painting of the blue bea
 The second image is the original picture from 1987, enlarged. Paint the same picture. Keep its viewpoint, its large shapes and where they stand, and its main colours, so that someone who knew it recognises it at once. Give it the depth, material and light it had no room for.
 
 Rules:
-- Landscape, 1536 x 1024 or larger. We cut it to 15:8, so keep everything important away from the top and bottom tenth.
+- Landscape, 1536 x 1024 or larger. The original is a little wider than that: do not stretch it, but continue the picture somewhat above and below. We cut those strips off again, so nothing important may lie in the top or bottom tenth.
 - No frame, border, glass, lettering, signature or logo. No people or creatures except those named below.
 - A real painting, not pixel art and not a photograph.
 
@@ -109,7 +109,7 @@ The first image is a style sheet; take from it only the painting of the blue bea
 The second image is the original picture from 1987, enlarged. Paint the same picture. Keep its viewpoint, its large shapes and where they stand, and its main colours, so that someone who knew it recognises it at once. Give it the depth, material and light it had no room for.
 
 Rules:
-- Landscape, 1536 x 1024 or larger. We cut it to 15:8, so keep everything important away from the top and bottom tenth.
+- Landscape, 1536 x 1024 or larger. The original is a little wider than that: do not stretch it, but continue the picture somewhat above and below. We cut those strips off again, so nothing important may lie in the top or bottom tenth.
 - No frame, border, glass, lettering, signature or logo. No people or creatures except those named below.
 - A real painting, not pixel art and not a photograph.
 

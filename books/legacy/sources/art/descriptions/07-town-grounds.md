@@ -106,7 +106,7 @@ Two tile sets, two climates. The stone-and-water set has deep blue moving water,
 
 **The original.** A slanting patch of black, brown and green hatching, five cells wide and thirteen long, that follows the west wall of the house and thins out at its lower end. More bark than leaf.
 
-**In the story.** None.
+**In the story.** The game says nothing about it.
 
 **The homage.** A thicket of bramble and alder on a slope behind the house, brown and black with only a few green leaves, chest high, too dense to push through. It leans away from the wind, thick at the top and trailing off to the south.
 
@@ -160,7 +160,7 @@ Two tile sets, two climates. The stone-and-water set has deep blue moving water,
 
 **The original.** A solid dark red band with a dotted black line along it, black below.
 
-**In the story.** None.
+**In the story.** The game says nothing about it.
 
 **The homage.** A thick, low wall rendered in oxblood red, with a black coping line along its foot and a smooth rounded top, clean and freshly painted. It frames the green inside like a picture mount.
 
@@ -178,7 +178,7 @@ Two tile sets, two climates. The stone-and-water set has deep blue moving water,
 
 **The original.** A triangle of green and black hatching, broad at the wall, running to a point.
 
-**In the story.** None.
+**In the story.** The game says nothing about it.
 
 **The homage.** Gorse or box gone wild in the corner of a wall and spread into the lawn in a wedge, dense, dark, knee to head height. The wedge is worth keeping: it looks as if the wind had blown it there.
 
@@ -196,7 +196,7 @@ Two tile sets, two climates. The stone-and-water set has deep blue moving water,
 
 **The original.** A dark deck of black and orange hatching between two rows of orange posts.
 
-**In the story.** None.
+**In the story.** The game says nothing about it.
 
 **The homage.** A heavy drawbridge that is no longer drawn: black oak planks worn hollow in the middle, thick orange-brown posts at both ends, water sliding below.
 
@@ -214,7 +214,7 @@ Two tile sets, two climates. The stone-and-water set has deep blue moving water,
 
 **The original.** A field of large brown blocks between two orange kerbs, blue shadowed water to the right.
 
-**In the story.** None.
+**In the story.** The game says nothing about it.
 
 **The homage.** A flat span of old brown brick, two carts wide, with squared kerbstones the colour of terracotta. Deep shade under the arch on its east side.
 
@@ -250,7 +250,7 @@ Two tile sets, two climates. The stone-and-water set has deep blue moving water,
 
 **The original.** A deep blue channel with ragged black banks that bends round the north-west corner, grey wave-marks, earth and thin grass on both sides.
 
-**In the story.** None.
+**In the story.** The game says nothing about it.
 
 **The homage.** Slow, dark blue water, an old river bent into a ring, banks undercut and crumbling, wide in the bends and narrow in the reaches. A market behind a moat should look a little nervous.
 
@@ -268,7 +268,7 @@ Two tile sets, two climates. The stone-and-water set has deep blue moving water,
 
 **The original.** The same water in a long upright stretch, narrower, its banks bitten.
 
-**In the story.** None.
+**In the story.** The game says nothing about it.
 
 **The homage.** The same slow water in the shade of the red wall for half the day: steep, narrow, nearly black under the near bank and blue in the middle. The banks are bitten into the same small scallops, close enough to throw a hat across.
 
@@ -340,7 +340,7 @@ Two tile sets, two climates. The stone-and-water set has deep blue moving water,
 
 **The original.** The same rough stone, but in steps, five or six blocks deep, running down along the corner like a staircase.
 
-**In the story.** None.
+**In the story.** The game says nothing about it.
 
 **The homage.** A tumbled buttress of white and grey rubble in the corner of the poor quarter, stepped like a giant’s stair where the wall has slumped outwards and was never put right. One tree in front.
 
@@ -376,7 +376,7 @@ Two tile sets, two climates. The stone-and-water set has deep blue moving water,
 
 **The original.** A tilted ball of green and black leaves with yellow lights at the upper left and a blue edge at the lower right, and a black shadow like a second ball below it.
 
-**In the story.** None.
+**In the story.** The game says nothing about it.
 
 **The homage.** A single, clipped-looking shade tree, dome of small leaves, straw-yellow where the sun hits the north-west, deep blue-green underneath, standing in a round bed of bare earth. Its shadow is as large as itself and lies to the south-east. The blue in the shade is the trademark; use it on every tree in the book.
 
@@ -394,7 +394,7 @@ Two tile sets, two climates. The stone-and-water set has deep blue moving water,
 
 **The original.** Two such trees, one large, one small, their shadows running together; the corner of a chimney and of a white fence get into the piece.
 
-**In the story.** None.
+**In the story.** The game says nothing about it.
 
 **The homage.** Two shade trees of different ages with their crowns nearly touching over one pool of black shade, straw-yellow on the north-west of each, deep blue in the hollow between them. The big one leans over the little one like a relative. As with the round tree, the blue underside is the mark.
 
@@ -412,7 +412,7 @@ Two tile sets, two climates. The stone-and-water set has deep blue moving water,
 
 **The original.** Twice the size of the others: a broad green cushion, yellow at the upper left, blue and black at the lower right.
 
-**In the story.** None.
+**In the story.** The game says nothing about it.
 
 **The homage.** A prairie oak standing alone, wide as a house, low-boughed, yellow-green on the sunny shoulder and blue-black below, its shadow a second tree lying on the ground. In fenceless Laingsburg these crowns are the only high things between the houses, and one steers by them.
 
@@ -430,7 +430,7 @@ Two tile sets, two climates. The stone-and-water set has deep blue moving water,
 
 **The original.** A wide sheet of plain pale blue in a grey rim, black along the inner left and top edges, and in its middle a small framed island with an orange-grey stone on it.
 
-**In the story.** None. Pale blue is still water in these towns.
+**In the story.** Pale blue is still water in these towns.
 
 **The homage.** A formal basin, long and shallow, brim-full, so still that it holds the sky: pale ice-blue, without a ripple, in a kerb of grey stone sunk a hand below it. In the middle a small square island with a rounded boulder, set there like a work of art.
 
@@ -448,7 +448,7 @@ Two tile sets, two climates. The stone-and-water set has deep blue moving water,
 
 **The original.** A small pale blue square, grey rim, one orange stone in the middle with its shadow.
 
-**In the story.** None.
+**In the story.** The game says nothing about it.
 
 **The homage.** The large basin in little: a square of pale sky in a grey kerb, brim-full and unmoving, with one round, orange-grey stone in the middle just proud of the water. The stone has a small black crescent of shade to the south-east, and that is the only sign that the water is there at all.
 
@@ -466,7 +466,7 @@ Two tile sets, two climates. The stone-and-water set has deep blue moving water,
 
 **The original.** A pale blue rectangle in a grey rim with three orange-grey stones, each casting a black crescent.
 
-**In the story.** None.
+**In the story.** The game says nothing about it.
 
 **The homage.** Still water, three rounded stones placed so that no line joins them. The number of stones differs from town to town and must be kept: one, two at Holy Point, three here, four at Mazelton.
 
@@ -484,7 +484,7 @@ Two tile sets, two climates. The stone-and-water set has deep blue moving water,
 
 **The original.** Bright green with black and orange flecks, squared off, with a shadow to the right and below.
 
-**In the story.** None.
+**In the story.** The game says nothing about it.
 
 **The homage.** Box hedge cut to the height of a man’s chest with a string and a level, dense, glossy, rust-brown twigs showing through. Straight sides, right angles.
 
@@ -502,7 +502,7 @@ Two tile sets, two climates. The stone-and-water set has deep blue moving water,
 
 **The original.** A green hedge as a frame, and in it rows of orange, yellow, white and purple dabs.
 
-**In the story.** None.
+**In the story.** The game says nothing about it.
 
 **The homage.** A raised bed walled in clipped green and crammed with marigold orange, straw yellow, white and clumps of orchid purple. Planted in rows by a town that likes order and colour equally. The purple comes in separate round clumps, seven or eight of them.
 
@@ -520,7 +520,7 @@ Two tile sets, two climates. The stone-and-water set has deep blue moving water,
 
 **The original.** The same flowers without a hedge, in the shape of a stair or a letter L.
 
-**In the story.** None.
+**In the story.** The game says nothing about it.
 
 **The homage.** Orange and yellow flowers thick as a rug, purple clumps along it, a low edge to the south and east. The odd ground plans, stairs, hooks and a letter U, are the original’s, and make Holy Point’s garden look like writing seen from above. Keep them cell by cell.
 
@@ -538,7 +538,7 @@ Two tile sets, two climates. The stone-and-water set has deep blue moving water,
 
 **The original.** A rectangle of orange with yellow and black dashes, no purple, grass above it, a white picket fence on its right.
 
-**In the story.** None. It is made of the flower beds’ own pieces with the purple left out, and it stops you as they do.
+**In the story.** It is made of the flower beds’ own pieces with the purple left out, and it stops you as they do.
 
 **The homage.** A small kitchen garden: ripe barley or yellow flowers in tight rows, orange earth between, tucked behind white pickets. Smaller and plainer than the show beds of the town, somebody’s own.
 
@@ -664,7 +664,7 @@ Two tile sets, two climates. The stone-and-water set has deep blue moving water,
 
 **The original.** Small grey blocks each with a white cross and a black shadow.
 
-**In the story.** None. This is a planet where many are said to die.
+**In the story.** This is a planet where many are said to die.
 
 **The homage.** Short, upright grey stones, a white mark cut into each, leaning a little and never in the same direction. Close grass. The mark is a cross in the original; a plain upright and bar, not a crucifix.
 
@@ -700,7 +700,7 @@ Two tile sets, two climates. The stone-and-water set has deep blue moving water,
 
 **The original.** A swinging ribbon of flat blue with round bays, green stipple of reeds on both banks, no wave-marks at all.
 
-**In the story.** None.
+**In the story.** The game says nothing about it.
 
 **The homage.** A slow, reedy brook that has all day, blue as enamel, swelling and narrowing, thick sedge on both sides leaning over it. Silent, unlike the river of Big Rapids. One small brown snag in it, upstream of the bridge.
 
@@ -718,7 +718,7 @@ Two tile sets, two climates. The stone-and-water set has deep blue moving water,
 
 **The original.** Dark red planks with black gaps, an orange line along top and bottom.
 
-**In the story.** None.
+**In the story.** The game says nothing about it.
 
 **The homage.** A painted timber bridge, dark red like a barn door, broad boards with gaps you can see water through, a thin rail edged in orange on each side. The one strong colour in a brown and green town, and visible from both ends of it.
 
@@ -736,7 +736,7 @@ Two tile sets, two climates. The stone-and-water set has deep blue moving water,
 
 **The original.** Blue water running to a flat end at the stone wall, reeds, and a leaning tree with a thick blue and black shadow.
 
-**In the story.** None.
+**In the story.** The game says nothing about it.
 
 **The homage.** The brook dives under the wall through a low black arch. A big leaning willow stands over the pool with its crown in the water’s light.
 
@@ -754,7 +754,7 @@ Two tile sets, two climates. The stone-and-water set has deep blue moving water,
 
 **The original.** A small black oval crossed by an orange bar, with a pale blue rim and a shadow.
 
-**In the story.** None.
+**In the story.** The game says nothing about it.
 
 **The homage.** A round well with a whitewashed rim, knee high, a brown pole across it on two forks, black inside. The chalk-pale ring is the mark; from the far side of town it is a small white oval in the grass with a dark eye. Its shadow falls short, for it is low.
 
@@ -772,7 +772,7 @@ Two tile sets, two climates. The stone-and-water set has deep blue moving water,
 
 **The original.** A dashed white line with a black shadow, notched at each post.
 
-**In the story.** None.
+**In the story.** The game says nothing about it.
 
 **The homage.** Low white pickets, knee to thigh high, weathered, a post every pace. Laingsburg is the one town without a wall; this is all it has against marauders.
 
@@ -790,7 +790,7 @@ Two tile sets, two climates. The stone-and-water set has deep blue moving water,
 
 **The original.** A level white line and an upright one meet at the top right, each with its black shadow on the inner side of the corner.
 
-**In the story.** None.
+**In the story.** The game says nothing about it.
 
 **The homage.** The low white pickets turning a right angle round a slightly taller, square-topped corner post. The two shadows cross behind it. Every yard in this book turns its corners square; there are no curved fences.
 
@@ -808,7 +808,7 @@ Two tile sets, two climates. The stone-and-water set has deep blue moving water,
 
 **The original.** An upright and a level run of pickets with grass inside.
 
-**In the story.** None.
+**In the story.** The game says nothing about it.
 
 **The homage.** The south-west corner of the prairie town: the same white pickets, but here the grass stands long against the inside where nobody mows, and hides their feet. Beyond the fence the open land begins without any other sign.
 

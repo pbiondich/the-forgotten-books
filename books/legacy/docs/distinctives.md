@@ -11,7 +11,7 @@ The neighbour to keep apart from is Landor (*Questron II*, 1988). The two share 
 | Home | a castle, a wizard, visions | **a museum** seen through your own eyes, on a planet of farmers, built by beings from elsewhere |
 | How the story moves | ranks given by a wizard | **coins put into display cases**, each a doorway |
 | Shops | their trade is written on the floor in front of them | **nothing is written anywhere**; you walk in and the roof comes off |
-| Townsfolk | many, who talk | **only guards in the streets and one merchant behind each counter** |
+| Townsfolk | townsfolk who stand about and talk | **only guards in the streets and one merchant behind each counter** |
 | Figures | drawn in many colours | **one flat colour each, and the colour says who it is** |
 | Mountains | grey, with snow | **brown and black, no snow** |
 | Light | high noon, a green summer | **fire against cold glass**; outdoors a low sun in the north-west and long black shadows |
@@ -235,7 +235,7 @@ All of them play by the original’s rules (`tables/gaming.json`); this is about
 
 **Why it matters.** It is a funny game, and never winks at you while it is being funny.
 
-**The rule.** The words are the original’s until Paul has edited them. The look must allow for deadpan: paintings and places are done in full earnest, and the joke stays in the text. Important speeches are spelled out slowly and cannot be hurried by accident. Nothing we add may explain a joke.
+**The rule.** The words are the original’s until Paul has edited them. The game opens with words alone, a dead man by the road and what you take from him, and only then comes the first picture, the museum’s corridor; keep that order, darkness and text first. The look must allow for deadpan: paintings and places are done in full earnest, and the joke stays in the text. Important speeches are spelled out slowly and cannot be hurried by accident. Nothing we add may explain a joke.
 
 ## 15. The pace
 
@@ -253,7 +253,7 @@ These may follow the family’s manner freely:
 - faces, clothes, hands and folds of the figures, and their backs;
 - heights of ground, which the original does not have, and the insides of trees, grass and water;
 - the bar, the box, the journal, the parchment map, saving, settings, touch and controller;
-- how a blow, a bolt or a spell is shown;
+- how a blow, a bolt or a spell is shown, and above all the original’s flashing of the whole screen: use a slow glow or a coloured edge instead, and no flicker;
 - running text in mixed case and in the family’s reading face;
 - small life that does not walk: smoke, moths round a torch, a fish in the moat;
 - the capital letters, the raster stripes, the four-colour cells and other marks of the machine. They were its limits and not its wishes.

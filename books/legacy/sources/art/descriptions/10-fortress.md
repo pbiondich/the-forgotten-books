@@ -34,7 +34,7 @@ Where the castle is piped and polished, this is torn. The remake must keep that 
 
 **The original.** Light red floor with small grey rings, bounded by a crumbled black and white rim, in bends without a straight line.
 
-**In the story.** None.
+**In the story.** The game says nothing about it.
 
 **The homage.** Passages gnawed rather than cut: waist-high rubble along the foot of the rock, corners rubbed smooth by shoulders, a floor of rust-red gravel with darker rings in it like dried puddles. Low red light from nowhere in particular.
 
@@ -106,7 +106,7 @@ Where the castle is piped and polished, this is torn. The remake must keep that 
 
 **The original.** Three black balls each with a white glint, on red gravel.
 
-**In the story.** None.
+**In the story.** The game says nothing about it.
 
 **The homage.** Three iron shot, big as a man’s head, black and greasy, one glint apiece on the north-west shoulder, lying where they rolled in the red gravel, with a drag mark behind one of them. Never a tidy pyramid.
 
@@ -124,7 +124,7 @@ Where the castle is piped and polished, this is torn. The remake must keep that 
 
 **The original.** A tongue of green runs up from the bottom into the red gravel between two shoulders of rock; a cannon on either side.
 
-**In the story.** None.
+**In the story.** The game says nothing about it.
 
 **The homage.** Where the outside leaks in: grass and daylight in a widening mouth of rock, two guns left and right with their muzzles crossed on the entrance. The only green one sees down here.
 
@@ -160,7 +160,7 @@ Where the castle is piped and polished, this is torn. The remake must keep that 
 
 **The original.** Dark red seat, light red bar across the back, black arms.
 
-**In the story.** None.
+**In the story.** The game says nothing about it.
 
 **The homage.** A heavy arm-chair in dark red leather with a pale worn strip across the back where somebody’s shoulders have been for years, black arms that end in claws. Seen from above it is a square with ears. Each of the three stands at a different angle.
 
@@ -358,7 +358,7 @@ Where the castle is piped and polished, this is torn. The remake must keep that 
 
 **The original.** Blue water with a soft red dotted margin along the top and right.
 
-**In the story.** None.
+**In the story.** The game says nothing about it.
 
 **The homage.** Where the gravel slopes into the pool without a kerb: red mud, a dark wet line, then blue-black. The margin is soft and dotted, as if the water had been higher last week. This is where one stands to throw the ice.
 

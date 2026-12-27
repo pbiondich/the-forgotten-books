@@ -214,7 +214,7 @@ def creatures(*idents: str):
 
 def dungeon(first: int, last: int):
     things = [Thing(a["name"], a["id"], 0) for a in ART.values() if a["group"] == "dungeon-creatures" and first <= int(a["id"].split("-")[2]) <= last]
-    return grid(things, 3, 1536, 1152, fill=(0.8, 0.84))
+    return grid(things, 3, 1536, 1024, fill=(0.8, 0.84))
 
 
 def style():
@@ -246,7 +246,7 @@ def style():
     right = [
         ("1987: THE MUSEUM INSIDE", [fit(whole("museum-corridor"), half, 384, False), fit(whole("museum-long-corridor"), half, 384, False)]),
         ("1987: THE MUSEUM OUTSIDE, AND A TOWN", [fit(whole("title"), half, 360, False), fit(flat(place("cobbleton", 27, 0, 30, 22)), half, 360, False)]),
-        ("1987: THE CASTLE, AND THE WARLORD'S FORTRESS", [fit(flat(place("castle-1", 25, 58, 30, 22)), half, 360, False), fit(flat(place("fortress-1", 60, 6, 30, 22)), half, 360, False)]),
+        ("1987: THE CASTLE, AND THE WARLORD'S FORTRESS", [fit(flat(place("castle-1", 19, 22, 32, 24)), half, 360, False), fit(flat(place("fortress-1", 60, 6, 30, 22)), half, 360, False)]),
         ("1987: CREATURES, IN THE DUNGEON AND IN THE OPEN", [
             fit(whole("corridor-with-things"), half, 368, False),
             cards(half, 368)]),
@@ -285,8 +285,8 @@ def style():
             page.paste(paint, (gap + n * each, y + 62, gap + (n + 1) * each - 6, y + 150))
         out[key] = page
     for name, image, scale in (
-        ("museum", original("museum-corridor"), 8), ("town", place("cobbleton", 29, 0, 25, 17), 7),
-        ("land", place("tarmalon", 102, 34, 24, 16), 8), ("castle", place("castle-1", 29, 62, 25, 17), 7),
+        ("museum", original("museum-corridor"), 8), ("town", place("cobbleton", 26, 1, 36, 24), 5),
+        ("land", place("tarmalon", 102, 34, 24, 16), 8), ("castle", place("castle-1", 15, 22, 36, 24), 5),
     ):
         out[f"upload-{name}"] = flat(enlarged(image, scale))
     return out
@@ -316,7 +316,7 @@ SHEETS = {
     "04-people": lambda: grid(
         [Thing(k, "merchant", ground=0) for k in KEEPERS]
         + [Thing("Casandra", "casandra-figure", ground=12), Thing("sick nobleman", "sick-nobleman", ground=12),
-           Thing("wizard of potions", "potion-wizard", ground=12), Thing("the Warlord", "warlord", 0)], 4, 1536, 1152),
+           Thing("wizard of potions", "potion-wizard", ground=12), Thing("the Warlord", "warlord", 0)], 4, 1536, 1024),
     "05-creatures-road": lambda: creatures("creature-00-pixie", "creature-01-strider", "creature-02-farmer", "creature-03-eaton-warrior",
                                            "creature-04-bandit", "creature-05-shadow-wisp", "creature-06-huggyn", "creature-11-wind-stalker"),
     "06-creatures-grass-and-forest": lambda: creatures("creature-12-scorpod", "creature-13-bone-dweller", "creature-14-practon-piercer", "creature-15-carrion-mangler",
@@ -328,7 +328,7 @@ SHEETS = {
     "09-raft-and-pegasus": lambda: grid(
         [Thing(f"raft, sail {n}", "raft-sailing", f) for n, f in (("slack", 3), ("filling", 4), ("full", 5))]
         + [Thing(f"raft waiting, flag {n + 1}", "raft-empty", n) for n in range(3)]
-        + [Thing(f"Pegasus, wings {n}", "pegasus-flying", f) for n, f in (("up", 3), ("level", 4), ("down", 5))], 3, 1536, 1152),
+        + [Thing(f"Pegasus, wings {n}", "pegasus-flying", f) for n, f in (("up", 3), ("level", 4), ("down", 5))], 3, 1536, 1024),
     "10-dungeon-upper": lambda: dungeon(0, 5),
     "11-dungeon-lower": lambda: dungeon(6, 11),
     "12-exhibits-with-coins": lambda: panels([
@@ -349,12 +349,12 @@ SHEETS = {
         Thing("stone: hidden", "die", 0, ground=0), Thing("stone: five", "die", 5, ground=0),
         Thing("bumper right", "flip-flop-bumper", 0, ground=11, crop=(4, 0, 18, 8)), Thing("bumper left", "flip-flop-bumper", 1, ground=11, crop=(4, 0, 18, 8)),
         Thing("ball", "flip-flop-ball"),
-        Thing("bucket, white", "flip-flop-board", crop=(72, 131, 92, 144)), Thing("bucket, red", "flip-flop-board", crop=(92, 131, 112, 144))], 5, 1920, 1024, fill=(0.62, 0.55), each=True),
+        Thing("bucket, white", "flip-flop-board", crop=(72, 131, 92, 144)), Thing("bucket, red", "flip-flop-board", crop=(92, 131, 112, 144))], 5, 1536, 1024, fill=(0.66, 0.6), each=True),
     "16-stadium": lambda: grid(
         [Thing(f"shield, {way}", "stadium-figure-armor", f, ground=0, trim=True) for f, way in enumerate(("from behind", "facing right", "facing us", "facing left"))]
         + [Thing(f"bow, {way}", "stadium-figure-weapon", f, ground=0, trim=True) for f, way in enumerate(("from behind", "facing right", "facing us", "facing left"))]
         + [Thing("firebolt, to the right, 1", "stadium-moving-things", 14), Thing("firebolt, to the right, 2", "stadium-moving-things", 16),
-           Thing("firebolt, towards us, 1", "stadium-moving-things", 2), Thing("firebolt, towards us, 2", "stadium-moving-things", 3)], 4, 1536, 1152, fill=(0.6, 0.6)),
+           Thing("firebolt, towards us, 1", "stadium-moving-things", 2), Thing("firebolt, towards us, 2", "stadium-moving-things", 3)], 4, 1536, 1024, fill=(0.6, 0.6)),
     "17-title-and-ending": lambda: panels([
         Thing("Title: the museum", "title"), Thing("Ending: the book", "ending-1-the-book"), Thing("Ending: burning town", "ending-2-burning-town"),
         Thing("Ending: the peasant", "ending-3-the-peasant"), Thing("Ending: the test again", "ending-4-dungeon-door"),

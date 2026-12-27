@@ -70,7 +70,7 @@ For the remake: floors of near-black boards or flags with lamplight falling only
 
 **The original.** A long grey-orange chequered shelf with yellow dashes hanging from its front, a scrap of yellow in the corner beside the keeper.
 
-**In the story.** None.
+**In the story.** The game says nothing about it.
 
 **The homage.** Rough deal shelves along the back wall, and along their front a row of small bright things that catch the lamp: brass buckles, knife hilts, jars, keys, whatever the house deals in. From the counter one sees glints, not goods.
 
@@ -88,7 +88,7 @@ For the remake: floors of near-black boards or flags with lamplight falling only
 
 **The original.** A royal blue strip with yellow dashes along its edge.
 
-**In the story.** None.
+**In the story.** The game says nothing about it.
 
 **The homage.** A cabinet lacquered in royal blue with small brass handles all down the front, a hundred little drawers. Better than a shelf; for banks and magicians.
 
@@ -106,7 +106,7 @@ For the remake: floors of near-black boards or flags with lamplight falling only
 
 **The original.** A flat, plain grey bar along the back wall with short yellow dashes hanging just below its front edge, unevenly spaced.
 
-**In the story.** None.
+**In the story.** The game says nothing about it.
 
 **The homage.** Slate or iron shelving, plain and heavy, a hand deep, with small yellow glints along the front edge in irregular groups: two together, then one, then a gap where something has been sold. It is the commonest shelf in the twelve towns and should be the least remarkable thing in a room.
 
@@ -124,7 +124,7 @@ For the remake: floors of near-black boards or flags with lamplight falling only
 
 **The original.** A few yellow dashes on black near the keeper’s head.
 
-**In the story.** None.
+**In the story.** The game says nothing about it.
 
 **The homage.** A small heap of brass and gold odds and ends on the floor in the corner, just inside the lamplight: buckles, a dented bowl, a helmet cheek.
 
@@ -338,7 +338,7 @@ For the remake: floors of near-black boards or flags with lamplight falling only
 
 **Where.** Thornberry, south-west, on the rich side: the bank at the front and the mint behind it. Alanville and Holy Point have mints too.
 
-**The original.** Cream-coloured walls woven of pale blue, yellow and orange; at the right the bank counter with its man; at the left, behind two short walls, two big grey blocks with yellow along their edges. Four grey-chequered patches in the walls lie under the chimneys.
+**The original.** Cream-coloured walls, a weave of pale blue and orange; at the right the bank counter with its man; at the left, behind two short walls, two big grey blocks with yellow along their edges. Four grey-chequered patches in the walls lie under the chimneys.
 
 **In the story.** “You find … bags of gold!” Once a visit, and there is less each time.
 
@@ -358,7 +358,7 @@ For the remake: floors of near-black boards or flags with lamplight falling only
 
 **The original.** Walls of orange-grey blocks with black joints, one straight counter, one bent one.
 
-**In the story.** None.
+**In the story.** The game says nothing about it.
 
 **The homage.** Bare block walls, thick and cool, with the river’s damp in them, warm brown where the lamps reach. Two keepers, one straight counter and one bent like an elbow, and a clear dark floor between them wide enough to swing what you are buying.
 
@@ -394,7 +394,7 @@ For the remake: floors of near-black boards or flags with lamplight falling only
 
 **The original.** Red-and-grey dotted walls around a long narrow black room; the keeper, one block of counter and one shelf crowded into the right end.
 
-**In the story.** None.
+**In the story.** The game says nothing about it.
 
 **The homage.** A long empty shooting-gallery of a shop with red brick walls, all the business squeezed into the far east corner. The length is for trying out the goods.
 
@@ -484,7 +484,7 @@ For the remake: floors of near-black boards or flags with lamplight falling only
 
 **The original.** Dark red bricks with gaps between them, cells in three corners.
 
-**In the story.** None.
+**In the story.** The game says nothing about it.
 
 **The homage.** Heavy, dark, almost purple brick in short piers with bars between them, more cage than house: three cells in the corners, a crooked passage through the middle, and the jailer where the passage bends, so that nothing gets by him.
 
@@ -610,7 +610,7 @@ For the remake: floors of near-black boards or flags with lamplight falling only
 
 **The original.** A grey-and-black chequered patch in the wall with a bit of the outside chimney beside it.
 
-**In the story.** None. Such patches lie wherever a chimney stands above.
+**In the story.** Such patches lie wherever a chimney stands above.
 
 **The homage.** A hearth let into the thickness of the wall, soot-black, with an iron basket of embers and a bed of grey ash that spills over the sill. The grey chequer of the original is that ash. Seen from above it is a dim, warm patch in the wall exactly under the chimney outside.
 

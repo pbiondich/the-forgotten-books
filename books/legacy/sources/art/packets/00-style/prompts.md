@@ -31,9 +31,9 @@ The second image is the original screen from 1987, enlarged. Show the same place
 
 One landscape image, 1536 x 1024 or larger. No people, no creatures, no text, no interface, no frame.
 
-The place: a town seen from above through a camera tilted steeply down, about 25 paces wide. The houses are low, so what one sees is roofs, each in its own bold colours and pattern: at the top a hipped roof of royal blue tiles; in the middle a guildhall under folded roofs of white lead, brilliant on the upper left faces and slate grey on the lower right, with a white stair on its left side. Two round shade trees stand to the left of the blue roof, yellow-green on the upper left and deep blue on the lower right. A clipped green hedge frames a bed of orange, yellow and purple flowers. The ground is red brick paving with some bare earth round the houses, and a wall of rough black and white stone runs along the top.
+The place: a town seen from above through a camera tilted steeply down. The houses are low, so what one sees is roofs, each in its own bold colours and pattern. Top middle: a hipped roof of royal blue tiles. Centre: a guildhall in three parts under sharply folded roofs of white lead, brilliant on the upper left faces and slate grey on the lower right ones, with a white stair on its left side. Upper right corner: part of a roof of big fish-scale tiles, yellow above and orange below. Round shade trees, yellow-green on the upper left and deep blue on the lower right. Right of the centre a clipped green hedge frames a bed of orange, yellow and purple flowers. The ground is red brick paving, with bare orange earth round the houses and trees and a bright lawn by the flowers.
 The sun is low in the upper left. Every house, tree and wall throws a long, dark, blue-black shadow to the lower right.
-No signboards, no awnings, no people. A dark blue doormat lies before a door.
+No signboards, no awnings, no chimneys here, no people.
 ```
 
 ## C. The open land
@@ -63,6 +63,6 @@ The second image is the original screen from 1987, enlarged. Show the same place
 
 One landscape image, 1536 x 1024 or larger. No people, no creatures, no text, no interface, no frame.
 
-The place: the entrance hall of a strange castle, seen from above through a tilted camera, with no ceiling. A lawn-green carpet from side to side and a broad runner of orchid-purple and grey checks leading up to a long rectangular pool. The pool has a stepped rim of white marble and grey stone with a thin gilt line, and dark lapis water dancing as under fine rain. The walls are thick solid masses of one flat colour, orchid purple, smooth as lacquer, about as high as a man’s chest, with flat tops and a double line of white piping running along every edge.
+The place: rooms of a strange castle seen from above through a tilted camera, with no ceiling. The walls are thick solid masses of one flat colour, smooth as lacquer, about as high as a man’s chest, with flat tops and a double line of white piping running along every edge: orchid purple nearly everywhere, dark oxblood red in the upper left. The floors are grey stone checks shot with purple in some rooms and with lapis blue in others. On the right a square pool with a stepped rim of white marble, grey stone and a thin gilt line, dark blue water dancing in it as under fine rain. At the lower left a dining hall: a long table under a dark red cloth, small dark red stools with white legs along the walls, three stuffed animal heads mounted on the side walls. A dark red travelling chest stands in a niche. A door of black iron with red panels closes a passage at the left.
 Even, clear, slightly unreal light. No torches, no tapestries, no grey stone walls.
 ```

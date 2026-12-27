@@ -70,6 +70,16 @@ These two facts belong in `routines.json`.
 - The descriptions of town houses run close to one another where the houses do. They differ in what matters to a builder: colour, pattern, trade and place.
 - Some invented touches are small jokes of ours. They are marked under “Invented” and can go without loss.
 
-## The critic
+## The second pass
 
-*To be filled in after the second pass.*
+The brief asked for a fresh critic. The builder had no means of starting one, so **no second pair of eyes has seen this work**. The builder went over it again as a critic would: the sheets one by one, the descriptions against the pictures, the prompts against the sheets, and by program whether every colour named in “The original” occurs in that picture. A fresh critic is still wanted, best with packets 00, 01 and 10 and the creatures of the land.
+
+What that pass found and changed:
+
+- The Neural Cloud had been cut out like the others, and only its three dark marks were left. It keeps its yellow now.
+- The two reference windows for the pictures of a town and of the castle were badly chosen: the first cut through every roof, the second had no wall in it, though walls are what is particular about the castle. Both are new, and their words with them.
+- Small objects (stuffed heads, bumpers, firebolts) were lost in their cells. They are now as large as the cell allows. The firebolts had been cut from the wrong strip.
+- Sheets were 4 to 3 in some packets and 3 to 2 in others. All sheets of figures are 1536 x 1024 now, the size Landor’s were made at.
+- The rules at the head of three prompts contradicted what followed (pixel size of the dungeon creatures; “never from above” for two creatures that lie in the water). They agree now.
+- One description named a yellow that is not in the picture (the farmhouse of Laingsburg), and two claimed to know what players of 1987 thought. Gone.
+- `docs/distinctives.md` had claimed that ten trades have screens of their own; it is eight. It had nothing on the flashing screens of the original, which must not come back.

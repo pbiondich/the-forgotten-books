@@ -310,7 +310,7 @@ How this land differs from Landor’s, and must go on differing:
 
 **The original.** A neat hook of dark forest, like a new moon or a sickle, lying on yellow ground. It opens to the left.
 
-**In the story.** The program has no word for it. Players of 1987 will have searched it for a secret, and there is none.
+**In the story.** The program has no word for it. It looks like a sign for a secret, and there is none.
 
 **The homage.** A curved stand of black-green palms and thorn round a hollow of bare sand, too regular to be chance. Give it a hint of shade and birdsong and leave the hollow empty. It is a good joke, and part of the map.
 

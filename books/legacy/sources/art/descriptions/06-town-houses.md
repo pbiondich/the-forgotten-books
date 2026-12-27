@@ -266,7 +266,7 @@ Rules for all roofs in the remake:
 
 **In the story.** You come into town through it: from the gate the road passes under the middle pyramid.
 
-**The homage.** The grandest building in any town. Two broad halls with roofs of burnt-orange tile, and over the road, high as a gate tower, three steep caps of purple slate marching from one hall to the other. Below, the road goes through a passage deep enough to be cool. When you step in, everything lifts at once and you find that road, bank, buy-back shop and gaming tables are one house. Player after player must have walked in by accident; keep that.
+**The homage.** The grandest building in any town. Two broad halls with roofs of burnt-orange tile, and over the road, high as a gate tower, three steep caps of purple slate marching from one hall to the other. Below, the road goes through a passage deep enough to be cool. When you step in, everything lifts at once and you find that road, bank, buy-back shop and gaming tables are one house. One can walk into it without having meant to; keep that.
 
 **Invented.** The passage’s coolness and depth.
 
@@ -774,7 +774,7 @@ Rules for all roofs in the remake:
 
 ### farmhouse-white-yellow
 
-**Farmhouse with a white, yellow and grey hip roof: healer and school, Laingsburg.** Becomes a solid model.
+**Farmhouse with a cream and grey hip roof: healer and school, Laingsburg.** Becomes a solid model.
 
 <!-- facts -->
 *96 x 144 dots, dots two wide; cut from `towns/laingsburg` at 41,20. Colours: black (0), red (2), cyan (3), green (5), blue (6), orange (8), grey (12).* [The original, enlarged](../../../data/pictures/large/town-outside/farmhouse-white-yellow.png)
@@ -782,7 +782,7 @@ Rules for all roofs in the remake:
 
 **Where.** Laingsburg, in the middle. Healer: Barber’s Bloodletting. School: Prairie School.
 
-**The original.** A tall hipped roof, left side cream woven from pale blue, yellow and orange, right side flat grey, a short ridge, a square pale-rimmed chimney at the foot.
+**The original.** A tall hipped roof, left side a weave of pale blue and orange that reads as cream, right side flat grey, a short ridge, a square pale-rimmed chimney at the foot.
 
 **In the story.** One building for both: the beds at the north end, the desks at the south. “Laingsburg is under attack.” After that the healer is gone.
 

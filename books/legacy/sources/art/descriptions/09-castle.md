@@ -200,7 +200,7 @@ Rules for the builder:
 
 **The original.** A broad red table whose foot juts towards us, nine stools behind it in a row, all on one side.
 
-**In the story.** None.
+**In the story.** The game says nothing about it.
 
 **The homage.** High table: a T of dark red cloth, nine red stools with white legs along the far edge, facing the room, none opposite. Two pools of water left and right, two heads on the pillar to the east. One sees that nine persons sat here and looked at whoever stood in the middle.
 
@@ -218,7 +218,7 @@ Rules for the builder:
 
 **The original.** A dark red seat between two white bars, twice as wide as deep, on the floor’s grey.
 
-**In the story.** None.
+**In the story.** The game says nothing about it.
 
 **The homage.** A folding stool with white-painted legs and a dark red leather seat, small enough to carry in one hand. The white must show at both ends from above, for that is all that makes it a seat and not a stain.
 
@@ -236,7 +236,7 @@ Rules for the builder:
 
 **The original.** The same dark red seat with its two white bars, turned a quarter: now higher than wide.
 
-**In the story.** None.
+**In the story.** The game says nothing about it.
 
 **The homage.** The same folding stool standing against the west wall of the dining hall, its white legs north and south of the seat. One model, turned.
 
@@ -596,7 +596,7 @@ Rules for the builder:
 
 **The original.** A pale blue mass with white and grey piping turning corners, purple floor on one side and a pale blue check on the other, chests in the niches.
 
-**In the story.** None.
+**In the story.** The game says nothing about it.
 
 **The homage.** Where purple ends and ice begins. Walls as smooth as the others, but the colour of the museum’s glass, matt, cool, with a grey inner line. They seem to give off a little light.
 

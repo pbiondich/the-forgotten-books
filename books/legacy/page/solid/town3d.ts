@@ -9,7 +9,7 @@ import { Flora, LEAVES, type Tree } from './flora.ts';
 import { M, Mason, masonry, mesh } from './mason.ts';
 import { TILT, type Outdoors } from './outdoors.ts';
 import { flowers, turf } from './garden.ts';
-import { lifted, outdoors, rooms, soils, stands, trees, type Rooms, type Soil } from './town-plan.ts';
+import { lifted, outdoors, rooms, soil, soils, stands, trees, type Rooms, type Soil } from './town-plan.ts';
 import { STYLES, styled, type Style, type Wing } from './town-style.ts';
 
 export const HIGH = 2.3, OUTER = 1.9;
@@ -52,7 +52,7 @@ export class Town3D {
     const t = new T.DataTexture(px, WIDTH, HEIGHT, T.RGBAFormat); t.magFilter = t.minFilter = T.NearestFilter; t.wrapS = t.wrapT = T.ClampToEdgeWrapping; t.needsUpdate = true; const m = new T.MeshLambertMaterial(); m.onBeforeCompile = (p) => { p.uniforms.soil = { value: t }; p.uniforms.time = this.rig.time; p.vertexShader = p.vertexShader.replace('#include <common>', '#include <common>\nvarying vec3 vPlace;').replace('#include <begin_vertex>', '#include <begin_vertex>\nvPlace = (modelMatrix * vec4(position, 1.)).xyz;'); p.fragmentShader = p.fragmentShader.replace('#include <common>', `#include <common>\nvarying vec3 vPlace; uniform sampler2D soil; uniform float time; uniform vec4 gate; vec3 mat_; ${NOISE} ${turf(0x27b84a, 0x5fd860, 0x178a3c)}`).replace('#include <color_fragment>', GROUND).replace('#include <emissivemap_fragment>', '#include <emissivemap_fragment>\ntotalEmissiveRadiance += mat_;'); p.uniforms.gate = { value: this.gate() }; }; m.customProgramCacheKey = () => 'town-ground'; const g = new T.Mesh(new T.PlaneGeometry(220, 180).rotateX(-Math.PI / 2), m); g.position.set(WIDTH / 2, 0, HEIGHT / 2); g.receiveShadow = true; this.group.add(g);
   }
   /** Whether a square of a house's store is within its walls, and not the street that was stored with it. */
-  private within(r: Rooms, c: number) { const x = c % WIDTH, y = Math.floor(c / WIDTH); return this.style.roofs[r.house]?.wings.some((w) => x >= w.x && x < w.x + w.w && y >= w.y && y < w.y + w.d) ?? false; }
+  private within(r: Rooms, c: number) { const x = c % WIDTH, y = Math.floor(c / WIDTH), t = r.tiles.get(c), s = t === undefined ? null : soil(t); if (s !== null && s !== 'mat' && s !== 'sill') return false; return this.style.roofs[r.house]?.wings.some((w) => x >= w.x && x < w.x + w.w && y >= w.y && y < w.y + w.d) ?? false; }
   /** Walls about the town, stones at the gates, water, the well. */
   private outside(b: Mason) {
     const { tiles, houses } = TOWNS[this.id], own = new Set(houses.flatMap((h) => h.squares)), at = (x: number, y: number) => (x < 0 || y < 0 || x >= WIDTH || y >= HEIGHT ? 'floor' : own.has(x + y * WIDTH) ? 'floor' : outdoors(tiles[x + y * WIDTH]));

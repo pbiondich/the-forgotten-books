@@ -41,12 +41,13 @@ The look a player meets: Paul's flat pixel figures standing in a solid, lit worl
 | `museum-plan.ts`, `museum3d.ts`, `pictures.ts` | the museum's rooms and sides out of the map; the building; the pictures in the cases |
 | `outdoors.ts`, `lie.ts`, `land3d.ts`, `flora.ts`, `places3d.ts` | sun and camera; heights out of the original's dots; the ground, sea and rock; trees; what stands for a town or the museum |
 | `town-plan.ts`, `town-style.ts`, `town3d.ts` | what every square of a town is; the roofs, a line to a wing; the building |
-| `figures.ts`, `beasts.ts`, `fight3d.ts`, `spring.ts` | figures dot for dot; creatures; the fight |
+| `garden.ts`, `mark3d.ts` | grass, flowers; the mark a press leaves on the ground |
+| `figures.ts`, `beasts.ts`, `weapons.ts`, `fight3d.ts`, `spring.ts` | figures dot for dot; creatures; weapons; the fight |
 | `mason.ts`, `kit.ts`, `colours.ts`, `lens.ts` | bricks, tiles and boards worked out dot by dot; the colours; the last pass over the picture |
 
 **Walking.** The rules know squares and nothing else. In the museum a square is a room of the passage; above ground a square is half the hero's width, and he stands on two by two. The picture follows the rules at an even pace, and in the very frame in which one step ends the next is asked for, so that a held key walks on without a stop. Two directions held together are two steps of the rules, one after the other, seen as one slant. The hero is never where the rules have not put him: he is on his way there. `page.solid.stride.ways = 4` in the console takes the slants away, to compare. A turn that was nothing but a step (`plain` in `quick.ts`) is taken in at once; any other is played by `show.ts` as in the old look.
 
-**A press** on the picture walks there. On a case it walks up and gives Xamine, on a keeper Speak, on a shut house it goes to the door, and on the museum's door it gives Use if the armband is held. A drag in the museum looks about. That is only a picture: the hero faces where he did, and the look comes back when he moves.
+**A press** on the picture walks there. Whoever stands there is asked for first, then counters, then the ground. A ring shows where he will go; a cross says that there is no way that is nearly as short as it looks. On a case it walks up and gives Xamine, on a keeper Speak, on a shut house it goes to the door, and on the museum's door it gives Use if the armband is held. A drag in the museum looks about. That is only a picture: the hero faces where he did, and the look comes back when he moves.
 
 **Another town.** Add its number and roofs to `STYLES`. `town-plan.ts` reads the brick set (Thornberry, Cobbleton, Alanville, Grand Ledge, Mazelton, Laingsburg, Holy Point) and calls what it does not know `other`; the tests fail while a house has any of those. The stone set (Isle City, Big Rapids, Thompson Crossing, Merchant Square, Eagle Hollow) numbers its tiles differently and needs a reading of its own.
 
@@ -67,7 +68,9 @@ A third book will want all of this. `press.ts`, `patch.ts`, `thumb.ts`, `badges.
 ## Stand-ins
 
 - **The fight's scene** in the original look is the land under you, three times as large, with the creature's card and your figure. The solid world stages the first fight with each kind in full; `Fight.first` says when it is one, and the save remembers who has been met.
-- **Creatures without a drawing** stand in the solid world as the original's own card, cut free of its patch (`solid/beasts.ts`; add a drawing's name to `DRAWN`). Boats and rafts are sold by the jailer's figure, used goods and armour by the armourer's, and the bank and the lender have the schoolmaster's (`KEEPERS` in `solid/town3d.ts`).
+- **Creatures without a drawing** stand in the solid world as the original's own card, whole, on its dark patch, and are fought in the short way (`solid/beasts.ts`; add a drawing's name to `DRAWN`). `staged` in the page's memory says which creatures have had their great first fight, apart from `met`, so one that was met as a card is still staged in full the first time after its drawing has come.
+- **Weapons** in a blow are small pictures of the page's own (`solid/weapons.ts`), until there are drawings.
+- **The four better armours** have no walking steps yet. The steps are looked up by name (`hero-ring-mail-side-near-leg` and so on), so they are used as soon as they are on the sheet, with no change in the code. Boats and rafts are sold by the jailer's figure, used goods and armour by the armourer's, and the bank and the lender have the schoolmaster's (`KEEPERS` in `solid/town3d.ts`).
 - **Music**: `PIECES` in `sound.ts` is empty. It says which piece belongs where, for the pieces still to be written.
 
 ## Calls that were made
@@ -138,12 +141,23 @@ The solid world:
 43. Movement glides from square to square, and slants are two steps. Nothing is in the picture that the rules have not settled.
 44. It is quicker than the old look: 11 squares a second in the open, 10 in a town, 3.6 in the museum, a quarter turn in about 0.16 seconds, all at game speed 1. Each slower speed takes a little longer.
 45. The museum is looked about in by dragging, and that never turns the hero.
-46. The camera goes down to a first fight and back by itself; the old look's moment of darkness is left out there. While it moves the figures grow with it, so for that moment their dots are no whole number of the screen's.
+46. The camera goes down to the first fight with each creature that is drawn, and back by itself, but not within six squares of a town, the museum or a cave; the old look's moment of darkness is left out there. While it moves the figures grow with it, so for that moment their dots are no whole number of the screen's.
 47. Later fights with the same creature are short and seen from above.
 48. A fight that would stand in water or in a wood is drawn on the nearest firm ground.
 49. Armour without walking steps glides with a small rise and fall.
 50. A machine that cannot keep up gets a coarser picture, by steps, and a finer one again when it can.
 51. Guards under a shut roof are not shown.
+52. Something that happens in mid-walk (a meeting, a blow, a question, a door) drops every held key, the walk and the finger on the picture. It takes a fresh press to go on. Water or rock ahead does not.
+53. Shadows are blue-black and hard, and light from the south falls on walls only.
+54. The hero has an outline when head and chest are both behind something, and nobody has a coloured shape seen through walls: that stays for the castle’s secret.
+55. A roof stays whole for the first 60 parts in 100 of its way, then goes in grains, its shadow with it. The south wall of an open house sinks to about half a square.
+56. Trees to the south of the hero bow down.
+57. The light of the first display comes round the first corner to meet a new hero, further than light would, and goes as he turns to follow it.
+58. The original’s pictures in the cases are shown as lit glass until they are painted.
+59. Going through a picture takes a second the first time and less than half of that later, and nothing goes dark.
+60. When a turn passes by itself the new look says “Time passes.” and not Pass.
+61. Under a thumb Xamine, Speak and Use come first among the commands.
+62. There are four steps of fineness, and a readout of them in the settings.
 
 ## Weak, or not checked
 

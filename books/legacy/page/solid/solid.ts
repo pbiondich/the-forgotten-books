@@ -18,7 +18,7 @@ import { Land3D } from './land3d.ts';
 import { drawn, standing } from './beasts.ts';
 import { HALF, weapon } from './weapons.ts';
 import { Mark3D } from './mark3d.ts';
-import { Fight3D, Motes } from './fight3d.ts';
+import { Fight3D, Motes, AFLOAT } from './fight3d.ts';
 import { Brawl } from './brawl.ts';
 import type { Staged } from '../show.ts';
 import { DAY, Outdoors, PACE } from './outdoors.ts';
@@ -108,7 +108,7 @@ export class Solid {
     const s = this.host.state(), who = heroIn(s), all: Standing[] = [], f = v.fight, fray = (this.fray ??= (() => { const q = new Fight3D(); air.scene.add(q.group); return q; })());
     if (f && !fray.live) this.opens(v, fray); if (!f && fray.live) { fray.end(); this.title(0, '', false); } if (f && this.name && +this.name.dataset.count! !== f.count) this.title(f.count, f.name, f.first);
     if (f) {
-      const [sx, sz] = this.pitch(x, z, v.aboard, fray), foot = land.lie!.floor(sx, sz), y0 = v.aboard ? land.deck : foot, cam = fray.view(m.calm), near = cam.near, set = ease(0, 1, clamp(fray.intro * 1.5)), beast = standing(this.a.creatures, f.kind, 0, 0, 0, near), unit = 1 / (air.ppu * near), high = (beast.high * air.k * unit) / Math.cos(cam.tilt), q = fray.run(dt, { x: sx, y: y0, z: sz, high, dot: air.k * 2, calm: m.calm, wide: w / (air.ppu * 2) }); land.clear(sx, sz, y0, 6.5, set); this.stage = [sx, sz, y0]; air.follow(sx, y0, sz, w, h, dt, { calm: m.calm, close: cam.near, tilt: cam.tilt, shift: cam.shift });
+      const [sx, sz] = this.pitch(x, z, v.aboard, fray), foot = land.lie!.floor(sx, sz), y0 = v.aboard ? land.deck : foot, cam = fray.view(m.calm), near = cam.near, set = ease(0, 1, clamp(fray.intro * 1.5)), beast = standing(this.a.creatures, f.kind, 0, 0, 0, near), unit = 1 / (air.ppu * near), high = (beast.high * air.k * unit) / Math.cos(cam.tilt), q = fray.run(dt, { x: sx, y: y0, z: sz, high, dot: air.k * 2, calm: m.calm, wide: w / (air.ppu * 2), afloat: v.aboard }); land.clear(sx, sz, y0, 6.5, set); this.stage = [sx, sz, y0]; air.follow(sx, y0, sz, w, h, dt, { calm: m.calm, close: cam.near, tilt: cam.tilt, shift: cam.shift });
       const last = m.fall < 1 ? m.fall : 1, side = fray.side, card = spot(v.card?.from ?? 3), hero = fray.heroAt, foe = fray.foeAt, fz = v.aboard ? z : land.lie!.before(x, z); // from where they met to where they fight
       hero.set(lerp(x, hero.x, set), lerp(y, hero.y, set), lerp(fz, hero.z, set)); foe.set(lerp(x + card[0], foe.x, set), lerp(y, foe.y, set), lerp(z + card[1], foe.z, set)); this.home.set(hero.x - x, hero.y - y, hero.z - fz); this.homing = 1; all.push({ ...posed(who, side > 0 ? 1 : 3, null), x: fray.heroAt.x, y: fray.heroAt.y, z: fray.heroAt.z, times: near, wash: q.hero.wash, tint: q.hero.tint }); all.push({ ...beast, x: fray.foeAt.x, y: fray.foeAt.y, z: fray.foeAt.z, flip: side < 0, wash: q.foe.wash, tint: q.foe.tint, left: last }); const hand = fray.hand, arm = hand && weapon(hand.with, hand.turn); if (hand && arm) all.push({ name: 'pixie', card: arm, x: hero.x, y: hero.y, z: hero.z + 0.3, times: near, flip: side < 0, off: [hand.x * side, hand.y - HALF], noShade: true });
     } else {
@@ -120,7 +120,7 @@ export class Solid {
   }
   /** Where the two of them can stand on firm ground: here, or a few squares off. Looked for once for each fight. */
   private pitch(x: number, z: number, aboard: boolean, f: Fight3D): [number, number] {
-    const key = `${x},${z},${f.side},${f.full}`; if (this.pitched?.key === key) return this.pitched.at; const lie = this.land!.lie!, wet = (a: number, b: number) => lie.at(lie.water, a, b), half = f.full ? 2.5 : 2.2; let best = 99, at: [number, number] = [x, z];
+    if (aboard) return [x + (AFLOAT / 2) * f.side, z - 0.35]; /* so that he stands on his own raft */ const key = `${x},${z},${f.side},${f.full}`; if (this.pitched?.key === key) return this.pitched.at; const lie = this.land!.lie!, wet = (a: number, b: number) => lie.at(lie.water, a, b), half = f.full ? 2.5 : 2.2; let best = 99, at: [number, number] = [x, z];
     if (!aboard) for (let j = -4; j <= 4; j++) for (let i = -5; i <= 5; i++) { const X = x + i * 0.8, Z = z + j * 0.8; let c = Math.hypot(i, j) * 0.09; for (const u of [-half - 0.6, -half, -half + 0.6, 0, half - 0.6, half, half + 0.6]) for (const w of [-0.7, 0.5]) { c += wet(X + u, Z + w) * (Math.abs(u) > 1 ? 0.7 : 0.25); if (lie.at(lie.core, X + u, Z + w) > 0.3) c += 0.5; } if (c < best) { best = c; at = [X, Z]; } }
     this.pitched = { key, at }; return at;
   }

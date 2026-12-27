@@ -2,7 +2,7 @@
 import test from 'node:test'; import assert from 'node:assert/strict'; import { readFileSync } from 'node:fs';
 import { Game } from '../src/game.ts'; import { overworld } from '../src/overworld.ts'; import { TOWNS } from '../src/pack/town.ts'; import { load, save } from '../src/save.ts';
 import { ITEM, type Dir, type State } from '../src/state.ts'; import { GUESTS } from '../src/town.ts'; import { groundOf, swapRoof } from '../src/town/ground.ts'; import { under } from '../src/guards.ts'; import { COMMANDS, type Call, type Command } from '../src/turn.ts'; import { TOWN } from '../src/words/town.ts'; import type { Event } from '../src/events.ts';
-import { listing } from './original/basic.ts'; import { squeeze, Tape } from './original/beside.ts'; import { TownBeside } from './original/town.ts'; import { call, hero, inTown, spots } from './town-states.ts';
+import { listing } from './original/basic.ts'; import { squeeze, Tape } from './original/beside.ts'; import { TownBeside } from './original/town.ts'; import { call, hero, inTown, spots } from './town-states.ts'; import { routeIn } from './town-bot.ts';
 
 const MANY = process.env.FULL ? 60000 : 4000;
 // The contests and the Guardians have tests of their own, and so has the open country: here only that they are called, and what the town does afterwards.
@@ -11,7 +11,8 @@ const seen = new Set<string>(), note = (events: Event[]) => { for (const e of ev
 const play = (g: Game, c: Dir | Command) => (typeof c === 'number' ? g.move(c) : g.do(c)), input = (c: Dir | Command) => (typeof c === 'number' ? { way: c } : { command: COMMANDS[c] });
 /** What is different after a turn on both sides, the original first. */
 function differ(b: TownBeside, why: string, g: Game, playing: (g: Game) => boolean): { diff: string[]; events: Event[] } {
-  const thrown = b.tape.at, asked = b.asked, theirs = b.guests; guests = 0; const out = b.port(g, playing), left = why === 'load 78', gone = g.s.place !== 'town', diff = b.compare(g.s, out.events, left || gone); note(out.events);
+  const thrown = b.tape.at, asked = b.asked, theirs = b.guests; guests = 0; const out = b.port(g, playing), left = why === 'load 78', gone = g.s.place !== 'town', jailed = out.events.some((e) => e.e === 'woke'), was = b.b.num('V8'); if (jailed) b.b.set('V8', 0); // the one difference that is meant: nobody stays in jail for ever for a killing that is found out while he sits there (docs/OPEN.md)
+  const diff = b.compare(g.s, out.events, left || gone); note(out.events); if (jailed && was) seen.add('theft forgotten in jail');
   if (left !== gone) diff.push(`place: ${why} there, ${g.s.place} here`); if (b.tape.at !== thrown) diff.push(`throws: ${thrown} there, ${b.tape.at} here`); if (out.asked !== asked) diff.push(`questions: ${asked} there, ${out.asked} here`); if (guests !== theirs) diff.push(`other programs: ${theirs} there, ${guests} here`); return { diff, events: out.events };
 }
 
@@ -63,3 +64,28 @@ test('the fortunes are the original’s, with the disk’s words for number 20, 
   for (let n = 0; n < 36; n++) assert.equal(squeeze(TOWN[`fortune${n}` as 'fortune0'][1]), squeeze(text(n).replace(/\n/g, ' ')), `fortune ${n}`); assert.ok(!('fortune36' in TOWN)); assert.equal(TOWN.fortune20[1], 'You must use each museum display to its fullest.');
   const source = listing('154'); for (const [k, [where, line]] of Object.entries(TOWN)) { if (!where) continue; const said = squeeze(where.slice(4).split(' ').map((n) => [...source.get(+n)!.matchAll(/"([^"]*)"?/g)].map((m) => m[1]).join(' ')).join(' ')); for (const part of line.split(/\{\w+\}/)) for (const w of part.split(' ').map(squeeze)) assert.ok(said.includes(w), `${k}: "${w}" is not at ${where}`); }
 });
+
+// ---- without the original: what is asked of a game, and what Paul chose ----
+const whole = (s: State) => JSON.stringify(s);
+test('a game saved at every question, and loaded, goes on as one that was not', () => {
+  let asked = 0; for (let k = 0; k < MANY / 5; k++) {
+    const t = new Tape(k * 32452843 + 7), start = inTown(t); if (t.rnd() < 0.7) Object.assign(start.town!, { alarm: false, theft: 0 }); start.dice = k; const c = call(t, start), a = new Game(structuredClone(start)); let b = load(save(new Game(structuredClone(start))))!; closed = k % 2 === 0; play(a, c); play(b, c);
+    for (let n = 0; a.question && n < 60; n++) { asked++; b = load(save(b))!; assert.deepEqual(b.question, a.question); const q = a.question, answer = q.ask === 'yes' ? t.rnd() < 0.7 : q.ask === 'way' ? Math.floor(t.rnd() * 4) : q.ask === 'pick' ? q.choices[Math.floor(t.rnd() * q.choices.length)].id : q.ask === 'amount' ? Math.floor(t.rnd() * Math.min(q.most, 200)) : {}; assert.ok(a.answer(answer)); assert.ok(b.answer(answer)); } assert.equal(whole(b.s), whole(a.s), `case ${k}: ${c}`); assert.equal(whole(load(save(b))!.s), whole(a.s));
+  } assert.ok(asked > 200, String(asked));
+});
+/** A hero with some gold, on a counter of a town with the house open. */
+function at(id: number, tile: number, change: (s: State) => void = () => {}): Game { const s = inTown(new Tape(4), id), v = s.town!; Object.assign(v, { changed: {}, opened: [], lifted: [], house: null, behind: {}, indoors: true, alarm: false, theft: 0, lenderWaits: false, fortunes: 0 }); for (const d of TOWNS[id].doors) swapRoof(v, d.x, d.y, true); Object.assign(v, spots(v).get(tile)![0]); s.hero.gold = 1000; s.dice = 5; change(s); return new Game(s); }
+const said = (g: Game) => g.take().flatMap((e) => (e.e === 'say' ? [e.id] : []));
+
+test('Paul’s choices: interest on 5,000 at most; LEAVE not while a killing is waiting to be found out; fortune 20 the disk’s, 36 never told', () => {
+  for (const [bank, after] of [[4000, 4400], [5000, 5500], [90000, 90500]]) { const g = at(0, 207, (s) => { s.hero.bank = bank; s.days = 99.9 + 10.8; s.dealings.bankDay = 10; }); g.s.dealings.bankDay = 10; g.s.days = 109.95; g.do('speak', 3); assert.equal(g.s.hero.bank, Math.floor(bank + (Math.min(5000, bank) * 99) / 999), `${bank}, about ${after}`); assert.equal(g.s.dealings.bankDay, 109); }
+  for (const [theft, alarm, place] of [[0, false, 'overworld'], [1, false, 'town'], [0, true, 'town']] as const) { const g = at(0, 207); Object.assign(g.s.town!, { theft, alarm, guards: [], acting: 0 }); g.do('leave'); assert.equal(g.s.place, place); if (place === 'town') assert.deepEqual(said(g), ['town.walkOut']); }
+  const g = at(5, 212, (s) => { s.dealings.fortune = 1; s.hero.gold = 1e6; s.story.coins = [0, 0, 0]; }), told: string[] = []; for (let n = 0; n < 72; n++) { g.s.town!.fortunes = 0; g.do('speak', true); told.push(said(g).at(-1)!); } assert.deepEqual(told, Array.from({ length: 72 }, (_, n) => `town.fortune${n % 36}`)); g.s.town!.fortunes = 3; g.do('speak', true); assert.equal(said(g).at(-1), 'town.knowNoMore');
+});
+test('the bank’s slip: interest is paid again to somebody who asks for nothing', () => { const g = at(0, 207, (s) => { s.hero.bank = 5000; s.days = 100; s.dealings.bankDay = 0; }); g.do('speak', 0); g.do('speak', 0); assert.equal(g.s.hero.bank, 6000); assert.equal(g.s.dealings.bankDay, 0); });
+test('out of jail: with a killing not yet found out as well, and from the cell one can walk out of the town', () => { for (const id of [1, 2, 5, 6, 7, 10]) {
+  const s = inTown(new Tape(9), id), v = s.town!; Object.assign(v, { ...TOWNS[id].entry, changed: {}, opened: [], lifted: [], house: null, behind: {}, indoors: false, cell: true, alarm: true, theft: 7 }); s.hero.hp = 50; s.hero.gold = 400; v.guards.forEach((o, i) => Object.assign(o, i < 2 ? { x: v.x + (v.x > 40 ? -2 : 2), y: v.y + 2 * i } : { x: 255, y: 255 })); const g = new Game(s); g.pass();
+  assert.ok(said(g).includes('town.inJail'), `town ${id}`); assert.equal(g.s.town!.alarm, false); assert.equal(g.s.town!.theft, 0); g.do('leave'); assert.deepEqual(said(g), ['town.walkOut']); g.do('speak', true); assert.ok(said(g).includes('town.getOut')); assert.equal(g.s.hero.gold, 200); assert.equal(g.s.town!.cell, false);
+  const way = routeIn(g.s.town!, null); assert.ok(way, `town ${id}: a way out`); for (const w of way!) { assert.equal(g.s.place, 'town'); g.move(w); } assert.equal(g.s.place, 'overworld'); assert.equal(g.s.dealings.wantedIn, null);
+} });
+test('every counter of every town can be walked to from where you come in, but for the jailer’s and what is behind the counters', () => { for (let id = 0; id < 12; id++) { const v = structuredClone(inTown(new Tape(1), id).town!); Object.assign(v, { ...TOWNS[id].entry, changed: {}, opened: [], lifted: [], house: null, behind: {}, indoors: false }); for (const tile of new Set(TOWNS[id].houses.flatMap((h) => h.inside).filter((c) => c >= 200 && c !== 215 && c !== 219))) assert.ok(routeIn(v, (u) => u === tile, false), `town ${id}: ${tile}`); } });

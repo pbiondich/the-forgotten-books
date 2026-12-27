@@ -28,12 +28,12 @@ export const town: PlaceModule = {
   lowAt: (s) => (s.town?.alarm ? 50 : 25), // 910
   // 100, 25000-25330
   *arrive(g, _from, how) {
-    g.sound(1); g.s.town = visit(g, how.which ?? 0); if (g.s.story.healerGone[here(g).id]) healerGone(here(g)); roundGold(g); greeting(g); guards(g); attacks(g);
+    g.sound(1); g.s.town = visit(g, how.which ?? 0); if (g.s.story.healerGone[here(g).id]) healerGone(here(g)); roundGold(g); greeting(g); attacks(g, guards(g));
   },
   // 400-800. A turn is: the hero's move or command, then the guards, a step for each and a blow from each who is near. They only stir when the alarm is up.
   *turn(g, call) {
     let floor: 0 | 1 | 2 = 0; if (call.do === 'move') floor = walk(g, call.way); else if (call.do !== 'arrive') yield* command(g, call.do);
-    guards(g); if (floor) goThroughDoor(g, floor); attacks(g);
+    const near = guards(g); if (floor) goThroughDoor(g, floor); attacks(g, near);
   },
 };
 
@@ -76,17 +76,17 @@ function goOut(g: Game): never { const v = here(g); g.s.dealings.wantedIn = v.al
 const standsOn = (v: TownVisit) => under(groundOf(v), v.x, v.y);
 
 // ---- guards ---------------------------------------------------------------------------------------------
-/** Each guard's step, if the alarm is up. 450, 720 [SYS 6157] */
-function guards(g: Game) {
-  const v = here(g); if (!v.alarm) return; const was = v.guards.map((o) => ({ x: o.x, y: o.y })); v.close = guardsStep(g.dice, groundOf(v), v.guards, v.acting, v, false);
-  v.guards.forEach((o, at) => { if (o.x !== was[at].x || o.y !== was[at].y) g.tell({ e: 'walks', at, x: o.x, y: o.y }); });
+/** Each guard's step, if the alarm is up. Whoever was near enough to strike already stays where he is, and is on the list this returns; who has only just
+ *  come up strikes the next time. 450, 720 [SYS 6157] */
+function guards(g: Game): number[] {
+  const v = here(g); if (!v.alarm) return []; const was = v.guards.map((o) => ({ x: o.x, y: o.y })), near = was.flatMap((o, at) => (at < v.acting && o.y < 128 && Math.abs(o.x - v.x) < 3 && Math.abs(o.y - v.y) < 3 ? [at] : []));
+  v.close = guardsStep(g.dice, groundOf(v), v.guards, v.acting, v, false); v.guards.forEach((o, at) => { if (o.x !== was[at].x || o.y !== was[at].y) g.tell({ e: 'walks', at, x: o.x, y: o.y }); }); return near;
 }
-/** A blow from everybody who was near enough before the step, or the jail, for somebody weak whom two of them have hold of. 3000-3100 */
-function attacks(g: Game) {
-  const s = g.s, h = s.hero, v = here(g), d = g.dice; if (!v.alarm || v.close < 1) return; if (h.hp < 90 && v.close > 1 && v.cell) return jail(g);
-  const near = v.guards.flatMap((o, at) => (at < v.acting && o.y < 128 && Math.abs(o.x - v.x) < 3 && Math.abs(o.y - v.y) < 3 ? [at] : [])); // those who have just come up are near now, too, but strike only next time
-  for (let i = 0; i < v.close; i++) {
-    g.told('town.attacked'); const at = near[i] ?? near[0] ?? 0; if (R.guardMisses(d, h.agility, 'town')) { g.told('town.guardMissed'); g.sound(14); g.tell({ e: 'attacked', by: 'guard', blows: [{ at, amount: 0 }], total: 0 }); continue; }
+/** A blow from each of them, or the jail, for somebody weak whom two have hold of. 3000-3100 */
+function attacks(g: Game, near: number[]) {
+  const s = g.s, h = s.hero, v = here(g), d = g.dice; if (h.hp < 90 && near.length > 1 && v.cell) return jail(g);
+  for (const at of near) {
+    g.told('town.attacked'); if (R.guardMisses(d, h.agility, 'town')) { g.told('town.guardMissed'); g.sound(14); g.tell({ e: 'attacked', by: 'guard', blows: [{ at, amount: 0 }], total: 0 }); continue; }
     const amount = R.guardBlow(d, packOf(v).might, s.armor.kind, h.endurance); g.told('town.blow', { damage: amount }); g.sound(12); g.tell({ e: 'attacked', by: 'guard', blows: [{ at, amount }], total: amount }); g.change('hp', -amount); roundGold(g);
     if (h.hp <= 0) { g.put('hp', 0); g.tell({ e: 'fell', how: 'died' }); g.told('town.died'); goOut(g); }
   }
@@ -201,11 +201,12 @@ function robMint(g: Game) {
 }
 
 // ---- jail -----------------------------------------------------------------------------------------------
-/** 8800-8850 */
+/** 8800-8850. In the original a killing that is not found out yet is still waiting to be: then the jailer does not answer, soon the alarm goes up, he does
+ *  not answer because of that either, no guard can get at you through the bars, and there is no way out for ever. So here it is over with the jail. */
 function jail(g: Game) {
   const v = here(g); g.sound(2); for (let i = 0; i < 6; i++) g.sound(12); g.tell({ e: 'fell', how: 'unconscious' }); g.say('town.overwhelmed'); g.tell({ e: 'scene', id: 'jail' });
   let cell = find(v, COUNTER.jailer); if (!cell) { const door = packOf(v).jail!; roof(g, door.x, door.y, v.alarm); cell = find(v, COUNTER.jailer) ?? door; }
-  v.x = cell.x; v.y = cell.y; alarm(g, false); g.tell({ e: 'moved', x: v.x, y: v.y, how: 'put' }); g.tell({ e: 'woke', where: 'jail' }); g.say('town.inJail'); g.sound(35);
+  v.x = cell.x; v.y = cell.y; v.theft = 0; alarm(g, false); g.tell({ e: 'moved', x: v.x, y: v.y, how: 'put' }); g.tell({ e: 'woke', where: 'jail' }); g.say('town.inJail'); g.sound(35);
 }
 /** What it costs to get out: half your gold, if you have 150 or more. Else all of it, and the best armour you have, or the best weapon, and in the
  *  end 100 gold that the lender will want back. Whatever is taken, you stand there with empty hands and nothing on. 8900-8990 */

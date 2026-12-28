@@ -153,6 +153,15 @@ Paul sent his orchestral recording again: "This is what I loved", and said of ou
 - "the museum art needs to be modernized... give me pictures of all of those along with robust descriptions, I will create modern versions of all of them." The eighteen pictures of the sixteen displays are described and briefed in `docs/exhibits.md`; the paintings are his to make. Assumed, his to overturn: a case shows the 1987 picture first and it sharpens into his painting, so the main shapes keep their places; 15:8; Pegasus painted in ice; the tapestry woven from the game's true map.
 - "Have you seen all of the intro of Landor pass the box art? It's way better than what we currently have for ancient. Take a look at it to see where I want to go with all of the four games." Landor's opening is the measure for every book: box, disk, the room and the machine, the first painting in sixteen colours sharpening into paint, the story in paintings, the painted hero becoming the small one in the game's own world, with no cut anywhere. The Ancients has only the sleeve so far.
 
+### The theme is Paul's orchestral recording (28 December, half past three in the afternoon)
+
+Paul: "let's use the medeival-orchestral as the theme of legacy".
+
+- In the new look, the theme (title and ending) is his orchestral recording itself, the one he made from the 1987 theme with a music model and of which he said "This is what I loved". This replaces the earlier note that nothing of that recording goes into the game.
+- The band of recorded notes stays for everything else: the open land, the museum and the pieces still to write. Its own setting of the theme stays in the repository, unused at the title.
+- The 1987 look keeps the chip's theme.
+- The recording was made with Google's Lyria; whether its terms allow this use in the gift is his to check, and he has been told so.
+
 ## Not yet decided
 
 See “For Paul” on the progress board.

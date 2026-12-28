@@ -127,6 +127,26 @@ Paul heard the theme played by the synthesized band beside his recording: "It do
 - The first round's recipes stay as what plays if the recorded notes cannot be loaded.
 - His own recording and stems remain reference only; no note is cut from them.
 
+### Music, a step back (27 December, about eight in the evening)
+
+After three rounds and several sources (free recorded notes; notes cut from his stems; a note catalogue and a lute from his music model), Paul: "i feel as if we've dug into a bit of a hole here and I'm lost. What I want to do is create a way for you to have reasonably high quality instruments through a computable form that accurately recreates and modernizes the sounds of this game." On hearing the round-two theme again (free recorded notes): "it's decent... not great, but better than your first attempt for sure".
+
+The route taken on that, proposed by the orchestrator and not objected to; his to change:
+
+- The band of free recorded notes (CC0) is the foundation.
+- His orchestral recording is the reference for arrangement and mood, not a sound to copy instrument by instrument. Notes cut from his stems and the catalogue are set aside.
+- From decent to good by three things, tried first on one short passage: a deeper set of notes, how the notes are played, the room and the mix.
+- One small thing for his ears at a time.
+
+### Music: the band is settled (27 December, twenty to nine in the evening)
+
+Paul sent his orchestral recording again: "This is what I loved", and said of ours: "drums... more complexity...". He then heard the last 34 seconds of the theme played by the band of free recorded notes with a drum part after his recording, added inner parts, a deeper set of notes, shaped playing and a better room, and said: "That'll work!"
+
+- The music of this book is a written score played in the page by a band of free recorded notes (CC0), in that manner.
+- Every written note of the 1987 theme stays; the band may play more than those notes. What is added is listed, and what is invented is marked.
+- His orchestral recording remains the reference for arrangement and mood. It, its stems, the note catalogue and the music model's lute are not used in the game.
+- Still his to say: what plays at the title of the new look (taken for now to be this band's theme, the 1987 look keeping the chip's), and whether the classical guitar may stand for the lute.
+
 ## Not yet decided
 
 See “For Paul” on the progress board.

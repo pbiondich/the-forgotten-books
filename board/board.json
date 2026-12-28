@@ -1,6 +1,6 @@
 {
- "updated": "2026-12-27T13:40:00-05:00",
- "now": "The music builder is on its second round: Paul found the synthesized band “a cheap cousin” of his recording, so the instruments will play from a small set of real, free-to-use recorded notes, with the music still written as a score. Lute, harp and drums first. It stops when there is a new set of files for his ears. The look: four target pictures still wait for his yes.",
+ "updated": "2026-12-27T20:38:00-05:00",
+ "now": "The music’s method is settled: Paul heard the band’s best case and said “That’ll work!”. The builder is now carrying that manner through the whole theme, making it light enough for a phone, and then writing the first two pieces for places, the open land and the museum. Three files will come to Paul. The look: four target pictures still wait for his yes.",
  "books": [
   {
    "id": "questron",
@@ -318,10 +318,10 @@
      "note": "Done for the first hour of the new look. The same round comes again with each place added."
     },
     {
-     "t": "Music: Landor’s method, the sound of Paul’s orchestral recording",
+     "t": "Music: a written score played by a band of real recorded notes",
      "s": "doing",
      "who": "Opus (music builder)",
-     "note": "Round 1 (the theme by a synthesized band) heard by Paul 27 December: “a cheap cousin”, the instruments not authentic, above all lute, harp and drums. Round 2, running: the same score played from real recorded notes, CC0 only, sources written down. Then his ears again. Pieces for the places come after."
+     "note": "Settled 27 December: a written score played in the page by a band of free recorded notes, with drums and added parts after Paul’s orchestral recording (“That’ll work!”). Round 5, running: the whole theme in that manner, committed with its sources and tests; then the open land and the museum. Not yet in the game; wiring follows."
     },
     {
      "t": "The fight scene: full staging for a first meeting, a short one after",
@@ -355,6 +355,38 @@
   }
  ],
  "calls": [
+  {
+   "when": "27 December, twenty to nine (Paul)",
+   "call": "“That’ll work!”: Paul accepted the band of free recorded notes as played in round four. The other routes (notes from his stems, the catalogue, the music model performing each piece) are closed. Every 1987 note stays; the band may add to them."
+  },
+  {
+   "when": "27 December, about a quarter past eight (Paul)",
+   "call": "Paul sent his orchestral recording again: “This is what I loved”, and of ours: “drums... more complexity...”. He asked whether the rest of the music and the sound effects could sound the same if the music model were the driver. Answered: the music largely yes, by a fixed prompt, the same chip input, several takes and screening; sound effects no, those stay free recordings set in the same room."
+  },
+  {
+   "when": "27 December, late evening",
+   "call": "Round four handed back: one listening file, before and after, checked here for length, level and the two halves. By measurement the new half is close to his recording in brightness (about 1300 Hz against 1340; before, 1040). Whether it is closer to what he loved is for his ears. A phone would find the deeper set heavy (about 150 MB in memory) unless each piece loads only its own notes."
+  },
+  {
+   "when": "27 December, about eight (Paul)",
+   "call": "Paul called a step back: “What I want to do is create a way for you to have reasonably high quality instruments through a computable form that accurately recreates and modernizes the sounds of this game.” The target is no longer to copy his orchestral recording instrument by instrument; the free recorded band is the base and gets better from there, one small listen at a time."
+  },
+  {
+   "when": "27 December, evening",
+   "call": "Round three handed back. Checked here: the branch is untouched, the twelve new files are in place, and a spot check confirms the builder’s main finding: the catalogue’s frame drum is one of the free library’s own recordings, sample for sample. So apart from the lute, the catalogue offers other picks from libraries we already have."
+  },
+  {
+   "when": "27 December, about six (Paul)",
+   "call": "Paul sent a catalogue of 109 single notes made on his side from the chip-note sheet. Measured here: every note on the grid and in tune, each section a different sound; but assembled rather than played, with plucked notes cut off at half a second, one drum stroke per kind, and a second pitch inside the lowest lute notes. The builder is making a third version of the band from it for his ears."
+  },
+  {
+   "when": "27 December, about two (Paul)",
+   "call": "Paul asked whether his stems could be the instruments’ base, and said the recording was made by Google’s Lyria through OpenRouter with a local model separating the stems. A stem-cut version was added to round two for comparison, kept out of the repository. He also has one compact sheet of 109 single chip notes, in eleven sections, to run through Lyria so each instrument plays alone."
+  },
+  {
+   "when": "27 December, mid afternoon",
+   "call": "The music builder handed back round two and stopped. Checked here: types clean, seven music tests pass, every note in the set names one of three libraries whose licence files read CC0 1.0, nothing of Paul’s recording is in the branch, and both new themes measure as the same piece as his recording (likeness 0.89 and 0.90 in place, 0.62 out of place). Held unmerged for his ears."
+  },
   {
    "when": "27 December, half past one (Paul)",
    "call": "Paul listened to the synthesized theme: “It does sound like a cheap cousin, and it’s because the instruments don’t sound authentic. In particular, the lute, the harp, and the drums.” He agreed that the band may play from small real recordings, as Landor’s sound effects do; the music stays a written score."

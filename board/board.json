@@ -1,6 +1,6 @@
 {
- "updated": "2026-12-27T20:37:00-05:00",
- "now": "Nothing is running. Music: Paul said what he loved is his orchestral recording itself, and that ours lacks “drums... more complexity”. One before-and-after file is with him: the last 34 seconds of the theme with a real drum part, 355 added notes, a deeper set of recorded notes and a better room. Two roads are open and his to choose: the music model performs notes written here (his sprite method, applied to music), or the computable band. The look: four target pictures still wait for his yes.",
+ "updated": "2026-12-27T20:38:00-05:00",
+ "now": "The music’s method is settled: Paul heard the band’s best case and said “That’ll work!”. The builder is now carrying that manner through the whole theme, making it light enough for a phone, and then writing the first two pieces for places, the open land and the museum. Three files will come to Paul. The look: four target pictures still wait for his yes.",
  "books": [
   {
    "id": "questron",
@@ -320,8 +320,8 @@
     {
      "t": "Music: a written score played by a band of real recorded notes",
      "s": "doing",
-     "who": "Paul to listen and choose",
-     "note": "The theme is written out as notes. A band of free recorded notes plays it: decent, not great, by his ear. Round 4 (27 December, late): one passage with the drums his recording has, added inner parts, 271 recorded notes (9.4 MB) and a better room; unmerged, not in the game. Open: whether the music model that made the recording he loves should perform all the pieces from notes written here, with the band for short cues and previews."
+     "who": "Opus (music builder)",
+     "note": "Settled 27 December: a written score played in the page by a band of free recorded notes, with drums and added parts after Paul’s orchestral recording (“That’ll work!”). Round 5, running: the whole theme in that manner, committed with its sources and tests; then the open land and the museum. Not yet in the game; wiring follows."
     },
     {
      "t": "The fight scene: full staging for a first meeting, a short one after",
@@ -355,6 +355,10 @@
   }
  ],
  "calls": [
+  {
+   "when": "27 December, twenty to nine (Paul)",
+   "call": "“That’ll work!”: Paul accepted the band of free recorded notes as played in round four. The other routes (notes from his stems, the catalogue, the music model performing each piece) are closed. Every 1987 note stays; the band may add to them."
+  },
   {
    "when": "27 December, about a quarter past eight (Paul)",
    "call": "Paul sent his orchestral recording again: “This is what I loved”, and of ours: “drums... more complexity...”. He asked whether the rest of the music and the sound effects could sound the same if the music model were the driver. Answered: the music largely yes, by a fixed prompt, the same chip input, several takes and screening; sound effects no, those stay free recordings set in the same room."

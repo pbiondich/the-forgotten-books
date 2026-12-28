@@ -1,6 +1,6 @@
 {
- "updated": "2026-12-27T20:38:00-05:00",
- "now": "The music’s method is settled: Paul heard the band’s best case and said “That’ll work!”. The builder is now carrying that manner through the whole theme, making it light enough for a phone, and then writing the first two pieces for places, the open land and the museum. Three files will come to Paul. The look: four target pictures still wait for his yes.",
+ "updated": "2026-12-27T21:24:00-05:00",
+ "now": "Nothing is running. Music: three pieces are with Paul for his ears, played by the band he accepted: the whole 1987 theme, and the first two places, the open land and the museum. They are committed on their own branch with sources and tests, not merged and not yet in the game. On his word the rest of the places follow and the page gets wired. The look: four target pictures still wait for his yes.",
  "books": [
   {
    "id": "questron",
@@ -320,8 +320,8 @@
     {
      "t": "Music: a written score played by a band of real recorded notes",
      "s": "doing",
-     "who": "Opus (music builder)",
-     "note": "Settled 27 December: a written score played in the page by a band of free recorded notes, with drums and added parts after Paul’s orchestral recording (“That’ll work!”). Round 5, running: the whole theme in that manner, committed with its sources and tests; then the open land and the museum. Not yet in the game; wiring follows."
+     "who": "Paul to listen",
+     "note": "Settled 27 December: a written score played in the page by a band of free recorded notes. Round 5, made the same night: the whole theme, the open land and the museum; 279 CC0 notes; a piece costs 5 to 9 MB to fetch and at most 53 MB in memory. Not tried on a phone, in Safari or in Firefox. Still to write: towns, dungeons, castle, fortress, fights. Then wiring."
     },
     {
      "t": "The fight scene: full staging for a first meeting, a short one after",
@@ -355,6 +355,10 @@
   }
  ],
  "calls": [
+  {
+   "when": "27 December, half past nine",
+   "call": "Round five handed back. Checked here: types clean, nine music tests pass, every note names a CC0 library, the theme measures as his recording’s piece (0.91 in place, 0.67 out of place) and now matches its brightness, and both place pieces join their loops without a click. Held unmerged until Paul has heard them."
+  },
   {
    "when": "27 December, twenty to nine (Paul)",
    "call": "“That’ll work!”: Paul accepted the band of free recorded notes as played in round four. The other routes (notes from his stems, the catalogue, the music model performing each piece) are closed. Every 1987 note stays; the band may add to them."

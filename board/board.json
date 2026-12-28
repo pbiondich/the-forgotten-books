@@ -1,6 +1,6 @@
 {
- "updated": "2026-12-27T18:04:00-05:00",
- "now": "Nothing is running; the music and the look both wait for Paul. Music: he now has the theme three ways (free recorded notes; notes cut from his stems; notes from the catalogue he sent) and a lute clip four ways, the last being the lute his music model played. His choice per instrument decides what the band is built from. The look: four target pictures still wait for his yes.",
+ "updated": "2026-12-27T20:10:00-05:00",
+ "now": "Music, after a step back: the band of free recorded notes is the foundation (Paul: “decent... not great”), and the builder is taking one 34-second passage from decent toward good by a deeper set of notes, better playing and a better room. One before-and-after file will come to Paul; then it stops. The look: four target pictures still wait for his yes.",
  "books": [
   {
    "id": "questron",
@@ -318,10 +318,10 @@
      "note": "Done for the first hour of the new look. The same round comes again with each place added."
     },
     {
-     "t": "Music: Landor’s method, the sound of Paul’s orchestral recording",
+     "t": "Music: a written score played by a band of real recorded notes",
      "s": "doing",
-     "who": "Paul to listen",
-     "note": "Three rounds made 27 December, on its own branch, not merged, not in the game. Round 3 found that the catalogue Paul sent is mostly the same free library recordings the band already uses; only its lute is new, played by his music model. That lute rings naturally but its low notes are thin, each note carries a ghost of the one before, and nothing lies below C3; a sheet with more room between notes would mend the last two. His ears decide per instrument."
+     "who": "Opus (music builder)",
+     "note": "The theme is written out as notes and a band of free recorded notes plays it; Paul finds that decent, not great. Round 4, running: one passage made as good as the free libraries allow, for one before-and-after listen. The stems and the catalogue are set aside. Pieces for the places come after the band is good."
     },
     {
      "t": "The fight scene: full staging for a first meeting, a short one after",
@@ -355,6 +355,10 @@
   }
  ],
  "calls": [
+  {
+   "when": "27 December, about eight (Paul)",
+   "call": "Paul called a step back: “What I want to do is create a way for you to have reasonably high quality instruments through a computable form that accurately recreates and modernizes the sounds of this game.” The target is no longer to copy his orchestral recording instrument by instrument; the free recorded band is the base and gets better from there, one small listen at a time."
+  },
   {
    "when": "27 December, evening",
    "call": "Round three handed back. Checked here: the branch is untouched, the twelve new files are in place, and a spot check confirms the builder’s main finding: the catalogue’s frame drum is one of the free library’s own recordings, sample for sample. So apart from the lute, the catalogue offers other picks from libraries we already have."

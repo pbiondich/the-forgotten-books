@@ -1,6 +1,6 @@
 {
- "updated": "2026-12-27T21:24:00-05:00",
- "now": "Nothing is running. Music: three pieces are with Paul for his ears, played by the band he accepted: the whole 1987 theme, and the first two places, the open land and the museum. They are committed on their own branch with sources and tests, not merged and not yet in the game. On his word the rest of the places follow and the page gets wired. The look: four target pictures still wait for his yes.",
+ "updated": "2026-12-28T00:00:00-05:00",
+ "now": "The band’s music is going into the game as a trial: the page builder is wiring the theme (title), the open land and the museum into the new look, after which Paul’s private copy is updated. Paul is painting modern versions of the museum’s eighteen exhibit pictures from a catalogue of the originals with briefs. The look: four target pictures still wait for his yes.",
  "books": [
   {
    "id": "questron",
@@ -320,14 +320,26 @@
     {
      "t": "Music: a written score played by a band of real recorded notes",
      "s": "doing",
-     "who": "Paul to listen",
-     "note": "Settled 27 December: a written score played in the page by a band of free recorded notes. Round 5, made the same night: the whole theme, the open land and the museum; 279 CC0 notes; a piece costs 5 to 9 MB to fetch and at most 53 MB in memory. Not tried on a phone, in Safari or in Firefox. Still to write: towns, dungeons, castle, fortress, fights. Then wiring."
+     "who": "Opus (page builder)",
+     "note": "On main since 28 December: the theme, the open land and the museum, played by a band of free recorded notes (308 tests pass). Being wired into the page as a trial, at Paul’s word. Still to write: towns, dungeons, castle, fortress, fights. Not tried on a phone, in Safari or in Firefox."
     },
     {
      "t": "The fight scene: full staging for a first meeting, a short one after",
      "s": "todo",
      "who": "Opus",
      "note": "A departure from the original that Paul chose; the rules of a fight do not change."
+    },
+    {
+     "t": "The museum’s exhibit pictures, painted anew",
+     "s": "doing",
+     "who": "Paul",
+     "note": "Sixteen displays, eighteen pictures. A catalogue of the 1987 originals with a description and a brief for each is with him (docs/exhibits.md). In the new look a case would show the 1987 picture and sharpen into his painting."
+    },
+    {
+     "t": "An opening to match Landor’s",
+     "s": "todo",
+     "who": "",
+     "note": "Paul’s measure for all four books: box, disk, the room and the machine, the story in paintings, the hero handed into the game without a cut. The Ancients has the sleeve only. Needs a brief for the paintings first."
     }
    ]
   },
@@ -355,6 +367,10 @@
   }
  ],
  "calls": [
+  {
+   "when": "27 December, midnight (Paul)",
+   "call": "Three things from Paul: wire the music in as a trial; the museum’s exhibit pictures are to be modernized, by him, from pictures and descriptions; and Landor’s opening is where all four books should go."
+  },
   {
    "when": "27 December, half past nine",
    "call": "Round five handed back. Checked here: types clean, nine music tests pass, every note names a CC0 library, the theme measures as his recording’s piece (0.91 in place, 0.67 out of place) and now matches its brightness, and both place pieces join their loops without a click. Held unmerged until Paul has heard them."

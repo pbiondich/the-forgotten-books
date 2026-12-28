@@ -147,6 +147,12 @@ Paul sent his orchestral recording again: "This is what I loved", and said of ou
 - His orchestral recording remains the reference for arrangement and mood. It, its stems, the note catalogue and the music model's lute are not used in the game.
 - Still his to say: what plays at the title of the new look (taken for now to be this band's theme, the 1987 look keeping the chip's), and whether the classical guitar may stand for the lute.
 
+### Music into the game, as a trial; the museum's pictures (27 December, midnight)
+
+- Asked whether the music was "baked into the game yet", and told what wiring involves, Paul: "Seems like there's very little downside to doing that, so go ahead", and then: "Yeah commit it as a trial". So the three pieces go into the page as a trial: the new look's title plays the band's theme, the open land and the museum their pieces, everything else what it plays today, and the 1987 look keeps the chip. He has not yet said whether the pieces themselves are right; they may still change.
+- "the museum art needs to be modernized... give me pictures of all of those along with robust descriptions, I will create modern versions of all of them." The eighteen pictures of the sixteen displays are described and briefed in `docs/exhibits.md`; the paintings are his to make. Assumed, his to overturn: a case shows the 1987 picture first and it sharpens into his painting, so the main shapes keep their places; 15:8; Pegasus painted in ice; the tapestry woven from the game's true map.
+- "Have you seen all of the intro of Landor pass the box art? It's way better than what we currently have for ancient. Take a look at it to see where I want to go with all of the four games." Landor's opening is the measure for every book: box, disk, the room and the machine, the first painting in sixteen colours sharpening into paint, the story in paintings, the painted hero becoming the small one in the game's own world, with no cut anywhere. The Ancients has only the sleeve so far.
+
 ## Not yet decided
 
 See “For Paul” on the progress board.

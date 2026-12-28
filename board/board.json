@@ -1,6 +1,6 @@
 {
- "updated": "2026-12-28T00:00:00-05:00",
- "now": "The band’s music is going into the game as a trial: the page builder is wiring the theme (title), the open land and the museum into the new look, after which Paul’s private copy is updated. Paul is painting modern versions of the museum’s eighteen exhibit pictures from a catalogue of the originals with briefs. The look: four target pictures still wait for his yes.",
+ "updated": "2026-12-28T00:40:00-05:00",
+ "now": "The band’s music is in the game as a trial, and Paul’s private copy has it: the new look’s title and ending play the theme, the open land and the museum play their pieces. Nothing is running. Waiting on Paul: how it sounds and behaves in play (a phone, Safari and Firefox are untried), his paintings of the museum’s exhibit pictures, and a yes or no on the four look targets.",
  "books": [
   {
    "id": "questron",
@@ -320,8 +320,8 @@
     {
      "t": "Music: a written score played by a band of real recorded notes",
      "s": "doing",
-     "who": "Opus (page builder)",
-     "note": "On main since 28 December: the theme, the open land and the museum, played by a band of free recorded notes (308 tests pass). Being wired into the page as a trial, at Paul’s word. Still to write: towns, dungeons, castle, fortress, fights. Not tried on a phone, in Safari or in Firefox."
+     "who": "Paul to play",
+     "note": "In the game as a trial since 28 December (316 tests pass): theme at title and ending, the open land, the museum; new look only, the 1987 look keeps the chip, which is also the silent fall back. Known weak points: several seconds of silence before a piece starts when changing place; the museum’s piece is very soft; a gap at the ending. Still to write: towns, dungeons, castle, fortress, fights."
     },
     {
      "t": "The fight scene: full staging for a first meeting, a short one after",
@@ -367,6 +367,10 @@
   }
  ],
  "calls": [
+  {
+   "when": "28 December, twenty to one",
+   "call": "The page builder wired the music in and handed back; checked here (types, build, 316 of 316 tests), merged, pushed, and Paul’s private copy updated with the new game and the fifteen tapes of recorded notes."
+  },
   {
    "when": "27 December, midnight (Paul)",
    "call": "Three things from Paul: wire the music in as a trial; the museum’s exhibit pictures are to be modernized, by him, from pictures and descriptions; and Landor’s opening is where all four books should go."

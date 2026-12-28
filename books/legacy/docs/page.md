@@ -4,7 +4,7 @@ How The Book of the Ancients is shown and played in a browser. The rules are in 
 
 ## To play and to look
 
-    npm run build                        # writes web/game.js (pictures and sounds are inside it) and web/voice.js; commit both
+    npm run build                        # writes web/game.js (pictures and sounds are inside it) and web/voice.js, and copies the band's tapes to web/music/; commit all
     cd web && python3 -m http.server     # any plain server will do; nothing comes from another host
 
 - `node --experimental-strip-types tools/page/tour.ts /tmp/frames` walks through the whole page in a real Chrome and saves a picture of every stop with a list. `... /tmp/frames town,phone` does only those.
@@ -24,6 +24,7 @@ How The Book of the Ancients is shown and played in a browser. The rules are in 
 | `boards.ts`, `contest.ts` | Flip-Flop and the stadium: the drawing, and what runs them |
 | `table.ts`, `counter.ts`, `fight.ts` | cards and stones; the shops' own colours; the fight's scene |
 | `sound.ts`, `sound/` | the original's sound program on a small 6502, and a sound chip made of arithmetic. `sound/made.ts` has the sounds the two games made for themselves |
+| `score.ts`, `music/` | which of the band's pieces belongs where, how they come and go; the band itself (`docs/music.md`) |
 | `names.ts` | what a thing is called before the hero |
 | `memory.ts`, `atlas.ts` | what this hero has seen: lands, towns, houses, dungeons, creatures met; the maps |
 | `menu.ts`, `saves.ts`, `prefs.ts`, `words.ts` | the menu; the slots, under `forgotten-legacy`; the settings; every word the page adds |
@@ -79,7 +80,7 @@ A third book will want all of this. `press.ts`, `patch.ts`, `thumb.ts`, `badges.
 - **Goods, the alarm's bell, the forearm below, coins** are drawn in code (`goods.ts`, `weapons.ts`).
 - **Weapons** in a blow are small pictures of the page's own (`solid/weapons.ts`), until there are drawings.
 - **The four better armours** have no walking steps yet. The steps are looked up by name (`hero-ring-mail-side-near-leg` and so on), so they are used as soon as they are on the sheet, with no change in the code. Boats and rafts are sold by the jailer's figure, used goods and armour by the armourer's, and the bank and the lender have the schoolmaster's (`KEEPERS` in `solid/town3d.ts`).
-- **Music**: `PIECES` in `sound.ts` is empty. It says which piece belongs where, for the pieces still to be written.
+- **Music**: towns, dungeons, the castle, the fortress, fights and the sea have no piece of their own. The first five are as silent as in 1987; the sea has the land's.
 
 ## Calls that were made
 
@@ -211,7 +212,25 @@ The five stone-built towns:
 99. When the Guardians speak at Eagle Hollow, three of them come in round the counter, by Paul's one figure, and the healer's board goes away. They go when the hero walks on. *Invented*: that there are three, and where they stand; the original has only words.
 100. *Invented.* The five towns have marks of their own on the land too: Isle City's yellow and white roofs with a footbridge, the red hall with four white towers over a river, the purple gatehouse between orange roofs, the white hall in its red wall, a basin with a red and a purple roof.
 
+The band's music, a trial:
+
+101. In the new look the band plays the theme at the title and the ending, and a piece each in the open land and the museum. The look of 1987 keeps the chip and fetches no tape. A change of look changes the music at once.
+102. Nothing waits for the music. A piece is made ready beside the game and comes in over a second and a half; until then it is silent. The theme comes in at once when it is ready.
+103. A change of place counts after 1.2 seconds. Whoever is in and out of a door faster hears no change, and the piece is not begun afresh.
+104. The band has a sound clock of its own, so that a piece can stand still while the effects go on.
+105. In a town, a dungeon or a fight the land's piece stands still, for up to two minutes, and goes on from there. After that it is let go and begins at the start.
+106. Going from the land into the museum and staying begins a new piece each time, because there is only ever one in memory.
+107. If a tape cannot be had, the chip plays the theme, and the places are as silent as they were. The page says nothing about it. The same if the theme is not ready after 20 seconds. The band is asked again after a minute.
+108. With the sound off or the music at 0 no tape is fetched.
+109. At the ending the knocks stop the theme, as in the original; the band then begins it again under the fourth picture, after the time it needs to be ready.
+110. The slider that was called Theme is called Music, since it now sets both.
+
+What it costs to load, once, after which the browser keeps the tapes: the theme 8.5 MB, the land 8.1, the museum 4.6, all fifteen tapes together 8.5. `tools/page/listen.ts` records what the real page plays, and `tools/page/hear.py` measures it.
+
 ## Weak, or not checked
+
+- Nobody has listened to the band inside the page. It was recorded in Chrome and measured: the right piece, nothing torn at the changes, one piece at a time. The museum's piece is 13 decibels softer than the land's, and may be lost on a phone's loudspeaker. The door's sound is far above both.
+- Making a piece ready took 1 to 12 seconds on a machine that also draws the world without a graphics chip. How long a phone takes, and what the memory (53 MB for the theme, 40 for the land, 9 for the museum) does to it, is not known. Every walk from the museum to the land pays it again.
 
 - The solid world has been seen only in Chrome without a graphics chip. How fast it runs on a phone is not known.
 - The dungeons' levels were all built and compared with the map by the tests; about twenty places in them were looked at, not every passage.

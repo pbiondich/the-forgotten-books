@@ -70,7 +70,8 @@ export class Page {
   /** What the page has to say about its own picture, each thing once. */
   private ofTheLook() { const say = (k: string, t: string) => { if (this.memory.told.has(k)) return; this.memory.told.add(k); this.line(t, 'page', false, true); }; if (prefs.look !== 'solid') return; if (this.cannot || this.solid?.lost) say('noWorld', W.noWorld); else if (this.solid && !this.seen.table && !this.solid.shows(this.seen)) say('unbuilt', W.unbuilt); }
   private meter: HTMLElement | null = null; private meterAt = 0;
-  private measure(now: number) { const on = prefs.meter && this.inSolid; if (!on) { this.meter?.remove(); this.meter = null; return; } if (!this.meter) { this.meter = document.createElement('div'); this.meter.id = 'meter'; this.view.after(this.meter); } if (now - this.meterAt < 500) return; this.meterAt = now; const t = this.solid!.told(); this.meter.textContent = W.meter(Math.round(1000 / Math.max(1, t.beat)), t.step, t.of, t.size.join(' × ')); }
+  private measure(now: number) { const on = prefs.meter && this.inSolid; if (!on) { this.meter?.remove(); this.meter = null; return; } if (!this.meter) { this.meter = document.createElement('div'); this.meter.id = 'meter'; this.view.after(this.meter); } if (now - this.meterAt < 500) return; this.meterAt = now; const t = this.solid!.told(); this.meter.textContent = W.meter(Math.round(1000 / Math.max(1, t.beat)), t.step, t.of, t.size.join(' × ')) + this.toll(); }
+  private toll() { const c = this.room.noise.cost?.(); return c ? ` ${W.toll(c.sounds, (c.ready / 1000).toFixed(1))}` : ''; }
   /** Whether what is seen just now is the solid world, and not the original's picture in its frame. */
   get inSolid() { return !!this.solid && !!this.seen && this.solid.shows(this.seen); }
   /** Whether the hero is walking there, for whoever waits for him to stand still. */
@@ -258,7 +259,7 @@ export class Page {
     const v = this.seen, s = this.game.s, hp = v.hero, low = hp.hp <= PLACES[s.place].lowAt(s), n = (x: number) => Math.max(0, Math.floor(x)).toLocaleString('en');
     patch($('#status'), [h('h1', {}, h('b', {}, s.name), h('span', {}, W.level(hp.level))), h('p', { cls: 'where' }, this.placeName()), h('div', { cls: `bar ${low ? 'low' : ''}`, role: 'img', 'aria-label': `${W.hitPoints} ${n(hp.hp)}` }, h('i', { style: `width:${Math.max(0, Math.min(100, (100 * hp.hp) / hp.maxHp))}%` })),
       h('div', { cls: 'purse' }, h('span', { cls: low ? 'low' : '' }, W.hitPoints, ' ', h('b', {}, n(hp.hp))), h('span', { cls: hp.food < 15 ? 'low' : '' }, W.food, ' ', h('b', {}, n(hp.food))), h('span', { cls: 'g' }, W.gold, ' ', h('b', {}, n(hp.gold)))), v.place === 'museum' ? h('p', { cls: 'coins' }, W.coins, ' ', h('b', {}, coins(s).map((c) => `${c.count} ${c.name}`).join(', ') || W.noCoins)) : null].filter((x) => x !== null));
-    document.body.dataset.flying = String(v.flying); this.room.noise.where({ place: v.place, fight: !!v.fight, alarm: v.alarm }); const f = $('#frame'); f.dataset.place = v.place; f.dataset.alarm = String(v.alarm); f.dataset.water = v.water; f.dataset.siren = String(v.siren);
+    document.body.dataset.flying = String(v.flying); this.room.noise.where(v.ending ? null : { place: v.place, fight: !!v.fight, alarm: v.alarm }); const f = $('#frame'); f.dataset.place = v.place; f.dataset.alarm = String(v.alarm); f.dataset.water = v.water; f.dataset.siren = String(v.siren);
   }
   /** Everything beside the picture, from what is so now. */
   draw() {

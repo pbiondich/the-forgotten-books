@@ -1,6 +1,6 @@
 # The music
 
-The 1987 theme as notes, the band that plays all the music, the theme set for that band, and the first two pieces for places. **The page does not use any of it yet**: `PIECES` in `page/sound.ts` is still empty, and the title and the ending play the original's own sound.
+The 1987 theme as notes, the band that plays all the music, the theme set for that band, and the first two pieces for places. The page plays it in the new look, as a trial: the theme at the title and the ending, the open land, the museum. Elsewhere, and in the look of 1987, everything is as before (`docs/page.md`, calls 101 to 110).
 
 His words at the start: “Let's emulate Landors method but match the sound of the MP3”. Landor's method is music written as text and played live. The MP3 is a recording he had made of the theme by a period band; it is a reference for arrangement and mood, it is not in the repository, and nothing cut from it or its stems is either. Of the fourth round's way of playing, on bars 59 to 75, he said: “That'll work!” That way is the method for every piece here.
 
@@ -97,7 +97,9 @@ The theme has up to 128 sounds at once and took a fifth of one processor here. *
 
 ## Loading it in the page
 
-`new Player(ctx, ctx.destination, 'music/', table)`, with the tapes served from that folder and `takes.json` in the build; then `play('land')`, `layer('drum', 0)`, `stop()`. A piece that is playing fades and is let go before the next is loaded. `play` fails if a tape cannot be had, and the page then keeps to the original's own sound.
+`new Player(ctx, to, 'music/', table)`, with the tapes served from that folder and `takes.json` in the build; then `play('land')`, `layer('drum', 0)`, `stop()`. A piece that is playing fades and is let go before the next is loaded. `play` fails if a tape cannot be had. `page/score.ts` says which piece belongs where and when it comes and goes; `page/sound.ts` gives the band its room and turns to the chip when it cannot be had.
+
+The tapes have one source, `page/music/takes/`. `npm run build` copies them to `web/music/`, which is committed, and its `--check` tells when the two differ.
 
 ## Checked
 

@@ -2,7 +2,7 @@
 
   python3 -I tools/page/hear.py RECORDINGS REFERENCES NAME...
 
-REFERENCES holds land.f32 (`twice`), museum.f32 and theme.f32 as tools/music/render.ts writes them. In a recording -0 is the band and -1 the chip; with one file only it is the chip. Needs numpy and scipy.
+REFERENCES holds land.f32 (`twice`), museum.f32 as tools/music/render.ts writes them, and orch.f32, the theme's recording as 44100 samples a second in two channels (ffmpeg -ar 44100 -ac 2 -f f32le). In a recording -0 is the band and -1 the chip; with one file only it is the chip. Needs numpy and scipy.
 """
 import json
 import os
@@ -14,7 +14,7 @@ from scipy.signal import correlate
 HERE, REFS, NAMES = sys.argv[1], sys.argv[2], sys.argv[3:]
 db = lambda x: -120 if len(x) == 0 else round(20 * np.log10(np.sqrt(np.mean(np.square(x, dtype=np.float64))) + 1e-6), 1)
 refs = {}
-for n in ("theme", "land", "museum"):
+for n in ("orch", "land", "museum"):
     x = np.fromfile(f"{REFS}/{n}.f32", dtype=np.float32).reshape(-1, 2).mean(axis=1)
     refs[n] = np.concatenate([x, x]) if n == "museum" else x
 

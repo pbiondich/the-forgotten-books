@@ -9,6 +9,7 @@ import third from '../data/sounds/legacy_sfx_3.sid';
 import { Engine, type Order, type Part } from './sound/engine.ts';
 import type { Pokes } from './sound/made.ts';
 import { Player } from './music/player.ts';
+import { Recording } from './music/recording.ts';
 import type { Table } from './music/takes.ts';
 import takes from './music/takes.json' with { type: 'json' };
 import { Band, pieceAt } from './score.ts';
@@ -24,8 +25,8 @@ const NEAR = new Set([3, 5, 9]), SILENCE = 1, HUSH = 2;
 function find(id: number, level?: number) { if (level === undefined) return calls.get(`SYSQ1,${id}`); let best = calls.get(`SYSQ2,${level},${id}`), off = 1; while (!best && off < 130) { best = calls.get(`SYSQ2,${level - off},${id}`) ?? calls.get(`SYSQ2,${level + off},${id}`); off++; } return best ?? calls.get(`SYSQ1,${id}`); }
 
 export class Sound implements Noise {
-  playing = false; private ctx: AudioContext | null = null; /** What makes the sound, kept so that nothing throws it away. */ private node: AudioNode | null = null; private tell: ((m: unknown, move?: Transferable[]) => void) | null = null; /** The theme that is asked for, and the one the chip is playing. */ private theme: 'title' | 'ending' | null = null; private chip: 'title' | 'ending' | null = null; private place: Where | null = null; private band: Band | null = null; /** The band could not play this theme: the chip has it to the end. */ private without = false; private loud: GainNode | null = null; private near = ''; private ready: Promise<void> | null = null; private kept = new Map<string, Uint8Array>();
-  constructor() { const wake = () => { if (prefs.sound) void this.open(); }; for (const e of ['pointerdown', 'keydown', 'touchend'] as const) addEventListener(e, wake, { capture: true, passive: true }); for (const f of FILES) if (SIDS[f]) this.kept.set(f, SIDS[f]); document.addEventListener('visibilitychange', () => { if (document.hidden) void this.ctx?.suspend(); else if (prefs.sound) void this.ctx?.resume(); this.band?.show(!document.hidden); }); }
+  playing = false; private ctx: AudioContext | null = null; /** What makes the sound, kept so that nothing throws it away. */ private node: AudioNode | null = null; private tell: ((m: unknown, move?: Transferable[]) => void) | null = null; /** The theme that is asked for, and the one the chip is playing. */ private theme: 'title' | 'ending' | null = null; private chip: 'title' | 'ending' | null = null; private place: Where | null = null; private band: Band | null = null; /** The band could not play this theme: the chip has it to the end. */ private without = false; private loud: GainNode | null = null; private recording: Recording | null = null; private near = ''; private ready: Promise<void> | null = null; private kept = new Map<string, Uint8Array>();
+  constructor() { const wake = () => { if (!prefs.sound) return; void this.open(); if (prefs.look === 'solid') this.recording?.touched(); }; for (const e of ['pointerdown', 'keydown', 'touchend'] as const) addEventListener(e, wake, { capture: true, passive: true }); for (const f of FILES) if (SIDS[f]) this.kept.set(f, SIDS[f]); document.addEventListener('visibilitychange', () => { if (document.hidden) void this.ctx?.suspend(); else if (prefs.sound) void this.ctx?.resume(); this.band?.show(!document.hidden); }); }
   /** A browser lets a page sound only once it has been touched. */
   private open() { if (this.ctx) { this.band?.show(!document.hidden); if (this.ctx.state === 'suspended' && !document.hidden) void this.ctx.resume(); return this.ready; } return (this.ready = this.make().catch(() => { /* no sound in this browser */ })); }
   private async make() {
@@ -38,9 +39,10 @@ export class Sound implements Noise {
   private hire(C: typeof AudioContext) {
     try {
       const ctx = new C({ latencyHint: 'playback' }), gate = ctx.createGain(), loud = (this.loud = ctx.createGain()); gate.gain.value = 0; loud.gain.value = 0; gate.connect(loud).connect(ctx.destination); let on: boolean | null = null; void ctx.resume();
-      this.band = new Band({ player: new Player(ctx, gate, 'music/', takes as unknown as Table), run: (go) => { if (go === on && ctx.state === (go ? 'running' : 'suspended')) return; on = go; void (go ? ctx.resume() : ctx.suspend()).catch(() => {}); },
+      const band = new Player(ctx, gate, 'music/', takes as unknown as Table), theme = (this.recording = new Recording(ctx, gate, 'music/')); let last: Player | Recording = band;
+      this.band = new Band({ player: { play: (p, fade) => { if (p !== 'theme') { last = band; return band.play(p, fade); } last = theme; return theme.play(); }, stop: (fade) => { band.stop(fade); theme.stop(); }, get ready() { return last.ready; }, get sounding() { return last.sounding; } }, run: (go) => { theme.run(go); if (go === on && ctx.state === (go ? 'running' : 'suspended')) return; on = go; void (go ? ctx.resume() : ctx.suspend()).catch(() => {}); },
         gate: (to, over) => { const t = ctx.currentTime, g = gate.gain, v = g.value; g.cancelScheduledValues(t); if (!over) g.setValueAtTime(to, t); else { g.setValueAtTime(v, t); g.linearRampToValueAtTime(to, t + over); } } }, (p) => { if (p === 'theme') this.without = true; this.settle(); }); this.band.show(!document.hidden);
-    } catch { this.band = null; }
+    } catch { this.band = this.recording = null; }
   }
   /** Who plays, and what: in the new look the band, in the look of 1987 and wherever the band cannot be had the chip. */
   private settle() {

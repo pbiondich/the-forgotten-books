@@ -64,7 +64,7 @@ export const W = {
     comfort: 'Comfort', text: 'Text size', normal: 'Normal', large: 'Large', largest: 'Largest', motion: 'Screen motion', full: 'Full', less: 'Reduced', motionNote: 'With reduced motion nothing glides or flickers, and time never passes by itself.', stick: 'Drag on the picture to walk', on: 'On', off: 'Off',
     look: 'The picture', solid: 'The new world', original: 'As it was in 1987', meter: 'Show how fast it runs', lookNote: 'Places that are not built yet in the new world are shown as they were in 1987.',
     game: 'Game', speed: 'Gamespeed', speeds: ['1, fast', '2', '3', '4', '5, slow'], speedNote: (s: string) => `If you wait ${s} seconds at this speed, you lose your turn.`, speedCalm: 'With reduced motion you may wait as long as you like.', speech: 'Long speeches', letters: 'Letter by letter', pages: 'A page at a time',
-    sound: 'Sound', soundOn: 'On', soundOff: 'Off', volume: 'Volume', effects: 'Effects', music: 'Music', soundNote: 'Every sound comes from the original game. In the new world a band plays at the title, in the open country, in the museum and at the end.',
+    sound: 'Sound', soundOn: 'On', soundOff: 'Off', volume: 'Volume', effects: 'Effects', music: 'Music', soundNote: 'Every sound comes from the original game. In the new world the theme is an orchestral recording, and a band plays in the open country and in the museum.',
     buzz: 'Controller rumble', pad: 'Controller', noPad: 'No controller found. Connect one and press a button.', havePad: (n: string) => `Connected: ${n}`,
   },
   help: {

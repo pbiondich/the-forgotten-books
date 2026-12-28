@@ -1,8 +1,8 @@
 # The music
 
-The 1987 theme as notes, the band that plays all the music, the theme set for that band, and the first two pieces for places. The page plays it in the new look, as a trial: the theme at the title and the ending, the open land, the museum. Elsewhere, and in the look of 1987, everything is as before (`docs/page.md`, calls 101 to 110).
+The 1987 theme as notes, the band that plays all the music, the theme set for that band, and the first two pieces for places. In the new look the page plays, as a trial, the open land and the museum by this band. At the title and the ending it plays Paul's orchestral recording of the theme, at his word (28 December 2026); the band's own setting of the theme is kept here, unused. Elsewhere, and in the look of 1987, everything is as before (`docs/page.md`, calls 101 to 110).
 
-His words at the start: “Let's emulate Landors method but match the sound of the MP3”. Landor's method is music written as text and played live. The MP3 is a recording he had made of the theme by a period band; it is a reference for arrangement and mood, it is not in the repository, and nothing cut from it or its stems is either. Of the fourth round's way of playing, on bars 59 to 75, he said: “That'll work!” That way is the method for every piece here.
+His words at the start: “Let's emulate Landors method but match the sound of the MP3”. Landor's method is music written as text and played live. The MP3 is a recording he had made of the theme by a period band; it was the reference for arrangement and mood, and is now itself the theme of the game (below). Nothing the band plays is cut from it or from its stems. Of the fourth round's way of playing, on bars 59 to 75, he said: “That'll work!” That way is the method for every piece here.
 
 ## Where things are
 
@@ -81,13 +81,19 @@ What was done to them: cut, brought to one loudness, slow swaying evened out, th
 
 **A lute and a wooden flute are what the set lacks most.** The violin section speaks slowly, so quick notes lean on short strokes laid under them.
 
+## Paul's recording
+
+`page/music/recording/medieval-orchestral.mp3`: 2 minutes 34 seconds, stereo, 3.7 MB. Paul made it from the 1987 theme with a music model, Google's Lyria. **It is not one of the free tapes** and is not in `takes.json`. Whether Lyria's terms allow this use is his to check. The file carries a label at its front that says how it was made (C2PA); it is kept, also in the page's copy.
+
+The file begins with two seconds of silence. The build leaves out 1.97 of them, whole frames and nothing else, so that the theme begins when it is asked for. `page/music/recording.ts` plays it as a stream, 2.7 decibels softer than it was made, which is the loudness the band's setting had (−16.9 LUFS).
+
 ## What a piece costs
 
 A tape is fetched, unpacked, the notes the piece needs are lifted off (and of each only as much as is ever heard), and the tape is let go.
 
 | | Download | Kept in memory | Made ready, in Chrome here |
 | --- | --- | --- | --- |
-| theme | 8.5 MB | 53 MB | 2.3 s |
+| theme, the band's setting (unused) | 8.5 MB | 53 MB | 2.3 s |
 | open land | 8.1 MB | 40 MB | 2.3 s |
 | museum | 4.6 MB | 9 MB | 0.8 s |
 

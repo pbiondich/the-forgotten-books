@@ -214,23 +214,25 @@ The five stone-built towns:
 
 The band's music, a trial:
 
-101. In the new look the band plays the theme at the title and the ending, and a piece each in the open land and the museum. The look of 1987 keeps the chip and fetches no tape. A change of look changes the music at once.
-102. Nothing waits for the music. A piece is made ready beside the game and comes in over a second and a half; until then it is silent. The theme comes in at once when it is ready.
+101. In the new look Paul's orchestral recording plays at the title and the ending, once through, and the band has a piece each in the open land and the museum. The look of 1987 keeps the chip and fetches nothing. A change of look changes the music at once.
+102. Nothing waits for the music. A piece is made ready beside the game and comes in over a second and a half; until then it is silent. The theme is a stream, and begins with its first note as soon as the browser has enough of it.
 103. A change of place counts after 1.2 seconds. Whoever is in and out of a door faster hears no change, and the piece is not begun afresh.
 104. The band has a sound clock of its own, so that a piece can stand still while the effects go on.
 105. In a town, a dungeon or a fight the land's piece stands still, for up to two minutes, and goes on from there. After that it is let go and begins at the start.
 106. Going from the land into the museum and staying begins a new piece each time, because there is only ever one in memory.
-107. If a tape cannot be had, the chip plays the theme, and the places are as silent as they were. The page says nothing about it. The same if the theme is not ready after 20 seconds. The band is asked again after a minute.
-108. With the sound off or the music at 0 no tape is fetched.
-109. At the ending the knocks stop the theme, as in the original; the band then begins it again under the fourth picture, after the time it needs to be ready.
+107. If the recording cannot be played, or has not begun after 8 seconds, the chip plays the theme. If a tape cannot be had, the place is as silent as it was. The page says nothing about either, and asks again after a minute.
+108. With the sound off or the music at 0 nothing is fetched.
+109. At the ending the knocks stop the theme, as in the original; it begins again under the fourth picture, without a gap.
 110. The slider that was called Theme is called Music, since it now sets both.
 
-What it costs to load, once, after which the browser keeps the tapes: the theme 8.5 MB, the land 8.1, the museum 4.6, all fifteen tapes together 8.5. `tools/page/listen.ts` records what the real page plays, and `tools/page/hear.py` measures it.
+What it costs to load, once, after which the browser keeps the tapes: the theme 3.7 MB, and only if it is asked for; the land 8.1, the museum 4.6, the two together 8.1. `tools/page/listen.ts` records what the real page plays, and `tools/page/hear.py` measures it.
 
 ## Weak, or not checked
 
-- Nobody has listened to the band inside the page. It was recorded in Chrome and measured: the right piece, nothing torn at the changes, one piece at a time. The museum's piece is 13 decibels softer than the land's, and may be lost on a phone's loudspeaker. The door's sound is far above both.
-- Making a piece ready took 1 to 12 seconds on a machine that also draws the world without a graphics chip. How long a phone takes, and what the memory (53 MB for the theme, 40 for the land, 9 for the museum) does to it, is not known. Every walk from the museum to the land pays it again.
+- Nobody has listened to the music inside the page. It was recorded in Chrome and measured: the right piece, nothing torn at the changes, one piece at a time. The museum's piece is 13 decibels softer than the land's, and may be lost on a phone's loudspeaker. The door's sound is far above both.
+- Making a piece ready took 1 to 12 seconds on a machine that also draws the world without a graphics chip. How long a phone takes, and what the memory (40 MB for the land, 9 for the museum) does to it, is not known. Every walk from the museum to the land pays it again.
+- If the connection is lost in the middle of the recording, the music stops there; the chip does not take over.
+- Safari lets a stream play only after a touch. The page asks for that at the first touch, for the ending's sake; this is not tried.
 
 - The solid world has been seen only in Chrome without a graphics chip. How fast it runs on a phone is not known.
 - The dungeons' levels were all built and compared with the map by the tests; about twenty places in them were looked at, not every passage.

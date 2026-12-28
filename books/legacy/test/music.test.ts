@@ -1,9 +1,10 @@
 // The theme as notes (page/music/theme.ts) against the trace of what the original wrote to the sound chip: every note of all three voices, its pitch, its start and its end.
-import test from 'node:test'; import assert from 'node:assert/strict'; import { readFileSync } from 'node:fs';
-import { DRUMS, lay, made, SEATS } from '../page/music/band.ts';
-import { read } from '../page/music/notes.ts';
-import { Choice, lift, REACH, type Table } from '../page/music/takes.ts';
-import { makeSynth } from '../page/music/synth.ts';
+import test from 'node:test'; import assert from 'node:assert/strict'; import { readdirSync, readFileSync, statSync } from 'node:fs';
+import { needs, perform, SEATS } from '../page/music/band.ts';
+import { seat, tail } from '../page/music/hall.ts';
+import { broken, read, voices } from '../page/music/notes.ts';
+import { PIECES } from '../page/music/pieces.ts';
+import { lift, type Table } from '../page/music/takes.ts';
 import { COUNTS, ORDER, SPEED, theme, VOICES } from '../page/music/theme.ts';
 
 const trace = JSON.parse(readFileSync(new URL('../../../research/extraction/media/audio-traces/legacy_music.json', import.meta.url), 'utf8')).songs['11'].ticks_with_writes as [number, [number, number][]][];
@@ -39,36 +40,39 @@ test('the theme as written is the theme as the chip plays it', () => {
   assert.deepEqual(used, chip.map((c) => c.length), 'every note the chip played is written down'); assert.equal(bar, 75); assert.ok(worst <= 1); assert.ok(count > 1100);
 });
 
-test('the setting plays the written notes and no others', () => {
-  const t = theme(), written: { from: number; to: number; pc: number }[] = []; let bar = 0; for (const part of ORDER) { const v = VOICES[part]; for (const text of [v.tune, v.middle, v.bass]) for (const n of read(text)) if (n.m !== null) written.push({ from: bar * COUNTS + n.t, to: bar * COUNTS + n.t + n.d, pc: n.m % 12 }); bar += v.bars; }
-  assert.equal(t.len, 75 * COUNTS); assert.equal((t.len * 60) / t.bpm, 150);
-  for (const n of t.notes) { assert.ok(SEATS[n.i], n.i); if (DRUMS.has(n.i)) continue; if (n.i === 'timpani') { assert.equal(n.m, 36); continue; } assert.ok(written.some((w) => w.pc === n.m % 12 && Math.abs(w.from - n.t) < 0.06), `${n.i} ${n.m} at ${n.t.toFixed(2)} is not in the original`); }
+const table = JSON.parse(readFileSync(new URL('../page/music/takes.json', import.meta.url), 'utf8')) as Table, tapes = new URL('../page/music/takes/', import.meta.url);
+test('the setting plays every written note, at its time and for its length', () => {
+  const t = theme(); let bar = 0, all = 0; assert.equal(t.len, 75 * COUNTS); assert.equal((t.len * 60) / t.bpm, 150);
+  for (const part of ORDER) { const v = VOICES[part]; for (const text of [v.tune, v.middle, v.bass]) for (const n of read(text)) { if (n.m === null) continue; all++; const at = bar * COUNTS + n.t; assert.ok(t.notes.some((g) => g.way !== 'drum' && g.way !== 'pad' && Math.abs(g.t - at) < 1e-6 && (g.m - n.m!) % 12 === 0 && g.d >= n.d * 0.66), `${part}, bar ${bar}: ${n.m} at ${n.t} is not played`); } bar += v.bars; }
+  assert.equal(all, 1121); // with the 36 doublings of the part that goes alone, the 1157 of the trace
+  for (const n of t.notes) if (n.i === 'timpani' || n.i === 'roll') assert.equal(n.m, 36, 'the kettledrum stays on C');
 });
-test('the instruments can be made anywhere, always come out the same, and join at their loops', () => {
-  const synth = (0, eval)(`(${makeSynth.toString()})()`) as ReturnType<typeof makeSynth>, again = makeSynth(); // from its text alone, as a background worker gets it
-  assert.deepEqual([...synth.voices, ...synth.drums].sort(), Object.keys(SEATS).sort());
-  for (const name of Object.keys(SEATS)) {
-    const m = made(name, name === 'timpani' || name === 'cellos' ? 36 : name === 'flute' ? 84 : 60), a = synth.voice(name, m), b = again.voice(name, m); assert.deepEqual(a.ch[0].subarray(0, 4000), b.ch[0].subarray(0, 4000), name);
-    for (const x of a.ch) { let top = 0; for (const v of x) { assert.ok(Number.isFinite(v)); top = Math.max(top, Math.abs(v)); } assert.ok(top > 0.05 && top < 1.2, `${name}: peak ${top}`); if (!a.loop) { assert.ok(Math.abs(x[x.length - 1]) < 0.01, `${name} is cut off`); continue; } const from = Math.round(a.loop[0] * a.rate), to = x.length; let step = 0; for (let i = from + 1; i < to; i++) step = Math.max(step, Math.abs(x[i] - x[i - 1])); assert.ok(Math.abs(x[from] - x[to - 1]) <= step, `${name}: a click at the loop`); }
+test('every piece can be read and played by the band we have', () => {
+  for (const [name, make] of Object.entries(PIECES)) {
+    const t = make(), want = needs(t, table); assert.equal(t.name, name); assert.equal(t.len % t.beats, 0); assert.equal(t.round, name !== 'theme');
+    for (const n of t.notes) { assert.ok(SEATS[n.i], `${name}: nobody plays ${n.i}`); assert.ok(n.t >= 0 && n.t < t.len && n.d > 0, `${name}: ${n.i} at ${n.t} for ${n.d}`); assert.ok(n.v > 0 && n.v <= 1.3); if (table.band[n.i].how !== 'stroke') assert.ok(Math.min(...table.band[n.i].takes.map((k) => Math.abs(k.m! - n.m))) <= (n.i === 'horn' ? 4.1 : 3.2), `${name}: no recording near ${n.i} ${n.m}`); }
+    let kept = 0; for (const [tape, l] of want) for (const { take, until } of l) kept += Math.min(take.long, until) * table.tapes[tape].rate * 4 * (take.one ? 1 : 2); assert.ok(kept < 62e6, `${name} keeps ${(kept / 1e6).toFixed(0)} MB`);
   }
 });
+test('a piece that goes round is full to its last bar and ends no line in the air', () => {
+  for (const make of Object.values(PIECES)) { const t = make(); if (!t.round) continue; const end = Math.max(...t.notes.filter((n) => n.way === 'line' || n.way === 'pad').map((n) => n.t + n.d)); assert.ok(end <= t.len + 0.01, `${t.name} runs ${end - t.len} counts over`); const a = perform(t, table, 0), b = perform(t, table, 1); assert.ok(a.some((p, i) => p.take !== b[i]?.take), 'the second time is not note for note the first'); assert.deepEqual(perform(t, table, 2), a, 'and the third is the first again'); }
+});
 test('a note begins and ends in silence and never jumps', () => {
-  const count = 60 / SPEED; for (const n of theme().notes) { const l = lay(n, count); assert.ok(l.stop > l.from && l.from >= 0); let at = -1; for (const q of l.moves) { assert.ok(q.at >= at, `${n.i} at ${n.t}: moves in order`); assert.ok(q.to >= 0 && q.to < 2.5); at = q.at; } assert.equal(l.moves[l.moves.length - 1].to, 0); }
+  for (const make of Object.values(PIECES)) for (const p of perform(make(), table)) { let at = -9, was = 0; assert.ok(p.stop > p.at && p.skip >= 0 && p.rate > 0.5 && p.rate < 2, `${p.kind} at ${p.at}`); for (const q of p.moves) { assert.ok(q.at >= at - 1e-9, `${p.kind} at ${p.at}: moves in order`); assert.ok(q.to >= 0 && q.to < 6, `${p.kind}: ${q.to}`); if (q.how === 'set' && q.at > p.at) assert.equal(q.to, was); at = q.at; was = q.to; } assert.equal(was, 0); }
 });
-
-const table = JSON.parse(readFileSync(new URL('../page/music/takes.json', import.meta.url), 'utf8')) as Table, tape = readFileSync(new URL('../page/music/takes.mp3', import.meta.url));
 test('every real note has its source, and every source is free of rights', () => {
-  assert.ok(tape.length < 2.2e6, `the tape is ${tape.length} bytes`); let end = 0;
   for (const [name, l] of Object.entries(table.libraries)) { assert.ok(['CC0-1.0', 'Public domain'].includes(l.licence), `${name}: ${l.licence}`); assert.match(l.address, /^https:/); assert.match(l.commit, /^[0-9a-f]{40}$/); }
-  for (const [inst, kind] of Object.entries(table.band)) { assert.ok(SEATS[inst], inst); for (const t of kind.takes) { assert.ok(t.file && table.libraries[t.from], `${inst}: ${t.file} from ${t.from}`); if (t.also) assert.ok(table.libraries[t.alsoFrom!]); assert.ok(t.at >= end, 'laid one after another'); end = t.at + t.long; } }
-  assert.ok(!table.silent && !table.gain, 'the table of our own band, not of a trial');
+  assert.deepEqual(readdirSync(tapes).sort(), Object.keys(table.tapes).map((t) => t + '.mp3').sort()); const size = readdirSync(tapes).reduce((s, f) => s + statSync(new URL(f, tapes)).size, 0); assert.ok(size < 9e6, `the tapes are ${size} bytes`);
+  const end = new Map<string, number>(); for (const [kind, k] of Object.entries(table.band)) { assert.ok(SEATS[kind.split('.')[0]], kind); for (const t of k.takes) { assert.ok(t.file && table.libraries[t.from], `${kind}: ${t.file} from ${t.from}`); assert.ok(t.at >= (end.get(k.tape) ?? 0), 'laid one after another'); end.set(k.tape, t.at + t.long); assert.ok(t.at + t.long <= table.tapes[k.tape].seconds + 0.1); } }
 });
-test('the band has a real note for everything in the theme, within reach, and seldom the same one twice running', () => {
-  const c = new Choice(table), last = new Map<string, unknown>(); let all = 0, same = 0;
-  for (const n of theme().notes) { const t = c.pick(n.i, n.m, n.v); assert.ok(t, `${n.i} ${n.m}`); if (table.band[n.i].how !== 'stroke') assert.ok(Math.abs(t.m! - n.m) <= (table.band[n.i].reach ?? REACH)); all++; if (last.get(n.i) === t) same++; last.set(n.i, t); }
-  assert.ok(same / all < 0.02, `${same} of ${all}`);
+test('a held note goes round without a jump, and what is never heard is not kept', () => {
+  const rate = 8000, x = Float32Array.from({ length: rate * 3 }, (_, i) => 0.5 * Math.sin((2 * Math.PI * 330 * i) / rate)), take = { at: 0.1, long: 2.35, k: 1, rise: 0, m: 64, from: '', file: '' }, c = lift([x], 0, rate, 'hold', take), y = c.ch[0], [a, b] = c.loop!.map((t) => Math.round(t * rate));
+  assert.equal(b, y.length); assert.ok(b - a > rate / 2); assert.ok(Math.abs(y[a] - y[b - 1]) < 0.2); for (const v of y) assert.ok(Math.abs(v) < 0.56); const short = lift([x], 0, rate, 'hold', take, 0.5); assert.equal(short.loop, null); assert.equal(short.ch[0].length, rate / 2);
 });
-test('a held note goes round without a jump', () => {
-  const rate = 8000, x = Float32Array.from({ length: rate * 3 }, (_, i) => 0.5 * Math.sin((2 * Math.PI * 330 * i) / rate)), c = lift([x], 0, rate, { how: 'hold', wide: false, takes: [] }, { at: 0.1, long: 2.35, k: 1, m: 64, from: '', file: '' }), y = c.ch[0], [a, b] = c.loop!.map((t) => Math.round(t * rate));
-  assert.equal(b, y.length); assert.ok(b - a > rate / 2); assert.ok(Math.abs(y[a] - y[b - 1]) < 0.2); for (const v of y) assert.ok(Math.abs(v) < 0.56);
+test('the hall answers every seat, dies away, and is the same every time', () => {
+  for (const i of Object.keys(SEATS)) { const h = seat(i, 22050); assert.equal(h.length, 4); assert.deepEqual(h, seat(i, 22050)); for (const x of h) for (const v of x) assert.ok(Number.isFinite(v) && Math.abs(v) < 2, i); }
+  const t = tail(22050); for (const x of t) { const e = (a: number, b: number) => x.slice(a * 22050, b * 22050).reduce((s, v) => s + v * v, 0); assert.ok(e(0, 0.5) > 20 * e(1, 1.5) && e(1, 1.5) > 5 * e(2, 2.5)); assert.ok(Math.abs(x[x.length - 1]) < 1e-4); }
+});
+test('chords and broken chords are read as they are meant', () => {
+  assert.deepEqual(voices('C3+E3:6 G3 | r:3 A3+C4'), ['C3:6 G3:6 r:3 A3:3', 'E3:6 r:6 r:3 C4:3']); assert.deepEqual(broken('lute', 1, 'C3+E3+G3:6 D3+F3+A3:3', '1:3 2:1.5 3')({ bars: 1, beats: 12 })[0].map((n) => [n.t, n.m]), [[0, 48], [3, 52], [4.5, 55], [6, 50]]);
 });

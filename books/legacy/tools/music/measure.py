@@ -1,8 +1,8 @@
-"""Measures Paul's recording and our band side by side. Everything the band was fitted to comes from here.
+"""Measures Paul's recording and our band side by side. The band's setting was fitted to the recording with it; since the fourth round it is a check on balance and not a measure of success.
 
   python3 -I measure.py REFERENCE RENDER [part ...]
       REFERENCE  the folder with medieval-orchestral.mp3, stems/ and theme-1987-chip.wav (outside the repository; reference only)
-      RENDER     the folder tools/music/render.ts wrote (theme.f32, plain.f32 and one file an instrument)
+      RENDER     the folder tools/music/render.ts wrote with `theme each`, and with `plain` (theme.f32, plain.f32 and one file an instrument)
       part       align, balance, instruments, bars, drums; all of them if none is named
 
 The recording keeps the original's time exactly, 135 thousandths of a second later than the trace, so every written note can be looked up in it.
@@ -15,7 +15,7 @@ HERE = os.path.dirname(os.path.abspath(__file__)); TRACE = os.path.join(HERE, '.
 SR = 44100; LATE = .135; FIRST = 122 / 60; BAR = 2.0
 STEMS = ['wind', 'strings', 'ac_guitar', 'piano', 'keys', 'bass', 'drums']
 PARTS = [('opening', 0, 2), ('leap 1', 2, 10), ('leap 2', 10, 18), ('rock 1', 18, 26), ('rock 2', 26, 34), ('alone', 34, 42), ('walk', 42, 50), ('leap 3', 50, 58), ('run', 58, 66), ('leap 4', 66, 74), ('close', 74, 75)]
-GROUPS = {'wind': (['wind'], ['flute', 'recorder', 'horn']), 'strings': (['strings', 'bass'], ['fiddle', 'violins', 'cellos', 'pizz']), 'plucked': (['ac_guitar', 'piano', 'keys'], ['lute', 'harp']), 'drums': (['drums'], ['timpani', 'frame', 'finger'])}
+GROUPS = {'wind': (['wind'], ['flute', 'recorder', 'horn']), 'strings': (['strings', 'bass'], ['fiddle', 'violins', 'violas', 'cellos', 'basses', 'pizz', 'basspizz']), 'plucked': (['ac_guitar', 'piano', 'keys'], ['lute', 'harp']), 'drums': (['drums'], ['timpani', 'cassa', 'frame', 'edge', 'hand', 'roll'])}
 BANDS = [(20, 60), (60, 100), (100, 150), (150, 300), (300, 500), (500, 1000), (1000, 2000), (2000, 4000), (4000, 11000)]
 db = lambda p: 10 * np.log10(p + 1e-12)
 NAMES = 'C C# D D# E F F# G G# A A# B'.split(); name = lambda m: NAMES[m % 12] + str(m // 12 - 1)
@@ -50,7 +50,7 @@ class Sound:
     def mono(self): return Sound(self.y.mean(0), self.s) if self.y.ndim > 1 else self
 def reference(folder, n): return Sound(librosa.load(os.path.join(folder, 'medieval-orchestral.mp3' if n == 'mix' else f'stems/{n}.mp3'), sr=SR, mono=False)[0], FIRST + LATE)
 def ours(folder, n):
-    f = os.path.join(folder, n + '.f32'); return Sound(np.fromfile(f, '<f4').reshape(-1, 2).T if os.path.exists(f) else np.zeros((2, 153 * SR), 'f4'), 0)
+    f = os.path.join(folder, n + '.f32'); return Sound(np.fromfile(f, '<f4').reshape(-1, 2).T if os.path.exists(f) else np.zeros((2, 156 * SR), 'f4'), 0)
 def together(sounds): n = min(s.y.shape[-1] for s in sounds); return Sound(sum(s.y[..., :n] for s in sounds), sounds[0].s)
 
 
@@ -128,7 +128,7 @@ def bars(ref, out):
 
 
 def drums(ref, out):
-    R = reference(ref, 'drums').mono(); O = together([ours(out, x) for x in ('timpani', 'frame', 'finger')]).mono(); print('\nThe drum stroke on the first count, middle values: strength by band 20-55-80-120-200-400-1000-3000-9000 Hz, dB')
+    R = reference(ref, 'drums').mono(); O = together([ours(out, x) for x in GROUPS['drums'][1]]).mono(); print('\nThe drum stroke on the first count, middle values: strength by band 20-55-80-120-200-400-1000-3000-9000 Hz, dB')
     for part in ('leap 1', 'leap 2', 'leap 3', 'leap 4', 'rock 2'):
         a, b = next((x[1], x[2]) for x in PARTS if x[0] == part)
         for u in (0, .1, .3):

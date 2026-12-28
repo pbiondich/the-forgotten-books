@@ -1,6 +1,6 @@
 {
- "updated": "2026-12-28T00:40:00-05:00",
- "now": "The band’s music is in the game as a trial, and Paul’s private copy has it: the new look’s title and ending play the theme, the open land and the museum play their pieces. Nothing is running. Waiting on Paul: how it sounds and behaves in play (a phone, Safari and Firefox are untried), his paintings of the museum’s exhibit pictures, and a yes or no on the four look targets.",
+ "updated": "2026-12-28T16:05:00-05:00",
+ "now": "The theme of the Ancients is now Paul’s orchestral recording, at the title and the ending of the new look; the band of recorded notes plays the open land and the museum. His private copy has it. Nothing is running. Waiting on Paul: how it sounds and behaves in play (a phone, Safari and Firefox are untried), his paintings of the museum’s exhibit pictures, and a yes or no on the four look targets.",
  "books": [
   {
    "id": "questron",
@@ -318,10 +318,10 @@
      "note": "Done for the first hour of the new look. The same round comes again with each place added."
     },
     {
-     "t": "Music: a written score played by a band of real recorded notes",
+     "t": "Music: his orchestral recording for the theme, a band of real recorded notes for the places",
      "s": "doing",
      "who": "Paul to play",
-     "note": "In the game as a trial since 28 December (316 tests pass): theme at title and ending, the open land, the museum; new look only, the 1987 look keeps the chip, which is also the silent fall back. Known weak points: several seconds of silence before a piece starts when changing place; the museum’s piece is very soft; a gap at the ending. Still to write: towns, dungeons, castle, fortress, fights."
+     "note": "In the game as a trial (318 tests pass). New look: the title and the ending play Paul’s orchestral recording, streamed; the open land and the museum are played by the band from a written score. The 1987 look keeps the chip, which is also the silent fall back. Still to write: towns, dungeons, castle, fortress, fights. The recording was made with Google’s Lyria; its terms are his to check."
     },
     {
      "t": "The fight scene: full staging for a first meeting, a short one after",
@@ -367,6 +367,10 @@
   }
  ],
  "calls": [
+  {
+   "when": "28 December, half past three (Paul)",
+   "call": "“let’s use the medeival-orchestral as the theme of legacy”. His orchestral recording is the theme of the new look, title and ending; the band keeps the places. Wired by the page builder, checked here (types, build, 318 of 318 tests; the page’s copy is his file with two seconds of opening silence left out), merged, pushed, and his private copy updated."
+  },
   {
    "when": "28 December, twenty to one",
    "call": "The page builder wired the music in and handed back; checked here (types, build, 316 of 316 tests), merged, pushed, and Paul’s private copy updated with the new game and the fifteen tapes of recorded notes."
